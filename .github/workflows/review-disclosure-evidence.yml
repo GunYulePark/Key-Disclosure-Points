@@ -1,0 +1,90 @@
+name: Review public disclosure evidence
+
+on:
+  schedule:
+    # Sunday to Thursday 23:00 UTC is Monday to Friday 08:00 KST.
+    - cron: '0 23 * * 0-4'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/review-disclosure-evidence.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: disclosure-evidence-review
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 875b8a0d046a580d432fa516df459b41ad042ef7
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Carry forward the last successful snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          previous="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow review-disclosure-evidence.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [[ -n "$previous" ]]; then
+            retained="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$previous/artifacts" --jq '[.artifacts[] | select(.name == "disclosure-evidence" and .expired == false)] | length')"
+            if [[ "$retained" -gt 0 ]]; then
+              gh run download "$previous" --repo "$GITHUB_REPOSITORY" --name disclosure-evidence --dir .previous-review
+              cp .previous-review/treasury-attachment-results.json src/treasury-attachment-results.json
+            fi
+          fi
+      - name: Compare DART report evidence
+        run: |
+          python3 scripts/treasury_attachment_review.py --discover --output src/treasury-attachment-results.json
+          mkdir -p review-results
+          cp src/treasury-attachment-results.json review-results/
+      - name: Write the review summary
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          result = json.loads(Path('review-results/treasury-attachment-results.json').read_text(encoding='utf-8'))
+          lines = [
+              '## 자기주식보고서 공개 공시 검토',
+              '',
+              f"DART 조회일 {result['checkedOn']} · {len(result['cases'])}건",
+              '',
+              '| 회사 | 기준일 | 최신 접수 | 첨부 | 보유 근거 |',
+              '|---|---|---|---|---|',
+          ]
+          attachment_labels = {
+              'reflected': '이미 반영', 'attached': '첨부 확인', 'quarter_exempt': '분기 첨부 예외',
+              'no_holding': '기준일 보유 없음', 'correction_candidate': 'P1 정정 검토',
+              'needs_evidence': '추가 확인 필요',
+          }
+          for case in result['cases']:
+              latest, holding = case['latest'], case['holdings']
+              attachment = attachment_labels[latest['state']]
+              hold = {'held': '보유 근거 확인', 'none': '보유 없음 표기',
+                      'conflict': 'P1 자료 대사', 'unknown': '추가 확인 필요'}[holding['status']]
+              stock_link = holding.get('stockSource')
+              if stock_link:
+                  hold = f"[{hold}]({stock_link['url']})"
+              lines.append(f"| {case['company']} | {case['periodEnd']} | [{latest['receipt']}]({latest['url']}) | {attachment} | {hold} |")
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
+              output.write('\n'.join(lines) + '\n')
+          PY
+      - name: Preserve public evidence results
+        uses: actions/upload-artifact@v4
+        with:
+          name: disclosure-evidence
+          path: review-results/
+          if-no-files-found: error
+          retention-days: 30
