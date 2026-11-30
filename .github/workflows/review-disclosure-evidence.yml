@@ -34,13 +34,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          previous="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow review-disclosure-evidence.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          previous="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name=disclosure-evidence -F per_page=30 --jq '[.artifacts[] | select(.name == "disclosure-evidence" and .expired == false and .workflow_run.head_branch == "main")] | max_by(.created_at) | .workflow_run.id // empty')"
           if [[ -n "$previous" ]]; then
-            retained="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$previous/artifacts" --jq '[.artifacts[] | select(.name == "disclosure-evidence" and .expired == false)] | length')"
-            if [[ "$retained" -gt 0 ]]; then
-              gh run download "$previous" --repo "$GITHUB_REPOSITORY" --name disclosure-evidence --dir .previous-review
-              cp .previous-review/treasury-attachment-results.json src/treasury-attachment-results.json
-            fi
+            gh run download "$previous" --repo "$GITHUB_REPOSITORY" --name disclosure-evidence --dir .previous-review
+            cp .previous-review/treasury-attachment-results.json src/treasury-attachment-results.json
           fi
       - name: Compare DART report evidence
         run: |
@@ -86,5 +83,37 @@ jobs:
         with:
           name: disclosure-evidence
           path: review-results/
+          if-no-files-found: error
+          retention-days: 30
+
+  dividends:
+    name: Compare public dividend and AGM filings
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 28bd5e0c25240ced9348d36a1dbe93ff53349eeb
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Carry forward the last public dividend snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          previous="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name=dividend-candidates -F per_page=30 --jq '[.artifacts[] | select(.name == "dividend-candidates" and .expired == false and .workflow_run.head_branch == "main")] | max_by(.created_at) | .workflow_run.id // empty')"
+          if [[ -n "$previous" ]]; then
+            gh run download "$previous" --repo "$GITHUB_REPOSITORY" --name dividend-candidates --dir .previous-dividends
+            cp .previous-dividends/dividend-candidates.json src/dividend-candidates.json
+          fi
+      - name: Link DART dividend decisions, record dates and AGM results
+        run: python3 scripts/dividend_candidates.py --output src/dividend-candidates.json --summary "$GITHUB_STEP_SUMMARY"
+      - name: Preserve public dividend candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: dividend-candidates
+          path: src/dividend-candidates.json
           if-no-files-found: error
           retention-days: 30

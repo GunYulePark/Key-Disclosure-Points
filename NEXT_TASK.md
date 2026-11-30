@@ -13,7 +13,7 @@ python scripts/treasury_attachment_review.py --discover --output src/treasury-at
 npm.cmd run build -- --dev-preview
 ```
 
-개발판 `#cases-dividend`에서 3사의 정관·분기보고서·지배구조보고서 및 2025년 결산배당 이력을 연결했다. 다음에는 기존 수집기의 배당결정·기준일 결정·주총 결과 중 자회사 공시를 분리하고, 최신 안건·확정판과 정관 변경 후보를 다시 연결한다. 2027년 기업지배구조보고서의 6주 전 공시 평가에는 제출분과 기준 날짜 및 공시 위치를 검증한다. 자기주식에서는 실제 새 사업보고서를 같은 경로로 확인하고 공시에서 확인하기 어려운 미교환 잔량은 담당자 검토로 넘긴다.
+개발판 `#cases-dividend`에서 3사의 정관·분기보고서·지배구조보고서 및 2025년 결산배당 이력과, DART에서 찾은 배당·주총 후보 20건을 함께 확인한다. 새 후보의 개발판 데이터를 갱신하려면 `python scripts/dividend_candidates.py --output src/dividend-candidates.json`을 실행한다. 다음에는 2027년 기업지배구조보고서의 6주 전 공시 항목에 필요한 가이드라인 정확한 계산 기준일, 결산배당 금액의 최초 공개 일자, 주총 확정일과 정관 시행일을 원문에서 확인한다. 소집 예정일과 최종 가결일, 배당 기준일 공지와 배당 금액 공시를 분리하며 근거가 모호하면 검토 후보로 남긴다. 자기주식에서는 실제 새 사업보고서를 같은 경로로 확인하고 공시에서 확인하기 어려운 미교환 잔량은 담당자 검토로 넘긴다.
 
 | 공개 비교 후보 | 확인할 동작 |
 |---|---|
@@ -30,7 +30,7 @@ npm.cmd run build -- --dev-preview
 
 ## 예약 자동화와 규정 변경을 회사별 검토로 연결
 
-1. 기존 운영 공개 수집과 별개로 자기주식 공개 근거 검토를 [GitHub Actions](https://github.com/GunYulePark/Key-Disclosure-Points/actions/workflows/review-disclosure-evidence.yml)의 평일 오전 8시 KST에 등록했다. 결과는 Actions 요약과 30일 보관 스냅샷에서 확인한다. 검토 코드는 검증된 커밋으로 고정하며, 배당 신규 판독을 붙일 때는 테스트 후 읽기 전용 workflow의 참조를 갱신한다. 정기 실행 도착 시각은 GitHub 큐 상태에 따라 늦어질 수 있다. Gemini 보조 분석은 `GEMINI_API_KEY` 미등록 상태로, 별도 연결 후 공개 자료만 호출한다. 새 화면의 운영 배포는 별도 승인 대상이다.
+1. 평일 오전 8시 KST의 [읽기 전용 GitHub Actions](https://github.com/GunYulePark/Key-Disclosure-Points/actions/workflows/review-disclosure-evidence.yml)에서 자기주식과 배당·주총 후보를 각각 처리한다. 결과는 Actions 요약과 30일간 보관되는 `disclosure-evidence`, `dividend-candidates` 파일이다. 각 작업은 자기 직전 결과를 불러와 비교한다. 코드 참조는 검증된 커밋에 고정한다. Gemini 보조 분석에는 별도 키 연결이 필요하며 새 화면의 운영 배포는 별도 승인 대상이다.
 2. 중앙 자료 접수에서 승인된 링크·작은 PDF와 메모를 실제 로그인으로 저장한다. 다른 브라우저 또는 집 PC에서 메모, 사례 후보 및 PDF SHA-256을 다시 확인한다. 개발판에서 `#prepare`와 `#cases`, 비공개 뷰어에서 `#intake`를 연다. 후보는 접수 시 제목·메모·공식 URL·제한된 텍스트로 연결된다.
 3. 후속 개발은 규정의 신·구 조문과 적용일을 비교하고 관련 회사별 점검을 다시 여는 작업이다. 종근당의 다음 결산에서 자산 산정 범위와 적용 주총을 대조한다. 지배구조보고서는 정관 반영, 실제 배당액 확정·기준일 및 2027년 제출분의 6주 전 공시 여부를 각각 근거에 연결한다.
 4. 사내 PDF·메모의 의미 분석과 반복 갱신 작업은 아직 구성되지 않았다. 공개 수집기와 분리하고, 사내 자료 처리가 허용되는 실행 환경과 전송 승인 범위가 확인되면 OCR·판본 비교·검토 대기열을 추가한다.
