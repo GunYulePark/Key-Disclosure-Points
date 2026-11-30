@@ -9,7 +9,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from central_sync import Client, NoRedirect, SyncError, make_plan, safe_target, target_config
+from central_sync import Client, NoRedirect, SyncError, main, make_plan, safe_target, target_config
 from central_contract import document_id
 from test_case_pack import fixture
 
@@ -29,6 +29,19 @@ def target():
 
 
 class SyncTests(unittest.TestCase):
+    def test_password_prompt_handles_terminal_that_cannot_supply_input(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / 'approved-target.json'
+            config.write_text(json.dumps(target()), encoding='utf-8')
+            with patch.dict('os.environ', env(), clear=True), \
+                    patch.object(sys, 'argv', ['central_sync.py', 'check', '--target', str(config), '--password-login']), \
+                    patch.object(sys.stdin, 'isatty', return_value=True), \
+                    patch('builtins.input', side_effect=EOFError), \
+                    patch.object(Client, 'sign_in_with_password') as sign_in:
+                with self.assertRaisesRegex(SyncError, 'interactive_terminal_required'):
+                    main()
+                sign_in.assert_not_called()
+
     def test_offline_plan_does_not_call_network_or_approve_transfer(self):
         pack, _ = fixture()
         with patch('central_sync.build_opener', side_effect=AssertionError('network forbidden')):

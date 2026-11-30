@@ -1,4 +1,4 @@
-> **2.0 개발 재개:** [요구사항](PROJECT_REQUIREMENTS.md) → [작업 규칙](AGENTS.md) → [현재 상태](DEVELOPMENT_STATUS.md) → [다음 TASK](NEXT_TASK.md). 회사·집 설치 및 환경설정은 [OPERATIONS.md](OPERATIONS.md). 현재 중앙 개발 DB는 미연결이며 TASK 00 설계 단계입니다. main push는 배포를 유발하므로 승인 전에는 개발 브랜치만 사용합니다.
+> **회사·집 PC에서 개발 이어가기** · [Codex 재개 지시문](CODEX_RESUME.md) · [PC 설정 안내](HOME_PC_HANDOFF.md) · [현재 상태](DEVELOPMENT_STATUS.md) · [다음 작업](NEXT_TASK.md). 코드와 작업 기록은 개발 브랜치, 중앙 자료는 승인된 Supabase 개발 DB에서 공유합니다. 운영 배포는 별도 승인 대상입니다.
 
 # 공시 검토실 · Key Disclosure Points
 

@@ -1,6 +1,6 @@
 # 집 PC에서 개발 이어가기
 
-확인일 2026-11-26. 집 PC는 GitHub의 개발 브랜치와 서울의 같은 Supabase 개발 프로젝트를 사용한다. 회사 PC를 켜 둘 필요는 없다. 변경한 코드는 개발 브랜치에 commit/push한다. 각 PC의 로컬 설정과 원본 캐시는 별도로 관리한다.
+확인일 2026-11-30. 두 PC는 GitHub의 개발 브랜치와 서울의 같은 Supabase 개발 프로젝트를 사용한다. 회사 PC를 켜 둘 필요는 없다. 변경한 코드는 개발 브랜치에 commit/push한다. 각 PC의 로컬 설정과 원본 캐시는 별도로 관리한다. 새 Codex 대화에는 [재개 지시문](CODEX_RESUME.md)을 붙여넣는다.
 
 ## 현재 공유되는 범위
 
@@ -18,19 +18,27 @@
 
 ## 집 PC 시작 순서
 
-1. Git, Node 24.x, Python 3.12.x와 Codex를 준비한다. 실제 설치·연결 여부는 집 PC에서 확인한다.
-2. 새 작업 폴더에서 아래 명령으로 개발 브랜치를 받는다. 이미 clone한 폴더라면 새로 덮어쓰지 말고 `git status --short`로 미커밋 작업을 확인한 뒤 해당 브랜치에서 `git pull --ff-only`한다.
+1. Git, Node 24.x, Python 3.12 또는 3.13과 Codex를 준비한다.
+2. 처음에는 아래 명령으로 개발 브랜치를 복제한다.
 
 ```powershell
 git clone --branch codex/task-00-cloud-foundation https://github.com/GunYulePark/Key-Disclosure-Points.git
 cd Key-Disclosure-Points
-git branch --show-current
-git log -1 --oneline
+.\scripts\resume-dev.ps1 -Sync -Action Setup
 ```
 
-3. 이 폴더를 Codex 작업 폴더로 열고 다음 문구로 시작한다. 의존성 설치·검증 명령은 `OPERATIONS.md`에 있다. 기존 개발 기준 커밋은 `1993b69`이며, 인수인계 문서 후속 커밋은 `git log`로 확인한다.
+3. 같은 폴더를 Codex에서 열고 [재개 지시문](CODEX_RESUME.md)을 붙여넣는다. Setup은 lockfile 의존성·Python 가상환경을 준비하고 TypeScript와 Python 테스트를 실행한다. 처음 준비한 뒤에는 `.\scripts\resume-dev.ps1 -Sync`로 작업 시작 전 변경사항을 확인한다. 미커밋 변경이나 분기 충돌이 있으면 동기화는 멈춘다.
 
-> HOME_PC_HANDOFF.md와 AGENTS.md를 읽고 PROJECT_REQUIREMENTS.md 전체, ROADMAP.md, DEVELOPMENT_STATUS.md, NEXT_TASK.md, CASE_REVIEW_02.md를 확인해서 이어서 진행해줘. 현재 개발 브랜치는 codex/task-00-cloud-foundation이다. 이 PC에 원본이 있는지 먼저 확인하고, 없으면 원본 검증을 완료한 것으로 표시하지 마. 중앙 개발 DB와 비공개 버킷을 구축했다. Auth·원본 이전 검증이 남아 있다. NEXT_TASK.md와 승인 경로의 개발 대상 정보를 확인하고 Storage/Auth 검증을 이어가라. 기존 데이터와 기능을 유지하고, 운영 변경·배포·유료 전환·승인되지 않은 클라우드 쓰기는 하지 마. 작업 결과와 다음 작업을 MD에 기록하고 개발 브랜치에만 저장해줘.
+기존 복제본은 `git status -sb`로 로컬 작업을 확인한다. 변경사항이 없고 현재 브랜치가 `main`이라면 `git switch codex/task-00-cloud-foundation`으로 전환한다. 개발 브랜치가 로컬에 없다는 오류가 나오면 `git fetch origin refs/heads/codex/task-00-cloud-foundation:refs/remotes/origin/codex/task-00-cloud-foundation`으로 추적 브랜치를 받은 뒤 전환한다. 구버전 복제본에 스크립트 파일이 없으면 개발 브랜치에서 `git pull --ff-only origin codex/task-00-cloud-foundation`으로 한 번 가져온다.
+
+### 개발 화면 열기
+
+각 서버는 별도 PowerShell 창에서 실행한다. 각 창에서 `Ctrl+C`로 서버를 종료한다. 이미 같은 주소에서 해당 기능이 실행 중이면 그 창을 사용한다.
+
+| 실행 명령 | 주소와 용도 |
+|---|---|
+| `.\scripts\resume-dev.ps1 -Action Pages` | [공시 개발판](http://127.0.0.1:4175/Key-Disclosure-Points/#rules) |
+| `.\scripts\resume-dev.ps1 -Action Intake` | [중앙 자료 접수](http://127.0.0.1:8770/#intake)와 인증 원문 뷰어. 아래 로컬 접속 설정 필요 |
 
 ## 회사와 집 사이를 오갈 때
 
@@ -40,30 +48,41 @@ git log -1 --oneline
 
 ## 중앙 공유 구축의 다음 단계
 
-최신 상태(2026-11-26): 추가 연결 계정에서 사용자 지정 Free 조직의 서울 전용 개발 DB/core를 생성·검증했다. 비공개 버킷을 생성하고 크기 및 MIME 제한을 확인했다. `supabase/README.md`에 실제 migration 이력·검증·다음 절차가 있다. ignored 승인 ref/workspace와 credential은 clone으로 공유되지 않으므로 승인 경로로 집 PC에 별도 구성한다. 같은 이름의 프로젝트를 새로 생성하거나 다른 업무 프로젝트를 변경하지 않는다.
+서울 전용 개발 DB와 비공개 버킷을 재사용한다. `supabase/README.md`에 적용된 migration과 검증 이력이 있다. 동일 개발 대상의 접속 설정을 집 PC에 한 번 구성한다.
 
 ### 집 PC에서 개발 DB 연결 확인
 
 1. Supabase 대시보드에서 기존 `key-disclosure-points-dev`를 열어 Project URL과 publishable key를 확인한다. 대시보드에서 같은 DB의 테이블을 조회할 수 있다. 앱에는 개발 프로젝트에서 만든 Auth 계정을 사용한다. 해당 계정은 2026-11-27 사용자 승인으로 `editor` 권한을 받았다.
-2. 회사 PC의 `.local/task01/approved-target.json`을 승인된 경로로 집 PC의 같은 위치에 복사한다. 이 파일에는 대상 식별자만 들어 있다. 파일을 복사할 수 없으면 프로젝트 관리자에게 승인된 ref와 workspace UUID를 받아 `supabase/README.md`의 형식으로 작성한다.
-3. 집 PC의 PowerShell에서 아래 명령을 실행한다. 표시된 placeholder에는 개발 프로젝트의 publishable key를 넣고, 로그인 프롬프트에는 프로젝트 Auth 사용자가 직접 입력한다.
+2. 회사 PC 저장소의 `.local/task01/approved-target.json`과 `.local/task01/intake-preview-env.json`을 집 PC의 같은 상대 경로에 승인된 경로로 복사한다. 첫 파일은 승인 대상 식별자, 두 번째는 개발 URL·publishable key 및 선택적인 회사 아이디 매핑이다. 복사가 불가하면 관리자에게 동일 개발 프로젝트의 ref·workspace UUID·publishable key를 확인해 아래 형식으로 작성한다. 기존 개발 Auth 이메일로 로그인할 때 회사 아이디 매핑은 생략할 수 있다.
+3. 아래 명령으로 실제 개발 Auth와 작업공간을 검증한다. 터미널 로그인에는 프로젝트 Auth 이메일과 비밀번호를 직접 입력한다.
 
 ```powershell
-$kdpTarget = Get-Content -Raw .local/task01/approved-target.json | ConvertFrom-Json
-$env:APP_ENV = 'development'
-$env:CENTRAL_STORE_MODE = 'supabase'
-$env:SUPABASE_DEV_PROJECT_REF = $kdpTarget.project_ref
-$env:SUPABASE_DEV_URL = 'https://' + $kdpTarget.project_ref + '.supabase.co'
-$env:SUPABASE_DEV_WORKSPACE_ID = $kdpTarget.workspace_id
-$env:SUPABASE_DEV_PUBLISHABLE_KEY = '<development-publishable-key>'
-.\.venv\Scripts\python.exe scripts/central_sync.py check --target .local/task01/approved-target.json --password-login
+.\scripts\resume-dev.ps1 -Action CheckDb
 ```
 
-`workspace_visible: true`와 자신의 `member_role`이 출력되면 집 PC의 프로젝트 Auth 세션으로 승인된 workspace를 읽은 것이다. 아래 명령을 같은 PowerShell에서 실행하면 이미 이관한 두 원본을 내려받으며, 해시·길이·인용 위치를 대조한다.
+#### 승인 경로로 파일을 복사하기 어려운 경우
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/central_sync.py restore --target .local/task01/approved-target.json --cache .local/case-research/originals --password-login --source commercial-amendments --source commercial-decree-33
-.\.venv\Scripts\python.exe scripts/case_pack.py --pack research/priority-case-pack-v2.json --cache .local/case-research/originals --anchor commercial-decree-33:1
+# 승인 관리자가 확인한 값만 사용한다.
+if ((Test-Path .local/task01/approved-target.json) -or (Test-Path .local/task01/intake-preview-env.json)) {
+  throw '기존 설정이 있습니다. 기존 파일을 확인한 후 빠진 값만 구성하세요.'
+}
+$kdpRef = '<approved-project-ref>'
+$kdpWorkspace = '<approved-workspace-uuid>'
+$kdpKey = '<development-publishable-key>'
+New-Item -ItemType Directory -Path .local/task01 -Force | Out-Null
+@{approved=$true; purpose='kdp-development'; project_ref=$kdpRef; workspace_id=$kdpWorkspace} |
+  ConvertTo-Json | Set-Content -Encoding utf8 .local/task01/approved-target.json
+@{APP_ENV='development'; CENTRAL_STORE_MODE='supabase'; SUPABASE_DEV_PROJECT_REF=$kdpRef;
+  SUPABASE_DEV_URL="https://$kdpRef.supabase.co"; SUPABASE_DEV_WORKSPACE_ID=$kdpWorkspace;
+  SUPABASE_DEV_PUBLISHABLE_KEY=$kdpKey} |
+  ConvertTo-Json | Set-Content -Encoding utf8 .local/task01/intake-preview-env.json
+```
+
+`workspace_visible: true`와 자신의 `member_role`이 출력되면 집 PC의 프로젝트 Auth 세션으로 승인된 workspace를 읽은 것이다. 원문 카탈로그 조회 권한이 있는 작업공간 계정으로는 아래 명령을 실행하여 이미 이관한 두 원본을 내려받고 해시·길이·인용 위치를 대조할 수 있다.
+
+```powershell
+.\scripts\resume-dev.ps1 -Action RestoreOriginals
 ```
 
 처음 복원하면 `restored: 2`, 이미 같은 파일이 캐시에 있으면 `cached_verified`로 기록된다. 좌표 조회는 이관된 원문 버전·SHA-256·정규화한 문자 범위를 출력한다.
@@ -79,9 +98,7 @@ $env:SUPABASE_DEV_PUBLISHABLE_KEY = '<development-publishable-key>'
 위 개발 대상과 publishable key를 설정한 PowerShell에서 같은 개발 브랜치를 갱신하고 실행한다.
 
 ```powershell
-npm.cmd ci
-node scripts/build-evidence.mjs
-.\.venv\Scripts\python.exe scripts/serve_evidence.py --cloud --target .local/task01/approved-target.json --port 8770
+.\scripts\resume-dev.ps1 -Action Intake
 ```
 
 [중앙 자료 접수](http://127.0.0.1:8770/#intake)에 개발 프로젝트 Auth로 로그인한다. 편집 권한을 부여받은 계정으로 PDF 원본·텍스트·공시 링크·참고 사이트를 등록하고 같은 작업공간에서 조회할 수 있다. PDF 원본 크기 제한은 10MiB다. PDF·텍스트·링크의 검토 포인트는 중앙 DB에 저장된다. 접수 상세의 사례 링크를 열려면 `NEXT_TASK.md`의 Pages 개발판도 4175번 포트에 실행한다. 회사 PC가 꺼져 있어도 집 PC에서 같은 개발 DB를 사용한다. 실제 PDF 접수·집 PC 재열기 시험 결과는 별도로 기록한다.

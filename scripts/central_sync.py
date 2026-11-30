@@ -262,13 +262,15 @@ def main():
         if args.password_login:
             if not sys.stdin.isatty():
                 raise SyncError('interactive_terminal_required')
-            email = input('Supabase project Auth email: ').strip()
-            with warnings.catch_warnings():
-                warnings.simplefilter('error', getpass.GetPassWarning)
-                try:
+            try:
+                email = input('Supabase project Auth email: ').strip()
+                with warnings.catch_warnings():
+                    warnings.simplefilter('error', getpass.GetPassWarning)
                     password = getpass.getpass('Supabase project Auth password: ')
-                except getpass.GetPassWarning:
-                    raise SyncError('hidden_password_input_unavailable') from None
+            except getpass.GetPassWarning:
+                raise SyncError('hidden_password_input_unavailable') from None
+            except EOFError:
+                raise SyncError('interactive_terminal_required') from None
             client.sign_in_with_password(email, password)
             del password
     if args.action == 'bucket':

@@ -1,0 +1,139 @@
+# Run from a clone of the development branch. All previews bind to loopback.
+[CmdletBinding()]
+param(
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','Pages','Intake')]
+    [string]$Action = 'Status',
+    [switch]$Sync
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$devBranch = 'codex/task-00-cloud-foundation'
+$targetPath = '.local/task01/approved-target.json'
+$configPath = '.local/task01/intake-preview-env.json'
+$python = Join-Path $root '.venv/Scripts/python.exe'
+$savedEnvironment = @{}
+
+function Invoke-DevCommand {
+    param([string]$Program, [string[]]$Arguments)
+    & $Program @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "$Program exited with code $LASTEXITCODE."
+    }
+}
+
+function Import-DevelopmentConnection {
+    if (-not (Test-Path -LiteralPath $targetPath -PathType Leaf) -or
+        -not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
+        throw 'Development connection files are missing. See HOME_PC_HANDOFF.md.'
+    }
+
+    $target = Get-Content -Raw -Encoding utf8 -LiteralPath $targetPath | ConvertFrom-Json
+    $config = Get-Content -Raw -Encoding utf8 -LiteralPath $configPath | ConvertFrom-Json
+    if ($target.approved -isnot [bool] -or -not $target.approved -or
+        $target.purpose -ne 'kdp-development' -or $target.project_ref -cnotmatch '^[a-z0-9]{20}$' -or
+        $config.APP_ENV -ne 'development' -or $config.CENTRAL_STORE_MODE -ne 'supabase' -or
+        $config.SUPABASE_DEV_PROJECT_REF -cne $target.project_ref -or
+        $config.SUPABASE_DEV_URL -cne "https://$($target.project_ref).supabase.co" -or
+        $config.SUPABASE_DEV_WORKSPACE_ID -cne $target.workspace_id -or
+        $config.SUPABASE_DEV_PUBLISHABLE_KEY -notmatch '^sb_publishable_[A-Za-z0-9_-]+$') {
+        throw 'Connection does not match the approved development project or its publishable key.'
+    }
+
+    $names = @(
+        'APP_ENV', 'CENTRAL_STORE_MODE', 'SUPABASE_DEV_PROJECT_REF', 'SUPABASE_DEV_URL',
+        'SUPABASE_DEV_WORKSPACE_ID', 'SUPABASE_DEV_PUBLISHABLE_KEY', 'SUPABASE_DEV_STORAGE_BUCKET',
+        'KDP_SIGNIN_CKD_ID', 'KDP_SIGNIN_CKD_EMAIL', 'KDP_SIGNIN_CKDHD_ID', 'KDP_SIGNIN_CKDHD_EMAIL',
+        'KDP_SIGNIN_KBP_ID', 'KDP_SIGNIN_KBP_EMAIL'
+    )
+    foreach ($name in $names) {
+        $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+        $setting = $config.PSObject.Properties[$name]
+        if ($setting -and -not [string]::IsNullOrWhiteSpace([string]$setting.Value)) {
+            [Environment]::SetEnvironmentVariable($name, [string]$setting.Value, 'Process')
+        } else {
+            Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+Push-Location -LiteralPath $root
+try {
+    $branch = (Invoke-DevCommand git @('branch','--show-current')) -join ''
+    if (($Sync -or $Action -ne 'Status') -and $branch -cne $devBranch) {
+        throw "Switch to $devBranch before synchronizing or starting development."
+    }
+    if ($Sync) {
+        $remote = (Invoke-DevCommand git @('remote','get-url','origin')) -join ''
+        if ($remote -notmatch '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)GunYulePark/Key-Disclosure-Points(?:\.git)?/?$') {
+            throw 'Origin does not match the shared GitHub repository.'
+        }
+        if (Invoke-DevCommand git @('status','--porcelain')) {
+            throw 'Local changes exist. Review them before synchronizing.'
+        }
+        Invoke-DevCommand git @('pull','--ff-only','origin',$devBranch)
+    }
+
+    if ($Action -in @('CheckDb','RestoreOriginals','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+        throw 'The local Python environment is missing. Run -Action Setup first.'
+    }
+
+    switch ($Action) {
+        'Status' {
+            Invoke-DevCommand git @('status','-sb')
+            Invoke-DevCommand git @('log','-1','--oneline')
+            Write-Output "Local Python environment present: $(Test-Path -LiteralPath $python -PathType Leaf)"
+            Write-Output "Local cloud settings present: $((Test-Path -LiteralPath $targetPath -PathType Leaf) -and (Test-Path -LiteralPath $configPath -PathType Leaf))"
+            Write-Output 'Read CODEX_RESUME.md and HOME_PC_HANDOFF.md.'
+        }
+        'Setup' {
+            Invoke-DevCommand node @('--version')
+            if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
+                if (Get-Command py.exe -ErrorAction SilentlyContinue) {
+                    $installedPython = (Invoke-DevCommand py.exe @('--list')) -join "`n"
+                    if ($installedPython -match '\b3\.12\b') { $pythonVersion = '-3.12' }
+                    elseif ($installedPython -match '\b3\.13\b') { $pythonVersion = '-3.13' }
+                    else { throw 'Install Python 3.12 or 3.13 before setup.' }
+                    Invoke-DevCommand py.exe @($pythonVersion,'-m','venv','.venv')
+                } else {
+                    Invoke-DevCommand python @('-c','import sys; sys.exit(0 if sys.version_info[:2] in ((3, 12), (3, 13)) else "Install Python 3.12 or 3.13 first.")')
+                    Invoke-DevCommand python @('-m','venv','.venv')
+                }
+            }
+            Invoke-DevCommand npm.cmd @('ci')
+            Invoke-DevCommand $python @('-m','pip','install','-r','requirements.txt')
+            Invoke-DevCommand npm.cmd @('run','check')
+            Invoke-DevCommand $python @('-m','unittest','discover','-s','tests')
+        }
+        'CheckDb' {
+            Import-DevelopmentConnection
+            Invoke-DevCommand $python @('scripts/central_sync.py','check','--target',$targetPath,'--password-login')
+        }
+        'RestoreOriginals' {
+            Import-DevelopmentConnection
+            Invoke-DevCommand $python @('scripts/central_sync.py','restore','--target',$targetPath,'--password-login',
+                '--cache','.local/case-research/originals','--source','commercial-amendments','--source','commercial-decree-33')
+            Invoke-DevCommand $python @('scripts/case_pack.py','--pack','research/priority-case-pack-v2.json',
+                '--cache','.local/case-research/originals','--anchor','commercial-decree-33:1')
+        }
+        'Pages' {
+            Invoke-DevCommand npm.cmd @('run','build','--','--dev-preview')
+            Invoke-DevCommand npm.cmd @('run','preview','--','--dev-preview')
+        }
+        'Intake' {
+            Import-DevelopmentConnection
+            Invoke-DevCommand node @('scripts/build-evidence.mjs')
+            Write-Output 'Central intake: http://127.0.0.1:8770/#intake'
+            Invoke-DevCommand $python @('scripts/serve_evidence.py','--cloud','--target',$targetPath,'--port','8770')
+        }
+    }
+} finally {
+    foreach ($name in $savedEnvironment.Keys) {
+        if ($null -eq $savedEnvironment[$name]) {
+            Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
+        } else {
+            [Environment]::SetEnvironmentVariable($name, $savedEnvironment[$name], 'Process')
+        }
+    }
+    Pop-Location
+}
