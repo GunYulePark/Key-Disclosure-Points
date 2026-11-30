@@ -13,7 +13,7 @@ python scripts/treasury_attachment_review.py --discover --output src/treasury-at
 npm.cmd run build -- --dev-preview
 ```
 
-개발판 `#cases-dividend`에서 3사의 정관·분기보고서·지배구조보고서 및 2025년 결산배당 이력과, DART에서 찾은 배당·주총 후보 20건을 함께 확인한다. 새 후보의 개발판 데이터를 갱신하려면 `python scripts/dividend_candidates.py --output src/dividend-candidates.json`을 실행한다. 다음에는 2027년 기업지배구조보고서의 6주 전 공시 항목에 필요한 가이드라인 정확한 계산 기준일, 결산배당 금액의 최초 공개 일자, 주총 확정일과 정관 시행일을 원문에서 확인한다. 소집 예정일과 최종 가결일, 배당 기준일 공지와 배당 금액 공시를 분리하며 근거가 모호하면 검토 후보로 남긴다. 자기주식에서는 실제 새 사업보고서를 같은 경로로 확인하고 공시에서 확인하기 어려운 미교환 잔량은 담당자 검토로 넘긴다.
+개발판 `#cases-dividend`에서 3사의 정관·분기보고서·지배구조보고서 및 2025년 결산배당 이력과, DART에서 찾은 배당·주총 후보 20건을 함께 확인한다. 새 후보의 개발판 데이터를 갱신하려면 `python scripts/dividend_candidates.py --output src/dividend-candidates.json`을 실행한다. `#rules-governance`의 KIND 전문 1-4와 상법 제363조의2 확인 결과, 세 회사의 2027년 6주 준비 기준일은 2월 12일이다. 다음에는 정기배당 결정 금액을 처음 공개한 원문과 확정본을 찾아 이 날짜와 대조한다. 1-1은 실제 주총일과 사업보고서 최초 공개일을 기준으로 확인한다. 1-5는 최근 3개 사업연도의 취득·소각 자료와 회사별 확인 서류를 설계한다. 새 KIND 판본 감지는 게시물 ID·첨부 해시·적용일을 비교해 개발 환경에서 검증한다.
 
 | 공개 비교 후보 | 확인할 동작 |
 |---|---|

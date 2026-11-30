@@ -1,5 +1,6 @@
 import {useEffect} from "react";
 import {ArrowUpRight} from "lucide-react";
+import GovernanceKrxReview from "./GovernanceKrxReview";
 import guides from "./common-rule-guide.json";
 import "./common-rule-guide.css";
 
@@ -33,11 +34,11 @@ export default function CommonRuleGuide() {
       <p>{guide.summary}</p>
       <details>
         <summary>판단 기준과 확인 서류</summary>
-        <dl className="case-checks">
+        {guide.id === "governance" ? <GovernanceKrxReview/> : <dl className="case-checks">
           {guide.checks.map(check => <div key={check.title}>
             <dt>{check.title}</dt><dd>{check.action}</dd>
           </div>)}
-        </dl>
+        </dl>}
         <ul className="case-sources" aria-label="공식 근거">
           {guide.sources.map(source => <li key={source.url}>
             <a href={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden/></a>

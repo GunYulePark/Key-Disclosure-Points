@@ -13,6 +13,13 @@
 .common-rule-entry .case-checks > div { grid-template-columns: minmax(145px, 1fr) minmax(0, 4fr); }
 .common-rule-related { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 8px; }
 .common-rule-related .case-common-link { margin: 0; }
+.governance-krx .case-checks p { margin: 0; }
+.governance-krx .case-checks .case-sources { margin-top: 5px; }
+.governance-krx h3 { margin: 17px 0 0; font-size: 14px; }
+.governance-supplementary > ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.governance-supplementary li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.governance-supplementary li a { color: #176457; font-weight: 600; }
+.governance-supplementary li p { margin-top: 3px; }
 @media (max-width: 600px) {
   .common-rule-entry.case-card { padding: 14px; }
   .common-rule-entry .case-checks > div { grid-template-columns: 1fr; gap: 4px; }

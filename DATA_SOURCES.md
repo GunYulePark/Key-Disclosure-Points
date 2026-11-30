@@ -2,6 +2,12 @@
 
 조사일 2026-11-24 / 실제 업로드 0건. 상세 inventory는 민감한 파일명 가능성 때문에 `.local/task00/inventory.json`에만 보관하며 Git/Pages에 올리지 않는다.
 
+## 2026-11-30 — KIND 기업지배구조보고서 작성 자료
+
+KIND 게시물 11906의 시행일과 적용대상, 전문 PDF 81쪽, 개정 내용 PDF 17쪽을 확인했다. 전문은 SHA-256 `40e4f11ff516e2a472c26251808f167cd38c7496058710740e59fbfbe7bb1cdd`, 개정 내용은 `aab5291fd749a192271a518845863cec35a473f515f432d2a4d705c182410a41`이다. 개발판에는 [쪽별 연결 데이터](src/governance-krx.json)를 저장했다. [개정 통보](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=11906) · [전문](https://kind.krx.co.kr/external/dst/reference/11906/%EA%B8%B0%EC%97%85%EC%A7%80%EB%B0%B0%EA%B5%AC%EC%A1%B0%20%EB%B3%B4%EA%B3%A0%EC%84%9C%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8%20%28%EC%A0%84%EB%AC%B8%29.pdf) · [개정 내용](https://kind.krx.co.kr/external/dst/reference/11906/%EA%B8%B0%EC%97%85%EC%A7%80%EB%B0%B0%EA%B5%AC%EC%A1%B0%EB%B3%B4%EA%B3%A0%EC%84%9C%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8%20%EA%B0%9C%EC%A0%95%20%EB%82%B4%EC%9A%A9.pdf)
+
+자료실 11823은 신규 중복상장 절차, 11635는 유가증권시장 공시·상장 업무해설서의 지배구조 공시 절(PDF 195~196쪽), 11618은 2025년 12월 비교판이다. 11212와 11197은 2025년 당시의 중점점검과 핵심지표 확인 자료로 사용한다. 2026년 11월 이후 보고서 작성 항목은 11906을 기준으로 확인한다.
+
 ## 2026-11-27 — 사례 발췌와 규정 전문 저장 기준
 
 경쟁사·타사 사례 및 연구용 회사 공시는 필요한 원문 발췌·표 위치·접수번호·판본·공식 링크를 보관한다. 전체 회사 공시와 첨부의 이관은 파일별 보관 근거와 별도 승인 예외가 있는 경우에만 준비한다. 공시 검색 화면은 링크와 필요한 목록 정보만 남긴다. 법령·공시 작성기준·공식 지침은 전문 텍스트를 판본별로 저장하고, 조항 및 원문의 쪽·표·문단 위치를 연결한다. 허락이 확인된 규정 원본은 페이지·각주 대조에 필요한 범위에서 비공개 Storage에 둔다.

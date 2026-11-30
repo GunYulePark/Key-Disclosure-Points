@@ -1,8 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 import candidates from "./dividend-candidates.json";
 import evidence from "./dividend-evidence.json";
+import krx from "./governance-krx.json";
 
-const reference = "https://www.fsc.go.kr/comm/getFile?fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=88091#page=3";
+const reference = krx.guide + "#page=21";
 const showDate = (value: string) => value.replaceAll("-", ".");
 const filingLabels: Record<string, string> = {
   dividend: "배당결정", record: "배당기준일 결정", meeting_notice: "주총 소집공고",
@@ -74,8 +75,8 @@ function DividendCandidates({ company }: { company: string }) {
 export default function DividendReview({ company }: { company: string }) {
   return <><section className="case-section dividend-review" aria-labelledby="dividend-review-heading">
     <h3 id="dividend-review-heading">정관·배당 실적·지배구조보고서 대조</h3>
-    <p>2027년 제출분부터 결산배당 실시 여부와 금액을 주총 6주 전에 공시했는지 기재합니다. 아래 날짜는 2025년 결산의 실제 공시 이력입니다.</p>
-    <ul className="case-sources"><li><Source url={reference}>금융위 개정 안내 PDF 3쪽</Source></li></ul>
+    <p>개정 기준은 직전연도 정기주총일에 해당하는 올해 날짜의 6주 전을 기준으로 정기배당 결정 공시 여부를 확인합니다. 아래 날짜는 2025년 결산의 실제 공시 이력입니다.</p>
+    <ul className="case-sources"><li><Source url={reference}>KRX 가이드라인 PDF 21쪽</Source></li></ul>
     {evidence.filter(item => company === "all" || item.id === company).map(item => {
       const dividend = item.dividend;
       const charterMismatch = item.charter.method !== item.quarter.method;
