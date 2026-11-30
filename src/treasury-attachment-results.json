@@ -17,7 +17,33 @@
       "company": "종근당",
       "periodEnd": "2026-06-30",
       "report": "반기보고서",
-      "holdingSource": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547&dcmNo=11623928",
+      "holdingSource": null,
+      "holdings": {
+        "shares": 626712,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd",
+          "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b"
+        },
+        "noteSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=66&offset=2812484&length=2055143&dtd=dart4.xsd",
+          "sha256": "963afbe938b942bd980435ab8020e199a814e32707736a3a3e5d3891f5708170"
+        },
+        "eb": {
+          "stockTargetShares": [
+            626712
+          ],
+          "noteTargetShares": [],
+          "stockExerciseEnds": [
+            "2030-09-14"
+          ],
+          "noteExerciseEnds": [
+            "2030-09-14"
+          ]
+        },
+        "classMismatch": null,
+        "status": "held",
+        "reason": "dated_stock_total"
+      },
       "initial": {
         "receipt": "20260814003547",
         "date": "2026-08-14",
@@ -66,11 +92,47 @@
       "company": "종근당홀딩스",
       "periodEnd": "2026-06-30",
       "report": "반기보고서",
-      "holdingSource": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989&dcmNo=11610445",
+      "holdingSource": null,
+      "holdings": {
+        "shares": 249303,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=9&offset=162209&length=63815&dtd=dart4.xsd",
+          "sha256": "96d9c48bc35c0eab165b59fbc26c25fc488fd107f278633405968d84cf1ba5ea"
+        },
+        "noteSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=74&offset=3158059&length=970985&dtd=dart4.xsd",
+          "sha256": "a2f9e8ea1e401c607b1ce0d4cbfb52c1a177368bf16a7fae6922e93e820769f2"
+        },
+        "eb": {
+          "stockTargetShares": [
+            249303
+          ],
+          "noteTargetShares": [
+            249303
+          ],
+          "stockExerciseEnds": [
+            "2030-09-23",
+            "2030-09-30"
+          ],
+          "noteExerciseEnds": [
+            "2030-09-23"
+          ]
+        },
+        "classMismatch": {
+          "totalClasses": {
+            "보통주": 249303
+          },
+          "movementClasses": {
+            "우선주": 249303
+          }
+        },
+        "status": "conflict",
+        "reason": "eb_end_date_conflict"
+      },
       "initial": {
         "receipt": "20260814003989",
         "date": "2026-08-14",
-        "state": "correction_candidate",
+        "state": "historical_missing",
         "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989",
         "attachment": null,
         "listingSha256": "b9e219c592ea7a7447c100365c368116552bdf0fec14aaf3b12a35ecbba94bc1"
@@ -101,11 +163,82 @@
       ]
     },
     {
+      "id": "kb-2026-06-30",
+      "company": "경보제약",
+      "periodEnd": "2026-06-30",
+      "report": "반기보고서",
+      "holdingSource": null,
+      "holdings": {
+        "shares": 0,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=7&offset=31111&length=9384&dtd=dart4.xsd",
+          "sha256": "1f6bc47e93efab8465ca7f0d1d1a577ef5078b63cc28947ffb0139768ea823ee"
+        },
+        "noteSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=26&offset=444645&length=1162697&dtd=dart4.xsd",
+          "sha256": "abfea1cf86de057535343a7dad32e07e69d7a8dd5902f1c1a73f6de7247913e4"
+        },
+        "eb": null,
+        "classMismatch": null,
+        "status": "none",
+        "reason": "dated_zero_with_explicit_note"
+      },
+      "initial": {
+        "receipt": "20260814003323",
+        "date": "2026-08-14",
+        "state": "no_holding",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003323",
+        "attachment": null,
+        "listingSha256": "021d5f09116e8d637af5744d800fe73774a111244c06781c57b1977b04579eac"
+      },
+      "latest": {
+        "receipt": "20260814003323",
+        "date": "2026-08-14",
+        "state": "no_holding",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003323",
+        "attachment": null,
+        "listingSha256": "021d5f09116e8d637af5744d800fe73774a111244c06781c57b1977b04579eac"
+      },
+      "versions": [
+        {
+          "receipt": "20260814003323",
+          "date": "2026-08-14",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003323"
+        }
+      ]
+    },
+    {
       "id": "ckd-2026-09-30",
       "company": "종근당",
       "periodEnd": "2026-09-30",
       "report": "분기보고서",
       "holdingSource": null,
+      "holdings": {
+        "shares": 626712,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd",
+          "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d"
+        },
+        "noteSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=66&offset=2900687&length=2127633&dtd=dart4.xsd",
+          "sha256": "35b658f8b0072ac2750129c17e5dff0edc93058000d167ff522e8434adba96b5"
+        },
+        "eb": {
+          "stockTargetShares": [
+            626712
+          ],
+          "noteTargetShares": [],
+          "stockExerciseEnds": [
+            "2030-09-14"
+          ],
+          "noteExerciseEnds": [
+            "2030-09-14"
+          ]
+        },
+        "classMismatch": null,
+        "status": "held",
+        "reason": "dated_stock_total"
+      },
       "initial": {
         "receipt": "20261116001990",
         "date": "2026-11-16",
@@ -141,6 +274,34 @@
       "periodEnd": "2026-09-30",
       "report": "분기보고서",
       "holdingSource": null,
+      "holdings": {
+        "shares": 249303,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd",
+          "sha256": "2ffe8dc3914e497d6765cfde73a6795fe4ee9baf3aa20d77a7dcf4d6c47b60cb"
+        },
+        "noteSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=71&offset=1845225&length=279355&dtd=dart4.xsd",
+          "sha256": "3602d2e5a614a84e3d1472dfc016c039261713f33c3f7984230a05726f26b705"
+        },
+        "eb": {
+          "stockTargetShares": [
+            249303
+          ],
+          "noteTargetShares": [
+            249303
+          ],
+          "stockExerciseEnds": [
+            "2030-09-23"
+          ],
+          "noteExerciseEnds": [
+            "2030-09-23"
+          ]
+        },
+        "classMismatch": null,
+        "status": "held",
+        "reason": "dated_stock_total"
+      },
       "initial": {
         "receipt": "20261116002123",
         "date": "2026-11-16",
@@ -171,6 +332,21 @@
       "periodEnd": "2026-09-30",
       "report": "분기보고서",
       "holdingSource": null,
+      "holdings": {
+        "shares": 0,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=7&offset=32232&length=9624&dtd=dart4.xsd",
+          "sha256": "4ecdd4b53f46b797c5f76dcf8ecdc0d19483f9df98671ba9b633e0c7be7c9532"
+        },
+        "noteSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=26&offset=436566&length=281137&dtd=dart4.xsd",
+          "sha256": "42a7819f65d76ab6a188f72e618aabe931b960140e9e17d4470069557370254d"
+        },
+        "eb": null,
+        "classMismatch": null,
+        "status": "none",
+        "reason": "dated_zero_with_explicit_note"
+      },
       "initial": {
         "receipt": "20261116001891",
         "date": "2026-11-16",

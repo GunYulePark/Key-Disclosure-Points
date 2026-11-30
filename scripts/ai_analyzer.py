@@ -11,6 +11,7 @@ from pathlib import Path
 import pymupdf
 import olefile
 from collector import ROOT, KST, COMPANIES, fetch, decode, plain, digest, validate_url
+from dart_sections import nodes, viewer_url
 
 VERSION='gemini-free-review-v2'
 ENDPOINT='https://generativelanguage.googleapis.com/v1beta/interactions'
@@ -125,13 +126,6 @@ def document(raw,title,url,chunk_pages=60,chunk_chars=60000):
  else:raise ReviewError('unsupported_attachment_format')
  return source,parts
 
-def nodes(main):
- result=[]
- for block in re.split(r'(?:var )?node\d+\s*=\s*\{\};',main)[1:]:
-  vals=dict(re.findall(r"node\d+\['([^']+)'\]\s*=\s*\"([^\"]*)\"",block))
-  if all(k in vals for k in ('rcpNo','dcmNo','eleId','offset','length','dtd','text')):result.append(vals)
- return result
-
 def filing_sources(filing,request=fetch,whole=False):
  main=decode(request(filing['url']));tree=nodes(main)
  if not tree:raise ReviewError('dart_sections_unavailable')
@@ -139,7 +133,7 @@ def filing_sources(filing,request=fetch,whole=False):
  if not sections:raise ReviewError('dart_selected_sections_unavailable')
  result=[];seen=set()
  for n in sections:
-  url='https://dart.fss.or.kr/report/viewer.do?'+urllib.parse.urlencode({k:n[k] for k in ('rcpNo','dcmNo','eleId','offset','length','dtd')})
+  url=viewer_url(n)
   if url in seen:continue
   seen.add(url);text=plain(decode(request(url)))
   if not text.strip():raise ReviewError('dart_section_empty')

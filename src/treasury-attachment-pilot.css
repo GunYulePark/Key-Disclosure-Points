@@ -67,7 +67,8 @@
 .treasury-pilot-version a time { color: #52656a; font-size: 11px; }
 .treasury-pilot-state { color: #334c53; }
 .treasury-pilot-reflected, .treasury-pilot-attached { color: #186450; }
-.treasury-pilot-correction_candidate { color: #855117; }
+.treasury-pilot-correction_candidate,
+.treasury-pilot-historical_missing { color: #855117; }
 .treasury-pilot-action { margin-top: 8px; color: #855117; font-weight: 600; }
 
 .treasury-pilot a {
@@ -83,6 +84,9 @@
 
 .treasury-pilot details { margin-top: 7px; font-size: 12px; }
 .treasury-pilot summary { cursor: pointer; color: #176457; }
+.treasury-pilot-holdings summary { font-weight: 600; }
+.treasury-pilot-holdings p { margin-top: 5px; }
+.treasury-pilot-eb { margin: 5px 0 0; }
 .treasury-pilot-history { margin: 5px 0 0; }
 .treasury-pilot-sources { margin-bottom: 0; }
 

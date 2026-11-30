@@ -4,17 +4,21 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from calendar import monthrange
 from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode
 
-from collector import COMPANIES, KST, ROOT, CollectionError, decode, digest, fetch, write_json
+from collector import COMPANIES, KST, ROOT, CollectionError, collect_filings, decode, digest, fetch, write_json
+from treasury_holdings import review_holdings
 
 EFFECTIVE = date(2026, 6, 30)
 MAIN = 'https://dart.fss.or.kr/dsaf001/main.do?'
 REPORT_NAMES = {'half': '반기보고서', 'annual': '사업보고서', 'quarter': '분기보고서'}
 ATTACHMENT = '자기주식보고서'
+REGULAR_PREFIX = r'(?:\[([^\]]+)\]\s*)?(반기보고서|사업보고서|분기보고서)\s*\('
+REGULAR_REPORT = re.compile(REGULAR_PREFIX + r'(\d{4})\.(\d{2})\)')
 SOURCES = [
     {'label': '자본시장법 시행령 제176조의2 제6항', 'url': 'https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030950913'},
     {'label': '금감원 설명회 PDF 17쪽 · 보고서별 첨부', 'url': 'https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=dafd3c349b224fa6813346e772240a62&fileSn=1#page=17'},
@@ -142,6 +146,37 @@ def assess(kind, period_end, receipt_date, held, attachments, *, is_latest=False
     return 'correction_candidate', None
 
 
+def discovered_cases(rows):
+    report_kinds = {label: kind for kind, label in REPORT_NAMES.items()}
+    groups = {}
+    for row in rows:
+        match = REGULAR_REPORT.fullmatch(row['title'])
+        if not match:
+            if re.match(REGULAR_PREFIX, row['title']):
+                raise CollectionError('unrecognized_regular_report_period')
+            continue
+        marker, report, year, month = match.groups()
+        year, month = int(year), int(month)
+        period_end = date(year, month, monthrange(year, month)[1])
+        if period_end < EFFECTIVE:
+            continue
+        if (marker not in (None, '기재정정', '첨부정정', '첨부추가') or '철' in row.get('remarks', '')):
+            raise CollectionError('regular_report_validity_unconfirmed')
+        key = (row['company_id'], period_end.isoformat(), report_kinds[report])
+        group = groups.setdefault(key, {'initials': [], 'receipts': set()})
+        group['receipts'].add(row['receipt_no'])
+        if marker is None:
+            group['initials'].append(row['receipt_no'])
+
+    result = []
+    for (company, period_end, kind), group in groups.items():
+        if len(set(group['initials'])) != 1:
+            raise CollectionError('regular_report_original_unconfirmed')
+        result.append({'company': company, 'periodEnd': period_end, 'kind': kind,
+                       'initialReceipt': group['initials'][0], 'discoveredReceipts': sorted(group['receipts'])})
+    return sorted(result, key=lambda case: (case['periodEnd'], list(COMPANIES).index(case['company']), case['kind']))
+
+
 def review_case(spec, request=fetch):
     initial = spec['initialReceipt']
     if not re.fullmatch(r'\d{14}', initial):
@@ -150,18 +185,27 @@ def review_case(spec, request=fetch):
     kind = spec['kind']
     label = REPORT_NAMES[kind]
     period_end = date.fromisoformat(spec['periodEnd'])
-    versions, attachments, initial_hash = read_listing(request(report_url(initial)), initial, company, label)
+    current_raw = request(report_url(initial))
+    versions, attachments, initial_hash = read_listing(current_raw, initial, company, label)
     if initial != min(versions):
         raise ValueError('initial_receipt_mismatch')
+    discovered = spec.get('discoveredReceipts')
+    if discovered is not None and set(discovered) != versions.keys():
+        raise ValueError('collector_history_mismatch')
     latest = max(versions)
     current_hash = initial_hash
     latest_attachments = attachments
     if latest != initial:
-        latest_history, latest_attachments, current_hash = read_listing(request(report_url(latest)), latest, company, label)
+        current_raw = request(report_url(latest))
+        latest_history, latest_attachments, current_hash = read_listing(current_raw, latest, company, label)
         if latest_history != versions or latest_attachments != attachments:
             raise ValueError('filing_history_changed_during_read')
 
     held = spec.get('heldAtPeriodEnd')
+    holdings = None
+    if discovered is not None:
+        holdings = review_holdings(current_raw, latest, period_end, request)
+        held = {'held': True, 'none': False}.get(holdings['status'])
     same_day_correction = any(number != initial and posted == versions[initial] for number, posted in versions.items())
     initial_state, initial_attachment = assess(
         kind, period_end, versions[initial], held, attachments, same_day_corrections=same_day_correction,
@@ -171,13 +215,23 @@ def review_case(spec, request=fetch):
     )
     if latest_state == 'attached' and initial_state == 'correction_candidate':
         latest_state = 'reflected'
+    if (holdings and kind != 'quarter' and held is not True and attachments is not None
+            and latest_state in ('needs_evidence', 'no_holding')):
+        # The dated attachment is an observable fact even if holding or an
+        # EB term needs review. Never use it to resolve that separate issue.
+        observed, document = assess(kind, period_end, versions[latest], True, latest_attachments, is_latest=True)
+        if observed == 'attached':
+            latest_state, latest_attachment = observed, document
+            if (document['marker'] == '추가' and document['postedOn'] > versions[initial].isoformat()
+                    and all(item['postedOn'] > versions[initial].isoformat() for item in attachments)):
+                initial_state, latest_state = 'historical_missing', 'reflected'
 
     def evidence(receipt, state, attachment, source_hash):
         return {'receipt': receipt, 'date': versions[receipt].isoformat(), 'state': state,
                 'url': report_url(receipt), 'attachment': attachment, 'listingSha256': source_hash}
 
     return {'id': spec['company'] + '-' + spec['periodEnd'], 'company': company, 'periodEnd': spec['periodEnd'],
-            'report': label, 'holdingSource': spec.get('holdingSource'),
+            'report': label, 'holdingSource': spec.get('holdingSource'), 'holdings': holdings,
             'initial': evidence(initial, initial_state, initial_attachment, initial_hash),
             'latest': evidence(latest, latest_state, latest_attachment, current_hash),
             'versions': [{'receipt': number, 'date': versions[number].isoformat(), 'url': report_url(number)}
@@ -186,10 +240,23 @@ def review_case(spec, request=fetch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--discover', action='store_true', help='Read public DART lists and derive holding evidence from the latest report.')
     parser.add_argument('--output', type=Path, help='Write a reviewed development snapshot instead of printing it.')
     args = parser.parse_args()
-    specs = json.loads((ROOT / 'research/treasury-attachment-pilot.json').read_text(encoding='utf-8'))
-    result = {'checkedOn': datetime.now(KST).date().isoformat(), 'ruleEffective': EFFECTIVE.isoformat(),
+    today = datetime.now(KST).date().isoformat()
+    pilot = json.loads((ROOT / 'research/treasury-attachment-pilot.json').read_text(encoding='utf-8'))
+    if args.discover:
+        rows = [row for company in COMPANIES for row in collect_filings(company, EFFECTIVE.isoformat(), today)[0]]
+        specs = discovered_cases(rows)
+        expected_originals = {case['initialReceipt'] for case in pilot}
+        if args.output and args.output.is_file():
+            previous = json.loads(args.output.read_text(encoding='utf-8'))
+            expected_originals.update(case['initial']['receipt'] for case in previous['cases'])
+        if not expected_originals <= {case['initialReceipt'] for case in specs}:
+            raise CollectionError('regular_report_coverage_lost')
+    else:
+        specs = pilot
+    result = {'checkedOn': today, 'ruleEffective': EFFECTIVE.isoformat(),
               'ruleSources': SOURCES, 'cases': [review_case(spec) for spec in specs]}
     if args.output:
         write_json(args.output, result)
