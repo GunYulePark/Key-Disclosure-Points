@@ -1,5 +1,12 @@
 # 개발 진행 상황
 
+## 2026-11-30 — 평일 공개 근거 검토 예약과 배당기준일 대조
+
+- 사용자 승인으로 `main` 등록 커밋 `647009b`에 새 읽기 전용 [검토 workflow](https://github.com/GunYulePark/Key-Disclosure-Points/actions/workflows/review-disclosure-evidence.yml) 한 파일만 추가했다. 한국시간 평일 오전 8시 예정으로 공시 본문·첨부를 대조한다. 기존 수집·Pages 배포 흐름과 별개이며 Python 검토는 LLM·DART API 키 없이 실행된다. GitHub 내장 토큰은 읽기 전용이다. 결과는 Actions 요약과 30일 보관 JSON 파일에 남는다.
+- GitHub [최초 실행](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/46355748912)과 [직전 결과 복원 후 재실행](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/46356120966)이 성공했다. 두 실행의 공개 결과 파일 생성과 등록 커밋이 Pages 배포를 시작하지 않은 점을 확인했다. 기존 정기 수집은 활성 상태이며 2026-11-30 운영 스냅샷의 Gemini는 `needs_key`, 호출 0회다. 기존 선택 모델은 `gemini-3.8-flash`로 설정되어 있다. 모델 호출·무료 할당량은 키 등록 후 실제로 확인해야 한다.
+- 개발판 `#cases-dividend`에서 3사 2026년 지배구조 핵심지표, 2026년 3분기 정관 인용, 배당액 공시일·확정일·기준일을 대조했다. 종근당은 제42조 제2항 정관 인용을 P1 기제출 정정 검토로, 홀딩스는 실제 적용을 이미 반영으로, 경보제약은 P1 다음 결산 절차 검토로 표시한다.
+- 2027년 제출분에 신설되는 결산배당 정보의 주총 6주 전 공시 여부 설명은 기존 예측가능성 지표 및 2025년 결산의 실제 공시일과 별도로 표시한다. Python 106개, TypeScript, 개발판 빌드와 1440·768·390px의 회사 필터·원문 링크·날짜 계산을 검증했다. 배당은 현재 대조한 공개 사례에 고정되어 있고 새 배당·주총 공시 후보 연결은 후속이다.
+
 ## 2026-11-30 — 정기공시 발견과 기준일 자기주식 근거
 
 - 기존 DART 목록 수집기를 사용하는 개발 명령 `treasury_attachment_review.py --discover`를 추가했다. 2026.06.30 이후 기준일에 해당하는 3사 사업·반기·분기보고서를 발견하고 회사·기간·보고서 유형별로 묶는다. 목록과 실제 접수 이력이 달라지거나 기존 기간의 최초 접수가 사라지면 마지막 스냅샷을 유지한다.

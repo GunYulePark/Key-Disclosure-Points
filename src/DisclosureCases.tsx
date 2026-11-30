@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import DividendReview from "./DividendReview";
 import caseData from "./disclosure-cases.json";
 import "./disclosure-cases.css";
 
@@ -93,6 +94,7 @@ export default function DisclosureCases() {
             <SourceLinks sources={example.sources} />
           </div>)}
         </section>
+        {item.id === "dividend" && <DividendReview company={company}/>}
         <section className="case-section">
           <h3>회사별 점검</h3>
           <dl className="case-checks">

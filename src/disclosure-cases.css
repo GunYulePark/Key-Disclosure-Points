@@ -190,6 +190,26 @@
   margin: 0;
 }
 
+.dividend-review .case-example + .case-example {
+  margin-top: 16px;
+}
+
+.dividend-review .case-example > p {
+  margin: 8px 0;
+}
+
+.dividend-review .dividend-action {
+  color: #855117;
+}
+
+.dividend-review .dividend-confirmed {
+  color: #186450;
+}
+
+.dividend-dates {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 @media (max-width: 600px) {
   .case-card {
     padding: 16px;

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "ckd",
+    "company": "종근당",
+    "charter": {
+      "method": "board",
+      "adoptedOn": "2024-03-28",
+      "label": "공개 정관 제42조 제2항 · 15쪽",
+      "url": "https://dart.fss.or.kr/report/download.do?dcmNo=11413140&flNm=%EC%B2%A8%EB%B6%801.+%EC%A0%95%EA%B4%80.pdf"
+    },
+    "quarter": {
+      "method": "year_end",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=100&offset=5028350&length=20400&dtd=dart4.xsd"
+    },
+    "governance": {
+      "indicator": "X",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601800818&dcmNo=11413142&eleId=0&offset=0&length=0&dtd=HTML"
+    },
+    "dividend": {
+      "perShareWon": 500,
+      "disclosedOn": "2026-03-11",
+      "confirmedOn": "2026-03-26",
+      "recordDate": "2025-12-31",
+      "decisionUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800880&dcmNo=11107787&eleId=0&offset=0&length=0&dtd=HTML",
+      "meetingUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML",
+      "recordNoticeUrl": null
+    },
+    "nextAction": "회사 최종 정관을 확인해 다음 사업보고서의 제42조 제2항 인용을 맞추고, 기제출 3분기 정정 범위를 검토합니다. 다음 결산은 이사회 기준일 결정·2주 전 공고와 배당액 공시 일정을 함께 준비합니다."
+  },
+  {
+    "id": "hold",
+    "company": "종근당홀딩스",
+    "charter": {
+      "method": "board",
+      "adoptedOn": "2024-03-28",
+      "label": "공개 정관 반영 이력 · 세부원칙 1-4",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601801195&dcmNo=11413711&eleId=0&offset=0&length=0&dtd=HTML"
+    },
+    "quarter": {
+      "method": "board",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=106&offset=2124610&length=21090&dtd=dart4.xsd"
+    },
+    "governance": {
+      "indicator": "O",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601801195&dcmNo=11413711&eleId=0&offset=0&length=0&dtd=HTML"
+    },
+    "dividend": {
+      "perShareWon": 1400,
+      "disclosedOn": "2026-02-25",
+      "confirmedOn": "2026-03-26",
+      "recordDate": "2026-03-31",
+      "decisionUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML",
+      "meetingUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
+      "recordNoticeUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225800628"
+    },
+    "nextAction": "이미 적용한 배당액 확정 후 기준일 방식을 유지하고, 2027년 지배구조보고서에는 결산배당 금액을 언제 공시했는지 근거와 함께 기록합니다."
+  },
+  {
+    "id": "kb",
+    "company": "경보제약",
+    "charter": {
+      "method": "board",
+      "adoptedOn": "2024-03-26",
+      "label": "공개 정관 반영 이력 · 세부원칙 1-4",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601801393&dcmNo=11413978&eleId=0&offset=0&length=0&dtd=HTML"
+    },
+    "quarter": {
+      "method": "board",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=52&offset=717733&length=20502&dtd=dart4.xsd"
+    },
+    "governance": {
+      "indicator": "X",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601801393&dcmNo=11413978&eleId=0&offset=0&length=0&dtd=HTML"
+    },
+    "dividend": {
+      "perShareWon": 50,
+      "disclosedOn": "2026-02-24",
+      "confirmedOn": "2026-03-26",
+      "recordDate": "2025-12-31",
+      "decisionUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML",
+      "meetingUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML",
+      "recordNoticeUrl": null
+    },
+    "nextAction": "다음 결산에서 기존 제42조를 활용해 배당액 확정 후 기준일을 두는 방안을 검토하고, 실행한 날짜와 근거를 사업보고서 및 지배구조보고서에 반영합니다."
+  }
+]
