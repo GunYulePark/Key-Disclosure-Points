@@ -210,6 +210,40 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.dividend-filings details {
+  margin-top: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.dividend-filings summary {
+  cursor: pointer;
+  color: #176457;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.dividend-filings-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+}
+
+.dividend-filings-list > li {
+  padding: 9px 0 2px;
+  border-top: 1px solid var(--line);
+}
+
+.dividend-filings-list time,
+.dividend-filings-list > li > a {
+  font-size: 12px;
+}
+
+.dividend-filings-list > li > a {
+  color: #176457;
+}
+
 @media (max-width: 600px) {
   .case-card {
     padding: 16px;

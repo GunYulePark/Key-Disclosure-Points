@@ -1,0 +1,633 @@
+{
+  "checkedOn": "2026-11-30",
+  "coverageStart": "2025-12-01",
+  "newReceipts": [],
+  "changedReceipts": [],
+  "filings": [
+    {
+      "receipt": "20260601801393",
+      "companyId": "kb",
+      "company": "경보제약",
+      "title": "기업지배구조보고서공시",
+      "kind": "governance",
+      "scope": "own",
+      "filedOn": "2026-06-01",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260601801393",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260601801393"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601801393&dcmNo=11413978&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260601801195",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "기업지배구조보고서공시",
+      "kind": "governance",
+      "scope": "own",
+      "filedOn": "2026-06-01",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260601801195",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260601801195"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601801195&dcmNo=11413711&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260601800818",
+      "companyId": "ckd",
+      "company": "종근당",
+      "title": "기업지배구조보고서공시",
+      "kind": "governance",
+      "scope": "own",
+      "filedOn": "2026-06-01",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260601800818",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260601800818"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601800818&dcmNo=11413142&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260326803185",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "정기주주총회결과",
+      "kind": "meeting_result",
+      "scope": "own",
+      "filedOn": "2026-03-26",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326803185",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": "passed",
+      "charterArticles": [
+        "제28조"
+      ],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": "2026-03-26",
+      "version": "current",
+      "family": [
+        "20260326803185"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [
+        "20260225003126",
+        "20260225800635"
+      ],
+      "links": [
+        {
+          "receipt": "20260225003126",
+          "relation": "dart_related",
+          "citedReceipt": "20260225003126"
+        },
+        {
+          "receipt": "20260225800635",
+          "relation": "dart_related",
+          "citedReceipt": "20260225800635"
+        }
+      ]
+    },
+    {
+      "receipt": "20260326802440",
+      "companyId": "kb",
+      "company": "경보제약",
+      "title": "정기주주총회결과",
+      "kind": "meeting_result",
+      "scope": "own",
+      "filedOn": "2026-03-26",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326802440",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": "passed",
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": "2026-03-26",
+      "version": "current",
+      "family": [
+        "20260326802440"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [
+        "20251212800679",
+        "20260224801313",
+        "20260225004961"
+      ],
+      "links": [
+        {
+          "receipt": "20251212800679",
+          "relation": "dart_related",
+          "citedReceipt": "20251212800679"
+        },
+        {
+          "receipt": "20260224801313",
+          "relation": "dart_related",
+          "citedReceipt": "20260224801313"
+        },
+        {
+          "receipt": "20260225004961",
+          "relation": "dart_related",
+          "citedReceipt": "20260225004961"
+        }
+      ]
+    },
+    {
+      "receipt": "20260326801137",
+      "companyId": "ckd",
+      "company": "종근당",
+      "title": "정기주주총회결과",
+      "kind": "meeting_result",
+      "scope": "own",
+      "filedOn": "2026-03-26",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326801137",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": "mentioned",
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": "2026-03-26",
+      "version": "current",
+      "family": [
+        "20260326801137"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [
+        "20260311003926",
+        "20260311800880"
+      ],
+      "links": [
+        {
+          "receipt": "20260311003926",
+          "relation": "dart_related",
+          "citedReceipt": "20260311003926"
+        },
+        {
+          "receipt": "20260311800880",
+          "relation": "dart_related",
+          "citedReceipt": "20260311800880"
+        }
+      ]
+    },
+    {
+      "receipt": "20260311800881",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "현금ㆍ현물배당결정 (자회사의 주요경영사항)",
+      "kind": "dividend",
+      "scope": "subsidiary",
+      "filedOn": "2026-03-11",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311800881",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260311800881"
+      ],
+      "sources": [],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260311800880",
+      "companyId": "ckd",
+      "company": "종근당",
+      "title": "현금ㆍ현물배당결정",
+      "kind": "dividend",
+      "scope": "own",
+      "filedOn": "2026-03-11",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311800880",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": "결산",
+      "recordDate": "2025-12-31",
+      "meetingDate": "2026-03-26",
+      "version": "current",
+      "family": [
+        "20260311800880"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800880&dcmNo=11107787&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [
+        "20251211800218"
+      ],
+      "links": [
+        {
+          "receipt": "20251211800218",
+          "relation": "dart_related",
+          "citedReceipt": "20251211800218"
+        }
+      ]
+    },
+    {
+      "receipt": "20260311003926",
+      "companyId": "ckd",
+      "company": "종근당",
+      "title": "주주총회소집공고",
+      "kind": "meeting_notice",
+      "scope": "own",
+      "filedOn": "2026-03-11",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311003926",
+      "marker": null,
+      "remarks": "",
+      "withdrawn": false,
+      "charter": "proposal",
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260311003926"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd",
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=15&offset=37667&length=1093859&dtd=dart4.xsd"
+      ],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260225800635",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "현금ㆍ현물배당결정",
+      "kind": "dividend",
+      "scope": "own",
+      "filedOn": "2026-02-25",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225800635",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": "결산",
+      "recordDate": "2026-03-31",
+      "meetingDate": "2026-03-26",
+      "version": "current",
+      "family": [
+        "20260225800635"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [
+        "20260225800628"
+      ],
+      "links": [
+        {
+          "receipt": "20260225800628",
+          "relation": "dart_related",
+          "citedReceipt": "20260225800628"
+        }
+      ]
+    },
+    {
+      "receipt": "20260225800628",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정",
+      "kind": "record",
+      "scope": "own",
+      "filedOn": "2026-02-25",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225800628",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": "결산",
+      "recordDate": "2026-03-31",
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260225800628"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [],
+      "links": [
+        {
+          "receipt": "20260225800635",
+          "relation": "matching_record",
+          "citedReceipt": null
+        }
+      ]
+    },
+    {
+      "receipt": "20260225004961",
+      "companyId": "kb",
+      "company": "경보제약",
+      "title": "주주총회소집공고",
+      "kind": "meeting_notice",
+      "scope": "own",
+      "filedOn": "2026-02-25",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225004961",
+      "marker": null,
+      "remarks": "",
+      "withdrawn": false,
+      "charter": "proposal",
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260225004961"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd",
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=15&offset=39988&length=66574&dtd=dart4.xsd"
+      ],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260225003126",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "주주총회소집공고",
+      "kind": "meeting_notice",
+      "scope": "own",
+      "filedOn": "2026-02-25",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225003126",
+      "marker": null,
+      "remarks": "",
+      "withdrawn": false,
+      "charter": "proposal",
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260225003126"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd",
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=15&offset=49658&length=160642&dtd=dart4.xsd"
+      ],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260224801324",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "현금ㆍ현물배당결정 (자회사의 주요경영사항)",
+      "kind": "dividend",
+      "scope": "subsidiary",
+      "filedOn": "2026-02-24",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260224801324",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20260224801324"
+      ],
+      "sources": [],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20260224801313",
+      "companyId": "kb",
+      "company": "경보제약",
+      "title": "현금ㆍ현물배당결정",
+      "kind": "dividend",
+      "scope": "own",
+      "filedOn": "2026-02-24",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260224801313",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": "결산",
+      "recordDate": "2025-12-31",
+      "meetingDate": "2026-03-26",
+      "version": "current",
+      "family": [
+        "20260224801313"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [
+        "20251212800679"
+      ],
+      "links": [
+        {
+          "receipt": "20251212800679",
+          "relation": "dart_related",
+          "citedReceipt": "20251212800679"
+        }
+      ]
+    },
+    {
+      "receipt": "20251212800709",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정 (자회사의 주요경영사항)",
+      "kind": "record",
+      "scope": "subsidiary",
+      "filedOn": "2025-12-12",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251212800709",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20251212800709"
+      ],
+      "sources": [],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20251212800679",
+      "companyId": "kb",
+      "company": "경보제약",
+      "title": "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정",
+      "kind": "record",
+      "scope": "own",
+      "filedOn": "2025-12-12",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251212800679",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": "결산",
+      "recordDate": "2025-12-31",
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20251212800679"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212800679&dcmNo=10921138&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [],
+      "links": [
+        {
+          "receipt": "20260224801313",
+          "relation": "matching_record",
+          "citedReceipt": null
+        }
+      ]
+    },
+    {
+      "receipt": "20251211800723",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정 (자회사의 주요경영사항)",
+      "kind": "record",
+      "scope": "subsidiary",
+      "filedOn": "2025-12-11",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251211800723",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20251211800723"
+      ],
+      "sources": [],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20251211800219",
+      "companyId": "hold",
+      "company": "종근당홀딩스",
+      "title": "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정 (자회사의 주요경영사항)",
+      "kind": "record",
+      "scope": "subsidiary",
+      "filedOn": "2025-12-11",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251211800219",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": null,
+      "recordDate": null,
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20251211800219"
+      ],
+      "sources": [],
+      "relatedReceipts": [],
+      "links": []
+    },
+    {
+      "receipt": "20251211800218",
+      "companyId": "ckd",
+      "company": "종근당",
+      "title": "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정",
+      "kind": "record",
+      "scope": "own",
+      "filedOn": "2025-12-11",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251211800218",
+      "marker": null,
+      "remarks": "유",
+      "withdrawn": false,
+      "charter": null,
+      "charterArticles": [],
+      "dividendType": "결산",
+      "recordDate": "2025-12-31",
+      "meetingDate": null,
+      "version": "current",
+      "family": [
+        "20251211800218"
+      ],
+      "sources": [
+        "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800218&dcmNo=10918594&eleId=0&offset=0&length=0&dtd=HTML"
+      ],
+      "relatedReceipts": [],
+      "links": [
+        {
+          "receipt": "20260311800880",
+          "relation": "matching_record",
+          "citedReceipt": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,21 @@
 import { ArrowUpRight } from "lucide-react";
+import candidates from "./dividend-candidates.json";
 import evidence from "./dividend-evidence.json";
 
 const reference = "https://www.fsc.go.kr/comm/getFile?fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=88091#page=3";
 const showDate = (value: string) => value.replaceAll("-", ".");
+const filingLabels: Record<string, string> = {
+  dividend: "배당결정", record: "배당기준일 결정", meeting_notice: "주총 소집공고",
+  meeting_result: "주총 결과", governance: "기업지배구조보고서",
+};
+const charterLabels: Record<string, string> = {
+  proposal: "정관 변경 안건", mentioned: "정관 안건 결과 확인", passed: "정관 변경 가결 표시",
+};
+const versionLabels: Record<string, string> = {
+  historical: "종전 판본", unverified: "판본 확인 필요", withdrawn: "철회 표시",
+};
+const indexedFilings = new Map(candidates.filings.map(filing => [filing.receipt, filing]));
+const changed = new Set<string>([...candidates.newReceipts, ...candidates.changedReceipts]);
 
 function Source({ url, children }: { url: string; children: React.ReactNode }) {
   return <a href={url} target="_blank" rel="noopener noreferrer">
@@ -10,8 +23,56 @@ function Source({ url, children }: { url: string; children: React.ReactNode }) {
   </a>;
 }
 
+function DividendCandidates({ company }: { company: string }) {
+  const visible = candidates.filings.filter(filing => company === "all" || filing.companyId === company);
+  const own = visible.filter(filing => filing.scope === "own");
+  const subsidiary = visible.filter(filing => filing.scope === "subsidiary");
+  return <section className="case-section dividend-filings" aria-labelledby="dividend-filings-heading">
+    <h3 id="dividend-filings-heading">DART 배당·주총 공시</h3>
+    <details>
+      <summary>본사 공시 {own.length}건</summary>
+      <ul className="dividend-filings-list">
+        {own.map(filing => <li key={filing.receipt}>
+          <div className="case-example-title">
+            <h4>{filing.company} · {filingLabels[filing.kind]}</h4>
+            <time dateTime={filing.filedOn}>{showDate(filing.filedOn)}</time>
+          </div>
+          {filing.version !== "current" && <p>{versionLabels[filing.version]}</p>}
+          {changed.has(filing.receipt) && <p>직전 조회 이후 신규 또는 변경</p>}
+          {filing.charter && <p>
+            {charterLabels[filing.charter]}{filing.charterArticles.length > 0 && " · " + filing.charterArticles.join(" · ")}
+          </p>}
+          {filing.recordDate && <p>배당기준일 {showDate(filing.recordDate)}{filing.dividendType && " · " + filing.dividendType}</p>}
+          <ul className="case-sources">
+            <li><Source url={filing.sources.at(-1) ?? filing.url}>DART 원문 {filing.receipt}</Source></li>
+            {filing.links.map(link => {
+              const reference = indexedFilings.get(link.receipt);
+              if (!reference) return null;
+              const label = link.relation === "dart_related"
+                ? (link.citedReceipt === link.receipt ? "공식 관련공시" : "관련공시 최신 정정본")
+                : "같은 배당기준일";
+              return <li key={link.receipt}><Source url={reference.url}>
+                {label} · {filingLabels[reference.kind]}
+              </Source></li>;
+            })}
+          </ul>
+        </li>)}
+      </ul>
+    </details>
+    {subsidiary.length > 0 && <details>
+      <summary>자회사 관련 공시 {subsidiary.length}건</summary>
+      <ul className="dividend-filings-list">
+        {subsidiary.map(filing => <li key={filing.receipt}>
+          <Source url={filing.url}>{filing.title} · {showDate(filing.filedOn)}</Source>
+          {filing.version !== "current" && <p>{versionLabels[filing.version]}</p>}
+        </li>)}
+      </ul>
+    </details>}
+  </section>;
+}
+
 export default function DividendReview({ company }: { company: string }) {
-  return <section className="case-section dividend-review" aria-labelledby="dividend-review-heading">
+  return <><section className="case-section dividend-review" aria-labelledby="dividend-review-heading">
     <h3 id="dividend-review-heading">정관·배당 실적·지배구조보고서 대조</h3>
     <p>2027년 제출분부터 결산배당 실시 여부와 금액을 주총 6주 전에 공시했는지 기재합니다. 아래 날짜는 2025년 결산의 실제 공시 이력입니다.</p>
     <ul className="case-sources"><li><Source url={reference}>금융위 개정 안내 PDF 3쪽</Source></li></ul>
@@ -52,5 +113,5 @@ export default function DividendReview({ company }: { company: string }) {
         </ul>
       </article>;
     })}
-  </section>;
+  </section><DividendCandidates company={company}/></>;
 }
