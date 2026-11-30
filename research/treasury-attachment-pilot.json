@@ -1,0 +1,15 @@
+[
+  {
+    "company": "ckd", "kind": "half", "periodEnd": "2026-06-30", "initialReceipt": "20260814003547",
+    "heldAtPeriodEnd": true,
+    "holdingSource": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547&dcmNo=11623928"
+  },
+  {
+    "company": "hold", "kind": "half", "periodEnd": "2026-06-30", "initialReceipt": "20260814003989",
+    "heldAtPeriodEnd": true,
+    "holdingSource": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989&dcmNo=11610445"
+  },
+  {"company": "ckd", "kind": "quarter", "periodEnd": "2026-09-30", "initialReceipt": "20261116001990"},
+  {"company": "hold", "kind": "quarter", "periodEnd": "2026-09-30", "initialReceipt": "20261116002123"},
+  {"company": "kb", "kind": "quarter", "periodEnd": "2026-09-30", "initialReceipt": "20261116001891"}
+]

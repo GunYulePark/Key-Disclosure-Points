@@ -1,0 +1,91 @@
+.treasury-pilot {
+  margin: 18px 0 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #52656a;
+}
+
+.treasury-pilot h4,
+.treasury-pilot h5 {
+  margin: 0;
+  color: #273d44;
+  font-size: 15px;
+}
+
+.treasury-pilot > p { margin-top: 5px; }
+
+.treasury-pilot-cases,
+.treasury-pilot-history,
+.treasury-pilot-sources {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.treasury-pilot-cases {
+  display: grid;
+  gap: 8px;
+}
+
+.treasury-pilot-cases > li {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.treasury-pilot-case-title,
+.treasury-pilot-sources,
+.treasury-pilot-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.treasury-pilot h5 { font-size: 14px; }
+.treasury-pilot-case-title span { font-size: 12px; }
+
+.treasury-pilot-versions {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0 0;
+}
+
+.treasury-pilot-versions.has-revisions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.treasury-pilot-version {
+  padding: 9px 11px;
+  background: #f4f7f7;
+  border-radius: 5px;
+}
+
+.treasury-pilot-version dt { font-size: 12px; }
+.treasury-pilot-version dd { display: grid; justify-items: start; gap: 2px; margin: 4px 0 0; }
+.treasury-pilot-version a time { color: #52656a; font-size: 11px; }
+.treasury-pilot-state { color: #334c53; }
+.treasury-pilot-reflected, .treasury-pilot-attached { color: #186450; }
+.treasury-pilot-correction_candidate { color: #855117; }
+.treasury-pilot-action { margin-top: 8px; color: #855117; font-weight: 600; }
+
+.treasury-pilot a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  color: #176457;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.treasury-pilot details { margin-top: 7px; font-size: 12px; }
+.treasury-pilot summary { cursor: pointer; color: #176457; }
+.treasury-pilot-history { margin: 5px 0 0; }
+.treasury-pilot-sources { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  .treasury-pilot-versions.has-revisions { grid-template-columns: 1fr; }
+}

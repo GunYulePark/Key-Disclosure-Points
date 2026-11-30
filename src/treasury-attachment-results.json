@@ -1,0 +1,199 @@
+{
+  "checkedOn": "2026-11-30",
+  "ruleEffective": "2026-06-30",
+  "ruleSources": [
+    {
+      "label": "자본시장법 시행령 제176조의2 제6항",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030950913"
+    },
+    {
+      "label": "금감원 설명회 PDF 17쪽 · 보고서별 첨부",
+      "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=dafd3c349b224fa6813346e772240a62&fileSn=1#page=17"
+    }
+  ],
+  "cases": [
+    {
+      "id": "ckd-2026-06-30",
+      "company": "종근당",
+      "periodEnd": "2026-06-30",
+      "report": "반기보고서",
+      "holdingSource": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547&dcmNo=11623928",
+      "initial": {
+        "receipt": "20260814003547",
+        "date": "2026-08-14",
+        "state": "correction_candidate",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547",
+        "attachment": null,
+        "listingSha256": "c16dc938d572f7a5561e8fc9fb9ff40f7924cc6a534d365f795cb4a35ab6d9a5"
+      },
+      "latest": {
+        "receipt": "20261022000500",
+        "date": "2026-10-22",
+        "state": "reflected",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500",
+        "attachment": {
+          "postedOn": "2026-10-22",
+          "marker": "추가",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547&dcmNo=11623928"
+        },
+        "listingSha256": "a1a63347d21992a1a544dab5c09d05f9169df30d18c1bab3d040d4cce707ae2e"
+      },
+      "versions": [
+        {
+          "receipt": "20260814003547",
+          "date": "2026-08-14",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547"
+        },
+        {
+          "receipt": "20261022000303",
+          "date": "2026-10-22",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000303"
+        },
+        {
+          "receipt": "20261022000477",
+          "date": "2026-10-22",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000477"
+        },
+        {
+          "receipt": "20261022000500",
+          "date": "2026-10-22",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500"
+        }
+      ]
+    },
+    {
+      "id": "hold-2026-06-30",
+      "company": "종근당홀딩스",
+      "periodEnd": "2026-06-30",
+      "report": "반기보고서",
+      "holdingSource": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989&dcmNo=11610445",
+      "initial": {
+        "receipt": "20260814003989",
+        "date": "2026-08-14",
+        "state": "correction_candidate",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989",
+        "attachment": null,
+        "listingSha256": "b9e219c592ea7a7447c100365c368116552bdf0fec14aaf3b12a35ecbba94bc1"
+      },
+      "latest": {
+        "receipt": "20261012000414",
+        "date": "2026-10-12",
+        "state": "reflected",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000414",
+        "attachment": {
+          "postedOn": "2026-10-12",
+          "marker": "추가",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989&dcmNo=11610445"
+        },
+        "listingSha256": "34d0e16d009cbf95cda626d2d73df8fcfaaf042cea3f4d5e2956e7fcce457ee4"
+      },
+      "versions": [
+        {
+          "receipt": "20260814003989",
+          "date": "2026-08-14",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989"
+        },
+        {
+          "receipt": "20261012000414",
+          "date": "2026-10-12",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000414"
+        }
+      ]
+    },
+    {
+      "id": "ckd-2026-09-30",
+      "company": "종근당",
+      "periodEnd": "2026-09-30",
+      "report": "분기보고서",
+      "holdingSource": null,
+      "initial": {
+        "receipt": "20261116001990",
+        "date": "2026-11-16",
+        "state": "quarter_exempt",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001990",
+        "attachment": null,
+        "listingSha256": "bb1754b5c4a171d87eb2d9105e6c143afc23cc3600751d8c88ea074f24953e93"
+      },
+      "latest": {
+        "receipt": "20261116002243",
+        "date": "2026-11-16",
+        "state": "quarter_exempt",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002243",
+        "attachment": null,
+        "listingSha256": "f114e5148213e1efa15e72b53bde89b665a9b4c32d5847814ced512e85cf7a65"
+      },
+      "versions": [
+        {
+          "receipt": "20261116001990",
+          "date": "2026-11-16",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001990"
+        },
+        {
+          "receipt": "20261116002243",
+          "date": "2026-11-16",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002243"
+        }
+      ]
+    },
+    {
+      "id": "hold-2026-09-30",
+      "company": "종근당홀딩스",
+      "periodEnd": "2026-09-30",
+      "report": "분기보고서",
+      "holdingSource": null,
+      "initial": {
+        "receipt": "20261116002123",
+        "date": "2026-11-16",
+        "state": "quarter_exempt",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002123",
+        "attachment": null,
+        "listingSha256": "7c6ae44a71b8afa241e9df0b88eb5d111005dfc53ce1d77b393fea09e0a1070c"
+      },
+      "latest": {
+        "receipt": "20261116002123",
+        "date": "2026-11-16",
+        "state": "quarter_exempt",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002123",
+        "attachment": null,
+        "listingSha256": "7c6ae44a71b8afa241e9df0b88eb5d111005dfc53ce1d77b393fea09e0a1070c"
+      },
+      "versions": [
+        {
+          "receipt": "20261116002123",
+          "date": "2026-11-16",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002123"
+        }
+      ]
+    },
+    {
+      "id": "kb-2026-09-30",
+      "company": "경보제약",
+      "periodEnd": "2026-09-30",
+      "report": "분기보고서",
+      "holdingSource": null,
+      "initial": {
+        "receipt": "20261116001891",
+        "date": "2026-11-16",
+        "state": "quarter_exempt",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001891",
+        "attachment": null,
+        "listingSha256": "360bf2aa4a3be0a1cafaac39e890b5c05d773fcfe1a34ef9d06bb997ca2d943d"
+      },
+      "latest": {
+        "receipt": "20261116001891",
+        "date": "2026-11-16",
+        "state": "quarter_exempt",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001891",
+        "attachment": null,
+        "listingSha256": "360bf2aa4a3be0a1cafaac39e890b5c05d773fcfe1a34ef9d06bb997ca2d943d"
+      },
+      "versions": [
+        {
+          "receipt": "20261116001891",
+          "date": "2026-11-16",
+          "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001891"
+        }
+      ]
+    }
+  ]
+}
