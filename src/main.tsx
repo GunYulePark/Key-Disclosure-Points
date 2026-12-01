@@ -1,6 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import Desk from './Desk';
 import './style.css';
+import './finding-evidence.css';
+import './case-followups.css';
 import './treasury.css';
 import './treasury-responsive.css';
 import './rule-reviews.css';

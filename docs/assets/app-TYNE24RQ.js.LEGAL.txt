@@ -74,7 +74,9 @@ lucide-react/dist/esm/icons/layout-dashboard.mjs:
 lucide-react/dist/esm/icons/library.mjs:
 lucide-react/dist/esm/icons/menu.mjs:
 lucide-react/dist/esm/icons/radio.mjs:
+lucide-react/dist/esm/icons/rotate-ccw-clock.mjs:
 lucide-react/dist/esm/icons/rotate-cw.mjs:
+lucide-react/dist/esm/icons/scale.mjs:
 lucide-react/dist/esm/icons/search.mjs:
 lucide-react/dist/esm/icons/shield-check.mjs:
 lucide-react/dist/esm/icons/x.mjs:

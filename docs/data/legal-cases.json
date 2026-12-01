@@ -1,0 +1,47 @@
+[
+  {
+    "id": "kb-product-permit-2025",
+    "title": "경보제약 품목허가 취소처분 사건",
+    "lastReviewedOn": "2026-11-16",
+    "latestStage": "집행정지 재인용 · 본안 항소심 진행 기재",
+    "stayEnd": "항소심 본안 판결 선고일로부터 30일. 선고일과 실제 종료일은 확인되지 않았습니다.",
+    "correction": "2026년 9월 30일 경보제약·홀딩스 정정 수시공시에서 집행정지 인용 경과를 확인했습니다.",
+    "reporting": "경보제약 3분기 제재 절은 재인용까지 기재했습니다. 홀딩스의 선정 제재 절에서는 2025년 인용까지 확인됐습니다.",
+    "tracks": [
+      {"companyId":"kb","company":"경보제약","familyOriginal":"20250612000379","reviewedNotice":"20260930000336","reviewedReport":"20261116001891","reportPeriod":"2026.09"},
+      {"companyId":"hold","company":"종근당홀딩스","familyOriginal":"20250612800448","reviewedNotice":"20260930800443","reviewedReport":"20261116002123","reportPeriod":"2026.09"}
+    ],
+    "events": [
+      {
+        "date":"2025-06-12","dateLabel":"최초 공시","title":"집행정지 신청·취소소송 대응 예정",
+        "description":"경보제약이 품목허가 취소처분에 대한 대응 방침을 공시했습니다.",
+        "sources":[{"findingId":"KB-2025-STAY","receipt":"20250612000379","label":"경보제약 최초 공시"}]
+      },
+      {
+        "date":"2025-06-18","dateLabel":"법원 결정일","title":"처분 효력 잠정정지",
+        "description":"경보제약은 법원이 본 집행정지 결정 때까지 처분 효력을 일시 정지했다고 기재했습니다.",
+        "sources":[{"findingId":"KB-2025-STAY","receipt":"20250709000454","label":"7월 정정 공시의 정정 전 경과"}]
+      },
+      {
+        "date":"2025-07-09","dateLabel":"법원 결정일","title":"집행정지 인용",
+        "description":"경보제약이 품목허가 취소처분에 대한 최초 집행정지 인용을 공시했습니다.",
+        "sources":[{"findingId":"KB-2025-STAY","receipt":"20250709000454","label":"경보제약 7월 정정 공시"}]
+      },
+      {
+        "date":"2026-08-31","dateLabel":"판결문 송달일","title":"제1심 원고 패소 · 항소",
+        "description":"제1심 판결문 송달, 항소 제기, 집행정지 재신청 예정이 양사 수시공시에 기재됐습니다.",
+        "sources":[{"findingId":"KB-FOLLOWUP","receipt":"20260831001253","label":"경보제약 8월 정정 공시"},{"findingId":"HOLD-KB-FOLLOWUP","receipt":"20260831800474","label":"홀딩스 8월 정정 공시"}]
+      },
+      {
+        "date":"2026-09-29","dateLabel":"법원 결정일","title":"집행정지 재인용",
+        "description":"9월 29일 재인용 결정이 기재됐습니다. 양사의 9월 30일 정정 공시에는 결정문 송달과 종료 조건이 실렸습니다.",
+        "sources":[{"findingId":"KB-Q3-LEGAL","receipt":"20261116001891","label":"경보제약 3분기 제재 절 · 결정일"},{"findingId":"KB-FOLLOWUP","receipt":"20260930000336","label":"경보제약 9월 정정 공시 · 종료 조건"},{"findingId":"HOLD-KB-FOLLOWUP","receipt":"20260930800443","label":"홀딩스 9월 정정 공시 · 종료 조건"}]
+      },
+      {
+        "date":"2026-11-16","dateLabel":"정기보고서 접수일","title":"3분기 제재 절의 반영 범위 대조",
+        "description":"경보제약은 재인용과 항소심 진행을 기재했습니다. 홀딩스의 선정 제재 절에서는 2025년 집행정지 인용까지만 확인됐습니다.",
+        "sources":[{"findingId":"HOLD-KB-Q3-LEGAL","receipt":"20261116001891","label":"경보제약 3분기 제재 절"},{"findingId":"HOLD-KB-Q3-LEGAL","receipt":"20261116002123","label":"홀딩스 3분기 제재 절"}]
+      }
+    ]
+  }
+]

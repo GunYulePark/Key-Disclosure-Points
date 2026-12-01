@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-23",
+  "asOf": "2026-12-01",
   "ruleVersion": "0.3.0",
   "findings": [
     {
@@ -336,6 +336,35 @@
           "region": "2026Q3_selected_section",
           "location": "3. 제재 등과 관련된 사항",
           "excerpt": "과받았습니다. 2024년 2월 28일 항소하였습니다. 2026년 9월 17일 상고 접수하였습니다. (2) 행정기관의 제재현황 [요약] 일자 | 제재기관 | 대상자 | 처벌 또는 조치 내용 | 처분 사유 | 근거법령 | 처분 조치에 대한 회사의 이행 현황 | 2021.02.24 | 대전지방식품 의약품안"
+        }
+      ],
+      "origin": "assistant_source_review_2026Q3",
+      "human_review_completed": false,
+      "rule_version": "0.3.0",
+      "candidate": false,
+      "date": "2026-11-16"
+    },
+    {
+      "id": "KB-Q3-TREASURY-NONE",
+      "company_id": "kb",
+      "title": "경보제약 3분기 자기주식 보유 없음 확인",
+      "priority": "P2",
+      "action_type": "반영 확인·계속 점검",
+      "correction_status": "2026년 3분기 공시 본문 확인",
+      "mandatory_edit_confirmed": false,
+      "internal_draft_checked": false,
+      "due_condition": "다음 정기보고서의 기준일과 대조",
+      "facts": {"review_period":"2026.09","scope":"selected_sections"},
+      "instructions": "Ⅴ. 자기주식수의 대시와 같은 절의 ‘나. 자기주식’ 문구를 함께 확인한다. 자기주식보고서의 분기 첨부 기준은 별도로 대조한다.",
+      "evidence": [
+        {
+          "source_key": "20261116001891-7",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=7&offset=32232&length=9624&dtd=dart4.xsd",
+          "sha256": "4ecdd4b53f46b797c5f76dcf8ecdc0d19483f9df98671ba9b633e0c7be7c9532",
+          "receipt_no": "20261116001891",
+          "region": "2026Q3_selected_section",
+          "location": "4. 주식의 총수 등 → Ⅴ. 자기주식수 및 나. 자기주식",
+          "excerpt": "Ⅴ. 자기주식수 | - | - | - | - / 나. 자기주식 해당사항 없습니다."
         }
       ],
       "origin": "assistant_source_review_2026Q3",

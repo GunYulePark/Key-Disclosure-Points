@@ -1,0 +1,380 @@
+[
+  {
+    "id": "KB-H1-TREASURY-NONE",
+    "company_id": "kb",
+    "title": "반기 자기주식 보유 없음과 첨부 대상 대조",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "공개 공시 기준 검토",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "선정 표·첨부 목록"
+    },
+    "instructions": "기준일의 자기주식 보유 여부로 첨부 대상을 검토한다. 표의 대시와 보유 없음 문구를 함께 확인한다.",
+    "evidence": [
+      {
+        "source_key": "20260814003323-stock",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=7&offset=31111&length=9384&dtd=dart4.xsd",
+        "sha256": "1f6bc47e93efab8465ca7f0d1d1a577ef5078b63cc28947ffb0139768ea823ee",
+        "receipt_no": "20260814003323",
+        "region": "current_body",
+        "location": "Ⅰ. 회사의 개요 → 4. 주식의 총수 등 → Ⅴ. 자기주식수 및 나. 자기주식",
+        "excerpt": "Ⅴ. 자기주식수 | - | - | - | - / 나. 자기주식 해당사항 없습니다."
+      },
+      {
+        "source_key": "20260814003323-list",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003323",
+        "sha256": "021d5f09116e8d637af5744d800fe73774a111244c06781c57b1977b04579eac",
+        "receipt_no": "20260814003323",
+        "region": "current_body",
+        "location": "DART 첨부 목록 → 2026.08.14 반기검토보고서",
+        "excerpt": "2026.08.14 반기검토보고서"
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2026-08-14"
+  },
+  {
+    "id": "HOLD-KB-Q1-PIPELINE",
+    "company_id": "hold",
+    "title": "1분기 연구개발 표에서 단일제 진행 단계 대조",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 기재 확인 · 이후 발매일 별도 대조",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "두 회사의 선정 연구개발 절"
+    },
+    "instructions": "제품별 계획·허가·실제 발매를 구분한다. 이후 보고서를 비교할 때 단일제 행과 동일 품목인지 확인한다.",
+    "evidence": [
+      {
+        "source_key": "20260515002752-section-15",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002752&dcmNo=11387789&eleId=15&offset=398776&length=425974&dtd=dart4.xsd",
+        "sha256": "3490de047b9dbaf43461f2bb3790f4294a96e8f84e056f76911bcd571271227b",
+        "receipt_no": "20260515002752",
+        "region": "current_body",
+        "location": "Ⅱ. 사업의 내용 → 6. 주요계약 및 연구개발활동 → 주요 종속회사 경보제약",
+        "excerpt": "개량신약 | SGLT-2 inhibitor 단일제 | 당뇨 | 2022년 | 임상1상 완료"
+      },
+      {
+        "source_key": "20260515001275-section-15",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515001275&dcmNo=11383784&eleId=15&offset=165281&length=81634&dtd=dart4.xsd",
+        "sha256": "cf334578f88f4d493dbfda02d7e76c57858a425e5f7845ab3984125d6af3b8e2",
+        "receipt_no": "20260515001275",
+        "region": "current_body",
+        "location": "Ⅱ. 사업의 내용 → 6. 주요계약 및 연구개발활동 → 연구개발 표",
+        "excerpt": "개량신약 | SGLT-2 inhibitor 단일제 | 당뇨 | 2022년 | 임상1상 완료"
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2026-05-15"
+  },
+  {
+    "id": "CKD-2025-DIVIDEND",
+    "company_id": "ckd",
+    "title": "종근당 2025년 결산배당 결정과 주총 결과 대조",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 배당 공시 및 주총 결과 확인",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "결산배당 관련 3개 공개 공시"
+    },
+    "instructions": "배당기준일, 이사회 결정, 주총 결과를 각각 대조한다. 지급 여부는 후속 지급 자료로 확인한다.",
+    "evidence": [
+      {
+        "source_key": "20251211800218",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800218&dcmNo=10918594&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "8512aaab925653b97ad36da936648f16ef23f71223a2673dce64b8e6ad70bf95",
+        "receipt_no": "20251211800218",
+        "region": "current_body",
+        "location": "배당을 위한 주주명부폐쇄(기준일) 결정 → 기준일·설정 목적",
+        "excerpt": "기준일 | 2025-12-31 / 주주명부폐쇄(기준일) 목적 | 권리주주 확정"
+      },
+      {
+        "source_key": "20260311800880",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800880&dcmNo=11107787&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "6b55d8f4755cec1dca8930a4a6b7d2b6c61b26d97b528cbecf1b5320b46b4b11",
+        "receipt_no": "20260311800880",
+        "region": "current_body",
+        "location": "현금·현물배당 결정 → 3. 1주당 배당금 / 6. 배당기준일",
+        "excerpt": "1주당 배당금(원) | 보통주식 | 500 / 6. 배당기준일 | 2025-12-31"
+      },
+      {
+        "source_key": "20260326801137",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+        "receipt_no": "20260326801137",
+        "region": "current_body",
+        "location": "정기주주총회결과 → 2. 배당의 내용 / 4. 의결권행사기준일",
+        "excerpt": "1주당 배당금(원) | 보통주식 | 기말배당금 | 500 / 배당금총액(원) | 6,588,034,000 / 의결권행사기준일 | 2025-12-31"
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2026-03-26"
+  },
+  {
+    "id": "HOLD-2025-DIVIDEND",
+    "company_id": "hold",
+    "title": "홀딩스 배당기준일과 주총 의결권 기준일 구분",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 배당 공시 및 주총 결과 확인",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "결산배당 관련 3개 공개 공시"
+    },
+    "instructions": "배당기준일, 이사회 결정, 주총 결과를 각각 대조한다. 지급 여부는 후속 지급 자료로 확인한다.",
+    "evidence": [
+      {
+        "source_key": "20260225800628",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "eb580c2c67f17646f4d8b071b92ef6dcad9890fa7c25b9bd2fb5ea544aa36c12",
+        "receipt_no": "20260225800628",
+        "region": "current_body",
+        "location": "배당을 위한 주주명부폐쇄(기준일) 결정 → 기준일·설정 목적",
+        "excerpt": "기준일 | 2026-03-31 / 주주명부폐쇄(기준일) 목적 | 권리주주 확정"
+      },
+      {
+        "source_key": "20260225800635",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "519435d77a22fd9e8c88e50ec8ebfd3872b5d0579f98c258ef4ba088a50136b4",
+        "receipt_no": "20260225800635",
+        "region": "current_body",
+        "location": "현금·현물배당 결정 → 3. 1주당 배당금 / 6. 배당기준일",
+        "excerpt": "1주당 배당금(원) | 보통주식 | 1,400 / 6. 배당기준일 | 2026-03-31"
+      },
+      {
+        "source_key": "20260326803185",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+        "receipt_no": "20260326803185",
+        "region": "current_body",
+        "location": "정기주주총회결과 → 2. 배당의 내용 / 4. 의결권행사기준일",
+        "excerpt": "1주당 배당금(원) | 보통주식 | 기말배당금 | 1,400 / 배당금총액(원) | 6,664,781,200 / 의결권행사기준일 | 2025-12-31"
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2026-03-26"
+  },
+  {
+    "id": "KB-2025-DIVIDEND",
+    "company_id": "kb",
+    "title": "경보제약 2025년 결산배당 결정과 주총 결과 대조",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 배당 공시 및 주총 결과 확인",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "결산배당 관련 3개 공개 공시"
+    },
+    "instructions": "배당기준일, 이사회 결정, 주총 결과를 각각 대조한다. 지급 여부는 후속 지급 자료로 확인한다.",
+    "evidence": [
+      {
+        "source_key": "20251212800679",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212800679&dcmNo=10921138&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "49f677e8f7796c6d7692424213ebb658125fd0290732d5bcc763d8e3c45edb7f",
+        "receipt_no": "20251212800679",
+        "region": "current_body",
+        "location": "배당을 위한 주주명부폐쇄(기준일) 결정 → 기준일·설정 목적",
+        "excerpt": "기준일 | 2025-12-31 / 주주명부폐쇄(기준일) 목적 | 권리주주 확정"
+      },
+      {
+        "source_key": "20260224801313",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "4739d5d6720b8099b3f6ebfe1c1c4c99df746669611d2288e1ec931948d7fce4",
+        "receipt_no": "20260224801313",
+        "region": "current_body",
+        "location": "현금·현물배당 결정 → 3. 1주당 배당금 / 6. 배당기준일",
+        "excerpt": "1주당 배당금(원) | 보통주식 | 50 / 6. 배당기준일 | 2025-12-31"
+      },
+      {
+        "source_key": "20260326802440",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+        "receipt_no": "20260326802440",
+        "region": "current_body",
+        "location": "정기주주총회결과 → 2. 배당의 내용 / 4. 의결권행사기준일",
+        "excerpt": "1주당 배당금(원) | 보통주식 | 기말배당금 | 50 / 배당금총액(원) | 1,195,343,000 / 의결권행사기준일 | 2025-12-31"
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2026-03-26"
+  },
+  {
+    "id": "HOLD-2026-AGM-CHARTER",
+    "company_id": "hold",
+    "title": "홀딩스 정기주총의 이사 임기 조항 변경",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 주총 공시의 정관 변경안 가결 확인",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "선정 주총 가결 안건"
+    },
+    "instructions": "다음 정관·임원 관련 기재를 작성할 때 주총 공시의 제28조 문구와 개별 선임 안건을 각각 대조한다.",
+    "evidence": [
+      {
+        "source_key": "20260326803185",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+        "receipt_no": "20260326803185",
+        "region": "current_body",
+        "location": "정기주주총회결과 → 의안별 찬반 의결권 행사 내역 → 2번 특별결의",
+        "excerpt": "정관 일부 변경의 건(정관 제28조) | 가결 / 이사의 임기는 3년을 초과하지 않는 범위 내에서 주주총회에서 결정한다."
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2026-03-26"
+  },
+  {
+    "id": "CKD-2025-EB",
+    "company_id": "ckd",
+    "title": "교환사채의 교환대상과 자기주식 처분예정 수량 대조",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 발행·처분 결정 공시 확인",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "교환사채권발행 및 자기주식처분 결정"
+    },
+    "instructions": "발행결정 당시 대상 수량과 교환청구 종료일을 기준 자료로 보관한다. 후속 잔량은 각 기준일의 정기보고서로 확인한다.",
+    "evidence": [
+      {
+        "source_key": "20250930000617",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250930000617&dcmNo=10829862&eleId=0&offset=0&length=0&dtd=dart4.xsd",
+        "sha256": "5655a881ad1cb0eb4aa31a79ca9b2e9ab020689d9709bd4c09afdbe72631d867",
+        "receipt_no": "20250930000617",
+        "region": "current_body",
+        "location": "교환사채권발행결정 → 9. 교환에 관한 사항 → 교환대상·교환청구기간",
+        "excerpt": "주식수 | 626,712 / 교환청구기간 종료일 | 2030년 09월 14일"
+      },
+      {
+        "source_key": "20250930000634",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250930000634&dcmNo=10829883&eleId=0&offset=0&length=0&dtd=dart4.xsd",
+        "sha256": "c284e4ca30199bf89ec7bc689914a45533d396381a1bc02cae394e0d505618f2",
+        "receipt_no": "20250930000634",
+        "region": "current_body",
+        "location": "자기주식처분결정 → 1. 처분예정주식 / 5. 처분목적",
+        "excerpt": "처분예정주식(주) | 보통주식 | 626,712"
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2025-09-30"
+  },
+  {
+    "id": "HOLD-2025-EB",
+    "company_id": "hold",
+    "title": "교환사채의 교환대상과 자기주식 처분예정 수량 대조",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 발행·처분 결정 공시 확인",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "교환사채권발행 및 자기주식처분 결정"
+    },
+    "instructions": "발행결정 당시 대상 수량과 교환청구 종료일을 기준 자료로 보관한다. 후속 잔량은 각 기준일의 정기보고서로 확인한다.",
+    "evidence": [
+      {
+        "source_key": "20251015000373",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000373&dcmNo=10841164&eleId=0&offset=0&length=0&dtd=dart4.xsd",
+        "sha256": "60451f6e8c36bc9fbd7bf4c933cc433559f31b4b8468c107b2fb7b14c178b817",
+        "receipt_no": "20251015000373",
+        "region": "current_body",
+        "location": "교환사채권발행결정 → 9. 교환에 관한 사항 → 교환대상·교환청구기간",
+        "excerpt": "주식수 | 249,303 / 교환청구기간 종료일 | 2030년 09월 23일"
+      },
+      {
+        "source_key": "20251015000376",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=0&offset=0&length=0&dtd=dart4.xsd",
+        "sha256": "cb8625ebb5459e5fa4af98108cdb68ed3ec7548149ad75af738042bc71f1b62e",
+        "receipt_no": "20251015000376",
+        "region": "current_body",
+        "location": "자기주식처분결정 → 1. 처분예정주식 / 5. 처분목적",
+        "excerpt": "처분예정주식(주) | 보통주식 | 249,303"
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2025-10-15"
+  },
+  {
+    "id": "KB-2025-STAY",
+    "company_id": "kb",
+    "title": "2025년 품목허가 취소처분 집행정지 경과",
+    "priority": "P2",
+    "action_type": "과거 공시 대조",
+    "correction_status": "당시 집행정지 인용 기재 확인",
+    "mandatory_edit_confirmed": false,
+    "internal_draft_checked": false,
+    "due_condition": "다음 작성본 대조에 활용",
+    "facts": {
+      "scope": "최초 및 정정 영업정지 공시"
+    },
+    "instructions": "집행정지 신청, 잠정정지, 인용, 본안 판결을 사건별로 구분해 후속 공시에 연결한다.",
+    "evidence": [
+      {
+        "source_key": "20250612000379",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612000379&dcmNo=10683752&eleId=0&offset=0&length=0&dtd=dart4.xsd",
+        "sha256": "ffeac68ed7474b1b45bfc8a9235b22ef65a8e45877528551d074bf3426cd5beb",
+        "receipt_no": "20250612000379",
+        "region": "current_body",
+        "location": "영업정지 → 5. 향후대책",
+        "excerpt": "집행정지 신청 및 행정처분 취소 소송을 통해 대응할 예정임"
+      },
+      {
+        "source_key": "20250709000454",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250709000454&dcmNo=10718009&eleId=0&offset=0&length=0&dtd=dart4.xsd",
+        "sha256": "a105ee202ac1f0c0b75b81e7159a3f5aa38a277ba44f00872edd25e7f71ef376",
+        "receipt_no": "20250709000454",
+        "region": "current_body",
+        "location": "정정 영업정지 → 정정사항 및 5. 향후대책",
+        "excerpt": "2025년 7월 9일 법원으로부터 품목허가취소처분에 대한 본 집행정지 인용결정을 받았음."
+      }
+    ],
+    "origin": "historical_public_filing_review",
+    "human_review_completed": false,
+    "rule_version": "0.3.0",
+    "candidate": false,
+    "date": "2025-07-09"
+  }
+]
