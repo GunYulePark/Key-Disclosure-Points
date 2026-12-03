@@ -49,7 +49,7 @@ const ruleNotes: Record<string,string> = {
   FORMAT_PREVIOUS: "종속회사 등 중복상장 관련 항목입니다. 해당 상장·신고 사건이 있을 때 적용조건을 검토합니다.",
   TREASURY_ATTACHMENT: "종근당 3분기 본문은 자기주식 626,712주·4.54%와 EB 주석을 반영했습니다. 종전 반기 예외 지적과 분기 첨부 조건을 구분하세요. PDF 본문·신구조문·별지서식과 실제 공시를 대조한 회사별 적용사항을 확인합니다.",
   INDEPENDENT_DIRECTOR_LABEL: "2026년 7월 23일 시행된 상법 개정에 따라 작성 서식 용어를 확인합니다. 일반 상장회사의 독립이사는 원칙적으로 이사 총수의 3분의 1 이상이며, 인원 요건의 유예와 회사별 예외를 대조합니다.",
-  BIO_GUIDANCE: "규정 근거는 기존 PDF·8월 모범사례 대조 기록입니다. 2026년 3분기 회사별 표·ID 반영을 재확인했습니다. 이력관리 3년·고유 ID·1년 이상 지연·목표시장·계약 조건을 회사별로 확인합니다.",
+  BIO_GUIDANCE: "12월 거래소 수시공시 가이드라인은 임상 결과 수령, 중대한 보완 요구, 기술계약과 마일스톤을 다룹니다. 금융감독원 정기보고서 모범사례에서는 3년 이력·고유 ID·지연·목표시장·계약 조건을 확인합니다.",
 };
 function download(name: string, value: unknown) {
   const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:"application/json;charset=utf-8"}));

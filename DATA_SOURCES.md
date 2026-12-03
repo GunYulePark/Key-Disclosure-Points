@@ -2,6 +2,12 @@
 
 조사일 2026-11-24 / 실제 업로드 0건. 상세 inventory는 민감한 파일명 가능성 때문에 `.local/task00/inventory.json`에만 보관하며 Git/Pages에 올리지 않는다.
 
+## 2026-12-04 — KIND 제약·바이오 포괄공시 가이드라인
+
+[유가증권시장 게시물 11925](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=11925)은 2026.12.03에 게시됐다. KIND 게시물과 첨부 PDF에서 별도의 시행일 또는 경과조치는 확인되지 않았다. [공식 PDF](https://kind.krx.co.kr/external/dst/reference/11925/%EC%9C%A0%EA%B0%80%EC%A6%9D%EA%B6%8C%EC%8B%9C%EC%9E%A5%20%EC%A0%9C%EC%95%BD%EB%B0%94%EC%9D%B4%EC%98%A4%20%ED%8F%AC%EA%B4%84%EA%B3%B5%EC%8B%9C%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8%282026.12%29.pdf)와 사용자가 제공한 PDF 22쪽의 SHA-256은 모두 `3a02d583c31fa74412586527a8d2d55c731c4e148f21ccec597fbcd2226c0527`이다. 코스닥 자료는 별도 게시물 11926이다.
+
+PDF 2, 6–12, 14–18, 20–22쪽의 노란색 변경 표시를 지면에서 확인했다. [페이지별 적용 근거와 3사 점검](src/bio-december-guide.json), [접수 PDF 일치 판별](src/reference-catalog.json)을 등록했다. 페이지 번호는 파일에서 바로 이동할 수 있도록 표지부터 센 PDF 기준이다. 다운로드 원본과 지면 이미지는 로컬 검증용이며 저장소에는 공식 링크와 요약을 저장한다.
+
 ## 2026-11-30 — KIND 기업지배구조보고서 작성 자료
 
 KIND 게시물 11906의 시행일과 적용대상, 전문 PDF 81쪽, 개정 내용 PDF 17쪽을 확인했다. 전문은 SHA-256 `40e4f11ff516e2a472c26251808f167cd38c7496058710740e59fbfbe7bb1cdd`, 개정 내용은 `aab5291fd749a192271a518845863cec35a473f515f432d2a4d705c182410a41`이다. 개발판에는 [쪽별 연결 데이터](src/governance-krx.json)를 저장했다. [개정 통보](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=11906) · [전문](https://kind.krx.co.kr/external/dst/reference/11906/%EA%B8%B0%EC%97%85%EC%A7%80%EB%B0%B0%EA%B5%AC%EC%A1%B0%20%EB%B3%B4%EA%B3%A0%EC%84%9C%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8%20%28%EC%A0%84%EB%AC%B8%29.pdf) · [개정 내용](https://kind.krx.co.kr/external/dst/reference/11906/%EA%B8%B0%EC%97%85%EC%A7%80%EB%B0%B0%EA%B5%AC%EC%A1%B0%EB%B3%B4%EA%B3%A0%EC%84%9C%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8%20%EA%B0%9C%EC%A0%95%20%EB%82%B4%EC%9A%A9.pdf)
