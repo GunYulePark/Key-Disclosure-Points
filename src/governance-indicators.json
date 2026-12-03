@@ -1,0 +1,125 @@
+{
+  "submissionYear": 2026,
+  "rows": [
+    {
+      "label": "주총 소집공고 4주 전 실시",
+      "values": {
+        "ckd": "X",
+        "hold": "O",
+        "kb": "O"
+      }
+    },
+    {
+      "label": "전자투표 실시",
+      "values": {
+        "ckd": "O",
+        "hold": "O",
+        "kb": "O"
+      }
+    },
+    {
+      "label": "주총 집중일 회피",
+      "values": {
+        "ckd": "O",
+        "hold": "O",
+        "kb": "O"
+      }
+    },
+    {
+      "label": "현금배당 예측가능성 제공",
+      "values": {
+        "ckd": "X",
+        "hold": "O",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "배당정책·실시 계획 연 1회 이상 통지",
+      "values": {
+        "ckd": "X",
+        "hold": "X",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "최고경영자 승계정책 마련·운영",
+      "values": {
+        "ckd": "O",
+        "hold": "O",
+        "kb": "O"
+      }
+    },
+    {
+      "label": "위험관리 등 내부통제정책 마련·운영",
+      "values": {
+        "ckd": "X",
+        "hold": "O",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "사외이사가 이사회 의장",
+      "values": {
+        "ckd": "X",
+        "hold": "X",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "집중투표제 채택",
+      "values": {
+        "ckd": "X",
+        "hold": "X",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "주주권익 침해 등 책임자의 임원 선임 방지 정책",
+      "values": {
+        "ckd": "O",
+        "hold": "O",
+        "kb": "O"
+      }
+    },
+    {
+      "label": "이사회 성별 다양성",
+      "values": {
+        "ckd": "O",
+        "hold": "X",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "독립적인 내부감사 지원조직 설치",
+      "values": {
+        "ckd": "X",
+        "hold": "X",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "내부감사기구의 회계·재무 전문가",
+      "values": {
+        "ckd": "O",
+        "hold": "O",
+        "kb": "X"
+      }
+    },
+    {
+      "label": "경영진 없이 외부감사인과 분기별 회의",
+      "values": {
+        "ckd": "O",
+        "hold": "O",
+        "kb": "O"
+      }
+    },
+    {
+      "label": "내부감사기구의 중요정보 접근 절차",
+      "values": {
+        "ckd": "O",
+        "hold": "O",
+        "kb": "O"
+      }
+    }
+  ]
+}

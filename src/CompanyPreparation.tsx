@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import GovernanceIndicators from "./GovernanceIndicators";
 import data from "./company-preparation.json";
 import "./company-preparation.css";
 
@@ -14,6 +15,7 @@ export default function CompanyPreparation() {
       {data.companies.map(item => <button key={item.id} className={item.id === selected ? "selected" : ""}
         aria-pressed={item.id === selected} onClick={() => setSelected(item.id)}>{item.name}</button>)}
     </div>
+    <div className="case-card prep-card"><GovernanceIndicators companyId={company.id}/></div>
     <section className="case-card prep-card">
       <h2>{company.name} 자산총계</h2>
       <p className="prep-note">단위 백만원 · 2조원 적용은 최근 사업연도 말 기준 및 조항별 산정 범위·예외를 확인합니다.</p>

@@ -1,0 +1,43 @@
+.governance-indicators { margin: 12px 0; }
+.governance-indicators h3 { margin: 0; font-size: 15px; }
+.governance-indicators .governance-indicator-period { margin: 4px 0 8px; font-size: 12px; color: #52636a; }
+.governance-score-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 9px;
+  padding: 0;
+}
+.governance-score-list li {
+  flex: 1 1 95px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.governance-score-list li > span { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 12px; }
+.governance-score-list a { display: inline-flex; align-items: center; gap: 3px; color: #176457; font-size: 12px; }
+.governance-score-list strong { color: #186450; }
+.governance-score-list li > span > span { color: #8c4f29; }
+.governance-indicator-table table { width: 100%; table-layout: fixed; white-space: normal; }
+.governance-indicator-table th:first-child { width: 48%; }
+.governance-indicator-table th, .governance-indicator-table td {
+  text-align: center;
+  padding: 5px 4px;
+  overflow-wrap: anywhere;
+}
+.governance-indicator-table th:first-child { text-align: left; }
+.governance-indicator-table thead th { color: #435760; word-break: keep-all; }
+.governance-indicator-table tbody th { color: #34464f; background: #fff; }
+.governance-mark {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 2px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.governance-mark-O { background: #edf5f1; color: #176457; }
+.governance-mark-X { background: #fcf1e8; color: #8c4f29; }
+.governance-indicators summary { color: #176457; cursor: pointer; font-size: 13px; font-weight: 600; }
+.governance-indicators details .table-scroll { margin-top: 8px; }

@@ -10,7 +10,7 @@ export default function CommonRuleGuide() {
   useEffect(() => {
     function openLinkedGuide() {
       const guide = guides.find(item => window.location.hash === "#rules-" + item.id);
-      if (!guide) return;
+      if (!guide || guide.id === "governance") return;
       const section = document.getElementById("rules-" + guide.id);
       const details = section?.querySelector("details");
       if (details) details.open = true;
@@ -32,19 +32,19 @@ export default function CommonRuleGuide() {
         <p className="common-rule-scope">{guide.scope}</p>
       </header>
       <p>{guide.summary}</p>
-      <details>
+      {guide.id === "governance" ? <GovernanceKrxReview/> : <details>
         <summary>판단 기준과 확인 서류</summary>
-        {guide.id === "governance" ? <GovernanceKrxReview/> : <dl className="case-checks">
+        <dl className="case-checks">
           {guide.checks.map(check => <div key={check.title}>
             <dt>{check.title}</dt><dd>{check.action}</dd>
           </div>)}
-        </dl>}
+        </dl>
         <ul className="case-sources" aria-label="공식 근거">
           {guide.sources.map(source => <li key={source.url}>
             <a href={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden/></a>
           </li>)}
         </ul>
-      </details>
+      </details>}
       <div className="common-rule-related">
         {guide.related.map(link => <a className="case-common-link" href={link.href} key={link.href}>{link.label}</a>)}
       </div>
