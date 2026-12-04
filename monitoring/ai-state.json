@@ -1,14 +1,45 @@
 {
   "schemaVersion": 1,
   "results": [],
-  "tasks": {},
+  "tasks": {
+    "filing-20261116002243-0d5790cf4dd4": {
+      "id": "filing-20261116002243-0d5790cf4dd4",
+      "title": "[기재정정]분기보고서 (2026.09)",
+      "signature": "05f4f29bce660b7ec47d126717b15d4f89adb3b86950ae295ceabb2ee4e487c1",
+      "status": "failed",
+      "error": "gemini_http_503",
+      "updatedAt": "2026-12-04T20:30:32+09:00",
+      "analysisDate": "2026-12-04",
+      "totalChunks": 324,
+      "completedChunks": 0
+    }
+  },
   "cache": {},
-  "ledger": {},
-  "attempts": [],
+  "ledger": {
+    "2026-12": {
+      "reservedUSD": 0.0548,
+      "calls": 1,
+      "days": {
+        "2026-12-04": {
+          "reservedUSD": 0.0548,
+          "calls": 1
+        }
+      }
+    }
+  },
+  "attempts": [
+    {
+      "at": "2026-12-04T20:31:56+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0548,
+      "error": "gemini_http_503"
+    }
+  ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-04T07:03:47+09:00",
+  "lastAttemptAt": "2026-12-04T20:30:32+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -24,6 +55,7 @@
     "textCharsPerChunk": 3000,
     "requestTimeoutSeconds": 120
   },
-  "status": "needs_key",
-  "error": null
+  "status": "partial",
+  "error": null,
+  "nextTaskId": "filing-20261116001990-6b8941e742eb"
 }
