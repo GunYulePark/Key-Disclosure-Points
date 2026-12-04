@@ -16,6 +16,7 @@ from case_pack import validate_pack
 from central_ingest import read_json
 from central_intake import PDF_LIMIT, add_site, entry, file_for, intake_list, notes_for, store_entry
 from central_sync import SyncError, identity, safe_target
+from chat_sources import find_chat_sources
 from evidence_cloud import ViewerSessions, catalog_for, check_saved_location, load_original
 from evidence_view import evidence_view
 
@@ -174,6 +175,9 @@ def app(port, site, cache, pack, workspace, sessions=None):
             if self.path in intake_routes:
                 self.intake_post(intake_routes[self.path])
                 return
+            if self.path == '/api/chat/sources':
+                self.chat_sources()
+                return
             if self.path != '/api/session':
                 self.json({'error': 'unknown_action'}, 404)
                 return
@@ -206,6 +210,28 @@ def app(port, site, cache, pack, workspace, sessions=None):
                 return
             sessions.remove(self.session_id())
             self.json(self.session_state(signed_in=True), cookie=cookie)
+
+        def chat_sources(self):
+            user = sessions.get(self.session_id())
+            if user is None:
+                self.json({'error': 'auth_required'}, 401, cookie=('', 0))
+                return
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 0 < size <= 4096 or self.headers.get_content_type() != 'application/json':
+                    raise ValueError('invalid_chat_query')
+                self.connection.settimeout(10)
+                payload = json.loads(self.rfile.read(size))
+                self.json({'sources': find_chat_sources(user, payload)})
+            except (ValueError, TypeError, TimeoutError):
+                self.json({'error': 'invalid_chat_query'}, 400)
+            except SyncError as error:
+                if str(error) in ('http_401', 'http_403', 'approved_workspace_membership_required',
+                                  'approved_workspace_not_visible', 'permanent_auth_user_required'):
+                    sessions.remove(self.session_id())
+                    self.json({'error': 'auth_required'}, 401, cookie=('', 0))
+                else:
+                    self.json({'error': 'chat_sources_unavailable'}, 502)
 
         def do_GET(self):
             path = urlsplit(self.path).path

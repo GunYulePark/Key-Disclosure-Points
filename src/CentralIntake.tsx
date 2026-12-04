@@ -34,7 +34,7 @@ function webLink(value: string | null) {
   } catch {return undefined;}
 }
 
-export default function CentralIntake({csrf, onAuthRequired, onLogout}: Props) {
+export default function CentralIntake({csrf, onAuthRequired, onLogout, entryId}: Props & {entryId?: string}) {
   const [kind, setKind] = useState<'pdf' | 'text' | 'link'>('pdf');
   const [tab, setTab] = useState<'materials' | 'sites'>('materials');
   const [page, setPage] = useState(1);
@@ -66,6 +66,22 @@ export default function CentralIntake({csrf, onAuthRequired, onLogout}: Props) {
     });
     return () => abort.abort();
   }, [page, reload]);
+
+  useEffect(() => {
+    if (!entryId) return;
+    const abort = new AbortController();
+    setDetail(null);
+    request<Entry>('/api/intake/' + entryId, {signal: abort.signal})
+      .then(result => {if (!abort.signal.aborted) setDetail(result);})
+      .catch(cause => {if (!abort.signal.aborted) setError(errors[cause.message] || '중앙 자료를 열 수 없습니다.');});
+    return () => abort.abort();
+  }, [entryId, request]);
+
+  useEffect(() => {
+    if (entryId && detail?.id === entryId && tab === 'materials') {
+      document.getElementById('central-intake-detail')?.scrollIntoView({block: 'start'});
+    }
+  }, [detail?.id, entryId, tab]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -113,6 +129,7 @@ export default function CentralIntake({csrf, onAuthRequired, onLogout}: Props) {
       <div className="ev-brand"><FileText size={22} aria-hidden/><span>공시 검토실</span></div>
       <h1>중앙 자료 접수</h1>
       {!company && <a href="#" className="ci-nav-link">원문 검토</a>}
+      <a href="#chat" className="ci-nav-link">공시 챗봇</a>
       <button className="ev-session-button" onClick={() => void onLogout().catch(() => setError('로그아웃하지 못했습니다.'))}>로그아웃</button>
     </header>
     <nav className="ci-tabs" aria-label="중앙 자료 종류">
@@ -176,7 +193,7 @@ export default function CentralIntake({csrf, onAuthRequired, onLogout}: Props) {
     </div>
     {message && <p className="ci-info" role="status">{message}</p>}
     {error && <p className="ev-notice" role="alert">{error}</p>}
-    {detail && tab === 'materials' && <section className="ci-detail">
+    {detail && tab === 'materials' && <section className="ci-detail" id="central-intake-detail">
       <h2>{detail.title}</h2>
       {detail.origin_format !== 'link' && <p>보관 근거 · {detail.rights_basis}</p>}
       {webLink(detail.source_url) && <a href={webLink(detail.source_url)} target="_blank" rel="noreferrer">출처 열기</a>}

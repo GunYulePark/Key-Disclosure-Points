@@ -148,7 +148,8 @@ export default function Desk() {
       else if(tab==="prepare")download("회사별_준비사항.json",{...companyPreparation,exportedAt});
       else download(`공시검토실_${data.asOf}.json`,{snapshot:data,...(tab==="rules" ? {commonRuleGuide,ruleReviews} : {}),exportedAt});
     }}><Download size={16}/>자료 내보내기</button>}</div>
-    {tab==="chat"&&<DisclosureChat/>}
+    {tab==="chat"&&<DisclosureChat filings={operations?.filings}
+      centralHref={__KDP_CENTRAL_PREVIEW__ ? "http://127.0.0.1:8770/#chat" : undefined}/>}
     {(tab==="issues"||tab==="archive")&&<div className="company-tabs" aria-label="회사 필터">{Object.entries(companies).map(([id,name])=><button key={id} onClick={()=>setCompany(id)} className={company===id?"selected":""}>{name}<span>{tab==="archive"?allFilings.filter(f=>id==="all"||f.company_id===id).length:data.findings.filter(f=>id==="all"||f.company_id===id).length}</span></button>)}</div>}
     {tab==="rules"&&<CommonRuleGuide/>}
     {(tab==="issues"||tab==="rules")&&<PeriodReview operations={operations}/>}

@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowUpRight, Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
+import { chatCompanies, chatQuery, searchDisclosureLibrary, type ChatCompany, type ChatEvidence, type ChatFiling } from "./disclosure-library";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -12,6 +13,7 @@ const sourceLinks = {
   quarter:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=17&offset=274968&length=163242&dtd=dart4.xsd",
 };
 const example = "CKD-510 마일스톤 300억 원을 받으면 공시해야 하나요?";
+const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -119,34 +121,128 @@ function MilestoneAnswer({question, amount, facts, setFacts}: {question:string; 
   </div>;
 }
 
-export default function DisclosureChat() {
+type CentralChat = {csrf: string; publicBase: string; onAuthRequired: () => void};
+type ChatProps = {filings?: ChatFiling[]; centralHref?: string; central?: CentralChat};
+const sourceKind: Record<ChatEvidence["kind"], string> = {
+  rule: "공시 기준", fact: "회사 공시 대조", example: "실제 공시 사례",
+  listing: "공시 접수 목록", central: "중앙 DB 확인 근거", intake: "중앙 DB 접수 자료",
+};
+
+function LibrarySource({item, publicBase}: {item: ChatEvidence; publicBase: string}) {
+  return <article className="chat-library-source">
+    <span>{sourceKind[item.kind]}{item.company ? " · " + item.company : ""}{item.date ? " · " + item.date : ""}</span>
+    <h3>{item.title}</h3>
+    <p>{item.text}</p>
+    {item.action && <p className="chat-source-action">{item.action}</p>}
+    <div className="chat-sources">
+      {item.links.map((source, index) => source.url.startsWith("#")
+        ? <a key={source.url + index} href={(source.url.startsWith("#rules-") || source.url.startsWith("#cases-") ? publicBase : "") + source.url}>{source.label} →</a>
+        : <SourceLink key={source.url + index} href={source.url}>{source.label}</SourceLink>)}
+    </div>
+  </article>;
+}
+
+function LibraryAnswer({question, sources, central, status}: {
+  question: string; sources: ChatEvidence[]; central?: CentralChat; status: "pending" | "ready" | "unavailable";
+}) {
+  const first = sources.find(item => item.kind === "fact" || item.kind === "rule")
+    ?? sources.find(item => item.kind === "central") ?? sources[0];
+  const companion = first?.kind === "fact" ? sources.find(item => item.kind === "rule")
+    : first?.kind === "rule" ? sources.find(item => item.kind === "fact") : undefined;
+  const supplemental = sources.filter(item => item !== first && item !== companion);
+  const limited = first && (first.kind === "intake" || first.kind === "listing" || first.kind === "example");
+  return <div className="chat-turn">
+    <p className="chat-question" aria-label="입력한 질문">{question}</p>
+    <article className="chat-answer" aria-labelledby="chat-library-title">
+      <div className="chat-decision" data-level={first && !limited ? "priority" : "review"} aria-live="polite">
+        <h2 id="chat-library-title">{first ? limited ? "자료 확인 · 공시 판단 보류" : "저장된 공시 근거로 확인한 내용"
+          : status === "pending" ? "중앙 DB에서 근거 찾는 중" : status === "unavailable" ? "중앙 DB 조회를 완료하지 못했습니다" : "이 질문에 답할 저장 근거가 부족합니다"}</h2>
+        {!first && status === "ready" && <p>회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요.</p>}
+        {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
+      </div>
+      {(first || status !== "ready") && <div className="chat-answer-body">
+        {first && <LibrarySource item={first} publicBase={central?.publicBase ?? ""}/>}
+        {companion && <LibrarySource item={companion} publicBase={central?.publicBase ?? ""}/>}
+        {supplemental.length > 0 && <details className="chat-library-more" open>
+          <summary>관련 자료 {supplemental.length}건</summary>
+          {supplemental.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
+        </details>}
+        {status === "pending" && first && <p className="chat-note" role="status">중앙 DB 자료를 조회하고 있습니다.</p>}
+        {status === "unavailable" && first && <p className="chat-note" role="status">중앙 DB를 조회하지 못해 사이트에 저장된 공개 근거를 표시합니다.</p>}
+      </div>}
+    </article>
+  </div>;
+}
+
+export default function DisclosureChat({filings, centralHref, central}: ChatProps = {}) {
   const [question,setQuestion] = useState("");
-  const [submitted,setSubmitted] = useState("");
+  const [company,setCompany] = useState<ChatCompany | "all">("all");
+  const [submitted,setSubmitted] = useState<{question: string; company: ChatCompany | "all"; revision: number} | null>(null);
   const [facts,setFacts] = useState<MilestoneFacts>(startingFacts);
-  const [revision,setRevision] = useState(0);
-  const parsed = parseMilestoneQuestion(submitted);
+  const [privateResult,setPrivateResult] = useState<{revision: number; status: "ready" | "unavailable"; sources: ChatEvidence[]} | null>(null);
+  const parsed = parseMilestoneQuestion(submitted?.question ?? "");
+  const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
+  const useMilestone = parsed.supported && !scope?.companies.some(id => id !== "ckd");
+  const csrf = central?.csrf;
+  const requireAuth = central?.onAuthRequired;
+  useEffect(() => {
+    if (!csrf || !submitted || useMilestone) return;
+    const active = submitted;
+    const search = chatQuery(active.question, active.company);
+    if (!search.terms.length || search.historical) return;
+    const abort = new AbortController();
+    const searchCompany = search.companies.length === 1 ? search.companies[0] : "all";
+    async function lookup() {
+      try {
+        const response = await fetch("/api/chat/sources", {method: "POST", signal: abort.signal,
+          headers: {"Content-Type": "application/json", "X-KDP-CSRF": csrf!},
+          body: JSON.stringify({terms: search.terms, company: searchCompany})});
+        if (abort.signal.aborted) return;
+        if (response.status === 401) { requireAuth?.(); return; }
+        if (!response.ok) throw new Error("chat_sources_unavailable");
+        const result: {sources: ChatEvidence[]} = await response.json();
+        if (!abort.signal.aborted) setPrivateResult({revision: active.revision, status: "ready", sources: result.sources});
+      } catch {
+        if (!abort.signal.aborted) setPrivateResult({revision: active.revision, status: "unavailable", sources: []});
+      }
+    }
+    void lookup();
+    return () => abort.abort();
+  }, [csrf, requireAuth, submitted, useMilestone]);
 
   function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!question.trim()) return;
-    setSubmitted(question.trim());
+    setSubmitted(previous => ({question: question.trim(), company, revision: (previous?.revision ?? 0) + 1}));
     setFacts(startingFacts);
-    setRevision(value=>value+1);
   }
+  const publicMatches = submitted && !useMilestone ? searchDisclosureLibrary(submitted.question, submitted.company, filings) : [];
+  const privateMatches = privateResult?.revision === submitted?.revision ? privateResult : null;
+  const status = privateMatches?.status ?? (central && scope?.terms.length && !scope.historical && !useMilestone ? "pending" : "ready");
 
-  return <section className="disclosure-chat" aria-label="종근당 공시 질의">
+  return <section className="disclosure-chat" aria-label="공시 질의">
     <form className="chat-composer" onSubmit={ask}>
-      <div className="chat-composer-heading"><h2>종근당</h2><span>유가증권시장 · CKD-510 마일스톤</span></div>
+      <div className="chat-composer-heading">
+        <label>대상 회사
+          <select value={company} onChange={event => setCompany(event.target.value as ChatCompany | "all")}>
+            <option value="all">전체 회사</option>
+            {Object.entries(chatCompanies).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+        {centralHref && <a className="secondary" href={centralHref}>로그인하여 중앙 DB 검색 →</a>}
+      </div>
       <label htmlFor="disclosure-question">공시 질문</label>
-      <textarea id="disclosure-question" rows={2} maxLength={450} value={question} onChange={event=>setQuestion(event.target.value)} placeholder={example} required/>
+      <textarea id="disclosure-question" rows={2} maxLength={450} value={question} onChange={event=>setQuestion(event.target.value)} placeholder={questions[0]} required/>
       <div className="chat-actions">
-        <button type="button" className="secondary" onClick={()=>setQuestion(example)}>예시 입력</button>
+        <details className="chat-examples"><summary>예시 질문</summary>
+          <div>{questions.map(item => <button type="button" className="secondary" key={item} onClick={() => setQuestion(item)}>{item}</button>)}</div>
+        </details>
         <button className="primary" type="submit" disabled={!question.trim()}><Send size={15}/>검토하기</button>
       </div>
-      <p className="chat-note">공개 공시와 거래소 기준으로 계산합니다. 질문과 입력값은 이 화면에서만 처리합니다.</p>
+      <p className="chat-note">{central ? "사이트의 공개 자료와 이 계정에서 읽을 수 있는 중앙 DB 자료를 확인합니다." : "공시 검토실에 등록된 공개 자료를 확인합니다."}</p>
     </form>
-    {submitted && (parsed.supported
-      ? <MilestoneAnswer key={revision} question={submitted} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
-      : <div className="chat-turn"><p className="chat-question">{submitted}</p><p className="chat-unsupported" role="status">현재 답변 범위는 종근당 CKD-510 마일스톤입니다. 파이프라인명과 이번 건의 금액을 입력해 주세요.</p></div>)}
+    {submitted && (useMilestone
+      ? <MilestoneAnswer key={submitted.revision} question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
+      : <LibraryAnswer question={submitted.question} sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}/>)}
   </section>;
 }

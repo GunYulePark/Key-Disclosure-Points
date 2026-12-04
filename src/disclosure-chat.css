@@ -24,6 +24,17 @@
   flex-wrap: wrap;
 }
 
+.chat-composer-heading { justify-content: space-between; }
+.chat-composer-heading label { display: flex; gap: 8px; align-items: center; }
+.chat-composer-heading select {
+  border: 1px solid #c3d1d7;
+  border-radius: 6px;
+  padding: 7px 9px;
+  color: #163443;
+  background: #fff;
+  font: inherit;
+}
+
 .chat-composer-heading h2, .chat-decision h2, .chat-answer h3 {
   margin: 0;
   color: #163443;
@@ -48,9 +59,13 @@
 
 .chat-composer textarea { resize: vertical; min-height: 74px; line-height: 1.65; font-size: 14px; }
 .chat-composer textarea:focus, .chat-facts select:focus, .chat-facts input:focus { outline: 2px solid #258087; outline-offset: 2px; }
-.chat-actions { display: flex; justify-content: space-between; gap: 10px; }
+.chat-actions { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
 .chat-actions button, .chat-draft-heading button { display: inline-flex; align-items: center; gap: 7px; }
 .chat-actions .primary:disabled { opacity: .55; cursor: default; }
+.chat-examples summary, .chat-library-more summary { cursor: pointer; color: #1b5b61; font-size: 13px; font-weight: 700; }
+.chat-examples summary { padding: 6px 0; }
+.chat-examples div { display: grid; gap: 5px; padding: 4px 0; }
+.chat-examples .secondary { text-align: left; }
 
 .chat-note, .chat-copy-feedback {
   margin: 0;
@@ -131,7 +146,18 @@
   line-height: 1.7;
 }
 .chat-copy-feedback:empty { display: none; }
-.chat-unsupported { padding: 16px; color: #314d5b; }
+.chat-library-source { padding: 12px 0; overflow-wrap: anywhere; }
+.chat-library-source + .chat-library-source, .chat-library-more { border-top: 1px solid #e0e8ec; }
+.chat-library-source > span { color: #536771; font-size: 12px; display: block; margin-bottom: 3px; }
+.chat-library-source > p { margin: 6px 0 0; color: #314d5b; font-size: 14px; line-height: 1.7; }
+.chat-library-source > .chat-source-action { color: #4b616c; }
+.chat-library-more { padding-top: 12px; }
+.ci-app > .disclosure-chat { margin: 24px auto; width: min(950px, calc(100% - 32px)); }
+.ci-app .disclosure-chat .primary, .ci-app .disclosure-chat .secondary {
+  padding: 8px 12px; border: 1px solid #c3d1d7; border-radius: 6px; background: #fff;
+  color: #163443; font: inherit; cursor: pointer;
+}
+.ci-app .disclosure-chat .primary { background: #166d62; border-color: #166d62; color: #fff; }
 
 @media (max-width: 580px) {
   .chat-composer, .chat-decision, .chat-answer-body { padding: 15px; }

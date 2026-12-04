@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {ArrowDownToLine, ExternalLink, FileSearch, RotateCw, Search} from 'lucide-react';
 import type {PDFDocumentProxy} from 'pdfjs-dist';
 import CentralIntake from './CentralIntake';
+import DisclosureChat from './DisclosureChat';
 import './evidence-viewer.css';
 
 type Anchor = {id: string; label: string; page?: number; kind: 'visual' | 'text'};
@@ -257,6 +258,7 @@ function EvidenceApp({cloud, onAuthRequired, onLogout}: {
     <header className="ev-top"><div className="ev-brand"><FileSearch size={23} aria-hidden/><span>공시 검토실</span></div>
       <h1>원문 검토</h1><span className="ev-mode">{cloud ? 'Supabase 원본' : '개발 미리보기'}</span>
       {cloud && <a className="ci-nav-link" href="#intake">중앙 자료 접수</a>}
+      {cloud && <a className="ci-nav-link" href="#chat">공시 챗봇</a>}
       {cloud && <button className="ev-session-button" disabled={logoutPending} onClick={() => void signOut()}>로그아웃</button>}
     </header>
     {logoutError && <p className="ev-notice" role="alert">로그아웃하지 못했습니다. 다시 시도하세요.</p>}
@@ -358,9 +360,10 @@ function SignIn({csrf, completed}: {csrf: string; completed: (value: ViewerSessi
 function ViewerRoot() {
   const [session, setSession] = useState<ViewerSession | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const [intake, setIntake] = useState(() => window.location.hash === '#intake');
+  const [route, setRoute] = useState(() => window.location.hash);
+  const [logoutError, setLogoutError] = useState(false);
   useEffect(() => {
-    const follow = () => setIntake(window.location.hash === '#intake');
+    const follow = () => setRoute(window.location.hash);
     window.addEventListener('hashchange', follow);
     return () => window.removeEventListener('hashchange', follow);
   }, []);
@@ -385,8 +388,19 @@ function ViewerRoot() {
   if (session.mode === 'supabase' && !session.signed_in) {
     return <SignIn csrf={session.csrf} completed={setSession}/>;
   }
-  if (session.mode === 'supabase' && intake) {
-    return <CentralIntake csrf={session.csrf} onAuthRequired={requireLogin} onLogout={logout}/>;
+  if (session.mode === 'supabase' && route === '#chat') {
+    return <main className="ev-app ci-app">
+      <header className="ev-top">
+        <div className="ev-brand">공시 검토실</div><h1>공시 챗봇</h1>
+        <a href="#intake" className="ci-nav-link">중앙 자료 접수</a>
+        <button className="ev-session-button" onClick={() => {void logout().catch(() => setLogoutError(true));}}>로그아웃</button>
+      </header>
+      {logoutError && <p className="ev-notice" role="alert">로그아웃하지 못했습니다.</p>}
+      <DisclosureChat central={{csrf: session.csrf, publicBase: 'http://127.0.0.1:4175/Key-Disclosure-Points/', onAuthRequired: requireLogin}}/>
+    </main>;
+  }
+  if (session.mode === 'supabase' && (route === '#intake' || /^#intake\/[0-9a-f-]{36}$/i.test(route))) {
+    return <CentralIntake csrf={session.csrf} entryId={route.split('/')[1]} onAuthRequired={requireLogin} onLogout={logout}/>;
   }
   return <EvidenceApp cloud={session.mode === 'supabase'} onAuthRequired={requireLogin} onLogout={logout}/>;
 }

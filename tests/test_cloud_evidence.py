@@ -142,6 +142,20 @@ class CloudViewerTests(unittest.TestCase):
         self.assertNotIn(b'must-stay-server-side', data)
         return {'Cookie': cookie.split(';')[0]}
 
+    def test_chat_source_route_requires_same_origin_and_current_session(self):
+        path = '/api/chat/sources'
+        body = {'company': 'ckd', 'terms': ['자기주식']}
+        self.assertEqual(self.request(path, body=body)[0], 403)
+        self.assertEqual(self.request(path, body=body, headers=self.form())[0], 401)
+        headers = {**self.form(), **self.login()}
+        with patch('serve_evidence.find_chat_sources', return_value=[{'id': 'from-approved-workspace'}]) as lookup:
+            status, response_headers, raw = self.request(path, body=body, headers=headers)
+        self.assertEqual(status, 200)
+        self.assertEqual(response_headers['Cache-Control'], 'no-store')
+        self.assertEqual(json.loads(raw), {'sources': [{'id': 'from-approved-workspace'}]})
+        self.assertEqual(lookup.call_args.args[1], body)
+        self.assertEqual(self.request(path, headers=headers)[0], 404)
+
     def test_member_opens_cloud_evidence_and_downloads_without_local_original(self):
         for path in ('/api/catalog', self.anchor, self.raw_url):
             self.assertEqual(self.request(path)[0], 401)

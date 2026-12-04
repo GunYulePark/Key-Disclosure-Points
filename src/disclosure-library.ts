@@ -1,0 +1,194 @@
+import cases from "./disclosure-cases.json";
+import common from "./common-rule-guide.json";
+import treasury from "./treasury-attachment-results.json";
+import dividend from "./dividend-evidence.json";
+import krxGovernance from "./governance-krx.json";
+import indicators from "./governance-indicators.json";
+import preparation from "./company-preparation.json";
+import bio from "./bio-december-guide.json";
+import snapshot from "./snapshot.json";
+
+export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
+export type ChatCompany = keyof typeof chatCompanies;
+export type ChatSource = {label: string; url: string};
+export type ChatEvidence = {
+  id: string;
+  title: string;
+  kind: "rule" | "fact" | "example" | "listing" | "central" | "intake";
+  text: string;
+  action?: string;
+  topic?: string;
+  company?: string;
+  date?: string;
+  links: ChatSource[];
+};
+export type ChatFiling = Pick<typeof snapshot.filings[number], "receipt_no" | "company_id" | "received_date" | "title" | "url" | "remarks">;
+
+const topicTerms: Record<string, string[]> = {
+  treasury: ["자기주식보고서", "자기주식 첨부", "자사주 첨부", "첨부 예외", "자기주식", "자사주"],
+  "treasury-disposal": ["보유처분계획", "자기주식 소각", "자사주 소각", "교환사채", "미교환"],
+  dividend: ["배당기준일", "현금배당", "배당 예측가능성", "결산배당", "정기배당", "6주 전", "배당일", "배당"],
+  "audit-election": ["감사위원", "분리선임", "3%룰", "의결권 3%"],
+  "electronic-meeting": ["전자주주총회", "전자 주총", "전자위임장", "원격 출석"],
+  "director-duty": ["이사 충실의무", "충실의무", "주주 보호", "주주 공평대우"],
+  "filing-correction": ["정정공시", "기재정정", "첨부정정", "정정신고", "최초 제출", "정정 대상", "정정"],
+  "independent-director": ["독립이사", "사외이사", "이사 최소 인원"],
+  "cumulative-voting": ["집중투표", "집중 투표", "투표 배제"],
+  "asset-threshold": ["자산총액 2조", "자산 2조", "2조원", "대규모법인"],
+  bio: ["연구개발 이력", "이력관리", "파이프라인 ID", "목표시장", "연구개발"],
+  "bio-krx": ["포괄공시", "임상시험", "임상 3상", "임상 결과", "품목허가", "마일스톤", "기술이전", "기술도입", "보완 요구", "임상"],
+  governance: ["기업지배구조보고서", "지배구조보고서", "지배구조핵심지표", "핵심지표", "세부원칙", "지배구조"],
+};
+
+function normalized(value: string) {
+  return value.normalize("NFKC").toLowerCase().replace(/[\s·-]/g, "");
+}
+const stopWords = new Set(["공시", "관련", "질문", "자료", "정보", "해야", "있어", "해야돼", "있나요", "알려줘", "알려주세요", "어떻게", "무엇", "어디", "정리", "지금", "비교", "확인", "필요", "규정", "회사", "내용", "있는지", "어떤", "가능", "대로", "올해", "신고", "의무", "대상", "검토", "기준", "시점", "당시"]);
+
+export function chatQuery(question: string, requested: ChatCompany | "all") {
+  const plain = question.normalize("NFKC").toLowerCase();
+  const companies: ChatCompany[] = [];
+  let remaining = plain;
+  for (const [company, pattern] of [
+    ["hold", /종근당\s*홀딩스|\bckdhd\b/g], ["kb", /경보\s*제약|\bkbp\b/g],
+    ["ckd", /종근당|\bckd\b(?![-\s]*\d)/g],
+  ] as const) {
+    const next = remaining.replace(pattern, " ");
+    if (next !== remaining) companies.push(company);
+    remaining = next;
+  }
+  const compact = normalized(remaining);
+  const topics = new Map<string, number>();
+  for (const [topic, aliases] of Object.entries(topicTerms)) {
+    const length = Math.max(0, ...aliases.map(normalized).filter(alias => compact.includes(alias)).map(alias => alias.length));
+    if (length) topics.set(topic, length);
+  }
+  const terms = [...new Set((remaining.match(/[가-힣a-z0-9%]+(?:-[a-z0-9]+)?/g) ?? [])
+    .map(token => token.replace(/(에서는|으로는|이라면|했나요|하나요|이라|에서|으로|까지|부터|처럼|보다|하면|에는|에게|으로서|이랑|라도|인가요|인지|나요|인지요|[을를은는이가와과의도만에])$/u, ""))
+    .filter(token => token.length >= 2 && !stopWords.has(token) && (!/^\d+년?$/.test(token) || /^\d{14}$/.test(token))))].slice(0, 12);
+  const quarter = /\b([1-4])\s*분기/u.exec(plain)?.[1];
+  const period = quarter ? quarter === "2" ? "반기" : quarter === "4" ? "사업" : quarter + "분기"
+    : /반기/.test(plain) ? "반기" : /사업보고서|연간/.test(plain) ? "사업" : "";
+  const year = /\b(20\d{2})\s*년/u.exec(plain)?.[1] ?? "";
+  const historical = /\b20\d{2}\s*년\s*(당시|시점|기준으로|기준일)/u.test(plain) && year < snapshot.asOf.slice(0, 4);
+  const listingOnly = topics.size === 0 && /접수번호|원문\s*링크|보고서\s*링크|공시\s*목록/.test(plain);
+  return {companies: companies.length ? companies : requested === "all" ? [] : [requested], topics, terms, period, year, historical, listingOnly};
+}
+
+const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
+const link = (label: string, url: string): ChatSource => ({label, url});
+const casePath = (id: string) => link("사이트 공시 사례", "#cases-" + id);
+const caseChecks: ChatEvidence[] = cases.flatMap(item => [
+  {id: item.id, title: item.title, kind: "rule", text: item.rule, topic: item.id,
+    links: [...item.ruleSources, casePath(item.id)]},
+  ...item.checks.map(check => ({id: item.id + "-" + check.company, title: item.title + " · 작성 점검", kind: "fact" as const,
+    company: chatCompanies[check.company as ChatCompany], topic: item.id, text: check.action,
+    links: [...("sources" in check ? check.sources ?? item.ruleSources : item.ruleSources), casePath(item.id)]})),
+  ...item.examples.map((entry, i) => ({id: item.id + "-case-" + i, title: entry.filing, kind: "example" as const,
+    company: entry.company, topic: item.id, text: entry.after, links: [...entry.sources, casePath(item.id)]})),
+]);
+const commonChecks: ChatEvidence[] = common.flatMap(group => [
+  {id: "common-" + group.id, title: group.title, kind: "rule", topic: group.id, text: group.summary,
+    links: [...group.sources.slice(0, 2), link("사이트 공통 기준", "#rules-" + group.id)]},
+  ...group.checks.map((check, index) => ({id: group.id + "-check-" + index, title: check.title, kind: "rule" as const,
+    topic: group.id, text: check.action, links: [link("사이트 공통 기준", "#rules-" + group.id), ...group.sources.slice(0, 1)]})),
+]);
+const treasuryFacts: ChatEvidence[] = treasury.cases.map(item => {
+  const stateNames: Record<string, string> = {
+    reflected: "정정본에 자기주식보고서 첨부 확인", quarter_exempt: "분기 자기주식보고서 첨부 예외",
+    attached: "자기주식보고서 첨부 확인", no_holding: "자기주식 보유 없음", correction_candidate: "첨부 정정 검토",
+    needs_evidence: "추가 확인 필요",
+  };
+  const shares = item.holdings.shares;
+  const period = item.periodEnd.endsWith("-09-30") ? "3분기" : item.report.replace("보고서", "");
+  const state = stateNames[item.latest.state] ?? "원문에서 확인";
+  return {id: item.id, title: period + " 자기주식보고서", kind: "fact", company: item.company, topic: "treasury",
+    text: "보고서 기준일 " + item.periodEnd + " · " + state + (shares === null ? "" : " · 자기주식 " + shares.toLocaleString("ko-KR") + "주"),
+    action: "별도 자기주식보유처분계획서의 첨부 조건과 본문 기재는 공통 기준에서 대조합니다.",
+    date: item.latest.date, links: [link("최신 확인 정정·제출본", item.latest.url), link("첨부 판본 비교", "#rules-treasury")]};
+});
+const dividendFacts: ChatEvidence[] = dividend.map(item => ({
+  id: "dividend-evidence-" + item.id, title: "배당기준일과 지배구조 핵심지표", kind: "fact",
+  company: item.company, topic: "dividend", text: "2026년 기업지배구조보고서의 현금배당 예측가능성 지표는 " + item.governance.indicator +
+    ". 2025년 결산 배당 기준일은 " + item.dividend.recordDate + ", 배당액 확정일은 " + item.dividend.confirmedOn + "입니다.",
+  action: item.nextAction, links: [link("기업지배구조보고서", item.governance.url), link("결산배당 원문", item.dividend.decisionUrl), link("정관·실적 대조", "#cases-dividend")],
+}));
+const governanceFacts: ChatEvidence[] = krxGovernance.companies.map(item => {
+  const id = (Object.keys(chatCompanies) as ChatCompany[]).find(key => chatCompanies[key] === item.company)!;
+  const values = indicators.rows.map(row => row.label + " " + row.values[id]);
+  return {id: "governance-ox-" + id, title: "2026년 기업지배구조 핵심지표 O/X", kind: "fact", topic: "governance", company: item.company,
+    text: "공시 표의 핵심지표 " + values.length + "개 중 O " + values.filter(value => value.endsWith(" O")).length + "개 · X " +
+      values.filter(value => value.endsWith(" X")).length + "개. " + values.join(", "),
+    date: "2026-06-01", links: [link("DART 공시 원문", dart(item.report)), link("사이트 핵심지표 표", "#rules-governance")]};
+});
+const assetFacts: ChatEvidence[] = preparation.companies.map(item => {
+  const eok = (value: number) => (value / 100).toLocaleString("ko-KR", {maximumFractionDigits: 2}) + "억 원";
+  const assetsAt = (consolidated: number | null, separate: number) =>
+    (consolidated === null ? "" : "연결 " + eok(consolidated) + ", ") + "별도 " + eok(separate);
+  return {id: "assets-" + item.id, title: "자산 2조 원 적용 준비", kind: "fact", topic: "asset-threshold", company: item.name,
+    text: "2025년 말 자산은 " + assetsAt(item.assets.consolidatedPrior, item.assets.separatePrior) +
+      "입니다. 2026년 3분기 자산 " + assetsAt(item.assets.consolidatedQuarter, item.assets.separateQuarter) + "은 결산 전 준비에 사용합니다.",
+    action: item.actions.find(action => action.case === "cumulative-voting")?.action,
+    links: [link("회사 재무 수치 원문", item.source), link("회사별 적용 준비", "#prepare")]};
+});
+
+const publicEvidence: ChatEvidence[] = [
+  ...caseChecks, ...commonChecks, ...treasuryFacts, ...dividendFacts, ...governanceFacts, ...assetFacts,
+  ...krxGovernance.checks.map(check => ({id: "governance-" + check.id, title: check.label, kind: "rule" as const,
+    topic: "governance", text: check.text, links: [link("KRX 가이드라인 PDF", krxGovernance.guide + "#page=" + check.pages[0])]})),
+  ...bio.checks.map(check => ({id: "bio-krx-" + check.id, title: check.title, kind: "rule" as const,
+    topic: "bio-krx", text: check.change, action: check.action, date: "2026-12-03",
+    links: [link("KRX 가이드라인 PDF " + check.pages[0] + "쪽", bio.pdfUrl + "#page=" + check.pages[0])]})),
+  ...snapshot.rules.map(rule => ({id: rule.id, title: rule.title, kind: "rule" as const,
+    text: rule.scope_of_latest_amendment ?? rule.company_action, links: [link("공식 안내", rule.notice_url)]})),
+  ...snapshot.findings.map(item => ({id: item.id, title: item.title, kind: "fact" as const,
+    company: chatCompanies[item.company_id as ChatCompany], text: item.instructions, date: item.date,
+    links: item.evidence.slice(0, 3).map(e => link(e.location, e.url))})),
+];
+
+export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []) {
+  const query = chatQuery(question, company);
+  const filings = [...new Map([...snapshot.filings, ...extraFilings].map(item => [item.receipt_no, item])).values()]
+    .filter(item => !/철회|취소/.test(item.remarks ?? ""));
+  const listings: ChatEvidence[] = filings.map(item => ({
+    id: item.receipt_no, title: item.title, kind: "listing", company: chatCompanies[item.company_id as ChatCompany],
+    text: "사이트 공시 목록의 접수일은 " + item.received_date + "입니다.", date: item.received_date,
+    links: [link("DART 제출 원문", item.url)],
+  }));
+  const focus = new Set(query.companies.map(id => chatCompanies[id]));
+  const primaryTopics = Math.max(0, ...query.topics.values());
+  const terms = query.terms.map(normalized).filter(term => term.length > 1);
+  const ranked = [...publicEvidence, ...listings].flatMap(item => {
+    if ((query.listingOnly && item.kind !== "listing") ||
+        (focus.size && item.company && !focus.has(item.company) && item.kind !== "example") ||
+        (query.historical && (!item.date || item.date.slice(0, 4) > query.year))) return [];
+    const title = normalized(item.title);
+    const body = normalized(item.text);
+    const matchesPeriod = query.period && (title.includes(query.period) ||
+      (query.period === "3분기" && /분기보고서.*\.09\b/.test(title)) ||
+      (query.period === "1분기" && /분기보고서.*\.03\b/.test(title)));
+    const topic = query.topics.get(item.topic ?? "") ?? 0;
+    const titleHits = terms.filter(term => title.includes(term));
+    const bodyHits = terms.filter(term => body.includes(term));
+    const wideTopic = topic >= primaryTopics - 1 && topic > 0;
+    const meaningfulTitle = titleHits.some(term => !/^(?:[1-4]분기|반기|사업보고서|공시|규정|기준|계약|보고서)$/.test(term));
+    const exactReceipt = /^\d{14}$/.test(item.id) && terms.includes(item.id);
+    if (!wideTopic && !meaningfulTitle && bodyHits.length < 2 && !exactReceipt &&
+        !(item.kind === "listing" && focus.size && matchesPeriod)) return [];
+    if (query.period && item.kind === "listing" && !matchesPeriod && !exactReceipt) return [];
+    const score = (wideTopic ? 13 + topic : 0) + titleHits.length * 5 + bodyHits.length * 2 +
+      (focus.has(item.company ?? "") ? 7 : 0) + (item.action ? 2 : 0) + (item.id.startsWith("dividend-evidence") ? 3 : 0) +
+      (matchesPeriod ? 15 : 0) + (query.year && (title.includes(query.year) || item.date?.startsWith(query.year)) ? 4 : 0) +
+      (item.kind === "listing" ? -14 : 0) + (exactReceipt ? 50 : 0);
+    return [{item, score}];
+  }).sort((a,b) => b.score - a.score || (b.item.date ?? "").localeCompare(a.item.date ?? ""));
+  const exact = ranked.filter(({item}) => item.kind === "listing" && terms.includes(item.id));
+  if (exact.length) return exact.map(({item}) => item);
+  const rules = ranked.filter(({item}) => item.kind === "rule").slice(0, 2);
+  const facts = ranked.filter(({item}) => item.kind === "fact" && (!focus.size || focus.has(item.company ?? ""))).slice(0, 3);
+  const examples = ranked.filter(({item}) => item.kind === "example").slice(0, 2);
+  const foundFilings = ranked.filter(({item}) => item.kind === "listing").slice(0, 3);
+  if (!rules.length && !facts.length && !examples.length) return foundFilings.map(({item}) => item);
+  const ordered = focus.size ? [...facts, ...rules, ...examples] : [...rules, ...facts, ...examples];
+  return [...ordered, ...foundFilings.slice(0, 1)].slice(0, 8).map(({item}) => item);
+}
