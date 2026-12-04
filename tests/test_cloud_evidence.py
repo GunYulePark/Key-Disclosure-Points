@@ -99,6 +99,7 @@ class CloudViewerTests(unittest.TestCase):
                                        'KDP_SIGNIN_CKD_EMAIL': 'reader@example.test',
                                        'KDP_SIGNIN_CKD_ID': 'customckd'},
                                   client_factory=reader, clock=lambda: self.now)
+        self.sessions = sessions
         self.addCleanup((root := tempfile.TemporaryDirectory()).cleanup)
         self.root = Path(root.name)
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), app(0, self.root, self.root, self.pack, WORKSPACE))
@@ -176,6 +177,28 @@ class CloudViewerTests(unittest.TestCase):
         self.assertFalse(json.loads(self.request('/api/session', headers=another)[2])['gemini_ready'])
         self.assertEqual(self.request(query, body=payload, headers=headers)[0], 200)
         self.assertEqual(self.request(query, body={**payload, 'question': '사내 사건'}, headers=headers)[0], 400)
+
+    def test_shared_gemini_is_ready_from_login_and_never_accepts_a_user_key(self):
+        class SharedFixture:
+            def ready(self, user):
+                return user.check_workspace()['member_role'] == 'viewer'
+
+            def answer(self, user, payload):
+                user.check_workspace()
+                return {'ids': payload['ids'], 'insufficient': False}
+
+        self.server.RequestHandlerClass = app(self.server.server_port, self.root, self.root, self.pack,
+                                              WORKSPACE, self.sessions, shared_gemini=SharedFixture())
+        setup = '/api/chat/gemini-key'
+        query = '/api/chat/gemini'
+        payload = {'company': 'ckd', 'intent': 'requirements', 'ids': ['TREASURY_ATTACHMENT']}
+        self.assertEqual(self.request(query, body=payload, headers=self.form())[0], 401)
+        headers = {**self.form(), **self.login()}
+        status = json.loads(self.request('/api/session', headers=headers)[2])
+        self.assertTrue(status['gemini_ready'])
+        self.assertTrue(status['shared_gemini'])
+        self.assertEqual(self.request(setup, body={'key': TEST_CREDENTIAL}, headers=headers)[0], 409)
+        self.assertEqual(json.loads(self.request(query, body=payload, headers=headers)[2])['ids'], ['TREASURY_ATTACHMENT'])
 
     def test_member_opens_cloud_evidence_and_downloads_without_local_original(self):
         for path in ('/api/catalog', self.anchor, self.raw_url):

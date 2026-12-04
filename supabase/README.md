@@ -97,3 +97,11 @@ PGlite는 WASM PostgreSQL 엔진이며 Auth UID/Storage 테이블은 합성 fixt
 `kdp_intake_entries`에는 회사·제목·출처·보관 근거·SHA-256·텍스트와 파일 상태가 들어간다. PDF는 비공개 `kdp-dev-originals`의 작업공간 접수 경로에 저장한다. 확인된 PDF를 회원에게 열기 전 파일을 다시 내려받아 SHA-256과 길이를 확인한다. 접수 준비와 파일 업로드를 두 단계로 저장해, 파일 저장 후 응답이 끊겨도 같은 자료로 재시도할 수 있다. 직접 변경·덮어쓰기는 허용하지 않는다. 원문 검증이 완료된 연구 자료의 기존 테이블과 원본 경로는 계속 사용한다. 접수 자료를 검토 후 그 원문·근거 체계에 연결하는 단계는 후속이다.
 
 `kdp_reference_sites`는 [기본 참고 경로](../monitoring/reference-sites.json)를 기존 승인된 개발 작업공간에 URL 중복 없이 등록했다. 조회는 작업공간 회원, 등록은 편집자 이상이다. 이 목록은 크롤러 대상 설정을 자동 변경하지 않는다. [중앙 자료 접수 시작 명령](../HOME_PC_HANDOFF.md#중앙-자료-접수)이 있다. 운영 Pages·Actions·D1의 실제 배포와 기존 브라우저 원본 이관은 각각 승인 범위를 따른다.
+
+## 공용 Gemini 개발 배포
+
+중앙 챗봇은 기존 Supabase 사용자 세션을 Edge Function에 전달한다. 함수에서 JWT, 실제 사용자와 승인된 작업공간 멤버십을 확인하고, 모델에는 저장된 공개 근거만 전달한다. 하루 호출 카운터에는 회사 이름·질문·키가 들어가지 않는다.
+
+개발 Supabase 원격 적용은 사용자 승인 뒤 진행한다. 먼저 승인 대상 파일의 개발 ref와 실제 프로젝트를 확인한다. 기존 이력을 중복 적용하지 않고 이번 호출 제한 SQL만 적용한다. node scripts/build-shared-chat.mjs로 공개 근거를 포함한 단일 함수 번들을 만든 뒤 승인된 프로젝트에 kdp-disclosure-gemini 함수만 배포한다. 함수의 JWT 검증은 활성 상태를 유지한다.
+
+Edge Function Secrets에 KDP_CHAT_GEMINI_KEY와 승인된 workspace UUID인 KDP_CHAT_WORKSPACE_ID를 등록한다. GitHub Actions Secret의 기존 값은 그대로 예약 분석에 사용한다. 새 키 설정 후 회사 계정으로 8770의 #chat에 로그인하여 서버 Gemini 상태, 실제 공개 근거 응답, 비회원 접근 거부를 확인한다. 검증 후에도 공개 사이트 배포에는 별도 승인 범위를 적용한다.

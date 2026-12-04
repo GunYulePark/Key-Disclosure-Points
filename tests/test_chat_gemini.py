@@ -4,8 +4,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from ai_analyzer import ReviewError
-from chat_gemini import ChatGemini
+from ai_analyzer import Deferred, ReviewError
+from central_sync import SyncError
+from chat_gemini import ChatGemini, SharedGemini
 
 
 EVIDENCE = [
@@ -66,3 +67,31 @@ class GeminiChatTests(unittest.TestCase):
         self.assertEqual(model.verify_key(TEST_CREDENTIAL)['ids'], ['treasury'])
         self.assertEqual(len(sent), 1)
         self.assertNotIn(TEST_CREDENTIAL, json.dumps(sent))
+
+    def test_shared_adapter_passes_only_known_request_fields_on_existing_user_client(self):
+        events = []
+
+        class User:
+            def json(self, path, **kwargs):
+                events.append((path, kwargs))
+                if kwargs['body'] == {'status': True}:
+                    return {'ready': True}
+                return {'ids': ['TREASURY_ATTACHMENT'], 'insufficient': False}
+
+        adapter = SharedGemini()
+        user = User()
+        self.assertTrue(adapter.ready(user))
+        question = {'company': 'ckd', 'intent': 'requirements', 'ids': ['TREASURY_ATTACHMENT']}
+        self.assertEqual(adapter.answer(user, question)['ids'], ['TREASURY_ATTACHMENT'])
+        self.assertEqual(events[1], (adapter.path, {'method': 'POST', 'body': question, 'timeout': 55}))
+        with self.assertRaises(ValueError):
+            adapter.answer(user, {**question, 'question': 'private'})
+        self.assertEqual(len(events), 2)
+
+        class Limited:
+            def json(self, *_args, **_kwargs):
+                raise SyncError('http_429')
+
+        self.assertFalse(adapter.ready(Limited()))
+        with self.assertRaises(Deferred):
+            adapter.answer(Limited(), question)

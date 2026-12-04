@@ -6,6 +6,7 @@ import re
 from threading import Lock
 
 from ai_analyzer import Deferred, Gemini, ReviewError, S, arr, obj
+from central_sync import SyncError
 
 
 INTENTS = {
@@ -30,6 +31,44 @@ def clean_key(value):
     if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_-]{24,160}', value.strip()):
         raise ValueError('invalid_gemini_key')
     return value.strip()
+
+
+class SharedGemini:
+    """Pass the existing authenticated user's request to the approved project only."""
+    path = '/functions/v1/kdp-disclosure-gemini'
+
+    def ready(self, user):
+        try:
+            result = user.json(self.path, method='POST', body={'status': True}, timeout=12)
+            return result == {'ready': True}
+        except (SyncError, ValueError):
+            return False
+
+    def answer(self, user, payload):
+        if not isinstance(payload, dict) or set(payload) != {'ids', 'intent', 'company'}:
+            raise ValueError('invalid_gemini_query')
+        supplied = payload['ids']
+        if (not isinstance(supplied, list) or not 0 < len(supplied) <= 8
+                or any(not isinstance(item, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,96}', item) for item in supplied)
+                or not isinstance(payload['intent'], str) or payload['intent'] not in INTENTS
+                or not isinstance(payload['company'], str) or payload['company'] not in COMPANIES):
+            raise ValueError('invalid_gemini_query')
+        try:
+            result = user.json(self.path, method='POST', body=payload, timeout=55)
+        except SyncError as error:
+            if str(error) == 'http_429':
+                raise Deferred('gemini_busy_or_limited') from None
+            if str(error) in ('http_401', 'http_403'):
+                raise
+            raise ReviewError('shared_chat_unavailable') from None
+        if not isinstance(result, dict) or set(result) != {'ids', 'insufficient'}:
+            raise ReviewError('invalid_gemini_citations')
+        ids = result['ids']
+        if (not isinstance(ids, list) or len(ids) > 3 or any(not isinstance(item, str) or item not in supplied for item in ids)
+                or len(set(ids)) != len(ids) or type(result['insufficient']) is not bool
+                or (not ids and not result['insufficient'])):
+            raise ReviewError('invalid_gemini_citations')
+        return result
 
 
 class ChatGemini:

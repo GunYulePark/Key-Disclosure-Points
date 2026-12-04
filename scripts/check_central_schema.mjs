@@ -218,5 +218,19 @@ try {
     finally {await db.exec('update public.kdp_sources set transfer_approved=true');}
     assert.equal((await db.query('select * from public.kdp_evidence_locations')).rows.length,1);
   });
+  await test('shared Gemini quota is service-only, member-scoped and capped at 15', async()=>{
+    const reserve = id => "select public.kdp_reserve_shared_chat('" + ws + "','" + id + "') as reserved";
+    await asUser(viewer, () => rejected(reserve(viewer), /permission denied/));
+    await db.exec('set role anon');
+    try { await rejected(reserve(viewer), /permission denied/); }
+    finally { await db.exec('reset role'); }
+    await db.exec('set role service_role');
+    try {
+      assert.deepEqual((await db.query(reserve(outsider))).rows, [{reserved:false}]);
+      const attempts = await Promise.all(Array.from({length:17}, () => db.query(reserve(viewer))));
+      assert.equal(attempts.filter(result => result.rows[0].reserved).length, 15);
+      assert.deepEqual((await db.query('select requests from kdp_private.shared_chat_usage')).rows, [{requests:15}]);
+    } finally { await db.exec('reset role'); }
+  });
   console.log(JSON.stringify({passed,engine:'PGlite PostgreSQL fixture',hosted_supabase_verified:false}));
 } finally { await db.close(); }

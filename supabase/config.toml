@@ -1,0 +1,5 @@
+project_id = "key-disclosure-points"
+
+[functions.kdp-disclosure-gemini]
+verify_jwt = true
+entrypoint = "./functions/kdp-disclosure-gemini/index.js"

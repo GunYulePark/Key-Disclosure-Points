@@ -17,7 +17,7 @@ from central_ingest import read_json
 from central_intake import PDF_LIMIT, add_site, entry, file_for, intake_list, notes_for, store_entry
 from central_sync import SyncError, identity, safe_target
 from ai_analyzer import Deferred, ReviewError
-from chat_gemini import ChatGemini, clean_key
+from chat_gemini import ChatGemini, SharedGemini, clean_key
 from chat_sources import find_chat_sources
 from evidence_cloud import ViewerSessions, catalog_for, check_saved_location, load_original
 from evidence_view import evidence_view
@@ -50,7 +50,7 @@ def verified_bytes(cache, source):
     return data
 
 
-def app(port, site, cache, pack, workspace, sessions=None, gemini=None):
+def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_gemini=None):
     sources, anchors, catalog = build_indexes(pack, workspace)
     host = f'127.0.0.1:{port}'
     origin = 'http://' + host
@@ -97,11 +97,15 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None):
             except CookieError:
                 return ''
 
-        def session_state(self, signed_in=False):
+        def session_state(self, user=None):
             if sessions is None:
                 return {'mode': 'cache', 'signed_in': True}
-            ready = signed_in and gemini is not None and bool(gemini.key or sessions.chat_key(self.session_id()))
-            return {'mode': 'supabase', 'signed_in': signed_in, 'csrf': sessions.csrf, 'gemini_ready': ready}
+            if shared_gemini:
+                ready = user is not None and shared_gemini.ready(user)
+            else:
+                ready = user is not None and gemini is not None and bool(gemini.key or sessions.chat_key(self.session_id()))
+            return {'mode': 'supabase', 'signed_in': user is not None, 'csrf': sessions.csrf,
+                    'gemini_ready': ready, 'shared_gemini': shared_gemini is not None}
 
         def intake_error(self, error):
             code = str(error)
@@ -212,7 +216,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None):
                 self.json({'error': 'cloud_request_failed'}, 502)
                 return
             sessions.remove(self.session_id())
-            self.json(self.session_state(signed_in=True), cookie=cookie)
+            self.json(self.session_state(sessions.get(cookie[0])), cookie=cookie)
 
         def chat_post(self):
             identifier = self.session_id()
@@ -228,6 +232,12 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None):
                 payload = json.loads(self.rfile.read(size))
                 if self.path == '/api/chat/sources':
                     self.json({'sources': find_chat_sources(user, payload)})
+                    return
+                if shared_gemini:
+                    if self.path == '/api/chat/gemini-key':
+                        self.json({'error': 'shared_gemini_managed'}, 409)
+                    else:
+                        self.json(shared_gemini.answer(user, payload))
                     return
                 user.check_workspace()
                 if gemini is None:
@@ -272,7 +282,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None):
             parts = [unquote(part) for part in path.split('/')[1:]]
             user = sessions.get(self.session_id()) if sessions and path.startswith('/api/') else None
             if path == '/api/session':
-                self.json(self.session_state(signed_in=user is not None))
+                self.json(self.session_state(user))
                 return
             if sessions and path.startswith('/api/') and user is None:
                 self.json({'error': 'auth_required'}, 401, cookie=('', 0))
@@ -370,15 +380,20 @@ def main():
         parser.error('approved development target required')
     try:
         sessions = ViewerSessions(target, os.environ) if args.cloud else None
+        local_key = os.environ.get('KDP_CHAT_GEMINI_KEY', '')
+        provider = os.environ.get('KDP_CHAT_PROVIDER') or ('local' if local_key else 'supabase')
+        if provider not in ('local', 'supabase'):
+            raise ValueError('invalid_chat_provider')
         corpus = site / 'chat-public-evidence.json'
         model_config = Path(__file__).resolve().parents[1] / 'monitoring/ai-config.json'
-        gemini = (ChatGemini(read_json(corpus), read_json(model_config)['model'], os.environ.get('KDP_CHAT_GEMINI_KEY', ''))
-                  if sessions and corpus.is_file() else None)
+        gemini = (ChatGemini(read_json(corpus), read_json(model_config)['model'], local_key)
+                  if sessions and provider == 'local' and corpus.is_file() else None)
+        shared_gemini = SharedGemini() if sessions and provider == 'supabase' else None
     except (SyncError, ValueError) as error:
         parser.error(str(error))
     with ThreadingHTTPServer(('127.0.0.1', args.port),
                              app(args.port, site, args.cache.resolve(), read_json(args.pack),
-                                 target['workspace_id'], sessions, gemini)) as server:
+                                 target['workspace_id'], sessions, gemini, shared_gemini)) as server:
         print(f'http://127.0.0.1:{args.port}/', flush=True)
         server.serve_forever()
 

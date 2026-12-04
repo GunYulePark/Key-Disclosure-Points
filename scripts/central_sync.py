@@ -105,11 +105,12 @@ class Client:
         self.secret = env.get('SUPABASE_DEV_SECRET_KEY', '')
         self.opener = build_opener(NoRedirect())
 
-    def request(self, path, *, method='GET', body=None, server=False, content_type=None):
+    def request(self, path, *, method='GET', body=None, server=False, content_type=None, timeout=60):
         password_login = path == '/auth/v1/token?grant_type=password' and method == 'POST'
         auth_user = path == '/auth/v1/user' and method == 'GET'
+        shared_chat = path == '/functions/v1/kdp-disclosure-gemini' and method == 'POST' and not server
         if (not path.startswith(('/rest/v1/', '/storage/v1/'))
-                and not (password_login or auth_user)) or '..' in path or '#' in path:
+                and not (password_login or auth_user or shared_chat)) or '..' in path or '#' in path:
             raise SyncError('invalid_api_path')
         if server:
             if not self.secret:
@@ -131,7 +132,7 @@ class Client:
             headers['Content-Type'] = content_type or 'application/json'
         try:
             with self.opener.open(Request(self.url + path, data=raw, method=method,
-                                          headers=headers), timeout=60) as response:
+                                          headers=headers), timeout=timeout) as response:
                 raw = response.read(10 * 1024 * 1024 + 1)
                 if len(raw) > 10 * 1024 * 1024:
                     raise SyncError('response_size_limit')

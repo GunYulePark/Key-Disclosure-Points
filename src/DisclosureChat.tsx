@@ -121,7 +121,7 @@ function MilestoneAnswer({question, amount, facts, setFacts}: {question:string; 
   </div>;
 }
 
-type CentralChat = {csrf: string; publicBase: string; onAuthRequired: () => void; geminiReady: boolean; onGeminiReady: () => void};
+type CentralChat = {csrf: string; publicBase: string; onAuthRequired: () => void; geminiReady: boolean; sharedGemini: boolean; onGeminiReady: () => void};
 type ChatProps = {filings?: ChatFiling[]; centralHref?: string; central?: CentralChat};
 type GeminiPlan = {ids: string[]; insufficient: boolean};
 type GeminiResult = {revision: number; plan?: GeminiPlan; unavailable?: boolean};
@@ -172,7 +172,8 @@ function GeminiConnection({central}: {central: CentralChat}) {
       setBusy(false);
     }
   }
-  if (central.geminiReady) return <p className="chat-engine-status">Gemini 연결 · 공개 근거 정리</p>;
+  if (central.geminiReady) return <p className="chat-engine-status">{central.sharedGemini ? "서버 Gemini 연결" : "Gemini 연결"} · 공개 근거 정리</p>;
+  if (central.sharedGemini) return <p className="chat-engine-status">서버 Gemini 연결 대기 · 저장 근거 검색 사용 가능</p>;
   return <details className="chat-engine">
     <summary>Gemini 연결</summary>
     <form className="chat-key-form" onSubmit={connect} autoComplete="off">

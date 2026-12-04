@@ -11,6 +11,7 @@ __pycache__/
 .local/
 supabase/.temp/
 supabase/.branches/
+supabase/functions/kdp-disclosure-gemini/index.js
 .venv/
 *.py[cod]
 *.pem
