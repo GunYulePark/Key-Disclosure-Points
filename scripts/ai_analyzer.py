@@ -146,8 +146,8 @@ def public_source(source):
  return {**{k:v for k,v in source.items() if k!='pages'},'locations':list(source['pages']),'scannedPages':[p for p,t in source['pages'].items() if not t.strip()]}
 
 class Gemini:
- def __init__(self,key,config,state,checkpoint,transport=None,sleep=time.sleep):
-  self.key=key;self.config=config;self.state=state;self.checkpoint=checkpoint;self.calls=0;self.transport=transport or self.http;self.sleep=sleep
+ def __init__(self,key,config,state,checkpoint,transport=None,sleep=time.sleep,*,system=SYSTEM):
+  self.key=key;self.config=config;self.state=state;self.checkpoint=checkpoint;self.calls=0;self.transport=transport or self.http;self.sleep=sleep;self.system=system
  def http(self,body):
   req=urllib.request.Request(ENDPOINT,data=json.dumps(body,ensure_ascii=False).encode(),headers={'x-goog-api-key':self.key,'Content-Type':'application/json'},method='POST')
   try:
@@ -163,7 +163,7 @@ class Gemini:
  def call(self,label,text,schema,documents=None):
   cfg=self.config;month=now()[:7];day=now()[:10];ledger=self.state.setdefault('ledger',{});bucket=ledger.setdefault(month,{'reservedUSD':0,'calls':0,'days':{}});daily=bucket['days'].setdefault(day,{'reservedUSD':0,'calls':0})
   # Deliberately conservative: one token per UTF-8 byte + 1000/PDF page.
-  input_bound=len((SYSTEM+text+json.dumps(schema)).encode())+sum(d.get('_pages',0)*1000 for d in documents or [])+10000
+  input_bound=len((self.system+text+json.dumps(schema)).encode())+sum(d.get('_pages',0)*1000 for d in documents or [])+10000
   if input_bound>cfg['maxInputBound']:raise ReviewError('input_too_large_split_required')
   reserve=round(input_bound*1.5/1_000_000+cfg['maxOutputTokens']*7.5/1_000_000,4)
   if self.calls>=cfg['maxCallsPerRun'] or daily['calls']>=cfg['maxCallsPerDay']:raise Deferred('daily_or_run_call_limit')
@@ -173,7 +173,7 @@ class Gemini:
    if delay>0:self.sleep(delay)
   bucket['reservedUSD']=round(bucket['reservedUSD']+reserve,4);bucket['calls']+=1;daily['reservedUSD']=round(daily['reservedUSD']+reserve,4);daily['calls']+=1;self.calls+=1
   attempt={'at':now(),'label':label,'status':'started','reservedUSD':reserve};self.state.setdefault('attempts',[]).append(attempt);self.state['attempts']=self.state['attempts'][-80:];self.checkpoint()
-  body={'model':cfg['model'],'system_instruction':SYSTEM,'input':[{k:v for k,v in d.items() if not k.startswith('_')} for d in documents or []]+[{'type':'text','text':text}],'response_format':{'type':'text','mime_type':'application/json','schema':schema},'generation_config':{'max_output_tokens':cfg['maxOutputTokens']},'store':False}
+  body={'model':cfg['model'],'system_instruction':self.system,'input':[{k:v for k,v in d.items() if not k.startswith('_')} for d in documents or []]+[{'type':'text','text':text}],'response_format':{'type':'text','mime_type':'application/json','schema':schema},'generation_config':{'max_output_tokens':cfg['maxOutputTokens']},'store':False}
   try:
    response=self.transport(body)
    if response.get('status')!='completed':raise ReviewError('gemini_incomplete_response')

@@ -12,6 +12,12 @@ await build({
   target: 'es2022', outdir: path.join(out, 'assets'),
   entryNames: 'viewer', chunkNames: 'lib-[hash]',
 });
+const corpus = await build({
+  absWorkingDir: root, entryPoints: ['src/disclosure-library.ts'], bundle: true,
+  write: false, platform: 'node', format: 'esm',
+});
+const {publicEvidence} = await import('data:text/javascript;base64,' + Buffer.from(corpus.outputFiles[0].contents).toString('base64'));
+await writeFile(path.join(out, 'chat-public-evidence.json'), JSON.stringify(publicEvidence));
 const pdf = path.join(root, 'node_modules', 'pdfjs-dist');
 await cp(path.join(root, 'public', 'favicon.svg'), path.join(out, 'assets', 'favicon.svg'));
 await cp(path.join(pdf, 'build', 'pdf.worker.min.mjs'), path.join(out, 'vendor', 'pdf.worker.min.mjs'));

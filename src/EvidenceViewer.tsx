@@ -8,7 +8,7 @@ import './evidence-viewer.css';
 
 type Anchor = {id: string; label: string; page?: number; kind: 'visual' | 'text'};
 type Source = {id: string; version_id: string; title: string; version_label: string; format: string; anchors: Anchor[]};
-type ViewerSession = {mode: 'cache'; signed_in: true} | {mode: 'supabase'; signed_in: boolean; csrf: string};
+type ViewerSession = {mode: 'cache'; signed_in: true} | {mode: 'supabase'; signed_in: boolean; csrf: string; gemini_ready?: boolean};
 type InertNode = {text: string; marked?: boolean} |
   {tag: string; id?: string; children: InertNode[]; rowspan?: number; colspan?: number};
 type Meta = {source_id: string; version_id: string; anchor_id: string; title: string; sha256: string;
@@ -396,7 +396,9 @@ function ViewerRoot() {
         <button className="ev-session-button" onClick={() => {void logout().catch(() => setLogoutError(true));}}>로그아웃</button>
       </header>
       {logoutError && <p className="ev-notice" role="alert">로그아웃하지 못했습니다.</p>}
-      <DisclosureChat central={{csrf: session.csrf, publicBase: 'http://127.0.0.1:4175/Key-Disclosure-Points/', onAuthRequired: requireLogin}}/>
+      <DisclosureChat central={{csrf: session.csrf, publicBase: 'http://127.0.0.1:4175/Key-Disclosure-Points/', onAuthRequired: requireLogin,
+        geminiReady: session.gemini_ready === true,
+        onGeminiReady: () => setSession(current => current?.mode === 'supabase' ? {...current, gemini_ready: true} : current)}}/>
     </main>;
   }
   if (session.mode === 'supabase' && (route === '#intake' || /^#intake\/[0-9a-f-]{36}$/i.test(route))) {

@@ -132,7 +132,7 @@ const assetFacts: ChatEvidence[] = preparation.companies.map(item => {
     links: [link("회사 재무 수치 원문", item.source), link("회사별 적용 준비", "#prepare")]};
 });
 
-const publicEvidence: ChatEvidence[] = [
+export const publicEvidence: ChatEvidence[] = [
   ...caseChecks, ...commonChecks, ...treasuryFacts, ...dividendFacts, ...governanceFacts, ...assetFacts,
   ...krxGovernance.checks.map(check => ({id: "governance-" + check.id, title: check.label, kind: "rule" as const,
     topic: "governance", text: check.text, links: [link("KRX 가이드라인 PDF", krxGovernance.guide + "#page=" + check.pages[0])]})),

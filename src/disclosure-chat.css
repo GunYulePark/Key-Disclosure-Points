@@ -153,6 +153,34 @@
 .chat-library-source > .chat-source-action { color: #4b616c; }
 .chat-library-more { padding-top: 12px; }
 .ci-app > .disclosure-chat { margin: 24px auto; width: min(950px, calc(100% - 32px)); }
+.chat-engine, .chat-engine-status {
+  margin: 0 0 -12px;
+  padding: 11px 14px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid #cadfe0;
+  border-radius: 8px;
+  color: #245858;
+  background: #eef7f5;
+  font-size: 13px;
+}
+.chat-engine summary { cursor: pointer; font-weight: 700; }
+.chat-key-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+.chat-key-form label, .chat-key-form p { grid-column: 1 / -1; }
+.chat-key-form input {
+  min-width: 0;
+  width: min(220px, 100%);
+  padding: 7px 10px;
+  border: 1px solid #c3d1d7;
+  border-radius: 6px;
+  font: inherit;
+}
 .ci-app .disclosure-chat .primary, .ci-app .disclosure-chat .secondary {
   padding: 8px 12px; border: 1px solid #c3d1d7; border-radius: 6px; background: #fff;
   color: #163443; font: inherit; cursor: pointer;

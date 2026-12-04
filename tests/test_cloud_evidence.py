@@ -18,6 +18,8 @@ from evidence_locations import EXTRACTOR_VERSION, canonical_location
 from evidence_view import evidence_view
 from serve_evidence import app, build_indexes
 from test_case_pack import fixture
+from chat_gemini import ChatGemini
+from test_chat_gemini import EVIDENCE, TEST_CREDENTIAL, serialized_answer
 
 WORKSPACE = '11111111-1111-4111-8111-111111111111'
 
@@ -101,7 +103,8 @@ class CloudViewerTests(unittest.TestCase):
         self.root = Path(root.name)
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), app(0, self.root, self.root, self.pack, WORKSPACE))
         port = self.server.server_port
-        self.server.RequestHandlerClass = app(port, self.root, self.root, self.pack, WORKSPACE, sessions)
+        gemini = ChatGemini(EVIDENCE, 'fixture-model', transport=lambda _: serialized_answer(['treasury']))
+        self.server.RequestHandlerClass = app(port, self.root, self.root, self.pack, WORKSPACE, sessions, gemini)
         self.origin = f'http://127.0.0.1:{port}'
         self.worker = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.worker.start()
@@ -155,6 +158,24 @@ class CloudViewerTests(unittest.TestCase):
         self.assertEqual(json.loads(raw), {'sources': [{'id': 'from-approved-workspace'}]})
         self.assertEqual(lookup.call_args.args[1], body)
         self.assertEqual(self.request(path, headers=headers)[0], 404)
+
+    def test_gemini_registration_is_session_local_and_uses_public_ids(self):
+        setup = '/api/chat/gemini-key'
+        query = '/api/chat/gemini'
+        payload = {'company': 'ckd', 'intent': 'requirements', 'ids': ['treasury']}
+        self.assertEqual(self.request(setup, body={'key': TEST_CREDENTIAL}, headers=self.form())[0], 401)
+        browser = self.login()
+        another = self.login()
+        headers = {**self.form(), **browser}
+        self.assertEqual(self.request(query, body=payload, headers=headers)[0], 422)
+        status, _, body = self.request(setup, body={'key': TEST_CREDENTIAL}, headers=headers)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {'gemini_ready': True})
+        self.assertNotIn(TEST_CREDENTIAL.encode(), body)
+        self.assertTrue(json.loads(self.request('/api/session', headers=browser)[2])['gemini_ready'])
+        self.assertFalse(json.loads(self.request('/api/session', headers=another)[2])['gemini_ready'])
+        self.assertEqual(self.request(query, body=payload, headers=headers)[0], 200)
+        self.assertEqual(self.request(query, body={**payload, 'question': '사내 사건'}, headers=headers)[0], 400)
 
     def test_member_opens_cloud_evidence_and_downloads_without_local_original(self):
         for path in ('/api/catalog', self.anchor, self.raw_url):

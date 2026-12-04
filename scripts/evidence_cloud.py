@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import secrets
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from threading import Lock
 from urllib.parse import urlencode
 
@@ -122,6 +122,7 @@ def check_saved_location(client, source, version, anchor, view):
 class Session:
     client: Client
     expires_at: float
+    chat_key: str = field(default='', repr=False)
 
 
 class ViewerSessions:
@@ -183,3 +184,13 @@ class ViewerSessions:
     def remove(self, identifier):
         with self.lock:
             self.entries.pop(identifier, None)
+
+    def chat_key(self, identifier, new_key=None):
+        with self.lock:
+            entry = self.entries.get(identifier)
+            if not entry or entry.expires_at <= self.clock():
+                return None
+            if new_key is not None:
+                entry = replace(entry, chat_key=new_key)
+                self.entries[identifier] = entry
+            return entry.chat_key

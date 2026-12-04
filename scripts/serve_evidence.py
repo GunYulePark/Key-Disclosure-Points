@@ -16,6 +16,8 @@ from case_pack import validate_pack
 from central_ingest import read_json
 from central_intake import PDF_LIMIT, add_site, entry, file_for, intake_list, notes_for, store_entry
 from central_sync import SyncError, identity, safe_target
+from ai_analyzer import Deferred, ReviewError
+from chat_gemini import ChatGemini, clean_key
 from chat_sources import find_chat_sources
 from evidence_cloud import ViewerSessions, catalog_for, check_saved_location, load_original
 from evidence_view import evidence_view
@@ -48,7 +50,7 @@ def verified_bytes(cache, source):
     return data
 
 
-def app(port, site, cache, pack, workspace, sessions=None):
+def app(port, site, cache, pack, workspace, sessions=None, gemini=None):
     sources, anchors, catalog = build_indexes(pack, workspace)
     host = f'127.0.0.1:{port}'
     origin = 'http://' + host
@@ -98,7 +100,8 @@ def app(port, site, cache, pack, workspace, sessions=None):
         def session_state(self, signed_in=False):
             if sessions is None:
                 return {'mode': 'cache', 'signed_in': True}
-            return {'mode': 'supabase', 'signed_in': signed_in, 'csrf': sessions.csrf}
+            ready = signed_in and gemini is not None and bool(gemini.key or sessions.chat_key(self.session_id()))
+            return {'mode': 'supabase', 'signed_in': signed_in, 'csrf': sessions.csrf, 'gemini_ready': ready}
 
         def intake_error(self, error):
             code = str(error)
@@ -175,8 +178,8 @@ def app(port, site, cache, pack, workspace, sessions=None):
             if self.path in intake_routes:
                 self.intake_post(intake_routes[self.path])
                 return
-            if self.path == '/api/chat/sources':
-                self.chat_sources()
+            if self.path in ('/api/chat/sources', '/api/chat/gemini-key', '/api/chat/gemini'):
+                self.chat_post()
                 return
             if self.path != '/api/session':
                 self.json({'error': 'unknown_action'}, 404)
@@ -211,8 +214,9 @@ def app(port, site, cache, pack, workspace, sessions=None):
             sessions.remove(self.session_id())
             self.json(self.session_state(signed_in=True), cookie=cookie)
 
-        def chat_sources(self):
-            user = sessions.get(self.session_id())
+        def chat_post(self):
+            identifier = self.session_id()
+            user = sessions.get(identifier)
             if user is None:
                 self.json({'error': 'auth_required'}, 401, cookie=('', 0))
                 return
@@ -222,7 +226,21 @@ def app(port, site, cache, pack, workspace, sessions=None):
                     raise ValueError('invalid_chat_query')
                 self.connection.settimeout(10)
                 payload = json.loads(self.rfile.read(size))
-                self.json({'sources': find_chat_sources(user, payload)})
+                if self.path == '/api/chat/sources':
+                    self.json({'sources': find_chat_sources(user, payload)})
+                    return
+                user.check_workspace()
+                if gemini is None:
+                    raise ReviewError('gemini_unavailable')
+                if self.path == '/api/chat/gemini-key':
+                    key = clean_key(payload.get('key') if isinstance(payload, dict) and set(payload) == {'key'} else None)
+                    gemini.verify_key(key)
+                    if sessions.chat_key(identifier, key) is None:
+                        self.json({'error': 'auth_required'}, 401, cookie=('', 0))
+                        return
+                    self.json({'gemini_ready': True})
+                else:
+                    self.json(gemini.answer(payload, sessions.chat_key(identifier) or ''))
             except (ValueError, TypeError, TimeoutError):
                 self.json({'error': 'invalid_chat_query'}, 400)
             except SyncError as error:
@@ -232,6 +250,16 @@ def app(port, site, cache, pack, workspace, sessions=None):
                     self.json({'error': 'auth_required'}, 401, cookie=('', 0))
                 else:
                     self.json({'error': 'chat_sources_unavailable'}, 502)
+            except Deferred:
+                self.json({'error': 'gemini_busy_or_limited'}, 429)
+            except ReviewError as error:
+                code = str(error)
+                if code in ('gemini_http_400', 'gemini_http_401', 'gemini_http_403'):
+                    self.json({'error': 'gemini_key_rejected'}, 422)
+                elif code == 'gemini_key_required':
+                    self.json({'error': code}, 422)
+                else:
+                    self.json({'error': 'gemini_unavailable'}, 502)
 
         def do_GET(self):
             path = urlsplit(self.path).path
@@ -342,11 +370,15 @@ def main():
         parser.error('approved development target required')
     try:
         sessions = ViewerSessions(target, os.environ) if args.cloud else None
+        corpus = site / 'chat-public-evidence.json'
+        model_config = Path(__file__).resolve().parents[1] / 'monitoring/ai-config.json'
+        gemini = (ChatGemini(read_json(corpus), read_json(model_config)['model'], os.environ.get('KDP_CHAT_GEMINI_KEY', ''))
+                  if sessions and corpus.is_file() else None)
     except (SyncError, ValueError) as error:
         parser.error(str(error))
     with ThreadingHTTPServer(('127.0.0.1', args.port),
                              app(args.port, site, args.cache.resolve(), read_json(args.pack),
-                                 target['workspace_id'], sessions)) as server:
+                                 target['workspace_id'], sessions, gemini)) as server:
         print(f'http://127.0.0.1:{args.port}/', flush=True)
         server.serve_forever()
 

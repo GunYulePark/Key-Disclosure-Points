@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowUpRight, Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
 import { chatCompanies, chatQuery, searchDisclosureLibrary, type ChatCompany, type ChatEvidence, type ChatFiling } from "./disclosure-library";
@@ -121,8 +121,15 @@ function MilestoneAnswer({question, amount, facts, setFacts}: {question:string; 
   </div>;
 }
 
-type CentralChat = {csrf: string; publicBase: string; onAuthRequired: () => void};
+type CentralChat = {csrf: string; publicBase: string; onAuthRequired: () => void; geminiReady: boolean; onGeminiReady: () => void};
 type ChatProps = {filings?: ChatFiling[]; centralHref?: string; central?: CentralChat};
+type GeminiPlan = {ids: string[]; insufficient: boolean};
+type GeminiResult = {revision: number; plan?: GeminiPlan; unavailable?: boolean};
+const geminiErrors: Record<string, string> = {
+  gemini_key_rejected: "Google에서 키 또는 API 접근을 확인하지 못했습니다. AI Studio에서 키의 프로젝트를 확인하세요.",
+  invalid_chat_query: "Gemini API 키를 다시 확인하세요.",
+  gemini_busy_or_limited: "Gemini 호출 한도에 도달했거나 다른 검토가 진행 중입니다.",
+};
 const sourceKind: Record<ChatEvidence["kind"], string> = {
   rule: "공시 기준", fact: "회사 공시 대조", example: "실제 공시 사례",
   listing: "공시 접수 목록", central: "중앙 DB 확인 근거", intake: "중앙 DB 접수 자료",
@@ -142,15 +149,66 @@ function LibrarySource({item, publicBase}: {item: ChatEvidence; publicBase: stri
   </article>;
 }
 
-function LibraryAnswer({question, sources, central, status}: {
+function GeminiConnection({central}: {central: CentralChat}) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function connect(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = JSON.stringify({key: new FormData(form).get("key")});
+    form.reset();
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/chat/gemini-key", {method: "POST",
+        headers: {"Content-Type": "application/json", "X-KDP-CSRF": central.csrf}, body});
+      if (response.status === 401) { central.onAuthRequired(); return; }
+      const result = await response.json();
+      if (!response.ok || !result.gemini_ready) throw new Error(geminiErrors[result.error] || "Gemini 응답을 확인하지 못했습니다. 잠시 뒤 다시 시도하세요.");
+      central.onGeminiReady();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Gemini 연결을 확인하지 못했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (central.geminiReady) return <p className="chat-engine-status">Gemini 연결 · 공개 근거 정리</p>;
+  return <details className="chat-engine">
+    <summary>Gemini 연결</summary>
+    <form className="chat-key-form" onSubmit={connect} autoComplete="off">
+      <label htmlFor="chat-gemini-key">Gemini API 키</label>
+      <input id="chat-gemini-key" name="key" type="password" minLength={24} maxLength={160} required autoComplete="off" spellCheck={false}/>
+      <button type="submit" className="primary" disabled={busy}>{busy ? "Google 응답 확인 중…" : "연결 확인"}</button>
+      <p className="chat-note">키는 이 로그인 세션에서 사용합니다.</p>
+      {message && <p className="chat-note" role="alert">{message}</p>}
+    </form>
+  </details>;
+}
+
+function classifyIntent(question: string) {
+  if (/초안|문안|문구|작성/.test(question)) return "draft";
+  if (/정정|수정/.test(question)) return "correction";
+  if (/사례|선례|타사|비교/.test(question)) return "examples";
+  if (/언제|기한|시점|시행일/.test(question)) return "timing";
+  if (/해야|의무|대상|첨부|예외/.test(question)) return "requirements";
+  return "facts";
+}
+
+function LibraryAnswer({question, sources, central, status, gemini, geminiPending}: {
   question: string; sources: ChatEvidence[]; central?: CentralChat; status: "pending" | "ready" | "unavailable";
+  gemini?: GeminiResult; geminiPending: boolean;
 }) {
-  const first = sources.find(item => item.kind === "fact" || item.kind === "rule")
+  const aiSources = (gemini?.plan?.ids ?? []).flatMap(id => {
+    const match = sources.find(item => item.id === id && (item.kind === "rule" || item.kind === "fact" || item.kind === "example"));
+    return match ? [match] : [];
+  });
+  const first = aiSources[0] ?? sources.find(item => item.kind === "fact" || item.kind === "rule")
     ?? sources.find(item => item.kind === "central") ?? sources[0];
   const companion = first?.kind === "fact" ? sources.find(item => item.kind === "rule")
     : first?.kind === "rule" ? sources.find(item => item.kind === "fact") : undefined;
-  const supplemental = sources.filter(item => item !== first && item !== companion);
-  const limited = first && (first.kind === "intake" || first.kind === "listing" || first.kind === "example");
+  const main = aiSources.length ? aiSources : [first, companion].filter(item => item !== undefined);
+  const supplemental = sources.filter(item => !main.includes(item));
+  const limited = gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" || first.kind === "example"));
   return <div className="chat-turn">
     <p className="chat-question" aria-label="입력한 질문">{question}</p>
     <article className="chat-answer" aria-labelledby="chat-library-title">
@@ -159,16 +217,18 @@ function LibraryAnswer({question, sources, central, status}: {
           : status === "pending" ? "중앙 DB에서 근거 찾는 중" : status === "unavailable" ? "중앙 DB 조회를 완료하지 못했습니다" : "이 질문에 답할 저장 근거가 부족합니다"}</h2>
         {!first && status === "ready" && <p>회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요.</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
+        {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
       {(first || status !== "ready") && <div className="chat-answer-body">
-        {first && <LibrarySource item={first} publicBase={central?.publicBase ?? ""}/>}
-        {companion && <LibrarySource item={companion} publicBase={central?.publicBase ?? ""}/>}
+        {main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>
           <summary>관련 자료 {supplemental.length}건</summary>
           {supplemental.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         </details>}
         {status === "pending" && first && <p className="chat-note" role="status">중앙 DB 자료를 조회하고 있습니다.</p>}
         {status === "unavailable" && first && <p className="chat-note" role="status">중앙 DB를 조회하지 못해 사이트에 저장된 공개 근거를 표시합니다.</p>}
+        {geminiPending && <p className="chat-note" role="status">Gemini가 공개 근거를 정리하고 있습니다.</p>}
+        {gemini?.unavailable && <p className="chat-note" role="status">Gemini 응답을 받지 못해 저장된 공시 근거를 표시합니다.</p>}
       </div>}
     </article>
   </div>;
@@ -180,11 +240,18 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [submitted,setSubmitted] = useState<{question: string; company: ChatCompany | "all"; revision: number} | null>(null);
   const [facts,setFacts] = useState<MilestoneFacts>(startingFacts);
   const [privateResult,setPrivateResult] = useState<{revision: number; status: "ready" | "unavailable"; sources: ChatEvidence[]} | null>(null);
+  const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const useMilestone = parsed.supported && !scope?.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
   const requireAuth = central?.onAuthRequired;
+  const publicMatches = useMemo(() => submitted && !useMilestone
+    ? searchDisclosureLibrary(submitted.question, submitted.company, filings) : [], [filings, submitted, useMilestone]);
+  const geminiCandidates = useMemo(() => publicMatches
+    .filter(item => item.kind === "rule" || item.kind === "fact" || item.kind === "example")
+    .slice(0, 8).map(item => item.id), [publicMatches]);
+  const useGemini = Boolean(central?.geminiReady && scope && !scope.historical && geminiCandidates.length);
   useEffect(() => {
     if (!csrf || !submitted || useMilestone) return;
     const active = submitted;
@@ -210,17 +277,42 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     return () => abort.abort();
   }, [csrf, requireAuth, submitted, useMilestone]);
 
+  useEffect(() => {
+    if (!csrf || !submitted || !useGemini) return;
+    const active = submitted;
+    const selected = chatQuery(active.question, active.company).companies;
+    const company = selected.length === 1 ? selected[0] : "all";
+    const abort = new AbortController();
+    async function organize() {
+      try {
+        const response = await fetch("/api/chat/gemini", {method: "POST", signal: abort.signal,
+          headers: {"Content-Type": "application/json", "X-KDP-CSRF": csrf!},
+          body: JSON.stringify({company, intent: classifyIntent(active.question), ids: geminiCandidates})});
+        if (abort.signal.aborted) return;
+        if (response.status === 401) { requireAuth?.(); return; }
+        if (!response.ok) throw new Error("gemini_unavailable");
+        const plan: GeminiPlan = await response.json();
+        if (!abort.signal.aborted) setGeminiResult({revision: active.revision, plan});
+      } catch {
+        if (!abort.signal.aborted) setGeminiResult({revision: active.revision, unavailable: true});
+      }
+    }
+    void organize();
+    return () => abort.abort();
+  }, [csrf, geminiCandidates, requireAuth, submitted, useGemini]);
+
   function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!question.trim()) return;
     setSubmitted(previous => ({question: question.trim(), company, revision: (previous?.revision ?? 0) + 1}));
     setFacts(startingFacts);
   }
-  const publicMatches = submitted && !useMilestone ? searchDisclosureLibrary(submitted.question, submitted.company, filings) : [];
   const privateMatches = privateResult?.revision === submitted?.revision ? privateResult : null;
+  const plan = geminiResult?.revision === submitted?.revision ? geminiResult ?? undefined : undefined;
   const status = privateMatches?.status ?? (central && scope?.terms.length && !scope.historical && !useMilestone ? "pending" : "ready");
 
   return <section className="disclosure-chat" aria-label="공시 질의">
+    {central && <GeminiConnection central={central}/>}
     <form className="chat-composer" onSubmit={ask}>
       <div className="chat-composer-heading">
         <label>대상 회사
@@ -243,6 +335,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     </form>
     {submitted && (useMilestone
       ? <MilestoneAnswer key={submitted.revision} question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
-      : <LibraryAnswer question={submitted.question} sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}/>)}
+      : <LibraryAnswer question={submitted.question} sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}
+        gemini={plan} geminiPending={useGemini && !plan}/>)}
   </section>;
 }
