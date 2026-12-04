@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Search, LayoutDashboard, Library, BookOpen, Radio, ChevronRight, X, Download, Check, ShieldCheck, FileText, CircleAlert, RotateCw, Menu, ClipboardList } from "lucide-react";
+import { ArrowUpRight, Search, LayoutDashboard, Library, BookOpen, Radio, ChevronRight, X, Download, Check, ShieldCheck, FileText, CircleAlert, RotateCw, Menu, ClipboardList, MessagesSquare } from "lucide-react";
 import data from "./snapshot.json";
 import TreasuryReview from "./TreasuryReview";
 import PeriodReview from "./PeriodReview";
@@ -8,6 +8,7 @@ import PdfIntake from "./PdfIntake";
 import DisclosureCases from "./DisclosureCases";
 import CompanyPreparation from "./CompanyPreparation";
 import CommonRuleGuide, {commonRuleCount} from "./CommonRuleGuide";
+import DisclosureChat from "./DisclosureChat";
 import disclosureCases from "./disclosure-cases.json";
 import companyPreparation from "./company-preparation.json";
 import commonRuleGuide from "./common-rule-guide.json";
@@ -20,6 +21,7 @@ type Finding = typeof data.findings[number] | typeof data.historicalFindings[num
 const companies: Record<string,string> = { all: "전체 회사", ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약" };
 const tabs = {
   issues: { label: "우선 점검", title: "공시 점검", icon: LayoutDashboard },
+  chat: { label: "공시 챗봇", title: "공시 챗봇", icon: MessagesSquare },
   archive: { label: "공시 보관함", title: "공시 목록", icon: Library },
   rules: { label: "공통 기준", title: "공통 기준", icon: BookOpen },
   cases: { label: "공시 반영 사례", title: "공시 반영 사례", icon: ClipboardList },
@@ -140,12 +142,13 @@ export default function Desk() {
       <p className="nav-label">대상 회사</p><div className="company-list">{Object.entries(companies).filter(([id])=>id!=="all").map(([id,name])=><button key={id} onClick={()=>{setCompany(id);nav("issues");}}><i className={`company-dot ${id}`}/>{name}<ChevronRight size={14}/></button>)}</div>
     </aside>
     <div className="main-shell"><header className="topbar"><div><button className="mobile-menu icon-btn" onClick={()=>setNavOpen(!navOpen)} aria-label="메뉴 열기"><Menu size={20}/></button><b>{tabs[tab].label}</b></div></header>
-    <main><div className="page-heading"><div><h1>{tabs[tab].title}</h1></div><button className="secondary" onClick={()=>{
+    <main><div className="page-heading"><div><h1>{tabs[tab].title}</h1></div>{tab!=="chat"&&<button className="secondary" onClick={()=>{
       const exportedAt=new Date().toISOString();
       if(tab==="cases")download("공시_반영_사례.json",{cases:disclosureCases,exportedAt});
       else if(tab==="prepare")download("회사별_준비사항.json",{...companyPreparation,exportedAt});
       else download(`공시검토실_${data.asOf}.json`,{snapshot:data,...(tab==="rules" ? {commonRuleGuide,ruleReviews} : {}),exportedAt});
-    }}><Download size={16}/>자료 내보내기</button></div>
+    }}><Download size={16}/>자료 내보내기</button>}</div>
+    {tab==="chat"&&<DisclosureChat/>}
     {(tab==="issues"||tab==="archive")&&<div className="company-tabs" aria-label="회사 필터">{Object.entries(companies).map(([id,name])=><button key={id} onClick={()=>setCompany(id)} className={company===id?"selected":""}>{name}<span>{tab==="archive"?allFilings.filter(f=>id==="all"||f.company_id===id).length:data.findings.filter(f=>id==="all"||f.company_id===id).length}</span></button>)}</div>}
     {tab==="rules"&&<CommonRuleGuide/>}
     {(tab==="issues"||tab==="rules")&&<PeriodReview operations={operations}/>}

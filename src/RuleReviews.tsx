@@ -31,6 +31,7 @@ function KrxBioReview({company, compact}: {company: string; compact: boolean}) {
           <div className="krx-bio-links">
             <a href={reference.evidence.url} target="_blank" rel="noopener noreferrer">3분기보고서 원문 ↗</a>
             <a href={'#rules-bio-krx-' + item.priorityRuleId}>우선 점검 기준 ↓</a>
+            {item.id === 'ckd' && <a href="#chat">CKD-510 공시 챗봇 →</a>}
           </div>
         </article>;
       })}

@@ -2,6 +2,12 @@
 
 조사일 2026-11-24 / 실제 업로드 0건. 상세 inventory는 민감한 파일명 가능성 때문에 `.local/task00/inventory.json`에만 보관하며 Git/Pages에 올리지 않는다.
 
+## 2026-12-04 — CKD-510 마일스톤 챗봇 근거
+
+종근당 2025년 사업보고서(20260318001376)의 [연결 재무상태표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd)에서 자산총액 1,800,298,497,462원, 자본총계 1,006,355,957,106원, 자본금 34,506,950,000원을, [연결 손익계산서](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=21&offset=484204&length=20759&dtd=dart4.xsd)에서 매출액 1,692,403,987,134원을 확인했다. 결산 후 조정 전 공시 수치다.
+
+[2023년 최초 기술이전 공시](https://dart.fss.or.kr/report/viewer.do?rcpNo=20231106800224&dcmNo=9483150&eleId=0&offset=0&length=0&dtd=HTML)와 [2025년 첫 개발 마일스톤 자율공시](https://dart.fss.or.kr/report/viewer.do?rcpNo=20250522800261&dcmNo=10655815&eleId=0&offset=0&length=0&dtd=HTML)를 실제 작성례로 연결했다. [2026년 3분기보고서](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=17&offset=274968&length=163242&dtd=dart4.xsd)에서 계약 총액·계약금·기수취 개발 마일스톤을 대조했다. 금액 기준과 최종 단계는 KIND 11925 PDF 18쪽, 작성 항목은 22쪽, 포괄공시 원칙은 4쪽을 참조한다.
+
 ## 2026-12-04 — KIND 제약·바이오 포괄공시 가이드라인
 
 [유가증권시장 게시물 11925](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=11925)은 2026.12.03에 게시됐다. KIND 게시물과 첨부 PDF에서 별도의 시행일 또는 경과조치는 확인되지 않았다. [공식 PDF](https://kind.krx.co.kr/external/dst/reference/11925/%EC%9C%A0%EA%B0%80%EC%A6%9D%EA%B6%8C%EC%8B%9C%EC%9E%A5%20%EC%A0%9C%EC%95%BD%EB%B0%94%EC%9D%B4%EC%98%A4%20%ED%8F%AC%EA%B4%84%EA%B3%B5%EC%8B%9C%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8%282026.12%29.pdf)와 사용자가 제공한 PDF 22쪽의 SHA-256은 모두 `3a02d583c31fa74412586527a8d2d55c731c4e148f21ccec597fbcd2226c0527`이다. 코스닥 자료는 별도 게시물 11926이다.
