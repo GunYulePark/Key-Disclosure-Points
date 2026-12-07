@@ -32,3 +32,19 @@ test("distinguishes a listing lookup, explicit older date and a missing source",
   assert.deepEqual(search("목성 탐사선 엔진 점화 시점"), []);
   assert.deepEqual(search("비트코인 개인 소득세 신고"), []);
 });
+
+test("finds the optional charter clause and source pages for an electronic meeting outage", () => {
+  const matches = search("전자주주총회 통신장애로 연기 속행하려면 정관에 뭘 추가해야 해?");
+  const charter = matches.find(item => item.kind === "rule" && /정관 통신장애/.test(item.title));
+  assert.match(charter?.text ?? "", /총회 자체가 연기·속행을 결의할 수 없는 경우/);
+  assert.match(charter?.action ?? "", /표준정관 제20조 주석.*56–57쪽/);
+  assert.ok(charter.links.some(source => source.url === "#rules-electronic-meeting"));
+});
+
+test("finds both the meeting notice rule and company-specific preparation", () => {
+  const matches = search("경보제약 전자주주총회 소집공고에 뭘 넣어야 하나요?");
+  const notice = matches.find(item => item.kind === "rule" && /소집공고 수정/.test(item.title));
+  assert.match(notice?.text ?? "", /전자출석 신청 절차.*대리권 증명 방법/);
+  assert.ok(matches.some(item => item.company === "경보제약" && /제39기.*전자위임장/.test(item.text)));
+  assert.ok(matches.filter(item => item.kind === "fact").every(item => item.company === "경보제약"));
+});

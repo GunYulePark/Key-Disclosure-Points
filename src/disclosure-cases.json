@@ -88,12 +88,16 @@
     "checks":[{"company":"ckd","action":"2조원 조건 충족 시 상근감사 체제 전환과 분리선임 후보, 의결권 검증표를 준비한다."},{"company":"hold","action":"자체 감사기구와 최근 결산 자산을 확인하고, 해당 조직의 선임·의결권 계산 규정을 적용한다."},{"company":"kb","action":"현재 감사 선임 규정과 기준일 주주명부를 대조하고 감사위원회용 계산식을 일괄 적용하지 않는다."}]
   },
   {
-    "id":"electronic-meeting","title":"전자주총·전자 위임장과 시행일","priority":"P1","status":"유한양행 정관 부칙 확인",
-    "commonRule":"#rules-asset-threshold",
-    "rule":"2027년 1월 1일부터 적용되는 전자주총과 전자문서 대리권 증명의 기준을 확인한다. 전자투표와 원격 출석 절차를 구분한다.",
-    "ruleSources":[{"label":"법무부 전자주총 운영 가이드라인 5쪽","url":"https://mojhome.moj.go.kr/bbs/moj/182/502351/download.do"},{"label":"상법 시행령 제42조의2","url":"https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20270101&joNo=004202&lsiSeq=288205&urlMode=lsInfoP"}],
+    "id":"electronic-meeting","title":"전자주주총회·전자 위임장과 정관 부칙","priority":"P1","status":"상장협 2026.12.07 제·개정 반영",
+    "commonRule":"#rules-electronic-meeting",
+    "rule":"2027년 1월 1일부터 전자주주총회 제도가 시행된다. 병행 개최 시 실시간 원격 출석·질의·표결을 보장한다. 상장협은 소집·운영 표준규정을 제정했고, 개정 표준정관의 주석에는 총회가 결의할 수 없는 통신장애 상황에 대비한 의장의 연기·속행 권한을 예시했다.",
+    "ruleSources":[{"label":"법무부 전자주총 운영 가이드라인","url":"https://www.moj.go.kr/bbs/moj/495/612621/artclView.do"},{"label":"상법 시행령 제42조의2 이하","url":"https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20270101&joNo=004202&lsiSeq=288205&urlMode=lsInfoP"},{"label":"상장협 표준규정 (회원 로그인)","url":"https://www.klca.or.kr/sub/law/standards.asp"}],
     "examples":[{"company":"유한양행","filing":"공식 정관 본문 및 2026년 개정 부칙","beforeLabel":"정관 일반 시행일","afterLabel":"해당 조항 시행일","before":"본문 부칙의 일반 시행일은 2026년 3월 20일이다.","after":"주총 개최 방식과 대리행사 조항의 시행일을 2027년 1월 1일로 별도 기재했다.","sources":[{"label":"유한양행 공식 정관 부칙","url":"https://www.yuhan.co.kr/Mobile/Invest/ControlStructure/ArticlesOfIncorporation2/"}]}],
-    "checks":[{"company":"ckd","action":"법무부 가이드라인에 따라 주총 승인된 별도·개별 재무제표로 최초 2조원 결산을 확인하고, 그 이후 열리는 주총부터 적용하는 일정과 소집공고를 준비한다."},{"company":"hold","action":"자체 적용규모와 도입 선택을 확인하고 제17조·제23조 정비안을 소집 계획과 맞춘다."},{"company":"kb","action":"전자투표 운영과 원격 출석 도입을 나눠 검토하고 대리권 문서 수리 방법을 확인한다."}]
+    "checks":[
+      {"company":"ckd","action":"2026년 3분기 별도 자산은 1조 8,616.34억원이다. 첫 2조원 결산 시나리오에 대비해 제17조의 개최방식, 제23조의 대리권 증명과 의장 권한 정비안을 검토하고, 그 결산을 승인한 정기주총 뒤 첫 임시·정기주총용 공고를 준비한다.","sources":[{"label":"종근당 2026년 3분기 요약재무정보","url":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=20&offset=450747&length=22910&dtd=dart4.xsd"},{"label":"종근당 공개 정관","url":"https://dart.fss.or.kr/report/download.do?dcmNo=11413140&flNm=%EC%B2%A8%EB%B6%801.+%EC%A0%95%EA%B4%80.pdf"},{"label":"법무부 가이드라인 인쇄 5쪽","url":"https://www.immigration.go.kr/bbs/moj/182/502351/download.do#page=9"}]},
+      {"company":"hold","action":"자체 별도 결산으로 임의 개최 여부를 판단한다. 도입 시 제17조·제23조의 개최방식과 대리권 증명, 의장 권한을 확인하고, 2026년 소집공고의 사전 전자투표·전자위임장 안내에 당일 원격 출석과 표결 절차를 별도로 준비한다.","sources":[{"label":"종근당홀딩스 2026년 3분기 요약재무정보","url":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=18&offset=1002270&length=31246&dtd=dart4.xsd"},{"label":"종근당홀딩스 2026년 정기주총 소집공고","url":"https://kind.krx.co.kr/external/2026/02/25/000661/20260225002007/00591.htm"}]},
+      {"company":"kb","action":"제39기 주총 소집공고의 사전 전자투표와 전자위임장 절차를 점검한다. 임의 병행 개최를 선택하면 전자출석 본인·대리인 확인, 사전 투표 철회·변경, 당일 질의와 표결, 장애 대응을 별도로 마련한다.","sources":[{"label":"경보제약 제39기 주총 소집공고","url":"https://kind.krx.co.kr/external/2026/02/25/001455/20260225003630/00591.htm"},{"label":"상장협 표준규정 (회원 로그인)","url":"https://www.klca.or.kr/sub/law/standards.asp"}]}
+    ]
   },
   {
     "id":"director-duty","title":"이사의 충실의무와 주주 보호","priority":"P2","status":"법률 의무·타사 정관 정비안·내부 절차 구분",

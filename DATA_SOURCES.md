@@ -2,6 +2,12 @@
 
 조사일 2026-11-24 / 실제 업로드 0건. 상세 inventory는 민감한 파일명 가능성 때문에 `.local/task00/inventory.json`에만 보관하며 Git/Pages에 올리지 않는다.
 
+## 2026-12-07 — 상장협 전자주주총회 표준규정
+
+사용자가 제공한 공문 상장협법제 26-771(1쪽)과 첨부 3종을 대조했다. 새 전자주총 운영규정 PDF 1–6쪽에서 소집·출석·표결·장애·기록 절차를 확인했다. 기존 표준주총 운영규정 PDF 9–13쪽에서 개정 요지와 신구조문을 확인했다. 표준정관 PDF 29·56–57쪽에서 제20조 제1·2항 문구 유지, 의장 연기·속행 권한 주석 신설, 부칙 예시를 확인했다. PDF 쪽은 표지부터 센다. 원본 식별값 4건은 [자료 식별 목록](src/reference-catalog.json), 공개 요약과 조문별 인용 위치는 [공통 기준](src/common-rule-guide.json)에 기록했다. 원본 및 추출 전문은 로컬에 둔다. [상장협 표준규정 회원 게시판](https://www.klca.or.kr/sub/law/standards.asp)
+
+시행령 제42조의2–제42조의9, 법무부 가이드라인 인쇄 5–6쪽(개최 기준과 시기)을 대조했다. 회사 적용에는 3분기 수치와 승인 결산을 구분하고, 공개 주총 소집공고와 유한양행의 정관 부칙 사례를 연결했다. [상법 시행령](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20270101&joNo=004202&lsiSeq=288205&urlMode=lsInfoP) · [법무부 가이드라인](https://www.moj.go.kr/bbs/moj/495/612621/artclView.do)
+
 ## 2026-12-04 — CKD-510 마일스톤 챗봇 근거
 
 종근당 2025년 사업보고서(20260318001376)의 [연결 재무상태표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd)에서 자산총액 1,800,298,497,462원, 자본총계 1,006,355,957,106원, 자본금 34,506,950,000원을, [연결 손익계산서](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=21&offset=484204&length=20759&dtd=dart4.xsd)에서 매출액 1,692,403,987,134원을 확인했다. 결산 후 조정 전 공시 수치다.

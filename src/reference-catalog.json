@@ -1,5 +1,33 @@
 [
   {
+    "id": "KLCA-2026-12-07-NOTICE",
+    "title": "상장협법제 26-771 · 전자주주총회 관련 표준규정 제·개정 안내",
+    "sha256": "e32255e2d52ff1b449f5c46cc6e40b56cffd868e56996c4d2ee1eac9cdaa19a5",
+    "href": "#rules-electronic-meeting",
+    "coverage": "공문 1쪽에서 2027년 1월 1일 제도 시행과 첨부 3종의 제·개정 범위를 확인했다."
+  },
+  {
+    "id": "KLCA-2026-12-07-ELECTRONIC",
+    "title": "상장회사 표준 전자주주총회 소집 및 운영에 관한 규정",
+    "sha256": "11aab842507848c9596d253fa54df9691707dcd35383dec5db4a0c90df62f764",
+    "href": "#rules-electronic-meeting",
+    "coverage": "PDF 1–6쪽 전문과 7–8쪽 제정 내용을 대조해 소집통지·출석·표결·장애·보존 점검에 연결했다."
+  },
+  {
+    "id": "KLCA-2026-12-07-MEETING",
+    "title": "상장회사 표준주주총회 운영규정 · 12월 개정",
+    "sha256": "db16c6b36ab294a76149bca0d9c5a35693a6d043d609010bdf626c7a72ec543c",
+    "href": "#rules-electronic-meeting",
+    "coverage": "PDF 9–13쪽의 개정 요지와 대비표를 대조해 대리권, 전자출석, 질의 제한, 연기·속행 및 서류 보존 변경을 연결했다."
+  },
+  {
+    "id": "KLCA-2026-12-07-CHARTER",
+    "title": "상장회사 표준정관 · 12월 개정",
+    "sha256": "f41ff2f68db0179ac9c06a155705037a48d1b86a04f2af24f23f04eb61f955ca",
+    "href": "#rules-electronic-meeting",
+    "coverage": "PDF 29쪽 및 56–57쪽에서 제20조 주석의 의장 연기·속행 권한 예시와 부칙을 확인했다."
+  },
+  {
     "id": "BIO-2026-12-KRX",
     "title": "유가증권시장 제약·바이오 포괄공시 가이드라인(2026.12)",
     "sha256": "3a02d583c31fa74412586527a8d2d55c731c4e148f21ccec597fbcd2226c0527",

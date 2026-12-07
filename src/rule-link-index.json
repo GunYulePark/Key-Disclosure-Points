@@ -125,9 +125,9 @@
   },
   {
     "id": "CHARTER-ELECTRONIC-MEETING",
-    "title": "전자주주총회 개최 방식과 소집통지",
-    "terms": ["전자주주총회", "전자적 출석", "전자문서 위임장"],
-    "href": "https://www.moj.go.kr/bbs/moj/495/612621/artclView.do"
+    "title": "전자주주총회 소집·운영 및 통신장애",
+    "terms": ["전자주주총회", "전자적 출석", "전자출석", "전자문서 위임장", "통신장애"],
+    "href": "#rules-electronic-meeting"
   },
   {
     "id": "CHARTER-AUDIT-COMMITTEE",

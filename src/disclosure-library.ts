@@ -17,6 +17,7 @@ export type ChatEvidence = {
   kind: "rule" | "fact" | "example" | "listing" | "central" | "intake";
   text: string;
   action?: string;
+  keywords?: string[];
   topic?: string;
   company?: string;
   date?: string;
@@ -29,7 +30,7 @@ const topicTerms: Record<string, string[]> = {
   "treasury-disposal": ["보유처분계획", "자기주식 소각", "자사주 소각", "교환사채", "미교환"],
   dividend: ["배당기준일", "현금배당", "배당 예측가능성", "결산배당", "정기배당", "6주 전", "배당일", "배당"],
   "audit-election": ["감사위원", "분리선임", "3%룰", "의결권 3%"],
-  "electronic-meeting": ["전자주주총회", "전자 주총", "전자위임장", "원격 출석"],
+  "electronic-meeting": ["전자주주총회", "전자 주총", "전자위임장", "전자출석", "원격 출석", "연기 속행", "통신장애"],
   "director-duty": ["이사 충실의무", "충실의무", "주주 보호", "주주 공평대우"],
   "filing-correction": ["정정공시", "기재정정", "첨부정정", "정정신고", "최초 제출", "정정 대상", "정정"],
   "independent-director": ["독립이사", "사외이사", "이사 최소 인원"],
@@ -91,7 +92,9 @@ const commonChecks: ChatEvidence[] = common.flatMap(group => [
   {id: "common-" + group.id, title: group.title, kind: "rule", topic: group.id, text: group.summary,
     links: [...group.sources.slice(0, 2), link("사이트 공통 기준", "#rules-" + group.id)]},
   ...group.checks.map((check, index) => ({id: group.id + "-check-" + index, title: check.title, kind: "rule" as const,
-    topic: group.id, text: check.action, links: [link("사이트 공통 기준", "#rules-" + group.id), ...group.sources.slice(0, 1)]})),
+    topic: group.id, text: check.action, action: "reference" in check ? check.reference : undefined,
+    keywords: "keywords" in check ? check.keywords : undefined,
+    links: [link("사이트 공통 기준", "#rules-" + group.id), ...group.sources.slice(0, 1)]})),
 ]);
 const treasuryFacts: ChatEvidence[] = treasury.cases.map(item => {
   const stateNames: Record<string, string> = {
@@ -158,6 +161,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const focus = new Set(query.companies.map(id => chatCompanies[id]));
   const primaryTopics = Math.max(0, ...query.topics.values());
   const terms = query.terms.map(normalized).filter(term => term.length > 1);
+  const normalizedQuestion = normalized(question);
   const ranked = [...publicEvidence, ...listings].flatMap(item => {
     if ((query.listingOnly && item.kind !== "listing") ||
         (focus.size && item.company && !focus.has(item.company) && item.kind !== "example") ||
@@ -176,7 +180,9 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
     if (!wideTopic && !meaningfulTitle && bodyHits.length < 2 && !exactReceipt &&
         !(item.kind === "listing" && focus.size && matchesPeriod)) return [];
     if (query.period && item.kind === "listing" && !matchesPeriod && !exactReceipt) return [];
+    const matchesCheck = wideTopic && item.keywords?.some(keyword => normalizedQuestion.includes(normalized(keyword)));
     const score = (wideTopic ? 13 + topic : 0) + titleHits.length * 5 + bodyHits.length * 2 +
+      (matchesCheck ? 12 : 0) +
       (focus.has(item.company ?? "") ? 7 : 0) + (item.action ? 2 : 0) + (item.id.startsWith("dividend-evidence") ? 3 : 0) +
       (matchesPeriod ? 15 : 0) + (query.year && (title.includes(query.year) || item.date?.startsWith(query.year)) ? 4 : 0) +
       (item.kind === "listing" ? -14 : 0) + (exactReceipt ? 50 : 0);

@@ -10,6 +10,7 @@
 .common-rule-entry details { margin-top: 10px; }
 .common-rule-entry summary { color: #276357; font-weight: 650; cursor: pointer; }
 .common-rule-entry dd { margin: 0; color: #34464f; }
+.common-rule-reference { display: block; margin-top: 4px; color: #56666e; font-size: 12px; }
 .common-rule-entry .case-checks > div { grid-template-columns: minmax(145px, 1fr) minmax(0, 4fr); }
 .common-rule-related { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 8px; }
 .common-rule-related .case-common-link { margin: 0; }

@@ -36,7 +36,10 @@ export default function CommonRuleGuide() {
         <summary>판단 기준과 확인 서류</summary>
         <dl className="case-checks">
           {guide.checks.map(check => <div key={check.title}>
-            <dt>{check.title}</dt><dd>{check.action}</dd>
+            <dt>{check.title}</dt>
+            <dd>{check.action}
+              {"reference" in check && <span className="common-rule-reference">{check.reference}</span>}
+            </dd>
           </div>)}
         </dl>
         <ul className="case-sources" aria-label="공식 근거">
