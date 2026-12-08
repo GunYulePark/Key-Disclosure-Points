@@ -4,14 +4,15 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 const devPreview=process.argv.includes('--dev-preview');
-const outDir=devPreview?'.local/case-preview/site':'docs';
+const mergerRag=devPreview&&process.argv.includes('--merger-rag');
+const outDir=mergerRag?'.local/merger-rag/site':devPreview?'.local/case-preview/site':'docs';
 const out=path.join(root,outDir);
 if(!devPreview){
   if(path.dirname(out)!==root||path.basename(out)!=='docs')throw new Error('Invalid build output');
   await rm(out,{recursive:true,force:true});
 }
 await mkdir(out,{recursive:true});
-const result=await build({absWorkingDir:root,entryPoints:['src/main.tsx'],bundle:true,splitting:true,minify:true,jsx:'automatic',format:'esm',target:['es2022'],outdir:outDir,entryNames:'assets/app-[hash]',chunkNames:'assets/lib-[hash]',metafile:true,define:{'process.env.NODE_ENV':'"production"',__KDP_CENTRAL_PREVIEW__:String(devPreview)},legalComments:'linked'});
+const result=await build({absWorkingDir:root,entryPoints:['src/main.tsx'],bundle:true,splitting:true,minify:true,jsx:'automatic',format:'esm',target:['es2022'],outdir:outDir,entryNames:'assets/app-[hash]',chunkNames:'assets/lib-[hash]',metafile:true,define:{'process.env.NODE_ENV':'"production"',__KDP_CENTRAL_PREVIEW__:String(devPreview),__KDP_MERGER_RAG_PREVIEW__:String(mergerRag)},legalComments:'linked'});
 const outputs=Object.keys(result.metafile.outputs);
 const js=outputs.find(p=>p.endsWith('.js')&&result.metafile.outputs[p].entryPoint==='src/main.tsx');
 const css=outputs.find(p=>p.endsWith('.css'));

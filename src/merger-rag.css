@@ -1,0 +1,35 @@
+.merger-rag { max-width: 1160px; margin: 16px 0 22px; padding: 20px; background: #fff; border: 1px solid #d7e3e1; border-radius: 8px; }
+.merger-rag > header { display: flex; align-items: flex-start; gap: 10px; color: #164e47; }
+.merger-rag > header svg { margin-top: 3px; }
+.merger-rag > header p, .merger-rag-hint { color: #52686a; font-size: .86rem; }
+.merger-rag fieldset { min-width: 0; border: 0; padding: 0; margin: 14px 0 0; }
+.merger-rag label { display: grid; gap: 4px; color: #345252; font-weight: 600; }
+.merger-rag textarea, .merger-rag select, .merger-rag input[type=date] { width: 100%; min-width: 0; padding: 7px 9px; }
+.merger-rag-presets, .merger-rag-actions, .merger-rag-evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.merger-rag-presets { margin-bottom: 12px; }
+.merger-rag-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin: 10px 0 14px; }
+.merger-rag .merger-rag-actions label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: .83rem; }
+.merger-rag-actions input[type=checkbox] { width: 1rem; height: 1rem; margin: 0; flex: none; }
+.merger-rag-results { margin-top: 16px; }
+.merger-rag .evidence-split > .evidence-preview { top: 60px; margin-top: 16px; }
+.merger-rag-version { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; padding: 9px 11px; background: #edf5f1; }
+.merger-rag-version span { color: #435e60; font-size: .82rem; }
+.merger-rag-checks { margin: 0; padding-left: 20px; }
+.merger-rag-checks > li, .merger-rag-card { padding: 11px 0; border-bottom: 1px solid #e1eae8; }
+.merger-rag h3, .merger-rag h4 { font-size: .96rem; }
+.merger-rag-checks p, .merger-rag-card p { margin-block: 3px 7px; }
+.merger-rag-card > span { color: #466864; font-size: .78rem; }
+.merger-rag-trace, .merger-rag-draft { margin-top: 10px; padding: 9px 11px; border: 1px solid #e0e8e6; border-radius: 5px; }
+.merger-rag-trace summary { cursor: pointer; color: #175e55; font-weight: 650; }
+.merger-rag-trace dl { font-size: .85rem; }
+.merger-rag-trace dl div { display: grid; grid-template-columns: 86px minmax(0,1fr); gap: 8px; padding-block: 4px; }
+.merger-rag-trace dd { margin: 0; }
+.merger-rag-paths { list-style: none; padding: 0; }
+.merger-rag-paths li { padding: 6px 0; border-top: 1px solid #e1eae8; font-size: .82rem; }
+.merger-rag-paths span { color: #165c52; }
+.merger-rag-error { color: #8e3229; margin-top: 8px; }
+.merger-rag > .merger-rag-hint { margin-top: 8px; }
+@media (max-width: 670px) {
+  .merger-rag { padding: 13px; }
+  .merger-rag-facts { grid-template-columns: 1fr; }
+}

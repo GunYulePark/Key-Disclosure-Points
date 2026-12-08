@@ -3,11 +3,14 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const devPreview=process.argv.includes('--dev-preview');
-const docs=path.resolve(fileURLToPath(new URL(devPreview?'../.local/case-preview/site':'../docs',import.meta.url)));
+const mergerRag=devPreview&&process.argv.includes('--merger-rag');
+const docs=path.resolve(fileURLToPath(new URL(mergerRag?'../.local/merger-rag/site':devPreview?'../.local/case-preview/site':'../docs',import.meta.url)));
 const base='/Key-Disclosure-Points/';
-const port=devPreview?4175:4174;
+const port=mergerRag?4176:devPreview?4175:4174;
+const handlePilot=mergerRag?(await import('./merger-rag/http.mjs')).mergerRagHandler('http://127.0.0.1:'+port):null;
 http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
+ if(handlePilot&&await handlePilot(req,res,pathname))return;
  if(pathname==='/'){res.writeHead(302,{Location:base});res.end();return;}
  if(!pathname.startsWith(base)){res.writeHead(404);res.end();return;}
  const relative=decodeURIComponent(pathname.slice(base.length))||'index.html';

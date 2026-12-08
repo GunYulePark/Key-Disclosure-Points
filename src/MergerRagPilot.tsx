@@ -1,0 +1,149 @@
+import {useState, type FormEvent} from "react";
+import {GitBranch, Search} from "lucide-react";
+import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
+import "./merger-rag.css";
+
+type Fact = "yes" | "no" | "unknown";
+type Question = {question: string; eventDate: string; affiliated: Fact; whollyOwnedNoShares: Fact; draft: boolean};
+type Card = {id: string; title: string; kind: string; body: string; location: string; source_label: string; source_url: string};
+type Checked = {
+  status: "review"; date: string; era: "new" | "old"; model: string; fingerprint: string; cards: Card[];
+  checks: {title: string; detail: string; evidence: string[]}[];
+  search: {keyword: string[]; semantic: string[]; hybrid: string[]; related: string[];
+    paths: {head: string; head_title: string; predicate: string; tail: string; tail_title: string; reason: string}[]};
+  labels: Record<string, string>;
+  draft?: {status: "unconfigured" | "unavailable"} | {status: "generated"; summary: string; citations: string[]};
+};
+type Result = Checked | {status: "missing_date" | "unsupported" | "outside_snapshot" | "facts_conflict" | "date_conflict"; message: string};
+
+const sample: Question = {question: "계열사 합병의 외부평가기관은 누가 선정하고, 어떤 자료를 공시해야 하나요?",
+  eventDate: "", affiliated: "yes", whollyOwnedNoShares: "unknown", draft: false};
+const labels = {condition: "적용 조건", rule: "공포 규정", filing: "공시 항목", guidance: "개정예고", case: "종전 공시 사례"};
+const relation = {triggers: "적용", requires: "연결 의무", excepts: "예외", documents: "공시·서식", illustrated_by: "실제 사례"};
+const errors: Record<string, string> = {
+  pilot_busy: "다른 검토가 진행 중입니다. 잠시 뒤 다시 시도하세요.",
+  invalid_pilot_input: "질문과 이사회 결의일을 확인하세요.",
+  local_request_required: "개발 미리보기 주소에서 다시 열어주세요.",
+  pilot_unavailable: "로컬 검색 모델 또는 데이터베이스를 열 수 없습니다. 개발 서버 상태를 확인하세요.",
+};
+
+function EvidenceCard({card}: {card: Card}) {
+  return <article className="merger-rag-card">
+    <span>{labels[card.kind as keyof typeof labels] ?? "참고 근거"}</span>
+    <h4>{card.title}</h4><p>{card.body}</p>
+    <EvidenceToggle preview={{title: card.title, location: card.location, note: {label: "공식 자료 대조 요약", text: card.body},
+      links: [{label: card.source_label, url: card.source_url}]}}/>
+  </article>;
+}
+
+function Checklist({result}: {result: Checked}) {
+  const byId = new Map(result.cards.map(card => [card.id, card]));
+  function evidenceControls(ids: string[]) {
+    return ids.map(id => {
+      const card = byId.get(id);
+      if (!card) return null;
+      return <EvidenceToggle key={id} label={card.title} preview={{title: card.title, location: card.location,
+        note: {label: "공식 자료 대조 요약", text: card.body}, links: [{label: card.source_label, url: card.source_url}]}}/>;
+    });
+  }
+  return <EvidencePreviewScope>
+    <div className="merger-rag-results">
+      <div className="merger-rag-version">
+        <strong>{result.era === "old" ? "종전 규정 검토" : "개정 규정 검토"}</strong>
+        <span>이사회 결의일 {result.date} · 담당자 확인 전</span>
+      </div>
+      <ol className="merger-rag-checks">
+        {result.checks.map(check => <li key={check.title}>
+          <h3>{check.title}</h3><p>{check.detail}</p>
+          <div className="merger-rag-evidence">{evidenceControls(check.evidence)}</div>
+        </li>)}
+      </ol>
+      {result.draft?.status === "generated" && <div className="merger-rag-draft">
+        <h3>Gemini 검토 초안</h3><p>{result.draft.summary}</p>
+        <div className="merger-rag-evidence">{evidenceControls(result.draft.citations)}</div>
+      </div>}
+      {result.draft && result.draft.status !== "generated" && <p className="merger-rag-hint">
+        {result.draft.status === "unconfigured" ? "Gemini 연결 설정이 필요합니다. 기본 점검 결과를 표시합니다." :
+          "Gemini 초안을 확인하지 못했습니다. 기본 점검 결과를 표시합니다."}
+      </p>}
+      <details className="merger-rag-trace">
+        <summary>검색 결과와 규정 관계</summary>
+        <dl>
+          {([["keyword", "키워드"], ["semantic", "벡터"], ["hybrid", "결합 순위"], ["related", "관계로 추가"]] as const).map(([key, name]) =>
+            <div key={key}><dt>{name}</dt><dd>{result.search[key].map(id => result.labels[id]).join(" · ") || "없음"}</dd></div>)}
+        </dl>
+        {!!result.search.paths.length && <ul className="merger-rag-paths">
+          {result.search.paths.map(path => <li key={path.head + path.predicate + path.tail}>
+            <b>{path.head_title}</b> <span>{relation[path.predicate as keyof typeof relation]} →</span> <b>{path.tail_title}</b>
+            <p>{path.reason}</p>
+          </li>)}
+        </ul>}
+        <p className="merger-rag-hint">{result.model} · 자료 판본 {result.fingerprint}</p>
+      </details>
+      <details className="merger-rag-trace"><summary>찾은 근거 {result.cards.length}건</summary>
+        <div className="merger-rag-cards">{result.cards.map(card => <EvidenceCard key={card.id} card={card}/>)}</div>
+      </details>
+    </div>
+  </EvidencePreviewScope>;
+}
+
+export default function MergerRagPilot() {
+  const [input, setInput] = useState<Question>(sample);
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  function update(change: Partial<Question>) {
+    setInput(current => ({...current, ...change}));
+    setResult(null);
+    setError("");
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(""); setResult(null); setPending(true);
+    try {
+      const response = await fetch(new URL("./api/merger-rag", document.baseURI), {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(input),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(errors[body.error] ?? errors.pilot_unavailable);
+      setResult(body);
+    } catch (cause) {
+      setError(cause instanceof Error && Object.values(errors).includes(cause.message) ? cause.message : errors.pilot_unavailable);
+    } finally {
+      setPending(false);
+    }
+  }
+  return <section className="merger-rag" aria-labelledby="merger-rag-title">
+    <header><GitBranch size={20} aria-hidden/><div><h2 id="merger-rag-title">합병 공시 검토</h2>
+      <p>개발 시범 · 일반 주권상장법인의 합병 · 2026.12.01–12.09 결의</p></div></header>
+    <form onSubmit={submit}>
+      <fieldset disabled={pending}>
+        <div className="merger-rag-presets" aria-label="시행일 예시">
+          <button type="button" className="secondary" onClick={() => update({...sample, eventDate: "2026-12-08"})}>12월 8일 결의</button>
+          <button type="button" className="secondary" onClick={() => update({...sample, eventDate: "2026-12-09"})}>12월 9일 결의</button>
+        </div>
+        <label>검토할 질문<textarea required maxLength={320} rows={2} value={input.question}
+          onChange={e => update({question: e.target.value})}/></label>
+        <div className="merger-rag-facts">
+          <label>이사회 결의일<input type="date" value={input.eventDate}
+            onChange={e => update({eventDate: e.target.value})}/></label>
+          <label>계열회사 간 거래<select value={input.affiliated} onChange={e => update({affiliated: e.target.value as Fact})}>
+            <option value="unknown">미확인</option><option value="yes">계열</option><option value="no">비계열</option>
+          </select></label>
+          <label>전량 보유 및 신주 미발행<select value={input.whollyOwnedNoShares}
+            onChange={e => update({whollyOwnedNoShares: e.target.value as Fact})}>
+            <option value="unknown">미확인</option><option value="yes">두 요건 충족</option><option value="no">충족하지 않음</option>
+          </select></label>
+        </div>
+        <div className="merger-rag-actions">
+          <button type="submit" className="primary"><Search size={15} aria-hidden/>검토 실행</button>
+          <label><input type="checkbox" checked={input.draft} onChange={e => update({draft: e.target.checked})}/>Gemini 초안 추가</label>
+        </div>
+      </fieldset>
+    </form>
+    {pending && <p role="status" className="merger-rag-hint">근거를 검색 중입니다. 최초 실행 시 모델을 불러옵니다.</p>}
+    {error && <p role="alert" className="merger-rag-error">{error}</p>}
+    {result && (result.status === "review" ? <Checklist result={result}/> :
+      <p role="status" className="merger-rag-hint">{result.message}</p>)}
+  </section>;
+}

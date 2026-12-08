@@ -1,5 +1,5 @@
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ArrowUpRight, Search, LayoutDashboard, Library, BookOpen, Radio, ChevronRight, X, Download, Check, ShieldCheck, FileText, CircleAlert, RotateCw, Menu, ClipboardList, MessagesSquare } from "lucide-react";
 import data from "./snapshot.json";
 import TreasuryReview from "./TreasuryReview";
@@ -17,6 +17,8 @@ import ruleReviews from "./rule-reviews.json";
 import {parseOperations,type OperationState} from "./operations-types";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
+declare const __KDP_MERGER_RAG_PREVIEW__: boolean;
+const MergerRagPilot = __KDP_MERGER_RAG_PREVIEW__ ? lazy(() => import("./MergerRagPilot")) : null;
 
 type Finding = typeof data.findings[number] | typeof data.historicalFindings[number];
 const companies: Record<string,string> = { all: "전체 회사", ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약" };
@@ -156,8 +158,11 @@ export default function Desk() {
       else if(tab==="prepare")download("회사별_준비사항.json",{...companyPreparation,exportedAt});
       else download(`공시검토실_${data.asOf}.json`,{snapshot:data,...(tab==="rules" ? {commonRuleGuide,ruleReviews} : {}),exportedAt});
     }}><Download size={16}/>자료 내보내기</button>}</div>
-    {tab==="chat"&&<DisclosureChat filings={operations?.filings}
-      centralHref={__KDP_CENTRAL_PREVIEW__ ? "http://127.0.0.1:8770/#chat" : undefined}/>}
+    {tab==="chat"&&<>
+      {MergerRagPilot && <Suspense fallback={<p role="status">합병 검토 화면을 여는 중입니다.</p>}><MergerRagPilot/></Suspense>}
+      <DisclosureChat filings={operations?.filings}
+        centralHref={__KDP_CENTRAL_PREVIEW__ ? "http://127.0.0.1:8770/#chat" : undefined}/>
+    </>}
     {(tab==="issues"||tab==="archive")&&<div className="company-tabs" aria-label="회사 필터">{Object.entries(companies).map(([id,name])=><button key={id} onClick={()=>setCompany(id)} className={company===id?"selected":""}>{name}<span>{tab==="archive"?allFilings.filter(f=>id==="all"||f.company_id===id).length:data.findings.filter(f=>id==="all"||f.company_id===id).length}</span></button>)}</div>}
     {tab==="rules"&&<CommonRuleGuide/>}
     {(tab==="issues"||tab==="rules")&&<PeriodReview operations={operations}/>}

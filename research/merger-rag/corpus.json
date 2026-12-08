@@ -1,0 +1,41 @@
+{
+  "validFrom": "2026-12-01",
+  "verifiedThrough": "2026-12-09",
+  "effectiveOn": "2026-12-09",
+  "sources": {
+    "act": {"label": "자본시장법 제21908호 개정문", "url": "https://law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=010513&lsRvsGubun=all"},
+    "decree": {"label": "자본시장법 시행령 제36924호 개정문", "url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=010817&lsRvsGubun=all"},
+    "old": {"label": "종전 자본시장법 시행령 제176조의5", "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032985389"},
+    "proposal": {"label": "금융위원회 9월 개정예고", "url": "https://www.fsc.go.kr/no010101/87715"},
+    "kind": {"label": "KIND 엔피·위지윅스튜디오 정정 증권신고서", "url": "https://kind.krx.co.kr/external/2026/05/27/000393/20260527000944/10081.htm"},
+    "meeting": {"label": "법무부 전자주주총회 가이드라인", "url": "https://www.moj.go.kr/bbs/moj/495/612621/artclView.do"}
+  },
+  "nodes": [
+    {"id":"transition","kind":"condition","era":"both","title":"합병 이사회 결의일과 적용례","terms":["이사회 결의일","시행일","적용","언제","경과조치","부칙"],"text":"같은 유형의 합병이라도 이사회 결의일이 2026년 12월 9일 당일 또는 그 이후인지에 따라 개정 자본시장법 제165조의4와 제165조의5 제3항의 적용이 달라진다. 제출일과 결의일을 따로 확인한다.","source":"act","location":"법률 제21908호 부칙 제1–3조"},
+    {"id":"old-pricing","kind":"rule","era":"old","title":"종전 계열 상장사 합병의 기준시가","terms":["시가","합병가액","산정","합병비율","할인","할증"],"text":"종전 시행령의 계열회사 간 합병에는 거래 유형별 산정 방식을 대조해야 한다. 계열 주권상장법인 간에는 기준시가와 할인·할증 규정이 있었고, 비상장 당사자를 포함하면 별도 기준을 확인한다.","source":"old","location":"종전 제176조의5 제1–3항"},
+    {"id":"old-board","kind":"rule","era":"old","title":"종전 합병의 이사회 의견서","terms":["이사회 의견서","이사회 문서","제출","이사 의견","서명"],"text":"종전에도 주권상장법인의 합병은 결의 전 이사회 의견서가 필요했다. 목적·기대효과, 가액 및 거래조건 적정성, 반대 이사의 사유를 작성하고 이사 전원이 서명 또는 기명날인한다.","source":"old","location":"종전 제176조의5 제6항"},
+    {"id":"old-appraisal","kind":"rule","era":"old","title":"종전 거래 유형별 외부평가 및 감사 동의","terms":["외부평가","감사 동의","계열","평가기관","면제","선정"],"text":"종전 외부평가는 합병 유형과 산정 방식에 따라 대상 여부가 달랐다. 계열회사를 합병할 때 외부평가기관 선정에 대해 감사의 동의 또는 감사위원회의 의결을 받는 규정이 있었다.","source":"old","location":"종전 제176조의5 제8·10항"},
+    {"id":"fair-value","kind":"rule","era":"new","title":"합병 공정가액 산정","terms":["합병가액","공정가액","수익가치","자산가치","시가","합병비율","가중치"],"text":"합병가액을 정할 때 주식가격, 자산가치, 수익가치 등을 함께 고려한다. 거래에 맞는 가치평가 방법과 가정을 기록하고 합병비율이 나오기까지의 산정 근거를 설명한다.","source":"act","location":"제165조의4 제1항"},
+    {"id":"board-opinion","kind":"rule","era":"new","title":"이사회 의견서 작성과 공시","terms":["이사회 의견서","이사 서명","공정성","특별위원회","기대효과","반대 이사","이사회 문서"],"text":"결의 전 이사회 의견서에 합병 목적·기대효과, 가액과 조건의 적정성, 반대 사유를 담고 이사 전원의 서명 또는 기명날인을 확인한다. 거래 공정성 확보 조치를 실제로 했다면 기재하고 의견서를 공시한다.","source":"decree","location":"제176조의5 제6항"},
+    {"id":"external-appraisal","kind":"rule","era":"new","title":"외부평가와 평가보고서 공시","terms":["외부평가","평가 방법","평가보고서","적정성","검증","회계법인"],"text":"원칙적으로 외부평가기관이 가액, 합병비율 등 거래조건, 사용한 평가방법의 적정성을 검토한다. 그 결과를 외부평가보고서로 공시하고 거래별 예외 규정을 대조한다.","source":"decree","location":"제176조의5 제8항"},
+    {"id":"wholly-owned","kind":"condition","era":"new","title":"완전자회사 무신주 합병의 외부평가 예외","terms":["완전자회사","전부 보유","100%","신주 미발행","무증자","면제","예외","외부평가 생략"],"text":"기업인수목적회사를 제외한 주권상장법인이 자신이 발행주식을 전부 보유한 회사를 신주 발행 없이 합병하면 외부평가를 받지 않을 수 있다. 다른 공시 의무는 해당 조항별로 별도 확인한다.","source":"decree","location":"제176조의5 제10항 제1호"},
+    {"id":"affiliate-selector","kind":"rule","era":"new","title":"계열 합병의 외부평가기관 선정","terms":["계열","계열사","감사위원회","감사","외부평가기관","선정","누가","회계법인"],"text":"계열회사 간 합병에서 외부평가를 받는 경우 감사 또는 감사위원회가 외부평가기관을 선정한다. 계열 관계, 평가 대상 여부와 선정 의사결정 자료를 연결해 둔다.","source":"act","location":"제165조의4 제4항"},
+    {"id":"affiliate-interest","kind":"filing","era":"new","title":"계열 합병의 특수관계인 이해관계 공시","terms":["계열","특수관계인","이해관계","출자","채무보증","보증","겸직","지분변동"],"text":"계열 합병이면 해당 합병과 관련한 특수관계인의 현황과 상대 법인과의 출자·채무보증 등을 확인해 공시한다. 추가 기재 항목과 기재 위치는 적용 고시와 제출 서식을 별도로 확인한다.","source":"decree","location":"제176조의5 제17–18항"},
+    {"id":"buyout","kind":"rule","era":"new","title":"협의가 불발된 주식매수청구 가격","terms":["주식매수청구권","매수가격","반대 주주","가격 협의","협의 불성립","매수청구"],"text":"주식매수청구권 적용 거래에서 매수가격 협의가 이루어지지 않으면 이사회가 주식가격·자산가치·수익가치 등을 고려해 가격을 정한다. 해당 가격 등에 외부평가를 받고 그 결과를 공시한다.","source":"decree","location":"제176조의7 제3항 · 자본시장법 제165조의5 제3항"},
+    {"id":"filing-placement","kind":"guidance","era":"new","title":"주요사항보고서·증권신고서 첨부 대조","terms":["주요사항보고서","증권신고서","첨부","서식","정정공시","제출"],"text":"금융위 9월 예고에서 의견서와 평가보고서의 본문·첨부 위치를 제시했다. 실제 제출 전에 거래별 대상, 개정 고시 최종문과 최신 서식의 기재 및 첨부 위치를 대조한다.","source":"proposal","location":"9월 개정예고 2–3쪽 · 예고 단계"},
+    {"id":"old-example","kind":"case","era":"both","title":"엔피·위지윅스튜디오 합병신고서","terms":["엔피","위지윅스튜디오","실제 사례","선례","기준시가","합병비율"],"text":"2026년 4월 8일 결의 거래로, 정정 증권신고서에서 기준시가 산정과 자발적 외부평가, 겸직 이사의 의결권 불행사를 확인할 수 있다. 종전 규정 사례이며 신법 거래의 적용 근거로 사용하지 않는다.","source":"kind","location":"2026.05.27 정정 증권신고서 · 일반주주 보호방안"},
+    {"id":"electronic-meeting","kind":"reference","era":"both","title":"전자주주총회와 별도 자산 기준","terms":["전자주주총회","전자출석","자산 2조원","장애"],"text":"전자주주총회는 별도·개별 자산과 승인된 결산 시점을 확인한다. 원격출석·표결과 장애 대응은 합병가액과 별개 업무다.","source":"meeting","location":"가이드라인 인쇄 5쪽"}
+  ],
+  "edges": [
+    ["transition","triggers","old-pricing","12월 9일 전 결의라면 종전 가격 체계 확인"],
+    ["transition","triggers","fair-value","12월 9일 이후 결의라면 개정 가격 체계 적용"],
+    ["fair-value","requires","board-opinion","산정 근거를 이사회가 검토하고 공개"],
+    ["fair-value","requires","external-appraisal","가액·비율·평가방법의 외부 검증"],
+    ["external-appraisal","excepts","wholly-owned","전부 보유 및 신주 미발행 요건을 함께 확인"],
+    ["external-appraisal","requires","affiliate-selector","계열 거래의 외부평가기관 선정 주체"],
+    ["affiliate-selector","documents","affiliate-interest","계열 거래 특수관계인과 이해관계 검토"],
+    ["board-opinion","documents","filing-placement","의견서 기재와 첨부 위치 확인"],
+    ["external-appraisal","documents","filing-placement","평가보고서 기재와 첨부 위치 확인"],
+    ["old-pricing","illustrated_by","old-example","종전 산정 방식이 쓰인 공시 예시"]
+  ]
+}
