@@ -29,3 +29,4 @@
   .ci-list { order: 2; }
   .ci-app .ev-top { flex-wrap: wrap; }
 }
+.ci-preview-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; }

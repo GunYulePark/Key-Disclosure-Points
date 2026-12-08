@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useState, type FormEvent} from 'react';
 import {FileText} from 'lucide-react';
+import {EvidencePreviewScope, EvidenceToggle} from './EvidencePreview';
 import './central-intake.css';
 
 type Entry = {
@@ -193,12 +194,16 @@ export default function CentralIntake({csrf, onAuthRequired, onLogout, entryId}:
     </div>
     {message && <p className="ci-info" role="status">{message}</p>}
     {error && <p className="ev-notice" role="alert">{error}</p>}
-    {detail && tab === 'materials' && <section className="ci-detail" id="central-intake-detail">
+    {detail && tab === 'materials' && <EvidencePreviewScope key={detail.id} onAuthRequired={onAuthRequired}><section className="ci-detail" id="central-intake-detail">
       <h2>{detail.title}</h2>
       {detail.origin_format !== 'link' && <p>보관 근거 · {detail.rights_basis}</p>}
       {webLink(detail.source_url) && <a href={webLink(detail.source_url)} target="_blank" rel="noreferrer">출처 열기</a>}
       {detail.kind === 'text' && detail.origin_format !== 'link' && <pre>{detail.body_text}</pre>}
-      {detail.kind === 'pdf' && (detail.stored_at ? <a href={'/api/intake/' + detail.id + '/pdf'} download>PDF 원본 내려받기</a> :
+      {detail.kind === 'pdf' && (detail.stored_at ? <div className="ci-preview-actions">
+        <EvidenceToggle preview={{title: detail.title, intakePdfUrl: '/api/intake/' + detail.id + '/pdf',
+          links: detail.source_url ? [{label: '등록한 출처 열기', url: detail.source_url}] : []}}/>
+        <a href={'/api/intake/' + detail.id + '/pdf'} download>PDF 원본 내려받기</a>
+      </div> :
         <p>업로드가 완료되지 않았습니다. 같은 제목·대상·출처로 동일한 파일을 다시 접수하세요.</p>)}
       {detail.notes?.map(note => <div className="ci-context" key={note.id}>
         {note.points && <><h3>검토 포인트</h3><p>{note.points}</p></>}
@@ -208,6 +213,6 @@ export default function CentralIntake({csrf, onAuthRequired, onLogout, entryId}:
           </li>)}</ul></>}
       </div>)}
       <details><summary>SHA-256</summary><code>{detail.sha256}</code></details>
-    </section>}
+    </section></EvidencePreviewScope>}
   </main>;
 }

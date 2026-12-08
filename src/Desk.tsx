@@ -1,3 +1,4 @@
+import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Search, LayoutDashboard, Library, BookOpen, Radio, ChevronRight, X, Download, Check, ShieldCheck, FileText, CircleAlert, RotateCw, Menu, ClipboardList, MessagesSquare } from "lucide-react";
 import data from "./snapshot.json";
@@ -37,6 +38,13 @@ const relatedCaseByFinding: Record<string, string | undefined> = {
   "CKD-Q3-BIO-REVIEW": "bio",
   "HOLD-Q3-BIO-REVIEW": "bio",
   "KB-Q3-BIO-REVIEW": "bio",
+};
+
+const evidenceRegionLabels: Record<string, string> = {
+  attachment_image: "추가 첨부 이미지",
+  correction_summary: "정정 요약",
+  rule_document: "규정·첨부 문서",
+  rule_pdf: "규정·서식 PDF",
 };
 
 function tabFromHash(hash: string): Tab | undefined {
@@ -165,8 +173,49 @@ export default function Desk() {
     {tab==="rules"&&<><RuleReviews/><div className="section-heading"><div><h2>보편 · 공통 적용 검토</h2><p>법령·공시서식과 회사별 적용사항</p></div></div><div className="rule-grid">{data.rules.map((r,i)=><article className={`rule-card ${r.id==="TREASURY_ATTACHMENT"?"treasury-featured":""}`} id={r.id==="TREASURY_ATTACHMENT"?"rules-treasury":"rules-"+r.id.toLowerCase()} key={r.id}><div className="rule-top"><span>0{i+1}</span><BookOpen size={21}/></div><h3>{r.title}</h3><p>{ruleNotes[r.id]}</p>{r.id==="TREASURY_ATTACHMENT"&&<TreasuryReview showPilot/>}<div className="rule-card-foot"><span>{(r as any).effective_date?`시행 ${(r as any).effective_date}`:"선정 자료 확인"}</span><a href={r.notice_url} target="_blank" rel="noopener noreferrer">공식 안내 <ArrowUpRight size={15}/></a></div></article>)}</div></>}
     {tab==="sources"&&<><div className="section-heading"><div><h2>공식 출처 12개 경로</h2><p>기준일 당시 접근 결과입니다. 운영 수집기의 실시간 정상 상태를 나타내지 않습니다.</p></div></div><div className="source-grid">{data.sources.map(s=><article className="source-card" key={s.id}><div><Radio size={18}/><span className={/timeout|login_required|not_validated|not_configured/.test(s.verification_status)?"source-limited":"source-checked"}>{s.id==="OPENDART"?"API 미연결":s.id==="KRX_RULES"?"접근 시간초과":s.id==="KLCA_LAWS"?"상세 로그인 필요":s.id==="LAW_CENTER"?"본문 미검증":"선정 범위 확인"}</span></div><h3>{s.name}</h3><p>{s.note}</p><a href={s.url} target="_blank" rel="noopener noreferrer">공식 사이트 <ArrowUpRight size={15}/></a></article>)}</div></>}
     </main></div>
-    {selected&&<div className="detail-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)closeDetail();}}><section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title"><div className="detail-top"><span>점검 상세 <ChevronRight size={14}/><span className="mono">{selected.id}</span></span><button className="icon-btn" onClick={closeDetail} aria-label="상세 닫기" autoFocus><X size={22}/></button></div><div className="detail-content"><div className="detail-badges"><span className={`priority ${selected.priority}`}>{selected.priority}</span><span>{companies[selected.company_id]}</span></div><h2 id="detail-title">{selected.title}</h2><p className="detail-date">공시 근거일 {selected.date}</p><div className="action-box"><span>작성자가 확인할 내용</span><p>{selected.instructions}</p>
-      {relatedCaseByFinding[selected.id]&&<a className="case-common-link" href={"#cases-"+relatedCaseByFinding[selected.id]} onClick={closeDetail}>관련 공시 반영 사례</a>}
-    </div>{data.historicalFindings.some(f=>f.id===selected.id)&&<FactView f={selected}/>}<div className="decision-note"><CircleAlert size={16}/><div><b>{selected.correction_status}</b><p>정정 여부는 담당자 확인이 필요합니다.</p></div></div><h3 className="detail-label">원문 근거 <span>{selected.evidence.length}</span></h3><div className="evidence-list">{selected.evidence.map((e,i)=><article key={i}><div className="evidence-header"><b>{e.region==="attachment_image"?"추가 첨부 이미지":e.region==="correction_summary"?"정정 요약":e.region==="rule_document"?"규정·첨부 문서":e.region==="rule_pdf"?"규정·서식 PDF":"공시 본문"}</b><a href={e.url} target="_blank" rel="noopener noreferrer">원문 열기 <ArrowUpRight size={14}/></a></div><p className="location">{e.receipt_no} · {e.location}</p><blockquote>{e.excerpt}</blockquote>{e.region==="attachment_image"&&<p className="hint">AI가 선정 필드를 시각 확인했습니다. 담당자 승인·날인 진위 검증은 미완료입니다.</p>}<details><summary>증거 식별값</summary><code>{e.sha256}</code></details></article>)}</div></div></section></div>}
+    {selected && <div className="detail-overlay" onMouseDown={event => {
+      if (event.target === event.currentTarget) closeDetail();
+    }}>
+      <section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <div className="detail-top">
+          <span>점검 상세 <ChevronRight size={14}/><span className="mono">{selected.id}</span></span>
+          <button className="icon-btn" onClick={closeDetail} aria-label="상세 닫기" autoFocus><X size={22}/></button>
+        </div>
+        <div className="detail-content">
+          <EvidencePreviewScope>
+            <div className="detail-badges">
+              <span className={`priority ${selected.priority}`}>{selected.priority}</span>
+              <span>{companies[selected.company_id]}</span>
+            </div>
+            <h2 id="detail-title">{selected.title}</h2>
+            <p className="detail-date">공시 근거일 {selected.date}</p>
+            <div className="action-box">
+              <span>작성자가 확인할 내용</span><p>{selected.instructions}</p>
+              {relatedCaseByFinding[selected.id] && <a className="case-common-link"
+                href={"#cases-" + relatedCaseByFinding[selected.id]} onClick={closeDetail}>관련 공시 반영 사례</a>}
+            </div>
+            {data.historicalFindings.some(f => f.id === selected.id) && <FactView f={selected}/>}
+            <div className="decision-note">
+              <CircleAlert size={16}/><div><b>{selected.correction_status}</b><p>정정 여부는 담당자 확인이 필요합니다.</p></div>
+            </div>
+            <h3 className="detail-label">원문 근거 <span>{selected.evidence.length}</span></h3>
+            <div className="evidence-list">{selected.evidence.map((entry, index) => {
+              const location = [entry.receipt_no, entry.location].filter(Boolean).join(" · ");
+              const title = evidenceRegionLabels[entry.region] ?? "공시 본문";
+              return <article key={index}>
+                <div className="evidence-header"><b>{title}</b></div>
+                <p className="location">{location}</p>
+                <EvidenceToggle preview={{title, location, note: {label: "기록된 발췌", text: entry.excerpt},
+                  links: [{label: "공식 원문 열기", url: entry.url}]}}/>
+                <blockquote>{entry.excerpt}</blockquote>
+                {entry.region === "attachment_image" &&
+                  <p className="hint">AI가 선정 필드를 시각 확인했습니다. 담당자 승인·날인 진위 검증은 미완료입니다.</p>}
+                <details><summary>증거 식별값</summary><code>{entry.sha256}</code></details>
+              </article>;
+            })}</div>
+          </EvidencePreviewScope>
+        </div>
+      </section>
+    </div>}
   </div>;
 }

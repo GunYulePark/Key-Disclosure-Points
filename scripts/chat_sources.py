@@ -74,7 +74,7 @@ def library_anchors(client, terms):
             '적용 종료 ' + version['effective_to'] if version['effective_to'] else None,
         )))
         matches.append(dict(id=span['id'], title=document['title'], kind='central', text=excerpt(span['exact_text'], terms),
-                            action=detail, date=version['published_on'],
+                            action=detail, location=detail, date=version['published_on'],
                             links=[dict(label='저장 원문 인용 위치', url='#viewer/' +
                                         quote(version['id'], safe='') + '/' + quote(span['legacy_evidence_id'], safe=''))]
                                   + linked_source('공식 원문', approval['source_url'])))
@@ -107,10 +107,12 @@ def find_chat_sources(client, payload):
 
     def material(item, evidence_id, text, label):
         basis = ' · '.join(filter(None, (label, item.get('rights_basis'))))
+        item_id = str(uuid.UUID(item['id']))
         return dict(id=evidence_id, title=item['title'], kind='intake', text=text, action=basis,
                     company={'ckd': '종근당', 'hold': '종근당홀딩스', 'kb': '경보제약'}.get(item['company_id']),
-                    links=[dict(label='중앙 접수 원문', url='#intake/' + str(uuid.UUID(item['id'])))]
-                          + linked_source('접수 시 등록한 출처', item['source_url']))
+                    links=[dict(label='중앙 접수 원문', url='#intake/' + item_id)]
+                          + linked_source('접수 시 등록한 출처', item['source_url']),
+                    intakePdfUrl='/api/intake/' + item_id + '/pdf' if item['kind'] == 'pdf' and item['stored_at'] else None)
 
     matches = [] if assigned else library_anchors(client, terms)
     for note in notes:

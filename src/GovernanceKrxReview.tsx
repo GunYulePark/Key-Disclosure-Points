@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import {EvidenceToggle} from "./EvidencePreview";
 import GovernanceIndicators from "./GovernanceIndicators";
 import krx from "./governance-krx.json";
 
@@ -35,6 +36,9 @@ export default function GovernanceKrxReview() {
           <dt>{check.label}</dt>
           <dd>
             <p>{check.text}</p>
+            <EvidenceToggle preview={{title: check.label, location: `가이드라인 PDF ${check.pages.join("·")}쪽`,
+              links: [{label: "가이드라인 해당 쪽", url: `${krx.guide}#page=${check.pages[0]}`},
+                ...(check.comparisonPages ? [{label: "신구대조표 해당 쪽", url: `${krx.changes}#page=${check.comparisonPages[0]}`}] : [])]}}/>
             <ul className="case-sources">
               <li><External url={`${krx.guide}#page=${check.pages[0]}`}>
                 {check.id === "format" ? "전문" : `세부원칙 ${check.id}`} · PDF {check.pages.join("·")}쪽

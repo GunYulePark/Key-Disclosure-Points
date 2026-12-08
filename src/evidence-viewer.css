@@ -55,33 +55,15 @@ a { color: #145d82; }
 .ev-title p { margin: 0 0 6px; color: #4d687a; font-size: .84rem; }
 .ev-title h2 { margin: 0; font-size: 1.65rem; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .ev-links { display: flex; gap: 9px; flex-wrap: wrap; }
-.ev-links a, .ev-pdf-tools button, .ev-pdf-tools select { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #bbceda;
+.ev-links a { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #bbceda;
   background: #fff; color: #234f68; padding: 6px 9px; text-decoration: none; }
-.ev-links a:hover, .ev-pdf-tools button:not(:disabled):hover { background: #e6f1f7; }
-.ev-pdf-tools button:disabled { opacity: .54; }
+.ev-links a:hover { background: #e6f1f7; }
 .ev-citation { padding: 12px 22px; background: #f0f6f8; border-block: 1px solid #dbe8ee; }
 .ev-citation p { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: #375e70; margin: 0; font-size: .81rem; }
 .ev-citation blockquote { margin: 7px 0 0; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .ev-verified { margin-left: auto; color: #276047; }
-.ev-html { min-height: 13rem; max-height: 62dvh; overflow: auto; padding: 22px; line-height: 1.72;
-  overflow-wrap: anywhere; }
-.ev-text { white-space: pre-wrap; }
-.ev-html table { border-collapse: collapse; min-width: 400px; width: 100%; white-space: normal; margin: 10px 0; }
-.ev-html td, .ev-html th { border: 1px solid #cad6de; padding: 5px 8px; vertical-align: top; }
-.ev-html th { background: #e8f0f5; }
-.ev-html p { margin: .6em 0; }
-.ev-html pre { white-space: pre-wrap; font: inherit; }
-.ev-html mark { background: #ffda72; color: #241a05; padding: 1px 0; border-bottom: 2px solid #c38a13; }
 .ev-notice { margin: 0; padding: 22px; color: #536b7b; }
 .ev-notice[role=alert] { color: #812d20; }
-.ev-pdf-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; padding: 9px 16px; background: #f5f8fa; }
-.ev-pdf-tools button:not(:disabled) { cursor: pointer; }
-.ev-pdf-scroll { max-height: 67dvh; padding: 18px; overflow: auto; background: #dce5eb; }
-.ev-paper { position: relative; margin: 0 auto; background: white; box-shadow: 0 2px 10px #20374724; }
-.ev-paper[aria-hidden=true] { visibility: hidden; }
-.ev-paper canvas { display: block; }
-.ev-pdf-box { position: absolute; pointer-events: none; background: #ffcc3370; border: 1px solid #bd840b; mix-blend-mode: multiply; }
-.ev-image { display: block; max-width: calc(100% - 32px); margin: 16px auto; height: auto; }
 .ev-meta { border-top: 1px solid #dbe8ee; padding: 11px 22px; }
 .ev-meta summary { cursor: pointer; color: #36566c; }
 .ev-meta dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; font-size: .84rem; }

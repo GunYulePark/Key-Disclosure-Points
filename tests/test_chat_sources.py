@@ -53,3 +53,15 @@ class SearchSourcesTests(unittest.TestCase):
         entry_query = next(call for call in reader.call_args_list if call.args[1] == 'kdp_intake_entries')
         self.assertEqual(entry_query.kwargs['company_id'], 'eq.all')
         self.assertFalse(any(call.args[1] == 'kdp_evidence_spans' for call in reader.call_args_list))
+
+    def test_pdf_preview_path_only_for_a_stored_visible_pdf(self):
+        rows = [
+            {'id': ENTRY, 'title': '저장 PDF', 'company_id': 'ckd', 'source_url': None,
+             'rights_basis': '업무 검토', 'kind': 'pdf', 'origin_format': 'document', 'stored_at': '2026-12-09'},
+            {'id': OTHER, 'title': '미저장 PDF', 'company_id': 'all', 'source_url': None,
+             'rights_basis': '업무 검토', 'kind': 'pdf', 'origin_format': 'document', 'stored_at': None},
+        ]
+        with patch('chat_sources.reader_rows', side_effect=[[], rows, []]):
+            matches = find_chat_sources(Member(), {'company': 'all', 'terms': ['합병']})
+        self.assertEqual(matches[0]['intakePdfUrl'], '/api/intake/' + ENTRY + '/pdf')
+        self.assertIsNone(matches[1]['intakePdfUrl'])

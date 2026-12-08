@@ -17,6 +17,8 @@ export type ChatEvidence = {
   kind: "rule" | "fact" | "example" | "listing" | "central" | "intake";
   text: string;
   action?: string;
+  location?: string;
+  intakePdfUrl?: string;
   keywords?: string[];
   topic?: string;
   company?: string;
@@ -94,6 +96,7 @@ const commonChecks: ChatEvidence[] = common.flatMap(group => [
     links: [...group.sources.slice(0, 2), link("사이트 공통 기준", "#rules-" + group.id)]},
   ...group.checks.map((check, index) => ({id: group.id + "-check-" + index, title: check.title, kind: "rule" as const,
     topic: group.id, text: check.action, action: "reference" in check ? check.reference : undefined,
+    location: "reference" in check ? check.reference : undefined,
     keywords: "keywords" in check ? check.keywords : undefined,
     links: [link("사이트 공통 기준", "#rules-" + group.id), ...group.sources.slice(0, 1)]})),
 ]);

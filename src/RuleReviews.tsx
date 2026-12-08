@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {EvidencePreviewScope, EvidenceToggle} from './EvidencePreview';
 import reviews from './rule-reviews.json';
 import bioGuide from './bio-december-guide.json';
 
@@ -8,7 +9,7 @@ function KrxBioReview({company, compact}: {company: string; compact: boolean}) {
   const prefix = compact ? 'rules-bio-krx-compact' : 'rules-bio-krx';
   const visibleCompanies = bioGuide.companies.filter(item => company === 'all' || item.id === company);
 
-  return <article className="review-document krx-bio-review" id={prefix}>
+  return <EvidencePreviewScope><article className="review-document krx-bio-review" id={prefix}>
     <div className="review-heading">
       <div>
         <h3>{bioGuide.title}</h3>
@@ -43,13 +44,15 @@ function KrxBioReview({company, compact}: {company: string; compact: boolean}) {
           <div><span className={'priority ' + check.priority}>{check.priority}</span><span className="change-state">{check.kind}</span></div>
           <h4>{check.title}</h4>
           <dl><dt>개정 내용</dt><dd>{check.change}</dd><dt>실무 조치</dt><dd>{check.action}</dd></dl>
+          <EvidenceToggle preview={{title: check.title, location: 'KIND 가이드라인 PDF ' + check.pages.join('·') + '쪽',
+            links: check.pages.map(page => ({label: '공식 PDF ' + page + '쪽', url: bioGuide.pdfUrl + '#page=' + page}))}}/>
           <div className="krx-bio-links" aria-label="가이드라인 PDF 근거">
             {check.pages.map(page => <a key={page} href={bioGuide.pdfUrl + '#page=' + page} target="_blank" rel="noopener noreferrer">PDF {page}쪽 ↗</a>)}
           </div>
         </article>)}
       </div>
     </details>
-  </article>;
+  </article></EvidencePreviewScope>;
 }
 
 export default function RuleReviews({compact=false}:{compact?:boolean}) {

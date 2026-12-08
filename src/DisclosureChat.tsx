@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowUpRight, Copy, Send } from "lucide-react";
+import { Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
+import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { chatCompanies, chatQuery, searchDisclosureLibrary, type ChatCompany, type ChatEvidence, type ChatFiling } from "./disclosure-library";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
@@ -21,7 +22,9 @@ const eok = (won:bigint) => decimal.format(Number(won) / 100_000_000) + "억 원
 const pdfPage = (page:number) => bioGuide.pdfUrl + "#page=" + page;
 
 function SourceLink({href, children}: {href:string; children:string}) {
-  return <a href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={13} aria-hidden="true"/></a>;
+  const page = href.match(/#page=(\d+)$/)?.[1];
+  return <EvidenceToggle label={children} preview={{title: children, location: page ? "PDF " + page + "쪽" : children,
+    links: [{url: href, label: "공식 원문 열기"}]}}/>;
 }
 
 function buildDraft(amount: bigint, facts: MilestoneFacts) {
@@ -136,15 +139,21 @@ const sourceKind: Record<ChatEvidence["kind"], string> = {
 };
 
 function LibrarySource({item, publicBase}: {item: ChatEvidence; publicBase: string}) {
+  const officialLinks = item.links.filter(source => /^https?:\/\//.test(source.url));
+  const verifiedHref = item.kind === "central" ? item.links.find(source => source.url.startsWith("#viewer/"))?.url : undefined;
+  const pdfLocation = officialLinks.find(source => /#page=\d+$/.test(source.url))?.label;
+  const showEvidence = !!(officialLinks.length || verifiedHref || item.intakePdfUrl);
   return <article className="chat-library-source">
     <span>{sourceKind[item.kind]}{item.company ? " · " + item.company : ""}{item.date ? " · " + item.date : ""}</span>
     <h3>{item.title}</h3>
     <p>{item.text}</p>
     {item.action && <p className="chat-source-action">{item.action}</p>}
     <div className="chat-sources">
-      {item.links.map((source, index) => source.url.startsWith("#")
-        ? <a key={source.url + index} href={(source.url.startsWith("#rules-") || source.url.startsWith("#cases-") ? publicBase : "") + source.url}>{source.label} →</a>
-        : <SourceLink key={source.url + index} href={source.url}>{source.label}</SourceLink>)}
+      {showEvidence && <EvidenceToggle preview={{title: item.title, location: item.location ?? pdfLocation,
+        note: {label: item.kind === "central" ? "저장 인용의 일부" : "저장된 검토 내용", text: item.text},
+        links: officialLinks, verifiedHref, intakePdfUrl: item.intakePdfUrl}}/>}
+      {item.links.filter(source => source.url.startsWith("#") && source.url !== verifiedHref).map(source =>
+        <a key={source.url} href={(source.url.startsWith("#rules-") || source.url.startsWith("#cases-") ? publicBase : "") + source.url}>{source.label} →</a>)}
     </div>
   </article>;
 }
@@ -334,9 +343,9 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       </div>
       <p className="chat-note">{central ? "사이트의 공개 자료와 이 계정에서 읽을 수 있는 중앙 DB 자료를 확인합니다." : "공시 검토실에 등록된 공개 자료를 확인합니다."}</p>
     </form>
-    {submitted && (useMilestone
-      ? <MilestoneAnswer key={submitted.revision} question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
+    {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{useMilestone
+      ? <MilestoneAnswer question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
       : <LibraryAnswer question={submitted.question} sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}
-        gemini={plan} geminiPending={useGemini && !plan}/>)}
+        gemini={plan} geminiPending={useGemini && !plan}/>}</EvidencePreviewScope>}
   </section>;
 }

@@ -1,6 +1,7 @@
 import {useEffect} from "react";
 import {ArrowUpRight} from "lucide-react";
 import GovernanceKrxReview from "./GovernanceKrxReview";
+import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import guides from "./common-rule-guide.json";
 import "./common-rule-guide.css";
 
@@ -19,7 +20,7 @@ export default function CommonRuleGuide() {
     window.addEventListener("hashchange", openLinkedGuide);
     return () => window.removeEventListener("hashchange", openLinkedGuide);
   }, []);
-  return <section className="common-rule-guide" aria-label="공통 기준 실무 점검">
+  return <EvidencePreviewScope><section className="common-rule-guide" aria-label="공통 기준 실무 점검">
     <nav className="common-rule-index" aria-label="공통 기준 항목">
       {guides.map(guide => <a key={guide.id} href={"#rules-" + guide.id}>{guide.shortTitle}</a>)}
       <a href="#rules-treasury">자기주식</a>
@@ -38,7 +39,10 @@ export default function CommonRuleGuide() {
           {guide.checks.map(check => <div key={check.title}>
             <dt>{check.title}</dt>
             <dd>{check.action}
-              {"reference" in check && <span className="common-rule-reference">{check.reference}</span>}
+              {"reference" in check && <div className="common-rule-reference">
+                <p>{check.reference}</p>
+                <EvidenceToggle preview={{title: check.title, location: check.reference, links: guide.sources}}/>
+              </div>}
             </dd>
           </div>)}
         </dl>
@@ -52,5 +56,5 @@ export default function CommonRuleGuide() {
         {guide.related.map(link => <a className="case-common-link" href={link.href} key={link.href}>{link.label}</a>)}
       </div>
     </article>)}
-  </section>;
+  </section></EvidencePreviewScope>;
 }
