@@ -48,3 +48,19 @@ test("finds both the meeting notice rule and company-specific preparation", () =
   assert.ok(matches.some(item => item.company === "경보제약" && /제39기.*전자위임장/.test(item.text)));
   assert.ok(matches.filter(item => item.kind === "fact").every(item => item.company === "경보제약"));
 });
+
+test("finds the merger effective date and distinguishes the older filing", () => {
+  const matches = search("합병가액 개정은 12월 9일 이사회 결의부터 적용돼?");
+  const timing = matches.find(item => item.kind === "rule" && /거래 유형과 적용일/.test(item.title));
+  assert.match(timing?.text ?? "", /12월 9일 당일을 포함해.*이사회가 결의/);
+  assert.match(timing?.action ?? "", /제21908호 부칙 제2–3조/);
+  assert.ok(matches.some(item => item.kind === "example" && /엔피/.test(item.company) && /자발적 외부평가/.test(item.text)));
+});
+
+test("retrieves the affiliated merger appraiser and company preparation", () => {
+  const matches = search("종근당홀딩스 계열회사 합병 때 외부평가기관을 누가 선정해?");
+  const selection = matches.find(item => item.kind === "rule" && /평가기관 선정/.test(item.title));
+  assert.match(selection?.text ?? "", /감사 또는 감사위원회가 평가기관을 선정/);
+  assert.ok(matches.some(item => item.company === "종근당홀딩스" && item.links.some(source => source.url === "#cases-merger-fair-value")));
+  assert.ok(matches.filter(item => item.kind === "fact").every(item => item.company === "종근당홀딩스"));
+});

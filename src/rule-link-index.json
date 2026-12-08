@@ -130,6 +130,12 @@
     "href": "#rules-electronic-meeting"
   },
   {
+    "id": "MERGER-FAIR-VALUE-2026-12",
+    "title": "합병 등 조직개편의 공정가액과 공시",
+    "terms": ["합병가액", "공정가액", "주식매수청구권", "제165조의4", "제176조의5"],
+    "href": "#rules-merger-fair-value"
+  },
+  {
     "id": "CHARTER-AUDIT-COMMITTEE",
     "title": "감사위원 분리선임과 감사기구 요건",
     "terms": ["감사위원회", "분리선임", "제542조의12"],

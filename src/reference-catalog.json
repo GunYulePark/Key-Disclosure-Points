@@ -1,5 +1,19 @@
 [
   {
+    "id": "MERGER-2026-09-FSC-PROPOSAL",
+    "title": "금융위 합병가액 공정화 하위법규 개정예고",
+    "sha256": "67108addc684cc90d3072c617ae77acd03b3a55210141b08ca71cc81a33e9cd0",
+    "href": "#rules-merger-fair-value",
+    "coverage": "금융위 게시물 87715의 PDF와 일치한다. PDF 1–3쪽의 공정가액·공시 위치·매수청구 가격을 비교하고, 공포된 법령과 고시 확인이 필요한 세부사항을 구분했다."
+  },
+  {
+    "id": "MERGER-2026-12-KLCA-GUIDE",
+    "title": "상장협 연구 · 합병가액 공정화 자본시장법 시행 및 시행령 개정 안내",
+    "sha256": "ee69bef9eb14850e378bd629d3d0edacdc3801419d765cd5824f8dae7286df72",
+    "href": "#rules-merger-fair-value",
+    "coverage": "PDF 1쪽의 적용례와 가액 산정, 2쪽의 이사회 의견서·외부평가, 3쪽의 평가기관 선정과 이해관계 공시를 공포 법령과 대조했다."
+  },
+  {
     "id": "KLCA-2026-12-07-NOTICE",
     "title": "상장협법제 26-771 · 전자주주총회 관련 표준규정 제·개정 안내",
     "sha256": "e32255e2d52ff1b449f5c46cc6e40b56cffd868e56996c4d2ee1eac9cdaa19a5",
