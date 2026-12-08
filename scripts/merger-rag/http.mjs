@@ -1,5 +1,5 @@
 import {createLab} from './lab.mjs';
-import {draftWithGemini} from './optional-draft.mjs';
+import {defaultDraftModel, draftWithGemini} from './optional-draft.mjs';
 
 const apiPath = '/Key-Disclosure-Points/api/merger-rag';
 
@@ -52,8 +52,8 @@ export function mergerRagHandler(origin) {
       const result = await (await lab).review(payload);
       if (payload?.draft === true && result.status === 'review') {
         result.draft = await draftWithGemini(result, {
-          key: process.env.KDP_RAG_GEMINI_KEY,
-          model: process.env.KDP_RAG_GEMINI_MODEL,
+          key: process.env.KDP_RAG_GEMINI_KEY?.trim() || process.env.GEMINI_API_KEY?.trim(),
+          model: process.env.KDP_RAG_GEMINI_MODEL?.trim() || defaultDraftModel,
         });
       }
       send(200, result);

@@ -13,7 +13,15 @@ npm.cmd run preview -- --dev-preview --merger-rag
 
 [개발 공시 챗봇](http://127.0.0.1:4176/Key-Disclosure-Points/#chat)의 합병 회의 날짜 예시를 누른 뒤 검토를 실행한다. 모델 첫 실행에는 인터넷으로 공개 모델 파일을 받는다. 실측 캐시에서 양자화 모델이 약 118MB, 토크나이저가 약 17MB였다. SQL 데이터와 모델은 `.local/merger-rag/` 아래에 생긴다. 질문과 사내 원본은 모델 파일 제공처에 전송하지 않는다. 기본 결과는 로컬에서 작성하며 외부 생성 API 키가 없어도 작동한다.
 
-Gemini 초안은 로컬 서버 프로세스에 `KDP_RAG_GEMINI_KEY`와 `KDP_RAG_GEMINI_MODEL`을 명시하고 화면에서 선택할 때만 호출한다. 이미 선정한 공개 요약과 검토 항목만 전송하고, 질문 원문·회사 전용 자료와 내부 DB를 사용하지 않는다. 응답에서 허용되지 않은 근거 ID가 발견되면 초안을 버리고 로컬 결과를 표시한다. 현재 검증은 합성 Gemini 응답으로 진행했다.
+## Gemini 초안과 공개자료 비교
+
+로컬 서버에 `KDP_RAG_GEMINI_KEY` 또는 `GEMINI_API_KEY`가 설정돼 있을 때 **Gemini 초안 추가**를 선택하면 API를 호출한다. 기본은 `gemini-3.8-flash`이고 `KDP_RAG_GEMINI_MODEL`로 비교 모델을 지정할 수 있다. 모델 변경은 검색·관계 데이터와 적용일·예외 판정에 영향을 주지 않는다.
+
+API 입력은 검토 항목과 출처가 연결된 공개 근거 요약으로 제한한다. 질문 원문, 회사 전용 자료, 내부 DB는 로컬에 둔다. 초안은 모든 검토 항목에 문장 하나씩과 각 항목에 배정된 근거를 포함해야 한다. 응답 형식이나 근거가 잘못됐거나 접속·한도 오류가 있으면 기본 점검 결과를 표시한다. 이 검사는 생성 문장의 실질적 업무 정확도와 별개다.
+
+`Verify Gemini draft models`의 실행 대상은 `codex/gemini-public-check` 브랜치다. GitHub는 이 작업에 기존 `GEMINI_API_KEY` 저장소 Secret을 주입한다. 종전 규정, 개정 규정, 완전자회사 무신주 예외 세 사례를 `gemini-3.8-flash`와 `gemini-3.5-flash-lite`에 각각 보내 최대 6회 호출한다. 작업 요약은 요청 수·허용 응답 수·오류 유형·시간·보고된 토큰 수를 기록한다. 재실행할 수 있으며 Google의 분당·일일 모델 한도와 GitHub Actions 정책이 매 실행에 적용된다. 개발 서버와 향후 Supabase 서버 연결은 각 실행 환경의 비밀 설정을 사용한다. [GitHub Secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) · [Gemini 모델 한도](https://aistudio.google.com/docs/rate-limits#current-rate-limits)
+
+무료 API의 표준 텍스트 사용이 가능한 두 모델을 우선 비교한다. 무료 API 입력과 출력의 처리 조건을 고려해 공개 자료만 사용한다. 첫 실호출은 이 개발 경로에서 아직 수행 전이다. 연결이 확인되면 개발에 쓰지 않은 공개 거래로 적용일·예외 누락, 공시 의무의 과잉 제시, 인용의 뒷받침 여부와 사람의 검토 시간을 평가한다. [Flash 가격](https://aistudio.google.com/docs/pricing#gemini-3.8-flash) · [Flash-Lite 가격](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) · [무료 데이터 이용 조건](https://aistudio.google.com/docs/terms#data-use-unpaid)
 
 ## 데이터와 판단 경계
 

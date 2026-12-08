@@ -12,7 +12,8 @@ type Checked = {
   search: {keyword: string[]; semantic: string[]; hybrid: string[]; related: string[];
     paths: {head: string; head_title: string; predicate: string; tail: string; tail_title: string; reason: string}[]};
   labels: Record<string, string>;
-  draft?: {status: "unconfigured" | "unavailable"} | {status: "generated"; summary: string; citations: string[]};
+  draft?: {status: "unconfigured"} | {status: "unavailable"; reason: string; model: string} |
+    {status: "generated"; model: string; items: {title: string; text: string; citations: string[]}[]};
 };
 type Result = Checked | {status: "missing_date" | "unsupported" | "outside_snapshot" | "facts_conflict" | "date_conflict"; message: string};
 
@@ -25,6 +26,16 @@ const errors: Record<string, string> = {
   invalid_pilot_input: "질문과 이사회 결의일을 확인하세요.",
   local_request_required: "개발 미리보기 주소에서 다시 열어주세요.",
   pilot_unavailable: "로컬 검색 모델 또는 데이터베이스를 열 수 없습니다. 개발 서버 상태를 확인하세요.",
+};
+const draftFailures: Record<string, string> = {
+  quota: "Gemini 프로젝트의 호출 한도에 도달했습니다.",
+  access_denied: "Gemini API 키 또는 프로젝트의 접근 권한을 확인하세요.",
+  model_unavailable: "이 프로젝트에서 요청한 Gemini 모델을 사용할 수 없습니다.",
+  provider_unavailable: "Gemini 서버가 일시적으로 응답할 수 없습니다.",
+  truncated: "Gemini 응답이 길이 제한으로 잘렸습니다.",
+  blocked: "Gemini가 초안 생성을 완료하지 않았습니다.",
+  invalid_output: "Gemini 초안의 점검 항목이나 근거가 일치하지 않습니다.",
+  timeout: "Gemini가 제한 시간 안에 응답하지 않았습니다.",
 };
 
 function EvidenceCard({card}: {card: Card}) {
@@ -59,12 +70,15 @@ function Checklist({result}: {result: Checked}) {
         </li>)}
       </ol>
       {result.draft?.status === "generated" && <div className="merger-rag-draft">
-        <h3>Gemini 검토 초안</h3><p>{result.draft.summary}</p>
-        <div className="merger-rag-evidence">{evidenceControls(result.draft.citations)}</div>
+        <h3>Gemini 검토 초안</h3><p className="merger-rag-hint">{result.draft.model} · 담당자 검토 전</p>
+        <ol className="merger-rag-checks">{result.draft.items.map(item => <li key={item.title}>
+          <h4>{item.title}</h4><p>{item.text}</p>
+          <div className="merger-rag-evidence">{evidenceControls(item.citations)}</div>
+        </li>)}</ol>
       </div>}
       {result.draft && result.draft.status !== "generated" && <p className="merger-rag-hint">
-        {result.draft.status === "unconfigured" ? "Gemini 연결 설정이 필요합니다. 기본 점검 결과를 표시합니다." :
-          "Gemini 초안을 확인하지 못했습니다. 기본 점검 결과를 표시합니다."}
+        {result.draft.status === "unconfigured" ? "Gemini 연결 설정이 필요합니다." :
+          draftFailures[result.draft.reason] ?? "Gemini 초안을 확인하지 못했습니다."} 기본 점검 결과를 표시합니다.
       </p>}
       <details className="merger-rag-trace">
         <summary>검색 결과와 규정 관계</summary>

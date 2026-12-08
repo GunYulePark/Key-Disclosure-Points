@@ -1,0 +1,30 @@
+name: Verify Gemini draft models
+
+on:
+  push:
+    branches: [codex/gemini-public-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-public-check
+  cancel-in-progress: false
+
+jobs:
+  public-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install the development pilot
+        run: npm ci --prefix scripts/merger-rag
+      - name: Compare two Gemini models on public merger examples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/merger-rag/compare-gemini.mjs
