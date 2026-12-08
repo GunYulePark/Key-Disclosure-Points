@@ -23,12 +23,30 @@
       "analysisDate": "2026-12-07",
       "totalChunks": 320,
       "completedChunks": 0
+    },
+    "filing-20261116002123-d76e7550c3a8": {
+      "id": "filing-20261116002123-d76e7550c3a8",
+      "title": "분기보고서 (2026.09)",
+      "signature": "3f3114ea5326e53cad037e2d23ff7b9fa41adf21c64119d71e5eb56478b9786d",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-08T17:13:08+09:00",
+      "analysisDate": "2026-12-08"
+    },
+    "filing-20261116001891-e12e2fe99b02": {
+      "id": "filing-20261116001891-e12e2fe99b02",
+      "title": "분기보고서 (2026.09)",
+      "signature": "8302c5de24da388fe53a7c5ce770c086970c483fc6d487e2f20239262dbe8a8b",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-08T17:13:59+09:00",
+      "analysisDate": "2026-12-08"
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-07T13:09:01+09:00",
+  "lastAttemptAt": "2026-12-08T17:13:08+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -46,7 +64,7 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261116002123-d76e7550c3a8",
+  "nextTaskId": "notice-general-452-49edf33eafc4",
   "usage": {
     "month": "2026-12",
     "reservedUSD": 0.1051,
