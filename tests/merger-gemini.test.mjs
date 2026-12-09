@@ -57,6 +57,33 @@ test('rejects a missing check, duplicate check or a citation from a different ch
   }
 });
 
+test('keeps mandatory exception conditions and citations outside Gemini generation', async () => {
+  const fixed = {...result.checks[1], fixedInDraft: true,
+    detail: '발행주식 전부 보유와 신주 미발행을 함께 확인합니다. 다른 공시 의무도 확인합니다.'};
+  const mixed = {...result, checks: [fixed, result.checks[0]]};
+  const request = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    const payload = JSON.parse(body.contents[0].parts[0].text);
+    assert.deepEqual(payload.checks.map(check => check.checkId), ['c2']);
+    assert.deepEqual(payload.evidence.map(card => card.id), ['date-rule']);
+    assert.doesNotMatch(options.body, /발행주식 전부 보유/);
+    return reply([{...dateItem, checkId: 'c2'}]);
+  };
+  const draft = await draftWithGemini(mixed, {key: 'fixture', request});
+  assert.equal(draft.status, 'generated');
+  assert.deepEqual(draft.items[0], {title: '예외', text: fixed.detail, citations: ['exception-rule'], source: 'rule'});
+  assert.equal(draft.items[1].text, dateItem.text);
+
+  const replaced = await draftWithGemini(mixed, {key: 'fixture', request: () => reply([
+    {checkId: 'c1', text: '면제가 확정되었습니다.', citations: ['exception-rule']},
+  ])});
+  assert.equal(replaced.reason, 'invalid_output');
+
+  assert.deepEqual(await draftWithGemini({...mixed, checks: [fixed]}, {
+    key: 'fixture', request: () => assert.fail('no drafting request is needed'),
+  }), {status: 'rules_only'});
+});
+
 test('missing configuration skips transport and provider failures return safe diagnostics', async () => {
   for (const config of [{}, {key: 'fixture', model: 'unsupported'}]) {
     const request = () => assert.fail('transport must not be called');

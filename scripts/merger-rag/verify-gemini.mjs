@@ -63,7 +63,7 @@ if (!key) {
       const milliseconds = Math.round(performance.now() - start);
       if (draft.status !== 'generated') {
         const failure = draft.reason ?? draft.status;
-        rows.push(`| ${label} | ${failure} | — | ${milliseconds} | — |`);
+        rows.push(`| ${label} | ${failure} | — | — | ${milliseconds} | — |`);
         if (['quota', 'access_denied', 'model_unavailable', 'unconfigured'].includes(failure)) break;
         continue;
       }
@@ -73,17 +73,18 @@ if (!key) {
       });
       const tokens = Object.values(draft.usage).reduce((sum, count) => sum + (count ?? 0), 0);
       const anchors = missed.length ? missed.map(({title}) => title).join(', ') : 'passed';
-      rows.push(`| ${label} | accepted | ${anchors} | ${milliseconds} | ${tokens} |`);
+      const rulesKept = draft.items.filter(item => item.source === 'rule').length;
+      rows.push(`| ${label} | accepted | ${anchors} | ${rulesKept}/${draft.items.length} | ${milliseconds} | ${tokens} |`);
       if (!missed.length) passed++;
     }
     const summary = [
       `## Public merger draft smoke test (${defaultDraftModel})`,
       '',
-      '| Scenario | Response contract | Expected terms and citations | Request ms | Reported tokens |',
-      '|---|---|---|---:|---:|',
+      '| Scenario | Response contract | Expected terms and citations | Fixed rule items | Request ms | Reported tokens |',
+      '|---|---|---|---:|---:|---:|',
       ...rows, '',
       `Passed both checks: ${passed}/${profiles.length}; generation requests attempted: ${rows.length}.`,
-      'The content checks look for expected public rule terms and citations in these fixtures. Full legal accuracy requires review.',
+      'The content checks include fixed rule text and its citations. The provider generates the remaining items.',
       '',
     ].join('\n');
     console.log(summary);

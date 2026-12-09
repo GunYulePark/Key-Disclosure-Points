@@ -157,24 +157,23 @@ export async function createLab({persistent = false, modelCache = '.local/merger
 function buildChecks(input, era, search) {
   const items = [];
   const add = (title, detail, ...evidence) => items.push({title, detail, evidence});
+  const addRule = (title, detail, ...evidence) => items.push({title, detail, evidence, fixedInDraft: true});
   const focus = new Set([...search.hybrid, ...search.related]);
   if (era === 'old') {
-    add('종전 판본 적용', '입력한 결의일에는 종전 규정을 적용합니다. 공시일이 바뀌었거나 거래조건 변경으로 새 결의가 있었다면 결의 이력을 대조합니다.', 'transition');
-    add('이사회 의견서와 첨부 확인', '결의 전 작성한 이사회 의견서의 목적·기대효과, 가액·거래조건과 이사 전원의 서명 또는 기명날인을 확인하고 실제 공시 첨부를 대조합니다.', 'old-board');
+    addRule('종전 판본 적용', '입력한 결의일에는 종전 규정을 적용합니다. 공시일이 바뀌었거나 거래조건 변경으로 새 결의가 있었다면 결의 이력을 대조합니다.', 'transition');
+    addRule('이사회 의견서와 첨부 확인', '결의 전 작성한 이사회 의견서의 목적·기대효과, 가액·거래조건과 이사 전원의 서명 또는 기명날인을 확인하고 실제 공시 첨부를 대조합니다.', 'old-board');
     add('거래 유형별 가격 기준', '계열 여부와 상장 여부를 확인해 종전 산식을 대조합니다.', 'old-pricing');
-    add('외부평가 대상과 감사 절차', '종전 시행령의 거래 유형별 평가 요건과 감사 동의 또는 감사위원회 의결을 대조합니다.', 'old-appraisal');
+    addRule('외부평가 대상과 감사 절차', '종전 시행령의 거래 유형별 평가 요건과 감사 동의 또는 감사위원회 의결을 대조합니다.', 'old-appraisal');
     return items;
   }
-  add('개정 판본 적용', '입력한 결의일의 거래에는 개정 규정이 적용됩니다. 공정가액 산정 근거와 이사회 의견서를 대조합니다.', 'transition', 'fair-value', 'board-opinion');
-  if (focus.has('external-appraisal') || focus.has('wholly-owned') || focus.has('affiliate-selector')) {
-    const exemption = input.whollyOwnedNoShares;
-    if (exemption === 'yes') {
-      add('외부평가 면제 요건 대조', '입력한 전부 보유·무신주 사실을 전제로 시행령상 해당 면제를 검토합니다. 다른 공시 의무는 계속 확인합니다.', 'wholly-owned', 'board-opinion');
-    } else if (exemption === 'unknown') {
-      add('외부평가 예외 확인', '원칙적으로 외부평가가 필요합니다. 발행주식 전체 보유와 신주 미발행을 함께 확인하기 전에는 면제를 확정할 수 없습니다.', 'external-appraisal', 'wholly-owned');
-    } else {
-      add('외부평가 및 보고서 준비', '입력한 사실관계에는 완전자회사 무신주 예외가 적용되지 않습니다. 평가보고서를 준비하고 별도 예외 적용 여부를 확인합니다.', 'external-appraisal', 'wholly-owned');
-    }
+  addRule('개정 판본 적용', '입력한 결의일의 거래에는 개정 규정이 적용됩니다. 공정가액 산정 근거와 이사회 의견서를 대조합니다.', 'transition', 'fair-value', 'board-opinion');
+  const exemption = input.whollyOwnedNoShares;
+  if (exemption === 'yes') {
+    addRule('외부평가 면제 요건 대조', '발행주식 전부 보유와 신주 미발행이 모두 확인되면 이 외부평가 예외를 검토합니다. 이사회 의견서와 다른 공시 의무는 별도로 확인합니다.', 'wholly-owned', 'board-opinion');
+  } else if (exemption === 'unknown') {
+    addRule('외부평가 예외 확인', '원칙적으로 외부평가가 필요합니다. 발행주식 전체 보유와 신주 미발행을 함께 확인하기 전에는 면제를 확정할 수 없습니다.', 'external-appraisal', 'wholly-owned');
+  } else {
+    addRule('외부평가 및 보고서 준비', '입력한 사실관계에는 완전자회사 무신주 예외가 적용되지 않습니다. 평가보고서를 준비하고 별도 예외 적용 여부를 확인합니다.', 'external-appraisal', 'wholly-owned');
   }
   if (input.affiliated === 'yes') {
     add('계열 거래 추가 점검', '외부평가를 받는다면 감사 또는 감사위원회의 평가기관 선정 자료를 확인합니다. 상대 법인과 특수관계인의 출자·채무보증 등을 대조합니다.', 'affiliate-selector', 'affiliate-interest');

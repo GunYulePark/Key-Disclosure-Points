@@ -13,8 +13,8 @@ type Checked = {
   search: {keyword: string[]; semantic: string[]; hybrid: string[]; related: string[];
     paths: {head: string; head_title: string; predicate: string; tail: string; tail_title: string; reason: string}[]};
   labels: Record<string, string>;
-  draft?: {status: "unconfigured"} | {status: "unavailable"; reason: string; model: string} |
-    {status: "generated"; model: string; items: {title: string; text: string; citations: string[]}[]};
+  draft?: {status: "unconfigured"} | {status: "rules_only"} | {status: "unavailable"; reason: string; model: string} |
+    {status: "generated"; model: string; items: {title: string; text: string; citations: string[]; source?: "rule"}[]};
 };
 type Result = Checked | {status: "missing_date" | "unsupported" | "outside_snapshot" | "facts_conflict" | "date_conflict"; message: string};
 
@@ -103,10 +103,12 @@ function Checklist({result}: {result: Checked}) {
         <h3>Gemini 검토 초안</h3><p className="merger-rag-hint">{result.draft.model} · 담당자 검토 전</p>
         <ol className="merger-rag-checks">{result.draft.items.map(item => <li key={item.title}>
           <h4>{item.title}</h4><p>{item.text}</p>
+          {item.source === "rule" && <span className="merger-rag-hint">규정 점검표</span>}
           <div className="merger-rag-evidence">{evidenceControls(item.citations)}</div>
         </li>)}</ol>
       </div>}
-      {result.draft && result.draft.status !== "generated" && <p className="merger-rag-hint">
+      {result.draft?.status === "rules_only" && <p className="merger-rag-hint">규정 점검표에서 전체 항목을 확인할 수 있습니다.</p>}
+      {(result.draft?.status === "unconfigured" || result.draft?.status === "unavailable") && <p className="merger-rag-hint">
         {result.draft.status === "unconfigured" ? "Gemini 연결 설정이 필요합니다." :
           draftFailures[result.draft.reason] ?? "Gemini 초안을 확인하지 못했습니다."} 기본 점검 결과를 표시합니다.
       </p>}
