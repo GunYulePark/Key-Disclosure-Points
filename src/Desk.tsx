@@ -1,12 +1,13 @@
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { ArrowUpRight, Search, LayoutDashboard, Library, BookOpen, Radio, ChevronRight, X, Download, Check, ShieldCheck, FileText, CircleAlert, RotateCw, Menu, ClipboardList, MessagesSquare } from "lucide-react";
+import { ArrowUpRight, Search, LayoutDashboard, Library, BookOpen, Radio, ChevronRight, X, Download, Check, ShieldCheck, FileText, CircleAlert, RotateCw, Menu, ClipboardList, MessagesSquare, FileDiff } from "lucide-react";
 import data from "./snapshot.json";
 import TreasuryReview from "./TreasuryReview";
 import PeriodReview from "./PeriodReview";
 import RuleReviews from "./RuleReviews";
 import PdfIntake from "./PdfIntake";
 import DisclosureCases from "./DisclosureCases";
+import DisclosureChanges from "./DisclosureChanges";
 import CompanyPreparation from "./CompanyPreparation";
 import CommonRuleGuide, {commonRuleCount} from "./CommonRuleGuide";
 import DisclosureChat from "./DisclosureChat";
@@ -25,6 +26,7 @@ const companies: Record<string,string> = { all: "전체 회사", ckd: "종근당
 const tabs = {
   issues: { label: "우선 점검", title: "공시 점검", icon: LayoutDashboard },
   chat: { label: "공시 챗봇", title: "공시 챗봇", icon: MessagesSquare },
+  changes: { label: "공시 변경 사례", title: "공시 변경 사례", icon: FileDiff },
   archive: { label: "공시 보관함", title: "공시 목록", icon: Library },
   rules: { label: "공통 기준", title: "공통 기준", icon: BookOpen },
   cases: { label: "공시 반영 사례", title: "공시 반영 사례", icon: ClipboardList },
@@ -52,6 +54,7 @@ const evidenceRegionLabels: Record<string, string> = {
 function tabFromHash(hash: string): Tab | undefined {
   if (hash.startsWith("#rules")) return "rules";
   if (hash === "#cases" || hash.startsWith("#cases-")) return "cases";
+  if (hash.startsWith("#changes-")) return "changes";
   const name = hash.slice(1);
   return Object.hasOwn(tabs, name) ? name as Tab : undefined;
 }
@@ -138,7 +141,7 @@ export default function Desk() {
   const filings=allFilings.filter(f=>(company==="all"||f.company_id===company)&&(!from||f.received_date>=from)&&(!to||f.received_date<=to)&&(!text||[f.title,f.receipt_no,f.filer,companies[f.company_id]].join(" ").toLowerCase().includes(text))).sort((a,b)=>b.received_date.localeCompare(a.received_date)||b.receipt_no.localeCompare(a.receipt_no));
   const scopeIssues=data.findings.filter(f=>company==="all"||f.company_id===company);
   const reset=()=>{setQ("");setPriority("all");setOnlyCandidates(false);setFrom("");setTo("");};
-  const nav=(t:Tab)=>{setTab(t);reset();setNavOpen(false);window.history.replaceState(null,"","#"+t);};
+  const nav=(t:Tab)=>{setTab(t);reset();setNavOpen(false);if(t==="changes")window.location.hash=t;else window.history.replaceState(null,"","#"+t);};
   const navCounts: Partial<Record<Tab,number>> = { issues:data.findings.length, archive:allFilings.length, rules:data.rules.length + commonRuleCount, cases:disclosureCases.length, sources:12 };
   return <div className="app-shell">
     <aside className={`sidebar ${navOpen?"is-open":""}`}>
@@ -152,7 +155,7 @@ export default function Desk() {
       <p className="nav-label">대상 회사</p><div className="company-list">{Object.entries(companies).filter(([id])=>id!=="all").map(([id,name])=><button key={id} onClick={()=>{setCompany(id);nav("issues");}}><i className={`company-dot ${id}`}/>{name}<ChevronRight size={14}/></button>)}</div>
     </aside>
     <div className="main-shell"><header className="topbar"><div><button className="mobile-menu icon-btn" onClick={()=>setNavOpen(!navOpen)} aria-label="메뉴 열기"><Menu size={20}/></button><b>{tabs[tab].label}</b></div></header>
-    <main><div className="page-heading"><div><h1>{tabs[tab].title}</h1></div>{tab!=="chat"&&<button className="secondary" onClick={()=>{
+    <main><div className="page-heading"><div><h1>{tabs[tab].title}</h1></div>{tab!=="chat"&&tab!=="changes"&&<button className="secondary" onClick={()=>{
       const exportedAt=new Date().toISOString();
       if(tab==="cases")download("공시_반영_사례.json",{cases:disclosureCases,exportedAt});
       else if(tab==="prepare")download("회사별_준비사항.json",{...companyPreparation,exportedAt});
@@ -172,6 +175,7 @@ export default function Desk() {
       <div className="issue-list">{issues.map(f=><button className="issue-row" key={f.id} onClick={()=>openDetail(f)}><span className={`priority ${f.priority}`}>{f.priority}</span><div className="issue-main"><div className="issue-meta"><span className="company-name">{companies[f.company_id]}</span><span>{f.date.replaceAll("-",".")}</span>{f.candidate&&<span className="correction-chip">정정 검토 후보</span>}</div><h3>{f.title}</h3><p>{f.instructions}</p><div className="issue-foot"><span><FileText size={12}/>{f.evidence.length}개 근거</span><span>{f.action_type||"검토"}</span></div></div><div className="issue-side"><ChevronRight size={19}/></div></button>)}{issues.length===0&&<div className="empty"><Search size={28}/><h3>조건에 맞는 점검 항목이 없습니다.</h3><button className="secondary" onClick={reset}>필터 초기화</button></div>}</div></>}
     {tab==="archive"&&<><div className="archive-summary"><Library size={24}/><div><b>공식 공시 누적 목록</b><p>2026.01.01부터 정정 포함 {allFilings.length}건 · 목록 수집과 전체 본문 검토는 별개입니다.</p></div><span>{filings.length}건 표시</span></div><div className="filterbar"><label className="search"><Search size={17}/><input aria-label="공시 검색" value={q} onChange={e=>setQ(e.target.value)} placeholder="보고서명, 접수번호 검색"/></label><label className="date-label">시작<input aria-label="시작일" type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label className="date-label">종료<input aria-label="종료일" type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button className="icon-btn" onClick={reset} aria-label="검색 초기화"><RotateCw size={16}/></button></div><div className="table-scroll archive-table"><table><thead><tr><th>접수일</th><th>회사</th><th>공시명</th><th>접수번호</th><th>원문</th></tr></thead><tbody>{filings.slice((page-1)*15,page*15).map(f=><tr key={f.receipt_no}><td>{f.received_date.replaceAll("-",".")}</td><td>{companies[f.company_id]}</td><td><b>{f.title}</b></td><td className="mono">{f.receipt_no}</td><td><a href={f.url} target="_blank" rel="noopener noreferrer" aria-label={`${f.title} DART 원문 열기`}><ArrowUpRight size={18}/></a></td></tr>)}</tbody></table>{!filings.length&&<div className="empty">조건에 맞는 공시가 없습니다.</div>}</div><div className="pagination"><span>{filings.length}건 중 {filings.length?((page-1)*15+1):0}–{Math.min(page*15,filings.length)}</span><div><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>이전</button><span>{page} / {Math.max(1,Math.ceil(filings.length/15))}</span><button disabled={page*15>=filings.length} onClick={()=>setPage(p=>p+1)}>다음</button></div></div></>}
     {tab==="cases"&&<DisclosureCases/>}
+    {tab==="changes"&&<DisclosureChanges/>}
     {tab==="prepare"&&<CompanyPreparation/>}
     {tab==="files"&&<PdfIntake candidates={operations?.queue}
       centralHref={__KDP_CENTRAL_PREVIEW__ ? "http://127.0.0.1:8770/#intake" : undefined}/>}
