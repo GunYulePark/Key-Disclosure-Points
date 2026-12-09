@@ -12,7 +12,7 @@
       {"label": "최초 공시 본문", "location": "회사합병 결정 · 5. 합병비율 산출근거, 6. 외부평가에 관한 사항, 14. 이사회결의일", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261207000380&dcmNo=11693071&eleId=2&offset=3377&length=36480&dtd=dart4.xsd"},
       {"label": "외부평가 첨부", "location": "12월 7일 첨부 · 외부평가기관의평가의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000380&dcmNo=11693073"},
       {"label": "이사회 의견서", "location": "12월 7일 첨부 · 이사회의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000380&dcmNo=11693076"},
-      {"label": "계약서 정정표", "location": "12월 8일 첨부정정 · 정정사항 · 첨부문서_계약서", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000352&dcmNo=11694641&eleId=1&offset=616&length=2886&dtd=dart4.xsd"}
+      {"label": "계약서 정정표", "location": "12월 8일 첨부정정 · 정정사항 · 첨부문서_계약서", "publishedOn": "2026-12-08", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000352&dcmNo=11694641&eleId=1&offset=616&length=2886&dtd=dart4.xsd"}
     ]
   },
   {
@@ -21,12 +21,14 @@
     "firstFiledOn": "2026-08-21",
     "followupFiledOn": "2026-12-08",
     "status": "기재정정",
+    "firstSummary": "지분 전부를 보유한 회사를 신주 없이 흡수합병한다. 최초 공시에는 외부평가 미해당과 이사회 의견서 첨부가 기재됐다.",
     "summary": "지분 전부를 보유하고 신주를 발행하지 않는 구조로, 본문은 종전 시행령에 따라 외부평가 미해당으로 기재했다. 이사회 의견서는 최초 공시의 첨부 목록에서 확인된다.",
     "action": "정정 시 본문 일정과 변경계약을 함께 대조한다. 12월 8일 정정에서 합병기일은 2027년 2월 1일에서 3월 1일로 변경됐고, 공시 본문의 이사회 결의일은 8월 21일이다.",
     "impact": "일정 변경 대조",
     "evidence": [
-      {"label": "외부평가·결의일", "location": "12월 8일 기재정정 본문 · 6. 외부평가에 관한 사항, 14. 이사회결의일", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000125&dcmNo=11693708&eleId=3&offset=24908&length=75416&dtd=dart4.xsd"},
-      {"label": "합병일정 정정표", "location": "12월 8일 기재정정 · 정정사항 · 10. 합병일정", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000125&dcmNo=11693708&eleId=1&offset=625&length=21454&dtd=dart4.xsd"},
+      {"label": "외부평가·결의일", "location": "12월 8일 기재정정 본문 · 6. 외부평가에 관한 사항, 14. 이사회결의일", "publishedOn": "2026-12-08", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000125&dcmNo=11693708&eleId=3&offset=24908&length=75416&dtd=dart4.xsd"},
+      {"label": "합병일정 정정표", "location": "12월 8일 기재정정 · 정정사항 · 10. 합병일정", "publishedOn": "2026-12-08", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000125&dcmNo=11693708&eleId=1&offset=625&length=21454&dtd=dart4.xsd"},
+      {"label": "최초 본문 · 외부평가와 결의일", "location": "8월 21일 회사합병 결정 · 6. 외부평가에 관한 사항, 14. 이사회결의일", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260821000052&dcmNo=11544679&eleId=2&offset=3378&length=74590&dtd=dart4.xsd"},
       {"label": "최초 이사회 의견서", "location": "8월 21일 첨부 · 이사회의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260821000052&dcmNo=11544683"}
     ]
   },
@@ -36,13 +38,29 @@
     "firstFiledOn": "2026-11-19",
     "followupFiledOn": "2026-12-08",
     "status": "정정명령",
+    "firstSummary": "최초 본문에는 법정 평가대상 여부와 자발적으로 받은 외부평가를 각각 기재했다.",
     "summary": "11월 19일 본문은 외부평가가 법상 요구되지 않는다고 기재하면서, 당사회사가 자발적으로 받은 외부평가를 18번 항목으로 안내한다. 12월 8일 공시는 중요 누락 또는 허위 기재를 이유로 한 정정명령의 부과를 확인한다.",
-    "action": "정정명령을 우선 검토한다. 공개 명령문에 세부 항목이 특정될 때까지 누락 위치와 필요한 변경 범위를 보류한다.",
+    "action": "공개 정정명령만으로는 보완 제출 여부와 구체적인 지적 항목이 미확인이다. DART에서 후속 정정 접수번호와 제출본을 확인하고, 담당자가 받은 명령의 세부 지적 내용·제출 기한을 확보해 항목과 첨부를 대조한다.",
     "impact": "높음 · 정정명령",
     "evidence": [
       {"label": "최초 공시 본문", "location": "11월 19일 회사합병 결정 · 6. 외부평가에 관한 사항, 14. 이사회결의일, 18. 기타 투자판단과 관련한 중요사항", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261119000371&dcmNo=11666802&eleId=2&offset=3370&length=213758&dtd=dart4.xsd"},
       {"label": "최초 이사회 의견서", "location": "11월 19일 첨부 · 이사회의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000371&dcmNo=11666805"},
-      {"label": "감독당국 정정명령", "location": "12월 8일 정정명령부과 · 정정 명령 부과 및 근거 법규", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100012"}
+      {"label": "감독당국 정정명령", "location": "12월 8일 정정명령부과 · 정정 명령 부과 및 근거 법규", "publishedOn": "2026-12-08", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100012"}
+    ]
+  },
+  {
+    "company": "SK시그넷 · SK일렉링크",
+    "decisionDate": "2026-12-08",
+    "firstFiledOn": "2026-12-08",
+    "followupFiledOn": "2026-12-09",
+    "status": "첨부정정",
+    "summary": "12월 8일 본문에 12월 9일 계약일과 외부평가 미해당 사유를 기재했다. 회사는 결의일 현재 코넥스 상장사와 비계열 법인 간 거래임을 사유에 들었고, 합병기일의 완전 보유 및 무신주 구조는 거래 전제조건으로 설명했다.",
+    "action": "12월 9일 정정표에는 계약서(계획서)의 날인본 교체만 표시돼 있다. 이 정정만으로는 새 공정가액 서식에 다시 제출할 사유가 없다. 외부평가 미해당은 최초 본문 6번에서 확인한다.",
+    "impact": "시행일과 정정 접수일 구분",
+    "evidence": [
+      {"label": "최초 회사합병 결정 본문", "location": "6. 외부평가에 관한 사항, 10. 합병일정, 14. 이사회결의일", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000339&dcmNo=11694735&eleId=2&offset=3351&length=99198&dtd=dart4.xsd"},
+      {"label": "이사회 의견서", "location": "12월 8일 첨부 · 이사회의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000339&dcmNo=11694739"},
+      {"label": "계약서 정정표", "location": "12월 9일 첨부정정 · 계약서(계획서) · 날인본", "publishedOn": "2026-12-09", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261209000224&dcmNo=11695677&eleId=1&offset=621&length=2909&dtd=dart4.xsd"}
     ]
   }
 ]

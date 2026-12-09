@@ -173,6 +173,8 @@ function treasuryFact(item: typeof treasury.cases[number], cutoff?: string): Cha
     action = (period === "반기" ? "반기말" : "결산기말") + " 자기주식을 보유해 첨부 대상입니다. 우선 조치 · 자기주식보고서를 준비해 정정 제출을 검토하세요.";
   } else if (state === "reflected" || state === "attached") {
     action = "첨부 확인 · 첨부 누락만을 이유로 다시 정정할 필요는 없습니다.";
+  } else if (state === "quarter_exempt") {
+    action = "분기보고서의 자기주식보고서 미첨부만으로 정정할 필요는 없습니다. 본문 I.4의 보유 수량·주식 종류·취득 및 처분 현황을 대조하세요. 다음 사업·반기보고서 기말에 자기주식을 보유하면 자기주식보고서 첨부 여부를 확인하세요.";
   } else if (state === "needs_evidence") {
     action = "이 접수본의 자기주식 보유와 첨부 여부를 원문과 접수 내역에서 확인하세요.";
   } else {

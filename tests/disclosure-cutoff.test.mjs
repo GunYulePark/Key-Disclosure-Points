@@ -187,3 +187,33 @@ test("dividend O/X keeps a later filing rule and the next preparation date out o
   assert.equal(decide("2026-05-31 기준" + subject), undefined);
   assert.equal(decide("2026-12-09 기준" + subject.replace("2026년 기업", "2027년 기업")), undefined);
 });
+
+test("an attachment correction does not move SK Signet's resolution across the merger reform", () => {
+  const subject = " 기준 sk 시그넷 합병에서 계약서 첨부정정으로 공정가액 서식이 바뀌나요?";
+  const initial = "2026-12-08" + subject;
+  const corrected = "2026-12-09" + subject;
+  assert.equal(chatQuery(corrected, "all").resolution, "2026-12-08");
+  assert.match(decide(corrected).title, /종전 기준/);
+  assert.match(decide(corrected).details[0].text, /2026-12-08/);
+  assert.ok(links(searchDisclosureLibrary(initial)).some(url => url.includes("20261208000339")));
+  assert.ok(!links(searchDisclosureLibrary(initial)).some(url => url.includes("20261209000224")));
+  assert.ok(links(searchDisclosureLibrary(corrected)).some(url => url.includes("20261209000224")));
+  assert.ok(!searchDisclosureLibrary(corrected).some(item => item.id === "merger-final-form"));
+});
+
+test("the exploratory cases show the reporting action supported by their original sources", () => {
+  const quarter = searchDisclosureLibrary("2026-11-16 기준 종근당 2026년 3분기보고서 자기주식보고서 첨부 예외와 본문은?");
+  assert.match(quarter[0].action, /미첨부만으로 정정할 필요는 없습니다.*본문 I\.4.*사업·반기보고서 기말/);
+
+  const dividend = decide("2026-12-09 기준 경보제약 2026년 지배구조보고서 배당 예측가능성 핵심지표와 정정은?");
+  assert.match(dividend.title, /· X$/);
+  assert.match(dividend.details.find(detail => detail.label === "정관과 실제 배당 절차").text,
+    /세부원칙 1-4 가\(3\).*정관 반영은 Y, 실제 시행은 N.*2025-12-31.*2026-02-24/);
+  assert.match(dividend.details.find(detail => detail.label === "2027년 제출 준비").text, /2027-02-12/);
+
+  const beforeOrder = "2026-12-07 기준 HLB생명과학 합병 정정명령 대응은?";
+  assert.ok(!links(searchDisclosureLibrary(beforeOrder)).some(url => url.includes("20261208100012")));
+  const order = decide("2026-12-09 기준 HLB생명과학 합병 정정명령 대응은?");
+  assert.match(order.details.find(detail => detail.label === "공시 점검").text,
+    /보완 제출 여부와 구체적인 지적 항목이 미확인.*정정 접수번호와 제출본/);
+});

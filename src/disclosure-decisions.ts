@@ -4,6 +4,7 @@ import {electronicMeetingRule, governanceRevision, mergerTransition} from "./dis
 import {nextAnnualDividendReference} from "./governance-dates";
 import governance from "./governance-krx.json";
 import indicators from "./governance-indicators.json";
+import dividendEvidence from "./dividend-evidence.json";
 import preparation from "./company-preparation.json";
 
 export type DisclosureDecision = {
@@ -129,6 +130,16 @@ function dividendDecision(query: Query, sources: ChatEvidence[]): DisclosureDeci
   const details = [{label: "공시된 핵심지표", text: filed.date + " 제출본의 현금배당 예측가능성은 " + indicator + "입니다."}];
   const evidenceIds = [filed.id, rule.id];
   const dividend = sources.find(item => item.id === "dividend-dated-" + company);
+  const verified = dividendEvidence.find(item => item.id === company);
+  const procedure = verified?.governance.procedure;
+  if (procedure && dividend && verified.dividend.confirmedOn <= query.knowledgeDate) {
+    const paid = verified.dividend;
+    details.push({label: "정관과 실제 배당 절차",
+      text: procedure.location + "의 정관 반영은 " + (procedure.charterReflected ? "Y" : "N")
+        + ", 실제 시행은 " + (procedure.implemented ? "Y" : "N") + "입니다. 배당기준일은 "
+        + paid.recordDate + ", 배당결정 공시일은 " + paid.disclosedOn + "입니다."});
+    evidenceIds.push(dividend.id);
+  }
   if (filed.date < governanceRevision.effectiveOn && rule.id === "governance-current-dividend") {
     details.push({label: "기존 보고서의 정정",
       text: "6주 전 공시 항목은 " + governanceRevision.effectiveOn + " 이후 제출분부터 적용합니다. 이 개정 항목만으로 기존 제출본을 정정할 사유가 없습니다. 당시 기준의 중요 누락·오기는 별도로 점검하세요."});
@@ -136,7 +147,7 @@ function dividendDecision(query: Query, sources: ChatEvidence[]): DisclosureDeci
       const due = nextAnnualDividendReference(governance.pastAgmOn);
       const timing = query.knowledgeDate <= due ? "까지의 실제 배당결정 공시 여부를 기록하고" : "까지 공시했는지 해당 공시 이력을 확인하고";
       details.push({label: "2027년 제출 준비", text: due + timing + " 표 1-4-1에 예측가능성 제공일을 기재하세요."});
-      evidenceIds.push(dividend.id);
+      if (!evidenceIds.includes(dividend.id)) evidenceIds.push(dividend.id);
     }
   }
   return {title: "현금배당 예측가능성 · " + indicator, level: "priority", details, evidenceIds};

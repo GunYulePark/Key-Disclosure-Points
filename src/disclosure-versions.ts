@@ -128,20 +128,16 @@ function assetsAt(cutoff: string): ChatEvidence[] {
   });
 }
 
-const mergerFirstFilings = [
-  {text: mergerCases[0].summary, links: mergerCases[0].evidence.slice(0, 3)},
-  {text: "지분 전부를 보유한 회사를 신주 없이 흡수합병한다. 최초 공시에는 외부평가 미해당과 이사회 의견서 첨부가 기재됐다.",
-    links: [source("DART 최초 본문 · 외부평가와 결의일", "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260821000052&dcmNo=11544679&eleId=2&offset=3378&length=74590&dtd=dart4.xsd"),
-      mergerCases[1].evidence[2]]},
-  {text: "최초 본문에는 법정 평가대상 여부와 자발적으로 받은 외부평가를 각각 기재했다.", links: mergerCases[2].evidence.slice(0, 2)},
-];
-
 export const mergerKnowledgeDate = merger.verifiedThrough;
 export const disclosureKnowledgeDate = "2026-12-09";
 
+function compactName(text: string) {
+  return text.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+}
+
 function namedMergerCases(text: string) {
-  const compact = text.replace(/\s+/g, "");
-  return mergerCases.filter(item => item.company.split(" · ").some(name => compact.includes(name.replace(/\s+/g, ""))));
+  const compact = compactName(text);
+  return mergerCases.filter(item => item.company.split(" · ").some(name => compact.includes(compactName(name))));
 }
 
 export function observedMergerDate(text: string, cutoff: string) {
@@ -155,14 +151,14 @@ function mergerFilingsAt(cutoff: string, question: string): ChatEvidence[] {
     if (item.firstFiledOn > cutoff || (named.length && !named.includes(item))) return [];
     const corrected = cutoff >= item.followupFiledOn;
     const date = corrected ? item.followupFiledOn : item.firstFiledOn;
-    const first = mergerFirstFilings[index];
+    const links = item.evidence.filter(link => (link.publishedOn ?? item.firstFiledOn) <= cutoff);
     return [{id: "merger-observed-" + index, kind: "example", topic: "merger-fair-value",
       company: item.company, date, availableOn: date,
       title: item.company + (corrected ? " · " + item.status : " · 최초 합병 공시"),
-      location: corrected ? item.evidence[0].location : "DART 최초 합병 본문 · 이사회 결의일과 외부평가",
-      text: "이사회 결의일 " + item.decisionDate + ". " + (corrected ? item.summary : first.text),
+      location: links[0]?.location,
+      text: "이사회 결의일 " + item.decisionDate + ". " + (corrected ? item.summary : item.firstSummary ?? item.summary),
       action: corrected ? item.action : "최초 공시의 결의일, 합병가액, 의견서와 해당 평가 첨부를 확인하세요.",
-      links: corrected ? item.evidence : first.links}];
+      links}];
   });
 }
 

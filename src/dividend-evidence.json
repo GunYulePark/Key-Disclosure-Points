@@ -70,6 +70,7 @@
     },
     "governance": {
       "indicator": "X",
+      "procedure": {"location": "세부원칙 1-4 가(3)", "charterReflected": true, "implemented": false},
       "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601801393&dcmNo=11413978&eleId=0&offset=0&length=0&dtd=HTML"
     },
     "dividend": {
