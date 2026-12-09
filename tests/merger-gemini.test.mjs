@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {benchmarkModels, defaultDraftModel, draftWithGemini} from '../scripts/merger-rag/optional-draft.mjs';
+import {defaultDraftModel, draftWithGemini} from '../scripts/merger-rag/optional-draft.mjs';
 
 const result = {
   question: '회사 내부 질문',
@@ -26,8 +26,8 @@ function reply(items) {
   });
 }
 
-test('calls both configured models with only relevant public evidence and restores checklist order', async () => {
-  for (const model of benchmarkModels) {
+test('calls the configured Gemini model with only relevant public evidence and restores checklist order', async () => {
+  for (const model of [defaultDraftModel, 'gemini-3.5-flash-lite']) {
     const request = async (url, options) => {
       assert.equal(url, `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`);
       assert.equal(options.headers['x-goog-api-key'], 'fixture');
