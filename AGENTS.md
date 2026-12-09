@@ -22,6 +22,7 @@
 
 ## 검증·기록
 
+- RAG 변경에는 [필수 개발 기준](PROJECT_REQUIREMENTS.md#80-rag-필수-개발-기준)과 [평가 기준](PROJECT_REQUIREMENTS.md#13-evaluation-lab--자동-비교-및-평가)을 적용한다. 파싱·청킹·검색을 먼저 검증하고, 실제 업무 질문의 검색·출처 정확도, 응답시간 및 비용을 확인한 뒤 완료로 기록한다.
 - 코드/스키마/원본 ID의 호환성을 보존한다. 날짜·좌표·규정·성능을 만들지 않는다.
 - 변경 영향에 맞는 테스트를 수행한다. 가짜 응답/fixture 통과를 실제 Supabase 이관/인증/SQL 성공으로 보고하지 않는다.
 - 작업 단위마다 `DEVELOPMENT_STATUS.md`에 완료/미완료/검증, `NEXT_TASK.md`에 명령·다음 단계·승인 경계를 기록한다. 결정·변경은 `CHANGELOG.md`에 남긴다.
