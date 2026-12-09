@@ -21,7 +21,7 @@ ATTACHMENT = '자기주식보고서'
 REGULAR_PREFIX = r'(?:\[([^\]]+)\]\s*)?(반기보고서|사업보고서|분기보고서)\s*\('
 REGULAR_REPORT = re.compile(REGULAR_PREFIX + r'(\d{4})\.(\d{2})\)')
 SOURCES = [
-    {'label': '자본시장법 시행령 제176조의2 제6항', 'url': 'https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030950913'},
+    {'label': '자본시장법 시행령 제176조의2 제6항', 'url': 'https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=287509&efYd=20260630&ancYnChk=0&joNo=017602&urlMode=lsInfoP'},
     {'label': '금감원 설명회 PDF 17쪽 · 보고서별 첨부', 'url': 'https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=dafd3c349b224fa6813346e772240a62&fileSn=1#page=17'},
 ]
 
