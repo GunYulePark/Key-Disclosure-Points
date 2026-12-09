@@ -8,13 +8,14 @@ const key = process.env.GEMINI_API_KEY?.trim() || process.env.KDP_RAG_GEMINI_KEY
 const proof = /^Gemini-Free-Proof: ([a-f0-9]{32}):([a-f0-9]{64})$/m.exec(process.env.GEMINI_FREE_PROOF_MESSAGE ?? '');
 const verifiedAt = Date.parse(process.env.GEMINI_FREE_PROOF_COMMIT_AT ?? '');
 const proofAge = Date.now() - verifiedAt;
-const matchesRecentProof = key && proofAge >= 0 && proofAge < 24 * 60 * 60 * 1000 && proof &&
-  createHash('sha256').update(proof[1] + ':' + key).digest('hex') === proof[2];
+const currentProof = proofAge >= 0 && proofAge < 24 * 60 * 60 * 1000 && proof;
+const keyMatches = key && currentProof && createHash('sha256').update(proof[1] + ':' + key).digest('hex') === proof[2];
 if (!key) {
   console.error('Gemini credential unavailable: 0 provider calls.');
   process.exitCode = 1;
-} else if (process.argv.includes('--verify-free-key') && !matchesRecentProof) {
-  console.error('Gemini credential did not match a recent Free Tier confirmation: 0 provider calls.');
+} else if (process.argv.includes('--verify-free-key') && !keyMatches) {
+  const status = currentProof ? 'free_project_key_mismatch' : 'free_project_confirmation_missing_or_expired';
+  console.error(`Gemini generation skipped (${status}): 0 provider calls.`);
   process.exitCode = 1;
 } else {
   const profiles = [

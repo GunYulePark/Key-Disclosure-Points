@@ -26,7 +26,7 @@ jobs:
         run: npm ci --prefix scripts/merger-rag
       - name: Compare two Gemini models on public merger examples
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_PUBLIC_CHECK_API_KEY || secrets.GEMINI_API_KEY }}
           GEMINI_FREE_PROOF_MESSAGE: ${{ github.event.head_commit.message }}
           GEMINI_FREE_PROOF_COMMIT_AT: ${{ github.event.head_commit.timestamp }}
         run: node scripts/merger-rag/compare-gemini.mjs --verify-free-key
