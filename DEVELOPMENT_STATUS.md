@@ -1,9 +1,14 @@
 # 개발 진행 상황
 
+## 2026-12-09 — Gemini 3.8 Flash 실호출 통과
+
+- 사용자가 등록한 개발 전용 `GEMINI_PUBLIC_CHECK_API_KEY`는 AI Studio에서 무료 등급을 확인한 키와 일치했다. `codex/gemini-public-check`의 `Verify Gemini Flash drafts`에서 종전 규정, 개정 규정과 예외 미확인, 개정 규정과 완전자회사 무신주 예외의 세 가지 공개 규정 시나리오를 호출했다. 응답 형식·허용 근거 및 확인 문구 조건은 각각 3건을 통과했다. 건별 요청 4.0·7.6·5.3초, 응답에 보고된 토큰 합계 3,111개다. [실행 결과](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/48196946433)
+- Node 19개가 통과했다. 개발 검증은 Flash 단일 모델을 사용한다. 독립된 실제 공시 사례의 누락과 과잉 제시, 운영 예약 분석기의 성공 여부, 로그인 챗봇의 중앙 API 호출은 아직 별도 검증이 필요하다.
+
 ## 2026-12-09 — 공개자료 Gemini 무료 등급 검증
 
 - 개발 브랜치의 공개자료 반복 검증 승인을 받았다. AI Studio에서 무료 프로젝트의 키를 확인했다. GitHub에 등록된 기존 키와 대조한 결과 불일치로 확인돼 생성 호출을 건너뛰었다. [GitHub Actions 실행 결과](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/48195578006)
-- 검증 전용 `GEMINI_PUBLIC_CHECK_API_KEY`를 설정하면 기존 예약 작업의 Secret을 그대로 사용하면서 독립적으로 시험할 수 있다. 현재 다음 단계는 사용자가 무료 프로젝트 키를 이 개발용 Secret에 등록하는 것이다. 공개 사례의 업체별 생성 결과, 모델 속도·토큰·실질 정확도는 아직 측정 전이다.
+- 이 실행 이후 사용자가 무료 프로젝트 키를 검증 전용 `GEMINI_PUBLIC_CHECK_API_KEY`로 등록했다. 기존 예약 작업의 Secret과 개발 검증용 Secret은 각각의 작업에서 사용한다.
 
 ## 2026-12-09 — 합병 공시 Gemini 연결 검증 준비
 
