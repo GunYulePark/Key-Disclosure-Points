@@ -217,3 +217,31 @@ test("the exploratory cases show the reporting action supported by their origina
   assert.match(order.details.find(detail => detail.label === "공시 점검").text,
     /보완 제출 여부와 구체적인 지적 항목이 미확인.*정정 접수번호와 제출본/);
 });
+
+test("a cash dividend record-date change shows filings, statutory notice, and the separate governance check", () => {
+  const question = "배당 기준일 3월로 옮겨지면 어떤 공시해야하는지?";
+  const decision = decide(question);
+  assert.equal(decision.title, "유가증권시장 결산 현금배당 · 기준일 변경 시 공시");
+  assert.match(decision.details[0].text, /결정 당일.*주주명부폐쇄\(기준일\) 결정/);
+  assert.match(decision.details[1].text, /상법 제354조 제4항.*2주 전.*특정일/);
+  assert.match(decision.details[2].text, /현금·현물배당 결정.*정기주주총회결과/);
+  assert.match(decision.details[3].text, /기존 기준일.*관련 공시의 정정/);
+  assert.match(decision.details[4].text, /기준일 전에 공개.*O\/X.*6주 전.*따로/);
+  const evidence = searchDisclosureLibrary(question);
+  assert.ok(links(evidence).some(url => url.includes("lsiSeq=273629")));
+  assert.ok(links(evidence).some(url => url.includes("11635") && url.endsWith("#page=97")));
+  assert.ok(links(evidence).some(url => url.includes("20260225800628")));
+  assert.ok(links(evidence).some(url => url.includes("articleNo=58573")));
+  assert.ok(links(evidence).some(url => url.includes("20260225800635")));
+  assert.ok(!evidence.some(item => item.id === "dividend-record-company"));
+
+  const companyCase = "종근당 " + question;
+  assert.ok(searchDisclosureLibrary(companyCase).some(item => item.id === "dividend-record-company" &&
+    item.company === "종근당" && /3분기보고서에는 결산기말/.test(item.text)));
+  const september = "판단 기준일 2026-09-10. " + companyCase;
+  assert.ok(!decide(september).details.some(detail => detail.label === "지배구조 핵심지표"));
+  assert.ok(!links(searchDisclosureLibrary(september)).some(url => url.includes("20261116002243")));
+  assert.ok(!searchDisclosureLibrary("2026-09-09 기준 " + question).some(item => item.id === "dividend-record-disclosures"));
+  assert.ok(!searchDisclosureLibrary("코스닥 " + question).some(item => item.id === "dividend-record-disclosures"));
+  assert.ok(!searchDisclosureLibrary("분기배당 기준일을 3월로 옮기면?").some(item => item.id === "dividend-record-disclosures"));
+});

@@ -8,7 +8,7 @@ import preparation from "./company-preparation.json";
 import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
-import { datedDisclosureEvidence, disclosureKnowledgeDate, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
+import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -99,13 +99,18 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const resolution = requestedResolution === undefined ? observedResolution : requestedResolution;
   const meetingScenario = topics.has("electronic-meeting") && /가정|라면|다면/u.test(cutoff.text);
   const dividendCorrection = topics.has("dividend") && /정정|6\s*주/u.test(cutoff.text);
-  const undatedScope = resolution ? mergerKnowledgeDate : meetingScenario || dividendCorrection ? disclosureKnowledgeDate : undefined;
+  const dividendRecord = topics.has("dividend")
+    && /배당\s*기준일|배당을\s*위한\s*주주명부/u.test(cutoff.text)
+    && /옮|이연|미루|미뤄|미룬|늦추|변경|새로|정하|정해|설정|기준일.{0,14}결정|어떤.{0,8}공시/u.test(cutoff.text)
+    && !/분기\s*배당|중간\s*배당|주식\s*배당|코스닥|코넥스/u.test(cutoff.text);
+  const undatedScope = resolution ? mergerKnowledgeDate
+    : meetingScenario || dividendCorrection || dividendRecord ? disclosureKnowledgeDate : undefined;
   const knowledgeDate = cutoff.state === "dated" ? cutoff.date : cutoff.state === "none" ? undatedScope : undefined;
   const historical = cutoff.state !== "none" || resolution !== undefined || knowledgeDate !== undefined
     || (/\b20\d{2}\s*년\s*(당시|시점|기준으로|기준일)/u.test(plain) && year < snapshot.asOf.slice(0, 4));
   const listingOnly = topics.size === 0 && /접수번호|원문\s*링크|보고서\s*링크|공시\s*목록/.test(plain);
   return {companies: companies.length ? companies : requested === "all" ? [] : [requested],
-    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, listingOnly};
+    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly};
 }
 
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -268,6 +273,10 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
       reportYear: reported?.[1], links: [link("DART 제출 원문", item.url)]};
   });
   const receipts = new Set(query.cutoff.text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? []);
+  if (query.dividendRecord && cutoff && !receipts.size && !query.resolution) {
+    const recordEvidence = dividendRecordEvidence(cutoff, query.companies.length === 1 ? query.companies[0] : undefined);
+    if (recordEvidence.length) return recordEvidence;
+  }
   const focus = new Set(query.companies.map(id => chatCompanies[id]));
   const primaryTopics = Math.max(0, ...query.topics.values());
   const terms = query.terms.map(normalized).filter(term => term.length > 1);

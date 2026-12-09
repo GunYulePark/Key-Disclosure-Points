@@ -153,6 +153,22 @@ function dividendDecision(query: Query, sources: ChatEvidence[]): DisclosureDeci
   return {title: "현금배당 예측가능성 · " + indicator, level: "priority", details, evidenceIds};
 }
 
+function dividendRecordDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (!query.dividendRecord || !sources.some(item => item.id === "dividend-record-disclosures")) return;
+  const details = [
+    {label: "기준일 결정", text: "이사회가 새 배당기준일을 확정하면 결정 당일 「현금·현물배당을 위한 주주명부폐쇄(기준일) 결정」을 공시하세요. 기준일, 권리주주 확정 목적, 결의일과 정관 근거를 기재합니다."},
+    {label: "기준일 공고", text: "상법 제354조 제4항에 따라 기준일 2주 전에 정관이 정한 방법으로 공고하세요. 정관이 특정일을 직접 정했다면 기준일 결정공시와 별도 공고에 예외가 적용됩니다. 다른 날로 옮기려면 먼저 정관 개정 필요성을 확인하세요."},
+    {label: "배당액 결정", text: "이사회가 배당액 또는 주총에 상정할 배당안을 결정한 날 「현금·현물배당 결정」을 공시하세요. 주당 배당금·총액·기준일과 주총 승인 예정 여부를 기재하고, 주총에 상정하는 경우 「주주총회소집결의」에 의안을, 「정기주주총회결과」에 승인 결과를 기재하세요."},
+    {label: "이미 공시한 날짜를 바꾸는 경우", text: "기존 기준일이 지났는지 확인하고, 기존 공시·공고에 적힌 날짜를 새 결의일·기준일·변경 사유와 대조하세요. 관련 공시의 정정과 새 기준일 2주 전 공고를 함께 검토하세요."},
+  ];
+  if (sources.some(item => item.id === "governance-current-dividend")) {
+    details.push({label: "지배구조 핵심지표", text: "배당액을 기준일 전에 공개했는지 실제 공시로 O/X를 판단하세요. 주총 6주 전 공시 여부는 세부원칙 1-4에 따로 기재합니다."});
+  }
+  return {title: "유가증권시장 결산 현금배당 · 기준일 변경 시 공시", level: "review", details,
+    evidenceIds: sources.map(item => item.id)};
+}
+
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]) {
-  return mergerDecision(query, sources) ?? meetingDecision(query, sources) ?? dividendDecision(query, sources);
+  return mergerDecision(query, sources) ?? meetingDecision(query, sources)
+    ?? dividendRecordDecision(query, sources) ?? dividendDecision(query, sources);
 }

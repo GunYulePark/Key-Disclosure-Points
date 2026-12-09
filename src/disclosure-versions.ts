@@ -1,4 +1,4 @@
-import type {ChatEvidence} from "./disclosure-library";
+import type {ChatCompany, ChatEvidence} from "./disclosure-library";
 import governance from "./governance-krx.json";
 import dividends from "./dividend-evidence.json";
 import preparation from "./company-preparation.json";
@@ -107,6 +107,45 @@ function dividendAt(cutoff: string): ChatEvidence[] {
         ...(confirmed ? [source("DART 주주총회 결과", paid.meetingUrl)] : []),
         ...(paid.recordNoticeUrl ? [source("DART 배당기준일 결정 공시", paid.recordNoticeUrl)] : [])]};
   });
+}
+
+export function dividendRecordEvidence(cutoff: string, company?: ChatCompany): ChatEvidence[] {
+  // The guidance links to the verified September 2026 Commercial Act edition.
+  if (cutoff < "2026-09-10") return [];
+  const handbook = "https://kind.krx.co.kr/external/dst/reference/11635/%EC%9C%A0%EA%B0%80%EC%A6%9D%EA%B6%8C%EC%8B%9C%EC%9E%A5%20%EA%B3%B5%EC%8B%9C_%EC%83%81%EC%9E%A5%20%EC%97%85%EB%AC%B4%ED%95%B4%EC%84%A4%EC%84%9C.pdf";
+  const rule: ChatEvidence = {id: "dividend-record-disclosures", kind: "rule", topic: "dividend",
+    title: "결산배당 기준일 · 거래소 공시와 상법상 공고",
+    location: "상법 제354조 제4항 · 유가증권시장 공시규정 제7조 제1항 제2호 마목 (5) · 거래소 해설서 96~97쪽",
+    text: "정관에 따라 이사회가 별도 기준일을 정하면 그 결정과 배당금액 결정을 각각 공시한다. 별도 지정한 기준일은 정관이 정한 방법으로 기준일 2주 전에 공고한다. 정관이 특정일을 직접 정한 경우에는 해당 기준일 결정공시와 상법상 별도 공고의 예외를 확인한다.",
+    links: [source("국가법령정보센터 · 상법 제354조 제4항", "https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0354&lsiSeq=273629&urlMode=lsScJoRltInfoR"),
+      source("한국거래소 · 공시규정 제7조·예외 (해설서 96쪽)", handbook + "#page=96"),
+      source("한국거래소 · 공시 시점과 의사록 (해설서 97쪽)", handbook + "#page=97"),
+      source("한국거래소 · 주주총회 결과와 변경 (해설서 126쪽)", handbook + "#page=126")]};
+  const holder = dividends.find(item => item.id === "hold")!;
+  const paid = holder.dividend;
+  const example: ChatEvidence = {id: "dividend-record-hold-example", kind: "example", topic: "dividend", company: holder.company,
+    date: paid.confirmedOn, title: "종근당홀딩스 · 2026년 3월 배당기준일 사례",
+    location: "기준일 결정공시 2~5번 · 배당결정 3·6·10번 · 정기주주총회 결과",
+    text: "2026년 2월 25일 이사회에서 3월 31일을 기준일로 정했다. 같은 날 기준일 결정공시와 전자공고를 게시하고, 주당 1,400원의 배당결정도 별도 공시했다. 3월 26일 정기주총에서 승인했다.",
+    links: [source("DART · 현금·현물배당을 위한 주주명부폐쇄(기준일) 결정", paid.recordNoticeUrl!),
+      source("종근당홀딩스 · 제71기 결산배당 기준일 전자공고",
+        "https://ckd-holdings.com/invest/IR_detail.do?articleNo=58573&boardCode=B0011&boardType=HDS_IR_ELEC_NOTI&num=34&page=1&searchCategory=ARTICLE_TITLE&searchKeyword="),
+      source("DART · 현금·현물배당 결정", paid.decisionUrl), source("DART · 정기주주총회 결과", paid.meetingUrl)]};
+  const result = [rule, example];
+  const companyInfo = dividends.find(item => item.id === company);
+  if (companyInfo) {
+    const links = [source(companyInfo.charter.label, companyInfo.charter.url)];
+    const differentQuarterText = cutoff >= "2026-11-16" && companyInfo.charter.method !== companyInfo.quarter.method;
+    if (differentQuarterText) links.push(source("DART · 2026년 3분기 배당에 관한 사항", companyInfo.quarter.url));
+    result.push({id: "dividend-record-company", kind: "fact", topic: "dividend", company: companyInfo.company,
+      title: "회사 정관의 기준일 결정 권한", location: companyInfo.charter.label,
+      text: "확인한 공개 자료에는 이사회가 결산배당 기준일을 따로 결정할 수 있는 근거가 있다."
+        + (differentQuarterText ? " 2026년 3분기보고서에는 결산기말 기준 문구가 있어 최종 정관과 보고서 인용을 대조해야 한다." : ""),
+      links});
+  }
+  const guidance = ruleVersions.find(item => item.id === "governance-current-dividend");
+  if (guidance?.effectiveOn && cutoff >= guidance.effectiveOn) result.push(guidance);
+  return result;
 }
 
 function assetsAt(cutoff: string): ChatEvidence[] {
