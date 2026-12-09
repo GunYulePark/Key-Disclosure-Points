@@ -222,11 +222,11 @@ test("a cash dividend record-date change shows filings, statutory notice, and th
   const question = "배당 기준일 3월로 옮겨지면 어떤 공시해야하는지?";
   const decision = decide(question);
   assert.equal(decision.title, "유가증권시장 결산 현금배당 · 기준일 변경 시 공시");
-  assert.match(decision.details[0].text, /결정 당일.*주주명부폐쇄\(기준일\) 결정/);
-  assert.match(decision.details[1].text, /상법 제354조 제4항.*2주 전.*특정일/);
-  assert.match(decision.details[2].text, /현금·현물배당 결정.*정기주주총회결과/);
-  assert.match(decision.details[3].text, /기존 기준일.*관련 공시의 정정/);
-  assert.match(decision.details[4].text, /기준일 전에 공개.*O\/X.*6주 전.*따로/);
+  assert.match(decision.details.find(detail => detail.label === "기준일 결정").text, /결정 당일.*주주명부폐쇄\(기준일\) 결정/);
+  assert.match(decision.details.find(detail => detail.label === "기준일 공고").text, /상법 제354조 제4항.*2주 전.*특정일/);
+  assert.match(decision.details.find(detail => detail.label === "배당액 결정").text, /현금·현물배당 결정.*정기주주총회결과/);
+  assert.match(decision.details.find(detail => detail.label === "이미 공시한 날짜를 바꾸는 경우").text, /기존 기준일.*관련 공시의 정정/);
+  assert.match(decision.details.find(detail => detail.label === "지배구조 핵심지표").text, /기준일 전에 공개.*O\/X.*6주 전.*따로/);
   const evidence = searchDisclosureLibrary(question);
   assert.ok(links(evidence).some(url => url.includes("lsiSeq=273629")));
   assert.ok(links(evidence).some(url => url.includes("11635") && url.endsWith("#page=97")));
@@ -244,4 +244,31 @@ test("a cash dividend record-date change shows filings, statutory notice, and th
   assert.ok(!searchDisclosureLibrary("2026-09-09 기준 " + question).some(item => item.id === "dividend-record-disclosures"));
   assert.ok(!searchDisclosureLibrary("코스닥 " + question).some(item => item.id === "dividend-record-disclosures"));
   assert.ok(!searchDisclosureLibrary("분기배당 기준일을 3월로 옮기면?").some(item => item.id === "dividend-record-disclosures"));
+});
+
+test("the year-end dividend notice and voting record filing remain distinct through the March payout example", () => {
+  const subject = " 종근당홀딩스 배당기준일 변경 안내와 주주명부폐쇄기간 또는 기준일 설정이 필요한가요?";
+  const withReceipts = subject + " https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251212801226" +
+    " https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251212801213";
+  const answer = decide(withReceipts);
+  assert.match(answer.details[0].label, /자율공시/);
+  assert.match(answer.details[1].label, /거래소 신고/);
+  assert.match(answer.details[1].text, /의결권 기준일.*지체 없이/);
+  const sources = searchDisclosureLibrary(withReceipts);
+  const december = sources.find(item => item.id === "dividend-record-hold-december");
+  assert.match(december.text, /추후 정한다고.*의결권 기준일을 2025년 12월 31일/);
+  assert.ok(december.links.some(link => link.url.includes("10921978")));
+  assert.ok(december.links.some(link => link.url.includes("10921946")));
+  assert.ok(links(sources).some(url => url.endsWith("#page=307")));
+
+  const before = searchDisclosureLibrary("2025-12-11 기준" + subject);
+  assert.ok(!links(before).some(url => url.includes("202512128012")));
+  const whenFiled = searchDisclosureLibrary("2025-12-12 기준" + withReceipts);
+  assert.deepEqual(whenFiled.map(item => item.id), ["dividend-record-hold-december"]);
+  assert.ok(!links(whenFiled).some(url => url.includes("20260225800628")));
+  const february = searchDisclosureLibrary("2026-02-25 기준" + subject);
+  assert.ok(links(february).some(url => url.includes("20260225800628")));
+  assert.ok(!links(february).some(url => url.includes("20260326803185")));
+  const march = searchDisclosureLibrary("2026-03-26 기준" + subject);
+  assert.ok(links(march).some(url => url.includes("20260326803185")));
 });

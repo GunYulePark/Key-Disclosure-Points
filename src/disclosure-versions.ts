@@ -110,8 +110,19 @@ function dividendAt(cutoff: string): ChatEvidence[] {
 }
 
 export function dividendRecordEvidence(cutoff: string, company?: ChatCompany): ChatEvidence[] {
-  // The guidance links to the verified September 2026 Commercial Act edition.
-  if (cutoff < "2026-09-10") return [];
+  const currentRules = cutoff >= "2026-09-10";
+  const caseEvidence: ChatEvidence[] = [];
+  const yearEndFilingDay = "2025-12-12";
+  if (cutoff >= yearEndFilingDay) {
+    caseEvidence.push({id: "dividend-record-hold-december", kind: "example", topic: "dividend", company: "종근당홀딩스",
+      date: yearEndFilingDay, title: "종근당홀딩스 · 2025년 12월 12일 사전 안내와 의결권 기준일",
+      location: "자율공시 2·4번 · 주주명부 기준일 설정 1~4번",
+      text: "자율공시는 정관 제42조 제2항에 따라 이사회가 2025년 결산배당 기준일을 추후 정한다고 안내했다. 같은 날 별도 신고에서 정관 제11조에 따른 제71기 정기주총 의결권 기준일을 2025년 12월 31일로, 공시상 명의개서정지기간을 2026년 1월 1~7일로 표시했다.",
+      links: [source("DART · 기타경영사항(자율공시) · 배당기준일 변경 안내 2·4번",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801226&dcmNo=10921978&eleId=0&offset=0&length=0&dtd=HTML"),
+        source("DART · 주주명부폐쇄기간 또는 기준일 설정 1~4번",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801213&dcmNo=10921946&eleId=0&offset=0&length=0&dtd=HTML")]});
+  }
   const handbook = "https://kind.krx.co.kr/external/dst/reference/11635/%EC%9C%A0%EA%B0%80%EC%A6%9D%EA%B6%8C%EC%8B%9C%EC%9E%A5%20%EA%B3%B5%EC%8B%9C_%EC%83%81%EC%9E%A5%20%EC%97%85%EB%AC%B4%ED%95%B4%EC%84%A4%EC%84%9C.pdf";
   const rule: ChatEvidence = {id: "dividend-record-disclosures", kind: "rule", topic: "dividend",
     title: "결산배당 기준일 · 거래소 공시와 상법상 공고",
@@ -121,17 +132,29 @@ export function dividendRecordEvidence(cutoff: string, company?: ChatCompany): C
       source("한국거래소 · 공시규정 제7조·예외 (해설서 96쪽)", handbook + "#page=96"),
       source("한국거래소 · 공시 시점과 의사록 (해설서 97쪽)", handbook + "#page=97"),
       source("한국거래소 · 주주총회 결과와 변경 (해설서 126쪽)", handbook + "#page=126")]};
+  const yearEndRule: ChatEvidence = {id: "dividend-record-year-end", kind: "rule", topic: "dividend",
+    title: "연말 확인 · 배당기준일 사전 안내와 주총 의결권 기준일 신고",
+    location: "유가증권시장 공시규정 제28조 · 거래소 해설서 176쪽, 307쪽",
+    text: "연말 보유만으로 결산배당 권리가 생기는지 혼선이 있다면 연말 전에 기타경영사항(자율공시)으로 안내하는 방안을 검토한다. 정기주총 의결권 기준일이나 명부폐쇄에 관한 결의·결정은 거래소 신고 대상으로 지체 없이 신고한다. 의결권 기준일과 배당기준일을 각각 확인한다.",
+    links: [source("한국거래소 · 자율공시 (해설서 176쪽)", handbook + "#page=176"),
+      source("한국거래소 · 주권상장법인의 기준일 신고 (해설서 307쪽)", handbook + "#page=307")]};
   const holder = dividends.find(item => item.id === "hold")!;
   const paid = holder.dividend;
-  const example: ChatEvidence = {id: "dividend-record-hold-example", kind: "example", topic: "dividend", company: holder.company,
-    date: paid.confirmedOn, title: "종근당홀딩스 · 2026년 3월 배당기준일 사례",
-    location: "기준일 결정공시 2~5번 · 배당결정 3·6·10번 · 정기주주총회 결과",
-    text: "2026년 2월 25일 이사회에서 3월 31일을 기준일로 정했다. 같은 날 기준일 결정공시와 전자공고를 게시하고, 주당 1,400원의 배당결정도 별도 공시했다. 3월 26일 정기주총에서 승인했다.",
-    links: [source("DART · 현금·현물배당을 위한 주주명부폐쇄(기준일) 결정", paid.recordNoticeUrl!),
-      source("종근당홀딩스 · 제71기 결산배당 기준일 전자공고",
-        "https://ckd-holdings.com/invest/IR_detail.do?articleNo=58573&boardCode=B0011&boardType=HDS_IR_ELEC_NOTI&num=34&page=1&searchCategory=ARTICLE_TITLE&searchKeyword="),
-      source("DART · 현금·현물배당 결정", paid.decisionUrl), source("DART · 정기주주총회 결과", paid.meetingUrl)]};
-  const result = [rule, example];
+  if (cutoff >= paid.disclosedOn) {
+    const approved = cutoff >= paid.confirmedOn;
+    caseEvidence.push({id: "dividend-record-hold-example", kind: "example", topic: "dividend", company: holder.company,
+      date: approved ? paid.confirmedOn : paid.disclosedOn, title: "종근당홀딩스 · 2026년 3월 배당기준일 사례",
+      location: approved ? "기준일 결정공시 2~5번 · 배당결정 3·6·10번 · 정기주주총회 결과" : "기준일 결정공시 2~5번 · 배당결정 3·6·10번",
+      text: "2026년 2월 25일 이사회에서 3월 31일을 기준일로 정했다. 같은 날 기준일 결정공시와 전자공고를 게시하고, 주당 1,400원의 배당결정도 별도 공시했다."
+        + (approved ? " 3월 26일 정기주총에서 승인했다." : " 배당안은 정기주총 승인 전이다."),
+      links: [source("DART · 현금·현물배당을 위한 주주명부폐쇄(기준일) 결정", paid.recordNoticeUrl!),
+        source("종근당홀딩스 · 제71기 결산배당 기준일 전자공고",
+          "https://ckd-holdings.com/invest/IR_detail.do?articleNo=58573&boardCode=B0011&boardType=HDS_IR_ELEC_NOTI&num=34&page=1&searchCategory=ARTICLE_TITLE&searchKeyword="),
+        source("DART · 현금·현물배당 결정", paid.decisionUrl),
+        ...(approved ? [source("DART · 정기주주총회 결과", paid.meetingUrl)] : [])]});
+  }
+  if (!currentRules) return caseEvidence;
+  const result = [yearEndRule, rule, ...caseEvidence];
   const companyInfo = dividends.find(item => item.id === company);
   if (companyInfo) {
     const links = [source(companyInfo.charter.label, companyInfo.charter.url)];

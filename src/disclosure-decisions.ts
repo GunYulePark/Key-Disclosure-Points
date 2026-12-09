@@ -154,8 +154,19 @@ function dividendDecision(query: Query, sources: ChatEvidence[]): DisclosureDeci
 }
 
 function dividendRecordDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
-  if (!query.dividendRecord || !sources.some(item => item.id === "dividend-record-disclosures")) return;
+  if (!query.dividendRecord) return;
+  const evidenceIds = sources.map(item => item.id);
+  const yearEndExample = sources.find(item => item.id === "dividend-record-hold-december");
+  const payoutExample = sources.find(item => item.id === "dividend-record-hold-example");
+  if (!sources.some(item => item.id === "dividend-record-disclosures")) {
+    if (!yearEndExample) return;
+    const details = [{label: "12월 사전 안내와 의결권 기준일", text: yearEndExample.text}];
+    if (payoutExample) details.push({label: "2월 배당 관련 공시", text: payoutExample.text});
+    return {title: "종근당홀딩스 · 해당 날짜까지 확인된 공시", level: "review", details, evidenceIds};
+  }
   const details = [
+    {label: "12월 사전 안내 · 자율공시", text: "배당기준일을 결산기말 이후로 운영해 투자자 혼선이 예상되면 12월 중순에 「기타경영사항(자율공시)」로 변경 절차를 미리 알리는 일정을 검토하세요. 배당기준일이 미정이면 이사회에서 추후 결정할 예정임을 쓰고, 연말 보유만으로 배당받는다는 오해를 막으세요."},
+    {label: "12월 주총 의결권 기준일 · 거래소 신고", text: "정기주총 의결권 기준일과 명부폐쇄 여부를 정관에서 확인하고 「주주명부폐쇄기간 또는 기준일 설정」을 별도로 챙기세요. 기준일·폐쇄에 관한 결의나 결정이 있으면 지체 없이 신고합니다. 12월 31일을 의결권 기준일로 운영하면 배당기준일과 구분해 연말 일정을 잡으세요."},
     {label: "기준일 결정", text: "이사회가 새 배당기준일을 확정하면 결정 당일 「현금·현물배당을 위한 주주명부폐쇄(기준일) 결정」을 공시하세요. 기준일, 권리주주 확정 목적, 결의일과 정관 근거를 기재합니다."},
     {label: "기준일 공고", text: "상법 제354조 제4항에 따라 기준일 2주 전에 정관이 정한 방법으로 공고하세요. 정관이 특정일을 직접 정했다면 기준일 결정공시와 별도 공고에 예외가 적용됩니다. 다른 날로 옮기려면 먼저 정관 개정 필요성을 확인하세요."},
     {label: "배당액 결정", text: "이사회가 배당액 또는 주총에 상정할 배당안을 결정한 날 「현금·현물배당 결정」을 공시하세요. 주당 배당금·총액·기준일과 주총 승인 예정 여부를 기재하고, 주총에 상정하는 경우 「주주총회소집결의」에 의안을, 「정기주주총회결과」에 승인 결과를 기재하세요."},
@@ -164,8 +175,7 @@ function dividendRecordDecision(query: Query, sources: ChatEvidence[]): Disclosu
   if (sources.some(item => item.id === "governance-current-dividend")) {
     details.push({label: "지배구조 핵심지표", text: "배당액을 기준일 전에 공개했는지 실제 공시로 O/X를 판단하세요. 주총 6주 전 공시 여부는 세부원칙 1-4에 따로 기재합니다."});
   }
-  return {title: "유가증권시장 결산 현금배당 · 기준일 변경 시 공시", level: "review", details,
-    evidenceIds: sources.map(item => item.id)};
+  return {title: "유가증권시장 결산 현금배당 · 기준일 변경 시 공시", level: "review", details, evidenceIds};
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]) {

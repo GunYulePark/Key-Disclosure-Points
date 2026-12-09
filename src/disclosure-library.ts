@@ -273,9 +273,11 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
       reportYear: reported?.[1], links: [link("DART 제출 원문", item.url)]};
   });
   const receipts = new Set(query.cutoff.text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? []);
-  if (query.dividendRecord && cutoff && !receipts.size && !query.resolution) {
+  if (query.dividendRecord && cutoff && !query.resolution) {
     const recordEvidence = dividendRecordEvidence(cutoff, query.companies.length === 1 ? query.companies[0] : undefined);
-    if (recordEvidence.length) return recordEvidence;
+    const exampleLinks = recordEvidence.filter(item => item.kind === "example").flatMap(item => item.links);
+    if (recordEvidence.length && [...receipts].every(receipt =>
+      exampleLinks.some(source => source.url.includes("rcpNo=" + receipt)))) return recordEvidence;
   }
   const focus = new Set(query.companies.map(id => chatCompanies[id]));
   const primaryTopics = Math.max(0, ...query.topics.values());
