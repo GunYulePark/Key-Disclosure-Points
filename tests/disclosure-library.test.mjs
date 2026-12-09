@@ -64,3 +64,10 @@ test("retrieves the affiliated merger appraiser and company preparation", () => 
   assert.ok(matches.some(item => item.company === "종근당홀딩스" && item.links.some(source => source.url === "#cases-merger-fair-value")));
   assert.ok(matches.filter(item => item.kind === "fact").every(item => item.company === "종근당홀딩스"));
 });
+
+test("returns the December merger form and its exact location for an exemption question", () => {
+  const matches = search("회사합병 결정 제38-44호에서 완전자회사 무증자 외부평가 면제 사유를 어디에 적어?");
+  const exemption = matches.find(item => /외부평가와 면제 검토/.test(item.title));
+  assert.match(exemption?.text ?? "", /6번의 근거 및 사유/);
+  assert.ok(exemption?.links.some(source => source.url.includes("fileSn=5#page=562")));
+});

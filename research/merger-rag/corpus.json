@@ -6,7 +6,11 @@
     "act": {"label": "자본시장법 제21908호 개정문", "url": "https://law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=010513&lsRvsGubun=all"},
     "decree": {"label": "자본시장법 시행령 제36924호 개정문", "url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=010817&lsRvsGubun=all"},
     "old": {"label": "종전 자본시장법 시행령 제176조의5", "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032985389"},
-    "proposal": {"label": "금융위원회 9월 개정예고", "url": "https://www.fsc.go.kr/no010101/87715"},
+    "filing-form": {"label": "금감원 12.9 회사합병 결정 별지 PDF", "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=558"},
+    "filing-form-detailed": {"label": "금감원 별지 · 합병 관련 상세기재", "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=561"},
+    "filing-exemption": {"label": "금감원 별지 제38-44호 주9·주12", "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=562"},
+    "fsc-final": {"label": "금융위 고시 제2026-50호", "url": "https://www.fsc.go.kr/po040200/88327"},
+    "selection-opinion": {"label": "금감원 별지 제1-4호 PDF", "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=51"},
     "kind": {"label": "KIND 엔피·위지윅스튜디오 정정 증권신고서", "url": "https://kind.krx.co.kr/external/2026/05/27/000393/20260527000944/10081.htm"},
     "meeting": {"label": "법무부 전자주주총회 가이드라인", "url": "https://www.moj.go.kr/bbs/moj/495/612621/artclView.do"}
   },
@@ -22,7 +26,11 @@
     {"id":"affiliate-selector","kind":"rule","era":"new","title":"계열 합병의 외부평가기관 선정","terms":["계열","계열사","감사위원회","감사","외부평가기관","선정","누가","회계법인"],"text":"계열회사 간 합병에서 외부평가를 받는 경우 감사 또는 감사위원회가 외부평가기관을 선정한다. 계열 관계, 평가 대상 여부와 선정 의사결정 자료를 연결해 둔다.","source":"act","location":"제165조의4 제4항"},
     {"id":"affiliate-interest","kind":"filing","era":"new","title":"계열 합병의 특수관계인 이해관계 공시","terms":["계열","특수관계인","이해관계","출자","채무보증","보증","겸직","지분변동"],"text":"계열 합병이면 해당 합병과 관련한 특수관계인의 현황과 상대 법인과의 출자·채무보증 등을 확인해 공시한다. 추가 기재 항목과 기재 위치는 적용 고시와 제출 서식을 별도로 확인한다.","source":"decree","location":"제176조의5 제17–18항"},
     {"id":"buyout","kind":"rule","era":"new","title":"협의가 불발된 주식매수청구 가격","terms":["주식매수청구권","매수가격","반대 주주","가격 협의","협의 불성립","매수청구"],"text":"주식매수청구권 적용 거래에서 매수가격 협의가 이루어지지 않으면 이사회가 주식가격·자산가치·수익가치 등을 고려해 가격을 정한다. 해당 가격 등에 외부평가를 받고 그 결과를 공시한다.","source":"decree","location":"제176조의7 제3항 · 자본시장법 제165조의5 제3항"},
-    {"id":"filing-placement","kind":"guidance","era":"new","title":"주요사항보고서·증권신고서 첨부 대조","terms":["주요사항보고서","증권신고서","첨부","서식","정정공시","제출"],"text":"금융위 9월 예고에서 의견서와 평가보고서의 본문·첨부 위치를 제시했다. 실제 제출 전에 거래별 대상, 개정 고시 최종문과 최신 서식의 기재 및 첨부 위치를 대조한다.","source":"proposal","location":"9월 개정예고 2–3쪽 · 예고 단계"},
+    {"id":"filing-placement","kind":"filing","era":"new","title":"회사합병 결정 제38-44호 본문","terms":["주요사항보고서","회사합병 결정","제38-44호","서식","합병비율 산출근거","이사회 의견서","특수관계인","주식매수청구권"],"text":"회사합병 결정의 5번은 합병비율 산출근거, 6번은 가액 등 외부평가, 13번은 매수청구와 그 가격의 외부평가, 14번은 결의일과 이사회 의견서 주요 내용, 15번은 특수관계인 이해관계, 17번은 증권신고서 제출대상이다.","source":"filing-form","location":"금감원 12.9 별지 제38-44호 PDF 558–560쪽"},
+    {"id":"filing-detailed","kind":"filing","era":"new","title":"증권신고서·소액공모 서류의 본문과 상세기재","terms":["증권신고서","제9호","소액공모","제18호","상세기재","서식"],"text":"합병 증권신고서와 소액공모 서류를 제출할 때 제1부 Ⅸ에는 이사회 의견서, Ⅹ에는 해당 특수관계인 이해관계를 기재한다. 두 서류를 모두 제출하지 않는 합병은 제38-44호의 합병 관련 상세기재란에 해당 정보를 적는다.","source":"filing-form-detailed","location":"금감원 별지 제38-44호 PDF 561쪽 · 제9호 177쪽·제18호 326쪽"},
+    {"id":"filing-exemption","kind":"filing","era":"new","title":"평가를 받지 않은 경우의 근거 및 사유","terms":["근거 및 사유","외부평가 미해당","면제","별지","주9","주12"],"text":"회사합병 결정에서 합병가액 또는 주식매수청구권 매수가격의 외부평가를 받지 않았다면, 각각의 외부평가 항목에 그 근거 및 사유를 기재한다.","source":"filing-exemption","location":"금감원 별지 제38-44호 PDF 562쪽 주9·주12"},
+    {"id":"filing-attachments","kind":"rule","era":"new","title":"확정 고시의 의견서·평가보고서 첨부","terms":["금융위 고시","제2026-50호","첨부","평가보고서","증권신고서","주요사항보고서"],"text":"제출하는 증권신고서와 주요사항보고서에 이사회 의견서와 해당 외부평가보고서를 첨부한다. 외부평가를 받는 계열 조직개편은 감사 또는 감사위원회의 외부평가기관 선정 서류를 해당 보고서에 첨부한다. 재무예측 등 주요 가정의 합리성과 특별한 평가상 어려움·한계는 확정 고시의 외부평가 항목이다.","source":"fsc-final","location":"금융위 고시 제2-9조 제2항·제2-10조·제4-5조 제2항·제5-13조 제5·6항·제5-13조의3"},
+    {"id":"filing-selection","kind":"filing","era":"new","title":"감사 또는 감사위원회 평가기관 선정 의견서","terms":["선정 의견서","제1-4호","감사위원회","평가기관","선정일","독립성","전문성"],"text":"계열회사 간 거래에서 외부평가를 받는 경우 감사 또는 감사위원회 선정 의견서에 의사결정일·이유, 독립성·전문성 확인, 복수 후보와 반대 의견이 있는 경우의 사유, 계약일과 평가기간을 기재한다.","source":"selection-opinion","location":"금감원 별지 제1-4호 PDF 51–52쪽"},
     {"id":"old-example","kind":"case","era":"both","title":"엔피·위지윅스튜디오 합병신고서","terms":["엔피","위지윅스튜디오","실제 사례","선례","기준시가","합병비율"],"text":"2026년 4월 8일 결의 거래로, 정정 증권신고서에서 기준시가 산정과 자발적 외부평가, 겸직 이사의 의결권 불행사를 확인할 수 있다. 종전 규정 사례이며 신법 거래의 적용 근거로 사용하지 않는다.","source":"kind","location":"2026.05.27 정정 증권신고서 · 일반주주 보호방안"},
     {"id":"electronic-meeting","kind":"reference","era":"both","title":"전자주주총회와 별도 자산 기준","terms":["전자주주총회","전자출석","자산 2조원","장애"],"text":"전자주주총회는 별도·개별 자산과 승인된 결산 시점을 확인한다. 원격출석·표결과 장애 대응은 합병가액과 별개 업무다.","source":"meeting","location":"가이드라인 인쇄 5쪽"}
   ],
@@ -36,6 +44,10 @@
     ["affiliate-selector","documents","affiliate-interest","계열 거래 특수관계인과 이해관계 검토"],
     ["board-opinion","documents","filing-placement","의견서 기재와 첨부 위치 확인"],
     ["external-appraisal","documents","filing-placement","평가보고서 기재와 첨부 위치 확인"],
+    ["external-appraisal","documents","filing-exemption","평가를 받지 않은 경우의 서식 기재 확인"],
+    ["board-opinion","documents","filing-detailed","증권신고서·소액공모와 주요사항보고서 상세기재 대조"],
+    ["external-appraisal","requires","filing-attachments","해당 평가보고서와 선정 서류의 첨부 확인"],
+    ["affiliate-selector","documents","filing-selection","감사·감사위원회 선정 의견서 확인"],
     ["old-pricing","illustrated_by","old-example","종전 산정 방식이 쓰인 공시 예시"]
   ]
 }

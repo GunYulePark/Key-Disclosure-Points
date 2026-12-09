@@ -41,7 +41,8 @@ export default function CommonRuleGuide() {
             <dd>{check.action}
               {"reference" in check && <div className="common-rule-reference">
                 <p>{check.reference}</p>
-                <EvidenceToggle preview={{title: check.title, location: check.reference, links: guide.sources}}/>
+                <EvidenceToggle preview={{title: check.title, location: check.reference,
+                  links: "sources" in check && check.sources ? check.sources : guide.sources}}/>
               </div>}
             </dd>
           </div>)}

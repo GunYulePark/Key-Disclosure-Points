@@ -33,7 +33,7 @@ const topicTerms: Record<string, string[]> = {
   dividend: ["배당기준일", "현금배당", "배당 예측가능성", "결산배당", "정기배당", "6주 전", "배당일", "배당"],
   "audit-election": ["감사위원", "분리선임", "3%룰", "의결권 3%"],
   "electronic-meeting": ["전자주주총회", "전자 주총", "전자위임장", "전자출석", "원격 출석", "연기 속행", "통신장애"],
-  "merger-fair-value": ["합병", "합병가액", "조직개편", "공정가액", "분할합병", "포괄적 주식교환", "영업양수도", "중요한 자산 양수도", "주식매수청구"],
+  "merger-fair-value": ["합병", "합병가액", "조직개편", "공정가액", "분할합병", "포괄적 주식교환", "영업양수도", "중요한 자산 양수도", "주식매수청구", "제38-44호", "외부평가기관 선정 의견서"],
   "director-duty": ["이사 충실의무", "충실의무", "주주 보호", "주주 공평대우"],
   "filing-correction": ["정정공시", "기재정정", "첨부정정", "정정신고", "최초 제출", "정정 대상", "정정"],
   "independent-director": ["독립이사", "사외이사", "이사 최소 인원"],
@@ -98,7 +98,8 @@ const commonChecks: ChatEvidence[] = common.flatMap(group => [
     topic: group.id, text: check.action, action: "reference" in check ? check.reference : undefined,
     location: "reference" in check ? check.reference : undefined,
     keywords: "keywords" in check ? check.keywords : undefined,
-    links: [link("사이트 공통 기준", "#rules-" + group.id), ...group.sources.slice(0, 1)]})),
+    links: [link("사이트 공통 기준", "#rules-" + group.id),
+      ...("sources" in check && check.sources ? check.sources : group.sources.slice(0, 1))]})),
 ]);
 const treasuryFacts: ChatEvidence[] = treasury.cases.map(item => {
   const stateNames: Record<string, string> = {

@@ -169,7 +169,7 @@ function buildChecks(input, era, search) {
   addRule('개정 판본 적용', '입력한 결의일의 거래에는 개정 규정이 적용됩니다. 공정가액 산정 근거와 이사회 의견서를 대조합니다.', 'transition', 'fair-value', 'board-opinion');
   const exemption = input.whollyOwnedNoShares;
   if (exemption === 'yes') {
-    addRule('외부평가 면제 요건 대조', '발행주식 전부 보유와 신주 미발행이 모두 확인되면 이 외부평가 예외를 검토합니다. 이사회 의견서와 다른 공시 의무는 별도로 확인합니다.', 'wholly-owned', 'board-opinion');
+    addRule('외부평가 면제 요건 대조', '발행주식 전부 보유와 신주 미발행이 모두 확인되면 이 외부평가 예외를 검토합니다. 회사합병 결정 6번에는 평가를 받지 않은 근거 및 사유를 기재하고, 이사회 의견서와 다른 공시 의무는 별도로 확인합니다.', 'wholly-owned', 'board-opinion', 'filing-exemption');
   } else if (exemption === 'unknown') {
     addRule('외부평가 예외 확인', '원칙적으로 외부평가가 필요합니다. 발행주식 전체 보유와 신주 미발행을 함께 확인하기 전에는 면제를 확정할 수 없습니다.', 'external-appraisal', 'wholly-owned');
   } else {
@@ -183,8 +183,9 @@ function buildChecks(input, era, search) {
   if (search.hybrid.includes('buyout')) {
     add('주식매수청구 협의 결과', '매수청구 적용과 협의 결과를 확인합니다. 협의가 성립하지 않으면 별도의 매수가격 산정·평가·공시 절차를 검토합니다.', 'buyout');
   }
-  if (focus.has('filing-placement')) {
-    add('제출서식 확인', '이사회 의견서와 평가보고서의 제출 대상 및 첨부 위치는 확정 고시와 제출 시점의 서식을 대조합니다.', 'filing-placement');
+  if (input.affiliated === 'yes') {
+    addRule('계열 거래 서식 확인', '회사합병 결정 15번에 해당 특수관계인 이해관계를 기재합니다. 외부평가를 하는 경우 선정주체를 확인하고 감사 또는 감사위원회의 제1-4호 선정 의견서를 해당 보고서에 첨부합니다.', 'filing-selection', 'filing-placement', 'affiliate-interest');
   }
+  addRule('본문과 첨부 대조', '회사합병 결정 제38-44호는 5·6·13·14·15번을 확인합니다. 증권신고서·소액공모 제출 여부에 따라 제1부 Ⅸ·Ⅹ 또는 주요사항보고서 상세기재를 대조합니다. 해당 증권신고서와 주요사항보고서는 이사회 의견서·해당 외부평가보고서의 첨부를 별도로 확인합니다.', 'filing-placement', 'filing-detailed', 'filing-attachments');
   return items;
 }

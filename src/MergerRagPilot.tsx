@@ -65,11 +65,18 @@ function FilingCases() {
         </div>
       </article>)}
       <div className="merger-rag-evidence">
-        <EvidenceToggle label="기업공시서식 기준" preview={{title: "기업공시서식 작성기준(2026.11.13. 시행)",
+        <EvidenceToggle label="사례 적용 당시 작성기준" preview={{title: "기업공시서식 작성기준(2026.11.13. 시행)",
           location: "제12-2-2조 · PDF 269쪽(인쇄 263쪽) / 별지 제38-44호 목록 · PDF 392쪽(인쇄 386쪽)",
           links: [
             {label: "외부평가 기재 기준", url: "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=ec1655e433d04a708565d4faa646b394&fileSn=4#page=269"},
             {label: "회사합병 결정 서식 목록", url: "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=ec1655e433d04a708565d4faa646b394&fileSn=4#page=392"},
+          ],
+        }}/>
+        <EvidenceToggle label="12월 9일 개정 서식" preview={{title: "기업공시서식 작성기준(2026.12.9. 시행)",
+          location: "회사합병 결정 제38-44호 · 별지 PDF 558–562쪽 / 선정 의견서 제1-4호 · 별지 PDF 51–52쪽",
+          links: [
+            {label: "회사합병 결정 제38-44호", url: "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=558"},
+            {label: "감사·감사위원회 선정 의견서", url: "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=51"},
           ],
         }}/>
       </div>
