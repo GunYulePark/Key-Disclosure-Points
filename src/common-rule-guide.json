@@ -29,7 +29,7 @@
     "summary": "세 회사가 공시한 핵심지표 O/X를 비교합니다.",
     "checks": [],
     "sources": [
-      {"label": "금융위·거래소 2027년 제출분 개정 안내", "url": "https://www.fsc.go.kr/no010101/88091"},
+      {"label": "금융위·거래소 기업지배구조보고서 개정 안내", "url": "https://www.fsc.go.kr/no010101/88091"},
       {"label": "종근당 기업지배구조보고서", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260601800818&dcmNo=11413142&eleId=0&offset=0&length=0&dtd=HTML"}
     ],
     "related": [

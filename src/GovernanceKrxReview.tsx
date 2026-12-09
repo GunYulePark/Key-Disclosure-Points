@@ -2,14 +2,11 @@ import { ArrowUpRight } from "lucide-react";
 import {EvidenceToggle} from "./EvidencePreview";
 import GovernanceIndicators from "./GovernanceIndicators";
 import krx from "./governance-krx.json";
+import {nextAnnualDividendReference} from "./governance-dates";
 
 const dart = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=";
 const DAY = 86_400_000;
-const historicalMeeting = new Date(krx.pastAgmOn);
-const correspondingDay = Date.UTC(
-  historicalMeeting.getUTCFullYear() + 1, historicalMeeting.getUTCMonth(), historicalMeeting.getUTCDate(),
-);
-const dividendReference = new Date(correspondingDay - 42 * DAY).toISOString().slice(0, 10);
+const dividendReference = nextAnnualDividendReference(krx.pastAgmOn);
 const pastLead = (Date.parse(krx.pastAgmOn) - Date.parse(krx.pastAnnualFiledOn)) / DAY;
 const dotted = (date: string) => date.replaceAll("-", ".");
 

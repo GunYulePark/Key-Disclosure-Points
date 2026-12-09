@@ -7,7 +7,8 @@ import indicators from "./governance-indicators.json";
 import preparation from "./company-preparation.json";
 import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
-import { disclosureCutoff } from "./disclosure-cutoff";
+import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
+import { datedDisclosureEvidence, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -22,10 +23,14 @@ export type ChatEvidence = {
   intakePdfUrl?: string;
   keywords?: string[];
   topic?: string;
+  relatedTopics?: string[];
   company?: string;
   date?: string;
   availableOn?: string;
   effectiveOn?: string;
+  effectiveBefore?: string;
+  showUpcoming?: boolean;
+  upcoming?: boolean;
   decision?: {title: string; level: "priority" | "review"};
   reportPeriod?: string;
   reportYear?: string;
@@ -88,10 +93,15 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const periods = reportPeriods(cutoff.text);
   const year = /\b(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1]
     ?? /\b(20\d{2})\s*년/u.exec(cutoff.text)?.[1] ?? "";
-  const dated = cutoff.state !== "none";
-  const historical = dated || (/\b20\d{2}\s*년\s*(당시|시점|기준으로|기준일)/u.test(plain) && year < snapshot.asOf.slice(0, 4));
+  const requestedResolution = topics.has("merger-fair-value") ? mergerResolution(cutoff.text) : undefined;
+  const observedResolution = topics.has("merger-fair-value")
+    ? observedMergerDate(cutoff.text, cutoff.state === "dated" ? cutoff.date : mergerKnowledgeDate) : undefined;
+  const resolution = requestedResolution === undefined ? observedResolution : requestedResolution;
+  const historical = cutoff.state !== "none" || resolution !== undefined
+    || (/\b20\d{2}\s*년\s*(당시|시점|기준으로|기준일)/u.test(plain) && year < snapshot.asOf.slice(0, 4));
   const listingOnly = topics.size === 0 && /접수번호|원문\s*링크|보고서\s*링크|공시\s*목록/.test(plain);
-  return {companies: companies.length ? companies : requested === "all" ? [] : [requested], topics, terms, periods, year, historical, cutoff, listingOnly};
+  return {companies: companies.length ? companies : requested === "all" ? [] : [requested],
+    topics, terms, periods, year, historical, cutoff, resolution, listingOnly};
 }
 
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -204,9 +214,11 @@ const governanceFacts: ChatEvidence[] = krxGovernance.companies.map(item => {
   const id = (Object.keys(chatCompanies) as ChatCompany[]).find(key => chatCompanies[key] === item.company)!;
   const values = indicators.rows.map(row => row.label + " " + row.values[id]);
   return {id: "governance-ox-" + id, title: "2026년 기업지배구조 핵심지표 O/X", kind: "fact", topic: "governance", company: item.company,
+    relatedTopics: ["dividend"], keywords: ["O/X", "핵심지표", "준수 현황"],
     text: "공시 표의 핵심지표 " + values.length + "개 중 O " + values.filter(value => value.endsWith(" O")).length + "개 · X " +
       values.filter(value => value.endsWith(" X")).length + "개. " + values.join(", "),
-    date: "2026-06-01", links: [link("DART 공시 원문", dart(item.report)), link("사이트 핵심지표 표", "#rules-governance")]};
+    date: "2026-06-01", availableOn: "2026-06-01", location: "기업지배구조보고서 · 지배구조 핵심지표 준수 현황표",
+    links: [link("DART 공시 원문", dart(item.report)), link("사이트 핵심지표 표", "#rules-governance")]};
 });
 const assetFacts: ChatEvidence[] = preparation.companies.map(item => {
   const eok = (value: number) => (value / 100).toLocaleString("ko-KR", {maximumFractionDigits: 2}) + "억 원";
@@ -239,8 +251,8 @@ export const publicEvidence: ChatEvidence[] = [
 
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []) {
   const query = chatQuery(question, company);
-  if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return [];
-  const cutoff = query.cutoff.state === "dated" ? query.cutoff.date : undefined;
+  if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
+  const cutoff = query.cutoff.state === "dated" ? query.cutoff.date : query.resolution ? mergerKnowledgeDate : undefined;
   const filings = [...new Map([...snapshot.filings, ...extraFilings].map(item => [item.receipt_no, item])).values()]
     .filter(item => !/철회|취소/.test(item.remarks ?? ""));
   const listings: ChatEvidence[] = filings.map(item => {
@@ -255,14 +267,18 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const terms = query.terms.map(normalized).filter(term => term.length > 1);
   const normalizedQuestion = normalized(question);
   const evidence = cutoff
-    ? [...publicEvidence.filter(item => !treasuryFacts.includes(item)), ...treasury.cases.flatMap(item => treasuryFact(item, cutoff) ?? [])]
+    ? [...publicEvidence.filter(item => !treasuryFacts.includes(item)),
+      ...treasury.cases.flatMap(item => treasuryFact(item, cutoff) ?? []), ...datedDisclosureEvidence(cutoff, query.cutoff.text)]
     : publicEvidence;
   const ranked = [...evidence, ...listings].flatMap(item => {
     const exactReceipt = item.kind === "listing" && receipts.has(item.id);
+    const appliesOn = item.topic === "merger-fair-value" && query.resolution ? query.resolution : cutoff;
+    const upcoming = Boolean(appliesOn && item.effectiveOn && item.effectiveOn > appliesOn);
     if ((query.listingOnly && item.kind !== "listing") ||
         (focus.size && item.company && !focus.has(item.company) && item.kind !== "example") ||
         (cutoff ? (!item.availableOn || item.availableOn > cutoff ||
-          (item.kind === "rule" && (!item.effectiveOn || item.effectiveOn > cutoff))) :
+          (item.kind === "rule" && (!item.effectiveOn || (upcoming && !item.showUpcoming) ||
+            (item.effectiveBefore && appliesOn && appliesOn >= item.effectiveBefore)))) :
           (query.historical && (!item.date || item.date.slice(0, 4) > query.year))) ||
         (item.reportPeriod && query.periods.length && !query.periods.includes(item.reportPeriod)) ||
         (!exactReceipt && item.reportYear && query.periods.length && query.year && item.reportYear !== query.year)) return [];
@@ -271,7 +287,9 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
     const matchesPeriod = query.periods.some(period => item.reportPeriod === period || title.includes(period) ||
       (period === "3분기" && /분기보고서.*\.09\b/.test(title)) ||
       (period === "1분기" && /분기보고서.*\.03\b/.test(title)));
-    const topic = query.topics.get(item.topic ?? "") ?? 0;
+    const topic = Math.max(query.topics.get(item.topic ?? "") ?? 0,
+      ...(cutoff ? item.relatedTopics ?? [] : []).map(key => query.topics.get(key) ?? 0));
+    if (cutoff && query.topics.size && item.topic && !topic) return [];
     const titleHits = terms.filter(term => title.includes(term));
     const bodyHits = terms.filter(term => body.includes(term));
     const wideTopic = topic >= primaryTopics - 1 && topic > 0;
@@ -285,7 +303,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
       (focus.has(item.company ?? "") ? 7 : 0) + (item.action ? 2 : 0) + (item.id.startsWith("dividend-evidence") ? 3 : 0) +
       (matchesPeriod ? 15 : 0) + (query.year && (title.includes(query.year) || item.date?.startsWith(query.year)) ? 4 : 0) +
       (item.kind === "listing" ? -14 : 0) + (exactReceipt ? 50 : 0);
-    return [{item: cutoff ? {...item, links: item.links.filter(source => !source.url.startsWith("#"))} : item, score}];
+    return [{item: cutoff ? {...item, upcoming, links: item.links.filter(source => !source.url.startsWith("#"))} : item, score}];
   }).sort((a,b) => b.score - a.score || (b.item.date ?? "").localeCompare(a.item.date ?? ""));
   if (listings.some(item => receipts.has(item.id)) || (query.listingOnly && receipts.size)) {
     return ranked.flatMap(({item}) => item.kind === "listing" && receipts.has(item.id) ? [item] : []);

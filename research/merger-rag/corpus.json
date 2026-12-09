@@ -5,7 +5,7 @@
   "sources": {
     "act": {"label": "자본시장법 제21908호 개정문", "url": "https://law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=010513&lsRvsGubun=all"},
     "decree": {"label": "자본시장법 시행령 제36924호 개정문", "url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=010817&lsRvsGubun=all"},
-    "old": {"label": "종전 자본시장법 시행령 제176조의5", "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032985389"},
+    "old": {"label": "종전 합병 규정 · 대통령령 제35018호", "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=266573&efYd=20241126&ancYnChk=0&joNo=017605&urlMode=lsInfoP"},
     "filing-form": {"label": "금감원 12.9 회사합병 결정 별지 PDF", "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=558"},
     "filing-form-detailed": {"label": "금감원 별지 · 합병 관련 상세기재", "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=561"},
     "filing-exemption": {"label": "금감원 별지 제38-44호 주9·주12", "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=562"},
@@ -18,7 +18,7 @@
     {"id":"transition","kind":"condition","era":"both","title":"합병 이사회 결의일과 적용례","terms":["이사회 결의일","시행일","적용","언제","경과조치","부칙"],"text":"같은 유형의 합병이라도 이사회 결의일이 2026년 12월 9일 당일 또는 그 이후인지에 따라 개정 자본시장법 제165조의4와 제165조의5 제3항의 적용이 달라진다. 제출일과 결의일을 따로 확인한다.","source":"act","location":"법률 제21908호 부칙 제1–3조"},
     {"id":"old-pricing","kind":"rule","era":"old","title":"종전 계열 상장사 합병의 기준시가","terms":["시가","합병가액","산정","합병비율","할인","할증"],"text":"종전 시행령의 계열회사 간 합병에는 거래 유형별 산정 방식을 대조해야 한다. 계열 주권상장법인 간에는 기준시가와 할인·할증 규정이 있었고, 비상장 당사자를 포함하면 별도 기준을 확인한다.","source":"old","location":"종전 제176조의5 제1–3항"},
     {"id":"old-board","kind":"rule","era":"old","title":"종전 합병의 이사회 의견서","terms":["이사회 의견서","이사회 문서","제출","이사 의견","서명"],"text":"종전에도 주권상장법인의 합병은 결의 전 이사회 의견서가 필요했다. 목적·기대효과, 가액 및 거래조건 적정성, 반대 이사의 사유를 작성하고 이사 전원이 서명 또는 기명날인한다.","source":"old","location":"종전 제176조의5 제6항"},
-    {"id":"old-appraisal","kind":"rule","era":"old","title":"종전 거래 유형별 외부평가 및 감사 동의","terms":["외부평가","감사 동의","계열","평가기관","면제","선정"],"text":"종전 외부평가는 합병 유형과 산정 방식에 따라 대상 여부가 달랐다. 계열회사를 합병할 때 외부평가기관 선정에 대해 감사의 동의 또는 감사위원회의 의결을 받는 규정이 있었다.","source":"old","location":"종전 제176조의5 제8·10항"},
+    {"id":"old-appraisal","kind":"rule","era":"old","title":"종전 거래 유형별 외부평가 및 감사 동의","terms":["외부평가","감사 동의","계열","평가기관","면제","선정"],"text":"종전 외부평가는 합병 유형과 산정 방식에 따라 대상 여부가 달랐다. 계열회사를 합병할 때 외부평가기관 선정에 대해 감사의 동의 또는 감사위원회의 의결을 받는 규정이 있었다.","source":"old","location":"종전 제176조의5 제7–10항"},
     {"id":"fair-value","kind":"rule","era":"new","title":"합병 공정가액 산정","terms":["합병가액","공정가액","수익가치","자산가치","시가","합병비율","가중치"],"text":"합병가액을 정할 때 주식가격, 자산가치, 수익가치 등을 함께 고려한다. 거래에 맞는 가치평가 방법과 가정을 기록하고 합병비율이 나오기까지의 산정 근거를 설명한다.","source":"act","location":"제165조의4 제1항"},
     {"id":"board-opinion","kind":"rule","era":"new","title":"이사회 의견서 작성과 공시","terms":["이사회 의견서","이사 서명","공정성","특별위원회","기대효과","반대 이사","이사회 문서"],"text":"결의 전 이사회 의견서에 합병 목적·기대효과, 가액과 조건의 적정성, 반대 사유를 담고 이사 전원의 서명 또는 기명날인을 확인한다. 거래 공정성 확보 조치를 실제로 했다면 기재하고 의견서를 공시한다.","source":"decree","location":"제176조의5 제6항"},
     {"id":"external-appraisal","kind":"rule","era":"new","title":"외부평가와 평가보고서 공시","terms":["외부평가","평가 방법","평가보고서","적정성","검증","회계법인"],"text":"원칙적으로 외부평가기관이 가액, 합병비율 등 거래조건, 사용한 평가방법의 적정성을 검토한다. 그 결과를 외부평가보고서로 공시하고 거래별 예외 규정을 대조한다.","source":"decree","location":"제176조의5 제8항"},

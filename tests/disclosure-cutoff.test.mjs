@@ -76,3 +76,59 @@ test("questions without a cutoff still use the latest reviewed filing", () => {
   assert.match(dated.decision.title, /마지막 확인/);
   assert.match(dated.action, /기준일까지 후속 공시를 확인/);
 });
+
+test("the filed governance O/X is shown from its filing date and the November rule switches on its effective date", () => {
+  const scope = " 기준 종근당홀딩스 배당과 기업지배구조보고서 핵심지표 O/X, 6주 전 공시는?";
+  const beforeFiling = searchDisclosureLibrary("2026-05-31" + scope);
+  assert.ok(!beforeFiling.some(item => item.id.startsWith("governance-ox")));
+  const prior = searchDisclosureLibrary("2026-11-05" + scope);
+  assert.equal(prior[0].id, "governance-ox-hold");
+  assert.match(prior[0].text, /현금배당 예측가능성 제공 O/);
+  assert.ok(prior.some(item => item.id === "governance-prior-dividend"));
+  assert.ok(!links(prior).some(url => url.includes("11906")));
+  const current = searchDisclosureLibrary("2026-11-06" + scope);
+  assert.ok(current.some(item => /세부원칙 1-4.*6주 전 공시/.test(item.text)));
+  assert.ok(current.some(item => item.action?.includes("2027-02-12")));
+  assert.ok(!current.some(item => item.id === "governance-prior-dividend"));
+  assert.ok(links(current).some(url => url.includes("11906") && url.endsWith("#page=21")));
+});
+
+test("the annual asset fact uses the separate balance sheet and electronic-meeting guidance is published before it applies", () => {
+  const scope = " 기준 종근당 별도 자산 2조원 전자주주총회 최초 적용 의무는?";
+  const august = searchDisclosureLibrary("2026-08-01" + scope);
+  assert.ok(links(august).some(url => url.includes("20260318001376") && url.includes("eleId=62")));
+  assert.ok(!links(august).some(url => url.includes("20261116002243") || url.includes("612621")));
+  assert.ok(august.some(item => item.id === "electronic-meeting-act" && item.upcoming));
+  const december = searchDisclosureLibrary("2026-12-09" + scope);
+  assert.ok(december.some(item => item.id === "electronic-meeting-first-agm" && item.upcoming));
+  assert.ok(december.some(item => item.text.includes("분기 별도 자산") && item.text.includes("준비 수치")));
+  assert.ok(!december.some(item => item.id.startsWith("merger-")));
+  const effective = searchDisclosureLibrary("2027-01-01" + scope);
+  assert.ok(effective.some(item => item.id === "electronic-meeting-act" && !item.upcoming));
+});
+
+test("merger law follows the resolution date and final forms must have been published by the knowledge cutoff", () => {
+  const question = (cutoff, resolution) =>
+    "판단 기준일 " + cutoff + ". 이사회 결의일 " + resolution + ". 합병 공정가액과 외부평가, 제38-44호 서식은?";
+  const old = searchDisclosureLibrary(question("2026-12-09", "2026-12-08"));
+  assert.ok(old.some(item => item.id.startsWith("merger-old-")));
+  assert.ok(!links(old).some(url => url.includes("88327") || url.includes("1032985389")));
+  const priorKnowledge = searchDisclosureLibrary(question("2026-12-08", "2026-12-09"));
+  assert.ok(!priorKnowledge.some(item => item.kind === "rule"));
+  const current = searchDisclosureLibrary(question("2026-12-09", "2026-12-09"));
+  assert.ok(current.some(item => item.id === "merger-final-form"));
+  assert.ok(!current.some(item => item.id.startsWith("merger-old-")));
+  assert.ok(links(current).some(url => url.includes("88327")));
+});
+
+test("a named merger links its original or follow-up disclosure as of that date", () => {
+  const scope = " 기준 메디포스트 합병가액, 이사회 의견서와 외부평가는?";
+  const original = searchDisclosureLibrary("2026-12-07" + scope);
+  assert.ok(links(original).some(url => url.includes("20261207000380")));
+  assert.ok(!links(original).some(url => url.includes("20261208000352")));
+  const later = searchDisclosureLibrary("2026-12-09" + scope);
+  assert.ok(links(later).some(url => url.includes("20261208000352")));
+  assert.ok(later.some(item => item.id.startsWith("merger-old-")));
+  assert.ok(!later.some(item => item.kind === "example" && !item.company?.includes("메디포스트")));
+  assert.equal(chatQuery(scope, "all").resolution, "2026-12-07");
+});

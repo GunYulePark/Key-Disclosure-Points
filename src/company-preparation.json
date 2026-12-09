@@ -2,6 +2,7 @@
   "companies": [
     {
       "id":"ckd","name":"종근당","assets":{"consolidatedPrior":1800298,"separatePrior":1786938,"consolidatedQuarter":1873784,"separateQuarter":1861634},
+      "annualSeparateSource":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=62&offset=2897087&length=59760&dtd=dart4.xsd",
       "source":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=20&offset=450747&length=22910&dtd=dart4.xsd",
       "actions":[
         {"priority":"P1","title":"2조원 도달 시나리오","action":"연말 추정과 확정 결산에서 연결·별도 자산 기준을 대조한다. 재무·법무·IR이 항목별 산정 기준, 최초 적용 주총과 준비 일정을 함께 확인한다.","case":"cumulative-voting"},
@@ -13,6 +14,7 @@
     },
     {
       "id":"hold","name":"종근당홀딩스","assets":{"consolidatedPrior":1628781,"separatePrior":444745,"consolidatedQuarter":1785870,"separateQuarter":500885},
+      "annualSeparateSource":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=65&offset=3217672&length=43976&dtd=dart4.xsd",
       "source":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=18&offset=1002270&length=31246&dtd=dart4.xsd",
       "actions":[
         {"priority":"P1","title":"배당일 증빙 이어가기","action":"2025년 결산의 배당액 확정 3월 26일과 기준일 3월 31일을 결의·공고 자료에 연결하고, 다음 보고서에 필요한 6주 전 공시 여부도 별도로 확인한다.","case":"dividend"},
@@ -24,6 +26,7 @@
     },
     {
       "id":"kb","name":"경보제약","assets":{"consolidatedPrior":null,"separatePrior":319538,"consolidatedQuarter":null,"separateQuarter":393767},
+      "annualSeparateSource":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=22&offset=322624&length=43654&dtd=dart4.xsd",
       "source":"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=18&offset=301784&length=13507&dtd=dart4.xsd",
       "actions":[
         {"priority":"P1","title":"연구개발 공시 대사","action":"과제 ID, 이력, 직전 계획과 현재 단계·예정일을 대조하고 확인된 지연의 기재 범위를 검토한다.","case":"bio"},

@@ -1,0 +1,166 @@
+import type {ChatEvidence} from "./disclosure-library";
+import governance from "./governance-krx.json";
+import dividends from "./dividend-evidence.json";
+import preparation from "./company-preparation.json";
+import mergerCases from "./merger-filing-cases.json";
+import merger from "../research/merger-rag/corpus.json";
+import {nextAnnualDividendReference} from "./governance-dates";
+
+const source = (label: string, url: string) => ({label, url});
+const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
+const priorGovernance = {
+  availableOn: "2025-12-08", effectiveOn: "2025-12-15", effectiveBefore: "2026-11-06",
+};
+const currentGovernance = {availableOn: "2026-11-05", effectiveOn: priorGovernance.effectiveBefore};
+const meetingRule = {availableOn: "2026-07-21", effectiveOn: "2027-01-01", showUpcoming: true};
+const oldMerger = {availableOn: "2024-11-26", effectiveOn: "2024-11-26", effectiveBefore: merger.effectiveOn};
+const newMerger = {availableOn: merger.effectiveOn, effectiveOn: merger.effectiveOn};
+const meetingAct = source("상법 시행령 제42조의2 · 2027.01.01 시행",
+  "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20270101&joNo=004202&lsiSeq=288205&urlMode=lsInfoP");
+
+const ruleVersions: ChatEvidence[] = [
+  {id: "governance-prior-dividend", kind: "rule", topic: "dividend", relatedTopics: ["governance"], ...priorGovernance,
+    title: "종전 KRX 핵심지표 · 현금배당 예측가능성", location: "핵심지표 표 PDF 11쪽 · 세부원칙 1-4 PDF 21쪽",
+    text: "현금배당 예측가능성은 배당액을 먼저 알리고 이후 배당기준일을 정했는지 실제 이행을 확인한다. 정관 반영과 이행 여부를 각각 대조한다.",
+    action: "이미 제출한 보고서는 당시 판본의 핵심지표 O/X와 그 근거를 확인하세요.",
+    links: [source("KIND 종전 핵심지표 표 PDF 11쪽", governance.supplementary[2].url + "#page=11"),
+      source("KIND 종전 세부원칙 1-4 PDF 21쪽", governance.supplementary[2].url + "#page=21")]},
+  {id: "governance-current-dividend", kind: "rule", topic: "dividend", relatedTopics: ["governance"], ...currentGovernance,
+    title: "개정 KRX 기준 · 배당 핵심지표와 6주 전 공시", location: "핵심지표 표 PDF 11쪽 · 세부원칙 1-4(3)·(4) PDF 21쪽",
+    keywords: ["배당", "6주", "예측가능성"],
+    text: "현금배당 예측가능성 O/X는 공시된 핵심지표 표를 먼저 대조한다. 세부원칙 1-4의 정기배당 결정 6주 전 공시 여부와 표 1-4-1의 예측가능성 제공일을 따로 기재한다.",
+    action: "6주 전 공시 여부는 해당 세부 항목에 실제대로 기재하세요. 과거 핵심지표의 정정은 당시 적용 기준과 중요 누락·오기를 대조해 판단하세요.",
+    links: [source("KIND 개정 전문 PDF 21쪽 · 세부원칙 1-4", governance.guide + "#page=21"),
+      source("KIND 개정 전문 PDF 11쪽 · 핵심지표 표", governance.guide + "#page=11"),
+      source("KIND 개정 통보 · 시행일 및 적용대상", governance.kindNotice)]},
+  {id: "governance-current-format", kind: "rule", topic: "governance", ...currentGovernance,
+    title: "개정 기업지배구조보고서 · 핵심지표 O/X와 작성 항목", location: "개정 전문 PDF 11·14–23쪽",
+    text: "2026년 11월 6일 이후 제출분은 핵심지표 표의 비교 열을 직전 보고서로 작성한다. 세부원칙에는 사업보고서 제출과 주총, 전자주총, 배당과 자기주식의 작성 항목이 추가·보완됐다.",
+    action: "회사별 핵심지표는 실제 제출본의 O/X를 사용하고, 새 작성 항목은 적용되는 제출본에 반영하세요.",
+    links: [source("KIND 개정 전문 PDF 11쪽 · 핵심지표 표", governance.guide + "#page=11"),
+      source("KIND 개정 통보 · 적용대상", governance.kindNotice)]},
+  {id: "electronic-meeting-act", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...meetingRule,
+    title: "전자주주총회 · 시행일과 2조 원 요건", location: "상법 제542조의14 제1·2항 · 상법 시행령 제42조의2",
+    keywords: ["시행일", "2조", "의무"],
+    text: "전자주주총회 제도 시행일은 2027년 1월 1일이다. 해당 제도에서 최근 사업연도 말 자산총액 2조 원 이상 상장회사는 병행 개최 의무 대상이다.",
+    action: "정관의 개최방식, 소집통지, 전자 출석과 표결을 준비하세요.",
+    links: [meetingAct]},
+  {id: "electronic-meeting-first-agm", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...meetingRule,
+    availableOn: "2026-11-25", title: "별도 자산 2조 원 · 전자주총 최초 적용 회의", location: "법무부 가이드라인 인쇄 5쪽 · 적용 기준 및 시기",
+    keywords: ["별도", "최초", "승인", "첫", "2조"],
+    text: "법무부는 별도·개별 자산을 사용하고, 처음 2조 원에 도달한 결산 재무제표를 승인한 정기주총 이후의 첫 주총부터 적용한다고 안내한다.",
+    action: "분기 수치는 준비에 활용하고 확정 결산의 별도·개별 자산과 승인 주총일을 확보하세요. 그 이후 첫 주총 소집공고와 원격 출석·표결·장애 대응을 점검하세요.",
+    links: [source("법무부 가이드라인 PDF 9쪽 · 인쇄 5쪽", "https://www.immigration.go.kr/bbs/moj/182/502351/download.do#page=9"),
+      source("법무부 가이드라인 게시문", merger.sources.meeting.url), meetingAct]},
+  {id: "merger-final-form", kind: "rule", topic: "merger-fair-value", ...newMerger,
+    title: "개정 회사합병 결정 · 공정가액 및 제38-44호",
+    location: "법률 제21908호 부칙 제2·3조 · 별지 제38-44호 5·6·13·14·15번",
+    keywords: ["서식", "주요사항보고서", "공정가액", "12월 9일"],
+    text: "2026년 12월 9일 이후 결의한 대상 합병은 공정가액을 적용한다. 제38-44호의 5번 합병비율, 6번 외부평가, 13번 매수가격 평가, 14번 이사회 의견, 15번 특수관계인 이해관계를 해당 조건별로 작성한다.",
+    action: "이사회 의견서와 해당 외부평가보고서를 첨부하세요. 계열 거래에서 외부평가를 받으면 감사·감사위원회의 선정 의견서도 확인하세요.",
+    links: [merger.sources.act, merger.sources["filing-form"], merger.sources["fsc-final"]]},
+  {id: "merger-prior-form", kind: "rule", topic: "merger-fair-value", ...oldMerger,
+    availableOn: "2026-11-13", effectiveOn: "2026-11-13",
+    title: "종전 회사합병 결정 · 11월 13일 시행 서식",
+    location: "금감원 2026.11.13 시행 별지 제38-44호 · 5·6·14번",
+    keywords: ["서식", "주요사항보고서", "제38-44호", "첨부"],
+    text: "종전 제출본의 합병비율 산출근거, 외부평가, 이사회 결의일과 별도 첨부를 당시 서식으로 대조한다.",
+    action: "기제출 공시를 정정할 때는 결의일의 적용 규정과 실제 정정 대상 항목·첨부를 확인하세요.",
+    links: [source("금감원 11월 13일 기업공시서식 작성기준 · 별지서식", "https://dart.fss.or.kr/info/selectGuide.do?seqno=452")]},
+  {id: "merger-final-appraisal", kind: "rule", topic: "merger-fair-value", ...newMerger,
+    title: "개정 합병 · 외부평가와 완전자회사 예외", location: "시행령 제176조의5 제10항 제1호 · 제38-44호 주9·주12",
+    keywords: ["외부평가", "완전자회사", "면제", "신주", "무증자"],
+    text: "외부평가가 원칙이다. 기업인수목적회사를 제외한 상장법인이 발행주식 전부를 보유한 회사를 신주 발행 없이 합병하는 경우 예외를 검토할 수 있다.",
+    action: "전부 보유와 무신주를 함께 확인하세요. 평가를 받지 않았다면 해당 평가 항목에 근거와 사유를 기재하세요.",
+    links: [merger.sources.decree, merger.sources["filing-exemption"]]},
+];
+
+const formerMergerRules: ChatEvidence[] = merger.nodes.filter(node => node.era === "old").map(node => ({
+  id: "merger-" + node.id, kind: "rule", topic: "merger-fair-value", ...oldMerger,
+  title: node.title, text: node.text, keywords: node.terms,
+  location: node.location,
+  action: "이사회 결의일과 실제 접수·정정일을 대조하세요. 2026년 12월 9일 전 결의에는 종전 적용례를 확인합니다.",
+  links: [merger.sources.old,
+    source("금융위원회 종전 합병제도 안내", "https://www.fsc.go.kr/no010101/83426")],
+}));
+
+function dividendAt(cutoff: string): ChatEvidence[] {
+  return dividends.filter(item => item.dividend.disclosedOn <= cutoff).map(item => {
+    const paid = item.dividend;
+    const confirmed = paid.confirmedOn <= cutoff;
+    const date = confirmed ? paid.confirmedOn : paid.disclosedOn;
+    return {id: "dividend-dated-" + item.id, kind: "fact", topic: "dividend", company: item.company,
+      date, availableOn: date, relatedTopics: ["governance"],
+      title: confirmed ? "2025년 결산배당 · 확정과 기준일" : "2025년 결산배당 · 결정 공시",
+      location: confirmed ? "정기주총 결과 · 이익배당" : "현금·현물배당 결정 · 1주당 배당금",
+      text: "1주당 " + paid.perShareWon.toLocaleString("ko-KR") + "원. 배당결정 공시일 " + paid.disclosedOn
+        + (confirmed ? ", 주총 확정일 " + paid.confirmedOn + ", 배당기준일 " + paid.recordDate + "." : ". 주총 확정은 별도로 확인합니다."),
+      action: confirmed && cutoff >= currentGovernance.effectiveOn && cutoff < "2027-03-26"
+        ? "2027년 제출 준비 · 직전 정기주총일(" + paid.confirmedOn + ")을 기준으로 6주 전 확인일은 "
+          + nextAnnualDividendReference(paid.confirmedOn) + "입니다. 다음 결산배당 결정의 실제 공시일을 확인하세요."
+        : "배당액 공시·확정과 배당기준일을 각각 증빙하세요.",
+      links: [source("DART 배당결정", paid.decisionUrl),
+        ...(confirmed ? [source("DART 주주총회 결과", paid.meetingUrl)] : []),
+        ...(paid.recordNoticeUrl ? [source("DART 배당기준일 결정 공시", paid.recordNoticeUrl)] : [])]};
+  });
+}
+
+function assetsAt(cutoff: string): ChatEvidence[] {
+  if (cutoff < governance.pastAnnualFiledOn) return [];
+  const quarterAvailable = cutoff >= "2026-11-16";
+  const eok = (value: number) => (value / 100).toLocaleString("ko-KR", {maximumFractionDigits: 2}) + "억 원";
+  return preparation.companies.map(item => {
+    const date = quarterAvailable ? "2026-11-16" : governance.pastAnnualFiledOn;
+    return {id: "assets-dated-" + item.id, kind: "fact", company: item.name, topic: "asset-threshold",
+      relatedTopics: ["electronic-meeting"], date, availableOn: date,
+      title: "별도 자산 2조 원 · 확인된 결산과 준비사항", location: "DART 2025년 사업보고서 · 별도 재무상태표 ‘자산총계’",
+      text: "2025년 12월 말 별도 자산은 " + eok(item.assets.separatePrior) + "입니다."
+        + (quarterAvailable ? " 2026년 3분기 별도 자산 " + eok(item.assets.separateQuarter) + "은 결산 전 준비 수치입니다." : ""),
+      action: cutoff >= "2026-11-25"
+        ? item.actions.find(action => action.case === "electronic-meeting")?.action
+        : "다음 결산의 자산총계가 확정되면 해당 조항의 산정 기준과 적용 시점을 확인하세요.",
+      links: [source("DART 확정 결산 · 별도 재무상태표", item.annualSeparateSource),
+        ...(quarterAvailable ? [source("DART 3분기 · 요약재무정보", item.source)] : [])]};
+  });
+}
+
+const mergerFirstFilings = [
+  {text: mergerCases[0].summary, links: mergerCases[0].evidence.slice(0, 3)},
+  {text: "지분 전부를 보유한 회사를 신주 없이 흡수합병한다. 최초 공시에는 외부평가 미해당과 이사회 의견서 첨부가 기재됐다.",
+    links: [source("DART 최초 본문 · 외부평가와 결의일", "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260821000052&dcmNo=11544679&eleId=2&offset=3378&length=74590&dtd=dart4.xsd"),
+      mergerCases[1].evidence[2]]},
+  {text: "최초 본문에는 법정 평가대상 여부와 자발적으로 받은 외부평가를 각각 기재했다.", links: mergerCases[2].evidence.slice(0, 2)},
+];
+
+export const mergerKnowledgeDate = merger.verifiedThrough;
+
+function namedMergerCases(text: string) {
+  const compact = text.replace(/\s+/g, "");
+  return mergerCases.filter(item => item.company.split(" · ").some(name => compact.includes(name.replace(/\s+/g, ""))));
+}
+
+export function observedMergerDate(text: string, cutoff: string) {
+  const matching = namedMergerCases(text);
+  return matching.length === 1 && matching[0].firstFiledOn <= cutoff ? matching[0].decisionDate : undefined;
+}
+
+function mergerFilingsAt(cutoff: string, question: string): ChatEvidence[] {
+  const named = namedMergerCases(question);
+  return mergerCases.flatMap((item, index) => {
+    if (item.firstFiledOn > cutoff || (named.length && !named.includes(item))) return [];
+    const corrected = cutoff >= item.followupFiledOn;
+    const date = corrected ? item.followupFiledOn : item.firstFiledOn;
+    const first = mergerFirstFilings[index];
+    return [{id: "merger-observed-" + index, kind: "example", topic: "merger-fair-value",
+      company: item.company, date, availableOn: date,
+      title: item.company + (corrected ? " · " + item.status : " · 최초 합병 공시"),
+      location: corrected ? item.evidence[0].location : "DART 최초 합병 본문 · 이사회 결의일과 외부평가",
+      text: "이사회 결의일 " + item.decisionDate + ". " + (corrected ? item.summary : first.text),
+      action: corrected ? item.action : "최초 공시의 결의일, 합병가액, 의견서와 해당 평가 첨부를 확인하세요.",
+      links: corrected ? item.evidence : first.links}];
+  });
+}
+
+export function datedDisclosureEvidence(cutoff: string, question: string): ChatEvidence[] {
+  return [...ruleVersions, ...formerMergerRules, ...dividendAt(cutoff), ...assetsAt(cutoff), ...mergerFilingsAt(cutoff, question)];
+}

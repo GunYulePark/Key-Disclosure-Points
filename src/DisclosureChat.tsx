@@ -144,7 +144,8 @@ function LibrarySource({item, publicBase}: {item: ChatEvidence; publicBase: stri
   const pdfLocation = officialLinks.find(source => /#page=\d+$/.test(source.url))?.label;
   const showEvidence = !!(officialLinks.length || verifiedHref || item.intakePdfUrl);
   return <article className="chat-library-source">
-    <span>{sourceKind[item.kind]}{item.company ? " · " + item.company : ""}{item.date ? " · " + item.date : ""}</span>
+    <span>{item.upcoming ? "시행 예정 규정" : sourceKind[item.kind]}{item.company ? " · " + item.company : ""}
+      {item.date ? " · " + item.date : ""}{item.kind === "rule" && item.effectiveOn ? " · 시행 " + item.effectiveOn : ""}</span>
     <h3>{item.title}</h3>
     <p>{item.text}</p>
     {item.action && <p className="chat-source-action">{item.action}</p>}
@@ -204,8 +205,9 @@ function classifyIntent(question: string) {
   return "facts";
 }
 
-function LibraryAnswer({question, sources, cutoff, central, status, gemini, geminiPending}: {
+function LibraryAnswer({question, sources, cutoff, resolution, central, status, gemini, geminiPending}: {
   question: string; sources: ChatEvidence[]; cutoff: ReturnType<typeof chatQuery>["cutoff"];
+  resolution: ReturnType<typeof chatQuery>["resolution"];
   central?: CentralChat; status: "pending" | "ready" | "unavailable";
   gemini?: GeminiResult; geminiPending: boolean;
 }) {
@@ -220,10 +222,10 @@ function LibraryAnswer({question, sources, cutoff, central, status, gemini, gemi
   const main = aiSources.length ? aiSources : [first, companion].filter(item => item !== undefined);
   const supplemental = sources.filter(item => !main.includes(item));
   const dated = cutoff.state === "dated";
-  const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous";
+  const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
   const limited = gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule")));
-  const heading = dateError ? "판단 기준일 확인" : first
+  const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : first
     ? limited ? "자료 확인 · 공시 판단 보류" : first.decision?.title ?? "저장된 공시 근거로 확인한 내용"
     : status === "pending" ? "중앙 DB에서 근거 찾는 중"
     : status === "unavailable" ? "중앙 DB 조회를 완료하지 못했습니다"
@@ -233,7 +235,9 @@ function LibraryAnswer({question, sources, cutoff, central, status, gemini, gemi
     <article className="chat-answer" aria-labelledby="chat-library-title">
       <div className="chat-decision" data-level={first && !limited ? first.decision?.level ?? "priority" : "review"} aria-live="polite">
         <h2 id="chat-library-title">{heading}</h2>
-        {dated && <p><strong>판단 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료와 적용 규정을 표시합니다.</p>}
+        {dated && <p><strong>판단 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료를 표시합니다.</p>}
+        {resolution && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
+        {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
         {cutoff.state === "invalid" && <p>판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14.</p>}
         {cutoff.state === "ambiguous" && <p>질문에 기준일이 여러 개 있습니다. 날짜별로 한 번씩 질문해 주세요.</p>}
         {!first && !dateError && status === "ready" && <p>{dated
@@ -361,7 +365,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     </form>
     {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{useMilestone
       ? <MilestoneAnswer question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
-      : <LibraryAnswer question={submitted.question} cutoff={scope!.cutoff} sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}
+      : <LibraryAnswer question={submitted.question} cutoff={scope!.cutoff} resolution={scope!.resolution}
+        sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}
         gemini={plan} geminiPending={useGemini && !plan}/>}</EvidencePreviewScope>}
   </section>;
 }

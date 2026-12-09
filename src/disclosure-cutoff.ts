@@ -6,6 +6,22 @@ const datePrefix = /(?:(?:판단|검토|조회|검색)\s*기준일|(?:^|(?<=[.!?
 const dateToken = /(?<!\d)(20\d{2})(?:\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일|\s*([.\/-])\s*(\d{1,2})\s*\4\s*(\d{1,2}))(?!\d)/gu;
 const dateJoin = /^\s*(?:과|와|및|또는|부터|에서|[·,~～])\s*$/u;
 
+function calendarDate([, year, koreanMonth, koreanDay, , numericMonth, numericDay]: RegExpMatchArray) {
+  const date = [year, (koreanMonth ?? numericMonth).padStart(2, "0"),
+    (koreanDay ?? numericDay).padStart(2, "0")].join("-");
+  const calendar = new Date(date);
+  return Number.isFinite(calendar.getTime()) && calendar.toISOString().slice(0, 10) === date ? date : null;
+}
+
+export function mergerResolution(text: string) {
+  const matches = [...text.matchAll(dateToken)].filter(match =>
+    /(?:이사회\s*)?결의일\s*(?:은|는|이|[:=])?\s*$/u.test(text.slice(0, match.index))
+    || /^\s*(?:에\s*)?(?:이사회\s*)?결의/u.test(text.slice(match.index! + match[0].length)));
+  const dates = [...new Set(matches.map(calendarDate))];
+  if (dates.length) return dates.length === 1 ? dates[0] : null;
+  return /(?:이사회\s*)?결의일\s*(?:은|는|[:=])\s*\d/u.test(text) ? null : undefined;
+}
+
 export function disclosureCutoff(text: string): Cutoff {
   const datesInText = [...text.matchAll(dateToken)];
   const endOf = (match: RegExpMatchArray) => match.index! + match[0].length;
@@ -19,12 +35,7 @@ export function disclosureCutoff(text: string): Cutoff {
     const explicit = /(?:판단|검토|조회|검색)\s*기준일\s*(?:은|는|이|을|[:=]|\d|$)|(?:^|[.!?\n])\s*기준일\s*[:=]/u.test(text);
     return {state: explicit ? "invalid" : "none", text};
   }
-  const dates = matches.map(([, year, koreanMonth, koreanDay, , numericMonth, numericDay]) => {
-    const date = [year, (koreanMonth ?? numericMonth).padStart(2, "0"),
-      (koreanDay ?? numericDay).padStart(2, "0")].join("-");
-    const calendar = new Date(date);
-    return Number.isFinite(calendar.getTime()) && calendar.toISOString().slice(0, 10) === date ? date : null;
-  });
+  const dates = matches.map(calendarDate);
   if (dates.some(date => !date)) return {state: "invalid", text};
   if (new Set(dates).size > 1) return {state: "ambiguous", text};
 
