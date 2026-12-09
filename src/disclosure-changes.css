@@ -46,6 +46,23 @@
 .change-header h2 { margin-top: 4px; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.35; letter-spacing: -.055em; }
 .change-status { background: #edf5f1; color: var(--change-deep); border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 700; }
 
+.change-notice-section, .change-task-section { padding: 0 24px 18px; }
+.change-notice-section > h3, .change-task-section > h3 { margin-bottom: 8px; font-size: 14px; }
+.change-notices, .change-tasks {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.change-notices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.change-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.change-notices li, .change-tasks li { padding: 10px 12px; border: 1px solid var(--change-border); border-radius: 7px; }
+.change-notices time { display: block; color: var(--change-deep); font-size: 12px; font-weight: 700; }
+.change-notices h4, .change-tasks h4 { font-size: 14px; }
+.change-notices p, .change-tasks p { margin: 2px 0 5px; color: var(--change-muted); font-size: 12px; }
+.change-task-section { padding-top: 16px; border-bottom: 1px solid var(--change-border); }
+
 .change-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -72,6 +89,25 @@
 .change-step:last-child h3 { color: var(--change-deep); }
 .change-step p { flex: 1; color: var(--change-muted); font-size: 13px; line-height: 1.65; }
 .change-source { display: inline-flex; align-items: center; gap: 3px; color: var(--change-deep); font-size: 12px; font-weight: 650; }
+.change-evidence { align-self: stretch; min-width: 0; }
+.change-evidence summary {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--change-deep);
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 720;
+}
+.change-evidence summary::-webkit-details-marker { display: none; }
+.change-evidence[open] summary svg { transform: rotate(180deg); }
+.change-quotation { margin: 8px 0 0; padding: 9px 10px; background: #fff; border: 1px solid var(--change-border); border-radius: 6px; }
+.change-quotation strong, .change-quotation figcaption span { display: block; }
+.change-quotation strong { font-size: 12px; }
+.change-quotation figcaption span { color: var(--change-muted); font-size: 11px; }
+.change-quotation blockquote { margin: 7px 0; padding-left: 9px; border-left: 2px solid #79a99a; color: var(--ink); font-size: 13px; }
 
 .disclosure-changes .change-follow-up {
   display: flex;
@@ -99,6 +135,8 @@
 
 @media (max-width: 520px) {
   .change-header { padding: 16px; }
+  .change-notice-section, .change-task-section { padding-inline: 16px; }
+  .change-notices, .change-tasks { grid-template-columns: minmax(0, 1fr); }
   .change-step { padding: 12px; gap: 6px; }
   .change-step h3 { font-size: 15px; }
   .change-topics a { padding-inline: 10px; font-size: 12px; }

@@ -1,51 +1,204 @@
-type ChangeSource = { label: string; url: string };
-type ChangeStep = { title: string; detail: string; source?: ChangeSource };
+import preparation from "./company-preparation.json";
 
-export type DisclosureChange = {
+export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string };
+type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
+type ChangeNotice = { date: string; title: string; detail: string; evidence: ChangeEvidence[] };
+
+type DisclosureChange = {
   id: string;
   topic: string;
   company: string;
   title: string;
   status: string;
+  notices?: ChangeNotice[];
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
+  tasks?: ChangeStep[];
   followUp: string;
   detailHref: string;
 };
 
-const dividendNotice = {
-  label: "DART 배당 사전 안내 · 2. 주요내용",
-  url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801226&dcmNo=10921978&eleId=0&offset=0&length=0&dtd=HTML",
-};
+function evidence(label: string, location: string, excerpt: string, url: string): ChangeEvidence {
+  return { label, location, excerpt, url };
+}
+
+const ckdAssets = preparation.companies.find(company => company.id === "ckd")!;
+const treasuryForm = evidence("금감원 개정 신구조문대비표", "PDF 7쪽 · 제3-4-2조 작성지침",
+  "작성기준일까지 교환 청구되지 않은 자기주식이 있는 경우 보유현황에 포함하되 별도의 행으로 기재하고",
+  "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3#page=7");
+const treasuryRule = evidence("국가법령정보센터 · 대통령령 제36484호", "제176조의2 제6항 · 2026.06.30 시행 판본",
+  "‘사업연도말일을 기준으로 발행주식총수의 100분의 1 이상의 자기주식’을 ‘사업연도 말일을 기준으로 자기주식’으로 한다.",
+  "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=287509&efYd=20260630&ancYnChk=0&joNo=017602&urlMode=lsInfoP");
+const treasuryNotices: ChangeNotice[] = [
+  {
+    date: "2026-03-31",
+    title: "금융위 입법예고",
+    detail: "자기주식 공시 대상 확대안을 공개했다.",
+    evidence: [evidence("금융위원회 공고 제2026-239호", "2. 주요내용 다목 · 개정안",
+      "자기주식 보유현황·처리계획 공시 대상을 모든 상장회사로 변경(안 제176조의2제6항)",
+      "https://www.fsc.go.kr/po040301/view?noticeId=4140")],
+  },
+  {
+    date: "2026-06-23",
+    title: "국무회의 의결 안내",
+    detail: "금융위가 보유 상장사로 확대된 범위와 6월 30일 시행 예정일을 알렸다.",
+    evidence: [evidence("금융위 시행령 의결 보도자료", "3. 향후 계획 · 예정일",
+      "자본시장법 시행령은 공포일(6.30일)부터 바로 시행될 예정",
+      "https://www.fsc.go.kr/no010101/87169")],
+  },
+  {
+    date: "2026-06-30",
+    title: "개정 시행령·서식 시행",
+    detail: "1% 요건이 삭제됐고, 개정 서식에 미교환분의 기재 방법이 반영됐다.",
+    evidence: [treasuryRule, treasuryForm],
+  },
+];
+
+const ckdInitial = evidence("DART 종근당 최초 반기보고서", "2026.08.14 · I.4 주식의 총수 등 · 자기주식 보유현황",
+  "발행주식총수의 100분의 1이상에 해당하는 자기주식을 보유하고 있지 않으므로 자기주식 보유현황 기재를 생략합니다.",
+  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd");
+const ckdCorrection = evidence("DART 종근당 반기 정정표", "2026.10.22 · 정정사항 · 자기주식보고서 첨부 행",
+  "[첨부] 자기주식보고서 여 자기주식보고서 미첨부 (주1) 미첨부 (주2) 첨부",
+  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd");
+const holdInitial = evidence("DART 종근당홀딩스 최초 반기보고서", "2026.08.14 · I.4 주식의 총수 등 · 주식의 총수 현황",
+  "Ⅴ. 자기주식수 249,303 - 249,303",
+  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd");
+const holdCorrection = evidence("DART 종근당홀딩스 반기 정정표", "2026.10.12 · 정정사항 · 자기주식보고서 첨부 행",
+  "[첨부] 자기주식보고서 여 자기주식보고서 미첨부 (주1) 미첨부 (주2) 첨부",
+  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=1&offset=892&length=71768&dtd=dart4.xsd");
+
+const meetingDecree = evidence("상법 시행령", "제42조의2 · 2027.01.01 시행",
+  "최근 사업연도 말 현재의 자산총액이 2조원 이상인 상장회사를 말한다.",
+  "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20270101&joNo=004202&lsiSeq=288205&urlMode=lsInfoP");
+const meetingGuide = evidence("법무부 전자주주총회 가이드라인", "2026.11.25 공개 · PDF 8쪽 · 의무개최 대상 판단",
+  "자산총액 2조원은 상장회사 별도(개별) 재무제표를 기준으로 한다.",
+  "https://www.immigration.go.kr/bbs/moj/182/502351/download.do#page=8");
+const meetingTiming = evidence("법무부 전자주주총회 가이드라인", "PDF 8쪽 · 최초 적용 주주총회",
+  "그 이후 개최되는 임시주주총회 또는 차기 정기주주총회부터 위 의무가 적용된다고 봄이 상당하다.",
+  meetingGuide.url);
+const dividendNotice = evidence("DART 배당 사전 안내", "2025.12.12 · 2. 주요내용 · 정관 제42조 제2항",
+  "(변경 전) 매 결산기말(12월 31일) (변경 후) 이사회에서 정하는 날",
+  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801226&dcmNo=10921978&eleId=0&offset=0&length=0&dtd=HTML");
 
 export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   {
     id: "treasury",
-    topic: "자기주식보고서",
+    topic: "종근당 자기주식",
+    company: "종근당 · 2026년 반기보고서",
+    title: "미첨부 자기주식보고서를 추가하고 본문을 보완",
+    status: "정정 반영 확인",
+    notices: treasuryNotices,
+    steps: [
+      {
+        title: "교환사채 미교환분의 기재 범위 확인",
+        detail: "종근당은 반기 말 주식총수 표에 626,712주를 표시했지만, 자기주식 보유현황의 상세 기재와 보고서 첨부는 생략했다.",
+        evidence: [ckdInitial],
+      },
+      {
+        title: "1% 요건 삭제 및 미교환분 기재",
+        detail: "2026.06.30부터 자기주식 보유 상장회사로 작성 대상이 확대됐다. 개정 전 발행한 교환사채의 미교환 주식은 보유현황에 별도 행으로 기재한다.",
+        evidence: [treasuryRule, treasuryForm],
+      },
+      {
+        title: "종전 1% 기준을 들어 상세 기재 생략",
+        detail: "2026.08.14 최초 제출본은 교환대상 주식을 발행일에 처분한 것으로 보고, 1% 미만을 근거로 보유현황 기재를 생략했다.",
+        evidence: [ckdInitial, ckdCorrection],
+      },
+      {
+        title: "보고서 첨부 및 I.4 본문 정정",
+        detail: "2026.10.22 정정본에 자기주식보고서가 추가됐다. I.4 ‘주식의 총수 등’에서 자기주식 상세 기재도 보완됐다.",
+        evidence: [ckdCorrection],
+      },
+    ],
+    followUp: "다음 사업·반기보고서 작성 전 미교환 수량과 행사 가능기간을 대장과 대사하고, 보고서의 이사회 승인과 첨부를 확인한다.",
+    detailHref: "#cases-treasury",
+  },
+  {
+    id: "assets",
+    topic: "종근당 자산 2조원",
+    company: "종근당 · 결산과 주주총회 준비",
+    title: "자산 2조원 도달 시 주총·이사회 준비",
+    status: "도달 시나리오",
+    steps: [
+      {
+        title: "어떤 결산 수치로 판단할까",
+        detail: "전자주총 의무는 승인된 최근 사업연도 말 별도 결산을 확인한다. 분기 수치는 준비 일정에 활용한다.",
+        evidence: [meetingGuide],
+      },
+      {
+        title: "전자주총 제도 2027.01.01 시행",
+        detail: "적용 회사는 현장·전자 주총을 병행한다. 법무부 안내에 따르면 처음 2조원 이상인 별도 결산을 승인한 정기주총 뒤 첫 주총부터 적용한다.",
+        evidence: [meetingDecree, meetingTiming],
+      },
+      {
+        title: "확인한 별도 수치는 2조원 미만",
+        detail: "2025년 말 약 1조 7,869억원, 2026년 3분기 약 1조 8,616억원이다. 2026년 결산과 승인일은 후속 확인한다.",
+        evidence: [evidence("DART 종근당 사업보고서", "2025년 말 · 별도 재무상태표 · 단위 원",
+          "자산총계 1,786,937,713,807", ckdAssets.annualSeparateSource),
+        evidence("DART 종근당 3분기보고서", "2026년 3분기 · 요약별도재무정보 · 단위 백만원",
+          "자산총계 1,861,634 1,786,938 1,430,387", ckdAssets.source)],
+      },
+      {
+        title: "정관·소집공고·선임 안건 점검",
+        detail: "결산과 주총 승인일을 기록하고, 전자주총과 이사·감사위원 선임의 적용 기준을 구분해 각각 준비한다.",
+      },
+    ],
+    tasks: [
+      {
+        title: "전자주총 소집·운영",
+        detail: "운영규정과 이사회 소집결의·소집공고 초안을 준비하고, 원격 본인확인·질의·표결·장애 대응을 시험한다.",
+        evidence: [meetingTiming],
+      },
+      {
+        title: "집중투표와 정관",
+        detail: "대상 여부와 적용 소집 시점을 확인한다. 정관의 집중투표 배제 조항을 대조하고 대상 주총의 이사 선임 안건과 표결 방식을 준비한다.",
+        evidence: [evidence("상법", "제542조의7 제3항 · 집중투표 배제 제한",
+          "제2항의 상장회사는 제382조의2제1항에도 불구하고 정관으로 집중투표를 배제할 수 없다.",
+          "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974461"),
+        evidence("상법 시행령", "제33조 · 집중투표 대상 회사",
+          "최근 사업연도 말 현재의 자산총액이 2조원 이상인 상장회사를 말한다.",
+          "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=75811")],
+      },
+      {
+        title: "감사위원회와 분리선임",
+        detail: "감사위원회 설치 여부와 정관을 대조하고, 필요한 후보·분리선임 안건·의결권 산정표를 준비한다. 분리선임 인원은 시행일과 부칙을 함께 확인한다.",
+        evidence: [evidence("상법", "제542조의11 제1항 · 감사위원회",
+          "자산 규모 등을 고려하여 대통령령으로 정하는 상장회사는 감사위원회를 설치하여야 한다.",
+          "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974809"),
+        evidence("상법 시행령", "제37조 제1항 · 감사위원회 설치 대상",
+          "최근 사업연도 말 현재의 자산총액이 2조원 이상인 상장회사를 말한다.",
+          "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=75841")],
+      },
+      {
+        title: "이사회 구성과 후보추천",
+        detail: "독립이사 3명 이상·이사회 과반 요건, 후보추천위원회 설치, 이사회 성별 구성 적용 여부를 각각 확인한다.",
+        evidence: [evidence("상법", "제542조의8 제1항·제4항 · 독립이사와 후보추천위원회",
+          "독립이사는 3명 이상으로 하되, 이사 총수의 과반수가 되도록 하여야 한다.",
+          "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031757345"),
+        evidence("상법 시행령", "제34조 제2항 · 독립이사 관련 자산 기준",
+          "최근 사업연도 말 현재의 자산총액이 2조원 이상인 상장회사를 말한다.",
+          "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1026974537"),
+        evidence("자본시장법", "제165조의20 · 이사회의 성별 구성",
+          "이사회의 이사 전원을 특정 성(性)의 이사로 구성하지 아니하여야 한다.",
+          "https://www.law.go.kr/법령/자본시장과금융투자업에관한법률/제165조의20")],
+      },
+    ],
+    followUp: "결산 확정 후 조항별 자산 산정 범위·기준일·시행 부칙을 적용해 첫 적용 회의와 공시 일정을 확정한다.",
+    detailHref: "#rules-asset-threshold",
+  },
+  {
+    id: "treasury-holdings",
+    topic: "홀딩스 자기주식",
     company: "종근당홀딩스 · 2026년 반기보고서",
     title: "반기보고서에 자기주식보고서를 첨부",
     status: "정정 반영 확인",
+    notices: treasuryNotices,
     steps: [
-      {
-        title: "반기 말 보유분의 첨부 의무 확인",
-        detail: "기준일에 남아 있는 자기주식이 개정 기준의 보고 대상인지 확인해야 했다.",
-      },
-      {
-        title: "1% 요건 삭제",
-        detail: "2026.06.30 시행령 개정으로 반기 말·사업연도 말에 자기주식을 보유한 상장회사까지 자기주식보고서 작성 대상이 확대됐다.",
-        source: { label: "시행령 제176조의2 제6항", url: "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=287509&efYd=20260630&ancYnChk=0&joNo=017602&urlMode=lsInfoP" },
-      },
-      {
-        title: "자기주식보고서 미첨부",
-        detail: "2026.08.14 최초 반기보고서의 첨부 목록에 자기주식보고서가 없었다.",
-        source: { label: "DART 최초 반기보고서", url: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003989" },
-      },
-      {
-        title: "별도 첨부 추가",
-        detail: "2026.10.12 정정표에서 미첨부 상태가 첨부로 바뀌었고, 본문 ‘주식의 총수 등’도 함께 보완됐다.",
-        source: { label: "DART 정정표 · 첨부 변경", url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=1&offset=892&length=71768&dtd=dart4.xsd" },
-      },
+      { title: "반기 말 보유분의 첨부 의무 확인", detail: "기준일에 남아 있는 자기주식이 개정 기준의 보고 대상인지 확인해야 했다." },
+      { title: "1% 요건 삭제", detail: "반기 말·사업연도 말에 자기주식을 보유한 상장회사까지 작성 대상이 확대됐다.", evidence: [treasuryRule] },
+      { title: "자기주식보고서 미첨부", detail: "2026.08.14 최초본은 자기주식 249,303주를 표시했다. 첨부 누락은 이후 정정표에서 확인했다.", evidence: [holdInitial, holdCorrection] },
+      { title: "별도 첨부 추가", detail: "2026.10.12 정정표에서 첨부 추가와 본문 ‘주식의 총수 등’ 보완을 확인했다.", evidence: [holdCorrection] },
     ],
-    followUp: "첨부 반영은 확인했다. 상세표 합계 행의 주식 종류와 교환사채 권리행사 종료일은 원문과 별도로 대조한다.",
+    followUp: "첨부 반영은 확인했다. 상세표의 주식 종류와 교환사채 권리행사 종료일은 원문과 별도로 대조한다.",
     detailHref: "#cases-treasury",
   },
   {
@@ -56,24 +209,19 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     status: "후속 공시 확인",
     steps: [
       {
-        title: "연말 기준일을 두 권리에 적용할지 확인",
-        detail: "12월 31일 기준일 신고는 정기주총 의결권 행사를 위한 것이었다. 결산배당의 기준일은 별도로 확인해야 했다.",
-        source: { label: "DART 기준일 신고 · 3. 설정 사유", url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801213&dcmNo=10921946&eleId=0&offset=0&length=0&dtd=HTML" },
+        title: "연말 기준일이 적용되는 권리 확인",
+        detail: "12월 31일 기준일 신고는 정기주총 의결권 행사를 위한 것이었다.",
+        evidence: [evidence("DART 기준일 신고", "2025.12.12 · 3. 설정 사유",
+          "제71기 정기주주총회 의결권 행사를 위한 권리주주 확정",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801213&dcmNo=10921946&eleId=0&offset=0&length=0&dtd=HTML")],
       },
-      {
-        title: "결산기 말에서 이사회 결정일로",
-        detail: "정관 제42조 제2항이 바뀌어 결산배당 기준일을 매 결산기 말에서 이사회가 별도로 정하는 날짜로 변경했다.",
-        source: dividendNotice,
-      },
-      {
-        title: "배당기준일은 추후 결정 예정",
-        detail: "2025.12.12에는 제71기 배당기준일을 추후 이사회에서 결정한다고 사전 안내했다. 주총 의결권 기준일은 같은 날 별도로 신고했다.",
-        source: dividendNotice,
-      },
+      { title: "결산기 말에서 이사회 결정일로", detail: "정관 제42조 제2항에 따라 이사회가 배당기준일을 별도로 정한다.", evidence: [dividendNotice] },
+      { title: "배당기준일은 추후 결정 예정", detail: "2025.12.12에는 배당기준일을 추후 결정한다고 안내하고, 주총 의결권 기준일을 별도로 신고했다.", evidence: [dividendNotice] },
       {
         title: "3월 31일을 배당기준일로 별도 공시",
         detail: "2026.02.25 배당 결정 공시에서 배당기준일 2026.03.31을 확인했다. 주총 의결권 기준일은 2025.12.31이었다.",
-        source: { label: "DART 현금·현물배당 결정 · 6번", url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML" },
+        evidence: [evidence("DART 현금·현물배당 결정", "2026.02.25 · 6. 배당기준일", "6. 배당기준일 2026-03-31",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML")],
       },
     ],
     followUp: "다음 결산에도 배당기준일 결정·공고, 배당안 공시, 주총 결과를 각각 확인한다.",
@@ -86,24 +234,27 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     title: "합병 공시에 공정가액 산정 근거를 기재",
     status: "개정 서식 적용 예시",
     steps: [
-      {
-        title: "개정 전 결의의 공시와 새 서식 대조",
-        detail: "2026.12.07 이사회에서 결의한 합병을 종전 제출 사례로 삼아, 개정 이후 결의에 필요한 기재 항목을 확인했다.",
-      },
+      { title: "개정 전 결의의 공시와 새 서식 대조", detail: "2026.12.07 결의한 합병을 종전 제출 사례로 삼아 개정 이후 필요한 기재 항목을 비교했다." },
       {
         title: "공정가액 산정과 공시 기준 변경",
         detail: "2026.12.09부터 이사회에서 결의하는 대상 합병에는 주식가격·자산가치·수익가치 등을 종합한 공정가액 기준을 적용한다.",
-        source: { label: "금융위 고시 제2026-50호", url: "https://www.fsc.go.kr/po040200/88327" },
+        evidence: [evidence("금융위 고시 제2026-50호", "1. 개정사유",
+          "합병 등의 가액 산정방식을 “시가”가 아닌 “공정가액” 기준으로 변경",
+          "https://www.fsc.go.kr/po040200/88327")],
       },
       {
         title: "기준시가와 본질가치로 합병비율 산정",
-        detail: "종전 제출본은 메디포스트에 기준시가, 이뮤니크에 본질가치를 적용한 산출 근거를 5번에 기재했다.",
-        source: { label: "DART 기존 회사합병 결정 · 5번", url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261207000380&dcmNo=11693071&eleId=2&offset=3377&length=36480&dtd=dart4.xsd" },
+        detail: "종전 제출본은 메디포스트에 기준시가, 이뮤니크에 본질가치를 적용한 근거를 5번에 기재했다.",
+        evidence: [evidence("DART 기존 회사합병 결정", "2026.12.07 · 5. 합병비율 산출근거",
+          "합병법인(메디포스트(주), 코스닥 상장)은 기준시가를, 피합병법인(이뮤니크(주), 비상장)은 본질가치",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261207000380&dcmNo=11693071&eleId=2&offset=3377&length=36480&dtd=dart4.xsd")],
       },
       {
         title: "회사별 고려 요소와 미반영 사유를 명시",
-        detail: "새로 결의하는 대상 합병은 개정 서식 5번에 회사별 고려 가치, 산정 방법·시점, 미반영 사유와 합병비율의 연결 근거를 기재한다.",
-        source: { label: "금감원 개정 별지 · PDF 558쪽", url: "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=558" },
+        detail: "개정 서식에 회사별 고려 가치, 산정 방법·시점과 미반영 사유를 기재하고 합병비율과 연결한다.",
+        evidence: [evidence("금감원 개정 별지 제38-44호", "PDF 558쪽 · 5. 합병비율 산출근거",
+          "주식가격 · 자산가치 · 수익가치 · 기타 평가가치 · 법인가치",
+          "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5#page=558")],
       },
     ],
     followUp: "메디포스트 공시는 종전 기준 적용 사례다. 개정 서식 적용 여부는 대상 거래의 이사회 결의일로 판단한다.",

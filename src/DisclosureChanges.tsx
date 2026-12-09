@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, CircleAlert, FileCheck, FileText } from "lucide-react";
-import { disclosureChanges } from "./disclosure-changes";
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
+import { disclosureChanges, type ChangeEvidence } from "./disclosure-changes";
 import "./disclosure-changes.css";
 
 const steps = [
@@ -19,6 +19,18 @@ function readHash() {
   return window.location.hash;
 }
 
+function ChangeEvidenceDetails({ sources, context }: { sources: ChangeEvidence[]; context: string }) {
+  return <details className="change-evidence">
+    <summary aria-label={`${context} 근거 보기`}><ChevronDown size={15} aria-hidden="true" />근거 보기</summary>
+    {sources.map(source => <figure className="change-quotation" key={`${source.url}-${source.location}`}>
+      <figcaption><strong>{source.label}</strong><span>{source.location}</span></figcaption>
+      <blockquote>{source.excerpt}</blockquote>
+      <a className="change-source" href={source.url} target="_blank" rel="noopener noreferrer"
+        aria-label={`${source.label} 원문 열기`}>원문 열기<ArrowUpRight size={14} aria-hidden="true" /></a>
+    </figure>)}
+  </details>;
+}
+
 export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const selected = disclosureChanges.find(change => hash === `#changes-${change.id}`) ?? disclosureChanges[0];
@@ -32,7 +44,7 @@ export default function DisclosureChanges() {
       >{change.topic}</a>)}
     </nav>
 
-    <article className="change-overview" aria-labelledby="change-title">
+    <article className="change-overview" key={selected.id} aria-labelledby="change-title">
       <header className="change-header">
         <div>
           <p>{selected.company}</p>
@@ -41,6 +53,18 @@ export default function DisclosureChanges() {
         <span className="change-status">{selected.status}</span>
       </header>
 
+      {selected.notices && <section className="change-notice-section" aria-labelledby="change-notice-title">
+        <h3 id="change-notice-title">기관 안내와 시행</h3>
+        <ol className="change-notices">
+          {selected.notices.map(notice => <li key={notice.date}>
+            <time dateTime={notice.date}>{notice.date.replaceAll("-", ".")}</time>
+            <h4>{notice.title}</h4>
+            <p>{notice.detail}</p>
+            <ChangeEvidenceDetails context={notice.title} sources={notice.evidence} />
+          </li>)}
+        </ol>
+      </section>}
+
       <ol className="change-steps">
         {selected.steps.map((step, index) => {
           const { label, icon: Icon } = steps[index];
@@ -48,12 +72,21 @@ export default function DisclosureChanges() {
             <div className="change-step-label"><Icon size={17} aria-hidden="true" />{label}</div>
             <h3>{step.title}</h3>
             <p>{step.detail}</p>
-            {step.source && <a className="change-source" href={step.source.url} target="_blank" rel="noopener noreferrer">
-              {step.source.label}<ArrowUpRight size={14} aria-hidden="true" />
-            </a>}
+            {step.evidence && <ChangeEvidenceDetails context={label} sources={step.evidence} />}
           </li>;
         })}
       </ol>
+
+      {selected.tasks && <section className="change-task-section" aria-labelledby="change-task-title">
+        <h3 id="change-task-title">2조원 도달 시 준비사항</h3>
+        <ul className="change-tasks">
+          {selected.tasks.map(task => <li key={task.title}>
+            <h4>{task.title}</h4>
+            <p>{task.detail}</p>
+            {task.evidence && <ChangeEvidenceDetails context={task.title} sources={task.evidence} />}
+          </li>)}
+        </ul>
+      </section>}
 
       <footer className="change-follow-up">
         <div><h3>담당자 확인</h3><p>{selected.followUp}</p></div>
