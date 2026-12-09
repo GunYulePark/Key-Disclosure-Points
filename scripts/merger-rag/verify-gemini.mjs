@@ -59,7 +59,7 @@ if (!key) {
         throw new Error('public_smoke_fixture_unavailable');
       }
       const start = performance.now();
-      const draft = await draftWithGemini(review, {key});
+      const draft = await draftWithGemini(review, {key, timeoutMs: 75_000});
       const milliseconds = Math.round(performance.now() - start);
       if (draft.status !== 'generated') {
         const failure = draft.reason ?? draft.status;
