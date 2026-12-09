@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 2026-12-09 — 무료 Gemini 키 검증
+
+- 개발 비교 작업은 AI Studio에서 무료 등급을 확인한 키가 GitHub에 전달된 키와 일치할 때만 Gemini 생성 요청을 시작한다. 비교 전용 Secret을 추가로 지원한다.
+
 ## 2026-12-09 — 합병 공시 Gemini 초안
 
 - Gemini 3.8 Flash를 기본 초안 모델로 연결했다. 점검 항목마다 응답에 들어 있는 근거를 확인하고 API 실패 시 기본 점검을 계속 표시한다. 기존 GitHub Secret으로 Flash와 Flash-Lite를 비교하는 개발 전용 작업을 추가했다. [실행과 평가](RAG_DESIGN.md#gemini-초안과-공개자료-비교)
