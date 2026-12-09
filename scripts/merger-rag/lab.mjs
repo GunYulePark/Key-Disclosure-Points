@@ -160,8 +160,9 @@ function buildChecks(input, era, search) {
   const focus = new Set([...search.hybrid, ...search.related]);
   if (era === 'old') {
     add('종전 판본 적용', '입력한 결의일에는 종전 규정을 적용합니다. 공시일이 바뀌었거나 거래조건 변경으로 새 결의가 있었다면 결의 이력을 대조합니다.', 'transition');
-    if (focus.has('old-pricing')) add('거래 유형별 가격 기준', '계열 여부와 상장 여부를 확인해 종전 산식을 선택합니다.', 'old-pricing');
-    if (focus.has('old-appraisal')) add('외부평가 대상과 감사 절차', '종전 시행령의 거래 유형별 평가 요건과 감사 동의 또는 감사위원회 의결을 대조합니다.', 'old-appraisal');
+    add('이사회 의견서와 첨부 확인', '결의 전 작성한 이사회 의견서의 목적·기대효과, 가액·거래조건과 이사 전원의 서명 또는 기명날인을 확인하고 실제 공시 첨부를 대조합니다.', 'old-board');
+    add('거래 유형별 가격 기준', '계열 여부와 상장 여부를 확인해 종전 산식을 대조합니다.', 'old-pricing');
+    add('외부평가 대상과 감사 절차', '종전 시행령의 거래 유형별 평가 요건과 감사 동의 또는 감사위원회 의결을 대조합니다.', 'old-appraisal');
     return items;
   }
   add('개정 판본 적용', '입력한 결의일의 거래에는 개정 규정이 적용됩니다. 공정가액 산정 근거와 이사회 의견서를 대조합니다.', 'transition', 'fair-value', 'board-opinion');

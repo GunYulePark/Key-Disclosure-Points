@@ -1,6 +1,7 @@
 import {useState, type FormEvent} from "react";
 import {GitBranch, Search} from "lucide-react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
+import filingCases from "./merger-filing-cases.json";
 import "./merger-rag.css";
 
 type Fact = "yes" | "no" | "unknown";
@@ -45,6 +46,35 @@ function EvidenceCard({card}: {card: Card}) {
     <EvidenceToggle preview={{title: card.title, location: card.location, note: {label: "공식 자료 대조 요약", text: card.body},
       links: [{label: card.source_label, url: card.source_url}]}}/>
   </article>;
+}
+
+function FilingCases() {
+  return <details className="merger-rag-trace">
+    <summary>실제 합병 공시와 정정 사례</summary>
+    <EvidencePreviewScope>
+      {filingCases.map(filing => <article key={filing.company} className="merger-rag-card">
+        <span>{filing.status} · 결의 {filing.decisionDate}</span>
+        <h3>{filing.company}</h3>
+        <p>{filing.summary}</p>
+        <p><strong>{filing.impact}</strong> · {filing.action}</p>
+        <div className="merger-rag-evidence">
+          {filing.evidence.map(source => <EvidenceToggle key={source.url} label={source.label} preview={{
+            title: `${filing.company} · ${source.label}`, location: source.location,
+            links: [{label: "DART 원문", url: source.url}],
+          }}/>)}
+        </div>
+      </article>)}
+      <div className="merger-rag-evidence">
+        <EvidenceToggle label="기업공시서식 기준" preview={{title: "기업공시서식 작성기준(2026.11.13. 시행)",
+          location: "제12-2-2조 · PDF 269쪽(인쇄 263쪽) / 별지 제38-44호 목록 · PDF 392쪽(인쇄 386쪽)",
+          links: [
+            {label: "외부평가 기재 기준", url: "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=ec1655e433d04a708565d4faa646b394&fileSn=4#page=269"},
+            {label: "회사합병 결정 서식 목록", url: "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=ec1655e433d04a708565d4faa646b394&fileSn=4#page=392"},
+          ],
+        }}/>
+      </div>
+    </EvidencePreviewScope>
+  </details>;
 }
 
 function Checklist({result}: {result: Checked}) {
@@ -159,5 +189,6 @@ export default function MergerRagPilot() {
     {error && <p role="alert" className="merger-rag-error">{error}</p>}
     {result && (result.status === "review" ? <Checklist result={result}/> :
       <p role="status" className="merger-rag-hint">{result.message}</p>)}
+    <FilingCases/>
   </section>;
 }

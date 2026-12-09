@@ -1,0 +1,42 @@
+[
+  {
+    "company": "메디포스트 · 이뮤니크",
+    "decisionDate": "2026-12-07",
+    "status": "첨부정정",
+    "summary": "메디포스트는 기준시가, 이뮤니크는 본질가치를 적용했다. 메디포스트가 이뮤니크 보통주의 80.45%를 보유했고 합병신주를 발행하는 거래로, 본문에 예일회계법인의 외부평가를 기재했다.",
+    "action": "제출 전 계약서 날인본과 별도 첨부된 평가의견서·이사회 의견서를 각각 확인한다. 12월 8일 정정 대상은 날인 전 계약서다.",
+    "impact": "첨부 판본 확인",
+    "evidence": [
+      {"label": "최초 공시 본문", "location": "회사합병 결정 · 5. 합병비율 산출근거, 6. 외부평가에 관한 사항, 14. 이사회결의일", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261207000380&dcmNo=11693071&eleId=2&offset=3377&length=36480&dtd=dart4.xsd"},
+      {"label": "외부평가 첨부", "location": "12월 7일 첨부 · 외부평가기관의평가의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000380&dcmNo=11693073"},
+      {"label": "이사회 의견서", "location": "12월 7일 첨부 · 이사회의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000380&dcmNo=11693076"},
+      {"label": "계약서 정정표", "location": "12월 8일 첨부정정 · 정정사항 · 첨부문서_계약서", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000352&dcmNo=11694641&eleId=1&offset=616&length=2886&dtd=dart4.xsd"}
+    ]
+  },
+  {
+    "company": "카카오 · 카카오인베스트먼트",
+    "decisionDate": "2026-08-21",
+    "status": "기재정정",
+    "summary": "지분 전부를 보유하고 신주를 발행하지 않는 구조로, 본문은 종전 시행령에 따라 외부평가 미해당으로 기재했다. 이사회 의견서는 최초 공시의 첨부 목록에서 확인된다.",
+    "action": "정정 시 본문 일정과 변경계약을 함께 대조한다. 12월 8일 정정에서 합병기일은 2027년 2월 1일에서 3월 1일로 변경됐고, 공시 본문의 이사회 결의일은 8월 21일이다.",
+    "impact": "일정 변경 대조",
+    "evidence": [
+      {"label": "외부평가·결의일", "location": "12월 8일 기재정정 본문 · 6. 외부평가에 관한 사항, 14. 이사회결의일", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000125&dcmNo=11693708&eleId=3&offset=24908&length=75416&dtd=dart4.xsd"},
+      {"label": "합병일정 정정표", "location": "12월 8일 기재정정 · 정정사항 · 10. 합병일정", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261208000125&dcmNo=11693708&eleId=1&offset=625&length=21454&dtd=dart4.xsd"},
+      {"label": "최초 이사회 의견서", "location": "8월 21일 첨부 · 이사회의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260821000052&dcmNo=11544683"}
+    ]
+  },
+  {
+    "company": "HLB생명과학 · HLB",
+    "decisionDate": "2026-11-19",
+    "status": "정정명령",
+    "summary": "11월 19일 본문은 외부평가가 법상 요구되지 않는다고 기재하면서, 당사회사가 자발적으로 받은 외부평가를 18번 항목으로 안내한다. 12월 8일 공시는 중요 누락 또는 허위 기재를 이유로 한 정정명령의 부과를 확인한다.",
+    "action": "정정명령을 우선 검토한다. 공개 명령문에 세부 항목이 특정될 때까지 누락 위치와 필요한 변경 범위를 보류한다.",
+    "impact": "높음 · 정정명령",
+    "evidence": [
+      {"label": "최초 공시 본문", "location": "11월 19일 회사합병 결정 · 6. 외부평가에 관한 사항, 14. 이사회결의일, 18. 기타 투자판단과 관련한 중요사항", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261119000371&dcmNo=11666802&eleId=2&offset=3370&length=213758&dtd=dart4.xsd"},
+      {"label": "최초 이사회 의견서", "location": "11월 19일 첨부 · 이사회의견서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000371&dcmNo=11666805"},
+      {"label": "감독당국 정정명령", "location": "12월 8일 정정명령부과 · 정정 명령 부과 및 근거 법규", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100012"}
+    ]
+  }
+]

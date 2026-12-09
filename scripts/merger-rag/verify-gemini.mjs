@@ -6,10 +6,14 @@ import {defaultDraftModel, draftWithGemini} from './optional-draft.mjs';
 
 const profiles = [
   {
-    label: 'Previous rules',
-    question: '계열사 합병에서 외부평가기관과 공시 사항을 검토합니다.',
-    eventDate: '2026-12-08', affiliated: 'yes', whollyOwnedNoShares: 'unknown',
-    expected: [{title: '종전 판본 적용', cite: 'transition', terms: [/종전|기존|개정\s*전|구\s*규정/]}],
+    label: 'Medipost filing, previous rules',
+    question: '메디포스트와 이뮤니크 합병의 기준시가, 외부평가와 이사회 의견서를 검토합니다.',
+    eventDate: '2026-12-07', affiliated: 'yes', whollyOwnedNoShares: 'no',
+    expected: [
+      {title: '종전 판본 적용', cite: 'transition', terms: [/종전|기존|개정\s*전|구\s*규정/]},
+      {title: '이사회 의견서와 첨부 확인', cite: 'old-board', terms: [/이사회\s*의견서/, /첨부|공시|제출/]},
+      {title: '외부평가 대상과 감사 절차', cite: 'old-appraisal', terms: [/외부\s*평가/, /감사/]},
+    ],
   },
   {
     label: 'Revised rules, exception unconfirmed',
