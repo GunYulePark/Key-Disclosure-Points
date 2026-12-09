@@ -31,9 +31,9 @@
       }
     ],
     "checks": [
-      {"company": "ckd", "action": "3분기 본문은 626,712주·4.54%와 EB 주석을 반영했다. 다음 사업·반기 제출 전 미교환 잔량과 행사 가능 기간을 대장과 대사하고, 보유 시 이사회 승인 및 보고서 첨부를 확인한다.", "sources": [{"label": "종근당 3분기 주식의 총수", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd"}]},
-      {"company": "hold", "action": "3분기 공시의 자기주식 249,303주·4.98%를 대장과 대사한다. 다음 사업·반기 제출 시 첨부 조건을, 분기에는 보유처분계획 변동에 따른 별도 첨부 조건을 확인한다.", "sources": [{"label": "종근당홀딩스 3분기 주식의 총수", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd"}]},
-      {"company": "kb", "action": "3분기 공시는 자기주식 관련 해당사항 없음으로 기재했다. 다음 기준일에 보유 여부를 재확인하고, 보유가 생기면 보고서 종류별 기재·첨부 조건을 적용한다.", "sources": [{"label": "경보제약 3분기 주식의 총수", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=7&offset=32232&length=9624&dtd=dart4.xsd"}]}
+      {"company": "ckd", "reportPeriod": "3분기", "reportYear": "2026", "action": "3분기 본문은 626,712주·4.54%와 EB 주석을 반영했다. 다음 사업·반기 제출 전 미교환 잔량과 행사 가능 기간을 대장과 대사하고, 보유 시 이사회 승인 및 보고서 첨부를 확인한다.", "sources": [{"label": "종근당 3분기 주식의 총수", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd"}]},
+      {"company": "hold", "reportPeriod": "3분기", "reportYear": "2026", "action": "3분기 공시의 자기주식 249,303주·4.98%를 대장과 대사한다. 다음 사업·반기 제출 시 첨부 조건을, 분기에는 보유처분계획 변동에 따른 별도 첨부 조건을 확인한다.", "sources": [{"label": "종근당홀딩스 3분기 주식의 총수", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd"}]},
+      {"company": "kb", "reportPeriod": "3분기", "reportYear": "2026", "action": "3분기 공시는 자기주식 관련 해당사항 없음으로 기재했다. 다음 기준일에 보유 여부를 재확인하고, 보유가 생기면 보고서 종류별 기재·첨부 조건을 적용한다.", "sources": [{"label": "경보제약 3분기 주식의 총수", "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=7&offset=32232&length=9624&dtd=dart4.xsd"}]}
     ]
   },
   {

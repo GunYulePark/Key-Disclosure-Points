@@ -15,6 +15,28 @@ test("connects a company's requested reporting period to the reviewed attachment
   assert.match(matches[0].text, /첨부 예외.*626,712주/);
   assert.ok(matches.some(item => item.kind === "rule" && item.links.some(source => source.url.includes("fsc.go.kr"))));
   assert.ok(matches.filter(item => item.kind === "fact").every(item => item.company === "종근당"));
+  assert.ok(matches.every(item => !item.reportPeriod || item.reportPeriod === "3분기"));
+});
+
+test("keeps a prior half-year correction out of single-quarter evidence", () => {
+  const half = search("종근당홀딩스 2026년 반기 자기주식보고서는 다시 정정해야 해?");
+  const quarter = search("종근당홀딩스 2026년 3분기 자기주식보고서는 정정해야 해?");
+  assert.equal(half[0]?.id, "hold-2026-06-30");
+  assert.match(half[0].text, /정정본에 자기주식보고서 첨부 확인/);
+  assert.equal(quarter[0]?.id, "hold-2026-09-30");
+  assert.ok(quarter.every(item => item.reportPeriod !== "반기"));
+  assert.ok(quarter.every(item => !item.text.includes("ckd_legacy_exemption")));
+  const comparison = search("종근당홀딩스 2026년 반기와 3분기 자기주식보고서 첨부 비교");
+  assert.ok(comparison.some(item => item.id === "hold-2026-06-30"));
+  assert.ok(comparison.some(item => item.id === "hold-2026-09-30"));
+});
+
+test("preserves exact receipt lookup while filtering another report year", () => {
+  const future = search("종근당홀딩스 2027년 3분기 자기주식보고서 있어?");
+  assert.ok(future.every(item => item.reportYear !== "2026"));
+  assert.ok(future.every(item => item.id !== "treasury-hold"));
+  const exact = search("종근당홀딩스 2027년 3분기 원문 20261116002123");
+  assert.deepEqual(exact.map(item => item.id), ["20261116002123"]);
 });
 
 test("distinguishes company names, actual governance indicators and asset preparation", () => {
