@@ -41,12 +41,30 @@
       "error": "source_or_processing_failed",
       "updatedAt": "2026-12-08T17:13:59+09:00",
       "analysisDate": "2026-12-08"
+    },
+    "notice-general-452-49edf33eafc4": {
+      "id": "notice-general-452-49edf33eafc4",
+      "title": "기업공시서식 작성기준(2026.11.13. 시행)",
+      "signature": "bacfbb7afbdca23c3dc6bdec2ff5f49ad36f45b203b250a3b57b94fee62ec799",
+      "status": "failed",
+      "error": "unsupported_attachment_format",
+      "updatedAt": "2026-12-09T16:36:32+09:00",
+      "analysisDate": "2026-12-09"
+    },
+    "filing-20261030800726-8adc2b2e127b": {
+      "id": "filing-20261030800726-8adc2b2e127b",
+      "title": "영업(잠정)실적(공정공시)",
+      "signature": "76219cd89b5612d416a0738cf3e94ca8096ea9bbf09a8abe3d6858eaef10ff63",
+      "status": "failed",
+      "error": "dart_sections_unavailable",
+      "updatedAt": "2026-12-09T16:37:06+09:00",
+      "analysisDate": "2026-12-09"
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-08T17:13:08+09:00",
+  "lastAttemptAt": "2026-12-09T16:36:32+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -64,7 +82,7 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "notice-general-452-49edf33eafc4",
+  "nextTaskId": "filing-20261030800523-1ed383fb9bf6",
   "usage": {
     "month": "2026-12",
     "reservedUSD": 0.1051,
