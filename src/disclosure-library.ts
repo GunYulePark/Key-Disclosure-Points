@@ -8,7 +8,7 @@ import preparation from "./company-preparation.json";
 import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
-import { datedDisclosureEvidence, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
+import { datedDisclosureEvidence, disclosureKnowledgeDate, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -97,11 +97,15 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const observedResolution = topics.has("merger-fair-value")
     ? observedMergerDate(cutoff.text, cutoff.state === "dated" ? cutoff.date : mergerKnowledgeDate) : undefined;
   const resolution = requestedResolution === undefined ? observedResolution : requestedResolution;
-  const historical = cutoff.state !== "none" || resolution !== undefined
+  const meetingScenario = topics.has("electronic-meeting") && /가정|라면|다면/u.test(cutoff.text);
+  const dividendCorrection = topics.has("dividend") && /정정|6\s*주/u.test(cutoff.text);
+  const undatedScope = resolution ? mergerKnowledgeDate : meetingScenario || dividendCorrection ? disclosureKnowledgeDate : undefined;
+  const knowledgeDate = cutoff.state === "dated" ? cutoff.date : cutoff.state === "none" ? undatedScope : undefined;
+  const historical = cutoff.state !== "none" || resolution !== undefined || knowledgeDate !== undefined
     || (/\b20\d{2}\s*년\s*(당시|시점|기준으로|기준일)/u.test(plain) && year < snapshot.asOf.slice(0, 4));
   const listingOnly = topics.size === 0 && /접수번호|원문\s*링크|보고서\s*링크|공시\s*목록/.test(plain);
   return {companies: companies.length ? companies : requested === "all" ? [] : [requested],
-    topics, terms, periods, year, historical, cutoff, resolution, listingOnly};
+    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, listingOnly};
 }
 
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -252,7 +256,7 @@ export const publicEvidence: ChatEvidence[] = [
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []) {
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
-  const cutoff = query.cutoff.state === "dated" ? query.cutoff.date : query.resolution ? mergerKnowledgeDate : undefined;
+  const cutoff = query.knowledgeDate;
   const filings = [...new Map([...snapshot.filings, ...extraFilings].map(item => [item.receipt_no, item])).values()]
     .filter(item => !/철회|취소/.test(item.remarks ?? ""));
   const listings: ChatEvidence[] = filings.map(item => {

@@ -4,10 +4,13 @@ import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 
 const {outputFiles} = await build({
-  entryPoints: [fileURLToPath(new URL("../src/disclosure-library.ts", import.meta.url))],
+  stdin: {
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions";',
+    resolveDir: fileURLToPath(new URL(".", import.meta.url)),
+  },
   bundle: true, write: false, platform: "node", format: "esm",
 });
-const {chatQuery, searchDisclosureLibrary} = await import(
+const {chatQuery, searchDisclosureLibrary, reviewDisclosureDecision} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -131,4 +134,56 @@ test("a named merger links its original or follow-up disclosure as of that date"
   assert.ok(later.some(item => item.id.startsWith("merger-old-")));
   assert.ok(!later.some(item => item.kind === "example" && !item.company?.includes("메디포스트")));
   assert.equal(chatQuery(scope, "all").resolution, "2026-12-07");
+});
+
+const decide = (question, company = "all") =>
+  reviewDisclosureDecision(chatQuery(question, company), searchDisclosureLibrary(question, company));
+
+test("a published merger resolution gives a scoped decision and a transition source dated to the cutoff", () => {
+  const before = "2026-08-21 기준 카카오 합병의 이사회 결의와 적용 기준은?";
+  assert.match(decide(before).title, /종전 기준/);
+  assert.ok(!links(searchDisclosureLibrary(before)).some(url => url.includes("lsId=010513")));
+  assert.ok(!decide(before).details.some(detail => detail.text.includes("12월 9일")));
+
+  const old = "2026-12-09 기준 메디포스트 합병에는 개정 공정가액을 적용하나요?";
+  assert.match(decide(old).title, /종전 기준/);
+  assert.match(decide(old).details[0].text, /2026-12-07/);
+  assert.ok(links(searchDisclosureLibrary(old)).some(url => url.includes("lsId=010513")));
+
+  const current = "이사회 결의일 2026-12-09. 합병 공정가액을 적용할 판본은?";
+  assert.match(decide(current).title, /개정 기준/);
+  assert.equal(decide(current).details[0].label, "질문에 제시된 결의일");
+
+  const conflicting = "2026-12-09 기준 메디포스트 합병 이사회 결의일 2026-12-09라고 보면?";
+  assert.equal(decide(conflicting).title, "이사회 결의일 대조 필요");
+  const noResolution = "2026-12-09 기준 이사회에서 확정하기 전인 합병의 적용 판본은?";
+  assert.equal(decide(noResolution), undefined);
+});
+
+test("the electronic meeting scenario applies the annual approval and keeps assumed amounts out of actual facts", () => {
+  const base = "판단 기준일 2026-12-09. 종근당 전자주주총회 의무는? ";
+  const after = amount => base + "가정상 2026년 말 별도 확정 자산이 처음 " + amount +
+    "이고 2027년 3월 26일 정기주총에서 결산을 승인한다면?";
+  const over = decide(after("2.05조 원"));
+  assert.match(over.title, /승인 후 첫 주총/);
+  assert.match(over.details[0].text, /17,869\.38/);
+  assert.match(over.details[1].text, /20,500억 원.*2027-03-26.*그 이후 첫 임시 또는 정기주총/);
+  assert.match(decide(after("2조 원")).title, /승인 후 첫 주총/);
+  assert.match(decide(after("2조 500억 원")).details[1].text, /20,500억 원/);
+  assert.match(decide(after("19,999.99억 원")).title, /기준 미달/);
+  assert.match(decide(after("1.9조 원 또는 2조 원")).title, /가정 확인/);
+  assert.match(decide(base + "가정상 2026년 말 별도 확정 자산이 처음 2.05조 원이라면?").title, /적용 주총 확인 필요/);
+  assert.match(decide(base + "가정상 2026년 3분기 별도 확정 자산이 처음 2.05조 원이라면?").title, /가정 확인/);
+});
+
+test("dividend O/X keeps a later filing rule and the next preparation date out of the original filing decision", () => {
+  const subject = " 종근당홀딩스 2026년 기업지배구조보고서 배당 O/X와 6주 전 공시로 정정해야 하는지?";
+  const later = decide("2026-12-09 기준" + subject);
+  assert.equal(later.title, "현금배당 예측가능성 · O");
+  assert.match(later.details[1].text, /2026-11-06.*정정할 사유가 없습니다/);
+  assert.match(later.details[2].text, /2027-02-12까지/);
+  const prior = decide("2026-11-05 기준" + subject);
+  assert.equal(prior.details.length, 1);
+  assert.equal(decide("2026-05-31 기준" + subject), undefined);
+  assert.equal(decide("2026-12-09 기준" + subject.replace("2026년 기업", "2027년 기업")), undefined);
 });

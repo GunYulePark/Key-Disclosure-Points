@@ -3,6 +3,7 @@ import { Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { chatCompanies, chatQuery, searchDisclosureLibrary, type ChatCompany, type ChatEvidence, type ChatFiling } from "./disclosure-library";
+import { reviewDisclosureDecision } from "./disclosure-decisions";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -205,12 +206,13 @@ function classifyIntent(question: string) {
   return "facts";
 }
 
-function LibraryAnswer({question, sources, cutoff, resolution, central, status, gemini, geminiPending}: {
-  question: string; sources: ChatEvidence[]; cutoff: ReturnType<typeof chatQuery>["cutoff"];
-  resolution: ReturnType<typeof chatQuery>["resolution"];
+function LibraryAnswer({question, sources, scope, central, status, gemini, geminiPending}: {
+  question: string; sources: ChatEvidence[]; scope: ReturnType<typeof chatQuery>;
   central?: CentralChat; status: "pending" | "ready" | "unavailable";
   gemini?: GeminiResult; geminiPending: boolean;
 }) {
+  const {cutoff, resolution, knowledgeDate} = scope;
+  const decision = reviewDisclosureDecision(scope, sources);
   const aiSources = (gemini?.plan?.ids ?? []).flatMap(id => {
     const match = sources.find(item => item.id === id && (item.kind === "rule" || item.kind === "fact" || item.kind === "example"));
     return match ? [match] : [];
@@ -219,24 +221,26 @@ function LibraryAnswer({question, sources, cutoff, resolution, central, status, 
     ?? sources.find(item => item.kind === "central") ?? sources[0];
   const companion = first?.kind === "fact" ? sources.find(item => item.kind === "rule")
     : first?.kind === "rule" ? sources.find(item => item.kind === "fact") : undefined;
-  const main = aiSources.length ? aiSources : [first, companion].filter(item => item !== undefined);
+  const selected = decision?.evidenceIds.flatMap(id => sources.filter(item => item.id === id)) ?? [];
+  const main = selected.length ? selected : aiSources.length ? aiSources : [first, companion].filter(item => item !== undefined);
   const supplemental = sources.filter(item => !main.includes(item));
   const dated = cutoff.state === "dated";
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
-  const limited = gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
-    first.kind === "example" || (dated && first.kind === "rule")));
-  const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : first
+  const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
+    first.kind === "example" || (dated && first.kind === "rule"))));
+  const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : decision?.title ?? (first
     ? limited ? "자료 확인 · 공시 판단 보류" : first.decision?.title ?? "저장된 공시 근거로 확인한 내용"
     : status === "pending" ? "중앙 DB에서 근거 찾는 중"
     : status === "unavailable" ? "중앙 DB 조회를 완료하지 못했습니다"
-    : dated ? "판단 보류 · 기준일의 근거 부족" : "이 질문에 답할 저장 근거가 부족합니다";
+    : dated ? "판단 보류 · 기준일의 근거 부족" : "이 질문에 답할 저장 근거가 부족합니다");
   return <div className="chat-turn">
     <p className="chat-question" aria-label="입력한 질문">{question}</p>
     <article className="chat-answer" aria-labelledby="chat-library-title">
-      <div className="chat-decision" data-level={first && !limited ? first.decision?.level ?? "priority" : "review"} aria-live="polite">
+      <div className="chat-decision" data-level={decision?.level ?? (first && !limited ? first.decision?.level ?? "priority" : "review")} aria-live="polite">
         <h2 id="chat-library-title">{heading}</h2>
         {dated && <p><strong>판단 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료를 표시합니다.</p>}
-        {resolution && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
+        {!dated && knowledgeDate && <p><strong>공개 자료 확인 범위 {knowledgeDate}</strong></p>}
+        {resolution && !decision && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
         {cutoff.state === "invalid" && <p>판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14.</p>}
         {cutoff.state === "ambiguous" && <p>질문에 기준일이 여러 개 있습니다. 날짜별로 한 번씩 질문해 주세요.</p>}
@@ -244,6 +248,7 @@ function LibraryAnswer({question, sources, cutoff, resolution, central, status, 
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
+        {decision?.details.map(detail => <p key={detail.label}><strong>{detail.label}</strong> · {detail.text}</p>)}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
       {(first || status !== "ready") && <div className="chat-answer-body">
@@ -365,7 +370,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     </form>
     {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{useMilestone
       ? <MilestoneAnswer question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
-      : <LibraryAnswer question={submitted.question} cutoff={scope!.cutoff} resolution={scope!.resolution}
+      : <LibraryAnswer question={submitted.question} scope={scope!}
         sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}
         gemini={plan} geminiPending={useGemini && !plan}/>}</EvidencePreviewScope>}
   </section>;

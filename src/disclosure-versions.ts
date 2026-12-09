@@ -11,8 +11,12 @@ const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=
 const priorGovernance = {
   availableOn: "2025-12-08", effectiveOn: "2025-12-15", effectiveBefore: "2026-11-06",
 };
-const currentGovernance = {availableOn: "2026-11-05", effectiveOn: priorGovernance.effectiveBefore};
-const meetingRule = {availableOn: "2026-07-21", effectiveOn: "2027-01-01", showUpcoming: true};
+export const governanceRevision = {availableOn: "2026-11-05", effectiveOn: priorGovernance.effectiveBefore};
+export const electronicMeetingRule = {availableOn: "2026-07-21", effectiveOn: "2027-01-01", showUpcoming: true};
+export const mergerTransition = {
+  availableOn: "2026-09-08", effectiveOn: merger.effectiveOn,
+  source: source("법률 제21908호 부칙 제1·2조 · 시행일과 이사회 결의 적용례", merger.sources.act.url),
+};
 const oldMerger = {availableOn: "2024-11-26", effectiveOn: "2024-11-26", effectiveBefore: merger.effectiveOn};
 const newMerger = {availableOn: merger.effectiveOn, effectiveOn: merger.effectiveOn};
 const meetingAct = source("상법 시행령 제42조의2 · 2027.01.01 시행",
@@ -25,7 +29,7 @@ const ruleVersions: ChatEvidence[] = [
     action: "이미 제출한 보고서는 당시 판본의 핵심지표 O/X와 그 근거를 확인하세요.",
     links: [source("KIND 종전 핵심지표 표 PDF 11쪽", governance.supplementary[2].url + "#page=11"),
       source("KIND 종전 세부원칙 1-4 PDF 21쪽", governance.supplementary[2].url + "#page=21")]},
-  {id: "governance-current-dividend", kind: "rule", topic: "dividend", relatedTopics: ["governance"], ...currentGovernance,
+  {id: "governance-current-dividend", kind: "rule", topic: "dividend", relatedTopics: ["governance"], ...governanceRevision,
     title: "개정 KRX 기준 · 배당 핵심지표와 6주 전 공시", location: "핵심지표 표 PDF 11쪽 · 세부원칙 1-4(3)·(4) PDF 21쪽",
     keywords: ["배당", "6주", "예측가능성"],
     text: "현금배당 예측가능성 O/X는 공시된 핵심지표 표를 먼저 대조한다. 세부원칙 1-4의 정기배당 결정 6주 전 공시 여부와 표 1-4-1의 예측가능성 제공일을 따로 기재한다.",
@@ -33,19 +37,19 @@ const ruleVersions: ChatEvidence[] = [
     links: [source("KIND 개정 전문 PDF 21쪽 · 세부원칙 1-4", governance.guide + "#page=21"),
       source("KIND 개정 전문 PDF 11쪽 · 핵심지표 표", governance.guide + "#page=11"),
       source("KIND 개정 통보 · 시행일 및 적용대상", governance.kindNotice)]},
-  {id: "governance-current-format", kind: "rule", topic: "governance", ...currentGovernance,
+  {id: "governance-current-format", kind: "rule", topic: "governance", ...governanceRevision,
     title: "개정 기업지배구조보고서 · 핵심지표 O/X와 작성 항목", location: "개정 전문 PDF 11·14–23쪽",
     text: "2026년 11월 6일 이후 제출분은 핵심지표 표의 비교 열을 직전 보고서로 작성한다. 세부원칙에는 사업보고서 제출과 주총, 전자주총, 배당과 자기주식의 작성 항목이 추가·보완됐다.",
     action: "회사별 핵심지표는 실제 제출본의 O/X를 사용하고, 새 작성 항목은 적용되는 제출본에 반영하세요.",
     links: [source("KIND 개정 전문 PDF 11쪽 · 핵심지표 표", governance.guide + "#page=11"),
       source("KIND 개정 통보 · 적용대상", governance.kindNotice)]},
-  {id: "electronic-meeting-act", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...meetingRule,
+  {id: "electronic-meeting-act", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...electronicMeetingRule,
     title: "전자주주총회 · 시행일과 2조 원 요건", location: "상법 제542조의14 제1·2항 · 상법 시행령 제42조의2",
     keywords: ["시행일", "2조", "의무"],
     text: "전자주주총회 제도 시행일은 2027년 1월 1일이다. 해당 제도에서 최근 사업연도 말 자산총액 2조 원 이상 상장회사는 병행 개최 의무 대상이다.",
     action: "정관의 개최방식, 소집통지, 전자 출석과 표결을 준비하세요.",
     links: [meetingAct]},
-  {id: "electronic-meeting-first-agm", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...meetingRule,
+  {id: "electronic-meeting-first-agm", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...electronicMeetingRule,
     availableOn: "2026-11-25", title: "별도 자산 2조 원 · 전자주총 최초 적용 회의", location: "법무부 가이드라인 인쇄 5쪽 · 적용 기준 및 시기",
     keywords: ["별도", "최초", "승인", "첫", "2조"],
     text: "법무부는 별도·개별 자산을 사용하고, 처음 2조 원에 도달한 결산 재무제표를 승인한 정기주총 이후의 첫 주총부터 적용한다고 안내한다.",
@@ -58,7 +62,7 @@ const ruleVersions: ChatEvidence[] = [
     keywords: ["서식", "주요사항보고서", "공정가액", "12월 9일"],
     text: "2026년 12월 9일 이후 결의한 대상 합병은 공정가액을 적용한다. 제38-44호의 5번 합병비율, 6번 외부평가, 13번 매수가격 평가, 14번 이사회 의견, 15번 특수관계인 이해관계를 해당 조건별로 작성한다.",
     action: "이사회 의견서와 해당 외부평가보고서를 첨부하세요. 계열 거래에서 외부평가를 받으면 감사·감사위원회의 선정 의견서도 확인하세요.",
-    links: [merger.sources.act, merger.sources["filing-form"], merger.sources["fsc-final"]]},
+    links: [mergerTransition.source, merger.sources["filing-form"], merger.sources["fsc-final"]]},
   {id: "merger-prior-form", kind: "rule", topic: "merger-fair-value", ...oldMerger,
     availableOn: "2026-11-13", effectiveOn: "2026-11-13",
     title: "종전 회사합병 결정 · 11월 13일 시행 서식",
@@ -79,7 +83,7 @@ const formerMergerRules: ChatEvidence[] = merger.nodes.filter(node => node.era =
   id: "merger-" + node.id, kind: "rule", topic: "merger-fair-value", ...oldMerger,
   title: node.title, text: node.text, keywords: node.terms,
   location: node.location,
-  action: "이사회 결의일과 실제 접수·정정일을 대조하세요. 2026년 12월 9일 전 결의에는 종전 적용례를 확인합니다.",
+  action: "이사회 결의일과 실제 접수·정정일을 대조하고, 결의일에 시행 중인 규정을 확인하세요.",
   links: [merger.sources.old,
     source("금융위원회 종전 합병제도 안내", "https://www.fsc.go.kr/no010101/83426")],
 }));
@@ -95,9 +99,9 @@ function dividendAt(cutoff: string): ChatEvidence[] {
       location: confirmed ? "정기주총 결과 · 이익배당" : "현금·현물배당 결정 · 1주당 배당금",
       text: "1주당 " + paid.perShareWon.toLocaleString("ko-KR") + "원. 배당결정 공시일 " + paid.disclosedOn
         + (confirmed ? ", 주총 확정일 " + paid.confirmedOn + ", 배당기준일 " + paid.recordDate + "." : ". 주총 확정은 별도로 확인합니다."),
-      action: confirmed && cutoff >= currentGovernance.effectiveOn && cutoff < "2027-03-26"
-        ? "2027년 제출 준비 · 직전 정기주총일(" + paid.confirmedOn + ")을 기준으로 6주 전 확인일은 "
-          + nextAnnualDividendReference(paid.confirmedOn) + "입니다. 다음 결산배당 결정의 실제 공시일을 확인하세요."
+      action: confirmed && cutoff >= governanceRevision.effectiveOn && cutoff < "2027-03-26"
+        ? "2027년 제출 준비 · 직전 정기주총일(" + governance.pastAgmOn + ")을 기준으로 6주 전 확인일은 "
+          + nextAnnualDividendReference(governance.pastAgmOn) + "입니다. 다음 결산배당 결정의 실제 공시일을 확인하세요."
         : "배당액 공시·확정과 배당기준일을 각각 증빙하세요.",
       links: [source("DART 배당결정", paid.decisionUrl),
         ...(confirmed ? [source("DART 주주총회 결과", paid.meetingUrl)] : []),
@@ -133,6 +137,7 @@ const mergerFirstFilings = [
 ];
 
 export const mergerKnowledgeDate = merger.verifiedThrough;
+export const disclosureKnowledgeDate = "2026-12-09";
 
 function namedMergerCases(text: string) {
   const compact = text.replace(/\s+/g, "");
@@ -162,5 +167,10 @@ function mergerFilingsAt(cutoff: string, question: string): ChatEvidence[] {
 }
 
 export function datedDisclosureEvidence(cutoff: string, question: string): ChatEvidence[] {
-  return [...ruleVersions, ...formerMergerRules, ...dividendAt(cutoff), ...assetsAt(cutoff), ...mergerFilingsAt(cutoff, question)];
+  const rules = [...ruleVersions, ...formerMergerRules].map(rule => {
+    if (rule.topic !== "merger-fair-value" || cutoff < mergerTransition.availableOn ||
+        rule.links.some(link => link.url === mergerTransition.source.url)) return rule;
+    return {...rule, links: [...rule.links, mergerTransition.source]};
+  });
+  return [...rules, ...dividendAt(cutoff), ...assetsAt(cutoff), ...mergerFilingsAt(cutoff, question)];
 }

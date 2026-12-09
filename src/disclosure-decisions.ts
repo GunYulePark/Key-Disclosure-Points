@@ -1,0 +1,147 @@
+import type {ChatEvidence, chatQuery} from "./disclosure-library";
+import {annualApprovalDate} from "./disclosure-cutoff";
+import {electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
+import {nextAnnualDividendReference} from "./governance-dates";
+import governance from "./governance-krx.json";
+import indicators from "./governance-indicators.json";
+import preparation from "./company-preparation.json";
+
+export type DisclosureDecision = {
+  title: string;
+  details: {label: string; text: string}[];
+  evidenceIds: string[];
+  level: "priority" | "review";
+};
+
+type Query = ReturnType<typeof chatQuery>;
+const trillionThresholdInEok = 20_000;
+const amountFormat = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 6});
+
+function mergerDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (!query.knowledgeDate || !query.resolution || !/합병/u.test(query.cutoff.text)) return;
+  const current = query.resolution >= mergerTransition.effectiveOn;
+  const rule = sources.find(item => current
+    ? item.id.startsWith("merger-final-")
+    : item.id === "merger-prior-form" || item.id.startsWith("merger-old-"));
+  const filed = sources.find(item => item.id.startsWith("merger-observed-") &&
+    (!query.observedResolution || item.text.includes(query.observedResolution)));
+  if (query.observedResolution && query.observedResolution !== query.resolution) {
+    return {title: "이사회 결의일 대조 필요", level: "review", evidenceIds: filed ? [filed.id] : [],
+      details: [{label: "결의일", text: "질문에 제시된 " + query.resolution + "과 공개된 " + query.observedResolution
+        + "이 다릅니다. 적용 판본을 정하기 전에 어느 결의에 관한 질문인지 확인하세요."}]};
+  }
+  if (!rule) return;
+  const transitionAvailable = query.knowledgeDate >= mergerTransition.availableOn;
+  const eventLabel = query.observedResolution ? "공시에서 확인한 결의일" : "질문에 제시된 결의일";
+  const timing = current ? " 개정 공정가액 규정의 시행일 당일 또는 이후입니다."
+    : transitionAvailable ? " 개정 공정가액 규정 시행 전의 결의이므로 종전 판본을 적용합니다."
+    : " 기준일까지 확인 가능한 종전 합병 규정을 적용합니다.";
+  const details = [{label: eventLabel, text: query.resolution + "." + timing}];
+  if (filed?.action && query.observedResolution) details.push({label: "공시 점검", text: filed.action});
+  return {
+    title: current ? "합병 적용 판본 · 개정 기준" : "합병 적용 판본 · 종전 기준",
+    level: query.observedResolution ? "priority" : "review",
+    details, evidenceIds: filed && query.observedResolution ? [rule.id, filed.id] : [rule.id],
+  };
+}
+
+function scenarioAssets(text: string) {
+  const mark = /가정상|가정하면|가정하여|가정으로|가정[:：]/u.exec(text);
+  const scenario = mark ? text.slice(mark.index + mark[0].length) : text;
+  if (!mark && !/라면|다면|경우/u.test(scenario)) return undefined;
+  const matches = [...scenario.matchAll(
+    /(?:별도|개별)\s*(?:(?:확정|결산)\s*){0,2}자산(?:총액)?\s*(?:이|은|는|[:=])?\s*(?:처음(?:으로)?\s*|최초로?\s*)?(?:(?<trillion>[\d,]+(?:\.\d{1,6})?)\s*조(?:\s*(?<remainder>[\d,]+(?:\.\d{1,6})?)\s*억)?|(?<eok>[\d,]+(?:\.\d{1,6})?)\s*억)\s*원?/gu
+  )];
+  if (matches.length !== 1) return {state: "incomplete" as const};
+  const [match] = matches;
+  const {trillion, remainder, eok} = match.groups!;
+  const trailing = scenario.slice(match.index + match[0].length);
+  const amounts = [trillion, remainder, eok].filter(value => value !== undefined);
+  if (amounts.some(value => !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,6})?$/u.test(value))
+      || /^\s*(?:이상|이하|초과|미만|[~～+\-]|(?:에서|내지|또는|이나|과|와|부터)\s*\d)/u.test(trailing)) {
+    return {state: "incomplete" as const};
+  }
+  const fiscalEnds = [...new Set([...scenario.matchAll(/(20\d{2})\s*년\s*(?:연도\s*)?(?:결산|말)/gu)]
+    .map(([, year]) => year + "-12-31"))];
+  if (fiscalEnds.length > 1 || (!fiscalEnds.length && !/사업연도\s*말|연말|별도\s*(?:확정\s*)?결산\s*자산/u.test(scenario))) {
+    return {state: "incomplete" as const};
+  }
+  const numeric = (value: string | undefined) => Number(value?.replaceAll(",", "") ?? "0");
+  const assetEok = numeric(trillion) * 10_000 + numeric(remainder) + numeric(eok);
+  if (!Number.isFinite(assetEok) || assetEok <= 0) return {state: "incomplete" as const};
+  const approval = annualApprovalDate(scenario);
+  const fiscalEnd = fiscalEnds[0];
+  const approvalOn = approval && (!fiscalEnd || approval > fiscalEnd) ? approval : undefined;
+  const firstCrossing = /처음|최초/u.test(match[0]);
+  return {state: "identified" as const, assetEok, fiscalEnd, approvalOn, firstCrossing};
+}
+
+function meetingDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (!query.topics.has("electronic-meeting") || !query.knowledgeDate || query.companies.length !== 1) return;
+  const [company] = query.companies;
+  const asset = sources.find(item => item.id === "assets-dated-" + company);
+  const rule = sources.find(item => item.id === "electronic-meeting-first-agm");
+  const companyAssets = preparation.companies.find(item => item.id === company)?.assets;
+  if (!asset || !rule || !companyAssets) return;
+  const evidenceIds = [asset.id, rule.id];
+  const detailActual = {label: "확인된 결산",
+    text: "2025년 말 별도 자산은 " + amountFormat.format(companyAssets.separatePrior / 100)
+      + "억 원입니다. 다음 결산과 그 승인 여부는 해당 사업보고서와 주총 결과로 확인하세요."};
+  const scenario = scenarioAssets(query.cutoff.text);
+  if (!scenario) return {title: "전자주총 의무 · 다음 확정 결산 확인", details: [detailActual], evidenceIds, level: "review"};
+  if (scenario.state === "incomplete") {
+    return {title: "전자주총 가정 확인 · 별도 결산 자산 필요", details: [detailActual,
+      {label: "가정 입력", text: "사업연도 말 별도·개별 확정 자산을 금액 하나로 적고, 해당 결산을 승인할 정기주총일을 알려주세요."}],
+      evidenceIds, level: "review"};
+  }
+  const scenarioAmount = "별도 확정 자산 " + amountFormat.format(scenario.assetEok) + "억 원";
+  if (scenario.assetEok < trillionThresholdInEok) {
+    return {title: "전자주총 가정 · 자산 2조 원 기준 미달", details: [detailActual,
+      {label: "질문 속 가정", text: scenarioAmount + "은 이 결산의 법정 자산 기준에 미달합니다."}],
+      evidenceIds, level: "review"};
+  }
+  const firstCrossing = scenario.firstCrossing || (scenario.fiscalEnd === "2026-12-31" &&
+    companyAssets.separatePrior / 100 < trillionThresholdInEok);
+  if (!scenario.approvalOn || !firstCrossing) {
+    return {title: "전자주총 가정 · 최초 적용 주총 확인 필요", details: [detailActual, {label: "질문 속 가정",
+      text: scenarioAmount + "으로 자산 기준을 충족합니다. 처음 기준을 충족한 결산인지와 그 결산의 승인 정기주총일을 확인하세요."}],
+      evidenceIds, level: "review"};
+  }
+  const firstMeeting = scenario.approvalOn < electronicMeetingRule.effectiveOn
+    ? "제도 시행일인 " + electronicMeetingRule.effectiveOn + "부터, 그 결산 승인 이후 처음 열리는 주총이 적용 대상입니다."
+    : scenario.approvalOn + " 정기주총에서 결산을 승인하면 그 이후 첫 임시 또는 정기주총부터 적용됩니다.";
+  return {title: "전자주총 가정 · 결산 승인 후 첫 주총부터", level: "review", evidenceIds, details: [
+    detailActual, {label: "질문 속 가정", text: scenarioAmount + "으로 처음 2조 원에 도달하고 " + firstMeeting},
+    {label: "준비", text: "최초 적용 회의의 소집공고와 원격 출석·질의·표결, 장애 대응을 준비하세요."},
+  ]};
+}
+
+function dividendDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (!query.topics.has("dividend") || !query.knowledgeDate || query.companies.length !== 1) return;
+  const [company] = query.companies;
+  const text = query.cutoff.text;
+  const requestedReport = /\b(20\d{2})\s*년(?:도)?\s*(?:(?:제출|공시)(?:한|분)?\s*)?(?:기업\s*)?지배구조\s*보고서/u.exec(text)?.[1];
+  if (requestedReport && Number(requestedReport) !== indicators.submissionYear) return;
+  const filed = sources.find(item => item.id === "governance-ox-" + company);
+  const rule = sources.find(item => item.id === "governance-current-dividend" || item.id === "governance-prior-dividend");
+  const indicator = indicators.rows.find(row => row.label === "현금배당 예측가능성 제공")?.values[company];
+  if (!filed?.date || !rule || !indicator) return;
+  const details = [{label: "공시된 핵심지표", text: filed.date + " 제출본의 현금배당 예측가능성은 " + indicator + "입니다."}];
+  const evidenceIds = [filed.id, rule.id];
+  const dividend = sources.find(item => item.id === "dividend-dated-" + company);
+  if (filed.date < governanceRevision.effectiveOn && rule.id === "governance-current-dividend") {
+    details.push({label: "기존 보고서의 정정",
+      text: "6주 전 공시 항목은 " + governanceRevision.effectiveOn + " 이후 제출분부터 적용합니다. 이 개정 항목만으로 기존 제출본을 정정할 사유가 없습니다. 당시 기준의 중요 누락·오기는 별도로 점검하세요."});
+    if (dividend && governance.pastAgmOn <= query.knowledgeDate) {
+      const due = nextAnnualDividendReference(governance.pastAgmOn);
+      const timing = query.knowledgeDate <= due ? "까지의 실제 배당결정 공시 여부를 기록하고" : "까지 공시했는지 해당 공시 이력을 확인하고";
+      details.push({label: "2027년 제출 준비", text: due + timing + " 표 1-4-1에 예측가능성 제공일을 기재하세요."});
+      evidenceIds.push(dividend.id);
+    }
+  }
+  return {title: "현금배당 예측가능성 · " + indicator, level: "priority", details, evidenceIds};
+}
+
+export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]) {
+  return mergerDecision(query, sources) ?? meetingDecision(query, sources) ?? dividendDecision(query, sources);
+}
