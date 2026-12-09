@@ -6,6 +6,10 @@
 
 ## 최우선 기능 — 공시 수정 탐지와 일반 GPT 비교
 
+집 PC 미리보기에서 종근당홀딩스 배당·주총 공시의 세 시점 비교를 마쳤다. 개발판 근거와 일반 ChatGPT에 준 공식 문서의 판본을 대조했다. 같은 PC의 비교 자료는 `.local/compare-home-2026-12-09/`에 있다. `scripts/resume-dev.ps1 -Action Pages`로 챗봇을 열고 `node scripts/check-comparison-sources.mjs .local/compare-home-2026-12-09/cases.json`으로 출처 일치를 다시 점검할 수 있다. [집 PC 비교 기록](DEVELOPMENT_STATUS.md#2026-12-09--집-pc-개발-재개와-배당-공시-답변-비교)
+
+다음 비교는 개발판에 미등록된 실제 사례를 우선한다. 기준일별 원문 항목을 점검하고, 답변을 보기 전에 필수 판단·과잉 정정·정확한 근거 위치의 채점 기준을 확정한다. 담당자 검토 시간은 원문 찾기부터 판단 기록까지 측정한다. 개발 배포나 운영 변경은 기존 승인 범위를 따른다.
+
 여러 공시 유형의 시범 질문 8건으로 검색 근거를 먼저 점검했다. 첫 공개 사례 비교에서는 종근당홀딩스 반기보고서의 최초 제출일과 정정일을 각각 물었다. 개발판 검색은 첫 질문에 기준일 이후 정정본을 제시했다. 기준일별 공개 발췌를 받은 일반 ChatGPT는 최초일에 첨부 미확인, 정정일에 첨부 완료를 각각 답했다. 담당자 승인 점수와 일반 GPT 대비 개선폭은 미측정이다. [첫 비교 기록](DEVELOPMENT_STATUS.md#2026-12-09--일반-chatgpt와-공시-챗봇의-첫-공개-사례-비교)
 
 로컬 검색 재현은 `node scripts/check-disclosure-search.mjs .local/disclosure-search-cases.json`으로 실행한다. 파일은 JSON 배열이고 각 레코드에 고유한 `id`, `question`, 필요하면 `company`(`all`/`ckd`/`hold`/`kb`)와 `first`(첫 결과 ID), `expect`·`exclude`(포함·제외할 ID 배열), `sourceUrls`(실제 원문 링크 배열) 또는 `empty`를 둔다. 검색 점검은 개발용이다. 시범 데이터와 검토 결과는 승인된 비공개 경로에서 전달하고 Git에는 재현 도구와 집계만 기록한다.
