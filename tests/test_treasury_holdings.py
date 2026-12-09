@@ -80,6 +80,34 @@ class TreasuryHoldingsTests(unittest.TestCase):
         with self.assertRaisesRegex(CollectionError, 'regular_report_validity_unconfirmed'):
             discovered_cases([listed(remarks='철')])
 
+    def test_initial_stock_and_attachment_are_checked_at_the_original_receipt_date(self):
+        revised = '20270401000900'
+        spec, = discovered_cases([listed(), listed(revised, '[기재정정]사업보고서 (2026.12)')])
+        source = pages(stock_page(), notes_page())
+        dates = [(RECEIPT, '2027.03.19', ''), (revised, '2027.04.01', '[정정]')]
+        attachment = ('<select id="att"><option value="null">첨부문서 선택</option>'
+                      f'<option value="rcpNo={RECEIPT}&amp;dcmNo=103">2027.04.01 [추가] 자기주식보고서</option></select>')
+        revised_stock = {**STOCK, 'rcpNo': revised, 'dcmNo': '102'}
+        revised_notes = {**NOTES, 'rcpNo': revised, 'dcmNo': '102'}
+        correction = {**revised_stock, 'text': '정 정 신 고 (보고)', 'eleId': '1'}
+        for number in [RECEIPT, revised]:
+            family = ''.join(f'<option value="rcpNo={receipt}" {"selected" if receipt == number else ""}>'
+                             f'{posted} {marker} 사업보고서</option>' for receipt, posted, marker in dates)
+            sections = toc(STOCK) if number == RECEIPT else toc(revised_stock) + toc(revised_notes) + toc(correction)
+            source[report_url(number)] = (f'<title>종근당/사업보고서/2027.03.19</title>'
+                                          f'<select id="family">{family}</select>' + attachment + sections).encode()
+        source[viewer_url(revised_stock)] = stock_page('120', '880').encode()
+        source[viewer_url(revised_notes)] = notes_page().encode()
+
+        result = review_case(spec, source.__getitem__)
+        self.assertEqual(result['initialAsOf']['shares'], 100)
+        self.assertEqual(result['initialAsOf']['stockSource']['url'], viewer_url(STOCK))
+        self.assertEqual(result['initialAsOf']['state'], 'correction_candidate')
+        self.assertIsNone(result['initialAsOf']['attachment'])
+        self.assertEqual(result['holdings']['shares'], 120)
+        self.assertEqual(result['latest']['attachment']['postedOn'], '2027-04-01')
+        self.assertEqual(result['latestCorrectionUrl'], viewer_url(correction))
+
     def test_validated_zero_requires_explicit_no_applicable_note(self):
         stock = stock_page('-', '1,000', note='<p>나. 자기주식</p><p>해당사항 없습니다.</p>')
         self.assertEqual(self.analyze(stock, notes_page())['status'], 'none')

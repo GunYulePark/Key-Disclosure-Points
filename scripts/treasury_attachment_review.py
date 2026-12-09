@@ -11,7 +11,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode
 
 from collector import COMPANIES, KST, ROOT, CollectionError, collect_filings, decode, digest, fetch, write_json
-from treasury_holdings import review_holdings
+from dart_sections import nodes, viewer_url
+from treasury_holdings import compact, review_holdings, section, stock_count
 
 EFFECTIVE = date(2026, 6, 30)
 MAIN = 'https://dart.fss.or.kr/dsaf001/main.do?'
@@ -185,7 +186,7 @@ def review_case(spec, request=fetch):
     kind = spec['kind']
     label = REPORT_NAMES[kind]
     period_end = date.fromisoformat(spec['periodEnd'])
-    current_raw = request(report_url(initial))
+    initial_raw = current_raw = request(report_url(initial))
     versions, attachments, initial_hash = read_listing(current_raw, initial, company, label)
     if initial != min(versions):
         raise ValueError('initial_receipt_mismatch')
@@ -226,6 +227,27 @@ def review_case(spec, request=fetch):
                     and all(item['postedOn'] > versions[initial].isoformat() for item in attachments)):
                 initial_state, latest_state = 'historical_missing', 'reflected'
 
+    historical_evidence = {}
+    if discovered is not None and latest != initial:
+        initial_stock, initial_source = section(nodes(decode(initial_raw)), r'\d+\.\s*주식의총수(?:등)?', initial, request)
+        initial_shares, _, stock_issue = stock_count(initial_stock, period_end)
+        if not stock_issue and initial_shares is not None:
+            initial_held = True if initial_shares > 0 else None
+            as_of_state, as_of_attachment = assess(
+                kind, period_end, versions[initial], initial_held, attachments,
+                same_day_corrections=same_day_correction,
+            )
+            historical_evidence['initialAsOf'] = {
+                'state': as_of_state, 'shares': initial_shares, 'stockSource': initial_source,
+                'attachment': as_of_attachment,
+            }
+        correction_urls = {
+            viewer_url(node) for node in nodes(decode(current_raw))
+            if node['rcpNo'] == latest and compact(node['text']) == '정정신고(보고)'
+        }
+        if len(correction_urls) == 1:
+            historical_evidence['latestCorrectionUrl'] = correction_urls.pop()
+
     def evidence(receipt, state, attachment, source_hash):
         return {'receipt': receipt, 'date': versions[receipt].isoformat(), 'state': state,
                 'url': report_url(receipt), 'attachment': attachment, 'listingSha256': source_hash}
@@ -235,7 +257,7 @@ def review_case(spec, request=fetch):
             'initial': evidence(initial, initial_state, initial_attachment, initial_hash),
             'latest': evidence(latest, latest_state, latest_attachment, current_hash),
             'versions': [{'receipt': number, 'date': versions[number].isoformat(), 'url': report_url(number)}
-                         for number in sorted(versions)]}
+                         for number in sorted(versions)], **historical_evidence}
 
 
 def main():

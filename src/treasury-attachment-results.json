@@ -85,7 +85,17 @@
           "date": "2026-10-22",
           "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500"
         }
-      ]
+      ],
+      "initialAsOf": {
+        "state": "correction_candidate",
+        "shares": 626712,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd",
+          "sha256": "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7"
+        },
+        "attachment": null
+      },
+      "latestCorrectionUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd"
     },
     {
       "id": "hold-2026-06-30",
@@ -160,7 +170,17 @@
           "date": "2026-10-12",
           "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000414"
         }
-      ]
+      ],
+      "initialAsOf": {
+        "state": "correction_candidate",
+        "shares": 249303,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd",
+          "sha256": "68eefc4165feb5f32bbd72f2b7e95eb555fe3941cd9bdadfb4913057d6c44095"
+        },
+        "attachment": null
+      },
+      "latestCorrectionUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=1&offset=892&length=71768&dtd=dart4.xsd"
     },
     {
       "id": "kb-2026-06-30",
@@ -266,7 +286,17 @@
           "date": "2026-11-16",
           "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002243"
         }
-      ]
+      ],
+      "initialAsOf": {
+        "state": "quarter_exempt",
+        "shares": 626712,
+        "stockSource": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=7&offset=59887&length=59577&dtd=dart4.xsd",
+          "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d"
+        },
+        "attachment": null
+      },
+      "latestCorrectionUrl": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=1&offset=952&length=22327&dtd=dart4.xsd"
     },
     {
       "id": "hold-2026-09-30",
