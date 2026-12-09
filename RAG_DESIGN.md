@@ -17,7 +17,7 @@ npm.cmd run preview -- --dev-preview --merger-rag
 
 로컬 서버에 `KDP_RAG_GEMINI_KEY` 또는 `GEMINI_API_KEY`가 설정돼 있을 때 **Gemini 초안 추가**를 선택하면 API를 호출한다. 기본은 `gemini-3.8-flash`다. `KDP_RAG_GEMINI_MODEL`로 설정한 생성 모델은 검색·관계 데이터와 적용일·예외 판정에 영향을 주지 않는다.
 
-API 입력은 검토 항목과 출처가 연결된 공개 근거 요약으로 제한한다. 질문 원문, 회사 전용 자료, 내부 DB는 로컬에 둔다. 초안은 모든 검토 항목에 문장 하나씩과 각 항목에 배정된 근거를 포함해야 한다. 응답 형식이나 근거가 잘못됐거나 접속·한도 오류가 있으면 기본 점검 결과를 표시한다. 이 검사는 생성 문장의 실질적 업무 정확도와 별개다.
+API 입력은 Gemini가 정리할 검토 항목과 그 항목에 연결된 공개 근거 요약으로 제한한다. 질문 원문, 회사 전용 자료, 내부 DB는 로컬에 둔다. 적용 판본, 종전 이사회 의견서·외부평가 점검과 개정 후 외부평가 예외 조건은 서버가 확인 문구와 근거를 그대로 결합한다. 특히 전부 보유·신주 미발행 두 요건, 미확인일 때의 판단 보류, 외부평가 예외와 별도로 확인하는 공시 의무는 검색 순위에 관계없이 표시한다. 생성 항목이 형식이나 인용 검증을 통과하지 못하거나 접속·한도 오류가 있으면 기본 점검표를 표시한다. Gemini가 정리하는 항목의 실질적 업무 정확도는 별도로 평가한다.
 
 `Verify Gemini Flash drafts`의 실행 대상은 `codex/gemini-public-check` 브랜치다. 종전 규정의 메디포스트 사례와 개정 규정의 공개 모의 문항 두 건에서 `gemini-3.8-flash`를 각각 1회 호출한다. 작업 요약은 응답 형식·판본과 예외의 핵심 문구·지정 근거·처리 시간·보고된 토큰 수를 기록한다. Google의 분당·일일 모델 한도와 GitHub Actions 정책이 매 실행에 적용된다. 개발 서버와 향후 Supabase 서버 연결은 각 실행 환경의 비밀 설정을 사용한다. [GitHub Secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) · [Gemini 모델 한도](https://aistudio.google.com/docs/rate-limits#current-rate-limits)
 
@@ -26,6 +26,8 @@ API 입력은 검토 항목과 출처가 연결된 공개 근거 요약으로 �
 무료 API로 표준 텍스트를 호출한다. 개발에 쓰지 않은 공개 거래로 적용일·예외 누락, 공시 의무의 과잉 제시, 인용의 뒷받침 여부와 사람의 검토 시간을 평가하는 절차는 별도로 남아 있다. [Flash 가격](https://aistudio.google.com/docs/pricing#gemini-3.8-flash) · [무료 데이터 이용 조건](https://aistudio.google.com/docs/terms#data-use-unpaid)
 
 2026년 12월 9일 첫 연결 검증에서 무료 프로젝트 키가 검증 전용 Secret과 일치했고, 모의 문항 3건이 통과했다. 메디포스트의 실제 거래 조건을 사용한 후속 검증에서는 메디포스트가 통과했다. 개정 규정 모의 문항 두 건은 HTTP 503과 면제 항목 문구·근거 검사 미통과를 각각 기록했다. [첫 연결 검증](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/48196946433) · [실제 자료 기반 검증](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/48199882160)
+
+판정 문구 고정 후 재실행에서 개정 규정 모의 문항 2건이 통과했고, 메디포스트 문항은 75초 제한으로 종료됐다. 개정 모의 문항 2건의 초안은 각각 4개 항목 중 적용 판본과 외부평가 예외 2개를 규정 점검표 문구·근거로 유지했다. [판정 문구 고정 후 실행](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/48201079600)
 
 ## 데이터와 판단 경계
 
