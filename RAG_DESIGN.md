@@ -4,6 +4,44 @@
 
 2026년 12월 9일 기준으로 기존 사이트의 개발 챗봇에 일반 주권상장법인의 합병 검토를 추가했다. 12월 1~9일 이사회 결의를 대상으로 공정가액, 이사회 의견서, 외부평가와 완전자회사 예외, 계열 거래의 이해관계, 주식매수청구 자료를 찾는다. 조건은 사용자가 입력한다. 12월 8일과 9일에는 같은 질문으로 다른 규정 판본을 확인할 수 있다.
 
+## 공시 RAG Gap Analysis
+
+2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.
+
+| 기능 | 현재 상태 | 관련 파일 | 문제점 | 개선 방안 | 우선순위 |
+|---|---|---|---|---|---|
+| 문서 수집·원본 판본·인용 | Implemented — 승인 법령 2건과 인용 4개 복원 범위 | [case_pack.py](scripts/case_pack.py), [evidence_cloud.py](scripts/evidence_cloud.py), [원문 뷰어](EVIDENCE_VIEWER.md) | 신규 형식·미승인 원본·누락 문서는 별도 검증이 필요하다. | 기존 문서·판본·인용 ID, 원본 URL, 바이트 해시와 위치 검증을 재사용한다. | P0 |
+| Parser | Partial | [collector.py](scripts/collector.py), [case_pack.py](scripts/case_pack.py), [case_followup.py](scripts/case_followup.py) | 현행 처리는 부분 발췌 검증에 사용한다. 병합 셀·각주·다단·스캔·차트의 구조 보존은 대표 문서에서 미측정이다. | DART HTML/XML의 현행 로직과 lxml, PDF의 현행 pypdf/PyMuPDF와 로컬 Docling을 비교한다. OCR은 이미지 전용 페이지에서 평가한다. | P0 |
+| Chunking·문맥 복원·상위 문단 | Partial | [공개 근거 라이브러리](src/disclosure-library.ts), [합병 자료](research/merger-rag/corpus.json), [스키마 설계](DATA_SCHEMA.md) | 기존에는 선별한 발췌·요약과 합병 노드를 사용한다. 파서 출력에서 조문·본문·표 청크를 만드는 공통 모듈과 앞뒤 문단 복원, 청크 크기 비교는 없다. | 같은 파싱 결과에서 고정 길이 기준선과 구조 기반 분할을 비교한다. 제목·열 헤더·단위·각주 연결과 원문 역추적을 확인한다. | P0 |
+| 메타데이터·정확 일치·별칭 | Partial | [disclosure-library.ts](src/disclosure-library.ts), [disclosure-cutoff.ts](src/disclosure-cutoff.ts), [case_followup.py](scripts/case_followup.py) | 회사·기간·접수번호·판본 필터와 도메인별 키워드가 있다. 문서·청크 공통 메타데이터와 검증된 약어·신약 코드 별칭 사전은 없다. | 공개일·판단일·보고기간을 구분한다. 종근당과 종근당홀딩스, 실적과 예상, 유사한 코드·조항의 오매칭을 테스트한다. 출처를 확인한 별칭만 표준 ID에 연결한다. | P0 필수 식별·일치 / P1 사전 확장 |
+| Dense·키워드·Hybrid Search | Partial | [lab.mjs](scripts/merger-rag/lab.mjs), [합병 pgvector SQL](research/merger-rag/schema.sql) | 로컬 합병 시범에 384차원 다국어 E5, 키워드 문자열 점수와 RRF가 있다. 범용 공시 검색 및 BM25 기준선, 실제 문서 집합의 규모별 성능은 미검증이다. | 합병 모듈을 재사용해 동일 스냅샷에서 Dense·키워드·고정 RRF를 비교한다. 검색 모델·차원·입력·공개 기준일을 기록한다. | P0 기준선 / P1 모델·가중치 |
+| 검색 Debugger | Partial | [check-disclosure-search.mjs](scripts/check-disclosure-search.mjs), [lab.mjs](scripts/merger-rag/lab.mjs) | 공개 검색 CLI의 ID·출처 검증 및 합병 순위 일부는 있다. 질의·필터·후보별 점수·최종 전달 문맥을 연결하는 Top 20 추적은 없다. | 기존 CLI에 단계별 후보·점수·제외 사유·청크와 원문 위치·문맥·처리시간을 기록한다. 디버그 출력에도 원본 권한을 적용한다. | P0 |
+| Evaluation | Partial | [evaluate.mjs](scripts/merger-rag/evaluate.mjs), [업무 질문 후보](NEXT_TASK.md#rag-다음-작업--원문-연결과-검색-기준선) | 기존 합병 평가는 합성 질문의 Top 4 적중과 판본·상태를 측정한다. 업무 질문 후보 8개의 승인 정답과 독립 표본, Top 20 및 판단·인용·비용 실측이 남아 있다. | 검색 결과를 보기 전에 정답 판본·청크·위치와 근거 부족 사례를 확정한다. 검색 지표, 판정의 정확성, 인용 일치·뒷받침, 시간과 비용을 각각 기록한다. | P0 |
+| 접근 권한과 저장·외부 전송 | Partial | [core RLS](supabase/migrations/20261124080839_kdp_central_core.sql), [회사용 접수 범위](supabase/migrations/20261127022626_kdp_company_intake_scope.sql), [출처 정책](DATA_SOURCES.md) | 중앙 원본 뷰어의 권한과 공개 자료만 쓰는 합병 시범은 서로 다른 연결이다. 중앙 비공개 청크·벡터 검색의 권한은 끝까지 검증되지 않았다. | 중앙 통합 시 문서에서 후보·인용·로그까지 동일 권한을 적용한다. 익명·타 회사·회원·권한 철회 사례를 확인한다. | P0 |
+| 근거 연결·판단 보류·생성 | Unverified — 실제 업무 품질 | [chat_gemini.py](scripts/chat_gemini.py), [합병 초안](scripts/merger-rag/optional-draft.mjs), [비교 기록](DEVELOPMENT_STATUS.md) | 인용 ID 검사와 기준일·사실 충돌의 보류 처리가 있다. 승인된 실무 자료에서 판단 정확성, 근거의 뒷받침 여부와 비용은 미측정이다. | 같은 원문 집합으로 개발판과 일반 GPT를 비교하고, 주장별 인용·오판·보류·사람의 검토 시간도 확인한다. | P0 |
+| 재무 조회와 계산 | Partial | [case_followup.py](scripts/case_followup.py), [회사별 준비사항](src/company-preparation.json) | 일부 자산 셀과 단위 환산 로직은 있다. 업무 질문의 SQL 조회를 위한 공통 모델은 없다. | 검증된 셀, 표 머리글, 단위, 기준연도, 연결·별도와 원문을 함께 저장한다. 검증된 입력으로 임계값을 계산한다. | P0 |
+| 청크 선별·Binary Classifier | Missing | [연구 보관 분류](scripts/research_retention.py) | 기존 보관 분류는 자료 이용 범위를 다룬다. 검색 노이즈·중복 선별과 정답 청크 누락 검증은 없다. | 기준선에서 빈 블록·반복 머리말부터 확인한다. 제외 사유·복구 위치와 정답 누락률을 기록하고 경량 분류기는 효과를 보고 판단한다. | P1 |
+| Contextual Retrieval | Deferred | [합병 임베딩](scripts/merger-rag/lab.mjs), [RAG 필수 기준](PROJECT_REQUIREMENTS.md#80-rag-필수-개발-기준) | 합병에서는 제목과 본문을 임베딩한다. 별도로 버전 관리하는 메타데이터·구조 맥락과 맥락 보강 전후 비교는 없다. | 원문 청크와 검색용 접두부를 분리한다. 기업·보고기간·상위 제목부터 Dense와 키워드 양쪽에 대조하고, 개선이 필요한 청크에 한해 LLM 방식의 비용을 검토한다. | P1 |
+| Reranker | Missing | [합병 검색](scripts/merger-rag/lab.mjs) | RRF와 관계 확장을 사용한다. 질문·후보 쌍의 별도 재평가와 전후 실측은 없다. | 후보 단계에서 정답이 충분히 나오고 순위 문제가 반복될 때 같은 후보로 재정렬 실험을 한다. 지연·비용과 실패 시 기본 검색 복귀를 점검한다. | P1 |
+| 증분·정정·회수 및 인덱스 버전 | Partial | [core migration](supabase/migrations/20261124080839_kdp_central_core.sql), [합병 스냅샷](scripts/merger-rag/lab.mjs), [정정 판본](src/disclosure-versions.ts) | 원본 해시·정정 판본·합병 스냅샷 지문이 있다. 공통 인덱스의 문서 단위 재처리, 철회·권한 변경 전파 및 복구는 미검증이다. | 파서·청커·임베딩 버전과 권한을 기록하고 변경된 판본부터 재처리한다. 기준일 조회와 이전 인덱스 복구를 검증한다. | P0 판본 / P1 증분·복구 |
+| Late Chunking·동적 라우팅·Knowledge Graph·Agentic Search | Deferred | [합병 관계 SQL](research/merger-rag/schema.sql), [전체 설계](ARCHITECTURE.md) | 일부 합병 관계와 유형별 경로는 있다. 장문 맥락 손실이나 복합 질의에서 추가 구조의 개선 효과는 미측정이다. | P0·P1의 실패가 설명될 때 개별 실험으로 평가한다. 공시 조항은 정확 일치, 수치는 SQL·계산, 관계 확장은 사례와 규정 연결부터 검토한다. | P2 |
+| 증권사 추정치·목표주가·투자분석 | Not Applicable | [프로젝트 목적](PROJECT_REQUIREMENTS.md#1-추진-목적-및-핵심-성과) | 이번 프로젝트의 검토 대상은 실제 공시 기재와 수정 의무다. | 실적·예상·가정 구분 원칙은 공시에 나타나는 경우에 적용한다. | 범위 외 |
+
+### P0 첫 실험 — 종근당 자기주식 사례의 파싱
+
+1. 금융위 입법예고·의결 안내, 시행령과 금감원 신구조문대비표, 종근당 8월 14일 최초 반기보고서와 10월 22일 정정본에서 확인할 문단·표 행을 먼저 표시한다. 원문 URL, 판본 또는 파일 해시, 물리 페이지 또는 절·표·행·셀, 확인할 값과 부호를 기록한다. 골라낸 판정 값은 승인된 비공개 경로에서 관리한다.
+2. DART에는 기존 HTML 추출과 [lxml](https://github.com/lxml/lxml)을, PDF에는 현행 로컬 파서와 [Docling](https://github.com/docling-project/docling)을 적용한다. 문서별로 중요 근거의 추출·위치 재현, 정정 전후 열 연결, 다단 순서·표·각주 누락, 소요 시간과 오류를 비교한다. 차트나 스캔에서 읽지 못한 값은 사유를 기록한다.
+3. 발췌·정정 전후 셀·단위·기준일 등 테스트에 지정한 중요 항목 전부가 원문과 일치해야 해당 표본을 통과한다. 같은 판본을 다시 열어 같은 위치에 도달하는지 확인한다. 자기주식 사례에서 절차가 재현되면 별도 자산 2조원 표, 공시서식, 법령, 배당·주총 사례를 포함한 10~20개 문서로 확장한다. 사용 가능한 스캔·다단 형식은 별도 결과를 남긴다.
+4. Upstage Document Parse는 OCR과 레이아웃·표 추출을 제공하는 비교 후보로 기록한다. API는 원본 파일을 전송하는 방식이다. 이용 범위와 비용, 자료 전송이 승인된 표본이 갖춰지면 같은 정답 세트에서 비교한다. 이번 단계에서는 문서만 검토했다. [Upstage 파싱 안내](https://console.upstage.ai/docs/capabilities/parse) · [원본 전송·보존 정책](https://console.upstage.ai/docs/capabilities/parse/data-handling)
+
+### 파싱 통과 후 비교 순서
+
+1. 같은 원문·파서로 고정 길이와 구조 기반 청킹을 비교한다. 길이·overlap은 한 번에 하나씩 바꾼다. 긴 표의 제목·열 헤더·단위는 각 조각에 유지하고, 중요 각주와 앞뒤 문단은 같은 판본의 위치에 연결한다. 출력 원문으로부터 분리한 검색용 문맥은 인용에 쓰지 않는다.
+2. 동일 인덱스에서 Dense, 키워드, RRF 순으로 비교한다. 질문별 Top 20을 검토하고 Hit Rate·Recall·Precision·MRR을 기록한다. 관련도를 등급별로 판정할 수 있을 때 nDCG도 기록한다. 비교용 스냅샷과 평가 표본을 고정하고, 정답을 결정한 담당자와 평가 범위를 기록한다. 가중치 조정용 문항과 독립 평가용 문항을 구분한다.
+3. 원문 존재 → 파싱 → 청킹 → 후보 포함 → 순위·재정렬 → 전달 문맥 → 생성 순서로 최초 실패 지점을 기록한다. 기존보다 개선됐는지 확인할 때 같은 질문으로 단계별 시간과 인덱싱·질의 비용도 함께 비교한다. 자료 범위를 넓힐 때는 실제 운영 규모에 가까운 승인 자료에서도 다시 측정한다.
+
+분석 시점에는 TypeScript 검사와 Node 41개·Python 123개 회귀 테스트를 실행했다. 앞선 로컬 파일럿에서 DART 원문 3곳의 대상 발췌와 DOM 위치를 확인했다. 이 수치는 각각 회귀 테스트 및 파일럿 결과다. 대표 문서 전수 파싱 비교, 승인 정답 기반 Top 20 비교, 새 중앙 검색의 권한 및 답변 품질은 미측정이다.
+
 ## 실행
 
 ```powershell
