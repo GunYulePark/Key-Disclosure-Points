@@ -69,6 +69,7 @@ def main():
             raise ValueError('invalid_search_question')
         seen.add(question['id'])
         cases.append({'id': question['id'], 'text': question['text'], 'asOf': cutoff, 'groups': groups,
+                      'cohort': question.get('cohort', 'development' if groups else 'cutoff'),
                       'forbiddenSources': question.get('forbiddenSources', [])})
     print(json.dumps({'chunks': docs, 'questions': cases}, ensure_ascii=False))
 

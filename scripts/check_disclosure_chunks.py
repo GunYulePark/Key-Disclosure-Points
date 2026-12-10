@@ -36,7 +36,12 @@ def html_group(root, spec):
                           {'kind': 'html-row', 'xpath': tree.getpath(row), 'table': tree.getpath(table),
                            'cells': [tree.getpath(cell) for cell in cells]}))
     header = spec['headers']
-    return Group(tuple(context + parts[:header]), tuple(parts[header:]))
+    if not 0 <= header < len(parts):
+        raise ValueError('invalid_html_header_count')
+    selected = spec.get('rows', range(header, len(parts)))
+    if len(set(selected)) != len(selected) or any(not header <= index < len(parts) for index in selected):
+        raise ValueError('invalid_selected_html_rows')
+    return Group(tuple(context + parts[:header]), tuple(parts[index] for index in selected))
 
 
 def pdf_text_part(key, page, blocks, indices):

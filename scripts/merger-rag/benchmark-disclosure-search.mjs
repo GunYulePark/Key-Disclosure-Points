@@ -68,6 +68,13 @@ function p95(values) {
   return [...values].sort((a, b) => a - b)[Math.ceil(.95 * values.length) - 1];
 }
 
+function summarize(results) {
+  return Object.fromEntries(algorithms.map(method => [method, {
+    at: Object.fromEntries(widths.map(width => [width, totals(results, method, width)])),
+    p95Ms: p95(results.map(row => row.milliseconds[method])),
+  }]));
+}
+
 async function localOutput(filename) {
   const local = await realpath(fileURLToPath(new URL('../../.local', import.meta.url)));
   const path = resolve(filename);
@@ -134,15 +141,15 @@ async function main() {
           if (publishedOn > query.asOf || query.forbiddenSources.includes(source)) throw new Error('cutoff_violation');
           return {...entry, rank: index + 1, source, url, sha256, publishedOn, locations};
         })]));
-      results.push({id: query.id, question: query.text, asOf: query.asOf, evidenceGroups: query.groups, metrics, groupRanks,
+      results.push({id: query.id, cohort: query.cohort, question: query.text, asOf: query.asOf, evidenceGroups: query.groups, metrics, groupRanks,
         milliseconds: {dense: denseMs, keyword: keywordMs, fusion: fusionMs, hybrid: denseMs + keywordMs + fusionMs}, trace});
     }
-    const aggregate = Object.fromEntries(algorithms.map(method => [method, {
-      at: Object.fromEntries(widths.map(width => [width, totals(results, method, width)])),
-      p95Ms: p95(results.map(row => row.milliseconds[method])),
-    }]));
+    const aggregate = summarize(results);
+    const scored = results.filter(row => row.evidenceGroups.length);
+    const cohorts = Object.fromEntries([...new Set(scored.map(row => row.cohort))]
+      .map(cohort => [cohort, summarize(scored.filter(row => row.cohort === cohort))]));
     const report = {snapshot, model, revision, dimensions: 384, topK, setupMs, chunkCount: chunks.length,
-      sourceCount: new Set(chunks.map(chunk => chunk.source)).size, aggregate, results};
+      sourceCount: new Set(chunks.map(chunk => chunk.source)).size, aggregate, cohorts, results};
     await writeFile(output, JSON.stringify(report, null, 2) + '\n', 'utf8');
     console.log(JSON.stringify({chunkCount: report.chunkCount, sourceCount: report.sourceCount, setupMs, aggregate}, null, 2));
   } finally {

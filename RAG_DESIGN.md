@@ -172,6 +172,33 @@ $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs .local/ra
 
 이 PC에 캐시된 E5 모델을 사용한다. 로컬 리포트는 스냅샷 해시, 방법별 순위·점수, 근거 그룹의 첫 순위와 원문 링크·판본·위치를 기록한다. 검증 형식과 집계만 Git에 남긴다. 다음에는 배당·주총, 제약 파이프라인 코드, 다른 공시 유형을 포함하는 독립 표본에서 같은 기준을 재검증한다.
 
+## 공시 검색 평가 표본 확대
+
+2026-12-10. 기존 검색 기준선에 DART 원문 18개 절을 추가해 총 24개 출처·80개 구조 청크로 비교했다. 종근당·종근당홀딩스·경보제약의 배당 및 주총 자료, 메디포스트·SK시그넷·카카오·HLB생명과학의 합병·정정 자료, 종근당과 계열사의 연구개발 표를 사용했다. 번호·회사가 비슷하거나 같은 제목으로 발행된 다른 판본도 후보에 함께 들어간다. 원문 해시와 행 위치 및 정답 그룹을 순위 실행 전에 고정했다. [배당 원문 목록](src/dividend-evidence.json) · [합병 원문 목록](src/merger-filing-cases.json)
+
+| 검색 방식 | 새 질문 10개에서 Top 5 전체 근거 | Recall@5 | MRR@20 | Top 20 전체 근거 |
+|---|---:|---:|---:|---:|
+| E5 Dense | 8/10 | 92.5% | 0.767 | 10/10 |
+| 키워드 BM25 | 9/10 | 97.5% | 0.858 | 10/10 |
+| Hybrid RRF | 8/10 | 92.5% | 0.883 | 10/10 |
+
+새 질문의 Top 20 Hit Rate·Recall은 세 방식 모두 100%였다. 확장 인덱스에 다시 실행한 기존 질문 7개는 별도 집계했고, MRR@20은 Dense 0.738, BM25 0.929, RRF 0.786이었다. 기존에 정한 모델·BM25 설정·RRF 가중치를 사용했다. 새 질문에서 하이브리드는 첫 근거 순위가 가장 좋았고 BM25는 Top 5 전체 근거가 가장 많이 모였다.
+
+- 종근당홀딩스 배당의 주총 승인일 근거는 Dense 9위, BM25 6위, Hybrid 7위였다. 배당 금액 청크와 주총 날짜 청크가 서로 다른 순위에 있다. [배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225800635) · [주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326803185)
+- SK시그넷의 다음 날 첨부정정은 Dense 6위, BM25 5위, Hybrid 7위였다. Dense와 Hybrid의 Top 5는 모두 최초본의 청크였다. [최초본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000339) · [첨부정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000224)
+- 종근당 기술이전 계약금액 질문에서 Dense 1위는 동일 계약을 인용한 종근당홀딩스 자료였다. 질문에서 지정한 종근당 3분기 원문 근거는 Dense 2위, BM25와 Hybrid 1위였다.
+- 공개일을 넘는 자료를 제외하는 점검 5개가 통과했다. HLB생명과학 정정명령의 세부 수정 항목이 없는 질문에도 공개 명령문은 상위에 나왔다. 근거가 관련 있다는 사실과 필요한 판단을 뒷받침하는지를 별도로 확인해야 한다. [정정명령 원문](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100012)
+
+금융위 개정예고와 확정고시의 게시글 HTML은 반복 조회에서 파일 해시가 달라 이번 고정 판본 집계에서 제외했다. 확장 표본은 순위를 보기 전에 고정했으며 담당자 승인 또는 배포 환경의 성능 평가 범위에는 해당하지 않는다. 외부 모델 호출은 0건이다. [금융위 개정예고](https://www.fsc.go.kr/no010101/87715) · [확정 고시](https://www.fsc.go.kr/po040200/88327)
+
+```powershell
+$env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-Path .local/rag-parser-pilot/pdfplumber-vendor).Path) -join [IO.Path]::PathSeparator
+$searchInput = .\.venv\Scripts\python.exe -X utf8 scripts/build_disclosure_search.py .local/rag-parser-pilot/chunking-expanded-gold.json .local/rag-parser-pilot/search-expanded-questions.json
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs .local/rag-parser-pilot/disclosure-search-expanded.json
+```
+
+질문별 순위·판본·행 위치와 근거 그룹, 기존·새 질문 별도 집계는 로컬 리포트에 있다.
+
 ## 실행
 
 ```powershell
