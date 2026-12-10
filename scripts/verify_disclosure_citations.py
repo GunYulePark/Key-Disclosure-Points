@@ -255,9 +255,13 @@ def render(company, scenarios, *, versioned=False):
             value = escape(item['value']) if support else '미확인'
             if support:
                 href = escape(support['rowUrl'], quote=True)
-                row_link_markup = f'<a href="{href}" data-row="{escape(support["rowXPath"])}">DART 원문 행</a>'
+                label_text = escape(support.get('linkLabel', 'DART 원문 행'))
+                row_link_markup = f'<a href="{href}" data-row="{escape(support["rowXPath"])}">{label_text}</a>'
                 original = f'<a href="{escape(support["originalUrl"], quote=True)}">공시 전체</a>'
-                evidence = f'{row_link_markup} · {original}<br><small>{escape(support["quote"])}</small>'
+                links = [row_link_markup, original]
+                if attachment := support.get('attachmentUrl'):
+                    links.append(f'<a href="{escape(attachment, quote=True)}">첨부 원본</a>')
+                evidence = ' · '.join(links) + f'<br><small>{escape(support["quote"])}</small>'
             else:
                 evidence = '선택한 원문에서 해당 행을 확인하지 못했습니다.'
             identifier = escape(str(item['receipt'] if versioned else item['period']))

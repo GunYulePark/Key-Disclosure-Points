@@ -409,6 +409,26 @@ $shared = @('--prepared', "$p/search-version-comparison-prepared.json", '--repor
 
 각 출력 폴더의 `citation-verification.html`에 답변과 원문 링크가 있고, `disclosure-version-citation-audit.json`에 세 답변의 인용 및 실제 링크 검증 결과가 있다. 이번 평가에는 로컬 답변 경로를 사용했다.
 
+## 종근당 자기주식 최초·정정 판본의 첨부와 본문 인용 검증
+
+2026-12-10. 종근당 2026년 반기보고서 최초본(`20260814003547`)과 정정본(`20261022000500`)을 대조했다. DART의 첨부선택 메뉴는 이전 접수 화면에도 이후 첨부를 누적해서 표시한다. 최초 접수 화면에 `2026.10.22 [추가] 자기주식보고서`가 보이므로, 확인한 메뉴의 선택 접수번호와 **첨부 게시일**을 함께 기록했다. 8월 14일 당시 목록에는 자기주식보고서가 없었고 10월 22일 목록에 추가 항목이 확인됐다. 추가 항목의 링크에는 최초 접수번호와 별도 첨부 문서 ID가 있으며, 직접 열어 자기주식보고서 본문까지 확인했다. [최초본 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547#att) · [정정본 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500#att) · [자기주식보고서 첨부 원본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547&dcmNo=11623928)
+
+본문에서는 최초본의 자기주식 보유현황 상세 기재 생략 문구, 정정표의 첨부 전후 행, `I. 회사의 개요 - 4. 주식의 총수 등`의 본문 변경 행, 정정 후 본문의 권리행사 가능기간 문단을 확인했다. 세 본문 원본의 SHA-256이 이전에 고정한 값과 일치했다. Chrome에서 본문 링크 4개의 해당 행·문단 강조와 첨부 메뉴 링크 2개의 선택 판본을 확인했다. 별도 첨부 링크도 직접 열어 문서를 대조했다. [종근당 정정표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd)
+
+| 입력 근거 | 인용 | 답변 범위 |
+|---|---:|---|
+| 지정한 최초·정정본의 첨부 메뉴와 본문 | 6/6 | 최초 접수일 미첨부, 정정일 추가 첨부와 본문 4개 항목 확인 |
+| 본문만 제공 | 4/6 | 정정표가 `미첨부 → 첨부`로 기재한 내용은 인용하고, 두 접수의 첨부 메뉴 확인은 미확인 표시 |
+| 정정본 대신 같은 날 다른 접수의 메뉴 제공 | 5/6 | 같은 추가 항목이 표시돼도 `20261022000500` 첨부 메뉴 확인은 미확인 표시 |
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .local/rag-parser-pilot/vendor).Path
+$pilot = '.local/rag-parser-pilot'
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_treasury_citations.py --manifest "$pilot/treasury-gold.json" --cache "$pilot/treasury-citation-originals" --out "$pilot/ckd-treasury-citation-verification" --company 종근당 --initial 20260814003547 --corrected 20261022000500 --alternate 20261022000477
+```
+
+출력 폴더의 `treasury-citation-verification.html`에서 세 조건의 답변과 공식 링크를 확인한다. 브라우저에서 확인한 메뉴·본문 위치와 첨부 문서는 `treasury-citation-audit.json`에 기록했다. 로컬 답변 경로를 검증했으며 규정 적용 판단과 답변 모델 비교는 후속 범위다.
+
 ## 실행
 
 ```powershell
