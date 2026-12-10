@@ -286,6 +286,34 @@ $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/d
 
 질문·원문 행의 고정 목록과 질문별 결과는 `.local/rag-parser-pilot/`에 있다. `disclosure-search-rows-audit.json`은 새 질문과 이전 검증 집단을 분리해 보여 준다. 재정렬 옵션은 로컬 평가에 연결했다.
 
+## Dense와 Hybrid의 원문 행 누락 비교
+
+2026-12-10. 검색 방식별로 후보 20개와 최종 5개를 사용하고 같은 행 재정렬 규칙을 적용했다. 리포트는 질문별 필수 원문 행의 후보 순위와 최종 순위를 기록한다. 필수 행이 후보 20개에 없을 때와 후보에는 있지만 최종 5개에 들지 못할 때를 각각 집계한다. 재정렬 전후의 후보 ID 집합은 같다.
+
+국문 DART가 새 원문 조회 연결을 종료했다. 이번 비교에는 최초 수집 때 보존한 74개 출처·71개 판본을 사용했다. 기존 인덱스에 없던 JW중외제약 두 정정표, 일동제약 전년도 주총 정정표, 녹십자 주총 정정표에서 6개 청크를 추가해 224개 청크로 비교했다. 새 비교 질문 9개와 필수 행 28개, 별도 점검 3개는 실행 전에 고정했다. 이 표본은 기존 접수번호에서 만든 새 질문과 검색 구간의 검증이다.
+
+| 방식 | Top 5 전체 근거 | Recall@5 | Top 20에 없는 필수 행 | 재정렬 후 Top 5 밖의 필수 행 |
+|---|---:|---:|---:|---:|
+| Dense + 행 재정렬 | 7/9 | 93.5% | 0/28 | 2/28 |
+| Hybrid + 행 재정렬 | 5/9 | 88.0% | 0/28 | 4/28 |
+
+재정렬 전에도 Top 5 전체 근거는 Dense 7/9, Hybrid 5/9였다. 재정렬로 두 방식 모두 필수 행 1개를 더 상위 5개에 넣었다. 같은 후보로 필수 행을 모두 담는 데 필요한 최소 청크 수를 대조한 결과, 9개 질문 모두 다섯 자리 안에 담을 수 있었다.
+
+- 한미약품 2024·2025년 결산 비교에서 전년도 배당 결정의 금액 행은 재정렬 후에도 Dense 8위, Hybrid 9위였다. Dense가 2025년 금액 행을 7위에서 5위로 올렸지만 전년도 근거는 그대로였다. [2025년 공개 배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250305800666) · [2026년 공개 배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312802326)
+- JW중외제약의 두 기재정정 비교에서는 2월 5일 정정표의 배당기준일 행이 Dense 12위, Hybrid 9위였다. 3월 11일 정정의 주당액·총액 행은 두 방식 모두 1위 청크에 있었다. [2월 5일 기재정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801275) · [3월 11일 기재정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311802453)
+- 열람 당시 미공개인 자료 2건과 자료에 없는 회사 1건은 두 방식에서 행 승격이 없었다. 빛과전자 이사회 의견서와 삼진제약의 `배당 결정일` 표현은 기존 검색이 상위 5개에 근거를 찾았고 행 재정렬은 작동하지 않았다. 이번 비교에서는 Dense를 이후 실험의 기준으로 함께 유지한다.
+
+이전 48개 질문을 같은 218개 청크에서 실행해 기존 방식의 순위와 행 위치가 일치했다. 같은 스냅샷의 지난 두 검증 집단에서 Dense와 Hybrid는 행 재정렬 후 모두 각각 8/9와 7/7이었다. 224개 청크에서 실행한 전체 60개 질문도 순위와 원문 위치가 재현됐다. 외부 모델·답변 생성과 운영 적용은 후속 범위다.
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$pilot = '.local/rag-parser-pilot'
+$searchInput = Get-Content -Raw -Encoding utf8 "$pilot/search-dense-ablation-prepared.json"
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-dense-ablation.json" "$pilot/disclosure-row-holdout-links.json" --rerank-rows
+```
+
+질문별 순위는 `rowEvidence`, 집단별 누락은 `rowEvidenceCounts`에 있다. `.local/rag-parser-pilot/disclosure-search-dense-ablation-audit.json`은 정답 그룹별 후보 누락과 상위 5개 밖 순위, 필요한 최소 청크 수를 기록한다.
+
 ## 실행
 
 ```powershell

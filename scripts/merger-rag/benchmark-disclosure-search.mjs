@@ -6,13 +6,14 @@ import {fileURLToPath} from 'node:url';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite-pgvector';
 import {encode, model, openEmbedder, rankFusion, revision} from './local-retrieval.mjs';
-import {applyFilingLink, capFilingVersions, filingVersion} from './disclosure-candidates.mjs';
+import {applyFilingLink, capFilingVersions, contextSize, filingVersion} from './disclosure-candidates.mjs';
 import {indexDisclosureRows, rerankDisclosureRows} from './disclosure-rows.mjs';
 
 const topK = 20;
 const widths = [1, 5, 10, 20];
 const baselineMethods = ['dense', 'keyword', 'hybrid'];
 const candidateMethods = ['hybridCap2', 'hybridCap3', 'hybridLinked'];
+const rowMethods = {denseRows: 'dense', hybridRows: 'hybrid'};
 
 function tokens(text) {
   const words = text.normalize('NFKC').toLowerCase().replace(/(?<=\d),(?=\d)/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -71,10 +72,28 @@ function p95(values) {
   return [...values].sort((a, b) => a - b)[Math.ceil(.95 * values.length) - 1];
 }
 
+function rowEvidence(groupRanks) {
+  return Object.fromEntries(Object.entries(rowMethods).map(([method, baseline]) => [method,
+    groupRanks[method].map((finalRank, groupIndex) => {
+      const candidateRank = groupRanks[baseline][groupIndex];
+      if ((candidateRank === null) !== (finalRank === null)) throw new Error('reranker_changed_candidate_membership');
+      const stage = candidateRank === null ? 'candidate_missing' : finalRank > contextSize ? 'below_top_five' : 'in_top_five';
+      return {groupIndex, candidateRank, finalRank, stage};
+    }),
+  ]));
+}
+
+function rowEvidenceCounts(results, method) {
+  const counts = {candidate_missing: 0, below_top_five: 0, in_top_five: 0};
+  for (const row of results) for (const {stage} of row.rowEvidence[method]) counts[stage]++;
+  return counts;
+}
+
 function summarize(results, methods, compareCandidates) {
   return Object.fromEntries(methods.map(method => [method, {
     at: Object.fromEntries(widths.map(width => [width, totals(results, method, width)])),
     ...(compareCandidates && {atVersions: Object.fromEntries(widths.map(width => [width, totals(results, method, width, 'versionMetrics')]))}),
+    ...(Object.hasOwn(rowMethods, method) && {rowEvidenceCounts: rowEvidenceCounts(results, method)}),
     p95Ms: p95(results.map(row => row.milliseconds[method])),
   }]));
 }
@@ -129,7 +148,7 @@ async function main() {
   const verifiedLinks = compareCandidates ? await readLinks(process.argv[3], chunks, versions) : [];
   const methods = compareCandidates ? [...baselineMethods, ...candidateMethods] : baselineMethods;
   const rowIndex = process.argv[4] ? indexDisclosureRows(chunks, versions) : null;
-  if (rowIndex) methods.push('hybridRows');
+  if (rowIndex) methods.push(...Object.keys(rowMethods));
   const index = buildKeywordIndex(chunks);
   const db = new PGlite({extensions: {vector}});
   let embedder;
@@ -179,11 +198,13 @@ async function main() {
         milliseconds.hybridLinked = hybridMs + performance.now() - start;
         selection = {promotion: linked.promotion ?? null};
         if (rowIndex) {
-          start = performance.now();
-          const {ranking, ...diagnostics} = rerankDisclosureRows(hybrid, query, verifiedLinks, rowIndex);
-          rankings.hybridRows = ranking;
-          milliseconds.hybridRows = hybridMs + performance.now() - start;
-          selection.rows = diagnostics;
+          for (const [method, baseline] of Object.entries(rowMethods)) {
+            start = performance.now();
+            const {ranking, ...diagnostics} = rerankDisclosureRows(rankings[baseline], query, verifiedLinks, rowIndex);
+            rankings[method] = ranking;
+            milliseconds[method] = milliseconds[baseline] + performance.now() - start;
+            selection[method === 'hybridRows' ? 'rows' : method] = diagnostics;
+          }
         }
         const groups = query.groups.map(group => [...new Set(group.map(id => versions.get(id)))]);
         versionMetrics = Object.fromEntries(methods.map(method => {
@@ -206,7 +227,7 @@ async function main() {
             ...(compareCandidates && {version: versions.get(entry.id)})};
         })]));
       results.push({id: query.id, cohort: query.cohort, question: query.text, asOf: query.asOf, evidenceGroups: query.groups, metrics, groupRanks,
-        milliseconds, trace, ...(compareCandidates && {selection, versionMetrics})});
+        milliseconds, trace, ...(compareCandidates && {selection, versionMetrics}), ...(rowIndex && {rowEvidence: rowEvidence(groupRanks)})});
     }
     const aggregate = summarize(results, methods, compareCandidates);
     const scored = results.filter(row => row.evidenceGroups.length);
