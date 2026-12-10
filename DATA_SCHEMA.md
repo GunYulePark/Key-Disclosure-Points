@@ -56,6 +56,12 @@ Storage와 PostgreSQL은 하나의 ACID transaction으로 묶이지 않는다. `
 - QA/holdout은 비공개 schema/별도 최소권한 평가 서비스로 격리한다. generic RAG/개발자 질의와 service key를 공유하지 않는다.
 - TASK 02 문단/좌표, TASK 03 disclosure_cases/financial_facts/document_relations, TASK 04 이후 model/dimension/chunker별 embeddings, TASK 05 datasets/evaluation, TASK 07 rules/versions, TASK 08 snapshots/change_events를 추가한다. 큰 벡터 인덱스부터 만들지 않는다.
 
+## 정형 재무 근거 저장
+
+중앙 저장은 기존 서울 개발 프로젝트의 **Supabase PostgreSQL**을 사용한다. 정형 수치는 SQL의 `numeric`으로 보존하고, 기업·연결/별도·기준일·표 종류·원문 단위·표시 문자열을 별도 열로 관리한다. 원문 URL과 정확한 문서 판본·표·행·셀·열 머리글은 기존 `kdp_document_versions`, `kdp_evidence_spans`, `kdp_evidence_locations`와 연결하는 방향이다. 같은 기준일의 원 단위 재무상태표와 백만원 요약표는 각각의 표시값으로 조회한다.
+
+원본 파일은 저장이 승인된 경우 Supabase의 비공개 Storage에 둔다. 문서 청크의 의미 검색 벡터에는 PostgreSQL의 pgvector를 검토하며, 정형 수치는 SQL로 조회한다. 기존 합병 pgvector는 로컬 시범 범위다. 종근당 자산 수치 5개는 별도의 로컬 PostgreSQL(PGlite)에 먼저 저장·재조회했다. 중앙 재무 팩트 테이블은 설계 단계다. [검증 및 재현](RAG_DESIGN.md#종근당-별도-자산표-파싱과-sql-검증)
+
 ## migration 계획
 
 1. 승인된 개발 project ref/Free 상태/사용자/백업 경로를 확인하고 대상 식별표를 환경변수와 대조.

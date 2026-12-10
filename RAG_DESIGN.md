@@ -65,6 +65,26 @@ powershell.exe -NoProfile -File scripts/check_pdf_header_ocr.ps1 -ImagePath .loc
 
 비교 버전은 lxml 6.1.1, pypdf 6.10.0, PyMuPDF 1.28.2, pdfplumber 0.11.11이다. PDF를 다시 렌더링할 때 공식 링크에서 받은 파일의 SHA-256을 manifest와 대조한다. 원본·정답·상세 결과는 Git에 추가하지 않는다.
 
+## 종근당 별도 자산표 파싱과 SQL 검증
+
+2026-12-10. DART 절 3곳의 판본 해시를 고정하고, 기존 `asset_rows`와 lxml에서 읽은 `자산총계` 행의 셀 5개를 대조했다. 표 앞의 절 제목과 단위, 열 제목과 기준일을 함께 검증했다. 분기 요약표의 열은 같은 판본 내 원 단위 재무상태표의 기준일에 연결하고, 백만원 반올림 결과가 일치하는지 확인했다.
+
+| 근거 | 2025-12-31 별도 자산총계 | 2026-09-30 별도 자산총계 |
+|---|---:|---:|
+| [2025년 사업보고서 재무상태표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=62&offset=2897087&length=59760&dtd=dart4.xsd) | 1,786,937,713,807원 | |
+| [2026년 3분기 별도 재무상태표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=61&offset=2736722&length=44267&dtd=dart4.xsd) | 1,786,937,713,807원 | 1,861,633,663,043원 |
+| [2026년 3분기 요약표의 별도 재무정보](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=20&offset=450747&length=22910&dtd=dart4.xsd) | 1,786,938백만원 | 1,861,634백만원 |
+
+PGlite의 로컬 PostgreSQL에 수치 5개를 `numeric`과 원 표시 문자열로 저장했다. 접수번호·원문 해시·셀 위치로 다시 읽었고, 같은 입력을 재실행해도 행은 5개를 유지했다. 현재 표본으로 연결·별도, 단위, 해시, 비교열 기준일 불일치를 거부하는 것을 확인했다. 로컬 SQL 검증은 두 PC가 공유하는 Supabase로의 재무 데이터 이관을 포함하지 않는다. [중앙 저장 구조](DATA_SCHEMA.md#정형-재무-근거-저장)
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .local/rag-parser-pilot/vendor).Path
+.\.venv\Scripts\python.exe -X utf8 scripts/check_asset_evidence.py .local/rag-parser-pilot/assets-gold.json --out .local/rag-parser-pilot/assets-verified.json
+node scripts/merger-rag/check-asset-sql.mjs .local/rag-parser-pilot/assets-verified.json
+```
+
+로컬 확인 자료는 `.local/rag-parser-pilot/`에 둔다. `assets-gold.json`은 사전 표·셀 확인 기준, `assets-verified.json`은 대조된 위치와 셀 값, `assets-sql.json`은 SQL 재조회 결과다. 실제 로컬 DB 파일은 같은 폴더의 `financial-pg/`에 저장한다.
+
 ## 실행
 
 ```powershell
