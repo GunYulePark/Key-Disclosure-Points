@@ -230,6 +230,35 @@ $searchInput = .\.venv\Scripts\python.exe -X utf8 scripts/build_disclosure_searc
 $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-candidates.json" "$pilot/disclosure-verified-links.json"
 ```
 
+## 미등록 DART 사례의 원문 근거 검색 검증
+
+2026-12-10. 배당 결정·정기주총 결과와 합병 최초·첨부정정의 새 DART 원문 29개를 추가했다. 전년도, 지주사·자회사, 같은 날 기재정정이 있는 공시도 후보에 포함했다. 기존 자료와 합쳐 출처 53개·판본 50개·청크 162개에서 비교했다. 검색 전에 새 질문 9개의 기준일과 필수 원문 행 29개, 기준일 및 자료 부재 점검 질문 5개를 고정했다. 후보 선택 코드는 이전 평가와 동일하다. 512자 구조 청크에 담을 수 없는 새 표 행 6개를 인덱싱에서 제외했다. 이 가운데 3개는 인덱싱 준비 과정에서 확인됐으며, 고정한 필수 근거 행은 모두 유지됐다.
+
+| 검색 방식 | 새 질문 Top 5 전체 근거 | Recall@5 | MRR@20 | 새 질문 Top 20 전체 근거 |
+|---|---:|---:|---:|---:|
+| Dense | 4/9 | 76.9% | 0.815 | 9/9 |
+| BM25 | 2/9 | 55.6% | 0.646 | 9/9 |
+| Hybrid | 3/9 | 71.3% | 0.741 | 9/9 |
+| Hybrid + 검증된 관련공시 | 3/9 | 71.3% | 0.741 | 9/9 |
+
+네 방식 모두 모든 질문에서 필요한 공시의 청크를 하나 이상 Top 5에 찾았다. 위 표는 그 안에서 필요한 **정확한 원문 행까지 모두 찾았는지** 센 결과다. 기존 질문은 Hybrid 관련공시 방식에서 17/17 전체 근거 충족을 유지했다. 새 질문에서 확인된 원문 연결은 9쌍 추가됐으나 관련공시 순위 이동은 0건이었다.
+
+- 대웅제약은 주총 결과가 1위에 나왔지만 `주주총회일자` 행은 Hybrid 7위였다. 대웅이 제출한 자회사 공시에도 동일 배당 수치가 기재돼 있으므로, 값을 찾았을 때도 질문에 지정된 대웅제약 제출본을 확인해야 한다. [대웅제약 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326803214) · [대웅 자회사 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260225802001)
+- HLB바이오스텝의 첨부정정은 Hybrid 1위였고 최초본의 이사회 결의일 행은 6위였다. 기존 관련공시 규칙은 최초본이 첫 결과일 때만 첨부정정을 올린다. 한미약품·대웅제약·녹십자에서도 주총 결과가 배당 결정보다 먼저 나왔다. [HLB바이오스텝 최초본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001271) · [첨부정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000265)
+- 에이프로·대한광통신 첨부정정은 공시 메뉴와 최초제출일, 정정표로 확인했다. 현재 연결 생성 조건인 `날인본` 문구 대신 `날인 전/후`를 사용해 검증 링크에는 들어가지 않았다. [에이프로 첨부정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261124000502) · [대한광통신 첨부정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000410)
+- 새 기준일 점검 4개의 이후 자료는 모두 제외됐다. 자료에 없는 HLB제약 질문에서는 Hybrid가 HLB바이오스텝 첨부정정을 1위에 반환했다. 이 표본은 회사명 구분에 실패하는 후보를 확인하는 검색 점검이다. 답변 생성과 판단 보류, 담당자 검토시간은 측정하지 않았다.
+
+원문 범위, 판본·행 정답과 질문, 제외한 행, Top 20 및 진단 리포트는 `.local/rag-parser-pilot/`에 있다. `disclosure-search-holdout-audit.json`에서 질문별 첫 출처, 필수 행 순위 및 확인 대상으로 지정한 유사 판본을 비교한다. 이 자료는 개발에 사용한 17개 질문과 분리해 측정했으며 담당자 승인 표본은 후속이다.
+
+```powershell
+$env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-Path .local/rag-parser-pilot/pdfplumber-vendor).Path) -join [IO.Path]::PathSeparator
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$pilot = '.local/rag-parser-pilot'
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_disclosure_search_links.py "$pilot/chunking-holdout-512-gold.json" "$pilot/search-holdout-questions.json" --out "$pilot/disclosure-holdout-links.json"
+$searchInput = .\.venv\Scripts\python.exe -X utf8 scripts/build_disclosure_search.py "$pilot/chunking-holdout-512-gold.json" "$pilot/search-holdout-questions.json"
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-holdout.json" "$pilot/disclosure-holdout-links.json"
+```
+
 ## 실행
 
 ```powershell
