@@ -148,6 +148,30 @@ $env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-P
 
 로컬의 `chunking-gold.json`은 선정 범위·정답 위치를, `chunking-384.json`, `chunking-512.json`, `chunking-640.json`은 검증 결과·청크와 원문의 위치를 보관한다. 보고서에는 청크 본문을 복제하지 않는다.
 
+## 공시 로컬 검색 기준선
+
+2026-12-10. 512자 구조 청크 26개, 판본 고정 출처 6개에 같은 검색 조건을 적용했다. 기존 합병 시범의 384차원 다국어 E5를 로컬 캐시에서 불러오고, PGlite pgvector 코사인 검색, 한국어 단어·두 글자 조각을 사용하는 BM25, 동일 가중치 RRF를 비교했다. 제목과 본문, 기준일까지 공개된 자료 필터, 후보 상위 20개 조건을 세 방식에 공통으로 사용했다.
+
+실무 질문 후보 중 현재 자료에서 답할 수 있는 7개를 선정했다. 순위를 보기 전에 필요한 표·문단·각주 위치로 11개 근거 그룹을 고정했다. 같은 근거를 담은 대체 청크가 있으면 그룹 내 하나를 적중으로 센다. 질문별 필요한 근거의 비율을 Recall에 사용했다. 별도의 기준일 점검 2개는 기존 답변 질문 집계에서 제외했다.
+
+| 검색 방식 | Top 5 전체 근거 충족 | Hit Rate@20 | Recall@20 | MRR@20 | 로컬 p95 |
+|---|---:|---:|---:|---:|---:|
+| E5 Dense | 6/7 | 100% | 100% | 0.738 | 17.7ms |
+| 키워드 BM25 | 7/7 | 100% | 100% | 0.905 | 1.7ms |
+| Hybrid RRF | 7/7 | 100% | 100% | 0.762 | 28.3ms |
+
+p95는 질문 9개에서 초기 모델·인덱스 준비를 제외하고 이 PC에서 측정했다. Dense에 질의 임베딩 시간을 포함했고 Hybrid는 두 검색과 결합 시간을 합쳤다. 2025년 결산 자산표의 정답은 Dense 6위, BM25 1위, Hybrid 2위였다. 3분기 원 단위 상세표는 Dense와 Hybrid가 2위, BM25가 4위였다. 이 개발 표본에서는 BM25의 첫 정답 순위가 가장 좋았다. 청크가 26개라 Top 20 적중은 넓은 범위에서 다시 측정한다.
+
+8월 14일 질문의 10월 반기 정정본, 11월 15일 질문의 11월 16일 3분기 문서는 후보에서 확인되지 않았다. 당시 답이 없는 질의에도 관련 후보가 반환될 수 있어, 이 점검으로 판단 보류 품질을 평가하지 않는다. 이번 실행에는 답변 생성과 외부 모델 API를 사용하지 않았다.
+
+```powershell
+$env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-Path .local/rag-parser-pilot/pdfplumber-vendor).Path) -join [IO.Path]::PathSeparator
+$searchInput = .\.venv\Scripts\python.exe -X utf8 scripts/build_disclosure_search.py .local/rag-parser-pilot/chunking-gold.json .local/rag-parser-pilot/search-questions.json
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs .local/rag-parser-pilot/disclosure-search-baseline.json
+```
+
+이 PC에 캐시된 E5 모델을 사용한다. 로컬 리포트는 스냅샷 해시, 방법별 순위·점수, 근거 그룹의 첫 순위와 원문 링크·판본·위치를 기록한다. 검증 형식과 집계만 Git에 남긴다. 다음에는 배당·주총, 제약 파이프라인 코드, 다른 공시 유형을 포함하는 독립 표본에서 같은 기준을 재검증한다.
+
 ## 실행
 
 ```powershell

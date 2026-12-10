@@ -3,12 +3,10 @@ import {mkdir, readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite-pgvector';
-import {env, pipeline} from '@huggingface/transformers';
+import {encode, model, openEmbedder, rankFusion, revision} from './local-retrieval.mjs';
 
 const corpusUrl = new URL('../../research/merger-rag/corpus.json', import.meta.url);
 const schemaUrl = new URL('../../research/merger-rag/schema.sql', import.meta.url);
-const model = 'Xenova/multilingual-e5-small';
-const revision = '761b726dd34fb83930e26aab4e9ac3899aa1fa78';
 const fields = 'id, kind, era, title, body, source_label, source_url, location';
 const topK = 4;
 const scopes = new Set(['unknown', 'yes', 'no']);
@@ -20,21 +18,6 @@ function queryTerms(question) {
   return [...new Set((question.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
     .map(word => word.replace(/(?:이라는|하려면|에서는|이라면|으로|에서|에게|라도|을|를|은|는|이|가|에|도)$/u, ''))
     .map(compact).filter(word => word.length > 1 && !stop.has(word)))].slice(0, 24);
-}
-
-async function encode(embedder, texts, prefix) {
-  const tensor = await embedder(texts.map(text => prefix + ': ' + text), {pooling: 'mean', normalize: true});
-  const rows = tensor.tolist();
-  if (rows.length !== texts.length || rows.some(row => row.length !== 384 || !row.every(Number.isFinite))) {
-    throw new Error('invalid_embedding');
-  }
-  return rows.map(row => JSON.stringify(row));
-}
-
-function rankFusion(...sets) {
-  const scores = new Map();
-  for (const list of sets) list.forEach(({id}, index) => scores.set(id, (scores.get(id) ?? 0) + 1 / (60 + index + 1)));
-  return [...scores].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([id]) => id);
 }
 
 function validate(input) {
@@ -54,8 +37,7 @@ export async function createLab({persistent = false, modelCache = '.local/merger
   const fingerprint = createHash('sha256').update(corpusBytes).update(schema).update(model + revision + ':passage-v1:q8:transformers4').digest('hex');
   const stateDir = resolve('.local/merger-rag');
   await mkdir(stateDir, {recursive: true});
-  env.cacheDir = resolve(modelCache);
-  const embedder = await pipeline('feature-extraction', model, {revision, dtype: 'q8', device: 'cpu'});
+  const embedder = await openEmbedder(modelCache);
   const db = new PGlite({dataDir: persistent ? resolve(stateDir, 'pg') : 'memory://', extensions: {vector}});
   try {
     await db.exec(schema);
@@ -101,7 +83,7 @@ export async function createLab({persistent = false, modelCache = '.local/merger
       db.query(`select id, 1 - (embedding <=> $1::vector) as similarity from merger_pilot.node
         where era in ('both', $2) and kind <> 'reference' order by embedding <=> $1::vector, id limit 8`, [queryVector, era]),
     ]);
-    const hybrid = rankFusion(keyword, semantic).slice(0, topK);
+    const hybrid = rankFusion(keyword, semantic).slice(0, topK).map(({id}) => id);
     const {rows: paths} = await db.query(`select e.head, h.title as head_title, e.predicate, e.tail, t.title as tail_title, e.reason
       from merger_pilot.edge e
       join merger_pilot.node h on h.id = e.head
