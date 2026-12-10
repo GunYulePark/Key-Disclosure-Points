@@ -103,6 +103,27 @@ node scripts/merger-rag/check-asset-sql.mjs .local/rag-parser-pilot/assets-verif
 
 현재 [요청 구성 모듈](scripts/rag-model-requests.mjs)은 위 다섯 작업의 API 요청 JSON을 로컬에서 구성한다. 호출과 배치는 연결 전이다. `node --test tests/rag-model-requests.test.mjs`로 모델 선택, Structured Output 형식, 근거 보류, 외부 전송 권한, 다른 판본 혼입 차단을 재현한다. `low` 및 `medium`은 초기 비교 설정이다. 응답 품질·시간·비용의 실측은 후속이다.
 
+## 대표 공시 원문 파싱 비교
+
+2026-12-10. 주총 소집·결과, 종근당 연구개발·배당, 종근당홀딩스의 서로 다른 기준일, 경보제약 연결 해당 여부, 법령·공시서식·가이드라인·정관을 포함해 16개를 선정했다. 기존 연구 목록의 해시·발췌·위치를 우선 사용하고, 금감원 PDF의 표 단위와 법무부 PDF의 각주를 지면에서 확인한 뒤 추가했다. [이번에 사용한 PDF 4개](DATA_SOURCES.md#공시-파싱에-사용한-pdf-원문)
+
+| 범위 | 결과 |
+|---|---|
+| HTML 7개, 확인 항목 11개 | 기존 판본별 위치 검사로 11/11을 문단·표 위치에 연결했다. lxml은 같은 문구를 11/11 찾았고, 그중 5/11은 단일 구조 위치를 특정했다. 나머지 6개는 같은 문구가 여러 블록에 있었다. |
+| PDF 4개, 확인 항목 11개 | pypdf와 PyMuPDF 모두 11/11을 읽었다. PyMuPDF로 11/11의 물리 페이지·좌표를 확인했다. pdfplumber는 11/11을 읽고 표 안의 두 항목의 셀 영역을 찾았다. 지면의 표 단위와 각주 위치도 대조했다. |
+| HWP 1개 | 기등록 발췌 3개는 정규화 텍스트 위치가 일치했다. 물리 페이지·표 구조는 검증하지 않았다. |
+| 정관 첨부 이미지 1개 | [DART의 정관 이미지 15쪽](https://dart.fss.or.kr/report/download.do?dcmNo=11142294&flNm=%EC%A2%85%EA%B7%BC%EB%8B%B9+%EC%A0%95%EA%B4%80_15.jpg)에서 제42조 제2항 해당 구절을 OCR과 지면으로 확인했다. 같은 줄의 다른 구절에는 OCR 문장부호 오독이 있었다. |
+| 바이트 해시 불일치 HTML 3개 | 종근당 주총 결과, 상법 제정·개정문, 상법 시행령 제33조의 재조회 바이트가 매번 달랐다. 재조회 간 정규화 텍스트와 등록 위치의 발췌 6개는 일치했다. 등록한 원본 바이트를 재확인하기 전까지 판본 일치 집계에서 보류했다. |
+
+다음 청킹 비교는 판본과 구조 위치가 확인된 HTML·PDF에서 시작한다. 반복 문구는 판본별 원래 위치를 연결한다. PDF는 물리 페이지와 페이지 좌표, 표의 제목·단위와 각주를 함께 유지한다. HWP 및 이미지 전반의 구조 추출 성능은 추가 표본이 필요하다.
+
+로컬 재현 명령은 아래와 같다. 해시 차이 등 보류 항목이 있으면 JSON을 저장한 뒤 종료 코드 1을 반환한다. 실행에는 기존 로컬 lxml·pdfplumber 의존성을 사용한다. 원본과 정답 파일은 로컬에 두고 외부 API는 호출하지 않았다.
+
+```powershell
+$env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-Path .local/rag-parser-pilot/pdfplumber-vendor).Path) -join [IO.Path]::PathSeparator
+.\.venv\Scripts\python.exe -X utf8 scripts/check_rag_parsing.py .local/rag-parser-pilot/representative-gold.json --pdfplumber --out .local/rag-parser-pilot/representative-parsing.json
+```
+
 ## 실행
 
 ```powershell

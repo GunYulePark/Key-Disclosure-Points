@@ -2,6 +2,19 @@
 
 조사일 2026-11-24 / 실제 업로드 0건. 상세 inventory는 민감한 파일명 가능성 때문에 `.local/task00/inventory.json`에만 보관하며 Git/Pages에 올리지 않는다.
 
+## 공시 파싱에 사용한 PDF 원문
+
+2026-12-10 대표 표본에서 아래 PDF 4개를 공식 링크에서 임시로 받았다. 이 시점의 개발 브랜치에 추적된 PDF 원본은 0개다. 집 PC에서는 링크에서 다시 열 수 있다. Git의 [자료 식별 목록](src/reference-catalog.json)에는 프로젝트의 다른 참고 자료가, [연구 원문 목록](research/priority-case-pack-v2.json)에는 공개 연구 원문의 링크와 판본·해시가 기록되어 있다.
+
+| 이번 작업에 사용한 PDF | 확인한 PDF 쪽 |
+|---|---|
+| [금감원 기업공시서식 작성기준 · 2026.11.13 시행본](https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=ec1655e433d04a708565d4faa646b394&fileSn=4) | 94·96·410 |
+| [금감원 2026년 3분기 기업공시 설명회](https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=dafd3c349b224fa6813346e772240a62&fileSn=1#page=17) | 17 |
+| [DART 종근당 개정 정관 · 2026.03.26](https://dart.fss.or.kr/report/download.do?dcmNo=11413140&flNm=%EC%B2%A8%EB%B6%801.+%EC%A0%95%EA%B4%80.pdf) | 15·17 |
+| [법무부 전자주주총회 가이드라인](https://www.immigration.go.kr/bbs/moj/182/502351/download.do#page=8) | 8 |
+
+쪽 번호는 PDF 파일의 첫 페이지부터 센다. 이전 파일럿의 6.30 신구조문대비표는 [종근당 자기주식보고서 파싱 결과](RAG_DESIGN.md#종근당-자기주식보고서-파싱-결과)에 있다.
+
 ## 2026-12-08 — 합병 등 공정가액과 공시
 
 금융위의 9월 개정예고 PDF(9.15 배포·9.16 보도) 4쪽과 상장협 시행 안내 3쪽을 대조했다. 금융위 게시물 첨부와 제공본의 SHA-256이 일치했다. [자료 식별 목록](src/reference-catalog.json)에 두 판본을, [공통 기준](src/common-rule-guide.json)에 법조문·PDF 쪽수와 적용사항을 기록했다. [금융위원회 개정예고](https://www.fsc.go.kr/no010101/87715)

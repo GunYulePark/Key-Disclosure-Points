@@ -33,20 +33,22 @@ class Plain(HTMLParser):
 def plain(value):
  p=Plain();p.feed(value);return '\n'.join(re.sub(r'\s+',' ',x).strip() for x in ''.join(p.out).splitlines() if x.strip())
 def digest(value):return hashlib.sha256(value if isinstance(value,bytes) else json.dumps(value,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
-def validate_url(url):
+def validate_url(url, allowed=ALLOWED):
  p=urllib.parse.urlsplit(url)
- if p.scheme!='https' or p.hostname not in ALLOWED or p.username or p.password or p.port not in (None,443):raise CollectionError('official_url_rejected')
+ if p.scheme!='https' or p.hostname not in allowed or p.username or p.password or p.port not in (None,443):raise CollectionError('official_url_rejected')
  return url
 class Redirect(urllib.request.HTTPRedirectHandler):
+ def __init__(self, allowed=ALLOWED):
+  self.allowed=allowed
  def redirect_request(self,req,fp,code,msg,headers,newurl):
-  validate_url(newurl);return super().redirect_request(req,fp,code,msg,headers,newurl)
-def fetch(url,limit=24*1024*1024):
- validate_url(url)
+  validate_url(newurl,self.allowed);return super().redirect_request(req,fp,code,msg,headers,newurl)
+def fetch(url,limit=24*1024*1024,*,allowed=ALLOWED):
+ validate_url(url,allowed)
  for attempt in range(2):
   try:
    req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (DisclosureDesk public source check)'})
-   with urllib.request.build_opener(Redirect()).open(req,timeout=25) as r:
-    validate_url(r.url);raw=r.read(limit+1)
+   with urllib.request.build_opener(Redirect(allowed)).open(req,timeout=25) as r:
+    validate_url(r.url,allowed);raw=r.read(limit+1)
    if len(raw)>limit:raise CollectionError('response_too_large')
    return raw
   except Exception:

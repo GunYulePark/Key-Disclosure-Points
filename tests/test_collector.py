@@ -31,6 +31,13 @@ class CollectorTests(unittest.TestCase):
  def test_unofficial_urls_and_redirect_targets_are_rejected(self):
   for url in ['http://dart.fss.or.kr','https://dart.fss.or.kr.evil.invalid/a','https://user:pass@dart.fss.or.kr/a','https://127.0.0.1/a']:
    with self.assertRaises(c.CollectionError):c.validate_url(url)
+ def test_pilot_allowlist_does_not_change_default_or_redirect_boundaries(self):
+  url='https://law.go.kr/LSW/'
+  pilot_hosts=c.ALLOWED | {'law.go.kr'}
+  with self.assertRaises(c.CollectionError):c.validate_url(url)
+  self.assertEqual(c.validate_url(url,pilot_hosts),url)
+  with self.assertRaises(c.CollectionError):
+   c.Redirect(pilot_hosts).redirect_request(None,None,302,'',{},'https://law.go.kr.other.invalid/')
  def test_klca_login_bad_links_and_repeated_pages_are_rejected(self):
   page=klca_page(1448,'2026 상장회사 표준정관','2026-03-19')
   self.assertEqual(c.parse_klca_catalog(page)[0]['id'],'klca-1448')
