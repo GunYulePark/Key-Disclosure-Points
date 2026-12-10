@@ -361,6 +361,28 @@ $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/d
 
 `.local/rag-parser-pilot/disclosure-search-adaptive-context-audit.json`에서 고정 5개와 가변 6개의 원문 행별 위치를 확인할 수 있다.
 
+## 한미약품 답변 인용과 원문 행 검증
+
+2026-12-10. 한미약품 2024·2025년 결산배당 비교에서 선택된 청크로 로컬 답변을 만들었다. 발행사·결산연도·공시 유형이 맞는 원문 행에서 날짜와 지분 종류를 확인한 뒤 값을 표시한다. 이사회 결정일과 보통주 배당금은 배당 결정 공시에서, 정기주총 개최일과 보통주 기말배당금은 주총 결과에서 가져온다. 판본 SHA-256, 접수번호, 행 XPath와 셀 문구를 대조했다. 두 사업보고서의 배당 절에서 해당 결산연도와 이사회 결정일도 확인했다. 검증 범위는 결산배당이다. [2024년 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250318001206) · [2025년 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320001130)
+
+| 입력 근거 | 원문 인용 수 | 답변 동작 |
+|---|---:|---|
+| 가변 6개 청크, Dense·Hybrid 각각 | 8/8 | 두 결산연도의 날짜·배당액을 근거와 표시 |
+| 고정 5개 청크, Dense | 5/8 | 확보된 행만 인용하고 3개 항목은 미확인 표시 |
+| 고정 5개 청크, Hybrid | 6/8 | 확보된 행만 인용하고 2개 항목은 미확인 표시 |
+| 2024년 주총 결과의 기말배당금 행만 제외 | 7/8 | 이사회 결정 공시에 같은 1,000원이 있어도 주총 결과 금액은 미확인 표시 |
+| 근거 없음 | 0/8 | 모든 값과 인용을 비워 두고 미확인 표시 |
+
+공식 DART 뷰어 URL에 원문 두 셀의 텍스트 프래그먼트를 넣었다. Chrome에서 답변의 인용 링크 8개를 실제로 클릭했다. 접수번호와 셀 문구가 맞고 강조가 대상 표 행 안에 표시되는 것을 8/8 확인했다. 각 항목에 공시 전체 링크도 제공한다. [한미약품 2024년 결산배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250305800666) · [2024년 결산 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250326802394) · [2025년 결산배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312802326) · [2025년 결산 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260331804069)
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .local/rag-parser-pilot/vendor).Path
+$pilot = '.local/rag-parser-pilot'
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_disclosure_citations.py --prepared "$pilot/search-version-comparison-prepared.json" --report "$pilot/disclosure-search-adaptive-context.json" --question vh07 --company 한미약품 --periods 2024 2025 --cache "$pilot/hanmi-citation-originals" --out "$pilot/hanmi-citation-verification" --refresh
+```
+
+`hanmi-citation-verification/citation-verification.html`에서 전체 근거와 일부 근거로 만든 답변을 확인한다. 같은 폴더의 `citation-verification.json`, `answer-audit.json`, `browser-verification.json`에 원문 위치·검증 결과를 보관했다. 이번에는 검증된 행으로 출력하는 로컬 방식을 실행했다. GPT-6.2 Sol의 실제 응답과 운영 챗봇 연동은 별도로 검증한다.
+
 ## 실행
 
 ```powershell
