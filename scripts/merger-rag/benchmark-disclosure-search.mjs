@@ -7,6 +7,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite-pgvector';
 import {encode, model, openEmbedder, rankFusion, revision} from './local-retrieval.mjs';
 import {applyFilingLink, capFilingVersions, filingVersion} from './disclosure-candidates.mjs';
+import {indexDisclosureRows, rerankDisclosureRows} from './disclosure-rows.mjs';
 
 const topK = 20;
 const widths = [1, 5, 10, 20];
@@ -113,7 +114,9 @@ async function readLinks(filename, chunks, versions) {
 }
 
 async function main() {
-  if (!process.argv[2]) throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json] < prepared.json');
+  if (!process.argv[2] || process.argv[4] && process.argv[4] !== '--rerank-rows' || process.argv.length > 5) {
+    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json [--rerank-rows]] < prepared.json');
+  }
   const output = await localOutput(process.argv[2]);
   let input = '';
   for await (const part of process.stdin.setEncoding('utf8')) input += part;
@@ -125,6 +128,8 @@ async function main() {
   const compareCandidates = Boolean(process.argv[3]);
   const verifiedLinks = compareCandidates ? await readLinks(process.argv[3], chunks, versions) : [];
   const methods = compareCandidates ? [...baselineMethods, ...candidateMethods] : baselineMethods;
+  const rowIndex = process.argv[4] ? indexDisclosureRows(chunks, versions) : null;
+  if (rowIndex) methods.push('hybridRows');
   const index = buildKeywordIndex(chunks);
   const db = new PGlite({extensions: {vector}});
   let embedder;
@@ -173,6 +178,13 @@ async function main() {
         rankings.hybridLinked = linked.ranking;
         milliseconds.hybridLinked = hybridMs + performance.now() - start;
         selection = {promotion: linked.promotion ?? null};
+        if (rowIndex) {
+          start = performance.now();
+          const {ranking, ...diagnostics} = rerankDisclosureRows(hybrid, query, verifiedLinks, rowIndex);
+          rankings.hybridRows = ranking;
+          milliseconds.hybridRows = hybridMs + performance.now() - start;
+          selection.rows = diagnostics;
+        }
         const groups = query.groups.map(group => [...new Set(group.map(id => versions.get(id)))]);
         versionMetrics = Object.fromEntries(methods.map(method => {
           const uniqueVersions = [...new Set(rankings[method].map(({id}) => versions.get(id)))].map(id => ({id}));

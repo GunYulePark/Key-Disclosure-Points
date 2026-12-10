@@ -259,6 +259,33 @@ $searchInput = .\.venv\Scripts\python.exe -X utf8 scripts/build_disclosure_searc
 $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-holdout.json" "$pilot/disclosure-holdout-links.json"
 ```
 
+## 질문에 필요한 원문 행 재정렬
+
+2026-12-10. Hybrid가 찾은 상위 20개에서 질문이 요구하는 이사회 결의일, 주총일, 보통주 배당금, 날인 계약서 변경과 외부평가기관의 원문 행을 찾아 상위 5개를 구성했다. DART 행의 표기와 값, 원문 XPath를 함께 확인한다. 질문의 회사·기준일·명시한 결산연도 또는 정정일과 일치하는 후보만 순위를 올린다. 배당과 주총은 같은 결산연도 또는 검증된 관련공시에서, 합병과 첨부정정은 검증된 관계 또는 같은 거래 제목에서 짝을 확인한다. 회사나 판본 쌍이 불명확하거나 요청한 행이 빠지면 기존 순서를 사용한다. 20개 후보의 ID·검색 점수·원문 위치는 그대로 추적할 수 있다.
+
+평가 규칙을 고정한 뒤 보령·일동제약·삼진제약·JW중외제약의 배당과 손오공·다우기술·빛과전자의 합병 자료 등 21개 원문을 새로 수집했다. 합쳐서 74개 출처·71개 판본·218개 청크에서 새 질문 7개와 정확한 원문 행 22개를 평가했다. 이전 원문 53개의 파싱 결과는 검증된 인덱스를 재사용했다. 새 자료는 DART에서 최초 내려받아 추출한 행과 XPath를 썼다. 재다운로드에서 연결이 끊겨 일부 원문은 재조회로 검증하지 못했으며, 새 표본의 위치 평가는 행 XPath 기준이다.
+
+| 검색 방식 | 새 질문 Top 5 전체 근거 | 새 질문 Recall@5 | 새 질문 Top 20 전체 근거 | 이전 검증 질문 Top 5 전체 근거 |
+|---|---:|---:|---:|---:|
+| Dense | 7/7 | 100% | 7/7 | 4/9 |
+| BM25 | 1/7 | 67.9% | 5/7 | 2/9 |
+| Hybrid | 5/7 | 89.3% | 7/7 | 3/9 |
+| Hybrid + 관련공시 연결 | 5/7 | 89.3% | 7/7 | 3/9 |
+| Hybrid + 원문 행 재정렬 | 7/7 | 100% | 7/7 | 8/9 |
+
+이전 검증 질문은 기존 53개 출처로 다시 실행한 비교다. 그 밖의 기존 질문 17개도 관련공시 기준선과 동일하게 Top 5에서 필수 근거를 모두 찾았다. 새 표본에서는 보령의 주총일 행이 10위에서 5위로, JW중외제약의 주총일 행이 12위에서 5위로 이동했다. JW중외제약의 기말배당금 행도 6위에서 4위로 이동했다. 질문별 이동 사유와 행 XPath는 `selection.rows`에 기록했다. [보령 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260331802859) · [JW중외제약 배당 기재정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311802453) · [JW중외제약 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326803164)
+
+기준일 점검 3개와 자료에 없는 회사 질문 1개에서는 순위 승격이 발생하지 않았다. 빛과전자의 이사회 의견서 양식 변경은 현재 재정렬의 날인 계약서 행 유형에 해당하지 않아 기존 순위를 사용했다. 이전 녹십자 질문은 `이사회`라는 표현 없이 `배당 결정일`을 물어 재정렬이 발동하지 않았다. 새 표본에서는 Dense도 7/7이었으므로 Hybrid 대비 개선으로 기록한다. 답변 생성과 담당자 검토시간은 후속이며 외부 모델 호출은 없었다.
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$pilot = '.local/rag-parser-pilot'
+$searchInput = Get-Content -Raw -Encoding utf8 "$pilot/search-row-holdout-prepared.json"
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-rows-holdout.json" "$pilot/disclosure-row-holdout-links.json" --rerank-rows
+```
+
+질문·원문 행의 고정 목록과 질문별 결과는 `.local/rag-parser-pilot/`에 있다. `disclosure-search-rows-audit.json`은 새 질문과 이전 검증 집단을 분리해 보여 준다. 재정렬 옵션은 로컬 평가에 연결했다.
+
 ## 실행
 
 ```powershell
