@@ -314,6 +314,31 @@ $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/d
 
 질문별 순위는 `rowEvidence`, 집단별 누락은 `rowEvidenceCounts`에 있다. `.local/rag-parser-pilot/disclosure-search-dense-ablation-audit.json`은 정답 그룹별 후보 누락과 상위 5개 밖 순위, 필요한 최소 청크 수를 기록한다.
 
+## 여러 공시 판본의 필수 근거 구성
+
+2026-12-10. 같은 회사의 여러 결산연도, 날짜가 다른 정정표, 합병 최초본·같은 날 기재정정·첨부정정을 한 질문에서 요구할 때 판본별로 필요한 행을 지정한다. 정정표는 `정정항목·정정전·정정후` 머리글과 달라진 값이 있는 원문 행을 사용한다. 회사와 기준일, 결산연도 또는 정정일의 조건을 모두 만족하는 판본에서만 행을 배정한다. 같은 날에 대상 판본이 여러 개면 질문에 적힌 접수번호로 확인한다. 필요한 모든 행을 담는 조합 중 상위 5개 밖에서 새로 가져올 청크 수가 가장 적은 조합을 사용한다. 다섯 자리로 담을 수 없거나 판본을 확정할 수 없으면 시작 후보의 순서를 유지한다.
+
+74개 출처·71개 판본·224개 청크의 기존 인덱스를 그대로 사용했다. 국문 DART 연결이 계속 끊겼고, 공시 원본을 제공하는 Open DART API의 키는 이 환경에 설정되어 있지 않았다. 이번 결과는 기존에 보존한 원문에서 고정한 새 질문 6개, 지난 비교 질문 9개, 근거 5개 한도 및 기준일·회사 점검의 결과다. 전체 70개 질문에서 후보 ID 집합, 원문 위치와 순위를 재검증했다. [Open DART 원본파일 조회](https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019003)
+
+| 필수 원문 행을 모두 찾은 질문 | Dense + 기존 행 재정렬 | Dense + 판본별 근거 | Hybrid + 기존 행 재정렬 | Hybrid + 판본별 근거 |
+|---|---:|---:|---:|---:|
+| 지난 비교 질문 Top 5 | 7/9 | 9/9 | 5/9 | 8/9 |
+| 기존 원문의 새 질문 Top 5 | 3/6 | 6/6 | 2/6 | 6/6 |
+| 기존 원문의 새 질문 Top 20 | 6/6 | 6/6 | 6/6 | 6/6 |
+
+- 한미약품 두 결산연도를 묻는 기존 질문에서 전년도 배당액 행이 Dense 8위·Hybrid 9위에서 모두 5위로 이동했다. JW중외제약의 2월 5일 배당기준일 정정 행은 Dense 12위·Hybrid 9위에서 모두 5위가 됐다. [한미약품 전년도 배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250305800666) · [JW중외제약 2월 5일 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801275)
+- 새 질문에서 한미약품 전년도 주총일은 Dense 11위에서 5위, Hybrid 9위에서 4위로 올랐다. 녹십자 주총 원문과 사외이사 기재정정, 일동제약 전년도 정정표와 다음 연도 주총 결과, 대한광통신 같은 날 최초·기재정정과 첨부정정도 판본별로 확인했다. [녹십자 주총 결과 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260331804256) · [대한광통신 기재정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000735)
+- 기준일 이후인 정정 자료 2건과 자료에 없는 회사 1건에서는 원문 행을 승격하지 않았다. 한미약품 두 해의 이사회 결정일·주총일·배당액을 모두 묻는 추가 질문은 필수 행 8개를 덮는 데 최소 6개 청크가 필요했다. 두 방식의 Top 20에서 근거는 모두 확인했다. 기존의 다른 질문 집단에서 Top 5 전체 근거 충족 건수는 유지됐다.
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$pilot = '.local/rag-parser-pilot'
+$searchInput = Get-Content -Raw -Encoding utf8 "$pilot/search-version-comparison-prepared.json"
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-version-comparison.json" "$pilot/disclosure-row-holdout-links.json" --rerank-versions
+```
+
+질문별 판본과 이동한 행은 `selection.versionRows`에서 확인한다. `.local/rag-parser-pilot/disclosure-search-version-comparison-audit.json`에 기존 순위·재정렬 순위·필요한 최소 청크 수를 기록했다. 새 접수번호와 응답 품질은 후속 검증 범위다.
+
 ## 실행
 
 ```powershell

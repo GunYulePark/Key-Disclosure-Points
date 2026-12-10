@@ -8,12 +8,15 @@ import {vector} from '@electric-sql/pglite-pgvector';
 import {encode, model, openEmbedder, rankFusion, revision} from './local-retrieval.mjs';
 import {applyFilingLink, capFilingVersions, contextSize, filingVersion} from './disclosure-candidates.mjs';
 import {indexDisclosureRows, rerankDisclosureRows} from './disclosure-rows.mjs';
+import {indexDisclosureVersionRows, rerankDisclosureVersions} from './disclosure-version-rows.mjs';
 
 const topK = 20;
 const widths = [1, 5, 10, 20];
 const baselineMethods = ['dense', 'keyword', 'hybrid'];
 const candidateMethods = ['hybridCap2', 'hybridCap3', 'hybridLinked'];
 const rowMethods = {denseRows: 'dense', hybridRows: 'hybrid'};
+const versionMethods = {denseVersions: 'dense', hybridVersions: 'hybrid'};
+const evidenceMethods = {...rowMethods, ...versionMethods};
 
 function tokens(text) {
   const words = text.normalize('NFKC').toLowerCase().replace(/(?<=\d),(?=\d)/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -73,7 +76,7 @@ function p95(values) {
 }
 
 function rowEvidence(groupRanks) {
-  return Object.fromEntries(Object.entries(rowMethods).map(([method, baseline]) => [method,
+  return Object.fromEntries(Object.entries(evidenceMethods).filter(([method]) => groupRanks[method]).map(([method, baseline]) => [method,
     groupRanks[method].map((finalRank, groupIndex) => {
       const candidateRank = groupRanks[baseline][groupIndex];
       if ((candidateRank === null) !== (finalRank === null)) throw new Error('reranker_changed_candidate_membership');
@@ -93,7 +96,7 @@ function summarize(results, methods, compareCandidates) {
   return Object.fromEntries(methods.map(method => [method, {
     at: Object.fromEntries(widths.map(width => [width, totals(results, method, width)])),
     ...(compareCandidates && {atVersions: Object.fromEntries(widths.map(width => [width, totals(results, method, width, 'versionMetrics')]))}),
-    ...(Object.hasOwn(rowMethods, method) && {rowEvidenceCounts: rowEvidenceCounts(results, method)}),
+    ...(Object.hasOwn(evidenceMethods, method) && {rowEvidenceCounts: rowEvidenceCounts(results, method)}),
     p95Ms: p95(results.map(row => row.milliseconds[method])),
   }]));
 }
@@ -133,8 +136,9 @@ async function readLinks(filename, chunks, versions) {
 }
 
 async function main() {
-  if (!process.argv[2] || process.argv[4] && process.argv[4] !== '--rerank-rows' || process.argv.length > 5) {
-    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json [--rerank-rows]] < prepared.json');
+  const option = process.argv[4];
+  if (!process.argv[2] || option && !['--rerank-rows', '--rerank-versions'].includes(option) || process.argv.length > 5) {
+    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json [--rerank-rows|--rerank-versions]] < prepared.json');
   }
   const output = await localOutput(process.argv[2]);
   let input = '';
@@ -147,8 +151,10 @@ async function main() {
   const compareCandidates = Boolean(process.argv[3]);
   const verifiedLinks = compareCandidates ? await readLinks(process.argv[3], chunks, versions) : [];
   const methods = compareCandidates ? [...baselineMethods, ...candidateMethods] : baselineMethods;
-  const rowIndex = process.argv[4] ? indexDisclosureRows(chunks, versions) : null;
+  const rowIndex = option ? indexDisclosureRows(chunks, versions) : null;
+  const versionIndex = option === '--rerank-versions' ? indexDisclosureVersionRows(chunks, versions, rowIndex) : null;
   if (rowIndex) methods.push(...Object.keys(rowMethods));
+  if (versionIndex) methods.push(...Object.keys(versionMethods));
   const index = buildKeywordIndex(chunks);
   const db = new PGlite({extensions: {vector}});
   let embedder;
@@ -204,6 +210,18 @@ async function main() {
             rankings[method] = ranking;
             milliseconds[method] = milliseconds[baseline] + performance.now() - start;
             selection[method === 'hybridRows' ? 'rows' : method] = diagnostics;
+          }
+        }
+        if (versionIndex) {
+          selection.versionRows = {};
+          for (const [method, baseline] of Object.entries(versionMethods)) {
+            start = performance.now();
+            const {ranking, ...diagnostics} = rerankDisclosureVersions(rankings[baseline], query, versionIndex);
+            const fallback = diagnostics.status === 'outside_scope';
+            const priorMethod = `${baseline}Rows`;
+            rankings[method] = fallback ? rankings[priorMethod] : ranking;
+            milliseconds[method] = milliseconds[fallback ? priorMethod : baseline] + performance.now() - start;
+            selection.versionRows[method] = diagnostics;
           }
         }
         const groups = query.groups.map(group => [...new Set(group.map(id => versions.get(id)))]);
