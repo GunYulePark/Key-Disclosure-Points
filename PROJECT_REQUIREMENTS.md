@@ -70,7 +70,7 @@ flowchart TD
 | XML·HTML 처리 | lxml, BeautifulSoup, 검증된 sanitizer |
 | 한국어 검색 | Kiwi, BM25, 벡터 검색, RRF, reranking |
 | 판단 규칙 | Python, Decimal, YAML/DB, Pydantic |
-| 생성 모델 | 기존 Gemini API 우선, OpenAI 등 provider adapter 추가 가능 |
+| 생성 모델 | Gemini 3.8 Flash는 인덱싱 보조·청크 선별·맥락 보강, GPT-6.2 Sol은 일반·분석 답변 |
 | 평가 | Promptfoo, Ragas, Pytest, Playwright 또는 호환 자체 평가기 |
 | 자동화 | 기존 GitHub Actions 우선; 필요 시 승인 후 n8n/별도 worker |
 | 로컬 테스트 | SQLite·fixture·임시 캐시 등; 운영의 유일한 저장소가 되지 않음 |
@@ -82,6 +82,7 @@ flowchart TD
 - Python 파싱 및 장시간 평가 작업은 GitHub Actions 또는 적절한 worker에서 실행한다. 서버리스 실행시간 제한을 초과하는 작업을 단일 요청에 넣지 않는다.
 - 현재 공식 문서 및 변경 이력을 확인하여 라이브러리·모델·무료 한도·배포 방식의 호환성을 검증한다. 유료 서비스 활성화는 별도 승인 대상이다.
 - AI Provider 인터페이스는 모델 ID·버전, 생성 설정, Structured Output, 토큰 사용량, 비용, 오류 및 재시도를 공통 관리한다. 모델명과 임베딩 모델을 설정으로 분리한다.
+- 역할별 API 명세와 검증 순서는 [공시 RAG 모델 배치](RAG_DESIGN.md#공시-rag-모델-배치)를 따른다.
 
 ## 4. 중앙 DB 및 회사·집 개발환경 (최우선 변경사항)
 

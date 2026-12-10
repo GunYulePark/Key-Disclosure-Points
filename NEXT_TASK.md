@@ -6,6 +6,8 @@
 
 ## RAG 다음 작업 — 원문 연결과 검색 기준선
 
+모델은 인덱싱 보조·청크 선별·맥락 보강에 `gemini-3.8-flash`, 일반·분석 답변에 `gpt-6.2-sol`을 사용한다는 가정으로 고정했다. 요청 형식은 `node --test tests/rag-model-requests.test.mjs`로 확인한다. 파서 표본과 로컬 Dense·키워드·Hybrid 기준선을 확보한 후 승인된 공개 근거로 각 모델의 실제 응답을 비교한다. 유료 Batch·외부 전송·운영 변경은 승인 범위를 따른다. [모델 배치](RAG_DESIGN.md#공시-rag-모델-배치)
+
 **첫 파싱 파일럿을 검증했다.** 종근당 최초·정정 공시의 핵심 근거 4개는 기존 파서와 lxml이 모두 추적했다. 금감원 대비표 7쪽은 기존 PDF 파서와 pdfplumber의 문구 추출, 로컬 OCR의 열 제목 확인을 조합했다. Docling은 이 PC의 Windows 앱 제어 정책 때문에 미측정으로 기록한다. [결과와 재현 명령](RAG_DESIGN.md#종근당-자기주식보고서-파싱-결과)
 
 **종근당 별도 자산표 3곳에서 셀 5개를 대조했다.** `scripts/check_asset_evidence.py`로 기준일·단위·위치를 검증하고 `node scripts/merger-rag/check-asset-sql.mjs .local/rag-parser-pilot/assets-verified.json`으로 로컬 PostgreSQL 재조회와 중복 여부를 확인한다. [자산표 검증 명령](RAG_DESIGN.md#종근당-별도-자산표-파싱과-sql-검증) · [중앙 저장 설계](DATA_SCHEMA.md#정형-재무-근거-저장)

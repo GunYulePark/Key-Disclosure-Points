@@ -85,6 +85,24 @@ node scripts/merger-rag/check-asset-sql.mjs .local/rag-parser-pilot/assets-verif
 
 로컬 확인 자료는 `.local/rag-parser-pilot/`에 둔다. `assets-gold.json`은 사전 표·셀 확인 기준, `assets-verified.json`은 대조된 위치와 셀 값, `assets-sql.json`은 SQL 재조회 결과다. 실제 로컬 DB 파일은 같은 폴더의 `financial-pg/`에 저장한다.
 
+## 공시 RAG 모델 배치
+
+2026-12-10. 작업별 API ID, 입력, 응답 계약을 확정했다. 기존 공시 파싱·청킹·정형 데이터 SQL 조회를 거친 결과에 적용한다. [Gemini 3.8 Flash 모델](https://aistudio.google.com/docs/models/gemini-3.8-flash) · [GPT-6.2 Sol 모델](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
+
+| 작업 | 모델 | 입력과 결과 |
+|---|---|---|
+| 대량 문서 인덱싱 보조 | `gemini-3.8-flash` | 검증된 청크에서 검색용 제목·주제·키워드를 추출한다. 반복 작업의 Batch 적용은 비용과 전송 범위가 승인된 뒤 비교한다. |
+| Binary Classifier | `gemini-3.8-flash` | 규칙 기반 중복·빈 블록 검사 후 판단이 어려운 청크에 `keep`과 근거를 요청한다. 제외는 검토 가능하게 기록하고 정답 청크 누락률을 측정한다. |
+| Contextual Retrieval | `gemini-3.8-flash` | 메타데이터·구조 기반 맥락으로 충분한지 먼저 평가한다. 보강이 필요한 경우 같은 판본의 검증된 청크에서 검색용 접두부와 근거 ID를 요청한다. |
+| 일반 공시 답변 | `gpt-6.2-sol`, `low` | 승인된 질문과 원문 근거를 Responses API에 넣고 주장과 근거 ID를 받는다. |
+| 분석 답변 | `gpt-6.2-sol`, `medium` | 승인된 질문, 기준일·판본이 확인된 근거와 검증된 정형 수치를 바탕으로 변경 내용·추가 확인 항목을 정리한다. 계산과 적용 기준은 기존 SQL·검토 로직에서 확인한다. |
+
+의미 검색 벡터는 기존 로컬 다국어 E5를 첫 기준선으로 사용한다. 대량 인덱싱에서 Flash가 추가하는 제목·주제·키워드는 원문 위치와 연결한 파생 메타데이터로 관리한다. Gemini Batch는 이 모델의 유료 옵션이므로 초기 판형 검증과 분리한다. [Gemini 임베딩 명세](https://aistudio.google.com/docs/embeddings) · [Batch와 과금 조건](https://aistudio.google.com/docs/models/gemini-3.8-flash#pricing)
+
+서버에서 검증한 공개 근거에 작업별 외부 전송 승인 정보를 붙인다. 모델에 전달할 내용은 필요한 근거 ID·판본·발췌와 승인된 질문으로 제한한다. 근거 부족 시 요청을 만들지 않으며, 준비한 OpenAI 요청의 `store`는 `false`다. 실제 전송 전 응답의 인용 ID·주장별 근거·응답 오류를 확인하고, 호출 횟수와 비용 상한을 승인된 실행 경로에서 적용한다.
+
+현재 [요청 구성 모듈](scripts/rag-model-requests.mjs)은 위 다섯 작업의 API 요청 JSON을 로컬에서 구성한다. 호출과 배치는 연결 전이다. `node --test tests/rag-model-requests.test.mjs`로 모델 선택, Structured Output 형식, 근거 보류, 외부 전송 권한, 다른 판본 혼입 차단을 재현한다. `low` 및 `medium`은 초기 비교 설정이다. 응답 품질·시간·비용의 실측은 후속이다.
+
 ## 실행
 
 ```powershell
