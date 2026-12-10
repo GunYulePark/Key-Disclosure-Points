@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from verify_disclosure_citations import compose, receipt_number, role, row_link
+from verify_disclosure_citations import compose, compose_versions, receipt_number, role, row_link
 
 
 class DisclosureCitationsTest(unittest.TestCase):
@@ -46,3 +46,30 @@ class DisclosureCitationsTest(unittest.TestCase):
         self.assertEqual([unquote(term) for term in fragments.split(',')], ['기말배당금', '1,000'])
         with self.assertRaises(ValueError):
             receipt_number(url.replace('dart.fss.or.kr', 'example.com'))
+
+    def test_same_value_in_an_amendment_does_not_replace_the_requested_receipt(self):
+        amended = {'receipt': '20260331804256', 'field': 'meeting-date', 'value': '2026-03-26', 'spanId': 'date'}
+        correct_change = {'receipt': '20260331804256', 'field': 'director-status-change', 'value': '신규선임 → 재선임', 'spanId': 'change'}
+        requested = ['20260326802285:meeting-date', '20260331804256:director-status-change']
+        answer = compose_versions(requested, [amended, correct_change])
+        self.assertEqual(answer['status'], 'partial')
+        self.assertIsNone(answer['items'][0]['value'])
+        self.assertIsNone(answer['items'][0]['citation'])
+        self.assertEqual(answer['items'][1]['citation'], correct_change)
+
+    def test_a_same_day_original_does_not_supply_a_correction(self):
+        requested = ['20260205801275:record-date-change', '20260311802453:common-amount-change']
+        original = {'receipt': '20260205801177', 'field': 'dividend-record-date', 'value': '2025-04-01', 'spanId': 'original'}
+        later = {'receipt': '20260311802453', 'field': 'common-amount-change', 'value': '500원 → 650원', 'spanId': 'later'}
+        answer = compose_versions(requested, [original, later])
+        self.assertEqual(answer['citedCount'], 1)
+        self.assertIsNone(answer['items'][0]['citation'])
+        self.assertEqual(answer['items'][1]['value'], '500원 → 650원')
+        link = row_link('https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311802453',
+                        ['3. 1주당 배당금(원) - 보통주식', '500', '650'], 'corrections', correction=True)
+        terms = urlsplit(link).fragment.split(':~:text=')[1].split(',')
+        self.assertEqual([unquote(term) for term in terms], ['3. 1주당 배당금(원) - 보통주식', '650'])
+        link = row_link('https://dart.fss.or.kr/report/viewer.do?rcpNo=20260331804256',
+                        ['사외이사 선임 구분', '신규선임', '재선임'], 'corrections', correction=True)
+        terms = urlsplit(link).fragment.split(':~:text=')[1].split(',')
+        self.assertEqual([unquote(term) for term in terms], ['신규선임', '재선임'])

@@ -383,6 +383,32 @@ $pilot = '.local/rag-parser-pilot'
 
 `hanmi-citation-verification/citation-verification.html`에서 전체 근거와 일부 근거로 만든 답변을 확인한다. 같은 폴더의 `citation-verification.json`, `answer-audit.json`, `browser-verification.json`에 원문 위치·검증 결과를 보관했다. 이번에는 검증된 행으로 출력하는 로컬 방식을 실행했다. GPT-6.2 Sol의 실제 응답과 운영 챗봇 연동은 별도로 검증한다.
 
+## 정정공시의 판본별 인용과 원문 행 검증
+
+2026-12-10. JW중외제약 배당 정정과 녹십자 주총 정정의 로컬 답변 3건을 검증했다. 답변의 항목을 질문에서 확정한 `접수번호 + 필드`에 맞췄다. 정정값은 같은 원문 정정표의 `정정전`·`정정후` 열에서 읽고, 최초 제출값과 별개로 인용한다. 원문을 다시 받아 SHA-256과 행을 대조했다. 녹십자 정정표의 저장 위치는 표 XPath와 행 번호였으므로, 실제 HTML에서 원문 행 XPath를 확인했다.
+
+| 답변 | 검증한 필수 근거 | 확인값 |
+|---|---:|---|
+| JW중외제약 배당기준일·총액·이사회 결정일 | 3/3 | 배당기준일 2025-04-01 → 2026-04-01, 총액 12,087,046,950원 → 15,710,630,400원, 이사회 결정일 2026-02-05 → 2026-03-11 |
+| JW중외제약 배당기준일·주당 배당금·총액 | 3/3 | 위 기준일·총액과 보통주 주당 배당금 500원 → 650원 |
+| 녹십자 최초 주총 결과와 사외이사 선임 구분 정정 | 3/3 | 최초본의 2026-03-26 개최·1,500원, 정정표의 신규선임 → 재선임 |
+
+실제 Chrome에서 원문 링크 9개를 클릭해 각각 해당 행 안에서 강조가 나타나는 것을 확인했다. 중복을 빼면 서로 다른 원문 행은 7개다. 녹십자 정정표의 여러 줄 제목은 정정 전후 값 셀로 연결했다. [JW중외제약 2월 5일 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801275) · [3월 11일 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311802453) · [녹십자 주총 최초본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326802285) · [녹십자 정정본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260331804256)
+
+- JW중외제약 2월 5일 정정 접수번호를 빼고 같은 날 최초본을 주면 배당기준일 변경을 미확인으로 표시한다. 3월 11일 정정표의 총액과 결의일은 인용한다. [같은 날 최초본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801177)
+- 녹십자 최초본을 빼면 정정본에 같은 개최일·배당금이 있어도 둘을 미확인으로 표시한다. 사외이사 정정만 인용한다. 한미약품의 기존 답변과 미확인 시나리오는 재실행 결과가 같았다.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .local/rag-parser-pilot/vendor).Path
+$p = '.local/rag-parser-pilot'
+$shared = @('--prepared', "$p/search-version-comparison-prepared.json", '--report', "$p/disclosure-search-adaptive-context.json", '--cache', "$p/disclosure-correction-originals", '--versioned')
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_disclosure_citations.py @shared --question vh02 --company JW중외제약 --out "$p/jw-correction-verification" --withhold-receipt 20260205801275 --alternate-receipt 20260205801177 --refresh
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_disclosure_citations.py @shared --question da03 --company JW중외제약 --out "$p/jw-amount-correction-verification"
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_disclosure_citations.py @shared --question vh03 --company 녹십자 --out "$p/gc-correction-verification" --withhold-receipt 20260326802285 --alternate-receipt 20260331804256 --refresh
+```
+
+각 출력 폴더의 `citation-verification.html`에 답변과 원문 링크가 있고, `disclosure-version-citation-audit.json`에 세 답변의 인용 및 실제 링크 검증 결과가 있다. 이번 평가에는 로컬 답변 경로를 사용했다.
+
 ## 실행
 
 ```powershell
