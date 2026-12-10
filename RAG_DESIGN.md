@@ -42,6 +42,29 @@
 
 분석 시점에는 TypeScript 검사와 Node 41개·Python 123개 회귀 테스트를 실행했다. 앞선 로컬 파일럿에서 DART 원문 3곳의 대상 발췌와 DOM 위치를 확인했다. 이 수치는 각각 회귀 테스트 및 파일럿 결과다. 대표 문서 전수 파싱 비교, 승인 정답 기반 Top 20 비교, 새 중앙 검색의 권한 및 답변 품질은 미측정이다.
 
+## 종근당 자기주식보고서 파싱 결과
+
+2026-12-10. 변경의 순서는 금융위 입법예고와 국무회의 의결 안내, 6월 30일 시행령, 작성기준 대비표, 최초·정정 공시로 대조했다. 1% 문구 삭제는 국가법령정보센터의 **제36484호 개정문**에서 확인했다. [3월 31일 예고](https://www.fsc.go.kr/po040301/view?noticeId=4140) · [6월 23일 의결 안내](https://www.fsc.go.kr/no010101/87169) · [시행령 제정·개정문](https://law.go.kr/LSW/lsRvsDocListP.do?lsId=010817)
+
+| 대상 | 기존 파서 | 비교 결과 |
+|---|---|---|
+| [8월 최초본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547) · [10월 정정본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500) | HTML 파서가 생략 문단, 첨부 및 본문 정정 전후 행, 행사기간 문단을 4/4 추적했다. | lxml도 동일한 항목 4/4를 문단 또는 표의 행·셀로 추적했다. |
+| [금감원 대비표 PDF 7쪽](https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3#page=7) 본문 | pypdf는 중요 문구 2/2를 찾았다. PyMuPDF와 기존 뷰어가 오른쪽 지면 좌표까지 찾았다. | pdfplumber는 중요 문구 2/2를 같은 오른쪽 표 셀에서 확인했다. |
+| 같은 페이지의 두 열 제목 | PDF 텍스트로 두 제목을 추출하지 못했다. | pdfplumber도 제목을 누락했다. Poppler 렌더링을 육안 확인하고 Windows 한국어 OCR로 제목·좌우 위치 2/2를 찾았다. |
+
+이 표본에서는 기존 DART 뷰어 파서로 문단과 표 위치를 유지할 수 있다. PDF는 텍스트와 좌표를 먼저 확인하고 누락된 헤더에 로컬 OCR을 추가하는 방식을 확인했다. OCR은 지정한 상단 영역만 결과로 대조했고, 다른 지면에 공통 적용할 근거는 추가 표본에서 검증한다. Docling 2.157.0은 Windows 앱 제어에 의한 의존 DLL 로드 실패로 성능 값을 기록하지 않았다.
+
+승인된 로컬 작업 경로의 manifest는 문서별 `id`, `url`, `sha256`, PDF의 `page`, 그리고 `checks`를 갖는다. HTML은 항목별 `text` 또는 `cells`와 `headers`, PDF는 `text`, `side` 및 헤더의 `role=header`를 사용한다. 해시가 다르면 검증된 판본으로 집계하지 않는다. 아래는 이번 PC에 설치한 파일럿 의존성을 사용한 재현 명령이다.
+
+```powershell
+$env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-Path .local/rag-parser-pilot/pdfplumber-vendor).Path) -join [IO.Path]::PathSeparator
+.\.venv\Scripts\python.exe -X utf8 scripts/check_rag_parsing.py .local/rag-parser-pilot/treasury-gold.json --pdfplumber --out .local/rag-parser-pilot/treasury-comparison.json
+pdftoppm -f 7 -l 7 -r 125 -png -singlefile .local/rag-parser-pilot/treasury-form.pdf .local/rag-parser-pilot/treasury-page-7
+powershell.exe -NoProfile -File scripts/check_pdf_header_ocr.ps1 -ImagePath .local/rag-parser-pilot/treasury-page-7.png -TopFraction 0.1 -BottomFraction 0.16
+```
+
+비교 버전은 lxml 6.1.1, pypdf 6.10.0, PyMuPDF 1.28.2, pdfplumber 0.11.11이다. PDF를 다시 렌더링할 때 공식 링크에서 받은 파일의 SHA-256을 manifest와 대조한다. 원본·정답·상세 결과는 Git에 추가하지 않는다.
+
 ## 실행
 
 ```powershell
