@@ -124,6 +124,30 @@ $env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-P
 .\.venv\Scripts\python.exe -X utf8 scripts/check_rag_parsing.py .local/rag-parser-pilot/representative-gold.json --pdfplumber --out .local/rag-parser-pilot/representative-parsing.json
 ```
 
+## 공시 원문 청킹 비교
+
+2026-12-10. 앞선 검증에서 판본을 고정한 DART HTML 4곳과 PDF 2건의 같은 파싱 결과로 비교했다. 종근당 연간·분기 별도 자산표, 자기주식 정정표, 금감원 자기주식 서식, 법무부 전자주총 가이드라인에서 확인 항목 9개를 선정했다. 같은 판본 안에 있는 작성지침과 각주는 직접 대조해 연결했다. [자산표 원문](#종근당-별도-자산표-파싱과-sql-검증) · [PDF 원문 목록](DATA_SOURCES.md#공시-파싱에-사용한-pdf-원문)
+
+두 방식에서 같은 파싱 결과와 문자 상한을 사용했다. 고정 길이는 겹침 15%로 잘랐다. 구조 기반은 문단·표 행을 유지하고 표 제목·단위·열 헤더를 반복했다. 길이가 긴 문단은 문장 경계에서 나눴다. 항목 적중은 같은 판본의 지정한 부분과 그 안의 범위가 포함될 때만 집계했다.
+
+| 512자 기준 · 9개 항목 | 고정 길이 | 구조 기반 |
+|---|---:|---:|
+| 핵심 근거가 온전히 포함됨 | 9/9 | 9/9 |
+| 필요한 문맥까지 같은 청크에 포함됨 | 4/9 | 7/9 |
+| 같은 청크 또는 연결된 원문 근거에서 문맥 확인 | 4/9 | 9/9 |
+| 청크 수 / 청크 전체 문자 수 | 25 / 10,951자 | 26 / 11,148자 |
+
+종근당 별도 자산표는 세 곳 모두 수치와 단위·열 제목을 함께 보존했다. 금감원 표의 작성지침 및 법무부 가이드라인 각주는 같은 판본의 별도 위치로 연결했다. 384자와 640자에서도 구조 기반은 링크 포함 9/9였다. 고정 길이는 각각 4/9, 5/9였다. 이번 표본에서는 청크 수와 전체 문자 수를 함께 보면 512자 구조 기반을 첫 검색 기준선으로 사용할 수 있다.
+
+리포트의 청크 ID는 출처·원본 해시·방식·범위에서 재현한다. 같은 원문 구간은 방식이 달라도 동일한 근거 범위 ID로 추적한다. DART는 표·행·셀 XPath를, PDF는 페이지·좌표를 함께 기록한다. 이번 결과는 청킹 문맥 보존 검증이다. 검색 순위·응답 품질의 평가는 후속이며 외부 API는 호출하지 않았다.
+
+```powershell
+$env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-Path .local/rag-parser-pilot/pdfplumber-vendor).Path) -join [IO.Path]::PathSeparator
+.\.venv\Scripts\python.exe -X utf8 scripts/check_disclosure_chunks.py .local/rag-parser-pilot/chunking-gold.json --size 512 --out .local/rag-parser-pilot/chunking-512.json
+```
+
+로컬의 `chunking-gold.json`은 선정 범위·정답 위치를, `chunking-384.json`, `chunking-512.json`, `chunking-640.json`은 검증 결과·청크와 원문의 위치를 보관한다. 보고서에는 청크 본문을 복제하지 않는다.
+
 ## 실행
 
 ```powershell
