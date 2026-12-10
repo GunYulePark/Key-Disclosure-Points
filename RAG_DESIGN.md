@@ -199,6 +199,37 @@ $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs .local/ra
 
 질문별 순위·판본·행 위치와 근거 그룹, 기존·새 질문 별도 집계는 로컬 리포트에 있다.
 
+## 여러 근거가 필요한 공시 검색의 후보 선택
+
+2026-12-10. 직전과 같은 24개 출처·21개 판본·80개 청크, 같은 질문 23개와 스냅샷(`bae196d95178`)에서 후보 선택을 비교했다. DART는 접수번호를 판본으로 사용하므로 한 접수번호의 재무상태표·요약표·연구개발 절은 같은 판본이다. 순위 재배치는 공통 Hybrid 상위 20개 안에서만 수행했다.
+
+- 판본 제한은 상위 5개에 같은 판본을 2개 또는 3개까지 우선 배치한다. 제한을 적용하고도 5개를 채우지 못하면 기존 순서로 채운다.
+- 관련공시 방식은 첫 결과가 연결의 출발 공시이고 질문이 그 연결의 확인을 요구할 때만 다섯 번째 자리를 사용한다. 회의일을 물으면 연결된 주총 결과의 `주주총회일자` 행을 찾는다. 정정질문에는 연결된 첨부정정 공시를 찾는다. 이미 5위 이내이면 순서를 유지한다. 링크가 있더라도 기준일 당시 후보에 없으면 추가하지 않는다.
+- DART 주총 결과의 관련공시 링크와 배당 결정의 예정일을 대조해 종근당·종근당홀딩스·경보제약 3쌍을 확인했다. 메디포스트와 SK시그넷은 첨부정정의 본문선택 메뉴에 있는 최초 접수번호와 정정표의 최초제출일을 함께 확인했다. 증명 URL·SHA-256·XPath는 로컬 관계 파일에 있다. [종근당홀딩스 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326803185) · [SK시그넷 첨부정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000224)
+
+| 방식 | 새 질문 Top 5 전체 근거 | 새 질문 Recall@5 | 새 질문 MRR@20 | 기존 질문 Top 5 전체 근거 |
+|---|---:|---:|---:|---:|
+| BM25 | 9/10 | 97.5% | 0.858 | 7/7 |
+| Hybrid | 8/10 | 92.5% | 0.883 | 7/7 |
+| Hybrid + 판본당 2개 제한 | 8/10 | 92.5% | 0.883 | 7/7 |
+| Hybrid + 판본당 3개 제한 | 9/10 | 97.5% | 0.883 | 7/7 |
+| Hybrid + 검증된 관련공시 | 10/10 | 100% | 0.883 | 7/7 |
+
+종근당홀딩스 주총일과 SK시그넷 첨부정정은 관련공시 방식에서 모두 7위에서 5위로 올라왔다. 나머지 21개 질문은 Hybrid 순위를 유지했다. 판본당 3개 제한은 SK시그넷 첨부정정을 4위로 올리면서 결의일을 3위에 유지했다. 2개 제한에서는 첨부정정이 3위로 올라왔지만 결의일이 3위에서 6위로 밀렸다. 종근당홀딩스는 주총 결과 공시 자체가 이미 2위여서 판본 제한만으로는 필요한 날짜 행을 올리지 못했다.
+
+Top 20의 후보 ID 집합과 전체 근거 충족(새 10/10, 기존 7/7)은 모든 Hybrid 변형에서 같았다. 질문 5개의 공개일 점검도 통과했다. 판본 순위 평가는 각 판본의 첫 등장만 세며 로컬 리포트의 `atVersions`에 있다. 로컬 전체 질문 p95는 같은 측정에서 Hybrid와 관련공시 방식 모두 약 14.6ms였다. 모델 초기화·인덱싱을 제외한 시간이며 외부 모델 호출 비용은 0이다.
+
+관련공시 방식은 이번 개발 표본에서 가장 많은 질문의 Top 5 근거를 모았다. 날짜·정정 단서를 설계할 때 알려진 개발 실패 사례를 사용했으므로 독립 검증은 별도로 필요하다. HLB 명령문만으로 세부 항목을 확정할 수 없는 질문은 이번에도 후보가 반환됐으며 판단 보류와 답변 정확도는 평가하지 않았다. 순위 변경은 로컬 평가 도구에서만 실행된다.
+
+```powershell
+$env:PYTHONPATH = ((Resolve-Path .local/rag-parser-pilot/vendor).Path,(Resolve-Path .local/rag-parser-pilot/pdfplumber-vendor).Path) -join [IO.Path]::PathSeparator
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$pilot = '.local/rag-parser-pilot'
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_disclosure_search_links.py "$pilot/chunking-expanded-gold.json" "$pilot/search-expanded-questions.json" --out "$pilot/disclosure-verified-links.json"
+$searchInput = .\.venv\Scripts\python.exe -X utf8 scripts/build_disclosure_search.py "$pilot/chunking-expanded-gold.json" "$pilot/search-expanded-questions.json"
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-candidates.json" "$pilot/disclosure-verified-links.json"
+```
+
 ## 실행
 
 ```powershell

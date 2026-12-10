@@ -1,4 +1,4 @@
-import {realpath, writeFile} from 'node:fs/promises';
+import {readFile, realpath, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {isAbsolute, relative, resolve, sep, dirname} from 'node:path';
 import {performance} from 'node:perf_hooks';
@@ -6,10 +6,12 @@ import {fileURLToPath} from 'node:url';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite-pgvector';
 import {encode, model, openEmbedder, rankFusion, revision} from './local-retrieval.mjs';
+import {applyFilingLink, capFilingVersions, filingVersion} from './disclosure-candidates.mjs';
 
 const topK = 20;
 const widths = [1, 5, 10, 20];
-const algorithms = ['dense', 'keyword', 'hybrid'];
+const baselineMethods = ['dense', 'keyword', 'hybrid'];
+const candidateMethods = ['hybridCap2', 'hybridCap3', 'hybridLinked'];
 
 function tokens(text) {
   const words = text.normalize('NFKC').toLowerCase().replace(/(?<=\d),(?=\d)/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -57,8 +59,8 @@ function evaluate(groups, ranking, width) {
     reciprocalRank: first < 0 ? 0 : 1 / (first + 1), complete: Number(matched === groups.length)};
 }
 
-function totals(results, method, width) {
-  const measured = results.map(row => row.metrics[method][width]).filter(Boolean);
+function totals(results, method, width, field = 'metrics') {
+  const measured = results.map(row => row[field][method][width]).filter(Boolean);
   const mean = field => measured.reduce((sum, row) => sum + row[field], 0) / measured.length;
   return {questions: measured.length, hitRate: mean('hit'), recall: mean('recall'),
     mrr: mean('reciprocalRank'), completeRate: mean('complete')};
@@ -68,9 +70,10 @@ function p95(values) {
   return [...values].sort((a, b) => a - b)[Math.ceil(.95 * values.length) - 1];
 }
 
-function summarize(results) {
-  return Object.fromEntries(algorithms.map(method => [method, {
+function summarize(results, methods, compareCandidates) {
+  return Object.fromEntries(methods.map(method => [method, {
     at: Object.fromEntries(widths.map(width => [width, totals(results, method, width)])),
+    ...(compareCandidates && {atVersions: Object.fromEntries(widths.map(width => [width, totals(results, method, width, 'versionMetrics')]))}),
     p95Ms: p95(results.map(row => row.milliseconds[method])),
   }]));
 }
@@ -81,13 +84,36 @@ async function localOutput(filename) {
   const parent = await realpath(dirname(path));
   const part = relative(local, parent);
   if (isAbsolute(part) || part === '..' || part.startsWith('..' + sep) || parent !== dirname(path)) {
-    throw new Error('Use an output path inside the repository .local directory.');
+    throw new Error('Use a path inside the repository .local directory.');
   }
   return path;
 }
 
+async function readLinks(filename, chunks, versions) {
+  const path = await localOutput(filename);
+  if (await realpath(path) !== path) throw new Error('invalid_links_path');
+  const verified = JSON.parse(await readFile(path, 'utf8'));
+  if (!Array.isArray(verified) || !verified.length) throw new Error('missing_filing_links');
+  const byVersion = new Map(chunks.map(chunk => [versions.get(chunk.id), chunk]));
+  const edges = new Set();
+  for (const {from, to, kind, proof} of verified) {
+    const origin = byVersion.get(from);
+    const target = byVersion.get(to);
+    const key = `${from}:${to}:${kind}`;
+    if (!origin || !target || !/^\d{14}$/.test(from) || !/^\d{14}$/.test(to) || from === to ||
+        origin.publishedOn > target.publishedOn || edges.has(key) ||
+        !['dividend_meeting', 'merger_attachment'].includes(kind) || !proof?.location ||
+        !/^[a-f\d]{64}$/.test(proof.sha256) || filingVersion(proof) !== to ||
+        (kind === 'dividend_meeting' && proof.sha256 !== target.sha256)) {
+      throw new Error('invalid_filing_link');
+    }
+    edges.add(key);
+  }
+  return verified;
+}
+
 async function main() {
-  if (!process.argv[2]) throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json < prepared.json');
+  if (!process.argv[2]) throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json] < prepared.json');
   const output = await localOutput(process.argv[2]);
   let input = '';
   for await (const part of process.stdin.setEncoding('utf8')) input += part;
@@ -95,6 +121,10 @@ async function main() {
   if (!chunks?.length || !questions?.some(question => question.groups.length)) throw new Error('Missing benchmark inputs.');
   const snapshot = createHash('sha256').update(JSON.stringify(chunks)).digest('hex');
   const byId = new Map(chunks.map(chunk => [chunk.id, chunk]));
+  const versions = new Map(chunks.map(chunk => [chunk.id, filingVersion(chunk)]));
+  const compareCandidates = Boolean(process.argv[3]);
+  const verifiedLinks = compareCandidates ? await readLinks(process.argv[3], chunks, versions) : [];
+  const methods = compareCandidates ? [...baselineMethods, ...candidateMethods] : baselineMethods;
   const index = buildKeywordIndex(chunks);
   const db = new PGlite({extensions: {vector}});
   let embedder;
@@ -128,28 +158,51 @@ async function main() {
       const hybrid = rankFusion(dense, keyword).slice(0, topK);
       const fusionMs = performance.now() - start;
       const rankings = {dense, keyword, hybrid};
-      const metrics = Object.fromEntries(algorithms.map(method => [method,
+      const hybridMs = denseMs + keywordMs + fusionMs;
+      const milliseconds = {dense: denseMs, keyword: keywordMs, fusion: fusionMs, hybrid: hybridMs};
+      let selection;
+      let versionMetrics;
+      if (compareCandidates) {
+        for (const [method, limit] of [['hybridCap2', 2], ['hybridCap3', 3]]) {
+          start = performance.now();
+          rankings[method] = capFilingVersions(hybrid, versions, limit);
+          milliseconds[method] = hybridMs + performance.now() - start;
+        }
+        start = performance.now();
+        const linked = applyFilingLink(hybrid, query, verifiedLinks, byId, versions);
+        rankings.hybridLinked = linked.ranking;
+        milliseconds.hybridLinked = hybridMs + performance.now() - start;
+        selection = {promotion: linked.promotion ?? null};
+        const groups = query.groups.map(group => [...new Set(group.map(id => versions.get(id)))]);
+        versionMetrics = Object.fromEntries(methods.map(method => {
+          const uniqueVersions = [...new Set(rankings[method].map(({id}) => versions.get(id)))].map(id => ({id}));
+          return [method, Object.fromEntries(widths.map(width => [width, evaluate(groups, uniqueVersions, width)]))];
+        }));
+      }
+      const metrics = Object.fromEntries(methods.map(method => [method,
         Object.fromEntries(widths.map(width => [width, evaluate(query.groups, rankings[method], width)]))]));
-      const groupRanks = Object.fromEntries(algorithms.map(method => [method,
+      const groupRanks = Object.fromEntries(methods.map(method => [method,
         query.groups.map(group => {
           const match = rankings[method].findIndex(entry => group.includes(entry.id));
           return match < 0 ? null : match + 1;
         })]));
-      const trace = Object.fromEntries(algorithms.map(method => [method,
+      const trace = Object.fromEntries(methods.map(method => [method,
         rankings[method].map((entry, index) => {
           const {source, url, sha256, publishedOn, locations} = byId.get(entry.id);
           if (publishedOn > query.asOf || query.forbiddenSources.includes(source)) throw new Error('cutoff_violation');
-          return {...entry, rank: index + 1, source, url, sha256, publishedOn, locations};
+          return {...entry, rank: index + 1, source, url, sha256, publishedOn, locations,
+            ...(compareCandidates && {version: versions.get(entry.id)})};
         })]));
       results.push({id: query.id, cohort: query.cohort, question: query.text, asOf: query.asOf, evidenceGroups: query.groups, metrics, groupRanks,
-        milliseconds: {dense: denseMs, keyword: keywordMs, fusion: fusionMs, hybrid: denseMs + keywordMs + fusionMs}, trace});
+        milliseconds, trace, ...(compareCandidates && {selection, versionMetrics})});
     }
-    const aggregate = summarize(results);
+    const aggregate = summarize(results, methods, compareCandidates);
     const scored = results.filter(row => row.evidenceGroups.length);
     const cohorts = Object.fromEntries([...new Set(scored.map(row => row.cohort))]
-      .map(cohort => [cohort, summarize(scored.filter(row => row.cohort === cohort))]));
+      .map(cohort => [cohort, summarize(scored.filter(row => row.cohort === cohort), methods, compareCandidates)]));
     const report = {snapshot, model, revision, dimensions: 384, topK, setupMs, chunkCount: chunks.length,
-      sourceCount: new Set(chunks.map(chunk => chunk.source)).size, aggregate, cohorts, results};
+      sourceCount: new Set(chunks.map(chunk => chunk.source)).size, aggregate, cohorts, results,
+      ...(compareCandidates && {versionCount: new Set(versions.values()).size, verifiedLinks})};
     await writeFile(output, JSON.stringify(report, null, 2) + '\n', 'utf8');
     console.log(JSON.stringify({chunkCount: report.chunkCount, sourceCount: report.sourceCount, setupMs, aggregate}, null, 2));
   } finally {
