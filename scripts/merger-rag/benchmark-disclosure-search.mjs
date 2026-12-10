@@ -16,7 +16,8 @@ const baselineMethods = ['dense', 'keyword', 'hybrid'];
 const candidateMethods = ['hybridCap2', 'hybridCap3', 'hybridLinked'];
 const rowMethods = {denseRows: 'dense', hybridRows: 'hybrid'};
 const versionMethods = {denseVersions: 'dense', hybridVersions: 'hybrid'};
-const evidenceMethods = {...rowMethods, ...versionMethods};
+const adaptiveMethods = {denseAdaptive: 'dense', hybridAdaptive: 'hybrid'};
+const evidenceMethods = {...rowMethods, ...versionMethods, ...adaptiveMethods};
 
 function tokens(text) {
   const words = text.normalize('NFKC').toLowerCase().replace(/(?<=\d),(?=\d)/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -137,8 +138,8 @@ async function readLinks(filename, chunks, versions) {
 
 async function main() {
   const option = process.argv[4];
-  if (!process.argv[2] || option && !['--rerank-rows', '--rerank-versions'].includes(option) || process.argv.length > 5) {
-    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json [--rerank-rows|--rerank-versions]] < prepared.json');
+  if (!process.argv[2] || option && !['--rerank-rows', '--rerank-versions', '--adaptive-context'].includes(option) || process.argv.length > 5) {
+    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json [--rerank-rows|--rerank-versions|--adaptive-context]] < prepared.json');
   }
   const output = await localOutput(process.argv[2]);
   let input = '';
@@ -152,9 +153,11 @@ async function main() {
   const verifiedLinks = compareCandidates ? await readLinks(process.argv[3], chunks, versions) : [];
   const methods = compareCandidates ? [...baselineMethods, ...candidateMethods] : baselineMethods;
   const rowIndex = option ? indexDisclosureRows(chunks, versions) : null;
-  const versionIndex = option === '--rerank-versions' ? indexDisclosureVersionRows(chunks, versions, rowIndex) : null;
+  const adaptive = option === '--adaptive-context';
+  const versionIndex = option === '--rerank-versions' || adaptive ? indexDisclosureVersionRows(chunks, versions, rowIndex) : null;
+  const filingMethods = adaptive ? {...versionMethods, ...adaptiveMethods} : versionMethods;
   if (rowIndex) methods.push(...Object.keys(rowMethods));
-  if (versionIndex) methods.push(...Object.keys(versionMethods));
+  if (versionIndex) methods.push(...Object.keys(filingMethods));
   const index = buildKeywordIndex(chunks);
   const db = new PGlite({extensions: {vector}});
   let embedder;
@@ -214,9 +217,10 @@ async function main() {
         }
         if (versionIndex) {
           selection.versionRows = {};
-          for (const [method, baseline] of Object.entries(versionMethods)) {
+          for (const [method, baseline] of Object.entries(filingMethods)) {
             start = performance.now();
-            const {ranking, ...diagnostics} = rerankDisclosureVersions(rankings[baseline], query, versionIndex);
+            const allowExpansion = Object.hasOwn(adaptiveMethods, method);
+            const {ranking, ...diagnostics} = rerankDisclosureVersions(rankings[baseline], query, versionIndex, {allowExpansion});
             const fallback = diagnostics.status === 'outside_scope';
             const priorMethod = `${baseline}Rows`;
             rankings[method] = fallback ? rankings[priorMethod] : ranking;
@@ -244,8 +248,16 @@ async function main() {
           return {...entry, rank: index + 1, source, url, sha256, publishedOn, locations,
             ...(compareCandidates && {version: versions.get(entry.id)})};
         })]));
+      const delivery = adaptive && Object.fromEntries(Object.keys(filingMethods).map(method => {
+        const limit = selection.versionRows[method].contextLimit ?? contextSize;
+        const selected = rankings[method].slice(0, limit);
+        return [method, {limit, chunkIds: selected.map(({id}) => id),
+          characters: selected.reduce((total, {id}) => total + byId.get(id).text.length, 0),
+          metrics: evaluate(query.groups, selected, limit)}];
+      }));
       results.push({id: query.id, cohort: query.cohort, question: query.text, asOf: query.asOf, evidenceGroups: query.groups, metrics, groupRanks,
-        milliseconds, trace, ...(compareCandidates && {selection, versionMetrics}), ...(rowIndex && {rowEvidence: rowEvidence(groupRanks)})});
+        milliseconds, trace, ...(compareCandidates && {selection, versionMetrics}), ...(rowIndex && {rowEvidence: rowEvidence(groupRanks)}),
+        ...(adaptive && {delivery})});
     }
     const aggregate = summarize(results, methods, compareCandidates);
     const scored = results.filter(row => row.evidenceGroups.length);

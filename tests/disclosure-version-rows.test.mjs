@@ -89,3 +89,38 @@ test('a dated AGM body and its later correction use different receipts and prese
   assert.equal(result.moves[0].rows[0].table, '/doc/table[2]');
   assert.equal(rerankDisclosureVersions(base, {...query, asOf: '2026-03-30'}, data).ranking, base);
 });
+
+test('a complete comparison gets the minimum width only when five chunks cannot cover it', () => {
+  const data = index([
+    chunk('past-decision', dividend(2024), '20250301000001', '10. 이사회결의일(결정일) | 2025-03-01',
+      '3. 1주당 배당금(원) | 보통주식 | 100'),
+    chunk('past-date', meeting(2024), '20250324000001', '5. 주주총회일자 | 2025-03-24'),
+    chunk('past-amount', meeting(2024), '20250324000001', '1주당 배당금(원) | 보통주식 | 기말배당금 | 100'),
+    chunk('current-decision', dividend(2025), '20260301000001', '10. 이사회결의일(결정일) | 2026-03-01',
+      '3. 1주당 배당금(원) | 보통주식 | 120'),
+    chunk('current-board-date', dividend(2025), '20260301000001', '10. 이사회결의일(결정일) | 2026-03-01'),
+    chunk('current-board-amount', dividend(2025), '20260301000001', '3. 1주당 배당금(원) | 보통주식 | 120'),
+    chunk('current-date', meeting(2025), '20260324000001', '5. 주주총회일자 | 2026-03-24'),
+    chunk('current-amount', meeting(2025), '20260324000001', '1주당 배당금(원) | 보통주식 | 기말배당금 | 120'),
+  ]);
+  const query = {text: '가나다제약 2024년과 2025년 결산 배당에서 이사회 결정일과 주당액, 정기주총 결과의 회의일과 기말배당금을 각각 확인해 주세요.',
+    asOf: '2026-04-01'};
+  const base = ranking('past-date', 'filler', 'current-date', 'past-amount', 'current-amount',
+    'current-board-date', 'current-board-amount', 'current-decision', 'past-decision');
+  const options = {allowExpansion: true};
+  assert.equal(rerankDisclosureVersions(base, query, data).status, 'required_rows_unresolved');
+  const expanded = rerankDisclosureVersions(base, query, data, options);
+  assert.equal(expanded.status, 'expanded');
+  assert.equal(expanded.contextLimit, 6);
+  assert.deepEqual(expanded.ranking.slice(0, 6).map(row => row.id),
+    ['past-date', 'current-date', 'past-amount', 'current-amount', 'current-decision', 'past-decision']);
+  assert.deepEqual(new Set(expanded.ranking), new Set(base));
+
+  const split = base.filter(row => row.id !== 'current-decision');
+  assert.equal(rerankDisclosureVersions(split, query, data, options).contextLimit, 7);
+  const datesOnly = {...query, text: '가나다제약 2024년과 2025년 결산 배당의 이사회 결정일과 정기주총 결과의 실제 회의일을 확인해 주세요.'};
+  assert.deepEqual(rerankDisclosureVersions(base, datesOnly, data, options), rerankDisclosureVersions(base, datesOnly, data));
+  const missing = base.filter(row => row.id !== 'past-amount');
+  assert.equal(rerankDisclosureVersions(missing, query, data, options).ranking, missing);
+  assert.equal(rerankDisclosureVersions(base, {...query, asOf: '2026-03-23'}, data, options).ranking, base);
+});

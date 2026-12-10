@@ -339,6 +339,28 @@ $searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/d
 
 질문별 판본과 이동한 행은 `selection.versionRows`에서 확인한다. `.local/rag-parser-pilot/disclosure-search-version-comparison-audit.json`에 기존 순위·재정렬 순위·필요한 최소 청크 수를 기록했다. 새 접수번호와 응답 품질은 후속 검증 범위다.
 
+## 필수 근거에 따라 문맥 크기 조정
+
+2026-12-10. 기본 근거 한도는 5개다. 기존 후보 20개 안에서 질문에 필요한 회사·판본·행을 모두 확인한 경우에 한해, 5개로는 필수 행을 다 담을 수 없을 때만 완전한 조합의 최소 크기까지 늘린다. 판본이 모호하거나 기준일 이전에 필요한 행이 없으면 한도를 5개로 유지한다. 검색 후보 수와 후보 ID 집합은 같다. `delivery`에 실제 선택한 청크 ID와 개수, 본문 글자 수, 필수 근거 적중을 기록한다.
+
+| 한미약품 2024·2025년 결산 비교 (`vh07`) | 고정 5개에서 찾은 필수 행 | 가변 6개에서 찾은 필수 행 | 청크 본문 글자 수 |
+|---|---:|---:|---:|
+| Dense | 5/8 | 8/8 | 1,794 → 2,581 |
+| Hybrid | 6/8 | 8/8 | 2,030 → 2,581 |
+
+두 방식의 같은 후보 20개에서 정답 행 집합을 독립적으로 대조해 최소 6개임을 확인했다. 각 연도의 배당 결정 청크 1개가 이사회 결정일과 보통주 주당 금액을 함께 담았다. 주총 결과에서는 연도별로 회의일과 보통주 기말배당금이 서로 다른 청크에 있어 2개씩 필요했다. 인용 위치는 앞선 검증에서 확보한 네 DART 판본의 원문 행과 일치했다. [2024년 배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250305800666) · [2024년 결산 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250326802394) · [2025년 배당 결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260312802326) · [2025년 결산 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260331804069)
+
+기존 224개 청크·70개 질문에서 한미약품 사례 1개만 두 방식 모두 6개로 늘어났다. 나머지 69개는 기존 5개 한도와 후보 순위를 유지했다. 결과는 고정 원문의 로컬 검색·문맥 선택 검증이다. 실제 답변 생성과 운영 적용은 후속 범위다.
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$pilot = '.local/rag-parser-pilot'
+$searchInput = Get-Content -Raw -Encoding utf8 "$pilot/search-version-comparison-prepared.json"
+$searchInput | node scripts/merger-rag/benchmark-disclosure-search.mjs "$pilot/disclosure-search-adaptive-context.json" "$pilot/disclosure-row-holdout-links.json" --adaptive-context
+```
+
+`.local/rag-parser-pilot/disclosure-search-adaptive-context-audit.json`에서 고정 5개와 가변 6개의 원문 행별 위치를 확인할 수 있다.
+
 ## 실행
 
 ```powershell

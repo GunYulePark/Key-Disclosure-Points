@@ -128,16 +128,17 @@ function resolveScopes(scopes, filings, receipts) {
   return [...receipts].every(receipt => resolved.some(row => row.version === receipt)) ? resolved : null;
 }
 
-function allocateTopFive(ranking, required, hits) {
+function allocateEvidence(ranking, required, hits, allowExpansion) {
   const bitByRole = new Map(required.map((role, i) => [role, 1 << i]));
   const full = (1 << required.length) - 1;
-  const table = Array.from({length: contextSize + 1}, () => new Map());
+  const maxChunks = allowExpansion ? Math.min(ranking.length, required.length) : contextSize;
+  const table = Array.from({length: maxChunks + 1}, () => new Map());
   table[0].set(0, {ids: [], additions: 0, rankSum: 0});
   const preference = (a, b) => a.additions - b.additions || a.ids.length - b.ids.length || a.rankSum - b.rankSum;
   for (const [rank, {id}] of ranking.entries()) {
     const mask = (hits.get(id) ?? []).reduce((bits, hit) => bits | bitByRole.get(hit.slot), 0);
     if (!mask) continue;
-    for (let size = contextSize - 1; size >= 0; size--) {
+    for (let size = maxChunks - 1; size >= 0; size--) {
       for (const [used, state] of table[size]) {
         const covered = used | mask;
         if (covered === used) continue;
@@ -147,10 +148,13 @@ function allocateTopFive(ranking, required, hits) {
       }
     }
   }
-  return table.map(line => line.get(full)).filter(Boolean).sort(preference)[0];
+  const complete = table.map(line => line.get(full)).filter(Boolean);
+  const standard = complete.filter(plan => plan.ids.length <= contextSize).sort(preference)[0];
+  // States are in ascending size order, so the first overflow uses the fewest chunks.
+  return standard ?? complete.find(plan => plan.ids.length > contextSize);
 }
 
-export function rerankDisclosureVersions(ranking, query, index) {
+export function rerankDisclosureVersions(ranking, query, index, {allowExpansion = false} = {}) {
   const question = query.text.normalize('NFKC');
   const request = evidenceScopes(question);
   if (!request) return {ranking, status: 'outside_scope'};
@@ -170,18 +174,21 @@ export function rerankDisclosureVersions(ranking, query, index) {
   if (required.length > 12) return {ranking, status: 'too_many_required_rows', scope: request.kind};
   const hits = new Map(available.map(row => [row.id, row.roles.filter(hit => byVersion.get(row.version)?.includes(hit.role))
     .map(hit => ({...hit, slot: `${row.version}:${hit.role}`}))]));
-  const allocation = allocateTopFive(ranking, required, hits);
+  const allocation = allocateEvidence(ranking, required, hits, allowExpansion);
   if (!allocation) return {ranking, status: 'required_rows_unresolved', scope: request.kind, required};
   if (!allocation.additions) return {ranking, status: 'already_covered', scope: request.kind, required};
+  const expanded = allocation.ids.length > contextSize;
+  const contextLimit = expanded ? allocation.ids.length : contextSize;
   const selected = new Set(allocation.ids);
   for (const {id} of ranking) {
-    if (selected.size === contextSize) break;
+    if (selected.size === contextLimit) break;
     selected.add(id);
   }
   const ordered = [...ranking.filter(row => selected.has(row.id)), ...ranking.filter(row => !selected.has(row.id))];
-  const moves = ordered.slice(0, contextSize).flatMap(({id}, index) => {
+  const moves = ordered.slice(0, contextLimit).flatMap(({id}, index) => {
     const fromRank = ranking.findIndex(row => row.id === id) + 1;
     return fromRank > contextSize ? [{id, fromRank, toRank: index + 1, rows: hits.get(id)}] : [];
   });
-  return {ranking: ordered, status: 'reranked', scope: request.kind, required, moves};
+  return {ranking: ordered, status: expanded ? 'expanded' : 'reranked', scope: request.kind, required, moves,
+    ...(expanded && {contextLimit})};
 }
