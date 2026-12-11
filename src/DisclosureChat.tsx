@@ -9,6 +9,7 @@ import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dartRowBelongsTo } from "./correction-reference-cases";
 import { DividendVersionTable } from "./DividendVersionTable";
 import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
+import KyongboFilingPairs from "./KyongboFilingPairs";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -399,7 +400,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
-        {decision && !treasuryGroup && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
+        {decision && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup}/>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
@@ -416,7 +417,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         <TreasuryCompanyTable period={scope.treasuryGroupPeriod} through={scope.treasuryGroupThrough}
           companies={scope.companies.map(id => chatCompanies[id])}/>
       </section>}
-      {!scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
+      {scope.pairedKyongboEvent && sources.length > 0 && <section className="chat-answer-body" aria-label="같은 사건의 두 제출회사">
+        <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough}/>
+      </section>}
+      {!scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>
@@ -442,7 +446,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
-    scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup);
+    scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

@@ -116,6 +116,25 @@ test("Kyongbo investment compares the verified correction and body rows without 
   assert.equal(compareRegisteredCorrectionBody(chatQuery(history, "all"), "20240814803549"), undefined);
 });
 
+test("a Kyongbo event comparison preserves the reporting issuer and both exact receipts", () => {
+  const investment = "종근당홀딩스와 경보제약의 ADC 공장 신규시설투자 정정 공시를 나란히 비교해줘";
+  assert.deepEqual(searchDisclosureLibrary("2026-02-01 기준 " + investment).map(item => item.id), ["20240814803549", "20240814803572"]);
+  const comparison = searchDisclosureLibrary("2026-02-02 기준 " + investment);
+  assert.deepEqual(comparison.map(item => item.id), ["20240814803549", "20240814803572", "20260202800827", "20260202800837"]);
+  assert.deepEqual(comparison.map(item => item.company), ["경보제약", "종근당홀딩스", "경보제약", "종근당홀딩스"]);
+  assert.ok(comparison[2].links[0].url.includes("20260202002418"));
+  assert.ok(comparison[3].links[0].url.includes("20260202002743"));
+
+  const holdHistory = searchDisclosureLibrary("2026-09-30 기준 종근당홀딩스가 자회사 경보제약에 대해 낸 영업정지 정정 이력");
+  assert.deepEqual(holdHistory.map(item => item.id), ["20260930800443", "20260831800474", "20250709800571", "20250618800633", "20250612800448"]);
+  const [parent] = searchDisclosureLibrary("종근당홀딩스가 자회사 경보제약에 대해 낸 20260930800443의 향후대책");
+  assert.equal(parent.id, "20260930800443");
+  assert.equal(parent.company, "종근당홀딩스");
+  assert.ok(links([parent]).every(url => url.includes("20260930001131")));
+  assert.deepEqual(searchDisclosureLibrary("경보제약 20260930800443의 향후대책"), []);
+  assert.deepEqual(searchDisclosureLibrary("종근당홀딩스가 자회사 경보제약에 대해 낸 20260930000336의 향후대책"), []);
+});
+
 test("the registered conflict keeps both filing values and confirms the share class from dated official evidence", () => {
   for (const question of [
     "기존 공시 사례에서 본문과 정정표 값이 다른 주식 종류를 찾아줘",

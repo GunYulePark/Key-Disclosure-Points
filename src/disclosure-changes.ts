@@ -1,5 +1,5 @@
 import preparation from "./company-preparation.json";
-import {kbInvestment, kbSuspension} from "./kyongbo-filings";
+import {kbInvestment, kbSuspension, type KyongboEvent} from "./kyongbo-filings";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -13,6 +13,7 @@ type DisclosureChange = {
   status: string;
   notices?: ChangeNotice[];
   event?: boolean;
+  kyongboEvent?: KyongboEvent;
   reference?: boolean;
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
   tasks?: ChangeStep[];
@@ -258,6 +259,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     title: "투자금액 854.6억 원에서 960억 원으로 정정",
     status: "정정 반영 확인",
     event: true,
+    kyongboEvent: "investment",
     steps: [
       { title: "ADC 생산시설 투자금 증액", detail: "생산설비 증가와 설계 변경으로 공시한 투자금액이 달라졌다.", evidence: [kbInvestment.reason] },
       { title: "2026.02.02 투자내역 정정", detail: "투자금액과 2023년 말 별도 자기자본 대비 비율, 증액 사유를 공시했다.", evidence: [kbInvestment.amount, kbInvestment.ratio] },
@@ -274,6 +276,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     title: "집행정지 인용과 종료 조건을 정정 공시에 반영",
     status: "집행정지 인용 · 본안 결과 미확인",
     event: true,
+    kyongboEvent: "suspension",
     steps: [
       { title: "일부 의약품 품목허가취소", detail: "경보제약은 2025.06.12 일부 품목의 허가취소 관련 영업정지를 최초 공시했다.", evidence: [kbSuspension.original] },
       { title: "항소심 재판부가 집행정지 인용", detail: "경보제약은 2026.09.30 인용 결정문을 송달받았다고 공시했다.", evidence: [kbSuspension.september] },

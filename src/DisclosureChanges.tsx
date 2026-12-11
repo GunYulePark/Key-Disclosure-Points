@@ -3,6 +3,8 @@ import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck
 import { disclosureChanges, type ChangeEvidence } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
+import KyongboFilingPairs from "./KyongboFilingPairs";
+import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
 
 const steps = [
@@ -125,6 +127,10 @@ export default function DisclosureChanges() {
       </ol>
 
       {selected.conflictReceipt && <ChangeConflictSummary receipt={selected.conflictReceipt}/>}
+
+      {selected.kyongboEvent && <section className="change-conflict" aria-label="같은 사건의 두 제출회사">
+        <KyongboFilingPairs event={selected.kyongboEvent} through={snapshot.asOf}/>
+      </section>}
 
       {selected.tasks && <section className="change-task-section" aria-labelledby="change-task-title">
         <h3 id="change-task-title">2조원 도달 시 준비사항</h3>

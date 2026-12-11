@@ -194,6 +194,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.pairedKyongboEvent && (query.cutoff.state === "dated" || query.cutoff.state === "none")) {
+    return {title: sources.length ? "경보제약 직접 공시와 종근당홀딩스 자회사 공시" : "미확인 · 기준일까지 공개된 접수 없음",
+      level: "review", evidenceIds: sources.map(item => item.id), details: sources.map(item => ({
+        label: `${item.company} ${item.date}`, text: item.text, source: item.links[0],
+      }))};
+  }
   if (query.treasuryGroupLookup && (query.cutoff.state === "dated" || query.cutoff.state === "none")) {
     return query.treasuryGroupPeriod ? {title: "같은 보고기간의 회사별 자기주식보고서", level: "review",
       evidenceIds: sources.map(item => item.id), details: sources.map(item => ({label: item.title, text: item.text, source: item.links[0]}))}

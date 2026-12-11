@@ -14,6 +14,17 @@ test('company aliases, report periods and exact receipts constrain candidate met
   assert.equal(matchesDisclosureScope({company:'종근당',receipt:'20261022000500'}, pinned), true);
 });
 
+test('different reporting periods are paired only with clearly adjacent issuers', () => {
+  const question = '종근당홀딩스 2026년 3분기와 경보제약 2026년 반기 자기주식 수량';
+  const scope = disclosureQueryScope(question);
+  assert.deepEqual(scope.issuerPeriods, {'종근당홀딩스':'2026-09-30', '경보제약':'2026-06-30'});
+  assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2026-09-30'}, scope), false);
+  assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2026-06-30'}, scope), true);
+  const ambiguous = disclosureQueryScope('종근당홀딩스와 경보제약의 2026년 3분기와 2026년 반기 자기주식 수량');
+  assert.equal(ambiguous.issuerPeriods, undefined);
+  assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2026-09-30'}, ambiguous), true);
+});
+
 test('a joint treasury total lookup promotes each issuer’s latest dated stock row without adding candidates', () => {
   const question = '2026년 반기 종근당과 종근당홀딩스의 자기주식 수량을 비교';
   const make = (company, receipt, publishedOn, text, kind) => ({company, receipt, publishedOn, text, locations:[{kind}]});

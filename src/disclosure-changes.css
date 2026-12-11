@@ -89,6 +89,11 @@
 .change-review-table small { display: block; font-weight: 400; }
 .change-review-case-links a { color: var(--change-deep); font-size: 13px; text-decoration: underline; }
 
+.change-filing-pairs caption { text-align: left; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.change-filing-pairs table { min-width: 510px; }
+.change-filing-pairs small, .change-filing-pairs td a { display: block; margin-top: 3px; }
+.change-filing-pairs td a { color: var(--change-deep); text-decoration: underline; }
+
 .change-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

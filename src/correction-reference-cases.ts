@@ -1,5 +1,5 @@
 import type {ChatSource} from "./disclosure-library";
-import {kbKindRow, kbKindVersions} from "./kyongbo-filings";
+import {kyongboEventPairs, kyongboKindRow, kyongboKindVersions} from "./kyongbo-filings";
 
 const fields = {
   recordDate: {label: "배당기준일", pattern: /배당\s*기준일/u},
@@ -33,16 +33,20 @@ export type CorrectionChange = Pick<OriginalRow, "field" | "equity" | "label"> &
 
 const jw = {company: "JW중외제약", title: "현금·현물배당결정", titles: /현금(?:(?:및)?현물)?배당결정/u, original: "20260205801177", fiscalYear: "2025"} as const;
 const gc = {company: "녹십자", title: "정기주주총회결과", titles: /정기(?:주주총회|주총)결과/u, original: "20260326802285", fiscalYear: "2025"} as const;
-type CorrectionFamily = {company: string; title: string; titles: RegExp; original: string; fiscalYear?: string};
+type CorrectionFamily = {company: string; title: string; titles: RegExp; original: string; fiscalYear?: string; subject?: string};
 const investment = {company: "경보제약", title: "신규시설투자등", titles: /신규시설투자|ADC공장/iu,
   original: "20240814803549"} as const;
 const suspension = {company: "경보제약", title: "주요사항보고서(영업정지)", titles: /영업정지|품목허가취소/u,
   original: "20250612000379"} as const;
+const parentInvestment: CorrectionFamily = {...investment, company: "종근당홀딩스", subject: "경보제약",
+  title: "신규시설투자등(자회사의 주요경영사항)", original: kyongboEventPairs.investment.rows[0].parent};
+const parentSuspension: CorrectionFamily = {...suspension, company: "종근당홀딩스", subject: "경보제약",
+  title: "주요사항보고서(영업정지)(자회사의 주요경영사항)", original: kyongboEventPairs.suspension.rows[0].parent};
 const families: readonly CorrectionFamily[] = [
   jw, gc,
   {...jw, original: "20250211801397", fiscalYear: "2024"},
   {...gc, original: "20250326802148", fiscalYear: "2024"},
-  investment, suspension,
+  investment, suspension, parentInvestment, parentSuspension,
 ];
 export const correctionReferenceCompanies = [jw.company, gc.company];
 
@@ -100,6 +104,13 @@ const filings = new Map<string, {family: CorrectionFamily; document?: string; ro
       anchor: ["자사 일부 품목에 대한 품목허가취소", "대책을 마련 중임."]},
   ]}],
 ]);
+
+for (const [event, family] of [["investment", parentInvestment], ["suspension", parentSuspension]] as const) {
+  for (const pair of kyongboEventPairs[event].rows) {
+    const direct = filings.get(pair.direct);
+    if (direct && !pair.original) filings.set(pair.parent, {family, rows: direct.rows});
+  }
+}
 
 export function isCorrectionCaseReceipt(receipt: string) {
   return filings.has(receipt) || families.some(family => family.original === receipt);
@@ -182,7 +193,7 @@ export function dartRowBelongsTo(receipt: string, source: ChatSource) {
 function originalRowSource(receipt: string, document: string | undefined, row: OriginalRow): ChatSource {
   const prefix = row.equity?.endsWith("우선주") ? "[종류주식에 대한 배당관련 사항] - " + row.equity : "";
   const anchor = "after" in row ? row.anchor ?? [row.label.slice(prefix ? prefix.length + 1 : 0), row.after] : row.anchor;
-  if (!document) return {label: `${row.label} KIND 정정표 행`, url: kbKindRow(receipt, anchor),
+  if (!document) return {label: `${row.label} KIND 정정표 행`, url: kyongboKindRow(receipt, anchor),
     excerpt: "after" in row ? `${row.label} | ${row.before} | ${row.after}` : anchor.join(" … ")};
   // A line break separates the share class and measure in the preferred-share rows.
   const directive = (prefix ? encodeDartText(prefix) + "-," : "") + anchor.map(encodeDartText).join(",");
@@ -197,7 +208,7 @@ export function correctionAfterValue(receipt: string, field: CorrectionField, eq
 }
 
 export function correctionVersionSource(receipt: string, original: boolean): ChatSource {
-  const kind = kbKindVersions.get(receipt);
+  const kind = kyongboKindVersions.get(receipt);
   const label = original ? "최초본" : "정정본";
   return kind ? {label: "KIND " + label, url: kind} :
     {label: "DART " + label, url: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt};
@@ -215,5 +226,5 @@ export function correctionReference(receipt: string, family?: CorrectionFamily, 
       text: "summary" in row ? row.summary : `${row.before}${unit} → ${row.after}${unit}`,
       source: originalRowSource(receipt, filing.document, row)};
   });
-  return {company: filing.family.company, title: `${filing.family.company} ${filing.family.title} 기재정정`, date, changes};
+  return {company: filing.family.company, subject: filing.family.subject, title: `${filing.family.company} ${filing.family.title} 기재정정`, date, changes};
 }

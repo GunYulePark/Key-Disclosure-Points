@@ -9,28 +9,38 @@ const reportingPeriods = {'1분기': '03-31', 반기: '06-30', 상반기: '06-30
 export function disclosureQueryScope(question) {
   const text = question.normalize('NFKC');
   const issuers = [];
+  const issuerMentions = [];
   let remaining = text;
   for (const [issuer, aliases] of issuerAliases) {
-    const replaced = remaining.replace(aliases, ' ');
-    if (replaced !== remaining) issuers.push(issuer);
-    remaining = replaced;
+    const matches = [...remaining.matchAll(aliases)];
+    if (matches.length) issuers.push(issuer);
+    issuerMentions.push(...matches.map(match => ({issuer, index: match.index})));
+    remaining = remaining.replace(aliases, alias => ' '.repeat(alias.length));
   }
   const receipts = [...new Set(text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
-  const periodEnds = [...new Set([...text.matchAll(/\b(20\d{2})\s*년\s*(반기|상반기|[1-4]\s*분기|사업보고서|연간)/gu)]
-    .map(([, year, period]) => year + '-' + reportingPeriods[period.replace(/\s+/g, '')]))];
-  return {issuers, receipts, periodEnds};
+  const periods = [...text.matchAll(/\b(20\d{2})\s*년\s*(반기|상반기|[1-4]\s*분기|사업보고서|연간)/gu)]
+    .map(match => ({periodEnd: match[1] + '-' + reportingPeriods[match[2].replace(/\s+/g, '')], index: match.index}));
+  const periodEnds = [...new Set(periods.map(period => period.periodEnd))];
+  issuerMentions.sort((a, b) => a.index - b.index);
+  const pairs = issuerMentions.length === issuers.length && issuers.length === periods.length && periodEnds.length > 1
+    ? issuerMentions.flatMap(({issuer, index}, i) => {
+      const period = periods[i];
+      return period.index > index && period.index < (issuerMentions[i + 1]?.index ?? Infinity) ? [[issuer, period.periodEnd]] : [];
+    }) : [];
+  return {issuers, receipts, periodEnds, ...(pairs.length && pairs.length === issuers.length && {issuerPeriods: Object.fromEntries(pairs)})};
 }
 
 export function matchesDisclosureScope(chunk, scope) {
   return (!scope.issuers.length || scope.issuers.includes(chunk.company)) &&
     (!scope.receipts.length || scope.receipts.includes(chunk.receipt)) &&
-    (!scope.periodEnds.length || scope.receipts.length || scope.periodEnds.includes(chunk.periodEnd));
+    (!scope.periodEnds.length || scope.receipts.length ||
+      (scope.issuerPeriods ? scope.issuerPeriods[chunk.company] === chunk.periodEnd : scope.periodEnds.includes(chunk.periodEnd)));
 }
 
 export function rankTreasuryTotals(ranking, question, scope, chunks) {
   const text = question.normalize('NFKC');
-  if (scope.issuers.length < 2 || scope.periodEnds.length !== 1 || scope.receipts.length ||
-      !/자기\s*주식\s*(?:보유\s*)?(?:수량|수|주수)/u.test(text) || /최초|정정|변경|이력|전\s*후/u.test(text)) {
+  if (scope.issuers.length < 2 || (scope.periodEnds.length !== 1 && !scope.issuerPeriods) || scope.receipts.length ||
+      !/자기\s*주식\s*(?:보유\s*)?(?:숫자|수량|수|주수)/u.test(text) || /최초|정정|변경|이력|전\s*후/u.test(text)) {
     return {ranking, promoted: []};
   }
   const stocks = ranking.filter(({id}) => {
