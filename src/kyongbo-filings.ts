@@ -1,3 +1,5 @@
+import {matchesRevisionPublication} from "./revision-query-base.mjs";
+
 const kind = "https://kind.krx.co.kr/external/";
 const dartViewer = "https://dart.fss.or.kr/report/viewer.do?rcpNo=";
 const dartCorrections = new Map([
@@ -131,6 +133,10 @@ export const kyongboEventPairs = {
   },
 } as const;
 export type KyongboEvent = keyof typeof kyongboEventPairs;
+
+export function kyongboFilingRows(event: KyongboEvent, through: string, publications: string[] | null = []) {
+  return kyongboEventPairs[event].rows.filter(row => row.date <= through && matchesRevisionPublication(row.date, publications));
+}
 
 export function kyongboEventIn(question: string): KyongboEvent | undefined {
   const investment = /신규\s*시설\s*투자|ADC\s*공장/iu.test(question);

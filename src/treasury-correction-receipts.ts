@@ -36,7 +36,7 @@ export function treasuryCorrectionFields(receipt: string): ChatDetail[] | undefi
       label: "정정표에 적힌 변경",
       text: ckdTreasuryBody.correctionTable.text,
       source: {label: "이 판본의 정정사항 표", url: viewer + "&eleId=1&offset=893&length=" + entry.correctionLength
-        + "&dtd=dart4.xsd#:~:text=" + ckdTreasuryBody.correctionTable.row},
+        + "&dtd=dart4.xsd#:~:text=" + ckdTreasuryBody.correctionTable.row, excerpt: ckdTreasuryBody.correctionTable.excerpt},
       alternative: {label: "KIND 정정표 첨부 행", url: kindDocument + "#:~:text=" + ckdTreasuryBody.correctionTable.row},
     },
     {

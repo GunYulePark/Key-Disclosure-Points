@@ -47,7 +47,7 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
     approval: /승인|가결|부결|확정|최종|주총일/u.test(text),
     payment: /실제\s*지급|지급\s*(?:확정|완료|일)|입금/u.test(text),
     rights: /배당.{0,16}권리|보유.{0,18}배당/u.test(text),
-    boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)/u.test(text),
+    boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)|배당(?:을|를)?\s*(?:결의|결정)한\s*이사회(?:의)?\s*(?:일|날짜)/u.test(text),
     plannedMeeting: /(?:주총|주주총회)\s*예정\s*(?:일|날짜)/u.test(text),
     noticeDate: /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일/u.test(text),
   };

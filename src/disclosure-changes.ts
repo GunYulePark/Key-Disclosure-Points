@@ -186,6 +186,7 @@ export const ckdTreasuryBody = {
   correctionTable: {
     url: ckdCorrectionSection,
     text: "첨부 행은 미첨부 → 첨부로 기재했습니다. 본문 변경 항목은 ‘I. 회사의 개요 - 4. 주식의 총수 등’입니다.",
+    excerpt: ckdCorrection.excerpt,
     row: ["[첨부] 자기주식보고서", "(주2) 첨부"].map(text => encodeURIComponent(text).replaceAll("(", "%28").replaceAll(")", "%29")).join(","),
   },
 };

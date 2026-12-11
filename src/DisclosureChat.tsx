@@ -460,7 +460,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           companies={scope.companies.map(id => chatCompanies[id])}/>
       </section>}
       {scope.pairedKyongboEvent && sources.length > 0 && <section className="chat-answer-body" aria-label="같은 사건의 두 제출회사">
-        <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough}/>
+        <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough} publications={scope.pairedKyongboPublications}/>
       </section>}
       {DisclosureSearchTrace && (scope.annualDividend || treasuryTrace || revisionTrace) && !dateError &&
         <Suspense fallback={<p role="status">검색 후보 화면을 여는 중입니다.</p>}>

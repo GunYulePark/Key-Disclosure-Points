@@ -1,8 +1,10 @@
-import {kyongboEventPairs, kyongboKindRow, type KyongboEvent} from "./kyongbo-filings";
+import {kyongboEventPairs, kyongboFilingRows, kyongboKindRow, type KyongboEvent} from "./kyongbo-filings";
 
-export default function KyongboFilingPairs({event, through}: {event: KyongboEvent; through: string}) {
-  const {title, rows} = kyongboEventPairs[event];
-  const visible = rows.filter(row => row.date <= through);
+export default function KyongboFilingPairs({event, through, publications}: {
+  event: KyongboEvent; through: string; publications?: string[] | null;
+}) {
+  const {title} = kyongboEventPairs[event];
+  const visible = kyongboFilingRows(event, through, publications);
   if (!visible.length) return null;
   return <div className="change-conflict-table change-filing-pairs" role="region" aria-label={`${title} 제출회사별 원문`} tabIndex={0}>
     <table>

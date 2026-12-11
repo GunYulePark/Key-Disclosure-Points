@@ -17,7 +17,7 @@ import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedAssetEvidence, datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 import {groupAssetCheckedThrough} from "./group-assets";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryFilingAt, type TreasuryHistory, type TreasuryReviewPeriod, type TreasuryVersion} from "./treasury-filing-versions";
-import {kyongboEventIn, kyongboEventPairs, kyongboKindRow} from "./kyongbo-filings";
+import {kyongboEventIn, kyongboEventPairs, kyongboFilingRows, kyongboKindRow} from "./kyongbo-filings";
 import {annualDividendEvidence, annualDividendLookup, dividendReviewedThrough, type AnnualDividendFiling} from "./dividend-review";
 import {agmCharterEvidence, agmCharterLookup, charterEvidence} from "./agm-charter";
 import {asksForExerciseDates, exerciseCheckedThrough, treasuryExerciseEvidence} from "./treasury-exercise";
@@ -29,6 +29,7 @@ import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
 import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, kyongboReportingIssuer, reportTitlePeriods} from "./disclosure-query-base.mjs";
+import {revisionPublicationScope} from "./revision-query-base.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
@@ -204,6 +205,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const correctionIssuer = kyongboBoth ? kyongboReportingIssuer(cutoff.text) : undefined;
   const pairedKyongboEvent = !receipts.length && kyongboBoth && !correctionIssuer &&
     /비교|각각|나란히|같은\s*(?:사건|건)/u.test(cutoff.text) ? kyongboEvent : undefined;
+  const pairedKyongboPublications = pairedKyongboEvent ? revisionPublicationScope(cutoff.text) : undefined;
   const directIssuer = correctionIssuer ?? (companies.length === 1 ? companies[0] : !companies.length && requested !== "all" ? requested : undefined);
   const historyCompany = !companies.length && externalCompanies.length === 1 && referenceCompanies.length === 1 ? referenceCompanies[0]
     : !externalCompanies.length && (directIssuer === "hold" || directIssuer === "kb") && kyongboEvent &&
@@ -251,7 +253,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
-    correctionIssuer, pairedKyongboEvent, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
+    correctionIssuer, pairedKyongboEvent, pairedKyongboPublications, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition,
     krxMarketReview, agmVotes, governancePreparation, compensation, ckd510Filing,
@@ -477,7 +479,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   }
   if (query.pairedKyongboEvent) {
     const event = kyongboEventPairs[query.pairedKyongboEvent];
-    return event.rows.filter(row => row.date <= query.pairedKyongboThrough).flatMap(row => [
+    return kyongboFilingRows(query.pairedKyongboEvent, query.pairedKyongboThrough, query.pairedKyongboPublications).flatMap(row => [
       {receipt: row.direct, issuer: chatCompanies.kb}, {receipt: row.parent, issuer: chatCompanies.hold},
     ].map(({receipt, issuer}) => ({id: receipt, title: event.title, kind: "example", company: issuer,
       date: row.date, availableOn: row.date, text: row.detail, links: [{

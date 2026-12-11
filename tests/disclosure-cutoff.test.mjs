@@ -51,6 +51,17 @@ test("an intraday lookup cannot use a later filing from the same day", () => {
   assert.equal(chatQuery(`공시 접수 시각 2026-10-22 17:46의 ${subject}`, "all").cutoff.state, "none");
 });
 
+test("a dividend notice confirmation and a question about the board date produce separate answers", () => {
+  const question = "2026년 12월 11일 기준 185750의 2026년 결산배당 안내 공시 결정(확인)일이 배당을 결의한 이사회 날짜와 같은지 확인해줘.";
+  const decision = reviewDisclosureDecision(chatQuery(question, "all"), searchDisclosureLibrary(question));
+  const notice = decision.details.find(row => row.label === "안내 공시 확인일");
+  const board = decision.details.find(row => row.label === "배당 이사회 결의일");
+  assert.equal(notice.text, "2026-12-10");
+  assert.match(notice.source.url, /20261211801260/);
+  assert.match(board.text, /미확인/);
+  assert.equal(board.source, undefined);
+});
+
 test("excluded affiliate names cannot inherit an issuer selected in the review workspace", () => {
   const questions = [
     ["CKD Bio 2025년 결산 배당기준일", "종근당바이오"],
@@ -301,6 +312,10 @@ test("a Kyongbo event comparison preserves the reporting issuer and both exact r
   assert.deepEqual(comparison.map(item => item.company), ["경보제약", "종근당홀딩스", "경보제약", "종근당홀딩스"]);
   assert.ok(comparison[2].links[0].url.includes("20260202002418"));
   assert.ok(comparison[3].links[0].url.includes("20260202002743"));
+
+  const published = "경보제약 영업정지 관련 종근당홀딩스와 경보제약이 낸 9월 30일 정정을 각각의 제출 접수번호로 구분해줘.";
+  assert.deepEqual(searchDisclosureLibrary("2026-09-30 기준 " + published).map(item => item.id), ["20260930000336", "20260930800443"]);
+  assert.deepEqual(searchDisclosureLibrary("2026-09-29 기준 " + published), []);
 
   const holdHistory = searchDisclosureLibrary("2026-09-30 기준 종근당홀딩스가 자회사 경보제약에 대해 낸 영업정지 정정 이력");
   assert.deepEqual(holdHistory.map(item => item.id), ["20260930800443", "20260831800474", "20250709800571", "20250618800633", "20250612800448"]);
