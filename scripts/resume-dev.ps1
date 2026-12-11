@@ -1,9 +1,10 @@
 # Run from a clone of the development branch. All previews bind to loopback.
 [CmdletBinding()]
 param(
-    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','Pages','Intake')]
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','Pages','Intake')]
     [string]$Action = 'Status',
-    [switch]$Sync
+    [switch]$Sync,
+    [string]$Through
 )
 
 $ErrorActionPreference = 'Stop'
@@ -103,51 +104,7 @@ await model.dispose();
             Invoke-DevCommand node @('scripts/merger-rag/treasury-index.mjs',$corpus)
         }
         'filing revisions' = {
-            $snapshot = '.local/revision-review/snapshot.json'
-            $corpus = '.local/revision-search/corpus.json'
-            $cache = '.local/revision-search/official'
-            $candidate = '.local/revision-search/restore-snapshot.json'
-            $stored = $null
-            if (Test-Path -LiteralPath $snapshot -PathType Leaf) {
-                try {
-                    $stored = Get-Content -Raw -Encoding utf8 -LiteralPath $snapshot | ConvertFrom-Json
-                } catch {
-                    $stored = $null
-                }
-            }
-            $missing = @($stored.items | ForEach-Object {
-                foreach ($row in $_.evidence.changes) {
-                    $row.table
-                    $row.initialBody
-                    $row.correctedBody
-                }
-                $_.evidence.referenceDateMismatch.source
-                $_.evidence.investmentDeadline.source
-            } | Where-Object { $_.sha256 -and -not (Test-Path -LiteralPath (Join-Path $cache "$($_.sha256).html") -PathType Leaf) })
-            $start = '2025-06-12'
-            $through = '2026-12-11'
-            if ($stored.schemaVersion -eq 1) {
-                if ($stored.start -lt $start -and $stored.start -match '^\d{4}-\d{2}-\d{2}$') { $start = $stored.start }
-                if ($stored.through -gt $through -and $stored.through -match '^\d{4}-\d{2}-\d{2}$') { $through = $stored.through }
-            }
-            $restore = $stored.schemaVersion -ne 1 -or $stored.start -ne $start -or
-                $stored.through -ne $through -or $stored.failures.Count -gt 0 -or $missing.Count -gt 0
-            if ($restore) {
-                New-Item -ItemType Directory (Split-Path -Parent $candidate) -Force | Out-Null
-                if ($stored.schemaVersion -eq 1) {
-                    Copy-Item -LiteralPath $snapshot -Destination $candidate
-                }
-                Invoke-DevCommand $python @('-X','utf8','scripts/disclosure_revision_review.py',
-                    '--from',$start,'--through',$through,'--out',$candidate,'--raw-cache',$cache)
-            }
-            $inputSnapshot = if ($restore) { $candidate } else { $snapshot }
-            Invoke-DevCommand $python @('-X','utf8','scripts/prepare_revision_search.py',$inputSnapshot,
-                '--cache',$cache,'--output',$corpus)
-            Invoke-DevCommand node @('scripts/merger-rag/revision-index.mjs',$corpus)
-            if ($restore) {
-                New-Item -ItemType Directory (Split-Path -Parent $snapshot) -Force | Out-Null
-                Move-Item -LiteralPath $candidate -Destination $snapshot -Force
-            }
+            Invoke-DevCommand $python @('-X','utf8','scripts/publish_revision_review.py','--restore')
         }
     }
     $failed = @()
@@ -183,8 +140,11 @@ try {
         Invoke-DevCommand git @('pull','--ff-only','origin',$devBranch)
     }
 
-    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
         throw 'The local Python environment is missing. Run -Action Setup first.'
+    }
+    if ($Through -and ($Action -ne 'RefreshRevisions' -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
+        throw '-Through takes an ISO calendar date on -Action RefreshRevisions.'
     }
 
     switch ($Action) {
@@ -227,6 +187,11 @@ try {
         }
         'RestorePublicReview' {
             Restore-PublicReview
+        }
+        'RefreshRevisions' {
+            $refreshArgs = @('-X','utf8','scripts/publish_revision_review.py')
+            if ($Through) { $refreshArgs += @('--through',$Through) }
+            Invoke-DevCommand $python $refreshArgs
         }
         'Pages' {
             Invoke-DevCommand npm.cmd @('run','build','--','--dev-preview')

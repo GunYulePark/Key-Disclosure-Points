@@ -39,6 +39,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 개발판의 [공시 질문](http://127.0.0.1:4175/Key-Disclosure-Points/#chat)과 [정정 검토](http://127.0.0.1:4175/Key-Disclosure-Points/#changes-revision-review)를 연다. 브라우저의 담당자 메모는 별도 로컬 기록이다. 복원이 실패한 단계는 터미널에 표시되며 다른 단계도 계속 시도한다. 원문 서버가 응답하면 같은 복원 명령을 다시 실행할 수 있다.
 
+정정 공시를 한국시간 오늘까지 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRevisions`를 실행한다. `-Through 2026-12-12`를 붙여 최신 공개본 이후의 확인 기준일을 지정할 수 있다. 검증한 수집본과 검색 인덱스가 함께 열리며 이전 공개본은 `.local/revision-review/releases`에 남는다. 조회 실패가 표시되면 최근 확인 결과를 읽거나 추가 확인 메모를 남길 수 있다.
+
 ## 집 PC 시작 순서
 
 1. Git, Node 24.x, Python 3.12 또는 3.13과 Codex를 준비한다.

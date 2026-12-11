@@ -25,6 +25,8 @@ export type RevisionSnapshot = {
   schemaVersion: 1; start: string; through: string; lastAttemptAt: string; lastCompleteAt: string | null;
   listedCorrections: number; failures: {company: string; receipt?: string; stage: string; code: string}[];
   items: FilingRevision[];
+  searchFingerprint?: string;
+  collectionAttempt?: {state: "refreshing" | "failed"; through: string; startedAt: string; sourceFailures?: number};
 };
 export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string};
 export const reviewFilterNames = {
@@ -86,7 +88,7 @@ export function revisionWorkState(item: FilingRevision, snapshot: RevisionSnapsh
   const earlier = notes.some(note => note.fingerprint !== item.fingerprint);
   const needsSource = snapshot.failures.some(problem => problem.company === item.company &&
     (!problem.receipt || problem.receipt === item.receipt));
-  const mayConfirm = item.state === "ready" && !needsSource && !stale;
+  const mayConfirm = item.state === "ready" && !needsSource && !stale && !snapshot.collectionAttempt;
   const status: Exclude<ReviewFilter, "earlier"> = current?.outcome ?? (mayConfirm ? "pending" : "needs_source");
   return {current, earlier, mayConfirm, status};
 }
@@ -111,6 +113,13 @@ export async function loadRevisionSnapshot(signal: AbortSignal) {
   const response = await fetch(url, {signal, cache: "no-store"});
   if (!response.ok) throw new Error("revision_snapshot_unavailable");
   return parseRevisionSnapshot(await response.json());
+}
+
+export function revisionAttemptMessage(snapshot: RevisionSnapshot) {
+  const attempt = snapshot.collectionAttempt;
+  if (!attempt) return;
+  return attempt.state === "refreshing" ? `${attempt.through}까지의 공시를 확인 중입니다. 기존에 검증한 근거를 표시합니다.`
+    : `${attempt.through}까지의 조회를 완료하지 못했습니다. ${snapshot.through}까지 검증한 근거를 표시합니다.`;
 }
 
 function officialUrl(value: unknown, receipt: string, pathname: string) {
@@ -219,7 +228,13 @@ export function parseRevisionSnapshot(value: unknown): RevisionSnapshot {
       value.start > value.through || !datetime(value.lastAttemptAt) ||
       (value.lastCompleteAt !== null && !datetime(value.lastCompleteAt)) ||
       typeof value.listedCorrections !== "number" || !Number.isInteger(value.listedCorrections) || value.listedCorrections < 0 ||
+      (value.searchFingerprint !== undefined && (!string(value.searchFingerprint) || !digestPattern.test(value.searchFingerprint))) ||
       !Array.isArray(value.items) || !Array.isArray(value.failures)) throw new Error("invalid_revision_snapshot");
+  const attempt = value.collectionAttempt;
+  if (attempt !== undefined && (!object(attempt) || !["refreshing", "failed"].includes(String(attempt.state)) ||
+      !date(attempt.through) || !datetime(attempt.startedAt) ||
+      (attempt.sourceFailures !== undefined && (typeof attempt.sourceFailures !== "number" ||
+        !Number.isInteger(attempt.sourceFailures) || attempt.sourceFailures < 0)))) throw new Error("invalid_revision_snapshot");
   const through = value.through;
   if (value.items.some(item => !filing(item, through)) ||
       new Set(value.items.map(item => item.receipt)).size !== value.items.length ||
@@ -253,7 +268,7 @@ export function saveRevisionNote(storage: Pick<Storage, "setItem">, item: Filing
   outcome: ReviewNote["outcome"], memo: string, now: string): ReviewNote {
   const current = snapshot.items.find(candidate => candidate.receipt === item.receipt);
   if (current !== item || !datetime(now) || !["confirmed", "follow_up"].includes(outcome) || memo.trim().length > 1000 ||
-      (outcome === "confirmed" && (item.state !== "ready" ||
+      (outcome === "confirmed" && (item.state !== "ready" || snapshot.collectionAttempt ||
         snapshot.failures.some(p => p.company === item.company && (!p.receipt || p.receipt === item.receipt))))) {
     throw new Error("review_not_ready");
   }

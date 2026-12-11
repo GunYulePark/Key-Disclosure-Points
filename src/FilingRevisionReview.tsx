@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {loadRevisionSnapshot, reviewFilterNames, revisionCompanyNames, revisionNotes, revisionReviewHref,
+import {loadRevisionSnapshot, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionNotes, revisionReviewHref,
   revisionSelection, revisionWorkState, saveRevisionNote,
   type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import "./filing-revision-review.css";
@@ -202,6 +202,7 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
       {!snapshot && !message && <p role="status">정정 검토 내역을 불러오는 중입니다.</p>}
       {!valid && <p role="status">접수번호와 조회 기준일의 형식을 확인하세요. <a href={revisionReviewHref()}>최근 정정 검토 전체 보기</a></p>}
       {snapshot && valid && <>
+        {snapshot.collectionAttempt && <p role="status">{revisionAttemptMessage(snapshot)}</p>}
         <div className="revision-filters">
           <label className="revision-select">제출회사
             <select value={location.company ?? ""} onChange={event => navigate({

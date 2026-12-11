@@ -138,10 +138,12 @@ function chooseRows(ranking, rows, question, requested, byId) {
 export async function loadRevisionSearch(filename = revisionIndexFile) {
   const {corpus,fingerprint,close,forQuery} = await store.open(filename);
   const byId = new Map(corpus.chunks.map(chunk => [chunk.id,chunk]));
-  return {close, async search(payload, {diagnostics = false} = {}) {
-    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf','issuer'].includes(key)) ||
+  return {close, fingerprint, async search(payload, {diagnostics = false} = {}) {
+    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf','issuer','snapshotFingerprint'].includes(key)) ||
         typeof payload.question !== 'string' || !text(payload.question.trim(),450) ||
         (payload.asOf !== undefined && !date(payload.asOf)) ||
+        (payload.snapshotFingerprint !== undefined && (typeof payload.snapshotFingerprint !== 'string' ||
+          !/^[a-f0-9]{64}$/.test(payload.snapshotFingerprint))) ||
         (payload.issuer !== undefined && !Object.hasOwn(issuers,payload.issuer))) throw new Error('invalid_revision_query');
     const cutoff = disclosureCutoff(payload.question.normalize('NFKC').trim());
     if (cutoff.state === 'invalid' || cutoff.state === 'ambiguous' ||
@@ -153,6 +155,9 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
     if (scope.issuers.includes('종근당홀딩스') && /종근당\s*홀딩스(?:가|의|에서).{0,16}자회사/u.test(question)) scope.issuers = ['종근당홀딩스'];
     const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope};
     const empty = {contextLimit:0, passages:[]};
+    if (payload.snapshotFingerprint && payload.snapshotFingerprint !== fingerprint) {
+      return {...summary,...empty,state:'stale_snapshot'};
+    }
     if ((!scope.issuers.length && !scope.receipts.length) ||
         /툴젠|JW\s*중외|녹십자|한미\s*약품|종근당\s*(?:바이오|건강)/iu.test(question)) {
       return {...summary,...empty,state:'out_of_scope'};
@@ -191,6 +196,9 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 3) throw new Error('Usage: node scripts/merger-rag/revision-index.mjs .local/<public-corpus>.json');
-  console.log(JSON.stringify(await store.write(await localCorpusPath(process.argv[2]))));
+  if (process.argv.length < 3 || process.argv.length > 4) throw new Error('Usage: node scripts/merger-rag/revision-index.mjs .local/<public-corpus>.json [release]');
+  const release = process.argv[3];
+  if (release !== undefined && !/^[a-f0-9]{32}$/.test(release)) throw new Error('invalid_revision_release_id');
+  const destination = release && fileURLToPath(new URL(`../../.local/revision-review/releases/${release}/index.json`, import.meta.url));
+  console.log(JSON.stringify(await store.write(await localCorpusPath(process.argv[2]), destination)));
 }

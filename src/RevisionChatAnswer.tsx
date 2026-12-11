@@ -3,7 +3,7 @@ import {EvidencePreviewScope} from "./EvidencePreview";
 import {RevisionEvidence} from "./FilingRevisionReview";
 import DisclosureSearchTrace from "./DisclosureSearchTrace";
 import {revisionUnconfirmedLabels, unsupportedRevisionClaims} from "./revision-query-base.mjs";
-import {findRevisionEvidence, loadRevisionSnapshot, revisionCompanyNames, revisionReviewHref,
+import {findRevisionEvidence, loadRevisionSnapshot, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref,
   type RevisionEvidenceQuery, type RevisionSnapshot} from "./revision-review";
 
 export default function RevisionChatAnswer({question, query}: {question: string; query: RevisionEvidenceQuery}) {
@@ -36,6 +36,7 @@ export default function RevisionChatAnswer({question, query}: {question: string;
         {snapshot === null && <p>이 개발판에서 읽을 수 있는 정정 원문 내역이 없습니다.</p>}
         {snapshot && <>
           <p>수집 범위 <time dateTime={snapshot.start}>{snapshot.start}</time> ~ <time dateTime={snapshot.through}>{snapshot.through}</time></p>
+          {snapshot.collectionAttempt && <p>{revisionAttemptMessage(snapshot)}</p>}
           {query.publicationDates === null && <p>정정 공시의 접수일 형식을 확인하세요.</p>}
           {!matches.length && <p>지정한 회사·접수·조회 범위에서 확인한 정정 원문이 없습니다.</p>}
           {snapshot.failures.some(problem => (!query.company || problem.company === query.company) &&
@@ -57,7 +58,7 @@ export default function RevisionChatAnswer({question, query}: {question: string;
         <RevisionEvidence item={selected}/>
         <a href={revisionReviewHref({receipt: selected.receipt, company: selected.company, asOf: query.asOf})}>이 정정 접수의 검토 기록 열기</a>
         <DisclosureSearchTrace question={query.receipt ? question : question + " " + selected.receipt}
-          asOf={query.asOf} issuer={revisionCompanyNames[selected.company]} kind="revision"/>
+          asOf={query.asOf} issuer={revisionCompanyNames[selected.company]} kind="revision" snapshotFingerprint={snapshot?.searchFingerprint}/>
       </section></EvidencePreviewScope>}
     </article>
   </div>;

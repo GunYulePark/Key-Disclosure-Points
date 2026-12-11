@@ -2,6 +2,7 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {revisionRelease, revisionSnapshotBody} from './revision-release.mjs';
 const devPreview=process.argv.includes('--dev-preview');
 const mergerRag=devPreview&&process.argv.includes('--merger-rag');
 const docs=path.resolve(fileURLToPath(new URL(mergerRag?'../.local/merger-rag/site':devPreview?'../.local/case-preview/site':'../docs',import.meta.url)));
@@ -10,7 +11,6 @@ const requestedPort=process.argv.find(arg=>arg.startsWith('--port='));
 const port=requestedPort?Number(requestedPort.slice('--port='.length)):mergerRag?4176:devPreview?4175:4174;
 if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Use a local port from 1024 to 65535.');
 const handlePilot=mergerRag?(await import('./merger-rag/http.mjs')).mergerRagHandler('http://127.0.0.1:'+port):null;
-const revisionSnapshot=fileURLToPath(new URL('../.local/revision-review/snapshot.json',import.meta.url));
 const localSearchHandlers=new Map();
 const localSearchFactories={
  dividend:async()=>(await import('./merger-rag/dividend-http.mjs')).dividendSearchHandler(port),
@@ -21,10 +21,10 @@ const localSearchFactories={
   return localSearchHandler(port,{name:'treasury',indexFile:treasuryIndexFile,loadSearch:loadTreasurySearch});
  },
  revision:async()=>{
-  const [{localSearchHandler},{loadRevisionSearch,revisionIndexFile}]=await Promise.all([
+  const [{localSearchHandler},{loadRevisionSearch}]=await Promise.all([
    import('./merger-rag/local-search-http.mjs'),import('./merger-rag/revision-index.mjs'),
   ]);
-  return localSearchHandler(port,{name:'revision',indexFile:revisionIndexFile,loadSearch:loadRevisionSearch});
+  return localSearchHandler(port,{name:'revision',locateIndex:revisionRelease,loadSearch:loadRevisionSearch});
  },
 };
 http.createServer(async(req,res)=>{
@@ -49,7 +49,7 @@ http.createServer(async(req,res)=>{
  }
  if(devPreview&&pathname===base+'data/disclosure-revisions.json'){
   try{
-   const body=await readFile(revisionSnapshot);
+   const body=await revisionSnapshotBody();
    res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
    res.end(body);
   }catch{res.writeHead(404);res.end();}

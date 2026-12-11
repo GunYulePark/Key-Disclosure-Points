@@ -12,7 +12,7 @@ type Passage = {
 };
 type SearchTrace = {
   checkedThrough: string; asOf: string;
-  state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period" | "choose_revision";
+  state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period" | "choose_revision" | "stale_snapshot";
   refresh: "current" | "previous"; contextLimit: number; passages: Passage[]; unavailable?: string[];
   choices?: {receipt: string; publishedOn: string; company: string}[];
 };
@@ -63,8 +63,8 @@ function rowLinks(passage: Passage) {
 type TraceKind = "dividend" | "treasury" | "revision";
 const kindLabel: Record<TraceKind, string> = {dividend: "결산배당", treasury: "자기주식", revision: "정정 공시"};
 
-export default function DisclosureSearchTrace({question, asOf, issuer, kind = "dividend"}:
-  {question: string; asOf?: string; issuer?: string; kind?: TraceKind}) {
+export default function DisclosureSearchTrace({question, asOf, issuer, kind = "dividend", snapshotFingerprint}:
+  {question: string; asOf?: string; issuer?: string; kind?: TraceKind; snapshotFingerprint?: string}) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"idle" | "running" | "failed" | "ready">("idle");
   const [trace, setTrace] = useState<SearchTrace>();
@@ -75,7 +75,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
     setStatus("running");
     fetch(endpoint, {
       method: "POST", headers: {"Content-Type": "application/json"}, signal: controller.signal,
-      body: JSON.stringify({question, ...(asOf && {asOf}), ...(issuer && {issuer})}),
+      body: JSON.stringify({question, ...(asOf && {asOf}), ...(issuer && {issuer}), ...(snapshotFingerprint && {snapshotFingerprint})}),
     }).then(async response => {
       if (!response.ok) throw new Error("dividend_search_unavailable");
       const result: SearchTrace = await response.json();
@@ -91,7 +91,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       if (!controller.signal.aborted) setStatus("failed");
     });
     return () => controller.abort();
-  }, [question, asOf, issuer, kind, attempt]);
+  }, [question, asOf, issuer, kind, attempt, snapshotFingerprint]);
   const missing = kind === "revision" ? trace?.unavailable?.filter((claim): claim is keyof typeof revisionUnconfirmedLabels =>
     Object.hasOwn(revisionUnconfirmedLabels, claim)).map(claim => revisionUnconfirmedLabels[claim]) ?? [] : [];
   return <details className="chat-library-more dividend-search-trace">
@@ -104,7 +104,8 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
     {status === "ready" && trace && <>
       <p>조회 기준일 <time dateTime={trace.asOf}>{trace.asOf}</time> ·
         저장 자료 확인일 <time dateTime={trace.checkedThrough}>{trace.checkedThrough}</time></p>
-      {trace.refresh === "previous" && <p>새 인덱스를 읽지 못해 마지막으로 검증된 인덱스를 검색했습니다.</p>}
+      {trace.refresh === "previous" && <p>마지막으로 검증한 인덱스를 검색했습니다.</p>}
+      {trace.state === "stale_snapshot" && <p>정정 수집본이 갱신됐습니다. 같은 질문을 다시 제출해 근거를 확인하세요.</p>}
       {trace.state === "out_of_scope" && <p>세 회사의 {kindLabel[kind]} 질문에서 원문 후보를 표시합니다.</p>}
       {trace.state === "no_evidence" && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
       {trace.state === "no_verified_fact" && !missing.length && <p>{kind === "revision"

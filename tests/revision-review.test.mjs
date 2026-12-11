@@ -129,6 +129,20 @@ test("a failed source refresh keeps records readable while preventing completed 
   assert.equal(saveRevisionNote(storage, item, snapshot, "follow_up", "조회 재시도", snapshot.lastAttemptAt).outcome, "follow_up");
 });
 
+test("a failed publication preserves the verified cutoff and search binding for review", () => {
+  const value = report();
+  value.searchFingerprint = "1".repeat(64);
+  value.collectionAttempt = {state: "failed", through: "2026-12-12", startedAt: "2026-12-11T16:59:00Z", sourceFailures: 3};
+  const snapshot = parseRevisionSnapshot(value);
+  const item = snapshot.items[0];
+  const storage = memoryStorage();
+  assert.equal(snapshot.through, "2026-12-11");
+  assert.equal(snapshot.searchFingerprint, value.searchFingerprint);
+  assert.equal(revisionWorkState(item, snapshot, [], false).mayConfirm, false);
+  assert.throws(() => saveRevisionNote(storage, item, snapshot, "confirmed", "", "2026-12-11T17:00:00Z"), /review_not_ready/);
+  assert.equal(saveRevisionNote(storage, item, snapshot, "follow_up", "최신 확인 대기", "2026-12-11T17:00:00Z").outcome, "follow_up");
+});
+
 test("an attachment published on a day with multiple corrections cannot confirm the exact receipt", () => {
   const snapshot = report();
   const original = "20260814000002";

@@ -26,7 +26,7 @@ async function readQuery(req, invalid) {
   }
 }
 
-export function localSearchHandler(port, {name, indexFile, loadSearch}) {
+export function localSearchHandler(port, {name, indexFile, loadSearch, locateIndex}) {
   const invalid = 'invalid_' + name + '_query';
   const unavailable = 'local_' + name + '_index_unavailable';
   const allowed = new Set(['127.0.0.1:' + port, 'localhost:' + port]);
@@ -35,16 +35,21 @@ export function localSearchHandler(port, {name, indexFile, loadSearch}) {
   let active = false;
   async function ready() {
     try {
-      const file = await stat(indexFile);
-      const next = `${file.mtimeMs}:${file.size}:${file.ino}`;
+      const location = locateIndex ? await locateIndex() : {index:indexFile};
+      const file = await stat(location.index);
+      const next = `${location.index}:${file.mtimeMs}:${file.size}:${file.ino}:${location.fingerprint ?? ''}`;
       if (signature !== next || !index) {
-        const updated = await loadSearch(indexFile);
+        const updated = await loadSearch(location.index);
+        if (location.fingerprint && updated.fingerprint !== location.fingerprint) {
+          await updated.close();
+          throw new Error('local_revision_release_mismatch');
+        }
         const prior = index;
         index = updated;
         signature = next;
         if (prior) await prior.close().catch(() => undefined);
       }
-      return {index, refresh:'current'};
+      return {index, refresh:location.collectionAttempt ? 'previous' : 'current'};
     } catch (error) {
       if (!index) throw error;
       return {index, refresh:'previous'};
