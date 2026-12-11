@@ -880,6 +880,304 @@
         }
       },
       "relatedReceipts": []
+    },
+    {
+      "companyId": "ckd",
+      "fiscalCycle": "11",
+      "role": "result",
+      "fiscalYear": "2023",
+      "receipt": "20240328801670",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240328801670&dcmNo=9775253&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "ea39b9715722728f92db8624795c109ba83071849c242ba4a07bd1738e201ac1",
+      "publishedOn": "2024-03-28",
+      "fields": {
+        "perShare": {
+          "value": 1100,
+          "text": "1주당 배당금(원) | 보통주식 | 기말배당금 | 1,100",
+          "xpath": "/html/body/div/div/table/tbody/tr[17]",
+          "anchor": "1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 13331034200,
+          "text": "배당금총액(원) | 13,331,034,200",
+          "xpath": "/html/body/div/div/table/tbody/tr[21]",
+          "anchor": "배당금총액(원)"
+        },
+        "meetingDate": {
+          "value": "2024-03-28",
+          "text": "5. 주주총회일자 | 2024-03-28",
+          "xpath": "/html/body/div/div/table/tbody/tr[38]",
+          "anchor": "2024-03-28"
+        },
+        "approval": {
+          "value": "가결",
+          "text": "4. 기타 결의내용 | 제1호 의안: 제11기(2023.01.01~2023.12.31) 재무제표(이익잉여금처분계산서(안) 포함) 승인의 건 ▶ 원안대로 승인",
+          "xpath": "/html/body/div/div/table/tbody/tr[37]",
+          "anchor": "4. 기타 결의내용"
+        },
+        "voteMonthDay": {
+          "value": "12-31",
+          "text": "정기주주총회 소집을 위한 권리주주 확정 기준일 | 12-31",
+          "xpath": "/html/body/div/div/div[3]/div/div/table/tbody/tr[2]",
+          "supportingRows": [
+            "/html/body/div/div/div[3]/div/div/table/tbody/tr[1]"
+          ],
+          "anchor": "정기주주총회 소집을 위한 권리주주 확정 기준일"
+        }
+      },
+      "relatedReceipts": [
+        "20240228007657",
+        "20240228800366",
+        "20240228800868"
+      ]
+    },
+    {
+      "companyId": "ckd",
+      "fiscalCycle": "11",
+      "role": "decision",
+      "fiscalYear": "2023",
+      "receipt": "20240228800366",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800366&dcmNo=9671481&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "5f075a197e9d31050ce25615e50b802f7e37207bda781edde64d7001e042b109",
+      "publishedOn": "2024-02-28",
+      "fields": {
+        "recordDate": {
+          "value": "2023-12-31",
+          "text": "6. 배당기준일 | 2023-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "2023-12-31"
+        },
+        "perShare": {
+          "value": 1100,
+          "text": "3. 1주당 배당금(원) | 보통주식 | 1,100",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 13331034200,
+          "text": "5. 배당금총액(원) | 13,331,034,200",
+          "xpath": "/html/body/div/div/table/tbody/tr[9]",
+          "anchor": "5. 배당금총액(원)"
+        },
+        "decisionDate": {
+          "value": "2024-02-28",
+          "text": "10. 이사회결의일(결정일) | 2024-02-28",
+          "xpath": "/html/body/div/div/table/tbody/tr[14]",
+          "anchor": "10. 이사회결의일(결정일)"
+        },
+        "plannedMeeting": {
+          "value": "2024-03-28",
+          "text": "9. 주주총회 예정일자 | 2024-03-28",
+          "xpath": "/html/body/div/div/table/tbody/tr[13]",
+          "anchor": "9. 주주총회 예정일자"
+        },
+        "pendingApproval": {
+          "value": "requires_meeting",
+          "text": "상기 내용은 주주총회 승인과정에서 변경될 수 있습니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[19]"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
+      "companyId": "hold",
+      "fiscalCycle": "69",
+      "role": "result",
+      "fiscalYear": "2023",
+      "receipt": "20240328803465",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240328803465&dcmNo=9778145&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "c78579505f905964eef23d5a170116cd0ba0af4b530af8f685f44006c89921df",
+      "publishedOn": "2024-03-28",
+      "fields": {
+        "perShare": {
+          "value": 1400,
+          "text": "1주당 배당금(원) | 보통주식 | 기말배당금 | 1,400",
+          "xpath": "/html/body/div/div/table/tbody/tr[17]",
+          "anchor": "1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 6664785400,
+          "text": "배당금총액(원) | 6,664,785,400",
+          "xpath": "/html/body/div/div/table/tbody/tr[21]",
+          "anchor": "배당금총액(원)"
+        },
+        "meetingDate": {
+          "value": "2024-03-28",
+          "text": "5. 주주총회일자 | 2024-03-28",
+          "xpath": "/html/body/div/div/table/tbody/tr[38]",
+          "anchor": "2024-03-28"
+        },
+        "approval": {
+          "value": "가결",
+          "text": "4. 기타 결의내용 | 제1호 의안: 제69기(2023.1.1. ~ 2023.12.31.) 재무제표 및 연결재무제표(이익잉여금처분계산서(안)포함) 승인의 건 → 원안대로 승인",
+          "xpath": "/html/body/div/div/table/tbody/tr[37]",
+          "anchor": "4. 기타 결의내용"
+        },
+        "voteMonthDay": {
+          "value": "12-31",
+          "text": "정기주주총회 소집을 위한 권리주주 확정 기준일 | 12-31",
+          "xpath": "/html/body/div/div/div[5]/div/div/table/tbody/tr[2]",
+          "supportingRows": [
+            "/html/body/div/div/div[5]/div/div/table/tbody/tr[1]"
+          ],
+          "anchor": "정기주주총회 소집을 위한 권리주주 확정 기준일"
+        }
+      },
+      "relatedReceipts": [
+        "20240228006705",
+        "20240228006859",
+        "20240228800414",
+        "20240228800421"
+      ]
+    },
+    {
+      "companyId": "hold",
+      "fiscalCycle": "69",
+      "role": "decision",
+      "fiscalYear": "2023",
+      "receipt": "20240228800421",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800421&dcmNo=9672136&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "b2d9b3a56af061a998fd32636634962f1cd1e5b6b0675153d867a69cf257735c",
+      "publishedOn": "2024-02-28",
+      "fields": {
+        "recordDate": {
+          "value": "2023-12-31",
+          "text": "6. 배당기준일 | 2023-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "2023-12-31"
+        },
+        "perShare": {
+          "value": 1400,
+          "text": "3. 1주당 배당금(원) | 보통주식 | 1,400",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 6664785400,
+          "text": "5. 배당금총액(원) | 6,664,785,400",
+          "xpath": "/html/body/div/div/table/tbody/tr[9]",
+          "anchor": "5. 배당금총액(원)"
+        },
+        "decisionDate": {
+          "value": "2024-02-28",
+          "text": "10. 이사회결의일(결정일) | 2024-02-28",
+          "xpath": "/html/body/div/div/table/tbody/tr[14]",
+          "anchor": "10. 이사회결의일(결정일)"
+        },
+        "plannedMeeting": {
+          "value": "2024-03-28",
+          "text": "9. 주주총회 예정일자 | 2024-03-28",
+          "xpath": "/html/body/div/div/table/tbody/tr[13]",
+          "anchor": "9. 주주총회 예정일자"
+        },
+        "pendingApproval": {
+          "value": "requires_meeting",
+          "text": "상기 내용은 외부감사인의 감사결과 및 주주총회 승인과정에서 변경될 수 있습니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[19]"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
+      "companyId": "kb",
+      "fiscalCycle": "37",
+      "role": "result",
+      "fiscalYear": "2023",
+      "receipt": "20240326801574",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240326801574&dcmNo=9766890&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "6866cdbe9a6683df58ae4e500137b7fed1a2579067144c3bf685bfdca631ec02",
+      "publishedOn": "2024-03-26",
+      "fields": {
+        "perShare": {
+          "value": 50,
+          "text": "1주당 배당금(원) | 보통주식 | 기말배당금 | 50",
+          "xpath": "/html/body/div/div/table/tbody/tr[17]",
+          "anchor": "1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 1195343000,
+          "text": "배당금총액(원) | 1,195,343,000",
+          "xpath": "/html/body/div/div/table/tbody/tr[21]",
+          "anchor": "배당금총액(원)"
+        },
+        "meetingDate": {
+          "value": "2024-03-26",
+          "text": "5. 주주총회일자 | 2024-03-26",
+          "xpath": "/html/body/div/div/table/tbody/tr[38]",
+          "anchor": "2024-03-26"
+        },
+        "approval": {
+          "value": "가결",
+          "text": "4. 기타 결의내용 | 제1호 의안 : 제37(2023.01.01 ~ 2023.12.31)재무제표(이익잉여금처분계산서(안)포함)승인의 건(현금배당 1주당 50원) ▶ 원안대로 승인",
+          "xpath": "/html/body/div/div/table/tbody/tr[37]",
+          "anchor": "4. 기타 결의내용"
+        },
+        "voteMonthDay": {
+          "value": "12-31",
+          "text": "정기주주총회 소집을 위한 권리주주 확정 기준일 | 12-31",
+          "xpath": "/html/body/div/div/div[5]/div/div/table/tbody/tr[2]",
+          "supportingRows": [
+            "/html/body/div/div/div[5]/div/div/table/tbody/tr[1]"
+          ],
+          "anchor": "정기주주총회 소집을 위한 권리주주 확정 기준일"
+        }
+      },
+      "relatedReceipts": [
+        "20240226004835",
+        "20240226004941",
+        "20240226800665",
+        "20240226800699",
+        "20240313802261",
+        "20240318000672"
+      ]
+    },
+    {
+      "companyId": "kb",
+      "fiscalCycle": "37",
+      "role": "decision",
+      "fiscalYear": "2023",
+      "receipt": "20240226800699",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240226800699&dcmNo=9653380&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "113100b3b6bd12282efac19ab6be2eb8a1aaa2141f9ab136fac0cb9dbbf581b4",
+      "publishedOn": "2024-02-26",
+      "fields": {
+        "recordDate": {
+          "value": "2023-12-31",
+          "text": "6. 배당기준일 | 2023-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "2023-12-31"
+        },
+        "perShare": {
+          "value": 50,
+          "text": "3. 1주당 배당금(원) | 보통주식 | 50",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 1195343000,
+          "text": "5. 배당금총액(원) | 1,195,343,000",
+          "xpath": "/html/body/div/div/table/tbody/tr[9]",
+          "anchor": "5. 배당금총액(원)"
+        },
+        "decisionDate": {
+          "value": "2024-02-26",
+          "text": "10. 이사회결의일(결정일) | 2024-02-26",
+          "xpath": "/html/body/div/div/table/tbody/tr[14]",
+          "anchor": "10. 이사회결의일(결정일)"
+        },
+        "plannedMeeting": {
+          "value": "2024-03-26",
+          "text": "9. 주주총회 예정일자 | 2024-03-26",
+          "xpath": "/html/body/div/div/table/tbody/tr[13]",
+          "anchor": "9. 주주총회 예정일자"
+        },
+        "pendingApproval": {
+          "value": "requires_meeting",
+          "text": "상기 내용은 제37기 정기주주총회 승인과정에서 변경될 수 있습니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[19]"
+        }
+      },
+      "relatedReceipts": []
     }
   ]
 }

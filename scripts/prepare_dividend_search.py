@@ -10,7 +10,7 @@ from collector import COMPANIES, decode, write_json
 from check_disclosure_chunks import html_group
 from check_rag_parsing import local_path
 from disclosure_chunks import chunk_id, covers, fixed_chunks, origin_id, structure_chunks
-from dividend_review_rows import build_snapshot
+from dividend_review_rows import VOTE_MONTH_DAY_HEADERS, build_snapshot
 
 HEADERS = ("번호", "결의구분", "가결여부")
 STOCK_CODES = {"ckd": "185750", "hold": "001630", "kb": "214390"}
@@ -30,7 +30,12 @@ def table_groups(root):
         if not rows:
             continue
         header_text = "".join(rows[0].text_content().split())
-        header_count = 2 if len(rows) >= 2 and all(word in header_text for word in HEADERS) else 0
+        cells = tuple("".join(cell.text_content().split()) for cell in rows[0].xpath("./th|./td"))
+        header_count = 0
+        if len(rows) > 2 and all(word in header_text for word in HEADERS):
+            header_count = 2
+        elif len(rows) >= 2 and cells == VOTE_MONTH_DAY_HEADERS:
+            header_count = 1
         yield html_group(root, {"id": f"table-{table_index}", "table": tree.getpath(table),
                                "headers": header_count, "before": []})
 
@@ -47,7 +52,8 @@ def readings(version, cache, method, size):
     for field, row in version["fields"].items():
         part = at_path[row["xpath"]]
         context = next(group.context for group in groups if part in group.body)
-        supporting = tuple(p.whole() for p in context)
+        support = {item.id: item for item in (*context, *(at_path[path] for path in row.get("supportingRows", [])))}
+        supporting = tuple(item.whole() for item in support.values())
         if version["role"] == "vote" and field == "voteDate":
             supporting += (at_path[version["fields"]["votePurpose"]["xpath"]].whole(),)
         whole_fields[field] = (part.whole(), *supporting)
@@ -68,7 +74,7 @@ def readings(version, cache, method, size):
             "receipt": receipt, "publishedOn": date,
             "periodEnd": fiscal_year + "-12-31", "fiscalCycle": version["fiscalCycle"], "filingRole": version["role"],
             "annualValues": {key: row["value"] for key, row in supported.items()},
-            "verifiedRows": {key: {"xpath": row["xpath"], "anchor": row["anchor"]}
+            "verifiedRows": {key: {"xpath": row.get("supportingRows", [row["xpath"]])[0], "anchor": row["anchor"]}
                              for key, row in supported.items() if row.get("anchor")},
             "text": "\n".join(parts[span.part].text[span.start:span.end] for span in spans),
             "locations": [{"partId": span.part, "spanId": origin_id(receipt, digest, span),

@@ -85,3 +85,20 @@ test("an inconsistency between the record date notice and the board report is vi
   assert.ok(details.find(item => item.label === "기준일 결정 원문").source);
   assert.ok(details.find(item => item.label === "배당 이사회안 원문").source);
 });
+
+test("the older meeting result preserves the yearless voting date and cites the separate dividend date", () => {
+  const result = review("종근당 2023년 결산 2024-04-01 기준 의결권 기준일과 배당기준일");
+  const vote = result.row("의결권 행사 기준일");
+  assert.match(vote.text, /12-31.*연도는 미확인/u);
+  assert.match(vote.source.url, /rcpNo=20240328801670.*#:/u);
+  const dividend = result.row("배당기준일");
+  assert.equal(dividend.text, "2023-12-31");
+  assert.match(dividend.source.url, /rcpNo=20240228800366/u);
+});
+
+test("a joint question can show both the board proposal and final approval in its own period", () => {
+  const result = review("경보제약 2023년 결산 배당 이사회안과 주당 배당금, 주총 승인 2024-04-01 기준");
+  assert.match(result.row("보통주 1주당 배당금 이사회안").source.url, /rcpNo=20240226800699/u);
+  assert.match(result.row("보통주 1주당 배당금 확정").source.url, /rcpNo=20240326801574/u);
+  assert.match(result.row("주총 의안 결과").source.excerpt, /제37\(2023\..*원안대로 승인/u);
+});

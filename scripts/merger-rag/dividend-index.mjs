@@ -18,7 +18,7 @@ const dimensions = 384;
 const issuerIds = {'종근당':'185750', '종근당홀딩스':'001630', '경보제약':'214390'};
 const roles = new Set(['record','decision','result','vote','notice']);
 const fields = new Set(['recordDate','decisionDate','recordNotice','perShare','totalWon','plannedMeeting','pendingApproval',
-  'voteDate','votePurpose','meetingDate','approval','priorNotice']);
+  'voteDate','voteMonthDay','votePurpose','meetingDate','approval','priorNotice']);
 const chunkKeys = new Set(['id','source','url','sha256','title','company','stockCode','corporationCode','receipt',
   'publishedOn','periodEnd','fiscalCycle','filingRole','annualValues','text','locations','verifiedRows']);
 const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
@@ -203,14 +203,16 @@ export async function loadDividendSearch(filename = indexPath) {
       for (const ids of partitions) groups.push(await scopedRank(db, keywords, embedding, input, ids));
       const candidates = groups.length ? interleaveDividendCandidates(groups)
         : await scopedRank(db, keywords, embedding, input, eligible.map(chunk => chunk.id));
-      const {ranking, status, contextLimit = 5, unavailable = []} = rankAnnualDividendEvidence(candidates, question, scope, eligible);
+      const {ranking, status, contextLimit = status === 'no_published_rows' ? 0 : 5, unavailable = []} =
+        rankAnnualDividendEvidence(candidates, question, scope, eligible);
       const passages = ranking.slice(0, candidateLimit).map(({id, score}, i) => {
         const chunk = byId.get(id);
         const {company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text, locations, annualValues, verifiedRows} = chunk;
         return {id, rank: i + 1, score, company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text,
           locations, annualValues, verifiedRows, selected: i < contextLimit};
       });
-      return {...summary, state: passages.length ? 'evidence' : 'no_evidence', contextLimit, eligibleCount: eligible.length,
+      const state = !passages.length ? 'no_evidence' : contextLimit ? 'evidence' : 'no_verified_fact';
+      return {...summary, state, contextLimit, eligibleCount: eligible.length,
         candidateCount: candidates.length, rankingStatus: status, unavailable, passages};
     }};
   } catch (error) {

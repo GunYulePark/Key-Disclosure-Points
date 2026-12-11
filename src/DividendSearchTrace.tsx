@@ -10,7 +10,8 @@ type Passage = {
   verifiedRows: Record<string, {xpath: string; anchor: string}>;
 };
 type SearchTrace = {
-  checkedThrough: string; asOf: string; state: "evidence" | "no_evidence" | "out_of_scope" | "ambiguous_period";
+  checkedThrough: string; asOf: string;
+  state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period";
   refresh: "current" | "previous"; contextLimit: number; passages: Passage[];
 };
 
@@ -21,7 +22,7 @@ const roleLabel: Record<string, string> = {
 const fieldLabel: Record<string, string> = {
   recordDate: "배당기준일", decisionDate: "이사회 결정일", recordNotice: "배당기준일 공시의 범위",
   perShare: "보통주 주당 배당금", totalWon: "배당금 총액", plannedMeeting: "주총 예정일",
-  pendingApproval: "주총 승인 전 안내", voteDate: "의결권 기준일", votePurpose: "의결권 기준일 설정 사유",
+  pendingApproval: "주총 승인 전 안내", voteDate: "의결권 기준일", voteMonthDay: "의결권 기준일 월·일", votePurpose: "의결권 기준일 설정 사유",
   meetingDate: "실제 주총일", approval: "재무제표 승인 결과", priorNotice: "기준일 사전 안내",
 };
 
@@ -79,6 +80,7 @@ export default function DividendSearchTrace({question, asOf}: {question: string;
       {trace.refresh === "previous" && <p>새 인덱스를 읽지 못해 마지막으로 검증된 인덱스를 검색했습니다.</p>}
       {trace.state === "out_of_scope" && <p>세 회사의 결산배당 관련 질문에서 원문 후보를 표시합니다.</p>}
       {trace.state === "no_evidence" && <p>해당 결산기와 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
+      {trace.state === "no_verified_fact" && <p>관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다.</p>}
       {trace.state === "ambiguous_period" && <p>여러 결산기의 원문이 있습니다. 질문에 결산 연도나 기수를 넣어 주세요.</p>}
       {trace.passages.length > 0 && <>
         <p>검색 후보 {trace.passages.length}개 · 선택 문맥 {trace.passages.filter(passage => passage.selected).length}개</p>

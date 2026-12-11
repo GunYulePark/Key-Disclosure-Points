@@ -16,6 +16,7 @@ from treasury_holdings import DATE
 
 DART_HOSTS = {"dart.fss.or.kr"}
 ROW_XPATH = "//table/tbody/tr | //table/thead/tr | //table/tr"
+VOTE_MONTH_DAY_HEADERS = ("정기주주총회소집을위한권리주주확정기준일", "이익배당(결산배당)기준일")
 ROW_ROLES = {
     "record": "record",
     "decision": "dividend",
@@ -77,7 +78,7 @@ def decision_fields(rows):
     }
 
 
-def legacy_approval(rows, cycle, fiscal_year):
+def legacy_approval(rows, fiscal_cycle, fiscal_year):
     decision = with_label(rows, "기타결의내용")
     if not decision:
         return None
@@ -87,7 +88,8 @@ def legacy_approval(rows, cycle, fiscal_year):
     for index, heading in enumerate(headings):
         end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         agenda = text[heading.start():end]
-        if not all(term in normalized(agenda) for term in (normalized(cycle), "재무제표", "승인")):
+        identity = re.match(rf"^제\d+호의안[:：]제{fiscal_cycle}(?:기|(?=\())", normalized(agenda))
+        if not identity or not all(term in normalized(agenda) for term in ("재무제표", "승인")):
             continue
         years = set(re.findall(r"(20\d{2})[.-]", agenda))
         if years != {fiscal_year}:
@@ -116,7 +118,7 @@ def result_fields(rows, fiscal_year, fiscal_cycle):
         years = re.findall(r"(20\d{2})[.-]", approval[1][2])
         if years and set(years) != {fiscal_year}:
             raise ValueError("approval_fiscal_period_mismatch")
-    elif legacy := legacy_approval(rows, cycle, fiscal_year):
+    elif legacy := legacy_approval(rows, fiscal_cycle, fiscal_year):
         approval, status = legacy
     return {
         "perShare": (per_share, won),
@@ -125,6 +127,29 @@ def result_fields(rows, fiscal_year, fiscal_cycle):
         "meetingDate": (with_label(rows, "주주총회일자"), when),
         "approval": (approval, lambda _: status),
     }
+
+
+def legacy_vote_month_day(rows):
+    caption = "【정관상기준일설정및변경세부내역】"
+    header = unique((node, cells) for node, cells in rows if tuple(map(normalized, cells)) == VOTE_MONTH_DAY_HEADERS and
+                    any(normalized(span.text_content()) == caption for span in node.xpath("../../preceding-sibling::span")))
+    if not header:
+        return None
+    header_node, labels = header
+    values = unique((node, cells) for node, cells in rows if node.getprevious() == header_node and len(cells) == len(labels))
+    if not values:
+        return None
+    node, cells = values
+    if not re.fullmatch(r"\d{2}-\d{2}", cells[0]):
+        return None
+    try:
+        date.fromisoformat("2000-" + cells[0])
+    except ValueError:
+        return None
+    path = node.getroottree().getpath
+    anchor = labels[0] if sum(labels[0] in " ".join(values) for _, values in rows) == 1 else None
+    return {"value": cells[0], "text": labels[0] + " | " + cells[0], "xpath": path(node),
+            "supportingRows": [path(header_node)], **({"anchor": anchor} if anchor else {})}
 
 
 def ancillary_fields(rows, fiscal_year, fiscal_cycle, role):
@@ -224,6 +249,8 @@ def build_version(spec, raw):
         anchor = anchor_for(rows, row, key)
         fields[key] = {"value": value, "text": excerpt_for(key, row[1]), "xpath": tree.getpath(row[0]),
                        **({"anchor": anchor} if anchor else {})}
+    if role == "result" and "voteDate" not in fields and (month_day := legacy_vote_month_day(rows)):
+        fields["voteMonthDay"] = month_day
     return {**spec, "publishedOn": received, "fields": fields,
             "relatedReceipts": sorted(set(RELATED.findall(document)))}
 

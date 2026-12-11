@@ -3,15 +3,20 @@ import {allocateEvidence} from './disclosure-version-rows.mjs';
 
 function requestedFields(text) {
   const asksApproval = /승인|가결|부결/u.test(text);
-  return {
+  const request = {
     recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text),
     voteDate: /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text),
     perShare: /주\s*당|배당액|확정액|최종액|배당금|금액|얼마/u.test(text),
     totalWon: /총액|총\s*배당금/u.test(text),
     approval: asksApproval,
     meeting: /(?:승인|가결|주총|개최)\s*일/u.test(text),
+    boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)/u.test(text),
+    plannedMeeting: /(?:주총|주주총회)\s*예정\s*(?:일|날짜)/u.test(text),
+    payment: /실제\s*지급|지급\s*(?:된|확정|완료|일)|입금/u.test(text),
     finalAmount: /최종|확정(?:된)?\s*(?:액|금액|주당|배당금)|승인\s*(?:된\s*)?금액|주당\s*승인/u.test(text),
   };
+  if (!Object.values(request).some(Boolean)) return {...request, recordDate:true, perShare:true, approval:true};
+  return request;
 }
 
 function rowCandidates(filings, field, role) {
@@ -43,11 +48,14 @@ function evidenceChoices(request, filings, comparative) {
   const record = request.recordDate ? recordChoices(filings) : [];
   const roles = [
     [request.recordDate && !record.length, [['priorNotice', 'notice']]],
-    [request.voteDate, [['voteDate', 'result'], ['voteDate', 'vote']]],
+    [request.voteDate, [['voteDate', 'result'], ['voteDate', 'vote'], ['voteMonthDay', 'result']]],
     [request.perShare, amountRoles.map(role => ['perShare', role])],
     [request.totalWon, amountRoles.map(role => ['totalWon', role])],
     [request.approval, approvalAlternatives],
     [request.meeting || request.approval && !comparative, [['meetingDate', 'result'], ['plannedMeeting', 'decision']]],
+    [request.boardDate, [['decisionDate', 'decision']]],
+    [request.plannedMeeting, [['plannedMeeting', 'decision']]],
+    [request.payment, [['payment', 'result']]],
   ];
   const facts = roles.flatMap(([wanted, alternatives]) => {
     if (!wanted) return [];
@@ -59,7 +67,8 @@ function evidenceChoices(request, filings, comparative) {
     }
     return [{field: alternatives[0][0], status: 'no_published_row'}];
   });
-  return [...record, ...facts];
+  const distinct = new Map(facts.map(fact => [fact.field + ':' + (fact.receipt ?? ''), fact]));
+  return [...record, ...distinct.values()];
 }
 
 export function rankAnnualDividendEvidence(ranking, question, scope, eligible) {
