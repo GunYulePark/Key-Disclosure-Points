@@ -12,6 +12,8 @@
 
 ## 로컬 재현 순서
 
+[경보제약 9월 30일 영업정지 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20260930000336?company=kb)과 [홀딩스 자회사 공시](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20260930800443?company=hold)를 연다. 14:10과 14:32 공개 시각, 각 제출회사의 정정표·전후 본문에서 DART와 KIND 행을 대조한다.
+
 [종근당 17:26 판본](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000477?company=ckd)에 검토 기록을 남긴 뒤 [17:46 판본](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000500?company=ckd)에서 앞선 기록과 이번 접수의 검토 상태를 확인한다. 실제 브라우저 저장 검증에는 같은 브라우저 프로필을 사용한다. 검토표에는 연결한 KIND 공개 시각과 선택 접수의 원문을 표시한다.
 
 [종근당 자기주식보고서 변경 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-treasury)의 10월 22일 세 접수를 연다. KIND 후보도 함께 보려면 로컬에서 `./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py --from 2026-10-22 --through 2026-10-22 --company ckd`를 실행하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd)를 새로 고친다. 각 후보의 DART 검토 링크와 KIND 정정표를 확인한 뒤, 기본 명령으로 최근 후보 목록을 다시 조회한다.

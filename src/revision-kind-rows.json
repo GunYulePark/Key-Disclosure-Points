@@ -148,5 +148,115 @@
     "kindSha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
     "kindXPath": "/html/body/table[5]/tbody/tr[2]",
     "kindPublishedAt": "17:46"
+  },
+  {
+    "dartReceipt": "20260930800443",
+    "dartSha256": "69d232581d4b7b35189a280479afd96e23adf90dd7c5cc8db6c85ce9de617519",
+    "dartXPath": "/html/body/table[5]/tbody/tr[1]",
+    "kindReceipt": "20260930000443",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000443/20260930001131/11303.htm#:~:text=5.%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85",
+    "kindSha256": "1d37e211c2c78f5157a81c474106190167594ca50d934931e8e536667cda2a78",
+    "kindXPath": "/html/body/table[5]/tbody/tr[1]",
+    "kindPublishedAt": "14:32"
+  },
+  {
+    "dartReceipt": "20260831800474",
+    "dartSha256": "7397c8bf8c4f146856d28b1b337b5833462956bc9549e86039056d2a7865d074",
+    "dartXPath": "/html/body/table[8]/tbody/tr[9]",
+    "kindReceipt": "20260831000474",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/08/31/000474/20260831001167/11303.htm#:~:text=5.%20%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85,-%2D%20%EC%A0%9C1%EC%8B%AC%20%ED%8C%90%EA%B2%B0%EA%B3%BC%20%EA%B4%80%EB%A0%A8%ED%95%98%EC%97%AC%20%EB%8B%B9%EC%82%AC%EB%8A%94",
+    "kindSha256": "9cf316b4b76cc3def3c333cdda02ed12a31e189e31e636f4ab6c42e0e8e69901",
+    "kindXPath": "/html/body/table[8]/tbody/tr[9]",
+    "kindPublishedAt": "15:54"
+  },
+  {
+    "dartReceipt": "20260930800443",
+    "dartSha256": "69d232581d4b7b35189a280479afd96e23adf90dd7c5cc8db6c85ce9de617519",
+    "dartXPath": "/html/body/table[8]/tbody/tr[9]",
+    "kindReceipt": "20260930000443",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000443/20260930001131/11303.htm#:~:text=5.%20%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85",
+    "kindSha256": "1d37e211c2c78f5157a81c474106190167594ca50d934931e8e536667cda2a78",
+    "kindXPath": "/html/body/table[8]/tbody/tr[9]",
+    "kindPublishedAt": "14:32"
+  },
+  {
+    "dartReceipt": "20260930800443",
+    "dartSha256": "69d232581d4b7b35189a280479afd96e23adf90dd7c5cc8db6c85ce9de617519",
+    "dartXPath": "/html/body/table[5]/tbody/tr[2]",
+    "kindReceipt": "20260930000443",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000443/20260930001131/11303.htm#:~:text=6.%EC%98%81%EC%97%85%EC%A0%95%EC%A7%80%EC%98%81%ED%96%A5",
+    "kindSha256": "1d37e211c2c78f5157a81c474106190167594ca50d934931e8e536667cda2a78",
+    "kindXPath": "/html/body/table[5]/tbody/tr[2]",
+    "kindPublishedAt": "14:32"
+  },
+  {
+    "dartReceipt": "20260831800474",
+    "dartSha256": "7397c8bf8c4f146856d28b1b337b5833462956bc9549e86039056d2a7865d074",
+    "dartXPath": "/html/body/table[8]/tbody/tr[10]",
+    "kindReceipt": "20260831000474",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/08/31/000474/20260831001167/11303.htm#:~:text=6.%20%EC%98%81%EC%97%85%EC%A0%95%EC%A7%80%EC%98%81%ED%96%A5",
+    "kindSha256": "9cf316b4b76cc3def3c333cdda02ed12a31e189e31e636f4ab6c42e0e8e69901",
+    "kindXPath": "/html/body/table[8]/tbody/tr[10]",
+    "kindPublishedAt": "15:54"
+  },
+  {
+    "dartReceipt": "20260930800443",
+    "dartSha256": "69d232581d4b7b35189a280479afd96e23adf90dd7c5cc8db6c85ce9de617519",
+    "dartXPath": "/html/body/table[8]/tbody/tr[10]",
+    "kindReceipt": "20260930000443",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000443/20260930001131/11303.htm#:~:text=6.%20%EC%98%81%EC%97%85%EC%A0%95%EC%A7%80%EC%98%81%ED%96%A5",
+    "kindSha256": "1d37e211c2c78f5157a81c474106190167594ca50d934931e8e536667cda2a78",
+    "kindXPath": "/html/body/table[8]/tbody/tr[10]",
+    "kindPublishedAt": "14:32"
+  },
+  {
+    "dartReceipt": "20260930000336",
+    "dartSha256": "68cc9b8c4bb23893727f5ec9a95457f552eb7227ec1409f5370837f70b01e29f",
+    "dartXPath": "/html/body/table[5]/tbody/tr[1]",
+    "kindReceipt": "20260930000430",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000430/20260930001094/11303.htm#:~:text=5.%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85",
+    "kindSha256": "b445e8830dc49ce373f55493b3672572d57d8efc6ddea2db74302c3abaf000dc",
+    "kindXPath": "/html/body/table[5]/tbody/tr[1]",
+    "kindPublishedAt": "14:10"
+  },
+  {
+    "dartReceipt": "20260930000336",
+    "dartSha256": "f6b26da47ff349165f2f1839862dc9fa5e2f8c631c4953c080057fbaffb0fcae",
+    "dartXPath": "/html/body/table[1]/tbody/tr[9]",
+    "kindReceipt": "20260930000430",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000430/20260930001094/11303.htm#:~:text=5.%20%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85",
+    "kindSha256": "b445e8830dc49ce373f55493b3672572d57d8efc6ddea2db74302c3abaf000dc",
+    "kindXPath": "/html/body/table[7]/tbody/tr[9]",
+    "kindPublishedAt": "14:10"
+  },
+  {
+    "dartReceipt": "20260930000336",
+    "dartSha256": "68cc9b8c4bb23893727f5ec9a95457f552eb7227ec1409f5370837f70b01e29f",
+    "dartXPath": "/html/body/table[5]/tbody/tr[2]",
+    "kindReceipt": "20260930000430",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000430/20260930001094/11303.htm#:~:text=6.%EC%98%81%EC%97%85%EC%A0%95%EC%A7%80%EC%98%81%ED%96%A5",
+    "kindSha256": "b445e8830dc49ce373f55493b3672572d57d8efc6ddea2db74302c3abaf000dc",
+    "kindXPath": "/html/body/table[5]/tbody/tr[2]",
+    "kindPublishedAt": "14:10"
+  },
+  {
+    "dartReceipt": "20260831001253",
+    "dartSha256": "735f78730efd223618c77868719147931f1718da49250e64b51d6aa5ae509b34",
+    "dartXPath": "/html/body/table[1]/tbody/tr[10]",
+    "kindReceipt": "20260831000457",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/08/31/000457/20260831001125/11303.htm#:~:text=6.%20%EC%98%81%EC%97%85%EC%A0%95%EC%A7%80%EC%98%81%ED%96%A5",
+    "kindSha256": "0233b916b760fe9ba06b34b55ef6934e13091eee4686a46758bbb82c875096ca",
+    "kindXPath": "/html/body/table[7]/tbody/tr[10]",
+    "kindPublishedAt": "15:52"
+  },
+  {
+    "dartReceipt": "20260930000336",
+    "dartSha256": "f6b26da47ff349165f2f1839862dc9fa5e2f8c631c4953c080057fbaffb0fcae",
+    "dartXPath": "/html/body/table[1]/tbody/tr[10]",
+    "kindReceipt": "20260930000430",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000430/20260930001094/11303.htm#:~:text=6.%20%EC%98%81%EC%97%85%EC%A0%95%EC%A7%80%EC%98%81%ED%96%A5",
+    "kindSha256": "b445e8830dc49ce373f55493b3672572d57d8efc6ddea2db74302c3abaf000dc",
+    "kindXPath": "/html/body/table[7]/tbody/tr[10]",
+    "kindPublishedAt": "14:10"
   }
 ]
