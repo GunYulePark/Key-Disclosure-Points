@@ -17,7 +17,8 @@ const sourceLinks = {
 };
 const example = "CKD-510 마일스톤 300억 원을 받으면 공시해야 하나요?";
 const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "2026년 8월 14일 기준으로 종근당홀딩스 반기 자기주식보고서가 첨부됐나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example,
-  "2026-03-11 기준 JW중외제약 2025년 결산 배당 최초본과 정정본을 비교해줘"];
+  "2026-03-11 기준 JW중외제약 2025년 결산 배당 최초본과 정정본을 비교해줘",
+  "종근당홀딩스 반기보고서에서 정정표와 본문 값이 다른 항목을 보여줘"];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -251,6 +252,29 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
   </div>);
 }
 
+function CorrectionConflictTable({filing}: {filing: ChatEvidence}) {
+  const conflict = filing.correctionConflict;
+  if (!conflict) return null;
+  return <section className="chat-answer-body chat-correction-conflict" aria-label="정정표와 본문 대조">
+    <h3>{filing.title}</h3>
+    <p className="chat-note"><time dateTime={filing.date}>{filing.date}</time> · 접수번호 {filing.id}</p>
+    <div className="chat-dividend-comparison" tabIndex={0} role="region" aria-label="DART 원문 표기 비교">
+      <table>
+        <caption>{conflict.field}</caption>
+        <thead><tr><th scope="col">정정표의 정정 후</th><th scope="col">본문</th></tr></thead>
+        <tbody><tr>
+          {[conflict.correction, conflict.body].map(({value, source}) => <td key={source.url}>
+            <strong>{value}</strong>
+            <div className="chat-dividend-links">
+              <a href={source.url} target="_blank" rel="noreferrer" aria-label={source.label + " DART 원문 행 열기"}>{source.label} · 원문 행</a>
+            </div>
+          </td>)}
+        </tr></tbody>
+      </table>
+    </div>
+  </section>;
+}
+
 function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuery>; versions: ChatEvidence[]}) {
   const [receipt, setReceipt] = useState<string>();
   const [comparing, setComparing] = useState(scope.dividendComparisonAvailable && scope.dividendComparisonRequested);
@@ -348,8 +372,9 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         </div>}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
-      {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
-      {!scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
+      {scope.correctionConflictLookup && selected[0] && <CorrectionConflictTable filing={selected[0]}/>}
+      {!scope.correctionConflictLookup && scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
+      {!scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>
@@ -374,7 +399,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
-  const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup);
+  const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup || scope?.correctionConflictLookup);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
@@ -389,7 +414,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     if (!csrf || !submitted || useMilestone) return;
     const active = submitted;
     const search = chatQuery(active.question, active.company);
-    if (!search.terms.length || search.historical || search.externalCompanies.length || search.treasuryReceiptLookup || search.referenceCorrectionLookup) return;
+    if (!search.terms.length || search.historical || scopedPublicOnly) return;
     const abort = new AbortController();
     const searchCompany = search.companies.length === 1 ? search.companies[0] : "all";
     async function lookup() {
@@ -408,7 +433,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     }
     void lookup();
     return () => abort.abort();
-  }, [csrf, requireAuth, submitted, useMilestone]);
+  }, [csrf, requireAuth, scopedPublicOnly, submitted, useMilestone]);
 
   useEffect(() => {
     if (!csrf || !submitted || !useGemini) return;

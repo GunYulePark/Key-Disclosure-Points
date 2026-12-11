@@ -22,6 +22,54 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("a registered correction conflict cites both rows of the same receipt and keeps the value unconfirmed", () => {
+  for (const question of [
+    "기존 공시 사례에서 본문과 정정표 값이 다른 건을 찾아줘",
+    "2026-10-12 기준 종근당홀딩스 2026년 반기보고서 20261012000414 정정표와 본문을 대조해줘",
+  ]) {
+    const [filing, ...others] = searchDisclosureLibrary(question);
+    assert.equal(others.length, 0);
+    assert.equal(filing.id, correctionReceipt);
+    const {body, correction} = filing.correctionConflict;
+    assert.equal(correction.value, "우선주 249,303주");
+    assert.equal(body.value, "보통주 249,303주");
+    for (const [row, section] of [[correction, "1"], [body, "9"]]) {
+      const url = new URL(row.source.url);
+      assert.equal(url.origin, "https://dart.fss.or.kr");
+      assert.equal(url.searchParams.get("rcpNo"), correctionReceipt);
+      assert.equal(url.searchParams.get("eleId"), section);
+      assert.match(decodeURIComponent(url.hash), /:~:text=(?:우선주|보통주)-,249,303/u);
+    }
+    const decision = reviewDisclosureDecision(chatQuery(question, "all"), [filing]);
+    assert.equal(decision.details[0].label, "확정값 미확인");
+    assert.deepEqual(decision.evidenceIds, [correctionReceipt]);
+  }
+});
+
+test("correction conflicts with missing, unrelated or later evidence leave the answer unconfirmed", () => {
+  for (const question of [
+    "2026-10-11 기준 종근당홀딩스 반기보고서 정정표와 본문 불일치",
+    "종근당홀딩스 20260814003989 정정표와 본문 불일치",
+    "종근당홀딩스 20261012000414와 20260814003989의 정정표와 본문 불일치",
+    "종근당 20261012000414 정정표와 본문 불일치",
+    "툴젠 반기보고서 정정표와 본문 불일치",
+    "종근당홀딩스 2025년 반기보고서 정정표와 본문 불일치",
+    "종근당홀딩스 2026년 3분기 정정표와 본문 불일치",
+    "종근당홀딩스 교환청구 기간이 정정표와 본문에서 다른지 보여줘",
+    "JW중외제약 20260311802453 배당금 정정표와 본문 불일치",
+  ]) {
+    const query = chatQuery(question, "all");
+    assert.ok(query.correctionConflictLookup, question);
+    assert.deepEqual(searchDisclosureLibrary(question), [], question);
+    assert.match(reviewDisclosureDecision(query, []).title, /^미확인/u);
+  }
+  const versions = chatQuery("종근당 자기주식보고서 최초본과 정정본을 비교해서 본문과 정정표를 함께 보여줘", "all");
+  assert.ok(versions.treasuryComparison);
+  assert.equal(versions.correctionConflictLookup, false);
+  const attachments = chatQuery("종근당 반기보고서 최초 제출 때와 정정 제출 때 실제 첨부 상태가 어떻게 달라졌나요? 정정표의 기재, 실제 첨부 목록, 본문 변경을 구분해 주세요.", "all");
+  assert.equal(attachments.correctionConflictLookup, false);
+});
+
 test("the cutoff is independent of the fiscal period and supports common date formats", () => {
   for (const date of ["2027년 1월 8일", "2027-01-08", "2027.1.8", "2027/1/8"]) {
     const query = chatQuery(date + " 기준으로 " + question, "all");

@@ -1,6 +1,7 @@
 .disclosure-chat {
   max-width: 950px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -116,6 +117,8 @@
 .chat-dividend-comparison td small { margin-top: 3px; color: #536771; }
 .chat-dividend-links { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
 .chat-dividend-comparison a { color: #086c74; text-decoration: underline; }
+.chat-correction-conflict table { table-layout: fixed; min-width: 0; overflow-wrap: anywhere; }
+.chat-correction-conflict caption { text-align: left; padding: 12px 0 6px; color: #173844; font-weight: 700; }
 
 .chat-filing-comparison { display: grid; gap: 14px; margin-bottom: 14px; }
 .chat-filing-versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
