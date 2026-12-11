@@ -6,6 +6,7 @@ import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided
 import {treasuryRatioOriginals} from "./treasury-ratio";
 import {compensationRules} from "./compensation-review";
 import {annualDividendRow, dividendRowUrl} from "./dividend-review";
+import type {ChatCompany} from "./disclosure-library";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -24,7 +25,6 @@ type DisclosureChange = {
   notices?: ChangeNotice[];
   event?: boolean;
   kyongboEvent?: KyongboEvent;
-  reference?: boolean;
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
   stepLabels?: [string, string, string, string];
   comparison?: FilingComparison;
@@ -33,7 +33,9 @@ type DisclosureChange = {
   reviewReceipt?: string;
   followUp: string;
   detailHref: string;
-};
+} & ({companies: readonly ChatCompany[]; reference?: false} | {companies?: never; reference: true});
+
+const allCompanies = ["ckd", "hold", "kb"] as const;
 
 function evidence(label: string, location: string, excerpt: string, url: string): ChangeEvidence {
   return { label, location, excerpt, url };
@@ -246,6 +248,7 @@ const termComparison: FilingComparison = {
 export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   {
     id: "treasury",
+    companies: ["ckd"],
     topic: "종근당 자기주식",
     company: "종근당 · 2026년 반기보고서",
     title: "미첨부 자기주식보고서를 추가하고 본문을 보완",
@@ -292,6 +295,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "assets",
+    companies: allCompanies,
     topic: "자산 2조원 준비",
     company: "종근당·종근당홀딩스·경보제약 · 결산과 주주총회 준비",
     title: "자산 2조원 도달 시 주총·이사회 준비",
@@ -369,6 +373,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "treasury-holdings",
+    companies: ["hold"],
     topic: "종근당홀딩스 자기주식",
     company: "종근당홀딩스 · 2026년 반기보고서",
     title: "자기주식보고서 첨부 후 본문 두 항목 대조",
@@ -397,6 +402,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "ckd-dividend",
+    companies: ["ckd"],
     topic: "종근당 결산배당",
     company: "종근당 · 제13기와 제14기 결산배당",
     title: "연말 기준일 결정에서 별도 결정 안내로",
@@ -435,6 +441,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "dividend",
+    companies: ["hold"],
     topic: "종근당홀딩스 결산배당",
     company: "종근당홀딩스 · 제71기 결산배당",
     title: "배당과 주총의 기준일을 각각 공시",
@@ -467,6 +474,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "kb-dividend",
+    companies: ["kb"],
     topic: "경보제약 결산배당",
     company: "경보제약 · 제39기 결산배당",
     title: "기준일 결정부터 배당안 승인까지 확인",
@@ -491,6 +499,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "agm-vote",
+    companies: allCompanies,
     topic: "주총 표결결과 공시",
     company: "종근당·종근당홀딩스·경보제약 · 2025년과 2026년 정기주총",
     title: "가결 여부에 더해 의안별 찬반 비율 공개",
@@ -515,6 +524,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "ckd-business-purpose",
+    companies: ["ckd"],
     topic: "종근당 사업목적 정정",
     company: "종근당 · 2023년 반기보고서",
     title: "사업목적 추가 공시의 투자·위험·계획 보완",
@@ -559,6 +569,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "agm-vote-hours",
+    companies: ["ckd", "hold"],
     topic: "2023년 전자투표 시간 정정",
     company: "종근당·종근당홀딩스 · 2023년 2월 21일 소집공고",
     title: "같은 날 올린 두 정정본의 전자투표 안내",
@@ -605,6 +616,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "compensation",
+    companies: allCompanies,
     topic: "임원 보수 공시",
     company: "종근당·종근당홀딩스·경보제약 · 2026년 반기·분기보고서",
     title: "임원 보수에 3년 성과와 주식기준보상 항목 추가",
@@ -631,6 +643,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "agm-charter",
+    companies: allCompanies,
     topic: "세 회사 정관과 주총 안건",
     company: "종근당·종근당홀딩스·경보제약 · 2025년 결산 정기주총",
     title: "이사 임기 조항을 바꾸고 소집공고와 주총 결과를 대조",
@@ -649,6 +662,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "kb-investment",
+    companies: ["kb", "hold"],
     topic: "경보제약 시설투자",
     company: "경보제약 · ADC 공장 신설",
     title: "투자금액 854.6억 원에서 960억 원으로 정정",
@@ -667,6 +681,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "kb-suspension",
+    companies: ["kb", "hold"],
     topic: "경보제약 영업정지",
     company: "경보제약 · 주요사항보고서(영업정지)",
     title: "집행정지 인용과 종료 조건을 정정 공시에 반영",

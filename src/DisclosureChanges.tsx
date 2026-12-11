@@ -1,4 +1,4 @@
-import { lazy, Suspense, useSyncExternalStore } from "react";
+import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
 import { disclosureChanges, featuredChanges, type ChangeEvidence, type FilingComparison } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
@@ -10,6 +10,7 @@ import CompensationReview from "./CompensationReview";
 import {ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import {charterEvidence} from "./agm-charter";
+import {chatCompanies, type ChatCompany} from "./disclosure-library";
 import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
 
@@ -161,8 +162,38 @@ function CkdTreasuryCorrectionList() {
   </section>;
 }
 
+export function ChangeCaseLinks({issuer, onIssuer, current, companyReview, revisionReceipt, referenceActive}:
+  {issuer?: ChatCompany; onIssuer: (company?: ChatCompany) => void; current?: string; companyReview?: boolean;
+    revisionReceipt?: string | true; referenceActive?: boolean}) {
+  const topicLink = (change: (typeof disclosureChanges)[number]) => <a key={change.id} href={`#changes-${change.id}`}
+    aria-current={current === change.id ? "page" : undefined}>{change.topic}</a>;
+  return <>
+    <div className="change-case-companies" role="group" aria-label="공시 사례 회사 선택">
+      <button type="button" aria-pressed={issuer === undefined} onClick={() => onIssuer()}>전체</button>
+      {(Object.keys(chatCompanies) as ChatCompany[]).map(company => <button key={company} type="button"
+        aria-pressed={issuer === company} onClick={() => onIssuer(company)}>{chatCompanies[company]}</button>)}
+    </div>
+    <nav className="change-topics" aria-label="선택한 회사의 공시 사례">
+      <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
+      {disclosureChanges.filter(change => !change.reference && (!issuer || change.companies.includes(issuer))).map(topicLink)}
+      {__KDP_CENTRAL_PREVIEW__ && (!issuer || issuer === "kb") && <a
+        href={revisionReviewHref({company: "kb", receipt: "20240729800789"})}
+        aria-current={revisionReceipt === "20240729800789" ? "page" : undefined}>경보제약 관련 공시일 정정</a>}
+      {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref({company: issuer})}
+        aria-current={revisionReceipt === true ? "page" : undefined}>최근 정정 검토</a>}
+    </nav>
+    <details className="change-reference" open={referenceActive || undefined}>
+      <summary>타사 참고 사례</summary>
+      <nav className="change-topics" aria-label="타사 참고 사례 선택">
+        {disclosureChanges.filter(change => change.reference).map(topicLink)}
+      </nav>
+    </details>
+  </>;
+}
+
 export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
+  const [issuer, setIssuer] = useState<ChatCompany>();
   const [route, query] = hash.split("?");
   const featured = route === "#changes" || route === "#changes-overview";
   const companyReview = hash === "#changes-treasury-three";
@@ -180,27 +211,24 @@ export default function DisclosureChanges() {
       </li>;
     })}
   </ol>;
-  const topicLink = (change: typeof selected) => <a key={change.id} href={`#changes-${change.id}`}
-    aria-current={!featured && !companyReview && !revisionLocation && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
-  const topics = <>
-    <nav className="change-topics" aria-label="공시 변경 사례 선택">
-      {!featured && <a href="#changes">대표 사례</a>}
-      <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
-      {disclosureChanges.filter(change => !change.reference).map(topicLink)}
-      {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref()} aria-current={revisionLocation ? "page" : undefined}>최근 정정 검토</a>}
-    </nav>
-    <details className="change-reference" open={selected.reference || undefined}>
-      <summary>타사 참고 사례</summary>
-      <nav className="change-topics" aria-label="타사 참고 사례 선택">
-        {disclosureChanges.filter(change => change.reference).map(topicLink)}
-      </nav>
-    </details>
-  </>;
+  const revisionReceipt = revisionLocation && (revisionLocation === "invalid" || !revisionLocation.receipt ? true : revisionLocation.receipt);
+  const topics = <ChangeCaseLinks issuer={issuer} onIssuer={setIssuer} companyReview={companyReview}
+    current={!featured && !companyReview && !revisionLocation ? selected.id : undefined}
+    revisionReceipt={revisionReceipt} referenceActive={selected.reference}/>;
 
-  if (featured) return <div className="disclosure-changes"><FeaturedChanges/>{topics}</div>;
+  if (featured) return <div className="disclosure-changes"><FeaturedChanges/>
+    <section className="change-case-browser" aria-labelledby="change-case-browser-title">
+      <h2 id="change-case-browser-title">회사별 공시 사례</h2>{topics}
+    </section>
+  </div>;
 
   return <div className="disclosure-changes">
-    {topics}
+    <div className="change-case-return">
+      <a href="#changes">대표 사례</a>
+      <details key={route} className="change-case-switcher" open={selected.reference || undefined}>
+        <summary>다른 공시 사례</summary>{topics}
+      </details>
+    </div>
     {revisionLocation && FilingRevisionReview ? <Suspense fallback={<p role="status">정정 검토 화면을 여는 중입니다.</p>}>
       <FilingRevisionReview location={revisionLocation}/>
     </Suspense> : companyReview ? <TreasuryCompanyReview/> : <article className="change-overview" key={selected.id} aria-labelledby="change-title">

@@ -31,6 +31,34 @@
 .change-reference summary { cursor: pointer; width: fit-content; }
 .change-reference .change-topics { margin: 8px 0 0; }
 
+.change-case-browser {
+  padding: 16px;
+  border: 1px solid var(--change-border);
+  border-radius: 10px;
+  background: #fff;
+}
+.change-case-browser h2 { margin: 0 0 10px; font-size: 18px; }
+.change-case-browser .change-reference, .change-case-switcher .change-reference { margin-bottom: 0; }
+.change-case-companies { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; }
+.change-case-companies button {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--change-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.change-case-companies button:hover { border-color: var(--change-border); }
+.change-case-companies button[aria-pressed="true"] { background: #e9f4ee; color: var(--change-deep); }
+.change-case-companies button:focus-visible { outline: 2px solid var(--change-deep); outline-offset: 1px; }
+.change-case-return { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 0 0 12px; }
+.change-case-return > a, .change-case-switcher > summary { color: var(--change-deep); font-size: 13px; font-weight: 700; }
+.change-case-switcher > summary { width: fit-content; cursor: pointer; }
+.change-case-switcher[open] { flex: 0 0 100%; }
+.change-case-switcher[open] > summary { margin-bottom: 8px; }
+
 .change-featured { margin-bottom: 20px; }
 .change-featured-header, .change-featured-actions { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .change-featured-header { margin-bottom: 12px; flex-wrap: wrap; }
