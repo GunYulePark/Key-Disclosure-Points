@@ -4,11 +4,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from datetime import datetime
 from hashlib import sha256
 
 from check_rag_parsing import local_path
 from verify_disclosure_citations import read_json
-from verify_treasury_citations import compose_treasury
+from verify_treasury_citations import HOLDINGS_FIELDS, MENU_FIELDS, compose_treasury
 
 
 INITIAL = '20260814003547'
@@ -25,6 +26,8 @@ SCOPE = {
     'original-attachment': '첨부선택 메뉴', 'holdings-omission': 'I.4 주식의 총수 등 · 자기주식 보유현황',
     'corrected-attachment': '첨부선택 메뉴', 'attachment-before-after': '정정신고 · 정정사항 표의 첨부 행',
     'body-before-after': '정정신고 · 정정사항 표의 본문 행', 'exercise-window': 'I.4 주식의 총수 등 · 주석 문단',
+    'original-held-shares': 'I.4 주식의 총수 등 · 주식의 총수 현황 표',
+    'corrected-holdings': 'I.4 주식의 총수 등 · 자기주식 보유현황 상세 표',
 }
 CASE_SPECS = (
     ('early', '2026-08-14', '기준일 당일 종근당 반기 최초본의 자기주식보고서 실제 첨부와 자기주식 보유현황 기재 여부는 무엇인가요?', 2, ()),
@@ -58,20 +61,25 @@ def prompt_for(packet):
 
 def packet_value(field, row):
     text = row['text']
-    if field.endswith('-attachment'):
+    if field in MENU_FIELDS:
         dates = re.findall(r'(20\d{2}\.\d{2}\.\d{2})\s+(?:\[[^]]+\]\s+)?자기주식보고서', text)
         return '첨부' if any(day.replace('.', '') <= row['receipt'][:8] for day in dates) else '미첨부'
     if field == 'holdings-omission':
         if '자기주식 보유현황 기재를 생략' in text:
             return '생략'
+    cells = text.splitlines()[-1].split(' | ')
     if field == 'attachment-before-after':
-        cells = text.split(' | ')
-        if len(cells) == 5 and cells[-2].endswith('미첨부') and cells[-1].endswith(' 첨부'):
+        if len(cells) == 5 and cells[-2].endswith('미첨부') and cells[-1].endswith((' 첨부', '첨부문서 추가')):
             return '미첨부→첨부'
     if field == 'body-before-after':
-        cells = text.split(' | ')
-        if len(cells) == 5 and '내용 변경' in cells[2]:
+        if len(cells) == 5 and cells[0].startswith('I.') and any(reason in cells[2] for reason in ('내용 변경', '미기재')):
             return cells[0]
+    if field == 'original-held-shares':
+        if len(cells) == 5 and cells[0] == 'Ⅴ. 자기주식수' and re.fullmatch(r'[\d,]+', cells[3]):
+            return cells[3] + '주'
+    if field == 'corrected-holdings':
+        if len(cells) >= 5 and cells[0] == '기타 취득' and re.fullmatch(r'[\d,]+', cells[2]) and re.fullmatch(r'\d+(?:\.\d+)?', cells[3]):
+            return f'{cells[2]}주 / {cells[3]}%'
     if field == 'exercise-window':
         dates = re.findall(r'(20\d{2})년\s*(\d{1,2})월\s*(\d{1,2})일', text)
         if len(dates) == 2:
@@ -79,48 +87,65 @@ def packet_value(field, row):
     raise ValueError(f'unverified_packet_field:{field}')
 
 
-def verified_desk_answer(packet):
+def verified_desk_answer(packet, initial=INITIAL, corrected=CORRECTED, *, holdings=False):
     evidence = []
-    selected = {row['location']: row for row in packet['sources'] if row['location'] != '첨부선택 메뉴'}
     for field, receipt, _ in packet['fields']:
-        if field.endswith('-attachment'):
-            matches = [row for row in packet['sources'] if row['receipt'] == receipt and row['location'] == SCOPE[field]]
-            source = matches[0] if len(matches) == 1 else None
-        else:
-            source = selected.get(SCOPE[field])
-        if source is None or source['receipt'] != receipt or receipt[:8] > packet['asOf'].replace('-', ''):
+        matches = [row for row in packet['sources'] if row['receipt'] == receipt and row['location'] == SCOPE[field]]
+        if len(matches) != 1 or receipt[:8] > packet['asOf'].replace('-', ''):
             continue
-        evidence.append({'receipt': receipt, 'field': field, 'type': 'attachment-menu' if field.endswith('-attachment') else 'body',
+        source, = matches
+        evidence.append({'receipt': receipt, 'field': field, 'type': 'attachment-menu' if field in MENU_FIELDS else 'body',
                          'value': packet_value(field, source), 'evidence': source['id']})
     wanted = {row[0] for row in packet['fields']}
+    response = (compose_treasury(initial, corrected, evidence, HOLDINGS_FIELDS) if holdings else
+                compose_treasury(initial, corrected, evidence))
     return [{'field': item['field'], 'receipt': item['receipt'], 'value': item['value'] or '미확인',
              'evidence': item['citation']['evidence'] if item['citation'] else None}
-            for item in compose_treasury(INITIAL, CORRECTED, evidence)['items'] if item['field'] in wanted]
+            for item in response['items'] if item['field'] in wanted]
+
+
+def holdings_case(company, initial, corrected):
+    early, later = (datetime.strptime(receipt[:8], '%Y%m%d').date().isoformat() for receipt in (initial, corrected))
+    fields = {
+        'original-attachment': (initial, FIELDS['original-attachment'][1]),
+        'original-held-shares': (initial, '최초본 주식의 총수 현황 표에 적힌 자기주식수 합계. 0,000주 형식'),
+        'corrected-attachment': (corrected, FIELDS['corrected-attachment'][1]),
+        'attachment-before-after': (corrected, FIELDS['attachment-before-after'][1]),
+        'body-before-after': (corrected, FIELDS['body-before-after'][1]),
+        'corrected-holdings': (corrected, '정정 후 상세 자기주식 보유현황의 기타 취득 행에 적힌 보유수량과 비중. 0,000주 / 0.00% 형식'),
+    }
+    first = f'기준일 당일 {company} 반기 최초본의 실제 자기주식보고서 첨부 여부와 본문에 기재된 자기주식수는 무엇인가요?'
+    compare = f'{company} 반기 최초본과 정정본의 실제 첨부 상태, 정정표와 각 본문은 무엇을 보여 주나요?'
+    return fields, (('early', early, first, 2, ()), ('full', later, compare, 6, ()), ('body', later, compare, 6, (0, 2)))
 
 
 def prepare(source_path, expected_path, out):
     if (out / 'freeze.json').exists() or any(out.glob('*-gpt.json')):
         raise ValueError('use a new output directory to prepare a comparison')
-    verified = read_json(source_path)['full']
+    source = read_json(source_path)
+    verified = source['full']
     if verified['status'] != 'complete':
         raise ValueError('validated_original_sources_required')
-    gold = read_json(expected_path)
-    if set(gold) != set(FIELDS) or any(not isinstance(value, str) or not value for value in gold.values()):
-        raise ValueError('expected_values_required')
     by_field = {entry['field']: entry['citation'] for entry in verified['items']}
+    holdings = 'corrected-holdings' in by_field
+    initial, corrected = (by_field[field]['receipt'] for field in ('original-attachment', 'corrected-attachment'))
+    fields, cases = holdings_case(source['company'], initial, corrected) if holdings else (FIELDS, CASE_SPECS)
+    gold = read_json(expected_path)
+    if set(gold) != set(fields) or any(not isinstance(value, str) or not value for value in gold.values()):
+        raise ValueError('expected_values_required')
     all_sources = []
-    for i, (field, (receipt, _)) in enumerate(FIELDS.items(), 1):
+    for i, (field, (receipt, _)) in enumerate(fields.items(), 1):
         row = by_field[field]
-        if row['receipt'] != receipt:
+        if row['receipt'] != receipt or row['type'] != ('attachment-menu' if field in MENU_FIELDS else 'body'):
             raise ValueError('unexpected_receipt')
         all_sources.append({'id': f'S{i}', 'receipt': receipt, 'location': SCOPE[field],
                             'text': row['quote'], 'url': row['originalUrl'], 'rowUrl': row['rowUrl'],
                             'sha256': row['sha256']})
     private = {}
     packets = {}
-    for key, cutoff, question, length, hidden in CASE_SPECS:
+    for key, cutoff, question, length, hidden in cases:
         packet = {'asOf': cutoff, 'question': question,
-                  'fields': [(field, receipt, label) for field, (receipt, label) in list(FIELDS.items())[:length]],
+                  'fields': [(field, receipt, label) for field, (receipt, label) in list(fields.items())[:length]],
                   'sources': [row for index, row in enumerate(all_sources[:length]) if index not in hidden]}
         prompt = prompt_for(packet)
         (out / f'{key}-prompt.txt').write_text(prompt, encoding='utf-8')
@@ -131,7 +156,7 @@ def prepare(source_path, expected_path, out):
     write_json(out / 'packets.json', packets)
     write_json(out / 'rubric.json', private)
     for key, packet in packets.items():
-        write_json(out / f'{key}-desk.json', verified_desk_answer(packet))
+        write_json(out / f'{key}-desk.json', verified_desk_answer(packet, initial, corrected, holdings=holdings))
     files = ['packets.json', 'rubric.json', *(f'{key}-prompt.txt' for key in packets)]
     write_json(out / 'freeze.json', {name: sha256((out / name).read_bytes()).hexdigest() for name in files})
 

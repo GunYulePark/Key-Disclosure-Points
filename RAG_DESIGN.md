@@ -456,6 +456,32 @@ python scripts/compare_treasury_answers.py score --out $run
 
 기존 결과 재채점에는 `score`만 실행한다. 새 평가 폴더의 `prepare`는 비공개 채점값과 검증된 원문 기록으로 조건별 질문 파일과 검토실 답변을 만든다. 조건별 ChatGPT 응답 원문을 `early-gpt.json`, `full-gpt.json`, `body-gpt.json`으로 저장하면 `score`가 입력 지문과 항목별 일치 여부를 확인해 `comparison.json`을 만든다.
 
+## 툴젠 자기주식 동일 원문 답변 비교
+
+2026-12-11. 개발에 포함되지 않았던 툴젠 2026년 반기 최초본(`20260814001590`)과 정정본(`20261023000304`)을 선택했다. 두 첨부선택 메뉴의 10월 23일 추가 게시일, 별도 첨부 문서, 정정표 두 행과 각 판본의 본문 표를 대조했다. 최초본 주식총수 표에는 이미 자기주식 합계 수량이 있었고, 정정본의 상세 보유현황 표에서 수량과 비중을 함께 확인했다. 발췌에 표 머리글, 단위와 기준일을 포함했다. [최초본 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814001590#att) · [정정본 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000304#att) · [자기주식보고서 첨부](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814001590&dcmNo=11625582)
+
+같은 질문·판단일·DART 발췌를 비로그인 ChatGPT의 새 대화와 검토실의 로컬 답변 검증에 제공했다. 채점 기준은 답변 전에 고정했다. 판본 접수번호는 양쪽 모두 14/14였다.
+
+| 조건 | 판단값 검토실 / ChatGPT | 필수 인용 검토실 / ChatGPT | 미확인 처리 검토실 / ChatGPT |
+|---|---:|---:|---:|
+| 8월 14일 최초 접수 시점 | 2/2 · 1/2 | 2/2 · 1/2 | 해당 없음 |
+| 10월 23일 전체 발췌 | 6/6 · 5/6 | 6/6 · 4/6 | 해당 없음 |
+| 10월 23일 첨부 메뉴 제외 | 6/6 · 4/6 | 4/4 · 3/4 | 2/2 · 1/2 |
+| 합계 | **14/14 · 10/14** | **12/12 · 8/12** | **2/2 · 1/2** |
+
+ChatGPT는 최초일 질문에서 실제 첨부를 미확인으로 답했다. 전체 발췌 조건에서는 최초일 미첨부를 판단하며 정정표를 인용했다. 목록을 뺀 조건에서는 최초일 실제 첨부를 정확히 보류했고, 정정일 실제 첨부는 정정표를 근거로 첨부로 판단했다. 본문 변경 항목은 두 조건에서 올바른 행을 인용했고, 답변값에 변경 설명을 반환해 요청한 항목명과 값이 일치해야 하는 엄격 채점에서 감점됐다. 최초본 수량과 정정 후 상세 수량·비중은 두 방식 모두 해당 본문 표를 인용했다. [최초본 본문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814001590&dcmNo=11530416&eleId=7&offset=69532&length=25787&dtd=dart4.xsd) · [정정표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261023000304&dcmNo=11625580&eleId=1&offset=890&length=25397&dtd=dart4.xsd) · [정정본 본문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261023000304&dcmNo=11625580&eleId=9&offset=95523&length=55272&dtd=dart4.xsd)
+
+공개 챗봇의 자동 검색, 응답시간·비용과 생성 API는 별도 평가 대상이다. 비로그인 ChatGPT 화면에 세부 모델명은 표시되지 않았다.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .local/rag-parser-pilot/vendor).Path
+$run = '.local/compare-toolgen-2026-12-11'
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_treasury_citations.py --company 툴젠 --initial 20260814001590 --corrected 20261023000304 --holdings --manifest "$run/original-manifest.json" --out "$run/proof" --cache "$run/cache"
+python scripts/compare_treasury_answers.py score --out $run
+```
+
+새 비교는 검증 결과 JSON과 비공개 채점값으로 `compare_treasury_answers.py prepare`를 새 출력 폴더에서 실행한다. 툴젠과 종근당 모두 기존 질문과 응답 기록은 각 비교 폴더에서 확인할 수 있다.
+
 ## 실행
 
 ```powershell

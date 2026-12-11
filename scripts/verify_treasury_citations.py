@@ -20,8 +20,12 @@ CORRECTION_FIELDS = {'corrected-attachment': '정정본의 자기주식보고서
                      'attachment-before-after': '정정표의 첨부 전후',
                      'body-before-after': '정정표의 본문 변경',
                      'exercise-window': '정정 후 본문에 기재된 권리행사 가능기간'}
+HOLDINGS_FIELDS = (
+    {'original-attachment': ORIGINAL_FIELDS['original-attachment'], 'original-held-shares': '최초본 주식 총수 표의 자기주식 수'},
+    {**{name: label for name, label in CORRECTION_FIELDS.items() if name != 'exercise-window'},
+     'corrected-holdings': '정정 후 상세 보유현황의 수량과 비중'},
+)
 MENU_FIELDS = {'original-attachment', 'corrected-attachment'}
-BODY_FIELDS = (set(ORIGINAL_FIELDS) | set(CORRECTION_FIELDS)) - MENU_FIELDS
 HOSTS = {'dart.fss.or.kr'}
 
 
@@ -86,12 +90,24 @@ def body_evidence(source, check, doc):
     if 'cells' in check:
         row, = (candidate for candidate in doc.xpath('//tr') if cells_from(candidate) == check['cells'])
         table, = row.xpath('ancestor::table[1]')
-        if not any(cells_from(candidate) == check['headers'] for candidate in table.xpath('.//tr')):
-            raise ValueError('correction_columns_unverified')
+        headers = [check['headers'], *check.get('additionalHeaders', [])]
+        table_rows = [cells_from(candidate) for candidate in table.xpath('.//tr')]
+        if not all(header in table_rows for header in headers):
+            raise ValueError('body_columns_unverified')
         quote_text = ' | '.join(check['cells'])
-        target = row_link(source['url'], check['cells'], table.get('id', ''), correction=True)
-        value = ('미첨부 → 첨부로 기재' if rule == 'attachment-before-after' else
-                 f'{check["cells"][0]} · {check["cells"][2]}')
+        if rule in {'original-held-shares', 'corrected-holdings'}:
+            context = [normalized(node.text_content()) for node in list(table.itersiblings(preceding=True))[:2]]
+            if context != [check['units'], check['tableTitle']]:
+                raise ValueError('holding_table_context_unverified')
+            quote_text = '\n'.join([*reversed(context), *(' | '.join(header) for header in headers), quote_text])
+            start = check['cells'][0]
+            end = check['cells'][1] if rule == 'original-held-shares' else check['cells'][4]
+            target = f'{source["url"]}#:~:text={quote(start, safe="")},{quote(end, safe="")}'
+            value = ' | '.join(check['cells'])
+        else:
+            target = row_link(source['url'], check['cells'], table.get('id', ''), correction=True)
+            value = ('미첨부 → 첨부로 기재' if rule == 'attachment-before-after' else
+                     f'{check["cells"][0]} · {check["cells"][2]}')
         detail = {'cells': check['cells']}
     else:
         excerpt = check['text']
@@ -106,10 +122,10 @@ def body_evidence(source, check, doc):
             'rowUrl': target, 'rowXPath': doc.getroottree().getpath(row), 'sha256': source['sha256'], 'quote': quote_text, **detail}
 
 
-def compose_treasury(initial, corrected, evidence):
+def compose_treasury(initial, corrected, evidence, fields=(ORIGINAL_FIELDS, CORRECTION_FIELDS)):
     results = []
-    for receipt, fields in ((initial, ORIGINAL_FIELDS), (corrected, CORRECTION_FIELDS)):
-        for field, label in fields.items():
+    for receipt, labels in zip((initial, corrected), fields, strict=True):
+        for field, label in labels.items():
             evidence_type = 'attachment-menu' if field in MENU_FIELDS else 'body'
             matches = [row for row in evidence if (row['receipt'], row['field'], row['type']) == (receipt, field, evidence_type)]
             citation = matches[0] if len(matches) == 1 else None
@@ -122,45 +138,59 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('manifest', 'cache', 'out'):
         parser.add_argument('--' + name, required=True, type=local_path)
-    for name in ('company', 'initial', 'corrected', 'alternate'):
+    for name in ('company', 'initial', 'corrected'):
         parser.add_argument('--' + name, required=True)
+    parser.add_argument('--alternate')
+    parser.add_argument('--holdings', action='store_true', help='verify original share count and corrected holdings table')
     args = parser.parse_args()
-    receipts = (args.initial, args.corrected, args.alternate)
-    if len(set(receipts)) != 3 or not all(re.fullmatch(r'[0-9]{14}', receipt) for receipt in receipts):
-        parser.error('provide three distinct DART receipts')
+    receipts = (args.initial, args.corrected)
+    roles = ('original-attachment', 'corrected-attachment')
+    if args.alternate:
+        receipts += (args.alternate,)
+        roles += ('corrected-attachment',)
+    if len(set(receipts)) != len(receipts) or not all(re.fullmatch(r'[0-9]{14}', receipt) for receipt in receipts):
+        parser.error('provide distinct DART receipts')
+    original, correction = HOLDINGS_FIELDS if args.holdings else (ORIGINAL_FIELDS, CORRECTION_FIELDS)
+    body_fields = (set(original) | set(correction)) - MENU_FIELDS
     args.out.mkdir(parents=True, exist_ok=True)
     args.cache.mkdir(parents=True, exist_ok=True)
     histories, menus = zip(*(listing_evidence(fetch(report_url(receipt), allowed=HOSTS), receipt, args.company, field)
-                             for receipt, field in zip(receipts, ('original-attachment', 'corrected-attachment', 'corrected-attachment'), strict=True)),
+                             for receipt, field in zip(receipts, roles, strict=True)),
                            strict=True)
-    if (histories[0] != histories[1] or histories[1] != histories[2] or
-            histories[1][args.corrected] != histories[2][args.alternate]):
+    if (any(history != histories[0] for history in histories[1:]) or
+            (args.alternate and histories[1][args.corrected] != histories[2][args.alternate])):
         raise ValueError('filing_family_or_same_day_mismatch')
-    initial_menu, corrected_menu, alternate_menu = menus
+    initial_menu, corrected_menu = menus[:2]
     if any(menu is None for menu in menus) or not corrected_menu['attachmentUrl']:
         raise ValueError('attachment_menus_unverified')
     attachment = verify_attachment(corrected_menu['attachmentUrl'])
     body = []
     for source in read_json(args.manifest):
-        checks = [check for check in source['checks'] if check['id'] in BODY_FIELDS]
+        checks = [check for check in source['checks'] if check['id'] in body_fields]
         if not checks:
             continue
         for check in checks:
-            expected = args.initial if check['id'] in ORIGINAL_FIELDS else args.corrected
+            expected = args.initial if check['id'] in original else args.corrected
             if receipt_number(source['url']) != expected:
                 raise ValueError('body_receipt_mismatch')
         raw = original_document(source, args.cache, refresh=True)
         body.extend(body_evidence(source, check, raw) for check in checks)
-    complete = compose_treasury(args.initial, args.corrected, [*body, initial_menu, corrected_menu])
-    no_menus = compose_treasury(args.initial, args.corrected, body)
-    wrong_version = compose_treasury(args.initial, args.corrected, [*body, initial_menu, alternate_menu])
-    results = {'full': complete, 'bodyOnly': no_menus, 'wrongSameDayMenu': wrong_version,
-               'alternateMenu': alternate_menu, 'verifiedAttachment': attachment}
+    fields = (original, correction)
+    complete = compose_treasury(args.initial, args.corrected, [*body, initial_menu, corrected_menu], fields)
+    no_menus = compose_treasury(args.initial, args.corrected, body, fields)
+    results = {'full': complete, 'bodyOnly': no_menus}
+    scenarios = [('complete', '첨부 메뉴와 본문 근거 확인', complete), ('body-only', '본문 근거만 확인', no_menus)]
+    if args.holdings:
+        results['company'] = args.company
+    if args.alternate:
+        alternate = menus[2]
+        wrong_version = compose_treasury(args.initial, args.corrected, [*body, initial_menu, alternate], fields)
+        results.update(wrongSameDayMenu=wrong_version, alternateMenu=alternate)
+        scenarios.append(('wrong-menu', '정정본 대신 같은 날의 다른 첨부 메뉴를 제공', wrong_version))
+    results['verifiedAttachment'] = attachment
     (args.out / 'treasury-citation-verification.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    scenarios = [('complete', '첨부 메뉴와 본문 근거 확인', complete), ('body-only', '본문 근거만 확인', no_menus),
-                 ('wrong-menu', '정정본 대신 같은 날의 다른 첨부 메뉴를 제공', wrong_version)]
     (args.out / 'treasury-citation-verification.html').write_text(render(args.company, scenarios, versioned=True), encoding='utf-8')
-    print(json.dumps({key: results[key]['citedCount'] for key in ('full', 'bodyOnly', 'wrongSameDayMenu')}))
+    print(json.dumps({key: results[key]['citedCount'] for key in ('full', 'bodyOnly', 'wrongSameDayMenu') if key in results}))
 
 
 if __name__ == '__main__':
