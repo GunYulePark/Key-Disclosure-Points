@@ -82,6 +82,27 @@ $release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json 
 
 같은 명령으로 배당 절 3개와 각주를 함께 복원한다. 빈 캐시에서 13개 메인, 보수 절 13개, 배당 절 3개를 다시 받아 동일한 스냅샷 SHA-256 `a417c7b087642cbb548fd69eb4b4adb6a84edf0a5b18501b949d6ca192cb6655`를 확인했다. 고정 질문 12개의 조회일·회사·연도·접수·산식과 원문 인용을 검증했고 Chrome에서 경보제약 반기 종가 각주와 사업보고서 배당 행의 강조 위치를 확인했다. 검산 경로에서 외부 모델 호출은 0건이다.
 
+## 공개 공시 검토의 로컬 회귀 평가
+
+로컬 개발판의 동일 HTTP 검색과 챗봇에서 호출하는 결정 함수를 평가한다. 검색은 문서 접수, 원문 행의 필드, 필요한 판본 역할과 XPath로 확인한다. 답변은 같은 항목에서 확인된 문구와 인용을 함께 채점한다. 정답은 실행에서만 읽으며 HTTP로 보내는 값은 질문과 조회일이다.
+
+```powershell
+node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.json 4187 > .local/public-review-evaluation/latest.json
+node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.json 4187 .local/public-review-evaluation/verified-baseline.json
+```
+
+질문 파일은 `schemaVersion: 1`과 `cases` 배열을 포함한다. 각 케이스에는 `id`, `question`과 필요시 `asOf`를 지정한다. `search`에는 `kind`와 필수 근거 그룹 배열 `required`를 둔다. 각 그룹에서 `[receipt, field, role, xpath]` 형태의 대안 하나가 일치해야 한다. 역할·XPath가 불필요한 경우 생략할 수 있다. `answer.required`에는 답변 항목의 `text`와 필요에 따라 `label`, `receipt`, 전체 `url`, `noCitation`을 지정한다. 답변의 조회일 비교는 질문에도 조회일을 명시한다. `forbiddenReceipts`, 검색의 `state`·`choices`, 답변의 `forbiddenText`로 근거 누락과 범위 오류를 확인한다.
+
+| 검색 | 질문 | 답할 수 있는 질문 | Top 5 전체 근거 | Top 5 Recall | Top 20 전체 근거 | 선택 문맥 전체 근거 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 결산배당 | 34 | 29 | 27 | 98.08% | 29 | 29 |
+| 자기주식 | 14 | 10 | 10 | 100% | 10 | 10 |
+| 정정 | 12 | 8 | 6 | 91.67% | 8 | 8 |
+
+표는 실제 접수·행을 사용한 개발 표본이다. 앞선 배당 집계에는 청크 메타데이터로 확인한 항목이 포함됐다. 이 평가는 당시 공식 근거의 대안과 행 위치·링크를 함께 검사해 Recall을 별도로 기록한다. 근거 부족 13건은 선택 0개였다. 검색 결과에 최대 20개의 ID와 접수번호·공개일을 기록하고, 답변 5건의 사실 조건 11/11과 인용 조건 11/11을 확인했다. 인용 조건에는 미확인 항목에 근거를 연결하지 않는 점검도 포함한다. 서버가 인덱스를 읽은 상태에서 검색 p95는 배당·자기주식·정정 각각 72·35·36ms였다. 외부 모델 호출은 0건이다. 담당자 승인과 실제 생성 모델 검증은 별도 단계다.
+
+비교는 동일 질문 파일의 SHA-256이 맞을 때 수행한다. 다른 접수번호를 정답으로 넣은 음성 통제에서는 검색과 답변 오류를 각각 잡았다. 실제 평가 목록과 개별 정답은 `.local`에 둔다.
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.
