@@ -24,6 +24,17 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("an incomplete lookup date cannot use the newest available dividend notice", () => {
+  const subject = "종근당 2026년 결산배당 기준일";
+  for (const date of ["12월 10일", "2026.12", "26.12.10", "2026-12.10"]) {
+    const question = date + " 기준 " + subject;
+    assert.equal(chatQuery(question, "all").cutoff.state, "invalid");
+    assert.deepEqual(searchDisclosureLibrary(question), []);
+  }
+  assert.equal(chatQuery("2026.12.11과 12월 10일 기준 " + subject, "all").cutoff.state, "ambiguous");
+  assert.equal(chatQuery("2026-12-11 기준 " + subject + "은 12월 31일인가?", "all").cutoff.state, "dated");
+});
+
 test("KOSPI domestic December issuers change facility and English disclosure balance sheets in different months", () => {
   const lookup = question => {
     const scope = chatQuery(question, "all");
