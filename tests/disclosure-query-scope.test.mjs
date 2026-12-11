@@ -34,6 +34,16 @@ test('official aliases and adjacent stock codes preserve each issuer’s separat
   assert.deepEqual(disclosureQueryScope('CKD–510, CKD Bio, 종근당바이오, 종근당산업의 보고서').issuers, []);
 });
 
+test('the year and month in a filed title constrain its period without replacing the lookup date', () => {
+  const scope = disclosureQueryScope('2026-12-12 기준 종근당홀딩스 [정정]분기보고서(일반법인)(2023.09)의 XBRL 정정표');
+  assert.deepEqual(scope.periodEnds, ['2023-09-30']);
+  const comparison = disclosureQueryScope('종근당 반기보고서 (2026.06)과 종근당홀딩스 분기보고서 (2026.09) 비교');
+  assert.deepEqual(comparison.issuerPeriods, {'종근당':'2026-06-30', '종근당홀딩스':'2026-09-30'});
+  const impossible = disclosureQueryScope('종근당홀딩스 분기보고서 (2023.13) XBRL 정정표');
+  assert.equal(impossible.invalidReportTitlePeriod, true);
+  assert.equal(matchesDisclosureScope({company:'종근당홀딩스',periodEnd:'2023-09-30'}, impossible), false);
+});
+
 test('a joint treasury total lookup promotes each issuer’s latest dated stock row without adding candidates', () => {
   const question = '2026년 반기 종근당과 종근당홀딩스의 자기주식 수량을 비교';
   const make = (company, receipt, publishedOn, text, kind) => ({company, receipt, publishedOn, text, locations:[{kind}]});

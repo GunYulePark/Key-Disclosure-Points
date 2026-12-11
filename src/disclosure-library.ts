@@ -28,7 +28,7 @@ import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
-import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers} from "./disclosure-query-base.mjs";
+import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, reportTitlePeriods} from "./disclosure-query-base.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
@@ -160,8 +160,16 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const terms = [...new Set((remaining.match(/[가-힣a-z0-9%]+(?:-[a-z0-9]+)?/g) ?? [])
     .map(token => token.replace(/(에서는|으로는|이라면|했나요|하나요|이라|에서|으로|까지|부터|처럼|보다|하면|에는|에게|으로서|이랑|라도|인가요|인지|나요|인지요|[을를은는이가와과의도만에])$/u, ""))
     .filter(token => token.length >= 2 && !stopWords.has(token) && (!/^\d+년?$/.test(token) || /^\d{14}$/.test(token))))].slice(0, 12);
-  const periods = reportPeriods(cutoff.text);
-  const year = /\b(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1]
+  const titlePeriods = reportTitlePeriods(cutoff.text);
+  const namedPeriod = (period: typeof titlePeriods[number]) => period.report === "분기"
+    ? ({"03": "1분기", "09": "3분기"} as Record<string, string>)[period.periodEnd?.slice(5, 7) ?? ""] : period.report;
+  const periods = [...new Set([...reportPeriods(cutoff.text), ...titlePeriods.flatMap(period => {
+    const name = namedPeriod(period);
+    return period.periodEnd && name ? [name] : [];
+  })])];
+  const titleYears = [...new Set(titlePeriods.flatMap(({periodEnd}) => periodEnd ? [periodEnd.slice(0, 4)] : []))];
+  const year = (titleYears.length === 1 ? titleYears[0] : undefined)
+    ?? /\b(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1]
     ?? /\b(20\d{2})\s*년/u.exec(cutoff.text)?.[1] ?? "";
   const requestedResolution = topics.has("merger-fair-value") ? mergerResolution(cutoff.text) : undefined;
   const observedResolution = topics.has("merger-fair-value")
@@ -241,7 +249,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
   return {companies: annualDividend || agmCharter || agmVotes || treasuryTransition ? scopedCompanies : exactCompanies,
     externalCompanies,
-    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
+    topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
@@ -450,7 +458,8 @@ export function correctionReceiptEvidence(query: ReturnType<typeof chatQuery>, r
 
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []): ChatEvidence[] {
   const query = chatQuery(question, company);
-  if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
+  if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
+    query.titlePeriods.some(period => !period.periodEnd)) return [];
   if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing ||
       query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;

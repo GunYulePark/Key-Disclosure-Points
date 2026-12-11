@@ -41,6 +41,7 @@ export default function RevisionChatAnswer({question, query}: {question: string;
           <p>수집 범위 <time dateTime={snapshot.start}>{snapshot.start}</time> ~ <time dateTime={snapshot.through}>{snapshot.through}</time></p>
           {snapshot.collectionAttempt && <p>{revisionAttemptMessage(snapshot)}</p>}
           {query.publicationDates === null && <p>정정 공시의 접수일 형식을 확인하세요.</p>}
+          {query.invalidReportTitlePeriod && <p>보고서 제목에 적은 결산 연도와 월을 확인하세요.</p>}
           {!matches.length && <p>지정한 회사·접수·조회 범위에서 확인한 정정 원문이 없습니다.</p>}
           {snapshot.failures.some(problem => (!query.company || problem.company === query.company) &&
             (!query.companies?.length || query.companies.some(company => company === problem.company)) &&

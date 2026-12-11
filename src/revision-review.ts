@@ -65,6 +65,7 @@ export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?:
 export type RevisionEvidenceQuery = RevisionReviewLocation & {
   reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean; payTotal?: boolean; businessPurpose?: boolean;
   agmVoteHours?: boolean; inquiryReference?: boolean; xbrlMetadata?: boolean; fiscalCycle?: string; companies?: FilingRevision["company"][];
+  titlePeriodEnds?: string[]; invalidReportTitlePeriod?: boolean;
   publicationDates?: string[] | null; preferLatest?: boolean;
 };
 
@@ -87,16 +88,18 @@ export function collectedRevisionQuery(scope: ReturnType<typeof chatQuery>, deci
       verifiedRevisionTopic && /정정/u.test(cutoff.text))) return;
 
   const company = scope.correctionIssuer ?? (scope.companies.length === 1 ? scope.companies[0] : undefined);
-  const reportPeriod = scope.periods.length === 1 ? reportPeriods[scope.periods[0]] : undefined;
+  const reportPeriod = !scope.titlePeriods.length && scope.periods.length === 1 ? reportPeriods[scope.periods[0]] : undefined;
+  const titlePeriodEnds = scope.titlePeriods.flatMap(period => period.periodEnd ? [period.periodEnd] : []);
+  const invalidReportTitlePeriod = scope.titlePeriods.some(period => !period.periodEnd);
   const suspension = filingTopic === "suspension";
   const investment = filingTopic === "investment";
   const reportYear = reportPeriod ? /(?<!\d)(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1]
     : agmVoteHours ? /(?<!\d)(20\d{2})\s*년\s*결산/u.exec(cutoff.text)?.[1] : undefined;
   const fiscalCycle = agmVoteHours ? /제\s*(\d+)\s*기/u.exec(cutoff.text)?.[1] : undefined;
   if (scope.receipts.length === 1 && (scope.companies.length <= 1 || company) ||
-      company && (reportPeriod || suspension || investment || verifiedRevisionTopic) ||
+      company && (reportPeriod || scope.titlePeriods.length || suspension || investment || verifiedRevisionTopic) ||
       agmVoteHours && scope.companies.length > 1 && !scope.receipts.length) {
-    return {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension, investment,
+    return {receipt: scope.receipts[0], company, reportPeriod, reportYear, titlePeriodEnds, invalidReportTitlePeriod, suspension, investment,
       payTotal, businessPurpose, agmVoteHours, inquiryReference, xbrlMetadata, fiscalCycle,
       ...(agmVoteHours && !company && {companies: scope.companies}),
       publicationDates: revisionPublicationScope(cutoff.text), preferLatest: asksForLatestRevision(cutoff.text),
@@ -173,6 +176,7 @@ export function previousRevisionReviews(item: FilingRevision, family: FilingRevi
 }
 
 export function findRevisionEvidence(snapshot: RevisionSnapshot, query: RevisionEvidenceQuery) {
+  if (query.invalidReportTitlePeriod) return [];
   const matches = snapshot.items.filter(item => (!query.asOf || item.publishedOn <= query.asOf) &&
     (!query.company || item.company === query.company) && (!query.receipt || item.receipt === query.receipt) &&
     (!query.companies?.length || query.companies.includes(item.company)) &&
@@ -180,6 +184,7 @@ export function findRevisionEvidence(snapshot: RevisionSnapshot, query: Revision
     (query.publicationDates === undefined || matchesRevisionPublication(item.publishedOn, query.publicationDates)) &&
     (!query.reportYear || (item.periodEnd?.startsWith(query.reportYear + "-") ?? false)) &&
     (!query.reportPeriod || (item.periodEnd?.endsWith("-" + query.reportPeriod) ?? false)) &&
+    (!query.titlePeriodEnds?.length || item.periodEnd !== null && query.titlePeriodEnds.includes(item.periodEnd)) &&
     (!query.suspension || item.evidence.changes.some(change => change.scope === "business_suspension") ||
       item.title.replaceAll(" ", "").includes("주요사항보고서(영업정지)")) &&
     (!query.investment || item.evidence.changes.some(change => change.scope === "facility_investment")) &&

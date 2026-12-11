@@ -139,6 +139,7 @@ function requestRoles(question, field) {
 }
 
 function restrictRevisions(chunks, scope, question, asOf, requested) {
+  if (scope.invalidReportTitlePeriod) return [];
   const publication = revisionPublicationScope(question);
   const topic = revisionFilingTopic(question);
   const eligible = chunks.filter(row => row.revisionOn <= asOf && row.publishedOn <= asOf &&

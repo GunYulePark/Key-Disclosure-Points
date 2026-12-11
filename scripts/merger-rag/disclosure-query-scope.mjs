@@ -4,7 +4,8 @@ export function matchesDisclosureScope(chunk, scope, {strictPeriod = false} = {}
   const issuerPeriods = scope.issuerDividendPeriods?.[chunk.company] ??
     (scope.issuerPeriods ? [scope.issuerPeriods[chunk.company]] : scope.periodEnds);
   const cycles = scope.issuerDividendCycles?.[chunk.company] ?? scope.fiscalCycles;
-  return (!scope.issuers.length || scope.issuers.includes(chunk.company)) &&
+  return !scope.invalidReportTitlePeriod &&
+    (!scope.issuers.length || scope.issuers.includes(chunk.company)) &&
     (!scope.receipts.length || scope.receipts.includes(chunk.receipt)) &&
     (!scope.periodEnds.length || !strictPeriod && scope.receipts.length || issuerPeriods.includes(chunk.periodEnd)) &&
     (!cycles?.length || !chunk.fiscalCycle || cycles.includes(chunk.fiscalCycle));

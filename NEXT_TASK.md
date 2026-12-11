@@ -4,6 +4,8 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
+[공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-12-12 기준 종근당홀딩스 [정정]분기보고서(일반법인)(2026.09)의 XBRL 정오표 기재 여부`를 입력한다. 2026년 3분기의 원문은 미확인이다. 제목의 기간을 `(2023.09)`로 바꾸면 확인된 정정표와 정오표 미기재 설명을 볼 수 있다.
+
 `./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py`로 세 회사의 최근 KIND 공시 후보를 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 후보 목록을 연다. 각 공시의 DART 접수와 본문 행을 확인한 뒤 기존 정정 검토에 연결한다.
 
 [경보제약 조회공시 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20240729800789?company=kb), [홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold), [종근당 전자투표 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20230221002580?company=ckd)에서 검증된 행의 DART와 KIND 두 원문을 열 수 있다. [회귀 평가 입력](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)

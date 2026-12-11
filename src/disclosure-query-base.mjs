@@ -14,6 +14,7 @@ const excludedGroupAliases = [
 const referenceIssuer = /툴젠|\btoolgen\b|jw\s*중외|녹십자|한미\s*약품/iu;
 const reportingPeriods = {'1분기': '03-31', 반기: '06-30', 상반기: '06-30', '2분기': '06-30', '3분기': '09-30',
   사업보고서: '12-31', 연간: '12-31', '4분기': '12-31', 결산: '12-31'};
+const explicitReportTitle = /(사업|반기|분기)\s*보고서\s*(?:\(\s*일반법인\s*\)\s*)?\(\s*(20\d{2})\s*[.-]\s*(\d{1,2})\s*\)/gu;
 const closingCycles = /제\s*(\d{1,4}(?:(?:\s*기)?\s*(?:과|와|및|,|·|ㆍ|\/|또는)\s*(?:제\s*)?\d{1,4})*)\s*기/gu;
 const adjacentAlias = /^[\s([\]),/·]*?(?:(?:종목\s*코드|회사\s*코드|코드)\s*[:=]?\s*)?$/u;
 
@@ -52,6 +53,16 @@ export function hasOutsideCorpusIssuer(question) {
   return excludedGroupIssuers(question).length > 0 || referenceIssuer.test(question.normalize('NFKC'));
 }
 
+export function reportTitlePeriods(question) {
+  return [...question.normalize('NFKC').matchAll(explicitReportTitle)].map(match => {
+    const [, report, year, month] = match;
+    const n = Number(month);
+    const day = n >= 1 && n <= 12 ? new Date(Date.UTC(Number(year), n, 0)).getUTCDate() : null;
+    const periodEnd = day === null ? null : `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    return {report, periodEnd, index: match.index};
+  });
+}
+
 function pairIssuerQualifiers(mentions, groups) {
   if (!groups.length || groups[0].index < mentions[0].index) return;
   const byIssuer = new Map();
@@ -71,8 +82,11 @@ export function disclosureQueryScope(question) {
   const issuers = companies.map(company => disclosureCompanyNames[company]);
   const issuerMentions = mentions.map(({company,index}) => ({issuer:disclosureCompanyNames[company], index}));
   const receipts = [...new Set(text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
-  const periods = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
+  const titlePeriods = reportTitlePeriods(text);
+  const invalidReportTitlePeriod = titlePeriods.some(period => !period.periodEnd);
+  const describedPeriods = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
     .map(match => ({periodEnd: match[1] + '-' + reportingPeriods[match[2].replace(/\s+/g, '')], index: match.index}));
+  const periods = [...describedPeriods, ...titlePeriods.filter(period => period.periodEnd)].sort((a,b) => a.index - b.index);
   const dividend = /배당/u.test(text);
   const dividendGroups = dividend ? dividendFiscalGroups(text).map(({index, years}) =>
     ({index, values: years.map(year => year + '-12-31')})) : [];
@@ -92,6 +106,7 @@ export function disclosureQueryScope(question) {
       return period.index > index && period.index < (issuerMentions[i + 1]?.index ?? Infinity) ? [[issuer, period.periodEnd]] : [];
     }) : [];
   return {issuers, receipts, periodEnds, ...(fiscalCycles.length && {fiscalCycles}),
+    ...(invalidReportTitlePeriod && {invalidReportTitlePeriod}),
     ...(issuerDividendPeriods && {issuerDividendPeriods}), ...(issuerDividendCycles && {issuerDividendCycles}),
     ...(pairs.length && pairs.length === issuers.length && {issuerPeriods: Object.fromEntries(pairs)})};
 }
