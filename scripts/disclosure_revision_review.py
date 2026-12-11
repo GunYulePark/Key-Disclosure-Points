@@ -31,6 +31,11 @@ SUSPENSION_TITLES = {
     "[기재정정]" + SUSPENSION_REPORT + "(자회사의주요경영사항)": "subsidiary",
 }
 SUSPENSION_FIELDS = {"5.향후대책", "6.영업정지영향"}
+INVESTMENT_REPORT = "신규시설투자등"
+INVESTMENT_TITLES = {"[기재정정]" + INVESTMENT_REPORT: "own",
+                     "[기재정정]" + INVESTMENT_REPORT + "(자회사의주요경영사항)": "subsidiary"}
+INVESTMENT_FIELDS = {"2.투자내역-투자금액(원)": "투자금액(원)", "2.투자내역-자기자본대비(%)": "자기자본대비(%)",
+                     "7.기타투자판단에참고할사항": "7.기타투자판단과관련한중요사항"}
 ATTACHMENT_FIELD = "[첨부]자기주식보고서"
 TREASURY_FIELD = "I.회사의개요-4.주식의총수등"
 
@@ -262,9 +267,10 @@ def candidate_kind(title, company):
     report = REGULAR_REPORT.fullmatch(title)
     if report and report[1] == "기재정정":
         return "regular"
-    ownership = SUSPENSION_TITLES.get(compact(title))
-    if (ownership == "own" and company == "kb") or (ownership == "subsidiary" and company == "hold"):
-        return ownership
+    for report, titles in ((SUSPENSION_REPORT, SUSPENSION_TITLES), (INVESTMENT_REPORT, INVESTMENT_TITLES)):
+        ownership = titles.get(compact(title))
+        if (ownership == "own" and company == "kb") or (ownership == "subsidiary" and company == "hold"):
+            return report, ownership
     return None
 
 
@@ -313,7 +319,7 @@ def regular_evidence(pair, report, period_end, request):
     return {"initialReceipt": first["receipt"], "initial": initial, "updated": updated, "changes": changes}
 
 
-def suspension_content(filing, request):
+def event_content(filing, section, request):
     receipt = filing["receipt"]
     page = decode(filing["raw"])
     legacy = content_sources(page, receipt, "revision")
@@ -323,7 +329,7 @@ def suspension_content(filing, request):
         body = request(legacy[0])
         return (legacy[0], body), (legacy[0], body)
     sections = [node for node in nodes(page) if node["rcpNo"] == receipt]
-    body = unique(node for node in sections if compact(node["text"]) == "영업정지")
+    body = unique(node for node in sections if compact(node["text"]) == section)
     correction = unique(node for node in sections if compact(node["text"]) == "정정신고(보고)")
     if not body:
         raise ValueError("event_body_unavailable")
@@ -348,7 +354,7 @@ def suspension_rows(body):
     return result
 
 
-def suspension_evidence(pair, candidate, ownership, request):
+def preceding_event(pair, candidate, report, request):
     first, now = pair["initial"], pair["current"]
     versions = pair["versions"]
     today = versions[now["receipt"]]
@@ -356,18 +362,34 @@ def suspension_evidence(pair, candidate, ownership, request):
     # A day with multiple possible preceding editions needs an independently verified time.
     same_day_has_other = sum(day == today for day in versions.values()) > 1
     prior_receipt = unique(receipt for receipt, day in versions.items() if day == max(prior_dates)) if prior_dates else None
-    preceding = {}
-    prior_version = None
     if prior_receipt and not same_day_has_other:
+        if prior_receipt == first["receipt"]:
+            return first
         prior_url = report_url(prior_receipt)
         prior_raw = request(prior_url)
         issuer = COMPANIES[candidate["company_id"]][0]
-        earlier_versions, _, _ = read_listing(prior_raw, prior_receipt, issuer, SUSPENSION_REPORT)
+        earlier_versions, _, _ = read_listing(prior_raw, prior_receipt, issuer, report)
         if earlier_versions == versions:
-            prior_version = {"receipt": prior_receipt, "url": prior_url}
-            prior_body, _ = suspension_content({**prior_version, "raw": prior_raw}, request)
-            preceding = suspension_rows(prior_body)
-    body, statement = suspension_content(now, request)
+            return {"receipt": prior_receipt, "url": prior_url, "raw": prior_raw}
+    return None
+
+
+def event_evidence(pair, prior, changes, ownership, **specific):
+    first, now = pair["initial"], pair["current"]
+    if not changes:
+        raise ValueError("event_correction_rows_unavailable")
+    return {"initialReceipt": first["receipt"], "initial": {"url": first["url"]}, "updated": {"url": now["url"]},
+            **({"subsidiary": "kb"} if ownership == "subsidiary" else {}),
+            "changes": changes, **({"prior": {key: prior[key] for key in ("receipt", "url")}} if prior else {}),
+            **specific}
+
+
+def suspension_evidence(pair, candidate, ownership, request):
+    first, now = pair["initial"], pair["current"]
+    versions = pair["versions"]
+    prior = preceding_event(pair, candidate, SUSPENSION_REPORT, request)
+    preceding = suspension_rows(event_content(prior, "영업정지", request)[0]) if prior else {}
+    body, statement = event_content(now, "영업정지", request)
     if statement is None:
         raise ValueError("event_correction_statement_unavailable")
     document = parse_html(body[1])
@@ -376,7 +398,8 @@ def suspension_evidence(pair, candidate, ownership, request):
     if (ownership == "subsidiary") != is_subsidiary:
         raise ValueError("event_issuer_scope_mismatch")
     published = suspension_rows(body)
-    rows = read_revision_table(statement[1], statement[0], SUSPENSION_REPORT, versions[first["receipt"]], today)
+    rows = read_revision_table(statement[1], statement[0], SUSPENSION_REPORT, versions[first["receipt"]],
+                               versions[now["receipt"]])
     changes = []
     for row in rows:
         field = compact(row["field"])
@@ -387,11 +410,108 @@ def suspension_evidence(pair, candidate, ownership, request):
         changes.append({**row, "scope": "business_suspension", "state": "verified_update" if verified else "unconfirmed",
                         "initialBody": previous[1] if previous else None,
                         "correctedBody": current[1] if current else None})
-    if not changes:
-        raise ValueError("event_correction_rows_unavailable")
-    return {"initialReceipt": first["receipt"], "initial": {"url": first["url"]}, "updated": {"url": now["url"]},
-            **({"subsidiary": "kb"} if ownership == "subsidiary" else {}),
-            "changes": changes, **({"prior": prior_version} if prior_version else {})}
+    return event_evidence(pair, prior, changes, ownership)
+
+
+def investment_rows(body, ownership):
+    url, raw = body
+    root = parse_html(raw)
+    rows = [(node, row_cells(node)) for node in root.xpath("//table//tr[not(.//tr)]")]
+    subsidiary = [cells for _, cells in rows if cells and compact(cells[0]) == "자회사인"]
+    if ownership == "subsidiary":
+        if len(subsidiary) != 1 or len(subsidiary[0]) != 3 or normalized_subsidiary(subsidiary[0][1]) != "경보제약":
+            raise ValueError("investment_wrong_subsidiary")
+    elif subsidiary:
+        raise ValueError("investment_wrong_issuer_scope")
+    target = unique((node, cells[-1]) for node, cells in rows if len(cells) == 2 and compact(cells[0]) == "-투자대상")
+    if not target:
+        raise ValueError("investment_subject_unconfirmed")
+    table = target[0].xpath("ancestor::table[1]")[0]
+    selected = [(node, cells) for node, cells in rows if node.xpath("ancestor::table[1]")[0] is table]
+    result = {}
+    for field in (*INVESTMENT_FIELDS.values(), "종료일"):
+        found = unique((index, node, cells) for index, (node, cells) in enumerate(selected) if
+                       len(cells) >= 2 and compact(cells[-2]) == field)
+        if not found:
+            continue
+        index, node, cells = found
+        source = proof(url, raw, node, " | ".join(cells) if field == "종료일" else cells[-1][:1000],
+                       anchor=cells[-2] if len(cells[-1]) > 150 else None)
+        if len(cells[-1]) <= 150:
+            prefix = cells[-3] if len(cells) > 2 else selected[index - 1][1][-1] if index else ""
+            start, end = [quote(value, safe="").replace("-", "%2D") for value in cells[-2:]]
+            prefix = quote(prefix, safe="").replace("-", "%2D")
+            anchor = table.get("id") or ""
+            source["url"] = url + "#" + quote(anchor, safe="") + ":~:text=" + (prefix + "-," if prefix else "") + start + "," + end
+        result[field] = (cells[-1], {**source, "hasBody": True, "tableRows": 1})
+    return target[1], result
+
+
+def normalized_subsidiary(name):
+    return compact(name).replace("㈜", "").replace("(주)", "").replace("주식회사", "")
+
+
+def investment_statement(statement, revised_date):
+    url, raw = statement
+    root = parse_html(raw)
+    heading = unique(node for node in root.xpath("//span | //p") if compact(words(node)) == "정정신고(보고)")
+    if heading is None:
+        raise ValueError("investment_correction_heading_missing")
+    rows = [(node, row_cells(node)) for node in root.xpath("//table//tr[not(.//tr)]")]
+    values = {}
+    for label in ("정정일자", "1.정정관련공시서류", "2.정정관련공시서류제출일", "3.정정사유"):
+        found = unique((node, cells) for node, cells in rows if len(cells) == 2 and compact(cells[0]) == label)
+        if not found:
+            raise ValueError("investment_correction_header_unverified")
+        values[label] = found
+    if (dates(DATE, values["정정일자"][1][1]) != [revised_date.isoformat()] or
+            compact(values["1.정정관련공시서류"][1][1]) != INVESTMENT_REPORT):
+        raise ValueError("investment_wrong_correction_identity")
+    header = unique(node for node, cells in rows if tuple(map(compact, cells)) == ("정정항목", "정정전", "정정후"))
+    if header is None:
+        raise ValueError("investment_correction_comparison_unverified")
+    table = header.xpath("ancestor::table[1]")[0]
+    node, reference = values["2.정정관련공시서류제출일"]
+    declared_dates = dates(DATE, reference[1])
+    if len(declared_dates) != 1:
+        raise ValueError("investment_reference_date_unverified")
+    declared = {"date": declared_dates[0], "source": proof(url, raw, node, " | ".join(reference), anchor=reference[0])}
+    reason = values["3.정정사유"][1][1]
+    changes = [{"field": cells[0], "before": cells[1], "after": cells[2], "reason": reason,
+                "table": proof(url, raw, row, " | ".join(cells), anchor=cells[0])}
+               for row, cells in rows if row is not header and len(cells) == 3 and all(cells)
+               and row.xpath("ancestor::table[1]")[0] is table]
+    return changes, declared
+
+
+def investment_evidence(pair, candidate, ownership, request):
+    prior = preceding_event(pair, candidate, INVESTMENT_REPORT, request)
+    previous_target, preceding = investment_rows(event_content(prior, INVESTMENT_REPORT, request)[0], ownership) if prior else (None, {})
+    body, statement = event_content(pair["current"], INVESTMENT_REPORT, request)
+    if statement is None:
+        raise ValueError("investment_correction_statement_unavailable")
+    target, published = investment_rows(body, ownership)
+    if prior and compact(target) != compact(previous_target):
+        raise ValueError("investment_subject_mismatch")
+    versions = pair["versions"]
+    rows, declared = investment_statement(statement, versions[pair["current"]["receipt"]])
+    changes = []
+    for row in rows:
+        field = INVESTMENT_FIELDS.get(compact(row["field"]))
+        previous, current = preceding.get(field), published.get(field)
+        verified = (previous and current and compact(previous[0]) == compact(row["before"]) and
+                    compact(current[0]) == compact(row["after"]))
+        changes.append({**row, "scope": "facility_investment", "state": "verified_update" if verified else "unconfirmed",
+                        "initialBody": previous[1] if previous else None, "correctedBody": current[1] if current else None})
+    matches_earlier = any(declared["date"] == versions[version["receipt"]].isoformat()
+                          for version in (pair["initial"], prior) if version is not None)
+    deadline = published.get("종료일")
+    notice = published.get("7.기타투자판단과관련한중요사항")
+    return event_evidence(pair, prior, changes, ownership,
+                          **({"referenceDateMismatch": declared} if not matches_earlier else {}),
+                          **({"investmentDeadline": {"date": deadline[0], "source": deadline[1]}}
+                             if deadline and dates(DATE, deadline[0]) == [deadline[0]]
+                             and notice and "종료일은투자완료예상일" in compact(notice[0]) else {}))
 
 
 def enrich_candidate(candidate, through, request):
@@ -404,8 +524,10 @@ def enrich_candidate(candidate, through, request):
         evidence = regular_evidence(pair, report, period_end, request)
     elif kind:
         period_end = None
-        pair = filing_pair(candidate, SUSPENSION_REPORT, through, request)
-        evidence = suspension_evidence(pair, candidate, kind, request)
+        report, ownership = kind
+        pair = filing_pair(candidate, report, through, request)
+        enrich = suspension_evidence if report == SUSPENSION_REPORT else investment_evidence
+        evidence = enrich(pair, candidate, ownership, request)
     else:
         raise ValueError("not_a_supported_correction")
     receipt = candidate["receipt_no"]
@@ -418,12 +540,13 @@ def enrich_candidate(candidate, through, request):
                                                         if key not in {"initialMenu", "currentMenu"}}})
         else:
             comparable.append(change)
-    fingerprint_material = {"initial": evidence["initialReceipt"], "corrected": receipt, "changes": comparable}
+    fingerprint_material = {"initial": evidence["initialReceipt"], "corrected": receipt, "changes": comparable,
+                            **{key: evidence[key] for key in ("referenceDateMismatch", "investmentDeadline") if key in evidence}}
     fingerprint = sha256(json.dumps(fingerprint_material, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return {"candidateId": candidate["id"], "receipt": receipt, "company": candidate["company_id"],
             "title": candidate["title"], "publishedOn": candidate["date"], "periodEnd": period_end.isoformat() if period_end else None,
             "evidence": evidence, "fingerprint": fingerprint,
-            "state": "ready" if all(row["state"] in {"verified_addition", "verified_update", "verified_attachment"}
+            "state": "ready" if "referenceDateMismatch" not in evidence and all(row["state"] in {"verified_addition", "verified_update", "verified_attachment"}
                                     for row in changes) else "unconfirmed"}
 
 

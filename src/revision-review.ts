@@ -1,12 +1,13 @@
 export type RevisionSource = {url: string; sha256: string; xpath: string; excerpt: string};
 export type NoteSource = RevisionSource & {hasBody: boolean; tableRows: number};
+type DatedRevisionSource = {date: string; source: RevisionSource};
 export type AttachmentProof = {
   initialMenu: RevisionSource; currentMenu: RevisionSource; initialCount: number; currentCount: number;
   postedOn?: string; sameDayAmbiguous?: boolean; viewer?: RevisionSource; assetUrl?: string; assetSha256?: string;
 };
 export type RevisionChange = {
   field: string; order?: string; reason: string; before: string; after: string;
-  scope?: "separate_financial_notes" | "business_suspension" | "treasury_attachment" | "treasury_body";
+  scope?: "separate_financial_notes" | "business_suspension" | "facility_investment" | "treasury_attachment" | "treasury_body";
   state: "verified_addition" | "verified_update" | "verified_attachment" | "unconfirmed"; table: RevisionSource;
   initialBody?: NoteSource | null; correctedBody?: NoteSource | null;
   attachment?: AttachmentProof;
@@ -15,7 +16,8 @@ export type FilingRevision = {
   candidateId: string; company: "ckd" | "hold" | "kb"; receipt: string; title: string;
   publishedOn: string; periodEnd: string | null; fingerprint: string; state: "ready" | "unconfirmed"; firstSeenAt: string;
   evidence: {initialReceipt: string; initial: {url: string}; updated: {url: string};
-    prior?: {receipt: string; url: string}; subsidiary?: "kb"; changes: RevisionChange[]};
+    prior?: {receipt: string; url: string}; subsidiary?: "kb"; changes: RevisionChange[];
+    referenceDateMismatch?: DatedRevisionSource; investmentDeadline?: DatedRevisionSource};
 };
 export type RevisionSnapshot = {
   schemaVersion: 1; start: string; through: string; lastAttemptAt: string; lastCompleteAt: string | null;
@@ -24,7 +26,9 @@ export type RevisionSnapshot = {
 };
 export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string};
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]};
-export type RevisionEvidenceQuery = RevisionReviewLocation & {reportPeriod?: string; reportYear?: string; suspension?: boolean};
+export type RevisionEvidenceQuery = RevisionReviewLocation & {
+  reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean;
+};
 
 const receiptPattern = /^\d{14}$/;
 const digestPattern = /^[a-f\d]{64}$/;
@@ -72,7 +76,8 @@ export function findRevisionEvidence(snapshot: RevisionSnapshot, query: Revision
     (!query.reportYear || (item.periodEnd?.startsWith(query.reportYear + "-") ?? false)) &&
     (!query.reportPeriod || (item.periodEnd?.endsWith("-" + query.reportPeriod) ?? false)) &&
     (!query.suspension || item.evidence.changes.some(change => change.scope === "business_suspension") ||
-      item.title.replaceAll(" ", "").includes("주요사항보고서(영업정지)")));
+      item.title.replaceAll(" ", "").includes("주요사항보고서(영업정지)")) &&
+    (!query.investment || item.evidence.changes.some(change => change.scope === "facility_investment")));
 }
 
 export async function loadRevisionSnapshot(signal: AbortSignal) {
@@ -130,7 +135,7 @@ function change(value: unknown, receipt: string, previous: string, first: string
       !["field", "reason", "before", "after"].every(key => string(value[key]) && value[key]) ||
       (value.order !== undefined && !string(value.order)) ||
       (value.scope !== undefined &&
-        !["separate_financial_notes", "business_suspension", "treasury_attachment", "treasury_body"].includes(String(value.scope))) ||
+        !["separate_financial_notes", "business_suspension", "facility_investment", "treasury_attachment", "treasury_body"].includes(String(value.scope))) ||
       !source(value.table, receipt) ||
       (value.initialBody != null && !note(value.initialBody, previous)) ||
       (value.correctedBody != null && !note(value.correctedBody, receipt)) ||
@@ -140,7 +145,8 @@ function change(value: unknown, receipt: string, previous: string, first: string
       value.initialBody.hasBody === false && value.correctedBody.hasBody === true;
   }
   if (value.state === "verified_update") {
-    return value.scope === "business_suspension" && object(value.initialBody) && object(value.correctedBody) &&
+    return (value.scope === "business_suspension" || value.scope === "facility_investment") &&
+      object(value.initialBody) && object(value.correctedBody) &&
       value.initialBody.hasBody === true && value.correctedBody.hasBody === true;
   }
   if (value.state === "verified_attachment") {
@@ -160,7 +166,7 @@ function filing(value: unknown, through: string): value is FilingRevision {
       value.publishedOn > through || value.receipt.slice(0, 8) !== value.publishedOn.replaceAll("-", "") ||
       !datetime(value.firstSeenAt) || !string(value.fingerprint) || !digestPattern.test(value.fingerprint) ||
       !["ready", "unconfirmed"].includes(String(value.state)) || !object(value.evidence)) return false;
-  const {initialReceipt, initial, prior, subsidiary, updated, changes} = value.evidence;
+  const {initialReceipt, initial, prior, subsidiary, updated, changes, referenceDateMismatch, investmentDeadline} = value.evidence;
   if (!string(initialReceipt) || !receiptPattern.test(initialReceipt) || initialReceipt === value.receipt ||
       initialReceipt.slice(0, 8) > value.receipt.slice(0, 8) ||
       !object(initial) || !object(updated) || !officialUrl(initial.url, initialReceipt, "/dsaf001/main.do") ||
@@ -169,6 +175,13 @@ function filing(value: unknown, through: string): value is FilingRevision {
   if (prior !== undefined && (!object(prior) || !string(prior.receipt) || !receiptPattern.test(prior.receipt) ||
       prior.receipt.slice(0, 8) >= receipt.slice(0, 8) || !officialUrl(prior.url, prior.receipt, "/dsaf001/main.do"))) return false;
   if (subsidiary !== undefined && (value.company !== "hold" || subsidiary !== "kb" || value.periodEnd !== null)) return false;
+  if (referenceDateMismatch !== undefined || investmentDeadline !== undefined) {
+    if (value.periodEnd !== null || !changes.every(item => object(item) && item.scope === "facility_investment")) return false;
+    if (referenceDateMismatch !== undefined && (value.state !== "unconfirmed" || !object(referenceDateMismatch) ||
+        !date(referenceDateMismatch.date) || !source(referenceDateMismatch.source, receipt))) return false;
+    if (investmentDeadline !== undefined && (!object(investmentDeadline) ||
+        !date(investmentDeadline.date) || !source(investmentDeadline.source, receipt))) return false;
+  }
   const previous = object(prior) && string(prior.receipt) ? prior.receipt : initialReceipt;
   return changes.every(item => change(item, receipt, previous, initialReceipt)) &&
     (Boolean(prior) || changes.every(item => item.state !== "verified_update")) &&

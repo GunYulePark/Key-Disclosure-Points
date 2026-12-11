@@ -379,9 +379,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     const periods: Record<string, string> = {"사업": "12-31", "반기": "06-30", "1분기": "03-31", "3분기": "09-30"};
     const reportPeriod = scope.periods.length === 1 ? periods[scope.periods[0]] : undefined;
     const suspension = /영업\s*정지|품목\s*허가\s*취소/u.test(cutoff.text);
+    const investment = /신규\s*시설\s*투자|ADC\s*공장/iu.test(cutoff.text);
     const reportYear = reportPeriod ? /(?<!\d)(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1] : undefined;
-    if (scope.receipts.length === 1 && (scope.companies.length <= 1 || company) || company && (reportPeriod || suspension)) {
-      const query: RevisionEvidenceQuery = {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension,
+    if (scope.receipts.length === 1 && (scope.companies.length <= 1 || company) || company && (reportPeriod || suspension || investment)) {
+      const query: RevisionEvidenceQuery = {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension, investment,
         asOf: cutoff.state === "dated" ? cutoff.date : undefined};
       return <Suspense fallback={<p role="status">정정 원문을 여는 중입니다.</p>}><RevisionChatAnswer question={question} query={query}/></Suspense>;
     }

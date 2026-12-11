@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError, parse_filings
-from disclosure_revision_review import find_separate_note, note_signal, read_revision_table, scan, suspension_rows
+from disclosure_revision_review import find_separate_note, investment_rows, note_signal, read_revision_table, scan, suspension_rows
 
 
 @unittest.skipUnless(find_spec("lxml"), "requires lxml for HTML position verification")
@@ -48,6 +48,19 @@ class RevisionEvidenceTests(unittest.TestCase):
         self.assertIn("table[2]", rows["5.향후대책"][1]["xpath"])
         self.assertEqual(rows["6.영업정지영향"][0], "영향")
         self.assertIn("table[2]", rows["6.영업정지영향"][1]["xpath"])
+
+    def test_legacy_investment_body_comes_from_its_subject_table_and_verified_subsidiary(self):
+        body = """<body><table><tr><td>투자금액(원)</td><td>1,000</td></tr></table>
+          <table><tr><td>자회사인</td><td>(주)경보제약</td><td>의 주요경영사항신고</td></tr></table>
+          <table id="XFormD1_Form0_Table0"><tr><td>- 투자대상</td><td>ADC공장 신설</td></tr>
+          <tr><td>2. 투자내역</td><td>투자금액(원)</td><td>2,000</td></tr></table></body>"""
+        url = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202800001"
+        target, result = investment_rows((url, body.encode()), "subsidiary")
+        self.assertEqual(target, "ADC공장 신설")
+        self.assertEqual(result["투자금액(원)"][0], "2,000")
+        self.assertIn("table[3]", result["투자금액(원)"][1]["xpath"])
+        with self.assertRaisesRegex(ValueError, "investment_wrong_subsidiary"):
+            investment_rows((url, body.replace("경보제약", "종근당").encode()), "subsidiary")
 
 
 class SnapshotRetentionTests(unittest.TestCase):

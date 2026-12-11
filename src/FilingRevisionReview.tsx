@@ -83,6 +83,9 @@ function ReviewEntry({item, snapshot, stale, historical}: {item: FilingRevision;
 export function RevisionEvidence({item}: {item: FilingRevision}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
+  const {referenceDateMismatch, investmentDeadline} = item.evidence;
+  const eventRow = (change: FilingRevision["evidence"]["changes"][number]) =>
+    change.scope === "business_suspension" || change.scope === "facility_investment";
   const holdings = item.receipt === "20261012000414";
   return <>
     <div className="revision-filing-links">
@@ -91,6 +94,10 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
       <a href={item.evidence.updated.url} target="_blank" rel="noreferrer">정정 접수 {item.receipt}</a>
       <span>접수일 <time dateTime={item.publishedOn}>{item.publishedOn}</time></span>
     </div>
+    {referenceDateMismatch && <aside className="revision-unavailable" aria-label="공시 제출일 대조 필요">
+      <p>정정표의 관련 공시 제출일은 {referenceDateMismatch.date}입니다. 위 DART 접수 이력의 앞선 접수와 일치하지 않습니다. 표기의 경위와 추가 정정 필요 여부는 미확인입니다.</p>
+      <Original title="정정표의 관련 공시 제출일 원문" original={referenceDateMismatch.source}/>
+    </aside>}
     <div className="change-conflict-table" role="region" aria-label="정정 전후 원문 비교" tabIndex={0}>
       <table>
         <thead><tr><th scope="col">정정 항목</th><th scope="col">{comparison ? "직전 공시" : "최초 공시"}</th><th scope="col">정정 공시</th><th scope="col">정정표</th></tr></thead>
@@ -100,10 +107,10 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
             <p>조회일 기준 첨부 {change.attachment.initialCount}개</p>
             <Original title="최초 접수의 첨부 목록" original={change.attachment.initialMenu} noteLabel="공개일 적용 결과"/>
           </> : <>
-            {change.initialBody && <p>{change.scope === "business_suspension" ? short(change.initialBody.excerpt) :
+            {change.initialBody && <p>{eventRow(change) ? short(change.initialBody.excerpt) :
               change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
               change.initialBody.hasBody ? "주석 본문 있음" : "주석 제목만 기재"}</p>}
-            <Original title={change.scope === "business_suspension" ? "정정 전 대응 행" :
+            <Original title={eventRow(change) ? "정정 전 본문 행" :
               change.scope === "treasury_body" ? "최초 주식의 총수 등" : "최초 주석 원문"} original={change.initialBody}/>
           </>}
           </td>
@@ -117,10 +124,10 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
               {change.attachment.sameDayAmbiguous ? "게시 이미지 원문" : "첨부 이미지 원문"}
             </a></p>}
           </> : <>
-            {change.correctedBody && <p>{change.scope === "business_suspension" ? short(change.correctedBody.excerpt) :
+            {change.correctedBody && <p>{eventRow(change) ? short(change.correctedBody.excerpt) :
               change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
               change.correctedBody.hasBody ? "주석 본문 확인" : "주석 제목만 기재"}</p>}
-            <Original title={change.scope === "business_suspension" ? "정정 후 대응 행" :
+            <Original title={eventRow(change) ? "정정 후 본문 행" :
               change.scope === "treasury_body" ? "정정 주식의 총수 등" : "정정 주석 원문"} original={change.correctedBody}/>
           </>}
           </td>
@@ -131,6 +138,10 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
         </tr>)}</tbody>
       </table>
     </div>
+    {investmentDeadline && <div className="chat-note">
+      <p>공시의 투자 종료 예정일 {investmentDeadline.date} · 실제 준공·투자 완료는 미확인</p>
+      <Original title="투자기간 종료일 원문" original={investmentDeadline.source}/>
+    </div>}
     {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
     {holdings && <p><a href="#changes-treasury-holdings">같은 정정본의 주식 종류와 교환권 행사 종료일 대조</a></p>}
   </>;

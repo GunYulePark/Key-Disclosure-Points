@@ -383,6 +383,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     status: "정정 반영 확인",
     event: true,
     kyongboEvent: "investment",
+    reviewReceipt: "20260202800827",
     steps: [
       { title: "ADC 생산시설 투자금 증액", detail: "생산설비 증가와 설계 변경으로 공시한 투자금액이 달라졌다.", evidence: [kbInvestment.reason] },
       { title: "2026.02.02 투자내역 정정", detail: "투자금액과 2023년 말 별도 자기자본 대비 비율, 증액 사유를 공시했다.", evidence: [kbInvestment.amount, kbInvestment.ratio] },

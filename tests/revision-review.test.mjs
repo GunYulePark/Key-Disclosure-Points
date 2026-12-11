@@ -148,3 +148,27 @@ test("a preceding event amendment has its own exact body receipt without a repor
   row.initialBody = {...proof(item.evidence.initialReceipt), hasBody: true, tableRows: 1};
   assert.throws(() => parseRevisionSnapshot(snapshot), /invalid_revision_snapshot/);
 });
+
+test("a facility investment reference date discrepancy blocks a completed review", () => {
+  const snapshot = report();
+  const item = snapshot.items[0];
+  item.company = "kb";
+  item.periodEnd = null;
+  item.state = "unconfirmed";
+  const first = "20240814803549";
+  item.evidence.initialReceipt = first;
+  item.evidence.initial.url = main(first);
+  item.evidence.prior = {receipt: first, url: main(first)};
+  const change = item.evidence.changes[0];
+  change.scope = "facility_investment";
+  change.state = "verified_update";
+  change.initialBody = {...proof(first), hasBody: true, tableRows: 1};
+  item.evidence.referenceDateMismatch = {date: item.publishedOn, source: proof(current)};
+  item.evidence.investmentDeadline = {date: "2026-12-31", source: proof(current)};
+  const parsed = parseRevisionSnapshot(snapshot);
+  assert.equal(findRevisionEvidence(parsed, {company:"kb", investment:true, asOf:item.publishedOn}).length, 1);
+  assert.deepEqual(findRevisionEvidence(parsed, {company:"hold", investment:true}), []);
+  assert.throws(() => saveRevisionNote(memoryStorage(), item, parsed, "confirmed", "", snapshot.lastAttemptAt), /review_not_ready/);
+  item.state = "ready";
+  assert.throws(() => parseRevisionSnapshot(snapshot), /invalid_revision_snapshot/);
+});
