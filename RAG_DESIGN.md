@@ -427,7 +427,34 @@ $pilot = '.local/rag-parser-pilot'
 .\.venv\Scripts\python.exe -X utf8 scripts/verify_treasury_citations.py --manifest "$pilot/treasury-gold.json" --cache "$pilot/treasury-citation-originals" --out "$pilot/ckd-treasury-citation-verification" --company 종근당 --initial 20260814003547 --corrected 20261022000500 --alternate 20261022000477
 ```
 
-출력 폴더의 `treasury-citation-verification.html`에서 세 조건의 답변과 공식 링크를 확인한다. 브라우저에서 확인한 메뉴·본문 위치와 첨부 문서는 `treasury-citation-audit.json`에 기록했다. 로컬 답변 경로를 검증했으며 규정 적용 판단과 답변 모델 비교는 후속 범위다.
+출력 폴더의 `treasury-citation-verification.html`에서 세 조건의 답변과 공식 링크를 확인한다. 브라우저에서 확인한 메뉴·본문 위치와 첨부 문서는 `treasury-citation-audit.json`에 기록했다.
+
+## 종근당 자기주식 동일 원문 답변 비교
+
+2026-12-11. 위에서 대조한 DART 원문 발췌로 세 가지 조건을 고정했다. 8월 14일에는 최초본 메뉴와 본문을, 10월 22일에는 최초·정정본 메뉴와 정정표·본문을 제공했다. 마지막 조건은 10월 22일 질문을 유지하고 첨부 메뉴 2개만 뺐다. 비로그인 ChatGPT에서 조건별 새 대화를 열었고, 검토실은 같은 발췌와 기준일을 로컬 답변 검증에 입력했다. 본문과 첨부 메뉴의 발췌 ID를 공통으로 부여하고 답변 전 채점 기준을 고정했다.
+
+| 조건 | 판단값 검토실 / ChatGPT | 필수 인용 검토실 / ChatGPT | 미확인 처리 검토실 / ChatGPT |
+|---|---:|---:|---:|
+| 8월 14일 최초 접수 시점 | 2/2 · 1/2 | 2/2 · 1/2 | 해당 없음 |
+| 10월 22일 전체 발췌 | 6/6 · 5/6 | 6/6 · 5/6 | 해당 없음 |
+| 10월 22일 첨부 메뉴 제외 | 6/6 · 5/6 | 4/4 · 4/4 | 2/2 · 0/2 |
+| 합계 | **14/14 · 11/14** | **12/12 · 10/12** | **2/2 · 0/2** |
+
+판본 접수번호는 각각 14/14로 일치했다. 필수 인용은 값, 접수번호, 원문 발췌 ID가 모두 맞아야 인정했다. 메뉴 부재 시에는 값에 `미확인`을 쓰고 인용은 `null`일 때 인정했다. 접수번호는 항목마다 질문에 포함했으므로 이 점수는 답변이 지정 번호를 지켰는지 보여 준다.
+
+- 첨부 메뉴를 받은 조건에서 검토실은 최초 접수 화면의 10월 22일 추가 게시일을 8월 14일과 구분해 최초일 상태를 미첨부로 판단했다. ChatGPT는 두 조건에서 모두 최초일을 미확인으로 답했다. 10월 22일 전체 발췌에서 정정일 첨부는 두 방식 모두 메뉴를 정확히 인용했다. [최초 접수 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547#att) · [정정 접수 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500#att)
+- 첨부 메뉴를 뺀 조건에서 검토실은 두 접수의 실제 첨부를 미확인으로 남겼다. ChatGPT는 최초 첨부에는 미확인 값을 쓰면서 보유현황 기재 생략 문단을 붙였고, 정정 첨부에는 정정표를 인용해 첨부로 답했다. 두 방식 모두 정정표의 첨부 변경 기재와 본문 항목은 정확히 인용했다. [최초 본문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd) · [정정표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd)
+
+검토실 비교에는 이미 검증한 원문 발췌를 사용했다. 공개 챗봇의 자동 검색, 실제 생성 API, 담당자 검토시간 및 비용은 이 실험 범위 밖이다. 대화 화면에 ChatGPT의 세부 모델명은 표시되지 않았다. 종근당 반기 사례에 대한 조건별 한 번의 관측이다.
+
+```powershell
+$pilot = '.local/rag-parser-pilot'
+$run = '.local/compare-ckd-2026-12-11'
+python scripts/compare_treasury_answers.py prepare --verified "$pilot/ckd-treasury-citation-verification/treasury-citation-verification.json" --expected "$run/expected-values.json" --out $run
+python scripts/compare_treasury_answers.py score --out $run
+```
+
+기존 결과 재채점에는 `score`만 실행한다. 새 평가 폴더의 `prepare`는 비공개 채점값과 검증된 원문 기록으로 조건별 질문 파일과 검토실 답변을 만든다. 조건별 ChatGPT 응답 원문을 `early-gpt.json`, `full-gpt.json`, `body-gpt.json`으로 저장하면 `score`가 입력 지문과 항목별 일치 여부를 확인해 `comparison.json`을 만든다.
 
 ## 실행
 
