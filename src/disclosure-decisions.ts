@@ -8,6 +8,7 @@ import governance from "./governance-krx.json";
 import indicators from "./governance-indicators.json";
 import dividendEvidence from "./dividend-evidence.json";
 import preparation from "./company-preparation.json";
+import {annualDividendDetails} from "./dividend-review";
 
 export type DisclosureDecision = {
   title: string;
@@ -194,6 +195,15 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.annualDividend && query.annualDividendThrough) {
+    const facts = sources.filter(item => item.dividendFiling);
+    const {fiscalYears} = query.annualDividend;
+    const title = fiscalYears.length === 1 ? fiscalYears[0] + "년 결산배당 · 공시 확인" : "결산배당 · 공시 확인";
+    const details = annualDividendDetails(query.annualDividend, query.companies, facts, query.receipts,
+      query.annualDividendThrough);
+    return {title: facts.length ? title : "미확인 · 결산배당 원문 근거 부족",
+      level: "review", evidenceIds: facts.map(item => item.id), details};
+  }
   if (query.pairedKyongboEvent && (query.cutoff.state === "dated" || query.cutoff.state === "none")) {
     return {title: sources.length ? "경보제약 직접 공시와 종근당홀딩스 자회사 공시" : "미확인 · 기준일까지 공개된 접수 없음",
       level: "review", evidenceIds: sources.map(item => item.id), details: sources.map(item => ({

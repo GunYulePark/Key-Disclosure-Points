@@ -1,0 +1,148 @@
+import snapshot from "./dividend-review-rows.json";
+import type {ChatCompany, ChatDetail, ChatEvidence, ChatSource} from "./disclosure-library";
+
+type Role = "record" | "decision" | "result" | "vote" | "notice";
+type Field = "recordDate" | "decisionDate" | "recordNotice" | "perShare" | "totalWon" |
+  "plannedMeeting" | "pendingApproval" | "voteDate" | "votePurpose" | "meetingDate" |
+  "approval" | "priorNotice";
+type Row = {value: string | number; text: string; xpath: string; anchor?: string};
+export type AnnualDividendFiling = {
+  companyId: ChatCompany; role: Role; receipt: string; url: string; publishedOn: string;
+  fiscalYear: string; fiscalCycle?: string; fields: Partial<Record<Field, Row>>;
+};
+
+const filings: AnnualDividendFiling[] = snapshot.versions as AnnualDividendFiling[];
+export const dividendReviewedThrough = snapshot.checkedThrough;
+const currencies = new Intl.NumberFormat("ko-KR");
+const companyNames = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
+const roleNames: Record<Role, string> = {
+  record: "배당기준일 결정", decision: "배당 이사회안", result: "정기주주총회 결과",
+  vote: "주총 의결권 기준일 설정", notice: "배당기준일 사전 안내",
+};
+
+export type AnnualDividendLookup = {
+  fiscalYears: string[]; cycle?: string;
+  recordDate: boolean; voteDate: boolean; perShare: boolean; total: boolean;
+  approval: boolean; payment: boolean; rights: boolean;
+};
+
+export function annualDividendLookup(text: string): AnnualDividendLookup | undefined {
+  if (!/배당/u.test(text) ||
+      /(?:분기|중간|주식)\s*배당|기업\s*지배\s*구조|핵심지표|예측\s*가능성|6\s*주\s*전|정정|시행|요건|의무|절차|어떤.{0,6}공시|공시.{0,6}(?:해야|필요)|정관/u.test(text)) return;
+  const fiscalYears = [...new Set([...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?결산/gu)]
+    .map(match => match[1]))];
+  const cycle = /제\s*(\d+)\s*기/u.exec(text)?.[1];
+  const asks = {
+    recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리/u.test(text),
+    voteDate: /의결권\s*(?:행사)?\s*기준일/u.test(text),
+    perShare: /주\s*당|배당액|확정액|최종액|배당금|금액|얼마/u.test(text),
+    total: /총액|총\s*배당금/u.test(text),
+    approval: /승인|가결|부결|확정|최종|주총일/u.test(text),
+    payment: /실제\s*지급|지급\s*(?:확정|완료|일)|입금/u.test(text),
+    rights: /배당.{0,16}권리|보유.{0,18}배당/u.test(text),
+  };
+  if (!fiscalYears.length && !cycle && !asks.perShare && !asks.total && !asks.approval && !asks.payment) return;
+  if (!Object.values(asks).some(Boolean)) {
+    return {fiscalYears, cycle, ...asks, recordDate: true, perShare: true, approval: true};
+  }
+  return {fiscalYears, cycle, ...asks};
+}
+
+const fragment = (text: string) => encodeURIComponent(text).replaceAll("-", "%2D");
+function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
+  return {label: `DART ${roleNames[filing.role]} · ${filing.receipt}`,
+    url: filing.url + (row.anchor ? "#:~:text=" + fragment(row.anchor) : ""), excerpt: row.text};
+}
+
+export function annualDividendEvidence(
+  lookup: AnnualDividendLookup, companies: ChatCompany[], through: string, receipts: string[],
+): ChatEvidence[] {
+  if (lookup.fiscalYears.length > 1 || receipts.length > 1) return [];
+  return companies.flatMap(company => {
+    const scope = filings.filter(filing => filing.companyId === company &&
+      (lookup.fiscalYears.length === 0 || lookup.fiscalYears.includes(filing.fiscalYear)) &&
+      (!lookup.cycle || filing.fiscalCycle === lookup.cycle) &&
+      (!receipts.length || filing.receipt === receipts[0]));
+    const publicVersions = scope.filter(filing => filing.publishedOn <= through);
+    if (new Set(publicVersions.map(filing => filing.fiscalYear)).size > 1) return [];
+    return publicVersions.map(filing => ({
+      id: `annual-dividend-${filing.receipt}`, title: roleNames[filing.role], kind: "fact", topic: "dividend",
+      company: companyNames[company], date: filing.publishedOn, availableOn: filing.publishedOn,
+      reportYear: filing.fiscalYear, dividendFiling: filing,
+      text: Object.values(filing.fields).map(row => row.text).join("\n"),
+      links: [{label: `DART · 접수 ${filing.receipt}`, url: filing.url}],
+    }));
+  });
+}
+
+type VisibleRow = {filing: AnnualDividendFiling; row: Row};
+function rowAt(versions: AnnualDividendFiling[], role: Role, key: Field): VisibleRow | undefined {
+  const matching = versions.filter(filing => filing.role === role && filing.fields[key]);
+  if (matching.length !== 1) return;
+  return {filing: matching[0], row: matching[0].fields[key]!};
+}
+
+function asDetail(label: string, record: VisibleRow | undefined, fallback: string, text?: string): ChatDetail {
+  if (!record) return {label, text: fallback};
+  const displayed = typeof record.row.value === "number" ? currencies.format(record.row.value) + "원" : record.row.value;
+  return {label, text: text ?? displayed, source: proof(record.filing, record.row)};
+}
+
+export function annualDividendDetails(
+  lookup: AnnualDividendLookup, companies: ChatCompany[], sources: ChatEvidence[], receipts: string[], through: string,
+): ChatDetail[] {
+  return companies.flatMap(company => {
+    const versions = sources.flatMap(item => item.dividendFiling?.companyId === company ? [item.dividendFiling] : []);
+    const label = (value: string) => companies.length === 1 ? value : companyNames[company] + " · " + value;
+    if (!versions.length) return [{label: label("결산배당"), text: "미확인 · 조회 범위에서 해당 결산기의 공시 원문을 확인하지 못했습니다."}];
+    const meeting = rowAt(versions, "result", "meetingDate");
+    const approval = rowAt(versions, "result", "approval");
+    const approved = approval?.row.value === "가결" && Boolean(meeting);
+    const planned = rowAt(versions, "decision", "plannedMeeting");
+    const pending = rowAt(versions, "decision", "pendingApproval");
+    const record = rowAt(versions, "record", "recordDate") ?? rowAt(versions, "decision", "recordDate");
+    const vote = rowAt(versions, "result", "voteDate") ?? rowAt(versions, "vote", "voteDate");
+    const prior = rowAt(versions, "notice", "priorNotice");
+    const recordOnly = rowAt(versions, "record", "recordNotice");
+    const board = rowAt(versions, "decision", "decisionDate") ?? rowAt(versions, "record", "decisionDate");
+    const stateNote = pending && planned && String(planned.row.value) > through
+      ? "주총 승인 전 · 해당 배당안은 주총 승인 과정에서 변경될 수 있습니다."
+      : "미확인 · 실제 주총 승인 결과 원문을 확인하지 못했습니다.";
+    const missing = "미확인 · 기준일까지 공개된 이 항목의 원문 근거가 없습니다.";
+    const amountRole = approved ? "result" : "decision";
+    const details: ChatDetail[] = [];
+    if (lookup.recordDate) {
+      details.push(prior && !record
+        ? asDetail(label("배당기준일"), prior, missing, lookup.rights
+          ? "미확인 · 연말 보유만으로 배당 권리가 확정되지 않으며, 이사회에서 기준일을 별도로 정할 예정이라고 안내했습니다."
+          : "미확인 · 이사회에서 별도로 결정할 예정이라고 안내했습니다.")
+        : asDetail(label("배당기준일"), record, missing));
+    }
+    if (lookup.voteDate) details.push(asDetail(label("의결권 행사 기준일"), vote, missing));
+    for (const [ask, field, caption] of [[lookup.perShare, "perShare", "보통주 1주당 배당금"],
+      [lookup.total, "totalWon", "배당금 총액"]] as const) {
+      if (ask) {
+        const amount = rowAt(versions, amountRole, field);
+        const phase = approved ? (amount ? " 확정" : "") : amount ? " 이사회안" : "";
+        details.push(asDetail(label(caption + phase), amount, missing));
+      }
+    }
+    if (!receipts.length && (lookup.perShare || lookup.total || lookup.approval) && board) {
+      details.push(asDetail(label(board.filing.role === "record" ? "배당기준일 결정일" : "배당 이사회 결의일"), board, missing));
+    }
+    if (lookup.approval || lookup.payment || lookup.perShare || lookup.total) {
+      if (approval && meeting) {
+        const cycle = approval.filing.fiscalCycle;
+        details.push(asDetail(label("주총 의안 결과"), approval, missing,
+          `${cycle ? "제" + cycle + "기" : "해당 결산기"} 재무제표 승인안 ${approval.row.value}`));
+        details.push(asDetail(label("실제 주총일"), meeting, missing));
+      } else {
+        details.push(asDetail(label("주총 승인"), pending ?? recordOnly, stateNote,
+          recordOnly && !pending ? "미확인 · 이날 공개한 내용은 배당기준일 결정입니다." : stateNote));
+        if (planned) details.push(asDetail(label("주총 예정일"), planned, missing));
+      }
+    }
+    if (lookup.payment) details.push({label: label("실제 지급"), text: "미확인 · 실제 지급일이나 지급 완료를 확인할 원문 근거가 없습니다."});
+    return details;
+  });
+}

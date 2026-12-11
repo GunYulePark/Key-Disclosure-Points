@@ -1,0 +1,104 @@
+{
+  "checkedThrough": "2026-11-30",
+  "versions": [
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20251211800218",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800218&dcmNo=10918594&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "8512aaab925653b97ad36da936648f16ef23f71223a2673dce64b8e6ad70bf95",
+      "fiscalCycle": "13"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20251212800679",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212800679&dcmNo=10921138&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "49f677e8f7796c6d7692424213ebb658125fd0290732d5bcc763d8e3c45edb7f",
+      "fiscalCycle": "39"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "vote",
+      "receipt": "20251212801213",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801213&dcmNo=10921946&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "41145d94ab39942b652aeeb3e5e0a47eb21a2cf9b00f4bcb6ee14cf3d5b43be4",
+      "fiscalCycle": "71"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "notice",
+      "receipt": "20251212801226",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801226&dcmNo=10921978&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "b3cc4d02ba3ec6da627c479a82f10d6015a15d933612ed55d4d63ddb6ce00164",
+      "fiscalCycle": "71"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20260225800628",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "eb580c2c67f17646f4d8b071b92ef6dcad9890fa7c25b9bd2fb5ea544aa36c12",
+      "fiscalCycle": "71"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260224801313",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "4739d5d6720b8099b3f6ebfe1c1c4c99df746669611d2288e1ec931948d7fce4",
+      "fiscalCycle": "39"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260225800635",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "519435d77a22fd9e8c88e50ec8ebfd3872b5d0579f98c258ef4ba088a50136b4",
+      "fiscalCycle": "71"
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260311800880",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800880&dcmNo=11107787&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "6b55d8f4755cec1dca8930a4a6b7d2b6c61b26d97b528cbecf1b5320b46b4b11",
+      "fiscalCycle": "13"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "result",
+      "receipt": "20260326802440",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+      "fiscalCycle": "39"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "result",
+      "receipt": "20260326803185",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+      "fiscalCycle": "71"
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "result",
+      "receipt": "20260326801137",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+      "fiscalCycle": "13"
+    }
+  ]
+}

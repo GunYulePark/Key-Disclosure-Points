@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {build} from "esbuild";
+
+const {outputFiles} = await build({
+  stdin: {contents: `
+    export {chatQuery, searchDisclosureLibrary} from "./src/disclosure-library";
+    export {reviewDisclosureDecision} from "./src/disclosure-decisions";
+  `, resolveDir: process.cwd()},
+  bundle: true, write: false, platform: "node", format: "esm",
+});
+const {chatQuery, searchDisclosureLibrary, reviewDisclosureDecision} = await import(
+  "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
+);
+
+function review(question, omit = () => false) {
+  const query = chatQuery(question, "all");
+  const sources = searchDisclosureLibrary(question).filter(item => !omit(item));
+  const decision = reviewDisclosureDecision(query, sources);
+  return {sources, decision, row: label => decision?.details.find(item => item.label === label)};
+}
+
+test("the filing cutoff and dividend fiscal year are independent", () => {
+  const first = review("경보제약 2025년 결산 현금배당 총액과 주총 승인, 2026-02-24 조회 기준");
+  assert.ok(first.sources.every(item => item.date <= "2026-02-24"));
+  assert.match(first.row("주총 승인").text, /승인 전/u);
+  assert.match(first.row("배당금 총액 이사회안").source.excerpt, /배당금총액\(원\)/u);
+  const wrongPeriod = review("2026-03-26 기준 경보제약 2026년 결산배당 총액과 주총 결과");
+  assert.deepEqual(wrongPeriod.sources, []);
+  assert.match(wrongPeriod.decision.title, /미확인/u);
+});
+
+test("the dividend record date and voting record date have separate provenances", () => {
+  const result = review("종근당홀딩스 제71기 결산배당의 기준일과 의결권 행사 기준일");
+  assert.notEqual(result.row("배당기준일").text, result.row("의결권 행사 기준일").text);
+  for (const label of ["배당기준일", "의결권 행사 기준일"]) {
+    assert.match(result.row(label).source.url, /^https:\/\/dart\.fss\.or\.kr\/report\/viewer\.do\?/u);
+    assert.match(result.row(label).source.excerpt, /기준일/u);
+  }
+});
+
+test("a planned meeting date cannot confirm the result if that filing is absent", () => {
+  const question = "2026-03-26 기준 종근당 2025년 결산배당 주당 금액과 주총 승인 확인";
+  const actual = review(question);
+  assert.ok(actual.row("보통주 1주당 배당금 확정")?.source);
+  const missing = review(question, item => item.dividendFiling?.role === "result");
+  assert.equal(missing.row("보통주 1주당 배당금 확정"), undefined);
+  assert.match(missing.row("주총 승인").text, /^미확인/u);
+  assert.equal(missing.row("실제 주총일"), undefined);
+  assert.ok(missing.row("주총 예정일")?.source);
+});
+
+test("a direct receipt lookup cannot borrow additional filing roles", () => {
+  const receipt = searchDisclosureLibrary("경보제약 2025년 결산배당 주당 금액")
+    .find(item => item.dividendFiling?.role === "decision").dividendFiling.receipt;
+  const question = `경보제약 2025년 결산배당 ${receipt} 기준 주당 배당금과 실제 승인 확인`;
+  const exact = review(question);
+  assert.deepEqual(exact.sources.map(item => item.dividendFiling?.receipt), [receipt]);
+  assert.ok(exact.row("보통주 1주당 배당금 이사회안")?.source);
+  assert.equal(exact.row("보통주 1주당 배당금 확정"), undefined);
+  const otherIssuer = review(question.replace("경보제약", "종근당홀딩스"));
+  assert.deepEqual(otherIssuer.sources, []);
+});

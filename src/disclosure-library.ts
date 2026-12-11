@@ -18,6 +18,7 @@ import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryFilingAt, type TreasuryHistory, type TreasuryReviewPeriod, type TreasuryVersion} from "./treasury-filing-versions";
 import {kyongboEventIn, kyongboEventPairs, kyongboKindRow} from "./kyongbo-filings";
+import {annualDividendEvidence, annualDividendLookup, dividendReviewedThrough, type AnnualDividendFiling} from "./dividend-review";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -59,6 +60,7 @@ export type ChatEvidence = {
   correctionComparisons?: CorrectionComparison[];
   correctionVersion?: "original" | "correction";
   dividendVersion?: DividendVersionEvidence;
+  dividendFiling?: AnnualDividendFiling;
   links: ChatSource[];
 };
 export type ChatFiling = Pick<typeof snapshot.filings[number], "receipt_no" | "company_id" | "received_date" | "title" | "url" | "remarks">;
@@ -206,13 +208,21 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     ? periods[0] === "반기" ? "2026-06-30" : periods[0] === "3분기" ? "2026-09-30" : undefined : undefined;
   const treasuryGroupThrough = treasuryGroupLookup && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : treasuryCheckedThrough : undefined;
-  return {companies: companies.length || externalCompanies.length || requested === "all" ? companies : [requested],
+  const exactCompanies = companies.length || externalCompanies.length || requested === "all" ? companies : [requested];
+  const dividendCompanies = !exactCompanies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)
+    ? Object.keys(chatCompanies) as ChatCompany[] : exactCompanies;
+  const annualDividend = !externalCompanies.length && dividendCompanies.length && !referenceCorrectionLookup
+    ? annualDividendLookup(cutoff.text) : undefined;
+  const annualDividendThrough = annualDividend && (cutoff.state === "dated" || cutoff.state === "none")
+    ? cutoff.state === "dated" ? cutoff.date : dividendReviewedThrough : undefined;
+  return {companies: annualDividend ? dividendCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
+    annualDividend, annualDividendThrough,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -461,6 +471,9 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
       links: [correctionVersionSource(receipt, original)],
       dividendVersion: query.dividendComparisonAvailable && !query.correctionConflictLookup ? dividendVersionEvidence(receipt) : undefined,
     }));
+  }
+  if (query.annualDividend && query.annualDividendThrough) {
+    return annualDividendEvidence(query.annualDividend, query.companies, query.annualDividendThrough, query.receipts);
   }
   if (query.externalCompanies.length) {
     const names = new Set(query.externalCompanies.map(normalized));

@@ -25,7 +25,8 @@ const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하�
   "2026-09-30 기준 경보제약 영업정지 정정 이력을 보여줘",
   "경보제약 20260202800827 정정표와 본문 투자금액을 대조해줘",
   "2026-10-12 기준 세 회사의 2026년 반기 자기주식보고서 첨부를 비교해줘",
-  "종근당홀딩스 반기보고서에서 정정표와 본문 값이 다른 항목을 보여줘"];
+  "종근당홀딩스 반기보고서에서 정정표와 본문 값이 다른 항목을 보여줘",
+  "종근당홀딩스 2025년 결산배당 기준일과 주총 의결권 기준일을 알려줘"];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -393,8 +394,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       <div className="chat-decision" data-level={decision?.level ?? (first && !limited ? first.decision?.level ?? "priority" : "review")} aria-live="polite">
         <h2 id="chat-library-title">{heading}</h2>
         {dated && <p><strong>{scope.correctionHistoryLookup ? "조회" : "판단"} 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료를 표시합니다.</p>}
-        {!dated && (scope.correctionHistoryThrough ?? knowledgeDate) &&
-          <p><strong>공개 자료 확인 범위 {scope.correctionHistoryThrough ?? knowledgeDate}</strong></p>}
+        {!dated && (scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? knowledgeDate) &&
+          <p><strong>공개 자료 확인 범위 {scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? knowledgeDate}</strong></p>}
         {resolution && !decision && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
         {cutoff.state === "invalid" && <p>판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14.</p>}
@@ -404,7 +405,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
-          <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup}/>}
+          <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend)}/>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
             onClick={() => onSelectFiscalYear(year)}>{year}년 결산</button>)}
@@ -449,7 +450,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
-    scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent);
+    scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
+    scope?.annualDividend);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

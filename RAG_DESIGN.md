@@ -825,6 +825,21 @@ GPT는 네 질문에서 대상 접수 판본을 식별했으며, 공식 원문�
 
 검토실 재현 명령은 `node scripts/trace-disclosure-chat.mjs .local/correction-conflict-2026-12-11/paid-core-questions-with-choices.json`이다. `selectedCorrection`은 화면에서 해당 판본을 선택하는 동작을 재현한다.
 
+## 세 회사 결산배당의 판본과 행 검증
+
+종근당·종근당홀딩스·경보제약의 2025년 결산과 2026년 주총을 대상으로 DART HTML 11개를 확인했다. 이사회 배당안은 공시 당시의 주당 금액·총액과 예정일을 개별 행에서 읽는다. 실제 승인 금액은 같은 결산기의 정기주총 결과에서 주총일과 승인 안건, 보통주 기말배당금 행을 찾았을 때 표시한다. 배당기준일과 의결권 행사 기준일은 원문에서 쓰인 역할을 유지한다. 기준일의 날짜가 같아도 하나의 공시가 두 권리를 입증한다고 가정하지 않는다.
+
+실제 원문에서 확인한 공시 행 45개의 식별자·위치·짧은 발췌는 개발판의 공개 사례 자료다. 평가 질문·정답·응답은 `.local/`에 있다. 고정한 14개 질문에서 결과 공시 전에 실제 승인을 내보내는지, 이후 결산으로 바꾸어도 전기 공시를 답에 표시하는지 검사했다. 초기 개발판에는 잘못된 결산기 근거가 1개 질문에서 나왔다. 수정 후에는 확인이 가능한 12개 질문의 필수 근거 47개를 각 원문 행에 연결하고 나머지 2개는 미확인으로 표시했다. 실제 지급 완료는 검증 범위 밖이다.
+
+```powershell
+$p = '.local/three-company-dividend-eval-2026-12-11'
+python -X utf8 scripts/dividend_review_rows.py --cache "$p/refreshed" --refresh --output "$p/verified-refresh.json"
+Get-FileHash "$p/verified-refresh.json", 'src/dividend-review-rows.json'
+node scripts/trace-disclosure-chat.mjs "$p/questions-frozen.json"
+```
+
+파서는 lxml이 설치된 개발용 Python에서 실행한다. `--refresh`는 [공개 원문 주소와 해시](research/dividend-review-sources.json)를 사용한다. 마지막 추적 명령은 이 PC에서 고정한 평가 질문 파일이 필요하다.
+
 ## 실제 합병 공시 원문 대조
 
 4176번 개발판의 **실제 합병 공시와 정정 사례**에서 본문 항목, 첨부 선택 목록, 정정표, 감독당국의 명령을 확인한다. 사례는 관찰 자료이며 승인 점수에 합산하지 않는다. 화면에는 관련 사실의 요약과 DART 원문 위치만 포함하고, 원본 HTML이나 PDF를 Git에 복제하지 않는다.

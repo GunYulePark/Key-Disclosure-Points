@@ -1,0 +1,441 @@
+{
+  "checkedThrough": "2026-11-30",
+  "versions": [
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20251211800218",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800218&dcmNo=10918594&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "8512aaab925653b97ad36da936648f16ef23f71223a2673dce64b8e6ad70bf95",
+      "fiscalCycle": "13",
+      "publishedOn": "2025-12-11",
+      "fields": {
+        "recordDate": {
+          "value": "2025-12-31",
+          "text": "기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "2025-12-31"
+        },
+        "decisionDate": {
+          "value": "2025-12-11",
+          "text": "4. 이사회결의일(결정일) | 2025-12-11",
+          "xpath": "/html/body/div/div/table/tbody/tr[6]",
+          "anchor": "4. 이사회결의일(결정일)"
+        },
+        "recordNotice": {
+          "value": "record_only",
+          "text": "본 공시는 결산배당 결정 공시가 아니며",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "5. 기타 투자판단과 관련한 중요사항"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20251212800679",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212800679&dcmNo=10921138&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "49f677e8f7796c6d7692424213ebb658125fd0290732d5bcc763d8e3c45edb7f",
+      "fiscalCycle": "39",
+      "publishedOn": "2025-12-12",
+      "fields": {
+        "recordDate": {
+          "value": "2025-12-31",
+          "text": "기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "2025-12-31"
+        },
+        "decisionDate": {
+          "value": "2025-12-12",
+          "text": "4. 이사회결의일(결정일) | 2025-12-12",
+          "xpath": "/html/body/div/div/table/tbody/tr[6]",
+          "anchor": "4. 이사회결의일(결정일)"
+        },
+        "recordNotice": {
+          "value": "record_only",
+          "text": "본 공시는 결산배당(현금배당) 결정 공시가 아니며",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "5. 기타 투자판단과 관련한 중요사항"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "vote",
+      "receipt": "20251212801213",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801213&dcmNo=10921946&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "41145d94ab39942b652aeeb3e5e0a47eb21a2cf9b00f4bcb6ee14cf3d5b43be4",
+      "fiscalCycle": "71",
+      "publishedOn": "2025-12-12",
+      "fields": {
+        "voteDate": {
+          "value": "2025-12-31",
+          "text": "1. 기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[1]",
+          "anchor": "2025-12-31"
+        },
+        "votePurpose": {
+          "value": "제71기 정기주주총회 의결권 행사를 위한 권리주주 확정",
+          "text": "3. 설정사유 | 제71기 정기주주총회 의결권 행사를 위한 권리주주 확정",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 설정사유"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "notice",
+      "receipt": "20251212801226",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801226&dcmNo=10921978&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "b3cc4d02ba3ec6da627c479a82f10d6015a15d933612ed55d4d63ddb6ce00164",
+      "fiscalCycle": "71",
+      "publishedOn": "2025-12-12",
+      "fields": {
+        "priorNotice": {
+          "value": "record_planned",
+          "text": "당사는 2025년 사업연도(제71기) 결산 배당 기준일을 2026년 개최 예정인 이사회에서 결정 후 공시할 예정입니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[2]",
+          "anchor": "2. 주요내용"
+        }
+      },
+      "relatedReceipts": [
+        "20240328803465"
+      ]
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20260225800628",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "eb580c2c67f17646f4d8b071b92ef6dcad9890fa7c25b9bd2fb5ea544aa36c12",
+      "fiscalCycle": "71",
+      "publishedOn": "2026-02-25",
+      "fields": {
+        "recordDate": {
+          "value": "2026-03-31",
+          "text": "기준일 | 2026-03-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "2026-03-31"
+        },
+        "decisionDate": {
+          "value": "2026-02-25",
+          "text": "4. 이사회결의일(결정일) | 2026-02-25",
+          "xpath": "/html/body/div/div/table/tbody/tr[6]",
+          "anchor": "4. 이사회결의일(결정일)"
+        },
+        "recordNotice": {
+          "value": "record_only",
+          "text": "본 공시는 결산배당(현금배당) 결정 공시가 아니며",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "5. 기타 투자판단과 관련한 중요사항"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260224801313",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "4739d5d6720b8099b3f6ebfe1c1c4c99df746669611d2288e1ec931948d7fce4",
+      "fiscalCycle": "39",
+      "publishedOn": "2026-02-24",
+      "fields": {
+        "recordDate": {
+          "value": "2025-12-31",
+          "text": "6. 배당기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "2025-12-31"
+        },
+        "perShare": {
+          "value": 50,
+          "text": "3. 1주당 배당금(원) | 보통주식 | 50",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 1195343000,
+          "text": "5. 배당금총액(원) | 1,195,343,000",
+          "xpath": "/html/body/div/div/table/tbody/tr[9]",
+          "anchor": "5. 배당금총액(원)"
+        },
+        "decisionDate": {
+          "value": "2026-02-24",
+          "text": "10. 이사회결의일(결정일) | 2026-02-24",
+          "xpath": "/html/body/div/div/table/tbody/tr[14]",
+          "anchor": "10. 이사회결의일(결정일)"
+        },
+        "plannedMeeting": {
+          "value": "2026-03-26",
+          "text": "9. 주주총회 예정일자 | 2026-03-26",
+          "xpath": "/html/body/div/div/table/tbody/tr[13]",
+          "anchor": "9. 주주총회 예정일자"
+        },
+        "pendingApproval": {
+          "value": "requires_meeting",
+          "text": "상기 내용은 제39기 정기주주총회 승인과정에서 변경될 수 있습니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[19]"
+        }
+      },
+      "relatedReceipts": [
+        "20251212800679"
+      ]
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260225800635",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "519435d77a22fd9e8c88e50ec8ebfd3872b5d0579f98c258ef4ba088a50136b4",
+      "fiscalCycle": "71",
+      "publishedOn": "2026-02-25",
+      "fields": {
+        "recordDate": {
+          "value": "2026-03-31",
+          "text": "6. 배당기준일 | 2026-03-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "2026-03-31"
+        },
+        "perShare": {
+          "value": 1400,
+          "text": "3. 1주당 배당금(원) | 보통주식 | 1,400",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 6664781200,
+          "text": "5. 배당금총액(원) | 6,664,781,200",
+          "xpath": "/html/body/div/div/table/tbody/tr[9]",
+          "anchor": "5. 배당금총액(원)"
+        },
+        "decisionDate": {
+          "value": "2026-02-25",
+          "text": "10. 이사회결의일(결정일) | 2026-02-25",
+          "xpath": "/html/body/div/div/table/tbody/tr[14]",
+          "anchor": "10. 이사회결의일(결정일)"
+        },
+        "plannedMeeting": {
+          "value": "2026-03-26",
+          "text": "9. 주주총회 예정일자 | 2026-03-26",
+          "xpath": "/html/body/div/div/table/tbody/tr[13]",
+          "anchor": "9. 주주총회 예정일자"
+        },
+        "pendingApproval": {
+          "value": "requires_meeting",
+          "text": "상기 내용은 외부감사인의 감사결과 및 주주총회 승인과정에서 변경될 수 있습니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[19]"
+        }
+      },
+      "relatedReceipts": [
+        "20260225800628"
+      ]
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260311800880",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800880&dcmNo=11107787&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "6b55d8f4755cec1dca8930a4a6b7d2b6c61b26d97b528cbecf1b5320b46b4b11",
+      "fiscalCycle": "13",
+      "publishedOn": "2026-03-11",
+      "fields": {
+        "recordDate": {
+          "value": "2025-12-31",
+          "text": "6. 배당기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[10]",
+          "anchor": "2025-12-31"
+        },
+        "perShare": {
+          "value": 500,
+          "text": "3. 1주당 배당금(원) | 보통주식 | 500",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 6588034000,
+          "text": "5. 배당금총액(원) | 6,588,034,000",
+          "xpath": "/html/body/div/div/table/tbody/tr[9]",
+          "anchor": "5. 배당금총액(원)"
+        },
+        "decisionDate": {
+          "value": "2026-03-11",
+          "text": "10. 이사회결의일(결정일) | 2026-03-11",
+          "xpath": "/html/body/div/div/table/tbody/tr[14]",
+          "anchor": "10. 이사회결의일(결정일)"
+        },
+        "plannedMeeting": {
+          "value": "2026-03-26",
+          "text": "9. 주주총회 예정일자 | 2026-03-26",
+          "xpath": "/html/body/div/div/table/tbody/tr[13]",
+          "anchor": "9. 주주총회 예정일자"
+        },
+        "pendingApproval": {
+          "value": "requires_meeting",
+          "text": "상기 내용은 주주총회 승인과정에서 변경될 수 있습니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[19]"
+        }
+      },
+      "relatedReceipts": [
+        "20251211800218"
+      ]
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "result",
+      "receipt": "20260326802440",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+      "fiscalCycle": "39",
+      "publishedOn": "2026-03-26",
+      "fields": {
+        "perShare": {
+          "value": 50,
+          "text": "1주당 배당금(원) | 보통주식 | 기말배당금 | 50",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[17]",
+          "anchor": "1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 1195343000,
+          "text": "배당금총액(원) | 1,195,343,000",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[21]",
+          "anchor": "배당금총액(원)"
+        },
+        "voteDate": {
+          "value": "2025-12-31",
+          "text": "4. 의결권행사기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[39]",
+          "anchor": "2025-12-31"
+        },
+        "meetingDate": {
+          "value": "2026-03-26",
+          "text": "5. 주주총회일자 | 2026-03-26",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[40]",
+          "anchor": "2026-03-26"
+        },
+        "approval": {
+          "value": "가결",
+          "text": "1 | 보통결의 | 제39기 재무제표 승인의 건 | 가결",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[3]",
+          "anchor": "제39기 재무제표 승인의 건"
+        }
+      },
+      "relatedReceipts": [
+        "20251212800679",
+        "20251212800705",
+        "20260224801182",
+        "20260224801313",
+        "20260225004961",
+        "20260225005056",
+        "20260316800944",
+        "20260318001475"
+      ]
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "result",
+      "receipt": "20260326803185",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+      "fiscalCycle": "71",
+      "publishedOn": "2026-03-26",
+      "fields": {
+        "perShare": {
+          "value": 1400,
+          "text": "1주당 배당금(원) | 보통주식 | 기말배당금 | 1,400",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[17]",
+          "anchor": "1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 6664781200,
+          "text": "배당금총액(원) | 6,664,781,200",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[21]",
+          "anchor": "배당금총액(원)"
+        },
+        "voteDate": {
+          "value": "2025-12-31",
+          "text": "4. 의결권행사기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[39]",
+          "anchor": "2025-12-31"
+        },
+        "meetingDate": {
+          "value": "2026-03-26",
+          "text": "5. 주주총회일자 | 2026-03-26",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[40]",
+          "anchor": "2026-03-26"
+        },
+        "approval": {
+          "value": "가결",
+          "text": "1 | 보통결의 | 제71기(2025.01.01~2025.12.31)재무제표(이익잉여금처분계산서(안) 포함) 승인의 건 | 가결",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[3]",
+          "anchor": "제71기(2025.01.01~2025.12.31)재무제표(이익잉여금처분계산서(안) 포함) 승인의 건"
+        }
+      },
+      "relatedReceipts": [
+        "20260225003126",
+        "20260225003274",
+        "20260225800581",
+        "20260225800635"
+      ]
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "result",
+      "receipt": "20260326801137",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+      "fiscalCycle": "13",
+      "publishedOn": "2026-03-26",
+      "fields": {
+        "perShare": {
+          "value": 500,
+          "text": "1주당 배당금(원) | 보통주식 | 기말배당금 | 500",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[17]",
+          "anchor": "1주당 배당금(원)"
+        },
+        "totalWon": {
+          "value": 6588034000,
+          "text": "배당금총액(원) | 6,588,034,000",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[21]",
+          "anchor": "배당금총액(원)"
+        },
+        "voteDate": {
+          "value": "2025-12-31",
+          "text": "4. 의결권행사기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[39]",
+          "anchor": "2025-12-31"
+        },
+        "meetingDate": {
+          "value": "2026-03-26",
+          "text": "5. 주주총회일자 | 2026-03-26",
+          "xpath": "/html/body/div/div/table[1]/tbody/tr[40]",
+          "anchor": "2026-03-26"
+        },
+        "approval": {
+          "value": "가결",
+          "text": "1 | 보통결의 | 제13기(2025.01.01~2025.12.31) 재무제표(제2호 의안: 정관 일부 변경의 건이익잉여금처분계산서(안) 포함) 승인의 건 | 가결",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[3]",
+          "anchor": "제13기(2025.01.01~2025.12.31) 재무제표(제2호 의안: 정관 일부 변경의 건이익잉여금처분계산서(안) 포함) 승인의 건"
+        }
+      },
+      "relatedReceipts": [
+        "20260311003926",
+        "20260311800770",
+        "20260311800880"
+      ]
+    }
+  ]
+}
