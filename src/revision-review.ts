@@ -7,14 +7,18 @@ export type AttachmentProof = {
   initialMenu: RevisionSource; currentMenu: RevisionSource; initialCount: number; currentCount: number;
   postedOn?: string; sameDayAmbiguous?: boolean; viewer?: RevisionSource; assetUrl?: string; assetSha256?: string;
 };
+type RevisionSupportingRow = {
+  field: string; label: string; correction: RevisionSource; correctedBody: RevisionSource; initialBody?: RevisionSource;
+};
 export type RevisionChange = {
   field: string; order?: string; reason: string; before: string; after: string;
   scope?: "separate_financial_notes" | "business_suspension" | "facility_investment" | "treasury_attachment" | "treasury_body" |
-    "executive_pay_total";
+    "executive_pay_total" | "business_purpose";
   displayBefore?: string; displayAfter?: string;
   state: "verified_addition" | "verified_update" | "verified_attachment" | "unconfirmed"; table: RevisionSource;
   initialBody?: NoteSource | null; correctedBody?: NoteSource | null;
   attachment?: AttachmentProof;
+  supportingRows?: RevisionSupportingRow[];
 };
 export type FilingRevision = {
   candidateId: string; company: "ckd" | "hold" | "kb"; receipt: string; title: string;
@@ -39,7 +43,7 @@ export const reviewFilterNames = {
 type ReviewFilter = keyof typeof reviewFilterNames;
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
 export type RevisionEvidenceQuery = RevisionReviewLocation & {
-  reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean; payTotal?: boolean;
+  reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean; payTotal?: boolean; businessPurpose?: boolean;
   publicationDates?: string[] | null; preferLatest?: boolean;
 };
 
@@ -120,7 +124,8 @@ export function findRevisionEvidence(snapshot: RevisionSnapshot, query: Revision
     (!query.suspension || item.evidence.changes.some(change => change.scope === "business_suspension") ||
       item.title.replaceAll(" ", "").includes("주요사항보고서(영업정지)")) &&
     (!query.investment || item.evidence.changes.some(change => change.scope === "facility_investment")) &&
-    (!query.payTotal || item.evidence.changes.some(change => change.scope === "executive_pay_total")));
+    (!query.payTotal || item.evidence.changes.some(change => change.scope === "executive_pay_total")) &&
+    (!query.businessPurpose || item.evidence.changes.some(change => change.scope === "business_purpose")));
   if (query.preferLatest && matches.length > 1 && new Set(matches.map(item => item.evidence.initialReceipt)).size === 1) {
     return matches.sort((a, b) => b.receipt.localeCompare(a.receipt)).slice(0, 1);
   }
@@ -190,19 +195,25 @@ function change(value: unknown, receipt: string, previous: string, first: string
       (value.order !== undefined && !string(value.order)) ||
       (value.scope !== undefined &&
         !["separate_financial_notes", "business_suspension", "facility_investment", "treasury_attachment", "treasury_body",
-          "executive_pay_total"].includes(String(value.scope))) ||
+          "executive_pay_total", "business_purpose"].includes(String(value.scope))) ||
       (value.displayBefore !== undefined && !string(value.displayBefore)) ||
       (value.displayAfter !== undefined && !string(value.displayAfter)) ||
       !source(value.table, receipt) ||
       (value.initialBody != null && !note(value.initialBody, previous)) ||
       (value.correctedBody != null && !note(value.correctedBody, receipt)) ||
       (value.attachment !== undefined && (value.scope !== "treasury_attachment" || !attachment(value.attachment, receipt, first)))) return false;
+  if (value.supportingRows !== undefined && (value.scope !== "business_purpose" || !Array.isArray(value.supportingRows) ||
+      !value.supportingRows.every(row => object(row) && string(row.field) && string(row.label) &&
+        source(row.correction, receipt) && source(row.correctedBody, receipt) &&
+        (row.initialBody === undefined || source(row.initialBody, previous))) ||
+      new Set(value.supportingRows.map(row => row.field)).size !== value.supportingRows.length)) return false;
   if (value.state === "verified_addition") {
     return object(value.initialBody) && object(value.correctedBody) &&
       value.initialBody.hasBody === false && value.correctedBody.hasBody === true;
   }
   if (value.state === "verified_update") {
-    return (value.scope === "business_suspension" || value.scope === "facility_investment" || value.scope === "executive_pay_total") &&
+    return (value.scope === "business_suspension" || value.scope === "facility_investment" || value.scope === "executive_pay_total" ||
+      value.scope === "business_purpose") &&
       object(value.initialBody) && object(value.correctedBody) &&
       value.initialBody.hasBody === true && value.correctedBody.hasBody === true;
   }
@@ -244,7 +255,8 @@ function filing(value: unknown, through: string): value is FilingRevision {
   }
   const previous = object(prior) && string(prior.receipt) ? prior.receipt : initialReceipt;
   return changes.every(item => change(item, receipt, previous, initialReceipt)) &&
-    (Boolean(prior) || changes.every(item => item.state !== "verified_update" || item.scope === "executive_pay_total")) &&
+    (Boolean(prior) || changes.every(item => item.state !== "verified_update" ||
+      item.scope === "executive_pay_total" || item.scope === "business_purpose")) &&
     (value.state !== "ready" || changes.every(item => item.state !== "unconfirmed"));
 }
 

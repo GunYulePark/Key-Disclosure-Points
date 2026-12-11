@@ -114,7 +114,9 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
   const showsBodyExcerpt = (change: FilingRevision["evidence"]["changes"][number]) =>
-    change.scope === "business_suspension" || change.scope === "facility_investment" || change.scope === "executive_pay_total";
+    change.scope === "business_suspension" || change.scope === "facility_investment" || change.scope === "executive_pay_total" ||
+    change.scope === "business_purpose";
+  const supportingRows = item.evidence.changes.flatMap(change => change.supportingRows ?? []);
   const holdings = item.receipt === "20261012000414";
   return <>
     <div className="revision-filing-links">
@@ -173,6 +175,16 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
         </tr>)}</tbody>
       </table>
     </div>
+    {supportingRows.length > 0 && <details className="change-case-details">
+      <summary>변경 사항별 원문</summary>
+      <ul className="change-tasks">{supportingRows.map(row => <li key={row.field}>
+        <h4>{row.label}</h4>
+        <p>{row.correctedBody.excerpt}</p>
+        {row.initialBody && <Original title="최초 본문" original={row.initialBody}/>}
+        <Original title="정정신고의 상세 항목" original={row.correction}/>
+        <Original title="정정 후 본문" original={row.correctedBody}/>
+      </li>)}</ul>
+    </details>}
     {investmentDeadline && <div className="chat-note">
       <p>공시의 투자 종료 예정일 {investmentDeadline.date} · 실제 준공·투자 완료는 미확인</p>
       <Original title="투자기간 종료일 원문" original={investmentDeadline.source}/>

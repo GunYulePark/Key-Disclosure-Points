@@ -1044,6 +1044,14 @@ node --test tests/disclosure-cutoff.test.mjs tests/milestone-chat.test.mjs
 
 Python 개발 환경에 lxml이 있어야 한다. 공식 본문선택과 파일 해시를 먼저 대조한 뒤 보고기간과 표 셀을 검증한다. 자산 실제값·가정·판본별 질문은 로컬 작업 캐시에 있다. [종근당 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001376) · [종근당홀딩스 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001530) · [경보제약 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001475)
 
+## 종근당 2023년 반기 사업목적 공시 정정
+
+금감원은 2023년 6월 28일 제3-7-2조 신설을 공지했다. 시행일은 6월 30일이며 2023년 반기보고서부터 적용했다. 10월 31일 배포하고 11월 1일 조간으로 보도한 반기보고서 점검 결과는 기재 미흡 기업에 결과와 모범사례를 안내할 계획을 설명한다. [DART 개정 공지](https://dart.fss.or.kr/info/selectGuide.do?seqno=386) · [신구대비표 PDF 4쪽](https://eiec.kdi.re.kr/policy/callDownload.do?num=240188&filenum=1#page=4) · [중점점검 보도자료](https://eiec.kdi.re.kr/policy/materialView.do?num=244147)
+
+종근당 8월 11일 접수 `20230811001977`과 11월 14일 접수 `20231114001135`를 대조했다. 회사는 중간점검 결과 정정요구 사항을 추가했다고 기재했다. 투자와 자금소요액은 영업비밀 사유로 생략한다고 썼고, 사업 연관성과 위약금·계약해지 위험을 추가했다. 기존 용역 종료, 작성 기준일 현재 1년 내 추진 예정사항 없음, 추가 인력 확보 계획 미정을 각각 확인했다. 투자금액과 개별 정정요구 공문은 미확인이다. [종근당 최초 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230811001977) · [종근당 정정 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231114001135)
+
+정정신고에 붙은 정정 전후 부분을 각 최초·정정 본문의 사업목적 절 전체와 대조했다. 투자 생략 사유, 기존 사업 연관성, 위험, 추진계획, 인력의 구절에는 별도 원문 위치를 둔다. 기존 공개 인덱스에서 3개, 보완 후 9개 질문이 통과했다. 근거가 있는 6개는 상위 5개에서 모두 찾았다. `node scripts/evaluate-public-review.mjs .local/older-corrections-2026-12-12/business-suite.json 4188`로 이 PC에서 재현한다.
+
 ## 종근당 2022년 임원 보수 정정의 원문 대조
 
 2023년 3월 14일 최초 사업보고서와 3월 16일 정정본의 이사·감사 전체 보수총액은 각각 1,291백만원과 1,719백만원이다. 인원은 8명으로 같고 1인당 평균 기재액은 161백만원에서 215백만원으로 바뀌었다. 정정표는 단순오기로 기재했다. 정정신고의 최초제출일은 `2023년 03년 14일`로 적혀 있어, DART의 최초 접수일 2023.03.14와 함께 표시한다. [정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20230316000376?company=ckd)

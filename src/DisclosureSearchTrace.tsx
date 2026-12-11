@@ -33,6 +33,9 @@ const fieldLabel: Record<string, string> = {
   investment_note: "투자판단 참고사항", treasury_attachment: "자기주식보고서 첨부", treasury_body: "주식의 총수 등",
   separate_note: "별도 재무제표 주석", related_date: "관련 공시 제출일", planned_end: "투자 종료 예정일",
   pay_total: "이사·감사 전체의 보수총액", initial_date_notation: "최초제출일 원문 표기",
+  business_purpose: "정관상 사업목적 추가 현황", business_funding: "투자와 자금소요액",
+  business_relation: "기존 사업과의 연관성", business_risk: "주요 위험",
+  business_outlook: "향후 추진계획", business_staff: "조직 및 인력 확보 계획",
 };
 
 function safePassage(passage: Passage, rowLinks: boolean) {

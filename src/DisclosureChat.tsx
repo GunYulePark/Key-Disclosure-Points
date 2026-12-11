@@ -383,19 +383,22 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const decision = reviewDisclosureDecision(scope, sources);
   const filingTopic = revisionFilingTopic(cutoff.text);
   const payTotal = filingTopic === "pay_total";
+  const businessPurpose = filingTopic === "business_purpose";
   const needsCollectedRevision = !decision || (scope.correctionConflictLookup && !decision.evidenceIds.length) ||
-    (payTotal && !decision.details.some(detail => detail.source));
+    ((payTotal || businessPurpose) && !decision.details.some(detail => detail.source));
   if (RevisionChatAnswer && !central && needsCollectedRevision && !scope.correctionHistoryLookup &&
       !scope.externalCompanies.length && scope.receipts.length <= 1 && (cutoff.state === "dated" || cutoff.state === "none") &&
-      (/정정표|정정본|정정\s*(?:공시|내역|이력|항목)|내용.{0,8}정정/u.test(cutoff.text) || payTotal && /정정/u.test(cutoff.text))) {
+      (/정정표|정정본|정정\s*(?:공시|내역|이력|항목)|내용.{0,8}정정/u.test(cutoff.text) ||
+        (payTotal || businessPurpose) && /정정/u.test(cutoff.text))) {
     const company = scope.correctionIssuer ?? (scope.companies.length === 1 ? scope.companies[0] : undefined);
     const periods: Record<string, string> = {"사업": "12-31", "반기": "06-30", "1분기": "03-31", "3분기": "09-30"};
     const reportPeriod = scope.periods.length === 1 ? periods[scope.periods[0]] : undefined;
     const suspension = filingTopic === "suspension";
     const investment = filingTopic === "investment";
     const reportYear = reportPeriod ? /(?<!\d)(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1] : undefined;
-    if (scope.receipts.length === 1 && (scope.companies.length <= 1 || company) || company && (reportPeriod || suspension || investment || payTotal)) {
-      const query: RevisionEvidenceQuery = {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension, investment, payTotal,
+    if (scope.receipts.length === 1 && (scope.companies.length <= 1 || company) ||
+        company && (reportPeriod || suspension || investment || payTotal || businessPurpose)) {
+      const query: RevisionEvidenceQuery = {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension, investment, payTotal, businessPurpose,
         publicationDates: revisionPublicationScope(cutoff.text), preferLatest: asksForLatestRevision(cutoff.text),
         asOf: cutoff.state === "dated" ? cutoff.date : undefined};
       return <Suspense fallback={<p role="status">정정 원문을 여는 중입니다.</p>}><RevisionChatAnswer key={question} question={question} query={query}/></Suspense>;

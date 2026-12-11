@@ -10,7 +10,8 @@ import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, 
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
-  'treasury_body','separate_note','related_date','planned_end','pay_total','initial_date_notation']);
+  'treasury_body','separate_note','related_date','planned_end','pay_total','initial_date_notation',
+  'business_purpose','business_funding','business_relation','business_risk','business_outlook','business_staff']);
 const roles = {
   correction_table:'정정사항', previous_body:'직전 공시 본문', corrected_body:'정정 공시 본문',
   related_date:'관련 공시 제출일', planned_end:'투자 종료 예정일',
@@ -72,6 +73,16 @@ const store = localPublicIndex('revision',validateRevisionCorpus,errors);
 export const revisionIndexFile = store.path;
 
 function requestFields(question, missingClaims) {
+  if (revisionFilingTopic(question) === 'business_purpose') {
+    const details = [
+      ['business_funding', /영업\s*비밀|투자\s*(?:금액|규모|소요액)|자금\s*(?:조달|소요액)|투자\s*회수/u],
+      ['business_relation', /기존\s*사업.{0,12}(?:연관|관련)/u],
+      ['business_risk', /위험|위약금|계약\s*해지/u],
+      ['business_outlook', /추진\s*(?:계획|예정)|1\s*년\s*이내/u],
+      ['business_staff', /인력|조직\s*(?:구성|확보)/u],
+    ].filter(([, pattern]) => pattern.test(question)).map(([field]) => field);
+    return details.length ? details : ['business_purpose'];
+  }
   const found = [];
   if (/향후\s*대책|대응|(?:일시|본)\s*집행정지|(?<!\d)5\s*(?:번|\.(?!\d))/u.test(question)) found.push('response');
   if (/영업\s*정지\s*영향|(?<!\d)6\s*(?:번|\.(?!\d))/u.test(question)) found.push('impact');
@@ -112,9 +123,9 @@ function restrictRevisions(chunks, scope, question, asOf, requested) {
     matchesRevisionPublication(row.revisionOn, publication) &&
     (topic !== 'suspension' || /영업\s*정지/u.test(row.title)) &&
     (topic !== 'investment' || /신규\s*시설\s*투자/u.test(row.title)));
-  if (topic === 'pay_total') {
-    const payRevisions = new Set(eligible.filter(row => row.field === 'pay_total').map(row => row.revision));
-    return eligible.filter(row => payRevisions.has(row.revision));
+  if (topic === 'pay_total' || topic === 'business_purpose') {
+    const relevant = new Set(eligible.filter(row => row.field === topic).map(row => row.revision));
+    return eligible.filter(row => relevant.has(row.revision));
   }
   if (scope.receipts.length || !requested.length) return eligible;
   const available = eligible.filter(row => requested.includes(row.field));

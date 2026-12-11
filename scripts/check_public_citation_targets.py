@@ -124,7 +124,7 @@ def audit(records):
             if sha256(raw).hexdigest() != digest:
                 raise ValueError(f"citation_original_changed: {path.name}")
             root = parse_html(raw)
-            blocks = root.xpath('//tr[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
+            blocks = root.xpath('//tr[not(.//tr)]|//tr[.//tr]/td[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
             documents[path, digest] = root, [(root.getroottree().getpath(node), block_text(node)) for node in blocks]
         root, blocks = documents[path, digest]
         positions = (xpath, *supporting)

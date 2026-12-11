@@ -63,6 +63,11 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     } else {
       report.push(...source(previous ? "직전 공시 본문" : "최초 공시 본문", change.initialBody), ...source("정정 공시 본문", change.correctedBody));
     }
+    for (const row of change.supportingRows ?? []) {
+      report.push(`- ${plain(row.label)}`);
+      if (row.initialBody) report.push(...source("최초 본문", row.initialBody));
+      report.push(...source("정정신고 상세", row.correction), ...source("정정 후 본문", row.correctedBody));
+    }
     report.push("");
   }
   if (evidence.referenceDateMismatch) report.push("## 관련 공시 제출일", "",

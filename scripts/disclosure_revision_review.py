@@ -9,7 +9,7 @@ from hashlib import sha256
 import json
 import os
 import re
-from urllib.parse import parse_qs, quote, urljoin, urlsplit
+from urllib.parse import parse_qs, quote, urldefrag, urljoin, urlsplit
 from tempfile import NamedTemporaryFile
 
 from check_rag_parsing import local_path
@@ -40,6 +40,15 @@ INVESTMENT_FIELDS = {"2.투자내역-투자금액(원)": "투자금액(원)", "2
 ATTACHMENT_FIELD = "[첨부]자기주식보고서"
 TREASURY_FIELD = "I.회사의개요-4.주식의총수등"
 PAY_TOTAL_FIELD = "VIII.임원및직원등에관한사항2.임원의보수등<이사ㆍ감사전체의보수현황>"
+BUSINESS_PURPOSE_FIELD = "I.회사의개요5.정관에관한사항다.정관상사업목적추가현황표"
+BUSINESS_PURPOSE_HEADING = "다.정관상사업목적추가현황표"
+BUSINESS_PURPOSE_DETAILS = {
+    "business_funding": ("투자와 자금소요액", "해당 사항은 영업비밀 사항으로 공시기준에 따라 기재를 생략합니다."),
+    "business_relation": ("기존 사업과의 연관성", "추후 연속생산 도입까지 고려한 QbD 원천기술을 부분 확보할 수 있습니다."),
+    "business_risk": ("주요 위험", "위약금(지체상금, 하자보수보증금) 및 계약해지의 위험이 있습니다."),
+    "business_outlook": ("향후 추진계획", "보고서 작성 기준일 현재, 1년 이내 추진 예정사항은 없으며"),
+    "business_staff": ("조직 및 인력 확보 계획", "추가확보 계획 미정"),
+}
 LEGACY_MONTH_NOTATION = re.compile(r"(20\d{2})년\s*(\d{1,2})년\s*(\d{1,2})일")
 
 
@@ -91,6 +100,14 @@ def row_anchor(cells, rows):
     return {}
 
 
+def correction_row_anchor(cells, rows):
+    if compact(cells[0]) == PAY_TOTAL_FIELD:
+        caption = "이사ㆍ감사 전체의 보수현황"
+        if sum(caption in " ".join(other) for _, other in rows) == 1:
+            return {"anchor": caption}
+    return row_anchor(cells, rows)
+
+
 def read_revision_statement(raw, url, report, initial_date, revised_date):
     root = parse_html(raw)
     blocks = [words(node) for node in root.xpath("./body/p | ./body/table") if words(node)]
@@ -128,7 +145,7 @@ def read_revision_statement(raw, url, report, initial_date, revised_date):
     table = header.xpath("ancestor::table[1]")[0]
     changes = [
         {**dict(zip(columns, cells, strict=True)), "table": proof(url, raw, row, " | ".join(cells),
-                        **row_anchor(cells, rows))}
+                        **correction_row_anchor(cells, rows))}
         for row, cells in rows if row is not header and len(cells) == len(columns) and
         row.xpath("ancestor::table[1]")[0] is table and all(cells)
     ]
@@ -328,6 +345,63 @@ def pay_total_comparison(item, correction_raw, initial_sections, corrected_secti
             "displayBefore": display(old_table), "displayAfter": display(new_table)}
 
 
+def business_purpose_comparison(item, correction_raw, initial_sections, corrected_sections, request):
+    def blocks(raw):
+        return [node for node in parse_html(raw).xpath("./body/p | ./body/table") if words(node)]
+
+    def purpose(nodes):
+        heading = unique(node for node in nodes if compact(words(node)) == BUSINESS_PURPOSE_HEADING)
+        if heading is None:
+            raise ValueError("business_purpose_section_unavailable")
+        return nodes[nodes.index(heading):]
+
+    def signature(nodes):
+        return tuple(compact(words(node)) for node in nodes)
+
+    def original(sections):
+        section = unique(node for node in sections if compact(node["text"]) == "5.정관에관한사항")
+        if section is None:
+            raise ValueError("report_business_purpose_unavailable")
+        url = viewer_url(section)
+        raw = request(url)
+        return url, raw, purpose(blocks(raw))
+
+    def locate(nodes, url, raw, snippet):
+        match = unique(node for node in nodes if node.tag == "p" and snippet in words(node))
+        if match is None:
+            raise ValueError("business_purpose_evidence_unavailable")
+        return {**proof(url, raw, match, snippet, anchor=snippet), "hasBody": True, "tableRows": 0}
+
+    statement = blocks(correction_raw)
+    before = unique(node for node in statement if node.tag == "p" and compact(words(node)).endswith("정정전"))
+    after = unique(node for node in statement if node.tag == "p" and compact(words(node)).endswith("정정후"))
+    if before is None or after is None or statement.index(before) >= statement.index(after):
+        raise ValueError("business_purpose_correction_parts_unavailable")
+    old_statement = purpose(statement[statement.index(before) + 1:statement.index(after)])
+    new_statement = purpose(statement[statement.index(after) + 1:])
+    first_url, first_raw, old_body = original(initial_sections)
+    current_url, current_raw, new_body = original(corrected_sections)
+    if signature(old_statement) != signature(old_body) or signature(new_statement) != signature(new_body):
+        raise ValueError("business_purpose_statement_body_mismatch")
+    introduced = ("신규사업과관련된투자및예상자금소요액", "기존사업과의연관성", "주요위험")
+    old_text, new_text = "".join(signature(old_body)), "".join(signature(new_body))
+    if not all(heading not in old_text and heading in new_text for heading in introduced):
+        raise ValueError("business_purpose_additions_unconfirmed")
+    old_plan = locate(old_body, first_url, first_raw, "기존 수행 완료한 용역과제 이외에")
+    new_plan = locate(new_body, current_url, current_raw, BUSINESS_PURPOSE_DETAILS["business_outlook"][1])
+    supporting = []
+    statement_url = urldefrag(item["table"]["url"])[0]
+    for field, (label, snippet) in BUSINESS_PURPOSE_DETAILS.items():
+        supporting.append({"field": field, "label": label,
+                           "correctedBody": locate(new_body, current_url, current_raw, snippet),
+                           "correction": locate(new_statement, statement_url, correction_raw, snippet),
+                           **({"initialBody": old_plan} if field == "business_outlook" else {})})
+    return {**item, "state": "verified_update", "scope": "business_purpose",
+            "initialBody": old_plan, "correctedBody": new_plan, "supportingRows": supporting,
+            "displayBefore": "사업목적과 추가일, 추진현황, 향후 과제 참여 검토 기재",
+            "displayAfter": "투자와 자금소요액 항목(영업비밀 사유로 금액 생략), 기존 사업 연관성, 주요 위험과 구체화한 추진계획 기재"}
+
+
 def enrich_rows(rows, initial_sections, corrected_sections, pair, request, correction_raw, period_end):
     for item in rows:
         field = compact(item["field"])
@@ -343,6 +417,11 @@ def enrich_rows(rows, initial_sections, corrected_sections, pair, request, corre
             pay = reachable(lambda: pay_total_comparison(item, correction_raw, initial_sections, corrected_sections,
                                                          period_end, request))
             yield pay if pay else {**item, "state": "unconfirmed", "scope": "executive_pay_total"}
+            continue
+        if field == BUSINESS_PURPOSE_FIELD:
+            purpose = reachable(lambda: business_purpose_comparison(item, correction_raw, initial_sections,
+                                                                   corrected_sections, request))
+            yield purpose if purpose else {**item, "state": "unconfirmed", "scope": "business_purpose"}
             continue
         match = SEPARATE_NOTE.fullmatch(field)
         if not match:

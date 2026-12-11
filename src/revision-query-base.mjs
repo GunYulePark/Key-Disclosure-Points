@@ -36,6 +36,7 @@ export function asksForLatestRevision(question) {
 
 export function revisionFilingTopic(question) {
   if (/영업\s*정지|품목\s*허가\s*취소/u.test(question)) return 'suspension';
+  if (/정관(?:상)?[^.?!]{0,10}사업\s*목적|사업\s*목적\s*추가|신규?\s*사업\s*공시/u.test(question)) return 'business_purpose';
   if (/신규\s*시설\s*투자|시설\s*투자|adc\s*공장/iu.test(question)) return 'investment';
   if (/보수\s*총액|임원(?:의)?\s*보수|1\s*인당\s*평균\s*보수/u.test(question)) return 'pay_total';
 }
@@ -45,6 +46,7 @@ export const revisionUnconfirmedLabels = {
   merits_ruling: '본안 판결·효력정지 최종 종료일',
   responsibility: '기재 누락 담당자·책임 소재',
   actual_treasury_attachment: '지정 접수의 첨부 원본',
+  business_actual_investment: '실제 투자금액·예상 자금소요액',
 };
 
 export function unsupportedRevisionClaims(question) {
@@ -56,5 +58,8 @@ export function unsupportedRevisionClaims(question) {
   if (/(?:누가|누구|어느\s*담당자).{0,18}(?:누락|실수|책임)|책임\s*소재/u.test(question)) claims.push('responsibility');
   if (/자기\s*주식\s*보고서/u.test(question) && /실제.{0,8}첨부|첨부\s*(?:파일|목록|증빙)|다운로드/u.test(question))
     claims.push('actual_treasury_attachment');
+  if (revisionFilingTopic(question) === 'business_purpose' &&
+      /실제\s*투자|투자\s*(?:금액|규모)|(?:예상\s*)?자금\s*소요액/u.test(question))
+    claims.push('business_actual_investment');
   return claims;
 }

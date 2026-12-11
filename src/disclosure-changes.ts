@@ -61,6 +61,34 @@ const ckdDividendCharterClause = evidence("DART 종근당 제11기 정기주총 
   dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228007657&dcmNo=9675889&eleId=15&offset=32084&length=969976&dtd=dart3.xsd",
     "이 회사는 이사회 결의로 제1항의 배당을 받을 수 있는 주주를 확정하기 위한 기준일을 정할 수 있으며"));
 
+const businessPurposeForm = evidence("금감원 제3-7-2조 신구대비표", "보도자료 PDF 4쪽 · 사업목적 제3항",
+  "해당 사업의 내용과 전망에 관하여 아래의 내용을 포함하여 기재한다.",
+  "https://eiec.kdi.re.kr/policy/callDownload.do?num=240188&filenum=1#page=4");
+const ckdPurposeOriginalUrl = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230811001977&dcmNo=9384350&eleId=8&offset=82489&length=14201&dtd=dart3.xsd";
+const ckdPurposeCorrectedUrl = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20231114001135&dcmNo=9495702&eleId=10&offset=89413&length=14948&dtd=dart3.xsd";
+const ckdPurposeOldPlan = evidence("DART 종근당 2023년 반기 최초본", "5. 정관에 관한 사항 · 4) 향후 추진계획",
+  "기존 수행 완료한 용역과제 이외에 향후 규제 변화에 따른 다양한 용역과제의 사업성을 검토하여 참여 예정입니다.",
+  dividendRowUrl(ckdPurposeOriginalUrl, "기존 수행 완료한 용역과제 이외에"));
+const ckdPurposeOldSection = evidence("DART 종근당 2023년 반기 최초본", "5. 정관에 관한 사항 · 다. 정관상 사업목적 추가 현황표",
+  "다. 정관상 사업목적 추가 현황표",
+  dividendRowUrl(ckdPurposeOriginalUrl, "다. 정관상 사업목적 추가 현황표"));
+const ckdPurposeFunding = evidence("DART 종근당 반기 정정본", "5. 정관에 관한 사항 · 3. 신규사업 투자 및 예상 자금소요액",
+  "해당 사항은 영업비밀 사항으로 공시기준에 따라 기재를 생략합니다.",
+  dividendRowUrl(ckdPurposeCorrectedUrl, "해당 사항은 영업비밀 사항으로 공시기준에 따라 기재를 생략합니다."));
+const ckdPurposeRelation = evidence("DART 종근당 반기 정정본", "5. 정관에 관한 사항 · 5. 기존 사업과의 연관성",
+  "추후 연속생산 도입까지 고려한 QbD 원천기술을 부분 확보할 수 있습니다.",
+  dividendRowUrl(ckdPurposeCorrectedUrl, "추후 연속생산 도입까지 고려한 QbD 원천기술을 부분 확보할 수 있습니다."));
+const ckdPurposeRisk = evidence("DART 종근당 반기 정정본", "5. 정관에 관한 사항 · 6. 주요 위험",
+  "위약금(지체상금, 하자보수보증금) 및 계약해지의 위험이 있습니다.",
+  dividendRowUrl(ckdPurposeCorrectedUrl, "위약금(지체상금, 하자보수보증금) 및 계약해지의 위험이 있습니다."));
+const ckdPurposePlan = evidence("DART 종근당 반기 정정본", "5. 정관에 관한 사항 · 7. 향후 추진계획",
+  "보고서 작성 기준일 현재, 1년 이내 추진 예정사항은 없으며",
+  dividendRowUrl(ckdPurposeCorrectedUrl, "보고서 작성 기준일 현재, 1년 이내 추진 예정사항은 없으며"));
+const ckdPurposeRequest = evidence("DART 종근당 정정신고", "3. 정정사항 · 정관상 사업목적 추가 현황표",
+  "중간점검 결과 정정요구 사항 추가 기재",
+  dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20231114001135&dcmNo=9495702&eleId=1&offset=735&length=6401&dtd=dart3.xsd",
+    "중간점검 결과 정정요구 사항 추가 기재"));
+
 function treasuryRatioEditionEvidence(receipt: string) {
   const rows = treasuryRatioOriginals(receipt);
   const table = rows?.stock_ratio;
@@ -471,6 +499,50 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     stepLabels: ["종전 공시", "개정 양식", "개정 후 공시", "표결 근거"],
     followUp: "의안별 집계표에서 분모와 주식수를 확인한다. 결과 공시의 비율과 정기보고서에 기재할 주식수가 일치하는지 대조한다.",
     detailHref: "#chat",
+  },
+  {
+    id: "ckd-business-purpose",
+    topic: "종근당 사업목적 정정",
+    company: "종근당 · 2023년 반기보고서",
+    title: "사업목적 추가 공시의 투자·위험·계획 보완",
+    status: "2023.11.14 · 정정 반영",
+    notices: [
+      {date: "2023-06-28", title: "금감원 기업공시서식 개정 공지",
+        detail: "6월 30일부터 사업목적을 추가한 경우의 진행경과를 새 서식에 기재한다. 2023년 반기보고서부터 적용했다.",
+        evidence: [evidence("DART 개정 공지", "2023.06.28 게시 · 시행 2023.06.30",
+          "기업공시서식 작성기준(2023.6.30. 시행)", "https://dart.fss.or.kr/info/selectGuide.do?seqno=386"),
+          businessPurposeForm]},
+      {date: "2023-10-31", title: "금감원 반기보고서 중점점검 결과 배포",
+        detail: "11월 1일 조간 자료에서 미흡 기업에 점검 결과와 모범사례를 안내해 다음 정기보고서 보완을 요청할 계획을 밝혔다.",
+        evidence: [evidence("금감원 중점점검 결과", "PDF 1~3쪽 · 배포 10.31 · 조간 11.1",
+          "신사업 진행상황 공시 점검 및 사업진행 실태분석 결과",
+          "https://eiec.kdi.re.kr/policy/callDownload.do?num=244147&filenum=1#page=1")]},
+    ],
+    stepLabels: ["검토할 문제", "당시 적용 서식", "최초 공시", "정정 공시"],
+    steps: [
+      {title: "사업목적에 추가한 사업의 후속 항목 확인",
+        detail: "종근당은 2023년 반기보고서의 신사업 관련 내용을 정정했다. 투자와 자금소요액, 기존 사업 연관성, 주요 위험, 향후 계획에 어떤 내용이 더해졌는지 확인한다."},
+      {title: "사업목적 기재 조항 신설",
+        detail: "제3-7-2조는 사업목적의 변경 내용과 추가한 사업의 추진현황·위험·향후 계획을 기재하도록 했다.",
+        evidence: [businessPurposeForm]},
+      {title: "2023.08.11 · 추진현황과 향후 참여 검토 기재",
+        detail: "최초 반기보고서는 용역 수행과 비상용화로 인한 매출 미발생을 기재했다. 향후 다른 용역의 사업성을 검토해 참여할 예정이라고 설명했다.",
+        evidence: [ckdPurposeOldPlan]},
+      {title: "2023.11.14 · 중간점검 후 항목 보완",
+        detail: "정정신고는 중간점검 결과에 따른 추가 기재라고 밝혔다. 투자 항목에는 영업비밀 사유의 생략을 표시했다. 개별 정정요구 공문은 미확인이다.",
+        evidence: [ckdPurposeRequest, ckdPurposeFunding]},
+    ],
+    comparison: {editions: ["2023.08.11 · 최초 반기보고서", "2023.11.14 · 정정 반기보고서"], rows: [
+      {label: "투자와 자금소요액", before: {text: "별도 항목 미기재", evidence: [ckdPurposeOldSection]},
+        after: {text: "항목 추가 · 영업비밀 사유로 금액 등 기재 생략", evidence: [ckdPurposeFunding]}},
+      {label: "기존 사업 연관성·주요 위험", before: {text: "두 항목 미기재", evidence: [ckdPurposeOldSection]},
+        after: {text: "연속생산과의 연관성과 용역계약상 위약금·해지 위험 기재", evidence: [ckdPurposeRelation, ckdPurposeRisk]}},
+      {label: "향후 추진계획", before: {text: "향후 용역 참여 검토", evidence: [ckdPurposeOldPlan]},
+        after: {text: "용역 종료와 작성 기준일로부터 1년 이내 예정사항 없음 기재", evidence: [ckdPurposePlan]}},
+    ]},
+    followUp: "사업목적 추가일, 실제 추진 경과와 향후 일정을 구분해 작성한다. 구체적 금액을 확인할 근거가 없으면 회사가 공개한 기재 생략 사유를 확인한다.",
+    reviewReceipt: "20231114001135",
+    detailHref: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231114001135",
   },
   {
     id: "compensation",
