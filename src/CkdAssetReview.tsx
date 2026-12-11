@@ -1,5 +1,7 @@
 import {useState} from "react";
 import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeetingScenario} from "./ckd-asset-review";
+import {groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
+import type {ChatCompany} from "./disclosure-library";
 
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
 
@@ -29,25 +31,45 @@ function MeetingScenario() {
 }
 
 export default function CkdAssetReview() {
-  const {annual, quarter, approval, reviewedOn} = ckdAssetReview;
+  const [company, setCompany] = useState<ChatCompany>("ckd");
+  const [asOf, setAsOf] = useState(groupAssetCheckedThrough);
+  const {annual, quarter, approval} = groupAssetEvidence(company, asOf);
   const rows = [
-    {name: "2025년 사업연도 말", ...annual, use: "결산 자산 · 승인일 확인"},
-    {name: "2026년 3분기 말", ...quarter, use: "준비 일정 참고"},
+    {name: "2025년 사업연도 말", periodEnd: "2025-12-31", report: annual, annual: true},
+    {name: "2026년 3분기 말", periodEnd: "2026-09-30", report: quarter, annual: false},
   ];
   return <section className="change-conflict" aria-labelledby="ckd-asset-review-title">
     <div className="change-conflict-heading">
-      <h3 id="ckd-asset-review-title">종근당 별도 자산과 결산 승인 근거</h3>
-      <span>확인 기준일 {reviewedOn}</span>
+      <h3 id="ckd-asset-review-title">회사별 자산총계와 결산 승인 근거</h3>
+      <span>확인 기준일 {groupAssetCheckedThrough}</span>
     </div>
-    <div className="change-conflict-table change-asset-table" role="region" aria-label="결산과 분기의 별도 자산총액" tabIndex={0}>
-      <table><thead><tr><th scope="col">보고기간</th><th scope="col">별도 자산총액</th><th scope="col">2조원까지 차이</th><th scope="col">적용과 원문</th></tr></thead>
+    <div className="change-review-fields change-asset-fields">
+      <label>제출회사<select value={company} onChange={event => setCompany(event.target.value as ChatCompany)}>
+        {Object.entries(groupAssetCompanies).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select></label>
+      <label>공시 조회 기준일<input type="date" value={asOf} max={groupAssetCheckedThrough} onChange={event => setAsOf(event.target.value)}/></label>
+    </div>
+    <div className="change-conflict-table change-asset-table" role="region" aria-label="결산과 분기의 별도 및 연결 자산총액" tabIndex={0}>
+      <table><thead><tr><th scope="col">보고기간</th><th scope="col">별도·개별 자산총계</th><th scope="col">연결 자산총계</th><th scope="col">결산 승인과 활용</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.periodEnd}>
           <th scope="row">{row.name}<small>{row.periodEnd}</small></th>
-          <td>{won(row.valueWon)}</td><td>{won(assetGapToElectronicMeetingThreshold(row.valueWon))}</td>
-          <td>{row.use}<div className="change-conflict-links">
-            <a href={row.url} target="_blank" rel="noreferrer">KIND 자산총계 행</a>
-            {row.periodEnd === annual.periodEnd && <a href={approval.url} target="_blank" rel="noreferrer">{approval.date} 승인 공시</a>}
-          </div></td>
+          <td>{row.report ? <>
+            <strong>{won(row.report.separate.valueWon)}</strong>
+            {row.annual && approval && <small>{assetGapToElectronicMeetingThreshold(row.report.separate.valueWon) > 0n
+              ? `2조원까지 ${won(assetGapToElectronicMeetingThreshold(row.report.separate.valueWon))}` : "2조원 기준 충족"}</small>}
+            <div className="change-conflict-links"><a href={row.report.separate.source.url} target="_blank" rel="noreferrer">DART 별도 자산총계</a></div>
+          </> : "미확인"}</td>
+          <td>{row.report?.consolidated ? <>
+            {won(row.report.consolidated.valueWon)}
+            <div className="change-conflict-links"><a href={row.report.consolidated.source.url} target="_blank" rel="noreferrer">DART 연결 자산총계</a></div>
+          </> : row.report?.noConsolidated ? <>
+            공시상 해당사항 없음
+            <div className="change-conflict-links"><a href={row.report.noConsolidated.url} target="_blank" rel="noreferrer">DART 연결재무제표 절</a></div>
+          </> : "미확인"}</td>
+          <td>{row.annual ? approval ? <>
+            {approval.date} 결산 승인
+            <div className="change-conflict-links"><a href={approval.evidence.url} target="_blank" rel="noreferrer">DART 재무제표 승인 행</a></div>
+          </> : "결산 승인 미확인" : row.report ? "결산 전 준비 자료" : "분기 원문 미확인"}</td>
         </tr>)}</tbody>
       </table>
     </div>

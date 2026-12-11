@@ -5,6 +5,7 @@ import preparation from "./company-preparation.json";
 import mergerCases from "./merger-filing-cases.json";
 import merger from "../research/merger-rag/corpus.json";
 import {nextAnnualDividendReference} from "./governance-dates";
+import {groupAssetEvidence} from "./group-assets";
 
 const source = (label: string, url: string) => ({label, url});
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -50,11 +51,11 @@ const ruleVersions: ChatEvidence[] = [
     action: "정관의 개최방식, 소집통지, 전자 출석과 표결을 준비하세요.",
     links: [meetingAct]},
   {id: "electronic-meeting-first-agm", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...electronicMeetingRule,
-    availableOn: "2026-11-25", title: "별도 자산 2조 원 · 전자주총 최초 적용 회의", location: "법무부 가이드라인 인쇄 5쪽 · 적용 기준 및 시기",
+    availableOn: "2026-11-25", title: "별도 자산 2조 원 · 전자주총 최초 적용 회의", location: "법무부 가이드라인 PDF 8쪽 · 의무개최 대상 판단",
     keywords: ["별도", "최초", "승인", "첫", "2조"],
     text: "법무부는 별도·개별 자산을 사용하고, 처음 2조 원에 도달한 결산 재무제표를 승인한 정기주총 이후의 첫 주총부터 적용한다고 안내한다.",
     action: "분기 수치는 준비에 활용하고 확정 결산의 별도·개별 자산과 승인 주총일을 확보하세요. 그 이후 첫 주총 소집공고와 원격 출석·표결·장애 대응을 점검하세요.",
-    links: [source("법무부 가이드라인 PDF 9쪽 · 인쇄 5쪽", "https://www.immigration.go.kr/bbs/moj/182/502351/download.do#page=9"),
+    links: [source("법무부 가이드라인 PDF 8쪽 · 의무개최 대상 판단", "https://www.moj.go.kr/bbs/moj/495/502356/download.do#page=8"),
       source("법무부 가이드라인 게시문", merger.sources.meeting.url), meetingAct]},
   {id: "merger-final-form", kind: "rule", topic: "merger-fair-value", ...newMerger,
     title: "개정 회사합병 결정 · 공정가액 및 제38-44호",
@@ -171,22 +172,24 @@ export function dividendRecordEvidence(cutoff: string, company?: ChatCompany): C
   return result;
 }
 
-function assetsAt(cutoff: string): ChatEvidence[] {
-  if (cutoff < governance.pastAnnualFiledOn) return [];
-  const quarterAvailable = cutoff >= "2026-11-16";
-  const eok = (value: number) => (value / 100).toLocaleString("ko-KR", {maximumFractionDigits: 2}) + "억 원";
-  return preparation.companies.map(item => {
-    const date = quarterAvailable ? "2026-11-16" : governance.pastAnnualFiledOn;
-    return {id: "assets-dated-" + item.id, kind: "fact", company: item.name, topic: "asset-threshold",
+export function datedAssetEvidence(cutoff: string): ChatEvidence[] {
+  return preparation.companies.flatMap(item => {
+    const {annual, approval, quarter} = groupAssetEvidence(item.id as ChatCompany, cutoff);
+    if (!annual) return [];
+    const date = quarter?.separate.publishedOn ?? approval?.date ?? annual.separate.publishedOn;
+    return [{id: "assets-dated-" + item.id, kind: "fact", company: item.name, topic: "asset-threshold",
       relatedTopics: ["electronic-meeting"], date, availableOn: date,
       title: "별도 자산 2조 원 · 확인된 결산과 준비사항", location: "DART 2025년 사업보고서 · 별도 재무상태표 ‘자산총계’",
-      text: "2025년 12월 말 별도 자산은 " + eok(item.assets.separatePrior) + "입니다."
-        + (quarterAvailable ? " 2026년 3분기 별도 자산 " + eok(item.assets.separateQuarter) + "은 결산 전 준비 수치입니다." : ""),
+      text: `2025년 말 자산은 별도 ${annual.separate.display}원입니다. ` +
+        (approval ? `${approval.date} 재무제표 승인 확인.` : "정기주총 승인 원문 미확인.") +
+        (annual.consolidated ? ` 같은 결산기 연결 자산 ${annual.consolidated.display}원.`
+          : annual.noConsolidated ? " 연결재무제표는 공시에서 해당사항 없음으로 기재했습니다." : "") +
+        (quarter ? ` 2026년 3분기 별도 자산 ${quarter.separate.display}원은 결산 전 준비 수치입니다.` : ""),
       action: cutoff >= "2026-11-25"
         ? item.actions.find(action => action.case === "electronic-meeting")?.action
         : "다음 결산의 자산총계가 확정되면 해당 조항의 산정 기준과 적용 시점을 확인하세요.",
-      links: [source("DART 확정 결산 · 별도 재무상태표", item.annualSeparateSource),
-        ...(quarterAvailable ? [source("DART 3분기 · 요약재무정보", item.source)] : [])]};
+      links: [annual.separate.source, ...(approval ? [approval.evidence] : []), ...(quarter ? [quarter.separate.source] : []),
+        ...(annual.consolidated ? [annual.consolidated.source] : annual.noConsolidated ? [annual.noConsolidated] : [])]}];
   });
 }
 
@@ -230,5 +233,5 @@ export function datedDisclosureEvidence(cutoff: string, question: string): ChatE
         rule.links.some(link => link.url === mergerTransition.source.url)) return rule;
     return {...rule, links: [...rule.links, mergerTransition.source]};
   });
-  return [...rules, ...dividendAt(cutoff), ...assetsAt(cutoff), ...mergerFilingsAt(cutoff, question)];
+  return [...rules, ...dividendAt(cutoff), ...datedAssetEvidence(cutoff), ...mergerFilingsAt(cutoff, question)];
 }

@@ -4,7 +4,6 @@ import treasury from "./treasury-attachment-results.json";
 import dividend from "./dividend-evidence.json";
 import krxGovernance from "./governance-krx.json";
 import indicators from "./governance-indicators.json";
-import preparation from "./company-preparation.json";
 import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
@@ -15,7 +14,8 @@ import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionC
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dividendVersionEvidence, jwDividendCheckedOn, jwDividendOriginal, type DividendVersionEvidence } from "./dividend-version-comparison";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
-import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
+import { datedAssetEvidence, datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
+import {groupAssetCheckedThrough} from "./group-assets";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryFilingAt, type TreasuryHistory, type TreasuryReviewPeriod, type TreasuryVersion} from "./treasury-filing-versions";
 import {kyongboEventIn, kyongboEventPairs, kyongboKindRow} from "./kyongbo-filings";
 import {annualDividendEvidence, annualDividendLookup, dividendReviewedThrough, type AnnualDividendFiling} from "./dividend-review";
@@ -159,14 +159,15 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const observedResolution = topics.has("merger-fair-value")
     ? observedMergerDate(cutoff.text, cutoff.state === "dated" ? cutoff.date : mergerKnowledgeDate) : undefined;
   const resolution = requestedResolution === undefined ? observedResolution : requestedResolution;
-  const meetingScenario = topics.has("electronic-meeting") && /가정|라면|다면/u.test(cutoff.text);
+  const meetingLookup = topics.has("electronic-meeting") && !externalCompanies.length &&
+    /의무|자산|2\s*조|가정|라면|다면|최초\s*적용/u.test(cutoff.text);
   const dividendCorrection = topics.has("dividend") && /정정|6\s*주/u.test(cutoff.text);
   const dividendRecord = topics.has("dividend")
     && /배당\s*기준일|배당을\s*위한\s*주주명부/u.test(cutoff.text)
     && /옮|이연|미루|미뤄|미룬|늦추|변경|새로|정하|정해|설정|기준일.{0,14}결정|어떤.{0,8}공시/u.test(cutoff.text)
     && !/분기\s*배당|중간\s*배당|주식\s*배당|코스닥|코넥스/u.test(cutoff.text);
   const undatedScope = resolution ? mergerKnowledgeDate
-    : meetingScenario || dividendCorrection || dividendRecord ? disclosureKnowledgeDate : undefined;
+    : meetingLookup || dividendCorrection || dividendRecord ? disclosureKnowledgeDate : undefined;
   const knowledgeDate = cutoff.state === "dated" ? cutoff.date : cutoff.state === "none" ? undatedScope : undefined;
   const historical = cutoff.state !== "none" || resolution !== undefined || knowledgeDate !== undefined
     || (/\b20\d{2}\s*년\s*(당시|시점|기준으로|기준일)/u.test(plain) && year < snapshot.asOf.slice(0, 4));
@@ -382,16 +383,7 @@ const governanceFacts: ChatEvidence[] = krxGovernance.companies.map(item => {
     date: "2026-06-01", availableOn: "2026-06-01", location: "기업지배구조보고서 · 지배구조 핵심지표 준수 현황표",
     links: [link("DART 공시 원문", dart(item.report)), link("사이트 핵심지표 표", "#rules-governance")]};
 });
-const assetFacts: ChatEvidence[] = preparation.companies.map(item => {
-  const eok = (value: number) => (value / 100).toLocaleString("ko-KR", {maximumFractionDigits: 2}) + "억 원";
-  const assetsAt = (consolidated: number | null, separate: number) =>
-    (consolidated === null ? "" : "연결 " + eok(consolidated) + ", ") + "별도 " + eok(separate);
-  return {id: "assets-" + item.id, title: "자산 2조 원 적용 준비", kind: "fact", topic: "asset-threshold", company: item.name,
-    text: "2025년 말 자산은 " + assetsAt(item.assets.consolidatedPrior, item.assets.separatePrior) +
-      "입니다. 2026년 3분기 자산 " + assetsAt(item.assets.consolidatedQuarter, item.assets.separateQuarter) + "은 결산 전 준비에 사용합니다.",
-    action: item.actions.find(action => action.case === "cumulative-voting")?.action,
-    links: [link("회사 재무 수치 원문", item.source), link("회사별 적용 준비", "#prepare")]};
-});
+const assetFacts = datedAssetEvidence(groupAssetCheckedThrough);
 
 export const publicEvidence: ChatEvidence[] = [
   ...caseChecks, ...commonChecks, ...treasuryFacts, ...dividendFacts, ...governanceFacts, ...assetFacts,
@@ -520,7 +512,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const normalizedQuestion = normalized(question);
   const compare = query.treasuryComparison && !receipts.size && focus.size === 1 && query.periods.length === 1 && !!query.year;
   const evidence = cutoff || compare
-    ? [...publicEvidence.filter(item => !treasuryFacts.includes(item)),
+    ? [...publicEvidence.filter(item => !treasuryFacts.includes(item) && (!cutoff || !assetFacts.includes(item))),
       ...treasury.cases.flatMap(item => treasuryFact(item, cutoff, compare) ?? []),
       ...(cutoff ? datedDisclosureEvidence(cutoff, query.cutoff.text) : [])]
     : publicEvidence;

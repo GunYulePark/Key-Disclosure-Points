@@ -1,24 +1,16 @@
-import {encodeDartText} from "./correction-reference-cases";
+import {groupAssetCheckedThrough, groupAssetEvidence} from "./group-assets";
 
 export const electronicMeetingThresholdWon = 2_000_000_000_000n;
-const kind = "https://kind.krx.co.kr/external/";
-
-function assetRow(document: string, section: string, amount: string) {
-  return kind + document + "#" + section + ":~:text=" + encodeDartText("자산총계") + "-," + encodeDartText(amount);
-}
-
 export function assetGapToElectronicMeetingThreshold(valueWon: bigint) {
   return electronicMeetingThresholdWon - valueWon;
 }
 
+const {annual, quarter, approval} = groupAssetEvidence("ckd", groupAssetCheckedThrough);
 export const ckdAssetReview = {
-  reviewedOn: "2026-12-11",
-  annual: {periodEnd: "2025-12-31", valueWon: 1_786_937_713_807n,
-    url: assetRow("2026/03/18/001977/20260318009103/11011.htm", "toc_21", "1,786,937,713,807")},
-  quarter: {periodEnd: "2026-09-30", valueWon: 1_861_633_663_043n,
-    url: assetRow("2026/11/16/002562/20261116006074/11013.htm", "toc_22", "1,861,633,663,043")},
-  approval: {date: "2026-03-26", receipt: "20260326801137",
-    url: kind + "2026/03/26/001137/20260326002996/91482.htm#:~:text=" + encodeDartText("1. 재무제표") + "," + encodeDartText("승인")},
+  reviewedOn: groupAssetCheckedThrough,
+  annual: {...annual!.separate, url: annual!.separate.source.url},
+  quarter: {...quarter!.separate, url: quarter!.separate.source.url},
+  approval: {...approval!, url: approval!.evidence.url},
   guideNotice: "https://www.moj.go.kr/bbs/moj/495/612621/artclView.do",
   guide: "https://www.moj.go.kr/bbs/moj/495/502356/download.do#page=8",
 };

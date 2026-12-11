@@ -104,6 +104,7 @@
 .change-filing-pairs td a { color: var(--change-deep); text-decoration: underline; }
 
 .change-asset-table table { min-width: 580px; }
+.change-asset-fields { margin-inline: 0; }
 .change-asset-table small { display: block; margin-top: 3px; font-weight: 400; }
 .change-asset-note { font-size: 13px; color: var(--change-muted); margin: 10px 0; }
 .change-asset-scenario { padding: 10px 12px; border: 1px solid var(--change-border); border-radius: 7px; }

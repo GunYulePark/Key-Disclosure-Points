@@ -40,7 +40,16 @@ export const ckd510 = {
   guidancePosted:'2026-12-03',
 };
 
-const wonUnits = {조:1_000_000_000_000n, 억:100_000_000n, 만:10_000n, 원:1n};
+const wonUnits = {조: 1_000_000_000_000n, 억: 100_000_000n, 만: 10_000n, 원: 1n};
+
+export function wonAmount(value: string, unit: keyof typeof wonUnits) {
+  if (!/^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/u.test(value)) return null;
+  const [whole, fraction = ""] = value.replaceAll(",", "").split(".");
+  if (whole.length > 16 || fraction.length > 12) return null;
+  const scale = 10n ** BigInt(fraction.length);
+  const numerator = BigInt(whole + fraction) * wonUnits[unit];
+  return numerator % scale === 0n ? numerator / scale : null;
+}
 
 export function parseMilestoneQuestion(question: string) {
   const text = question.normalize('NFKC');
@@ -53,11 +62,8 @@ export function parseMilestoneQuestion(question: string) {
 
   const [matched, value, unit] = tokens[0];
   if (matched.startsWith('-')) return {supported, amount:null};
-  const [whole, fraction=''] = value.replaceAll(',','').split('.');
-  if (whole.length > 16 || fraction.length > 12) return {supported, amount:null};
-  const scale = 10n ** BigInt(fraction.length);
-  const numerator = BigInt(whole + fraction) * wonUnits[unit as keyof typeof wonUnits];
-  return {supported, amount:numerator > 0n && numerator % scale === 0n ? numerator / scale : null};
+  const amount = wonAmount(value, unit as '조' | '억' | '만' | '원');
+  return {supported, amount:amount && amount > 0n ? amount : null};
 }
 
 export function compareMilestone(amount: bigint | null, equity: bigint | null, sales: bigint | null, capital: bigint | null, bps: bigint) {

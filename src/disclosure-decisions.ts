@@ -7,8 +7,10 @@ import {nextAnnualDividendReference} from "./governance-dates";
 import governance from "./governance-krx.json";
 import indicators from "./governance-indicators.json";
 import dividendEvidence from "./dividend-evidence.json";
-import preparation from "./company-preparation.json";
 import {annualDividendDetails} from "./dividend-review";
+import {groupAssetEvidence} from "./group-assets";
+import {electronicMeetingThresholdWon} from "./ckd-asset-review";
+import {wonAmount} from "./milestone-review";
 
 export type DisclosureDecision = {
   title: string;
@@ -20,8 +22,13 @@ export type DisclosureDecision = {
 };
 
 type Query = ReturnType<typeof chatQuery>;
-const trillionThresholdInEok = 20_000;
-const amountFormat = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 6});
+const assetApproximation = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 2});
+
+function exactEok(value: bigint) {
+  const unit = 100_000_000n;
+  const fraction = (value % unit).toString().padStart(8, "0").replace(/0+$/u, "");
+  return (value / unit).toLocaleString("ko-KR") + (fraction ? "." + fraction : "");
+}
 
 function mergerDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (!query.knowledgeDate || !query.resolution || !/합병/u.test(query.cutoff.text)) return;
@@ -56,15 +63,13 @@ function scenarioAssets(text: string) {
   const scenario = mark ? text.slice(mark.index + mark[0].length) : text;
   if (!mark && !/라면|다면|경우/u.test(scenario)) return undefined;
   const matches = [...scenario.matchAll(
-    /(?:별도|개별)\s*(?:(?:확정|결산)\s*){0,2}자산(?:총액)?\s*(?:이|은|는|[:=])?\s*(?:처음(?:으로)?\s*|최초로?\s*)?(?:(?<trillion>[\d,]+(?:\.\d{1,6})?)\s*조(?:\s*(?<remainder>[\d,]+(?:\.\d{1,6})?)\s*억)?|(?<eok>[\d,]+(?:\.\d{1,6})?)\s*억)\s*원?/gu
+    /(?:별도|개별)\s*(?:(?:확정|결산)\s*){0,2}자산(?:총액)?\s*(?:이|은|는|[:=])?\s*(?:처음(?:으로)?\s*|최초로?\s*)?(?:(?<trillion>[\d,]+(?:\.\d{1,12})?)\s*조(?:\s*(?<remainder>[\d,]+(?:\.\d{1,12})?)\s*억)?|(?<eok>[\d,]+(?:\.\d{1,12})?)\s*억|(?<won>[\d,]+)\s*원)\s*원?/gu
   )];
   if (matches.length !== 1) return {state: "incomplete" as const};
   const [match] = matches;
-  const {trillion, remainder, eok} = match.groups!;
+  const {trillion, remainder, eok, won} = match.groups!;
   const trailing = scenario.slice(match.index + match[0].length);
-  const amounts = [trillion, remainder, eok].filter(value => value !== undefined);
-  if (amounts.some(value => !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,6})?$/u.test(value))
-      || /^\s*(?:이상|이하|초과|미만|[~～+\-]|(?:에서|내지|또는|이나|과|와|부터)\s*\d)/u.test(trailing)) {
+  if (/^\s*(?:이상|이하|초과|미만|[~～+\-]|(?:에서|내지|또는|이나|과|와|부터)\s*\d)/u.test(trailing)) {
     return {state: "incomplete" as const};
   }
   const fiscalEnds = [...new Set([...scenario.matchAll(/(20\d{2})\s*년\s*(?:연도\s*)?(?:결산|말)/gu)]
@@ -72,14 +77,14 @@ function scenarioAssets(text: string) {
   if (fiscalEnds.length > 1 || (!fiscalEnds.length && !/사업연도\s*말|연말|별도\s*(?:확정\s*)?결산\s*자산/u.test(scenario))) {
     return {state: "incomplete" as const};
   }
-  const numeric = (value: string | undefined) => Number(value?.replaceAll(",", "") ?? "0");
-  const assetEok = numeric(trillion) * 10_000 + numeric(remainder) + numeric(eok);
-  if (!Number.isFinite(assetEok) || assetEok <= 0) return {state: "incomplete" as const};
+  const primary = trillion !== undefined ? wonAmount(trillion, "조") : eok !== undefined ? wonAmount(eok, "억") : wonAmount(won, "원");
+  const extra = remainder !== undefined ? wonAmount(remainder, "억") : 0n;
+  if (primary === null || extra === null || primary + extra <= 0n) return {state: "incomplete" as const};
   const approval = annualApprovalDate(scenario);
   const fiscalEnd = fiscalEnds[0];
   const approvalOn = approval && (!fiscalEnd || approval > fiscalEnd) ? approval : undefined;
   const firstCrossing = /처음|최초/u.test(match[0]);
-  return {state: "identified" as const, assetEok, fiscalEnd, approvalOn, firstCrossing};
+  return {state: "identified" as const, assetWon: primary + extra, approvalOn, firstCrossing};
 }
 
 function meetingDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
@@ -87,28 +92,44 @@ function meetingDecision(query: Query, sources: ChatEvidence[]): DisclosureDecis
   const [company] = query.companies;
   const asset = sources.find(item => item.id === "assets-dated-" + company);
   const rule = sources.find(item => item.id === "electronic-meeting-first-agm");
-  const companyAssets = preparation.companies.find(item => item.id === company)?.assets;
-  if (!asset || !rule || !companyAssets) return;
-  const evidenceIds = [asset.id, rule.id];
-  const detailActual = {label: "확인된 결산",
-    text: "2025년 말 별도 자산은 " + amountFormat.format(companyAssets.separatePrior / 100)
-      + "억 원입니다. 다음 결산과 그 승인 여부는 해당 사업보고서와 주총 결과로 확인하세요."};
+  const enacted = sources.find(item => item.id === "electronic-meeting-act");
+  const {annual, approval, quarter} = groupAssetEvidence(company, query.knowledgeDate);
+  if (!asset || !annual || !rule && !enacted) return;
+  const evidenceIds = [asset.id, (rule ?? enacted)!.id];
+  const detailActual = {label: "2025년 말 별도 자산", source: annual.separate.source,
+    text: `${annual.separate.display}원(약 ${assetApproximation.format(Number(annual.separate.valueWon) / 100_000_000)}억 원). ` +
+      (approval ? `재무제표는 ${approval.date} 정기주총에서 승인했습니다.` : "확정 결산의 승인 원문은 미확인입니다.")};
+  if (!rule) return {title: "전자주총 · 시행령의 대상과 시행일", details: [detailActual,
+    {label: "최초 적용 회의", text: "조회 기준일에 확인한 시행령은 자산 2조 원 기준을 제시합니다. 결산 적용 범위와 최초 적용 회의에 관한 실무 가이드는 미확인입니다."}],
+    evidenceIds, level: "review"};
   const scenario = scenarioAssets(query.cutoff.text);
-  if (!scenario) return {title: "전자주총 의무 · 다음 확정 결산 확인", details: [detailActual], evidenceIds, level: "review"};
+  if (!scenario) {
+    const details: ChatDetail[] = [detailActual];
+    if (approval) details.push({label: "정기주총 승인", source: approval.evidence,
+      text: approval.date + " 재무제표 승인. 확인된 결산의 별도 자산은 전자주총의 2조원 기준에 " +
+        (annual.separate.valueWon >= electronicMeetingThresholdWon ? "해당합니다." : "미달합니다.")});
+    if (quarter) details.push({label: "2026년 3분기 별도 자산", text: `${quarter.separate.display}원 · 결산 전 준비 수치`, source: quarter.separate.source});
+    if (/연결/u.test(query.cutoff.text)) {
+      if (annual.consolidated) details.push({label: "2025년 말 연결 자산",
+        text: `${annual.consolidated.display}원 · 법무부는 전자주총 의무 판단에 별도·개별 자산을 사용하도록 안내합니다.`, source: annual.consolidated.source});
+      else if (annual.noConsolidated) details.push({label: "2025년 연결재무제표", text: "공시 기재 해당사항 없음", source: annual.noConsolidated});
+    }
+    details.push({label: "2026년 말 결산", text: "미확인 · 확인된 결산 자산과 해당 정기주총 승인 원문이 필요합니다."});
+    return {title: "전자주총 의무 · 다음 확정 결산 확인", details, evidenceIds, level: "review"};
+  }
   if (scenario.state === "incomplete") {
     return {title: "전자주총 가정 확인 · 별도 결산 자산 필요", details: [detailActual,
       {label: "가정 입력", text: "사업연도 말 별도·개별 확정 자산을 금액 하나로 적고, 해당 결산을 승인할 정기주총일을 알려주세요."}],
       evidenceIds, level: "review"};
   }
-  const scenarioAmount = "별도 확정 자산 " + amountFormat.format(scenario.assetEok) + "억 원";
-  if (scenario.assetEok < trillionThresholdInEok) {
+  const scenarioAmount = `별도 확정 자산 ${exactEok(scenario.assetWon)}억 원` +
+    (scenario.assetWon % 100_000_000n ? `(${scenario.assetWon.toLocaleString("ko-KR")}원)` : "");
+  if (scenario.assetWon < electronicMeetingThresholdWon) {
     return {title: "전자주총 가정 · 자산 2조 원 기준 미달", details: [detailActual,
       {label: "질문 속 가정", text: scenarioAmount + "은 이 결산의 법정 자산 기준에 미달합니다."}],
       evidenceIds, level: "review"};
   }
-  const firstCrossing = scenario.firstCrossing || (scenario.fiscalEnd === "2026-12-31" &&
-    companyAssets.separatePrior / 100 < trillionThresholdInEok);
-  if (!scenario.approvalOn || !firstCrossing) {
+  if (!scenario.approvalOn || !scenario.firstCrossing) {
     return {title: "전자주총 가정 · 최초 적용 주총 확인 필요", details: [detailActual, {label: "질문 속 가정",
       text: scenarioAmount + "으로 자산 기준을 충족합니다. 처음 기준을 충족한 결산인지와 그 결산의 승인 정기주총일을 확인하세요."}],
       evidenceIds, level: "review"};

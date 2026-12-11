@@ -63,6 +63,15 @@ function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
     url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text};
 }
 
+export function verifiedAnnualApproval(company: ChatCompany, fiscalYear: string, cutoff: string) {
+  const matched = filings.filter(filing => filing.companyId === company && filing.fiscalYear === fiscalYear &&
+    filing.role === "result" && filing.publishedOn <= cutoff && filing.fields.approval?.value === "가결" &&
+    filing.fields.meetingDate);
+  if (matched.length !== 1) return;
+  const filing = matched[0];
+  return {date: String(filing.fields.meetingDate!.value), receipt: filing.receipt, evidence: proof(filing, filing.fields.approval!)};
+}
+
 export function annualDividendEvidence(
   lookup: AnnualDividendLookup, companies: ChatCompany[], through: string, receipts: string[],
 ): ChatEvidence[] {

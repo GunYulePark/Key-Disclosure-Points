@@ -776,9 +776,22 @@ test("the electronic meeting scenario applies the annual approval and keeps assu
   assert.match(decide(after("2조 원")).title, /승인 후 첫 주총/);
   assert.match(decide(after("2조 500억 원")).details[1].text, /20,500억 원/);
   assert.match(decide(after("19,999.99억 원")).title, /기준 미달/);
+  assert.match(decide(after("1,999,999,999,999원")).title, /기준 미달/);
+  assert.match(decide(after("2,000,000,000,000원")).title, /승인 후 첫 주총/);
   assert.match(decide(after("1.9조 원 또는 2조 원")).title, /가정 확인/);
   assert.match(decide(base + "가정상 2026년 말 별도 확정 자산이 처음 2.05조 원이라면?").title, /적용 주총 확인 필요/);
   assert.match(decide(base + "가정상 2026년 3분기 별도 확정 자산이 처음 2.05조 원이라면?").title, /가정 확인/);
+});
+
+test("asset evidence distinguishes a reported amount, a later approval, and a missing consolidated statement", () => {
+  const prior = searchDisclosureLibrary("2026-03-18 기준 경보제약의 별도와 연결 자산 2조 원을 검토해줘");
+  const asset = prior.find(item => item.id === "assets-dated-kb");
+  assert.match(asset.text, /319,537,836,305원.*승인 원문 미확인.*연결재무제표.*해당사항 없음/u);
+  assert.ok(!links(prior).some(url => url.includes("20260326802440")));
+  const current = decide("2026-12-11 기준 종근당홀딩스 2025년 말 연결 자산과 별도 자산을 포함해 전자주총 의무를 확인해줘.");
+  assert.match(current.details.find(row => row.label.includes("별도")).text, /444,745,023,793원/u);
+  assert.match(current.details.find(row => row.label.includes("연결")).text, /1,628,780,738,713원/u);
+  assert.match(current.details.find(row => row.label === "정기주총 승인").source.url, /20260326803185/u);
 });
 
 test("dividend O/X keeps a later filing rule and the next preparation date out of the original filing decision", () => {

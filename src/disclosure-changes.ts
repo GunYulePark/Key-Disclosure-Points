@@ -112,6 +112,9 @@ const meetingGuide = evidence("법무부 전자주주총회 가이드라인", "2
 const meetingTiming = evidence("법무부 전자주주총회 가이드라인", "PDF 8쪽 · 최초 적용 주주총회",
   "그 이후 개최되는 임시주주총회 또는 차기 정기주주총회부터 위 의무가 적용된다고 봄이 상당하다.",
   meetingGuide.url);
+const electionAmendment = evidence("국가법령정보센터 · 법률 제21044호 개정문", "2026.09.10 시행 · 상법 제542조의7·제542조의12 · 부칙 제2조",
+  '제542조의12제2항 단서 중 "1명"을 "2명"으로, "2명"을 "3명"으로 한다.',
+  "https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010102&lsId=001702#:~:text=" + encodeURIComponent("⊙법률 제21044호"));
 const electronicMeetingNotices: ChangeNotice[] = [
   {date: "2026-05-28", title: "법무부 시행령 입법예고", detail: "자산 2조원 이상 상장회사의 의무 개최 기준을 예고했다.",
     evidence: [evidence("법무부 입법예고 보도자료", "2026.05.28 · 시행령 개정안", "전자주주총회 관련 규정 등 ｢상법 시행령｣ 개정안 입법예고",
@@ -197,11 +200,11 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       {
         title: "확인한 별도 수치는 2조원 미만",
         detail: "2025년 말 별도 자산은 1,786,937,713,807원이며 정기주총에서 2026.03.26에 승인됐다. 2026년 3분기 별도 자산은 1,861,633,663,043원이다.",
-        evidence: [evidence("KIND 종근당 사업보고서", "2025년 말 · 4-1. 별도 재무상태표 · 단위 원",
+        evidence: [evidence("DART 종근당 사업보고서", "2025년 말 · 4-1. 별도 재무상태표 · 단위 원",
           "자산총계 1,786,937,713,807", ckdAssetReview.annual.url),
-        evidence("KIND 종근당 정기주주총회결과", "2026.03.26 · 1. 재무제표",
+        evidence("DART 종근당 정기주주총회결과", "2026.03.26 · 1. 재무제표",
           "1. 재무제표 승인", ckdAssetReview.approval.url),
-        evidence("KIND 종근당 3분기보고서", "2026년 3분기 · 4-1. 별도 재무상태표 · 단위 원",
+        evidence("DART 종근당 3분기보고서", "2026년 3분기 · 4-1. 별도 재무상태표 · 단위 원",
           "자산총계 1,861,633,663,043", ckdAssetReview.quarter.url)],
       },
       {
@@ -217,27 +220,27 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       },
       {
         title: "집중투표와 정관",
-        detail: "대상 여부와 적용 소집 시점을 확인한다. 정관의 집중투표 배제 조항을 대조하고 대상 주총의 이사 선임 안건과 표결 방식을 준비한다.",
+        detail: "2026.09.10 이후 대상 회사의 이사 선임을 위한 첫 주총 소집부터 적용례를 확인한다. 선임할 이사가 2명 이상이면 정관의 배제 조항과 의결권 있는 주식 1% 이상 주주의 청구·6주 기한을 점검한다.",
         evidence: [evidence("상법", "제542조의7 제3항 · 집중투표 배제 제한",
           "제2항의 상장회사는 제382조의2제1항에도 불구하고 정관으로 집중투표를 배제할 수 없다.",
           "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974461"),
         evidence("상법 시행령", "제33조 · 집중투표 대상 회사",
           "최근 사업연도 말 현재의 자산총액이 2조원 이상인 상장회사를 말한다.",
-          "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=75811")],
+          "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=75811"), electionAmendment],
       },
       {
         title: "감사위원회와 분리선임",
-        detail: "감사위원회 설치 여부와 정관을 대조하고, 필요한 후보·분리선임 안건·의결권 산정표를 준비한다. 분리선임 인원은 시행일과 부칙을 함께 확인한다.",
+        detail: "감사위원회 설치 대상과 정관을 대조한다. 2026.09.10 시행 개정문의 분리선임 2명과 정관상 인원을 확인하고, 후보 요건과 의결권 제한을 반영한 선임 안건·산정표를 준비한다.",
         evidence: [evidence("상법", "제542조의11 제1항 · 감사위원회",
           "자산 규모 등을 고려하여 대통령령으로 정하는 상장회사는 감사위원회를 설치하여야 한다.",
           "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974809"),
         evidence("상법 시행령", "제37조 제1항 · 감사위원회 설치 대상",
           "최근 사업연도 말 현재의 자산총액이 2조원 이상인 상장회사를 말한다.",
-          "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=75841")],
+          "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=75841"), electionAmendment],
       },
       {
         title: "이사회 구성과 후보추천",
-        detail: "독립이사 3명 이상·이사회 과반 요건, 후보추천위원회 설치, 이사회 성별 구성 적용 여부를 각각 확인한다.",
+        detail: "독립이사 3명 이상·이사회 과반과 후보추천위원회 설치를 확인한다. 이사회 성별 구성은 자본시장법의 대상 규정과 실제 선임 후 구성을 대조한다.",
         evidence: [evidence("상법", "제542조의8 제1항·제4항 · 독립이사와 후보추천위원회",
           "독립이사는 3명 이상으로 하되, 이사 총수의 과반수가 되도록 하여야 한다.",
           "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031757345"),
