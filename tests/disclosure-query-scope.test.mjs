@@ -49,6 +49,9 @@ test('the named filing issuer can be the parent or the subsidiary even when both
   assert.equal(kyongboReportingIssuer('CKD Holdings(001630)가 자회사 경보제약의 영업정지로 제출한 정정표'), 'hold');
   assert.equal(kyongboReportingIssuer('종근당홀딩스의 자회사 Kyongbo Pharm이 직접 제출한 영업정지 정정표'), 'kb');
   assert.equal(kyongboReportingIssuer('종근당홀딩스와 경보제약의 영업정지 공시를 각각 확인'), undefined);
+  assert.equal(kyongboReportingIssuer('종근당홀딩스와 경보제약이 제출한 9월 30일 공시를 각각 확인'), undefined);
+  assert.equal(kyongboReportingIssuer('경보제약 및 CKD Holdings(001630)가 공시한 9월 30일 정정 비교'), undefined);
+  assert.equal(kyongboReportingIssuer('종근당홀딩스와 경보제약 중 경보제약이 직접 제출한 9월 30일 정정표'), 'kb');
 });
 
 test('a joint treasury total lookup promotes each issuer’s latest dated stock row without adding candidates', () => {

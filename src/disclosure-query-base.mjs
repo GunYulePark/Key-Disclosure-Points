@@ -17,6 +17,7 @@ const reportingPeriods = {'1분기': '03-31', 반기: '06-30', 상반기: '06-30
 const explicitReportTitle = /(사업|반기|분기)\s*보고서\s*(?:\(\s*일반법인\s*\)\s*)?\(\s*(20\d{2})\s*[.-]\s*(\d{1,2})\s*\)/gu;
 const closingCycles = /제\s*(\d{1,4}(?:(?:\s*기)?\s*(?:과|와|및|,|·|ㆍ|\/|또는)\s*(?:제\s*)?\d{1,4})*)\s*기/gu;
 const adjacentAlias = /^[\s([\]),/·]*?(?:(?:종목\s*코드|회사\s*코드|코드)\s*[:=]?\s*)?$/u;
+const issuerConjunction = /^[\s)\]]*(?:와|과|및|·|ㆍ|,|하고|이랑|랑)\s*$/u;
 
 export function disclosureIssuerMentions(question) {
   const text = question.normalize('NFKC');
@@ -64,11 +65,13 @@ export function kyongboReportingIssuer(question) {
     .test(text.slice(Math.max(0, mention.index - 32), mention.index)) ||
     /^(?:(?:이|가|에서|의)?\s*(?:직접|자체)(?:가|로|에서)?\s*(?:제출|공시)|(?:이|가|에서)\s*(?:제출|공시(?:하|했|한)))/u
       .test(after(mention));
-  const parentReporter = explicit(holdings);
-  const subsidiaryReporter = explicit(kyongbo);
-  if (parentReporter && subsidiaryReporter) return;
-  if (subsidiaryReporter) return 'kb';
-  if (parentReporter) return 'hold';
+  const reporters = new Set(mentions.filter((mention, index) => {
+    if (mention.company === 'ckd' || !explicit(mention)) return false;
+    const previous = mentions[index - 1];
+    return !previous || previous.company === mention.company || previous.company === 'ckd' ||
+      !issuerConjunction.test(text.slice(previous.end, mention.index));
+  }).map(mention => mention.company));
+  if (reporters.size) return reporters.size === 1 ? reporters.values().next().value : undefined;
   const between = text.slice(holdings.end, kyongbo.index);
   if (holdings.index < kyongbo.index && /^[\s)\]]*(?:가|의|에서).{0,24}(?:자회사|종속회사)/u.test(between) &&
       !/두\s*회사|각\s*회사|양사|공시를\s*각각/u.test(text)) return 'hold';
