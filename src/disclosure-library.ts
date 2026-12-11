@@ -9,13 +9,15 @@ import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
-import { ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields, type TreasuryReceiptField } from "./treasury-correction-receipts";
+import { ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
+import { correctionFieldsRequested, correctionReference, correctionReferenceCompanies, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
 export type ChatSource = {label: string; url: string};
+export type ChatDetail = {label: string; text: string; source?: ChatSource};
 type TreasuryFiling = {
   receipt: string; date: string; attachment: string; body?: string; sources: ChatSource[];
 };
@@ -47,7 +49,8 @@ export type ChatEvidence = {
   reportPeriod?: string;
   reportYear?: string;
   treasuryComparison?: TreasuryComparison;
-  treasuryReceiptFields?: TreasuryReceiptField[];
+  treasuryReceiptFields?: ChatDetail[];
+  correctionChanges?: CorrectionChange[];
   links: ChatSource[];
 };
 export type ChatFiling = Pick<typeof snapshot.filings[number], "receipt_no" | "company_id" | "received_date" | "title" | "url" | "remarks">;
@@ -76,6 +79,7 @@ function normalized(value: string) {
 const caseCompanyNames = [...new Set([
   ...cases.flatMap(group => group.examples.map(example => example.company)),
   ...mergerCases.map(example => example.company),
+  ...correctionReferenceCompanies,
 ].flatMap(splitCompanyNames))].filter(name => !Object.values(chatCompanies).some(company => normalized(company) === normalized(name)));
 const monitoredNames = new Set([...Object.values(chatCompanies).map(normalized), "ckd", "ckdhd", "kbp"]);
 
@@ -161,10 +165,13 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     /최초.{0,20}(?:와|과|및|대비)\s*정정|정정.{0,20}(?:와|과|및|대비)\s*최초|정정\s*전\s*(?:[·/→-]|과|및)?\s*후|최초본.{0,20}정정본.{0,12}(?:비교|변경|차이)/u.test(cutoff.text);
   const receipts = [...new Set(cutoff.text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
   const treasuryReceiptLookup = receipts.length > 0 && (topics.has("treasury") || receipts.some(hasTreasuryCorrectionReceipt));
+  const referenceCorrectionLookup = receipts.length > 0 && (receipts.some(isCorrectionCaseReceipt) ||
+    externalCompanies.some(name => correctionReferenceCompanies.some(company => normalized(company) === normalized(name))));
   return {companies: companies.length || externalCompanies.length || requested === "all" ? companies : [requested],
     externalCompanies,
     topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
-    receipts, treasuryComparison, treasuryReceiptLookup};
+    receipts, treasuryComparison, treasuryReceiptLookup, referenceCorrectionLookup,
+    correctionFields: referenceCorrectionLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -369,6 +376,18 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);
+  if (query.referenceCorrectionLookup) {
+    if (receipts.size !== 1 || query.companies.length) return [];
+    const [receipt] = receipts;
+    const filing = correctionReference(receipt);
+    if (!filing || (query.cutoff.state === "dated" && filing.date > query.cutoff.date) ||
+        query.externalCompanies.some(company => normalized(company) !== normalized(filing.company))) return [];
+    const changes = query.correctionFields.length ? filing.changes.filter(change =>
+      query.correctionFields.some(field => matchesCorrectionField(change, field))) : filing.changes;
+    return [{id: receipt, title: filing.title, kind: "example", company: filing.company,
+      date: filing.date, availableOn: filing.date, correctionChanges: changes,
+      text: changes.map(change => change.label + " · " + change.text).join("\n"), links: changes.map(change => change.source)}];
+  }
   if (query.externalCompanies.length) {
     const names = new Set(query.externalCompanies.map(normalized));
     return [...registeredCases, ...mergerFilingsAt(cutoff ?? mergerKnowledgeDate, query.cutoff.text)].filter(item =>

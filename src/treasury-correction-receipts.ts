@@ -1,7 +1,5 @@
 import {ckdTreasuryBody} from "./disclosure-changes";
-import type {ChatSource} from "./disclosure-library";
-
-export type TreasuryReceiptField = {label: string; text: string; source?: ChatSource};
+import type {ChatDetail} from "./disclosure-library";
 
 // The three original I.4 sections have the same verified content. Their
 // document IDs and section positions still belong to different receipts.
@@ -17,7 +15,7 @@ export function hasTreasuryCorrectionReceipt(receipt: string) {
   return sectionsByReceipt.has(receipt);
 }
 
-export function treasuryCorrectionFields(receipt: string): TreasuryReceiptField[] | undefined {
+export function treasuryCorrectionFields(receipt: string): ChatDetail[] | undefined {
   const entry = sectionsByReceipt.get(receipt);
   if (!entry) return;
   const viewer = "https://dart.fss.or.kr/report/viewer.do?rcpNo=" + receipt + "&dcmNo=" + entry.document;

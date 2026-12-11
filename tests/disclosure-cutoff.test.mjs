@@ -206,6 +206,65 @@ test("each of the three same-day CKD corrections uses only its own table, body a
   assert.match(decide(multiple).title, /한 건씩/);
 });
 
+test("an exact reference-case receipt returns only the changed rows in its own correction table", () => {
+  const cases = [
+    ["20260205801275", "11001671", 1, /배당기준일/u],
+    ["20260311802453", "11111171", 15, /시가배당율/u],
+    ["20260331804256", "11215581", 1, /사외이사.*신규선임/u],
+  ];
+  for (const [receipt, document, rowCount, changed] of cases) {
+    const evidence = searchDisclosureLibrary(receipt);
+    const decision = decide(receipt);
+    const sources = decision.details.map(item => item.source.url);
+    assert.deepEqual(evidence.map(item => item.id), [receipt]);
+    assert.deepEqual(decision.evidenceIds, [receipt]);
+    assert.ok(decision.details.some(item => changed.test(item.label)));
+    assert.equal(new Set(sources).size, rowCount);
+    assert.deepEqual(sources, links(evidence));
+    for (const source of sources.map(value => new URL(value))) {
+      assert.equal(source.origin + source.pathname, "https://dart.fss.or.kr/report/viewer.do");
+      assert.equal(source.searchParams.get("rcpNo"), receipt);
+      assert.equal(source.searchParams.get("dcmNo"), document);
+      assert.match(source.hash, /^#XFormD8_Form0_RepeatTable0:~:text=.+/u);
+    }
+  }
+  assert.ok(!decide("20260311802453").details.some(item => /배당기준일/u.test(item.label)));
+  const qualified = decide("20260311802453에서 보통주 1주당 배당금과 2우선주 배당금총액 변경은?");
+  assert.equal(qualified.details.length, 2);
+  assert.deepEqual(qualified.details.map(item => item.equity), ["보통주식", "2우선주"]);
+  assert.match(decodeURIComponent(new URL(qualified.details[1].source.url).hash), /2우선주-,배당금총액\(원\),134,388,800$/u);
+});
+
+test("a missing correction row remains unconfirmed when other receipts or unchanged body rows are available", () => {
+  const partial = "JW중외제약 접수번호 20260205801275의 배당기준일과 배당금 총액을 정정했나요?";
+  assert.equal(decide(partial).details.filter(item => item.source).length, 1);
+  assert.deepEqual(decide(partial).details.filter(item => !item.source).map(item => item.label), ["배당금 총액"]);
+  assert.match(decide(partial).details.at(-1).text, /^미확인/u);
+
+  const withoutExact = reviewDisclosureDecision(chatQuery(partial, "all"), searchDisclosureLibrary("20260311802453"));
+  assert.equal(withoutExact.details.length, 2);
+  assert.ok(withoutExact.details.every(item => /^미확인/u.test(item.text) && !item.source));
+  const controls = [
+    "JW중외제약 20260311802453에서 배당기준일의 변경 행",
+    "JW중외제약 20260311802453에서 6우선주 시가배당률 변경 행",
+    "녹십자 20260331804256의 주총 개최일과 주당 배당금 변경 행",
+    "녹십자 최초 접수번호 20260326802285 사외이사 정정 내역",
+    "20260326802285",
+    "20260205801177",
+    "녹십자 접수번호 20260311802453의 변경 행",
+    "2026-03-10 기준 20260311802453의 정정 내역",
+    "JW중외제약 접수번호 20260205999999 정정 항목",
+    "JW중외제약 접수번호 20260205801275와 20260311802453 변경 행",
+  ];
+  for (const query of controls) {
+    const decision = decide(query);
+    assert.match(decision.title, /^미확인/u);
+    assert.deepEqual(decision.evidenceIds, []);
+    assert.ok(decision.details.every(item => /^미확인/u.test(item.text) && !item.source));
+    assert.deepEqual(links(searchDisclosureLibrary(query)), []);
+  }
+});
+
 test("a published merger resolution gives a scoped decision and a transition source dated to the cutoff", () => {
   const before = "2026-08-21 기준 카카오 합병의 이사회 결의와 적용 기준은?";
   assert.match(decide(before).title, /종전 기준/);

@@ -571,6 +571,30 @@ $receipt = '20261022000303'
 
 확인한 원문, 접수별 검증 JSON, 텍스트·이미지 해시와 검토실 추적은 위 로컬 경로에 기록했다.
 
+## JW중외제약과 녹십자의 지정 정정본 변경 행
+
+2026-12-11. 검토실에서 접수번호가 지정된 타사 공개 사례 3건을 조회했다. JW중외제약은 동일 배당결정의 두 정정본, 녹십자는 주총 결과의 최초본과 정정본 관계를 DART 본문선택 목록에서 확인했다. 세 정정본의 공식 HTML을 다시 받아 기존 SHA-256과 대조하고, `정정항목 / 정정전 / 정정후`가 있는 표를 파싱했다. 전후 값이 다른 행만 판본별로 등록했다.
+
+| 지정 접수번호 | 검증한 변경 행 | 주요 변경 |
+|---|---:|---|
+| [JW중외제약 `20260205801275`](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260205801275&dcmNo=11001671&eleId=0&offset=0&length=0&dtd=HTML#XFormD8_Form0_RepeatTable0:~:text=6.%20%EB%B0%B0%EB%8B%B9%EA%B8%B0%EC%A4%80%EC%9D%BC,2026%2D04%2D01) | 1 | 배당기준일 2025-04-01 → 2026-04-01 |
+| [JW중외제약 `20260311802453`](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311802453&dcmNo=11111171&eleId=0&offset=0&length=0&dtd=HTML#XFormD8_Form0_RepeatTable0) | 15 | 보통주 주당 500원 → 650원, 총액 12,087,046,950원 → 15,710,630,400원, 이사회 결의일, 우선주 수치와 관련 비고 |
+| [녹십자 `20260331804256`](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260331804256&dcmNo=11215581&eleId=0&offset=0&length=0&dtd=HTML#XFormD8_Form0_RepeatTable0:~:text=%EC%8B%A0%EA%B7%9C%EC%84%A0%EC%9E%84,%EC%9E%AC%EC%84%A0%EC%9E%84) | 1 | 심성훈 사외이사 선임 구분 신규선임 → 재선임 |
+
+직전 빌드의 고정 질문 3건에서 정확한 변경 행 링크가 0/17개였고, 변경 후에는 17/17개였다. 변경 행의 값과 링크의 접수번호·문서 ID·표 ID·행 XPath를 원문과 대조했다. Chrome에서 세 접수를 검토했고, 배당기준일·줄바꿈이 있는 우선주 배당률·기타 투자판단 중요사항·사외이사 선임 구분의 행 강조를 각각 확인했다. 3월 표에서 전후 값이 모두 `-`인 6우선주 시가배당률은 변경 행에서 제외했다.
+
+누락 근거가 섞인 질문 1건과 근거를 반환할 수 없는 질문 7건을 검증했다. 2월 접수에서 기준일과 총액을 함께 물으면 기준일만 인용한다. 3월 접수의 배당기준일과 녹십자 정정본의 주총일·배당금 변경은 미확인으로 남는다. 로컬 응답 경로의 질문 11개를 100회 반복한 p50은 0.195ms, p95는 0.403ms였다. 브라우저 표시와 DART 열람 시간은 이 실측 범위 밖이다. 외부 모델 호출은 0건이었다.
+
+```powershell
+$audit = '.local/exact-correction-cases-2026-12-11'
+node --test tests/disclosure-cutoff.test.mjs
+node scripts/trace-disclosure-chat.mjs "$audit/questions.json" | Set-Content -Encoding utf8 "$audit/desk-results.json"
+$env:PYTHONPATH = 'scripts;.local/rag-parser-pilot/vendor'
+.\.venv\Scripts\python.exe -X utf8 "$audit/audit-desk-correction-rows.py"
+```
+
+원문과 검증 결과는 위 로컬 경로의 `original-rows.json`, `desk-results.json`, `verified-links.json`에 기록했다.
+
 ## 실행
 
 ```powershell

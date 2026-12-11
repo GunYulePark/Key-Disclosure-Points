@@ -295,7 +295,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         </div>}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
-      {(!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
+      {!scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>
@@ -320,7 +320,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
-  const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup);
+  const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
@@ -335,7 +335,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     if (!csrf || !submitted || useMilestone) return;
     const active = submitted;
     const search = chatQuery(active.question, active.company);
-    if (!search.terms.length || search.historical || search.externalCompanies.length || search.treasuryReceiptLookup) return;
+    if (!search.terms.length || search.historical || search.externalCompanies.length || search.treasuryReceiptLookup || search.referenceCorrectionLookup) return;
     const abort = new AbortController();
     const searchCompany = search.companies.length === 1 ? search.companies[0] : "all";
     async function lookup() {
