@@ -181,6 +181,17 @@ function dividendRecordDecision(query: Query, sources: ChatEvidence[]): Disclosu
   return {title: "유가증권시장 결산 현금배당 · 기준일 변경 시 공시", level: "review", details, evidenceIds};
 }
 
+export function referenceCorrectionDecision(query: Query, receipt: string, evidence?: ChatEvidence): DisclosureDecision {
+  const exact = evidence?.id === receipt && evidence.correctionChanges?.length ? evidence : undefined;
+  const changes = exact?.correctionChanges ?? [];
+  const missing = query.correctionFields.filter(field => !changes.some(change => matchesCorrectionField(change, field)))
+    .map(({label}) => ({label, text: "미확인 · 지정 판본의 정정표에서 이 변경을 확인할 수 없습니다."}));
+  if (!exact) {
+    return {title: "미확인 · " + receipt + " 변경 근거 부족", level: "review", evidenceIds: [], details: missing};
+  }
+  return {title: exact.title + " · " + receipt, level: "review", evidenceIds: [receipt], details: [...changes, ...missing]};
+}
+
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.referenceCorrectionLookup) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
@@ -188,15 +199,19 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (query.receipts.length !== 1) {
       return {title: "미확인 · 접수번호를 한 건씩 지정해 주세요", level: "review", evidenceIds: [], details: []} satisfies DisclosureDecision;
     }
-    const exact = sources.find(item => item.id === receipt && item.correctionChanges?.length);
-    const changes = exact?.correctionChanges ?? [];
-    const missing = query.correctionFields.filter(field => !changes.some(change => matchesCorrectionField(change, field)))
-      .map(({label}) => ({label, text: "미확인 · 지정 판본의 정정표에서 이 변경을 확인할 수 없습니다."}));
-    if (!exact) {
-      return {title: "미확인 · " + receipt + " 변경 근거 부족", level: "review", evidenceIds: [], details: missing} satisfies DisclosureDecision;
+    return referenceCorrectionDecision(query, receipt, sources.find(item => item.id === receipt));
+  }
+  if (query.correctionHistoryLookup) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
+    const family = query.correctionFamily;
+    if (!family || query.cutoff.state !== "dated") {
+      return {title: "미확인 · 정정 이력 조회 조건 확인", level: "review", evidenceIds: [], details: [{label: "조회 조건",
+        text: "등록된 회사명과 공시 제목, 기준일을 입력해 주세요. 예시 2026-03-11 기준 JW중외제약 현금·현물배당결정 정정 이력"}]};
     }
-    return {title: exact.title + " · " + receipt, level: "review", evidenceIds: [receipt],
-      details: [...changes, ...missing]} satisfies DisclosureDecision;
+    const versions = sources.filter(item => item.correctionVersion);
+    const hasCorrection = versions.some(item => item.correctionVersion === "correction");
+    return {title: `${family.company} ${family.title} 정정 이력`, level: "review", evidenceIds: versions.map(item => item.id),
+      details: hasCorrection ? [] : [{label: "미확인", text: "기준일까지 등록된 정정본을 확인할 수 없습니다."}]};
   }
   if (query.externalCompanies.length) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;

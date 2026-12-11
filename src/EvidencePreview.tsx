@@ -13,6 +13,7 @@ type Preview = {
   location?: string;
   note?: {label: string; text: string};
   links: {label: string; url: string}[];
+  verifiedDartRow?: boolean;
   verifiedHref?: string;
   intakePdfUrl?: string;
 };
@@ -152,9 +153,10 @@ function EvidencePanel({preview}: {preview: Preview}) {
       <button type="button" className="evidence-preview-close" aria-label="근거 닫기" onClick={close}><X size={18} aria-hidden/></button>
     </header>
     <div className="evidence-preview-info">
-      <p className="evidence-preview-state" data-verified={!!data && data.kind !== "image"}>
+      <p className="evidence-preview-state" data-verified={preview.verifiedDartRow || (!!data && data.kind !== "image")}>
         {data ? data.kind === "image" ? "수동 위치 확인" : "저장 원본 확인" :
-          error ? "원문 위치 확인 불가" : endpoint ? "인용 위치 확인 중" : "문장·셀 위치 미확인"}
+          error ? "원문 위치 확인 불가" : endpoint ? "인용 위치 확인 중" :
+          preview.verifiedDartRow ? "검증된 DART 정정표 행" : "문장·셀 위치 미확인"}
       </p>
       {data?.version_label && <p>{data.version_label}</p>}
       {data?.kind === "pdf" && <p>PDF {data.page_index + 1}쪽{data.page_label && ` · 인쇄 쪽 ${data.page_label}`}</p>}

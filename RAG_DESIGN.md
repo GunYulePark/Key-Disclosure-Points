@@ -595,6 +595,28 @@ $env:PYTHONPATH = 'scripts;.local/rag-parser-pilot/vendor'
 
 원문과 검증 결과는 위 로컬 경로의 `original-rows.json`, `desk-results.json`, `verified-links.json`에 기록했다.
 
+## 회사명과 공시 제목 및 기준일로 정정 이력 찾기
+
+2026-12-11. 검토실 질문에 회사명·공시 제목·기준일을 입력하면 등록된 공시의 이력을 표시한다. 질문은 `2026-03-11 기준 JW중외제약 현금·현물배당결정 정정 이력` 또는 `회사명: JW중외제약, 공시 제목: 현금ㆍ현물배당결정, 기준일: 2026-03-11` 형식으로 입력할 수 있다. 최초본은 DART 링크와 함께 표시하고, 정정본은 접수일과 접수번호로 고른다. 선택하면 해당 판본에 초점을 옮기고 기존 지정 접수 조회와 같은 정정 행을 연다.
+
+| 기준일 | 회사와 공시 | 정정 후보 |
+|---|---|---|
+| 2026-02-05 또는 2026-03-10 | JW중외제약 현금·현물배당결정 | [`20260205801275`](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801275) |
+| 2026-03-11 | JW중외제약 현금·현물배당결정 | [`20260311802453`](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311802453) · [`20260205801275`](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801275) |
+| 2026-03-30 | 녹십자 정기주주총회결과 | 미확인 · [최초본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260326802285)만 확인 |
+| 2026-03-31 | 녹십자 정기주주총회결과 | [`20260331804256`](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260331804256) |
+
+두 최초본과 세 정정본의 DART 본문선택 목록을 다시 받아 등록 관계와 접수일을 확인했다. 기준일 질문 8건의 목록과 선택 결과 5건의 기존 원문 행 링크가 모두 일치했다. 다른 공시 제목, 누락된 기준일과 서로 다른 기준일이 섞인 질문은 각각 후보 0건이었다. 브라우저에서 정정본 선택을 바꾸면 이전에 열어 둔 근거 패널도 닫힌다.
+
+로컬 탐색·판정 800회에서 p50 0.083ms, p95 0.155ms로 측정했다. 브라우저 표시와 DART 열람 시간은 측정 범위 밖이다. 모델 호출은 0건이었다. 등록된 두 사례를 대상으로 한 검증이다.
+
+```powershell
+node --test tests/disclosure-cutoff.test.mjs
+node .local/correction-history-2026-12-11/audit-history.mjs
+```
+
+DART 본문선택 목록과 조회 결과는 `.local/correction-history-2026-12-11/official-families.json`과 `audit-results.json`에 기록했다.
+
 ## 실행
 
 ```powershell

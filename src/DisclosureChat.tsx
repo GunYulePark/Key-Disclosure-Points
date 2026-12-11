@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import { chatCompanies, chatQuery, searchDisclosureLibrary, type ChatCompany, type ChatEvidence, type ChatFiling, type TreasuryComparison } from "./disclosure-library";
-import { reviewDisclosureDecision } from "./disclosure-decisions";
+import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLibrary, type ChatCompany, type ChatDetail, type ChatEvidence, type ChatFiling, type TreasuryComparison } from "./disclosure-library";
+import { referenceCorrectionDecision, reviewDisclosureDecision } from "./disclosure-decisions";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -15,16 +15,17 @@ const sourceLinks = {
   quarter:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=17&offset=274968&length=163242&dtd=dart4.xsd",
 };
 const example = "CKD-510 마일스톤 300억 원을 받으면 공시해야 하나요?";
-const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "2026년 8월 14일 기준으로 종근당홀딩스 반기 자기주식보고서가 첨부됐나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example];
+const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "2026년 8월 14일 기준으로 종근당홀딩스 반기 자기주식보고서가 첨부됐나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example,
+  "2026-03-11 기준 JW중외제약 현금·현물배당결정 정정 이력"];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
 const eok = (won:bigint) => decimal.format(Number(won) / 100_000_000) + "억 원";
 const pdfPage = (page:number) => bioGuide.pdfUrl + "#page=" + page;
 
-function SourceLink({href, children}: {href:string; children:string}) {
+function SourceLink({href, children, verifiedDartRow}: {href:string; children:string; verifiedDartRow?: boolean}) {
   const page = href.match(/#page=(\d+)$/)?.[1];
-  return <EvidenceToggle label={children} preview={{title: children, location: page ? "PDF " + page + "쪽" : children,
+  return <EvidenceToggle label={children} preview={{title: children, location: page ? "PDF " + page + "쪽" : children, verifiedDartRow,
     links: [{url: href, label: "공식 원문 열기"}]}}/>;
 }
 
@@ -240,6 +241,48 @@ function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryCo
   </section>;
 }
 
+function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; verifiedDartRows?: boolean}) {
+  return details.map(detail => <div key={detail.label}>
+    <p><strong>{detail.label}</strong> · {detail.text}</p>
+    {detail.source && <div className="chat-sources">
+      <SourceLink href={detail.source.url} verifiedDartRow={verifiedDartRows}>{detail.source.label}</SourceLink>
+    </div>}
+  </div>);
+}
+
+function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuery>; versions: ChatEvidence[]}) {
+  const [receipt, setReceipt] = useState<string>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const original = versions.find(item => item.correctionVersion === "original");
+  const corrections = versions.filter(item => item.correctionVersion === "correction");
+  const selected = corrections.find(item => item.id === receipt);
+  const decision = selected ? referenceCorrectionDecision(scope, selected.id, correctionReceiptEvidence(scope, selected.id)) : undefined;
+  useEffect(() => { heading.current?.focus(); }, [receipt]);
+  return <div className="chat-answer-body chat-correction-history">
+    {original && <p className="chat-correction-original">
+      <strong>최초 제출</strong> <time dateTime={original.date}>{original.date}</time> · 접수번호 {original.id}
+      <a href={original.links[0].url} target="_blank" rel="noreferrer">DART 최초본</a>
+    </p>}
+    {!!corrections.length && <ul className="chat-correction-versions" aria-label="기준일까지 공개된 정정본">
+      {corrections.map(item => <li key={item.id}>
+        <button type="button" className="secondary" aria-pressed={item.id === receipt}
+          aria-controls="selected-correction" onClick={() => setReceipt(item.id)}>
+          <span>접수일 <time dateTime={item.date}>{item.date}</time> · 접수번호 {item.id}</span>
+          <strong>변경 항목 보기</strong>
+        </button>
+      </li>)}
+    </ul>}
+    <div id="selected-correction">
+      {decision && <EvidencePreviewScope key={selected?.id}>
+        <section className="chat-answer-section" aria-label="선택한 정정본의 변경 항목">
+          <h3 tabIndex={-1} ref={heading}>{decision.title}</h3>
+          <DecisionDetails details={decision.details} verifiedDartRows/>
+        </section>
+      </EvidencePreviewScope>}
+    </div>
+  </div>;
+}
+
 function LibraryAnswer({question, sources, scope, central, status, gemini, geminiPending}: {
   question: string; sources: ChatEvidence[]; scope: ReturnType<typeof chatQuery>;
   central?: CentralChat; status: "pending" | "ready" | "unavailable";
@@ -284,18 +327,14 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
-        {decision?.details.map(detail => <div key={detail.label}>
-          <p><strong>{detail.label}</strong> · {detail.text}</p>
-          {detail.source && <div className="chat-sources">
-            <SourceLink href={detail.source.url}>{detail.source.label}</SourceLink>
-          </div>}
-        </div>)}
+        {decision && <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup}/>}
         {!!decision?.ruleSources?.length && <div className="chat-sources">
           {decision.ruleSources.map(source => <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>)}
         </div>}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
-      {!scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
+      {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
+      {!scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>

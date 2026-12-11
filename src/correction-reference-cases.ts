@@ -23,15 +23,20 @@ type OriginalRow = {
 } & ({before: string; after: string; unit?: "원" | "%"} | {summary: string; anchor: TextAnchor});
 export type CorrectionChange = Pick<OriginalRow, "field" | "equity" | "label"> & {text: string; source: ChatSource};
 
-export const correctionReferenceCompanies = ["JW중외제약", "녹십자"] as const;
-const [jw, gc] = correctionReferenceCompanies;
+const families = [
+  {company: "JW중외제약", title: "현금·현물배당결정", titles: /현금(?:(?:및)?현물)?배당결정/u, original: "20260205801177", fiscalYear: "2025"},
+  {company: "녹십자", title: "정기주주총회결과", titles: /정기(?:주주총회|주총)결과/u, original: "20260326802285", fiscalYear: "2025"},
+] as const;
+const [jw, gc] = families;
+type CorrectionFamily = typeof families[number];
+export const correctionReferenceCompanies = families.map(family => family.company);
 
 // Curated summaries of the changed cells in each receipt's own correction table.
-const filings = new Map<string, {company: string; title: string; document: string; rows: OriginalRow[]}>([
-  ["20260205801275", {company: jw, title: "현금·현물배당결정", document: "11001671", rows: [
+const filings = new Map<string, {family: CorrectionFamily; document: string; rows: OriginalRow[]}>([
+  ["20260205801275", {family: jw, document: "11001671", rows: [
     {field: "recordDate", label: "6. 배당기준일", before: "2025-04-01", after: "2026-04-01"},
   ]}],
-  ["20260311802453", {company: jw, title: "현금·현물배당결정", document: "11111171", rows: [
+  ["20260311802453", {family: jw, document: "11111171", rows: [
     {field: "perShare", equity: "보통주식", label: "3. 1주당 배당금(원) - 보통주식", before: "500", after: "650", unit: "원"},
     {field: "perShare", equity: "종류주식", label: "3. 1주당 배당금(원) - 종류주식", before: "525", after: "675", unit: "원"},
     {field: "yield", equity: "보통주식", label: "4. 시가배당율(%) - 보통주식", before: "1.5", after: "2.1", unit: "%"},
@@ -52,15 +57,36 @@ const filings = new Map<string, {company: string; title: string; document: strin
     {field: "perShare", equity: "6우선주", label: "[종류주식에 대한 배당관련 사항] - 6우선주 1주당 배당금(원)", before: "500", after: "650", unit: "원"},
     {field: "total", equity: "6우선주", label: "[종류주식에 대한 배당관련 사항] - 6우선주 배당금총액(원)", before: "531,767,500", after: "691,297,750", unit: "원"},
   ]}],
-  ["20260331804256", {company: gc, title: "정기주주총회결과", document: "11215581", rows: [
+  ["20260331804256", {family: gc, document: "11215581", rows: [
     {field: "election", label: "사외이사선임 세부내역 - 심성훈 사외이사 신규선임 여부", before: "신규선임", after: "재선임", anchor: ["신규선임", "재선임"]},
   ]}],
 ]);
 
-const originalReceipts = new Set(["20260205801177", "20260326802285"]);
-
 export function isCorrectionCaseReceipt(receipt: string) {
-  return filings.has(receipt) || originalReceipts.has(receipt);
+  return filings.has(receipt) || families.some(family => family.original === receipt);
+}
+
+function receiptDate(receipt: string) {
+  return `${receipt.slice(0, 4)}-${receipt.slice(4, 6)}-${receipt.slice(6, 8)}`;
+}
+
+export function correctionHistoryQuestion(company: string, question: string) {
+  const compact = question.normalize("NFKC").replace(/[\s\p{P}\p{S}\u119e]/gu, "");
+  const matchingTitles = families.filter(family => family.titles.test(compact));
+  const [family] = matchingTitles;
+  const fiscalYear = /\b(20\d{2})\s*년(?:도)?\s*결산/u.exec(question)?.[1];
+  const namedYear = /\b(20\d{2})\s*년/u.exec(question)?.[1];
+  if (matchingTitles.length === 1 && family.company === company &&
+      (!fiscalYear || family.fiscalYear === fiscalYear) &&
+      (!namedYear || [family.fiscalYear, family.original.slice(0, 4)].includes(namedYear))) return family;
+}
+
+export function correctionHistoryVersions(family: CorrectionFamily, cutoff: string) {
+  const corrections = [...filings].filter(([, filing]) => filing.family === family).map(([receipt]) => receipt).sort().reverse();
+  return [...corrections, family.original].flatMap(receipt => {
+    const date = receiptDate(receipt);
+    return date <= cutoff ? [{receipt, date, original: receipt === family.original}] : [];
+  });
 }
 
 export function correctionFieldsRequested(question: string) {
@@ -81,10 +107,10 @@ export function matchesCorrectionField(change: CorrectionChange, requested: {fie
   return change.field === requested.field && (!requested.equity || change.equity === requested.equity);
 }
 
-export function correctionReference(receipt: string) {
+export function correctionReference(receipt: string, family?: CorrectionFamily) {
   const filing = filings.get(receipt);
-  if (!filing) return;
-  const date = `${receipt.slice(0, 4)}-${receipt.slice(4, 6)}-${receipt.slice(6, 8)}`;
+  if (!filing || (family && filing.family !== family)) return;
+  const date = receiptDate(receipt);
   const viewer = `https://dart.fss.or.kr/report/viewer.do?rcpNo=${receipt}&dcmNo=${filing.document}&eleId=0&offset=0&length=0&dtd=HTML`;
   const encode = (part: string) => encodeURIComponent(part).replace(/[()'-]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase());
   const changes: CorrectionChange[] = filing.rows.map(row => {
@@ -98,5 +124,5 @@ export function correctionReference(receipt: string) {
       text: "summary" in row ? row.summary : `${row.before}${unit} → ${row.after}${unit}`,
       source: {label: `${label} DART 원문 행`, url: viewer + "#XFormD8_Form0_RepeatTable0:~:text=" + directive}};
   });
-  return {company: filing.company, title: `${filing.company} ${filing.title} 기재정정`, date, changes};
+  return {company: filing.family.company, title: `${filing.family.company} ${filing.family.title} 기재정정`, date, changes};
 }

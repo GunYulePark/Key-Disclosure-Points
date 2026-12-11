@@ -10,7 +10,7 @@ const {outputFiles} = await build({
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
-const {chatQuery, searchDisclosureLibrary, reviewDisclosureDecision} = await import(
+const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -263,6 +263,64 @@ test("a missing correction row remains unconfirmed when other receipts or unchan
     assert.ok(decision.details.every(item => /^미확인/u.test(item.text) && !item.source));
     assert.deepEqual(links(searchDisclosureLibrary(query)), []);
   }
+});
+
+test("correction history lists only the registered filing versions published by the requested cutoff", () => {
+  const cases = [
+    ["2026-02-04 기준 JW중외제약 현금·현물배당결정 정정 이력", []],
+    ["2026년 2월 5일 기준 JW중외제약 현금ㆍ현물 배당 결정 정정 이력", ["20260205801275", "20260205801177"]],
+    ["2026-03-10 기준 JW 중외제약 2025년 결산 현금·현물배당결정", ["20260205801275", "20260205801177"]],
+    ["회사명: JW중외제약, 공시 제목: 현금ㆍ현물배당결정, 기준일: 2026-03-11", ["20260311802453", "20260205801275", "20260205801177"]],
+    ["2026-03-25 기준 녹십자 정기 주주총회 결과 정정 이력", []],
+    ["2026-03-30 기준 녹십자 정기주주총회결과 정정 이력", ["20260326802285"]],
+    ["2026-03-31 기준 녹십자 정기주총 결과 정정 이력", ["20260331804256", "20260326802285"]],
+  ];
+  for (const [question, ids] of cases) {
+    const query = chatQuery(question, "all");
+    const versions = searchDisclosureLibrary(question);
+    const decision = reviewDisclosureDecision(query, versions);
+    assert.ok(query.correctionHistoryLookup, question);
+    assert.deepEqual(versions.map(item => item.id), ids, question);
+    assert.deepEqual(decision.evidenceIds, ids);
+    for (const version of versions) {
+      assert.equal(new URL(version.links[0].url).searchParams.get("rcpNo"), version.id);
+      assert.ok(version.date <= query.cutoff.date);
+      assert.equal(version.correctionVersion, version === versions.at(-1) ? "original" : "correction");
+      assert.equal(version.correctionChanges, undefined);
+    }
+    if (!versions.some(item => item.correctionVersion === "correction")) assert.match(decision.details[0].label, /^미확인/u);
+  }
+});
+
+test("choosing a correction preserves the history cutoff and opens only the selected receipt's verified rows", () => {
+  const question = "2026-03-11 기준 JW중외제약 현금·현물배당결정 정정 이력에서 배당기준일과 배당금 총액 변경은?";
+  const query = chatQuery(question, "all");
+  const candidates = searchDisclosureLibrary(question).filter(item => item.correctionVersion === "correction");
+  for (const {id} of candidates) {
+    const selected = correctionReceiptEvidence(query, id);
+    const decision = referenceCorrectionDecision(query, id, selected);
+    assert.deepEqual(decision.details.map(item => item.source?.url ?? null),
+      decide(question + " 접수번호 " + id).details.map(item => item.source?.url ?? null));
+    const confirmed = decision.details.filter(item => item.source);
+    const missing = decision.details.find(item => !item.source);
+    assert.equal(confirmed.length, id === "20260311802453" ? 4 : 1);
+    assert.ok(confirmed.every(item => new URL(item.source.url).searchParams.get("rcpNo") === id));
+    assert.match(missing.text, /^미확인/u);
+    assert.equal(missing.source, undefined);
+  }
+  assert.equal(correctionReceiptEvidence(chatQuery(question.replace("03-11", "03-10"), "all"), "20260311802453"), undefined);
+  assert.equal(correctionReceiptEvidence(query, "20260331804256"), undefined);
+  assert.equal(correctionReceiptEvidence(query, "20260205801177"), undefined);
+  const unavailable = [
+    "2026-03-31 기준 JW중외제약 정기주주총회결과 정정 이력",
+    "2026-03-31 기준 녹십자와 JW중외제약 현금·현물배당결정 정정 이력",
+    "2026-03-31 기준 JW중외제약 2024년 결산 현금·현물배당결정 정정 이력",
+    "2026-03-31 기준 JW중외제약 정정 이력",
+    "JW중외제약 현금·현물배당결정 정정 이력",
+    "2026-02-30 기준 JW중외제약 현금·현물배당결정 정정 이력",
+    "2026-02-05와 2026-03-31 기준 JW중외제약 현금·현물배당결정 정정 이력",
+  ];
+  for (const input of unavailable) assert.deepEqual(searchDisclosureLibrary(input), [], input);
 });
 
 test("a published merger resolution gives a scoped decision and a transition source dated to the cutoff", () => {
