@@ -253,25 +253,39 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
 }
 
 function CorrectionConflictTable({filing}: {filing: ChatEvidence}) {
-  const conflict = filing.correctionConflict;
-  if (!conflict) return null;
+  const conflicts = filing.correctionConflicts;
+  if (!conflicts?.length) return null;
   return <section className="chat-answer-body chat-correction-conflict" aria-label="정정표와 본문 대조">
     <h3>{filing.title}</h3>
     <p className="chat-note"><time dateTime={filing.date}>{filing.date}</time> · 접수번호 {filing.id}</p>
-    <div className="chat-dividend-comparison" tabIndex={0} role="region" aria-label="DART 원문 표기 비교">
-      <table>
-        <caption>{conflict.field}</caption>
-        <thead><tr><th scope="col">정정표의 정정 후</th><th scope="col">본문</th></tr></thead>
-        <tbody><tr>
-          {[conflict.correction, conflict.body].map(({value, source}) => <td key={source.url}>
-            <strong>{value}</strong>
-            <div className="chat-dividend-links">
-              <a href={source.url} target="_blank" rel="noreferrer" aria-label={source.label + " DART 원문 행 열기"}>{source.label} · 원문 행</a>
-            </div>
-          </td>)}
-        </tr></tbody>
-      </table>
-    </div>
+    {conflicts.map(conflict => <section key={conflict.field} className="chat-conflict-field" aria-label={conflict.field}>
+      <div className="chat-dividend-comparison">
+        <table>
+          <caption>{conflict.field}</caption>
+          <thead><tr><th scope="col">정정표의 정정 후</th><th scope="col">본문</th></tr></thead>
+          <tbody><tr>
+            {[conflict.correction, conflict.body].map(({value, source, alternative}) => <td key={source.url}>
+              <strong>{value}</strong>
+              <small>{source.label}</small>
+              <div className="chat-dividend-links">
+                <a href={source.url} target="_blank" rel="noreferrer" aria-label={source.label + " DART 원문 열기"}>DART 원문</a>
+                {alternative && <a href={alternative.url} target="_blank" rel="noreferrer">{alternative.label}</a>}
+              </div>
+            </td>)}
+          </tr></tbody>
+        </table>
+      </div>
+      <p className="chat-conflict-result"><strong>{conflict.confirmedValue ? "공식 근거 확인값 · " + conflict.confirmedValue : "확정값 미확인"}</strong>
+        {!conflict.confirmedValue && " · 같은 기준일의 별도 근거가 필요합니다."}</p>
+      {!!conflict.corroboration.length && <ul className="chat-conflict-sources">
+        {conflict.corroboration.map(({source, location, publishedOn, scope}) => <li key={source.url}>
+          <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
+          <span> · <time dateTime={publishedOn}>{publishedOn}</time> 공개 · {location}</span>
+          {scope === "related" && <small>거래 조건 참고</small>}
+        </li>)}
+      </ul>}
+    </section>)}
+    <p className="chat-note">공식 근거 확인값과 공시의 정정 여부는 별도로 확인합니다. 담당자는 정정 필요성과 범위를 판단할 때 두 원문 행과 별도 근거를 함께 대조하세요.</p>
   </section>;
 }
 
@@ -362,7 +376,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
-        {decision && <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup}/>}
+        {decision && !(scope.correctionConflictLookup && selected.length) &&
+          <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup}/>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
             onClick={() => onSelectFiscalYear(year)}>{year}년 결산</button>)}

@@ -53,7 +53,7 @@ export type ChatEvidence = {
   treasuryComparison?: TreasuryComparison;
   treasuryReceiptFields?: ChatDetail[];
   correctionChanges?: CorrectionChange[];
-  correctionConflict?: CorrectionConflict;
+  correctionConflicts?: CorrectionConflict[];
   correctionVersion?: "original" | "correction";
   dividendVersion?: DividendVersionEvidence;
   links: ChatSource[];

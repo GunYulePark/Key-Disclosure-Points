@@ -195,11 +195,13 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.correctionConflictLookup) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
-    const filing = sources.find(item => item.correctionConflict);
+    const filing = sources.find(item => item.correctionConflicts?.length);
+    const conflicts = filing?.correctionConflicts ?? [];
     return {title: filing ? "공시 원문 표기 불일치" : "미확인 · 대조할 원문 근거 부족",
       level: "review", evidenceIds: filing ? [filing.id] : [],
-      details: filing
-        ? [{label: "확정값 미확인", text: "두 행의 표기가 다릅니다. 같은 기준일의 확정값을 확인할 별도 근거가 필요합니다."}]
+      details: conflicts.length
+        ? conflicts.map(item => ({label: item.field,
+          text: item.confirmedValue ? `공식 근거 확인값 ${item.confirmedValue}` : "확정값 미확인 · 같은 기준일의 별도 근거가 필요합니다."}))
         : [{label: "조회 결과", text: "질문에 해당하는 본문과 정정표의 불일치를 등록 사례에서 확인할 수 없습니다."}]};
   }
   if (query.referenceCorrectionLookup) {

@@ -7,13 +7,13 @@ import {renderToStaticMarkup} from "react-dom/server";
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
-  buildDividendVersionComparison, DividendVersionTable} = await import(
+  buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -22,15 +22,17 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
-test("a registered correction conflict cites both rows of the same receipt and keeps the value unconfirmed", () => {
+test("the registered conflict keeps both filing values and confirms the share class from dated official evidence", () => {
   for (const question of [
-    "기존 공시 사례에서 본문과 정정표 값이 다른 건을 찾아줘",
-    "2026-10-12 기준 종근당홀딩스 2026년 반기보고서 20261012000414 정정표와 본문을 대조해줘",
+    "기존 공시 사례에서 본문과 정정표 값이 다른 주식 종류를 찾아줘",
+    "2026-10-12 기준 종근당홀딩스 2026년 반기보고서 20261012000414 정정표와 본문의 주식 종류를 대조해줘",
   ]) {
     const [filing, ...others] = searchDisclosureLibrary(question);
     assert.equal(others.length, 0);
     assert.equal(filing.id, correctionReceipt);
-    const {body, correction} = filing.correctionConflict;
+    const [conflict] = filing.correctionConflicts;
+    assert.equal(filing.correctionConflicts.length, 1);
+    const {body, correction, corroboration, confirmedValue} = conflict;
     assert.equal(correction.value, "우선주 249,303주");
     assert.equal(body.value, "보통주 249,303주");
     for (const [row, section] of [[correction, "1"], [body, "9"]]) {
@@ -41,9 +43,34 @@ test("a registered correction conflict cites both rows of the same receipt and k
       assert.match(decodeURIComponent(url.hash), /:~:text=(?:우선주|보통주)-,249,303/u);
     }
     const decision = reviewDisclosureDecision(chatQuery(question, "all"), [filing]);
-    assert.equal(decision.details[0].label, "확정값 미확인");
+    assert.equal(confirmedValue, "보통주 249,303주");
+    assert.ok(corroboration.some(item => item.publishedOn === "2026-10-12" && item.source.url.includes("20261012001537")));
+    assert.ok(corroboration.some(item => item.publishedOn === "2026-08-14" && item.source.url.includes("20260814012110")));
+    assert.equal(decision.details[0].text, "공식 근거 확인값 보통주 249,303주");
     assert.deepEqual(decision.evidenceIds, [correctionReceipt]);
   }
+});
+
+test("the exchange exercise deadline uses its own rows and treats older transaction terms as related", () => {
+  const question = "2026-10-12 기준 종근당홀딩스 20261012000414 정정사항과 본문의 교환청구 기간이 다른지 보여줘";
+  const [filing] = searchDisclosureLibrary(question);
+  assert.equal(filing.correctionConflicts.length, 1);
+  const [deadline] = filing.correctionConflicts;
+  assert.equal(deadline.correction.value, "2030-09-23");
+  assert.equal(deadline.body.value, "2030-09-30");
+  assert.equal(deadline.confirmedValue, "2030-09-23");
+  const onlyRelated = resolveCorrectionConflict(deadline, "2026-08-13");
+  assert.equal(onlyRelated.corroboration.length, 1);
+  assert.equal(onlyRelated.corroboration[0].scope, "related");
+  assert.equal(onlyRelated.confirmedValue, undefined);
+  const earlierReport = resolveCorrectionConflict(deadline, "2026-08-14");
+  assert.equal(earlierReport.corroboration.length, 2);
+  assert.equal(earlierReport.confirmedValue, "2030-09-23");
+  const competing = resolveCorrectionConflict({...deadline, corroboration: [...deadline.corroboration,
+    {...deadline.corroboration[0], value: deadline.body.value}]});
+  assert.equal(competing.confirmedValue, undefined);
+  const withoutCorroboration = {...filing, correctionConflicts: [resolveCorrectionConflict({...deadline, corroboration: []})]};
+  assert.match(reviewDisclosureDecision(chatQuery(question, "all"), [withoutCorroboration]).details[0].text, /^확정값 미확인/u);
 });
 
 test("correction conflicts with missing, unrelated or later evidence leave the answer unconfirmed", () => {
@@ -55,7 +82,7 @@ test("correction conflicts with missing, unrelated or later evidence leave the a
     "툴젠 반기보고서 정정표와 본문 불일치",
     "종근당홀딩스 2025년 반기보고서 정정표와 본문 불일치",
     "종근당홀딩스 2026년 3분기 정정표와 본문 불일치",
-    "종근당홀딩스 교환청구 기간이 정정표와 본문에서 다른지 보여줘",
+    "종근당홀딩스 사채 만기일이 정정표와 본문에서 다른지 보여줘",
     "JW중외제약 20260311802453 배당금 정정표와 본문 불일치",
   ]) {
     const query = chatQuery(question, "all");
