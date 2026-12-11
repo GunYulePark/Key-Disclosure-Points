@@ -138,7 +138,7 @@ export default function DisclosureChanges() {
       <ol className="change-steps">
         {selected.steps.map((step, index) => {
           const { label: stepLabel, icon: Icon } = steps[index];
-          const label = selected.event && index === 1 ? "발생한 변경" : stepLabel;
+          const label = selected.stepLabels?.[index] ?? (selected.event && index === 1 ? "발생한 변경" : stepLabel);
           return <li key={label} className="change-step">
             <div className="change-step-label"><Icon size={17} aria-hidden="true" />{label}</div>
             <h3>{step.title}</h3>

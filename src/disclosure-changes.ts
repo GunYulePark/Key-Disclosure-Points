@@ -16,6 +16,7 @@ type DisclosureChange = {
   kyongboEvent?: KyongboEvent;
   reference?: boolean;
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
+  stepLabels?: [string, string, string, string];
   tasks?: ChangeStep[];
   conflictReceipt?: string;
   followUp: string;
@@ -251,12 +252,42 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       { title: "배당기준일은 추후 결정 예정", detail: "2025.12.12에는 배당기준일을 추후 결정한다고 안내하고, 주총 의결권 기준일을 별도로 신고했다.", evidence: [dividendNotice] },
       {
         title: "3월 31일을 배당기준일로 별도 공시",
-        detail: "2026.02.25 배당 결정 공시에서 배당기준일 2026.03.31을 확인했다. 주총 의결권 기준일은 2025.12.31이었다.",
-        evidence: [evidence("DART 현금·현물배당 결정", "2026.02.25 · 6. 배당기준일", "6. 배당기준일 2026-03-31",
-          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML")],
+        detail: "2026.02.25 주당 1,400원과 배당기준일 2026.03.31을 공시했다. 2026.03.26 주총 결과에서 기말배당금 1,400원과 의결권 기준일 2025.12.31을 각각 확인했다.",
+        evidence: [
+          evidence("DART 종근당홀딩스 배당기준일 결정", "2026.02.25 · 2. 주주명부폐쇄(기준일)", "기준일 2026-03-31",
+            "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML"),
+          evidence("DART 종근당홀딩스 현금·현물배당 결정", "2026.02.25 · 3. 1주당 배당금 · 6. 배당기준일", "보통주식 1,400 · 배당기준일 2026-03-31",
+            "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML#:~:text=6.%20%EB%B0%B0%EB%8B%B9%EA%B8%B0%EC%A4%80%EC%9D%BC"),
+          evidence("DART 종근당홀딩스 정기주주총회 결과", "2026.03.26 · 2. 기말배당금 · 4. 의결권행사기준일 · 제1호 의안", "기말배당금 1,400 · 의결권행사기준일 2025-12-31 · 제71기 재무제표 승인안 가결",
+            "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%9D%98%EA%B2%B0%EA%B6%8C%ED%96%89%EC%82%AC%EA%B8%B0%EC%A4%80%EC%9D%BC"),
+        ],
       },
     ],
     followUp: "다음 결산에도 배당기준일 결정·공고, 배당안 공시, 주총 결과를 각각 확인한다.",
+    detailHref: "#cases-dividend",
+  },
+  {
+    id: "kb-dividend",
+    topic: "경보제약 결산배당",
+    company: "경보제약 · 제39기 결산배당",
+    title: "기준일 결정부터 배당안 승인까지 확인",
+    status: "배당기준일·금액·주총 결과 확인",
+    stepLabels: ["배당기준일", "배당안", "주총 결과", "의결권 기준일"],
+    steps: [
+      { title: "2025.12.12 · 배당기준일 결정", detail: "이사회가 배당기준일을 2025.12.31로 정했다. 배당 실시 여부와 금액은 추후 결정한다고 안내했다.",
+        evidence: [evidence("DART 경보제약 배당기준일 결정", "2. 기준일 · 5. 기타 투자판단과 관련한 중요사항", "기준일 2025-12-31",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212800679&dcmNo=10921138&eleId=0&offset=0&length=0&dtd=HTML")] },
+      { title: "2026.02.24 · 배당안 공시", detail: "보통주 주당 50원과 배당기준일 2025.12.31을 공시했다. 금액은 주총 승인 과정에서 변경될 수 있다고 안내했다.",
+        evidence: [evidence("DART 경보제약 현금·현물배당 결정", "3. 1주당 배당금 · 6. 배당기준일", "보통주식 50 · 배당기준일 2025-12-31",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML#:~:text=6.%20%EB%B0%B0%EB%8B%B9%EA%B8%B0%EC%A4%80%EC%9D%BC")] },
+      { title: "2026.03.26 · 주총 승인", detail: "제39기 재무제표 승인안이 가결됐고 주총 결과의 기말배당금은 주당 50원이다.",
+        evidence: [evidence("DART 경보제약 정기주주총회 결과", "2. 기말배당금 · 제1호 의안", "기말배당금 50 · 제39기 재무제표 승인의 건 가결",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C39%EA%B8%B0%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4")] },
+      { title: "주총 의결권의 기준일 확인", detail: "같은 주총 결과는 의결권 행사 기준일을 2025.12.31로 별도 기재했다.",
+        evidence: [evidence("DART 경보제약 정기주주총회 결과", "4. 의결권행사기준일", "의결권행사기준일 2025-12-31",
+          "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%9D%98%EA%B2%B0%EA%B6%8C%ED%96%89%EC%82%AC%EA%B8%B0%EC%A4%80%EC%9D%BC")] },
+    ],
+    followUp: "다음 결산의 배당기준일 신고, 배당 결정, 주총 결과에서 두 기준일과 확정 배당금을 확인한다.",
     detailHref: "#cases-dividend",
   },
   {
