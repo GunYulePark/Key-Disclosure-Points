@@ -6,6 +6,7 @@ import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLi
 import { referenceCorrectionDecision, reviewDisclosureDecision } from "./disclosure-decisions";
 import { correctionComparisonStatus } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
+import { dartRowBelongsTo } from "./correction-reference-cases";
 import { DividendVersionTable } from "./DividendVersionTable";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
@@ -19,7 +20,8 @@ const sourceLinks = {
 };
 const example = "CKD-510 마일스톤 300억 원을 받으면 공시해야 하나요?";
 const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "2026년 8월 14일 기준으로 종근당홀딩스 반기 자기주식보고서가 첨부됐나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example,
-  "2026-03-11 기준 JW중외제약 2025년 결산 배당 최초본과 정정본을 비교해줘",
+  "2026-09-30 기준 경보제약 영업정지 정정 이력을 보여줘",
+  "경보제약 20260202800827 정정표와 본문 투자금액을 대조해줘",
   "종근당홀딩스 반기보고서에서 정정표와 본문 값이 다른 항목을 보여줘"];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
@@ -27,9 +29,10 @@ const integer = new Intl.NumberFormat("ko-KR");
 const eok = (won:bigint) => decimal.format(Number(won) / 100_000_000) + "억 원";
 const pdfPage = (page:number) => bioGuide.pdfUrl + "#page=" + page;
 
-function SourceLink({href, children, verifiedDartRow}: {href:string; children:string; verifiedDartRow?: boolean}) {
+function SourceLink({href, children, verifiedDartRow, excerpt}: {href:string; children:string; verifiedDartRow?: boolean; excerpt?: string}) {
   const page = href.match(/#page=(\d+)$/)?.[1];
   return <EvidenceToggle label={children} preview={{title: children, location: page ? "PDF " + page + "쪽" : children, verifiedDartRow,
+    note: excerpt ? {label: "원문 발췌", text: excerpt} : undefined,
     links: [{url: href, label: "공식 원문 열기"}]}}/>;
 }
 
@@ -249,7 +252,10 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
   return details.map(detail => <div key={detail.label}>
     <p><strong>{detail.label}</strong> · {detail.text}</p>
     {detail.source && <div className="chat-sources">
-      <SourceLink href={detail.source.url} verifiedDartRow={verifiedDartRows}>{detail.source.label}</SourceLink>
+      <SourceLink href={detail.source.url} excerpt={detail.source.excerpt}
+        verifiedDartRow={verifiedDartRows && detail.source.url.startsWith("https://dart.fss.or.kr/")}>
+        {detail.source.label}
+      </SourceLink>
     </div>}
   </div>);
 }
@@ -272,7 +278,9 @@ function CorrectionComparisonTable({filing, headingRef}: {filing: ChatEvidence; 
                 <strong>{row.value}</strong>
                 <small>{row.source.label}</small>
                 <div className="chat-dividend-links">
-                  <a href={row.source.url} target="_blank" rel="noreferrer" aria-label={row.source.label + " DART 원문 열기"}>DART 원문</a>
+                  <a href={row.source.url} target="_blank" rel="noreferrer" aria-label={row.source.label + " 열기"}>
+                    {dartRowBelongsTo(filing.id, row.source) ? "DART 원문" : "KIND 원문"}
+                  </a>
                   {row.alternative && <a href={row.alternative.url} target="_blank" rel="noreferrer">{row.alternative.label}</a>}
                 </div>
               </> : <strong>미확인</strong>}</td>;
@@ -314,7 +322,7 @@ function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuer
     {comparing ? <DividendVersionTable versions={versions}/> : <>
       {original && <p className="chat-correction-original">
         <strong>최초 제출</strong> <time dateTime={original.date}>{original.date}</time> · 접수번호 {original.id}
-        <a href={original.links[0].url} target="_blank" rel="noreferrer">DART 최초본</a>
+        <a href={original.links[0].url} target="_blank" rel="noreferrer">{original.links[0].label}</a>
       </p>}
       {!!corrections.length && <ul className="chat-correction-versions" aria-label="기준일까지 공개된 정정본">
         {corrections.map(item => <li key={item.id}>
@@ -426,7 +434,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
-  const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup || scope?.correctionConflictLookup);
+  const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
+    scope?.correctionConflictLookup || scope?.correctionHistoryLookup);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

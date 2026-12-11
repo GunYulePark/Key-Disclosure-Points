@@ -220,7 +220,7 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     const {correctionFamily: family, correctionHistory: history} = query;
     if (!history || !query.correctionHistoryThrough) {
       return {title: "미확인 · 정정 이력 조회 조건 확인", level: "review", evidenceIds: [], details: [{label: "조회 조건",
-        text: "등록된 회사명과 공시 제목, 결산기, 조회 기준일을 입력해 주세요. 예시 2026-03-11 기준 JW중외제약 2025년 결산 현금·현물배당결정 정정 이력"}]};
+        text: "회사명과 공시 제목, 조회 기준일을 입력해 주세요. 결산을 다루는 공시는 결산기도 지정할 수 있습니다."}]};
     }
     if (!family) {
       if (history.state === "choose" || history.state === "conflict") {
@@ -232,8 +232,9 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     }
     const versions = sources.filter(item => item.correctionVersion);
     const hasCorrection = versions.some(item => item.correctionVersion === "correction");
-    return {title: `${family.company} ${family.fiscalYear}년 결산 ${family.title} 정정 이력`, level: "review", evidenceIds: versions.map(item => item.id),
-      details: hasCorrection ? [] : [{label: "미확인", text: versions.length ? "해당 결산기에 기준일까지 확인된 정정본이 없습니다." : "해당 결산기의 최초 제출을 기준일까지 확인할 수 없습니다."}]};
+    const fiscalYear = family.fiscalYear ? ` ${family.fiscalYear}년 결산` : "";
+    return {title: `${family.company}${fiscalYear} ${family.title} 정정 이력`, level: "review", evidenceIds: versions.map(item => item.id),
+      details: hasCorrection ? [] : [{label: "미확인", text: versions.length ? "기준일까지 확인된 정정본이 없습니다." : "최초 제출을 기준일까지 확인할 수 없습니다."}]};
   }
   if (query.externalCompanies.length) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;

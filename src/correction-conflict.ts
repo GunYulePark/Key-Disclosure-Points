@@ -94,9 +94,12 @@ export function resolveCorrectionConflict(conflict: Conflict, asOf?: string): Co
   return {...conflict, corroboration, confirmedValue, state: "conflict"};
 }
 
-export function compareFilingValues(field: string, filingReceipt: string, changedValue?: QuotedValue, bodyValue?: QuotedValue): CorrectionComparison {
-  const correction = changedValue && dartRowBelongsTo(filingReceipt, changedValue.source) ? changedValue : undefined;
-  const body = bodyValue && dartRowBelongsTo(filingReceipt, bodyValue.source) ? bodyValue : undefined;
+export function compareFilingValues(field: string, filingReceipt: string, changedValue?: QuotedValue, bodyValue?: QuotedValue,
+  kindDocument?: string): CorrectionComparison {
+  const belongsToFiling = (source: ChatSource) => dartRowBelongsTo(filingReceipt, source) ||
+    (kindDocument?.startsWith("https://kind.krx.co.kr/external/") && source.url.startsWith(kindDocument + "#") && source.url.includes(":~:text="));
+  const correction = changedValue && belongsToFiling(changedValue.source) ? changedValue : undefined;
+  const body = bodyValue && belongsToFiling(bodyValue.source) ? bodyValue : undefined;
   return {field, correction, body, corroboration: [],
     state: correction && body ? correction.value === body.value ? "match" : "conflict" : "unconfirmed"};
 }

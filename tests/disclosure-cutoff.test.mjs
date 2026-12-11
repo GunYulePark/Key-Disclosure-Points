@@ -22,6 +22,62 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("Kyongbo filing history keeps four exact corrections and respects the public cutoff", () => {
+  const title = "경보제약 주요사항보고서(영업정지) 정정 이력";
+  const [original, june, july, august, september] = ["20250612000379", "20250618000387", "20250709000454", "20260831001253", "20260930000336"];
+  for (const [date, expected] of [["2025-06-11", []], ["2025-06-12", [original]],
+    ["2026-09-29", [august, july, june, original]], ["2026-09-30", [september, august, july, june, original]]]) {
+    const question = `${date} 기준 ${title}`;
+    const query = chatQuery(question, "all");
+    assert.equal(query.correctionHistoryLookup, true);
+    const versions = searchDisclosureLibrary(question);
+    assert.deepEqual(versions.map(item => item.id), expected);
+    assert.ok(versions.every(item => item.company === "경보제약" && item.links[0].url.startsWith("https://kind.krx.co.kr/external/")));
+    assert.match(reviewDisclosureDecision(query, versions).title, /경보제약 주요사항보고서\(영업정지\) 정정 이력/u);
+  }
+  const dated = chatQuery(`2026-09-29 기준 ${title}`, "all");
+  assert.equal(correctionReceiptEvidence(dated, september), undefined);
+  assert.match(correctionReceiptEvidence(dated, august).correctionChanges[0].text, /항소심 집행정지 신청 예정/u);
+});
+
+test("Kyongbo answers identify only the selected suspension correction and withhold an unreported merits outcome or end date", () => {
+  const receipt = "20260930000336";
+  const question = `경보제약 ${receipt} 향후대책과 항소심 본안 결과, 집행정지 종료일을 알려줘`;
+  const query = chatQuery(question, "all");
+  const results = searchDisclosureLibrary(question);
+  assert.deepEqual(results.map(item => item.id), [receipt]);
+  const decision = reviewDisclosureDecision(query, results);
+  assert.match(decision.details[0].text, /인용 결정문.*30일이 되는 날까지/u);
+  for (const label of ["항소심 본안 결과·선고일", "집행정지 종료일"]) {
+    const detail = decision.details.find(item => item.label === label);
+    assert.match(detail.text, /^미확인/u);
+    assert.equal(detail.source, undefined);
+  }
+  assert.ok(links(results).every(url => url.includes("/20260930001094/11303.htm#")));
+  assert.deepEqual(searchDisclosureLibrary(`2026-09-29 기준 ${question}`), []);
+  assert.deepEqual(searchDisclosureLibrary(`종근당홀딩스 ${receipt} 향후대책`), []);
+});
+
+test("Kyongbo investment compares the verified correction and body rows without treating the body end date as a change", () => {
+  const receipt = "20260202800827";
+  const question = `경보제약 ${receipt} 정정표와 본문 투자금액, 자기자본 대비 비율, 투자 종료일을 대조해줘`;
+  const [filing] = searchDisclosureLibrary(question);
+  const comparisons = filing.correctionComparisons;
+  assert.deepEqual(comparisons.map(item => item.state), ["match", "match", "unconfirmed"]);
+  assert.equal(comparisons[0].correction.value, "96,000,000,000원");
+  assert.equal(comparisons[1].body.value, "66.49%");
+  assert.equal(comparisons[2].body.value, "2026-12-31");
+  assert.equal(comparisons[2].correction, undefined);
+  assert.ok(links([filing]).every(url => url.includes("/20260202002418/61361.htm#") && url.includes(":~:text=")));
+  assert.match(decodeURIComponent(new URL(comparisons[0].body.source.url).hash), /2\. 투자내역-,투자금액/u);
+  assert.deepEqual(searchDisclosureLibrary(`2026-02-01 기준 ${question}`), []);
+  const history = "2026-02-02 기준 경보제약 신규시설투자등 정정표와 본문을 비교해줘";
+  const versions = searchDisclosureLibrary(history);
+  assert.deepEqual(versions.map(item => item.id), [receipt, "20240814803549"]);
+  assert.equal(compareRegisteredCorrectionBody(chatQuery(history, "all"), receipt).id, receipt);
+  assert.equal(compareRegisteredCorrectionBody(chatQuery(history, "all"), "20240814803549"), undefined);
+});
+
 test("the registered conflict keeps both filing values and confirms the share class from dated official evidence", () => {
   for (const question of [
     "기존 공시 사례에서 본문과 정정표 값이 다른 주식 종류를 찾아줘",

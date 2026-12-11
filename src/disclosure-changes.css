@@ -27,6 +27,10 @@
 .change-topics a:hover { border-color: #88a99e; text-decoration: none; }
 .change-topics a[aria-current] { background: var(--change-deep); border-color: var(--change-deep); color: #fff; }
 
+.change-reference { margin: -2px 0 14px; color: var(--change-muted); font-size: 13px; }
+.change-reference summary { cursor: pointer; width: fit-content; }
+.change-reference .change-topics { margin: 8px 0 0; }
+
 .change-overview {
   background: #fff;
   border: 1px solid var(--change-border);

@@ -10,7 +10,7 @@ import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
 import { ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
-import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
+import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dividendVersionEvidence, jwDividendCheckedOn, jwDividendOriginal, type DividendVersionEvidence } from "./dividend-version-comparison";
@@ -19,7 +19,7 @@ import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidenc
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
-export type ChatSource = {label: string; url: string};
+export type ChatSource = {label: string; url: string; excerpt?: string};
 export type ChatDetail = {label: string; text: string; source?: ChatSource};
 type TreasuryFiling = {
   receipt: string; date: string; attachment: string; body?: string; sources: ChatSource[];
@@ -177,13 +177,18 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const referenceCorrectionLookup = receipts.length > 0 && (receipts.some(isCorrectionCaseReceipt) || referenceCompanies.length > 0);
   const fiscalYears = referenceCorrectionLookup || referenceCompanies.length ? correctionFiscalYears(cutoff.text) : [];
   const dividendComparisonRequested = /나란히|비교|전\s*[·/]?\s*후|최초(?:본|\s*제출)?.{0,18}(?:와|과|및)\s*(?:두\s*)?정정/u.test(cutoff.text);
-  const correctionHistory = !receipts.length && !companies.length && externalCompanies.length === 1 && referenceCompanies.length === 1
-    ? correctionHistoryQuestion(referenceCompanies[0], cutoff.text, fiscalYears, cutoff.state === "dated" ? cutoff.date : undefined,
+  const historyCompany = !companies.length && externalCompanies.length === 1 && referenceCompanies.length === 1 ? referenceCompanies[0]
+    : !externalCompanies.length && (companies.length ? companies.length === 1 && companies[0] === "kb" : requested === "kb") &&
+      /정정|최초\s*본|판본|공시\s*이력/u.test(cutoff.text) ? chatCompanies.kb : undefined;
+  const correctionHistory = !receipts.length && historyCompany
+    ? correctionHistoryQuestion(historyCompany, cutoff.text, fiscalYears, cutoff.state === "dated" ? cutoff.date : undefined,
       dividendComparisonRequested) : undefined;
   const correctionFamily = correctionHistory?.state === "selected" ? correctionHistory.family : undefined;
   const dividendComparisonAvailable = correctionFamily?.original === jwDividendOriginal;
   const correctionHistoryThrough = cutoff.state === "dated" ? cutoff.date
-    : cutoff.state === "none" && dividendComparisonAvailable && dividendComparisonRequested ? jwDividendCheckedOn : undefined;
+    : cutoff.state !== "none" ? undefined
+      : correctionFamily?.company === chatCompanies.kb ? snapshot.asOf
+      : dividendComparisonAvailable && dividendComparisonRequested ? jwDividendCheckedOn : undefined;
   const correctionHistoryLookup = !receipts.length && (!!correctionHistory ||
     (referenceCompanies.length > 0 && /정정/u.test(cutoff.text) && !topics.has("treasury")));
   return {companies: companies.length || externalCompanies.length || requested === "all" ? companies : [requested],
@@ -393,10 +398,12 @@ export const publicEvidence: ChatEvidence[] = [
 
 export function correctionReceiptEvidence(query: ReturnType<typeof chatQuery>, receipt: string): ChatEvidence | undefined {
   const {cutoff} = query;
-  if (query.companies.length || cutoff.state === "invalid" || cutoff.state === "ambiguous" || query.resolution === null) return;
+  if (cutoff.state === "invalid" || cutoff.state === "ambiguous" || query.resolution === null) return;
   if (query.correctionHistoryLookup && (!query.correctionFamily || !query.correctionHistoryThrough)) return;
   const filing = correctionReference(receipt, query.correctionFamily, query.fiscalYears);
-  if (!filing || (query.correctionHistoryThrough && filing.date > query.correctionHistoryThrough) ||
+  const through = query.correctionHistoryThrough ?? query.knowledgeDate;
+  if (!filing || (through && filing.date > through) ||
+      query.companies.some(company => chatCompanies[company] !== filing.company) ||
       query.externalCompanies.some(company => normalized(company) !== normalized(filing.company))) return;
   const changes = query.correctionFields.length ? filing.changes.filter(change =>
     query.correctionFields.some(field => matchesCorrectionField(change, field))) : filing.changes;
@@ -424,7 +431,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
     return correctionHistoryVersions(family, query.correctionHistoryThrough).map(({receipt, date, original}) => ({
       id: receipt, title: family.title, company: family.company, kind: "listing", date, availableOn: date, reportYear: family.fiscalYear,
       correctionVersion: original ? "original" : "correction", text: original ? "최초 제출" : "기재정정",
-      links: [link("DART 제출 원문", dart(receipt))],
+      links: [correctionVersionSource(receipt, original)],
       dividendVersion: query.dividendComparisonAvailable && !query.correctionConflictLookup ? dividendVersionEvidence(receipt) : undefined,
     }));
   }

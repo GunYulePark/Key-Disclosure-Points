@@ -1,4 +1,5 @@
 import preparation from "./company-preparation.json";
+import {kbInvestment, kbSuspension} from "./kyongbo-filings";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -11,6 +12,8 @@ type DisclosureChange = {
   title: string;
   status: string;
   notices?: ChangeNotice[];
+  event?: boolean;
+  reference?: boolean;
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
   tasks?: ChangeStep[];
   conflictReceipt?: string;
@@ -207,7 +210,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "treasury-holdings",
-    topic: "홀딩스 자기주식",
+    topic: "종근당홀딩스 자기주식",
     company: "종근당홀딩스 · 2026년 반기보고서",
     title: "자기주식보고서 첨부 후 본문 두 항목 대조",
     status: "첨부 반영 · 본문 정정 검토",
@@ -224,7 +227,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "dividend",
-    topic: "결산배당 기준일",
+    topic: "종근당홀딩스 결산배당",
     company: "종근당홀딩스 · 제71기 결산배당",
     title: "배당과 주총의 기준일을 각각 공시",
     status: "후속 공시 확인",
@@ -249,11 +252,44 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     detailHref: "#cases-dividend",
   },
   {
+    id: "kb-investment",
+    topic: "경보제약 시설투자",
+    company: "경보제약 · ADC 공장 신설",
+    title: "투자금액 854.6억 원에서 960억 원으로 정정",
+    status: "정정 반영 확인",
+    event: true,
+    steps: [
+      { title: "ADC 생산시설 투자금 증액", detail: "생산설비 증가와 설계 변경으로 공시한 투자금액이 달라졌다.", evidence: [kbInvestment.reason] },
+      { title: "2026.02.02 투자내역 정정", detail: "투자금액과 2023년 말 별도 자기자본 대비 비율, 증액 사유를 공시했다.", evidence: [kbInvestment.amount, kbInvestment.ratio] },
+      { title: "854.6억 원 · 59.19%", detail: "2024.08.14 최초 제출본에는 ADC 공장 투자금액 85,460,000,000원과 자기자본 대비 59.19%를 기재했다.", evidence: [kbInvestment.original] },
+      { title: "960억 원 · 66.49%", detail: "2026.02.02 정정본의 투자금액은 96,000,000,000원이다. 본문상 투자 종료 예정일은 2026.12.31이다.", evidence: [kbInvestment.bodyAmount, kbInvestment.bodyRatio, kbInvestment.deadline] },
+    ],
+    followUp: "승인된 투자 예산과 자기자본 기준을 대조해 정정표와 본문을 함께 갱신한다. 투자 완료 여부는 실제 준공과 후속 공시로 확인한다.",
+    detailHref: "#chat",
+  },
+  {
+    id: "kb-suspension",
+    topic: "경보제약 영업정지",
+    company: "경보제약 · 주요사항보고서(영업정지)",
+    title: "집행정지 인용과 종료 조건을 정정 공시에 반영",
+    status: "집행정지 인용 · 본안 결과 미확인",
+    event: true,
+    steps: [
+      { title: "일부 의약품 품목허가취소", detail: "경보제약은 2025.06.12 일부 품목의 허가취소 관련 영업정지를 최초 공시했다.", evidence: [kbSuspension.original] },
+      { title: "항소심 재판부가 집행정지 인용", detail: "경보제약은 2026.09.30 인용 결정문을 송달받았다고 공시했다.", evidence: [kbSuspension.september] },
+      { title: "2026.08.31 항소 제기 · 집행정지 신청 예정", detail: "제1심 패소 판결문을 확인했고, 항소를 제기했으며 집행정지를 신청할 예정이라고 기재했다.", evidence: [kbSuspension.august] },
+      { title: "2026.09.30 집행정지 인용 · 종료 조건 명시", detail: "효력정지 종료 조건은 항소심 본안 판결 선고일로부터 30일이 되는 날이다. 판결 결과·선고일·실제 종료일은 확인한 공시에서 미확인이다.", evidence: [kbSuspension.condition] },
+    ],
+    followUp: "본안 판결문이 확인되면 선고일과 집행정지 종료일을 확인하고 재공시를 검토한다.",
+    detailHref: "#chat",
+  },
+  {
     id: "merger",
     topic: "합병가액 공시",
     company: "메디포스트·이뮤니크 · 회사합병 결정",
     title: "합병 공시에 공정가액 산정 근거를 기재",
     status: "개정 서식 적용 예시",
+    reference: true,
     steps: [
       { title: "개정 전 결의의 공시와 새 서식 대조", detail: "2026.12.07 결의한 합병을 종전 제출 사례로 삼아 개정 이후 필요한 기재 항목을 비교했다." },
       {

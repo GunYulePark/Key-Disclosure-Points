@@ -73,15 +73,19 @@ function ChangeConflictSummary({receipt}: {receipt: string}) {
 export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const selected = disclosureChanges.find(change => hash === `#changes-${change.id}`) ?? disclosureChanges[0];
+  const topicLink = (change: typeof selected) => <a key={change.id} href={`#changes-${change.id}`}
+    aria-current={selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
 
   return <div className="disclosure-changes">
     <nav className="change-topics" aria-label="공시 변경 사례 선택">
-      {disclosureChanges.map(change => <a
-        key={change.id}
-        href={`#changes-${change.id}`}
-        aria-current={selected.id === change.id ? "page" : undefined}
-      >{change.topic}</a>)}
+      {disclosureChanges.filter(change => !change.reference).map(topicLink)}
     </nav>
+    <details className="change-reference" open={selected.reference || undefined}>
+      <summary>타사 참고 사례</summary>
+      <nav className="change-topics" aria-label="타사 참고 사례 선택">
+        {disclosureChanges.filter(change => change.reference).map(topicLink)}
+      </nav>
+    </details>
 
     <article className="change-overview" key={selected.id} aria-labelledby="change-title">
       <header className="change-header">
@@ -106,7 +110,8 @@ export default function DisclosureChanges() {
 
       <ol className="change-steps">
         {selected.steps.map((step, index) => {
-          const { label, icon: Icon } = steps[index];
+          const { label: stepLabel, icon: Icon } = steps[index];
+          const label = selected.event && index === 1 ? "발생한 변경" : stepLabel;
           return <li key={label} className="change-step">
             <div className="change-step-label"><Icon size={17} aria-hidden="true" />{label}</div>
             <h3>{step.title}</h3>
