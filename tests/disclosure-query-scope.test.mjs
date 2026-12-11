@@ -50,6 +50,17 @@ test('annual dividend scope uses the year of accounts instead of the receipt or 
   assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2025-12-31'}, scope), false);
 });
 
+test('annual dividend scope preserves fiscal year, cycle and receipt as separate inputs', () => {
+  const scope = disclosureQueryScope('경보제약 제38기 2024년 사업연도의 결산 배당 승인 2026년 4월 1일 기준');
+  assert.deepEqual(scope.periodEnds, ['2024-12-31']);
+  assert.deepEqual(scope.fiscalCycles, ['38']);
+  assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2024-12-31',fiscalCycle:'39'}, scope), false);
+  assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2024-12-31',fiscalCycle:'38'}, scope), true);
+  const pinned = disclosureQueryScope('경보제약 제38기 배당 승인 20250326800400');
+  assert.deepEqual(pinned.receipts, ['20250326800400']);
+  assert.equal(matchesDisclosureScope({company:'경보제약',receipt:'20260326800400',fiscalCycle:'38'}, pinned), false);
+});
+
 test('joint dividend ranking expands only for an additional distinct verified row', () => {
   const question = '종근당과 경보제약 2024년 결산배당 기준일, 의결권을 행사할 주주의 기준일과 주당 최종액 비교';
   const scope = disclosureQueryScope(question);

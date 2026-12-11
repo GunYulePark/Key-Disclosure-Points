@@ -18,23 +18,26 @@ export function disclosureQueryScope(question) {
     remaining = remaining.replace(aliases, alias => ' '.repeat(alias.length));
   }
   const receipts = [...new Set(text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
-  const periods = [...text.matchAll(/\b(20\d{2})\s*년(?:도)?\s*(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
+  const periods = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
     .map(match => ({periodEnd: match[1] + '-' + reportingPeriods[match[2].replace(/\s+/g, '')], index: match.index}));
   const periodEnds = [...new Set(periods.map(period => period.periodEnd))];
+  const fiscalCycles = [...new Set([...text.matchAll(/제\s*(\d{1,4})\s*기/gu)].map(match => match[1]))];
   issuerMentions.sort((a, b) => a.index - b.index);
   const pairs = issuerMentions.length === issuers.length && issuers.length === periods.length && periodEnds.length > 1
     ? issuerMentions.flatMap(({issuer, index}, i) => {
       const period = periods[i];
       return period.index > index && period.index < (issuerMentions[i + 1]?.index ?? Infinity) ? [[issuer, period.periodEnd]] : [];
     }) : [];
-  return {issuers, receipts, periodEnds, ...(pairs.length && pairs.length === issuers.length && {issuerPeriods: Object.fromEntries(pairs)})};
+  return {issuers, receipts, periodEnds, ...(fiscalCycles.length && {fiscalCycles}),
+    ...(pairs.length && pairs.length === issuers.length && {issuerPeriods: Object.fromEntries(pairs)})};
 }
 
 export function matchesDisclosureScope(chunk, scope) {
   return (!scope.issuers.length || scope.issuers.includes(chunk.company)) &&
     (!scope.receipts.length || scope.receipts.includes(chunk.receipt)) &&
     (!scope.periodEnds.length || scope.receipts.length ||
-      (scope.issuerPeriods ? scope.issuerPeriods[chunk.company] === chunk.periodEnd : scope.periodEnds.includes(chunk.periodEnd)));
+      (scope.issuerPeriods ? scope.issuerPeriods[chunk.company] === chunk.periodEnd : scope.periodEnds.includes(chunk.periodEnd))) &&
+    (!scope.fiscalCycles?.length || !chunk.fiscalCycle || scope.fiscalCycles.includes(chunk.fiscalCycle));
 }
 
 export function rankTreasuryTotals(ranking, question, scope, chunks) {

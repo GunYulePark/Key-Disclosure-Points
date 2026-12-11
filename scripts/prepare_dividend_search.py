@@ -44,7 +44,6 @@ def readings(version, cache, method, size):
     parts = {part.id: part for group in groups for part in (*group.context, *group.body)}
     at_path = {part.location["xpath"]: part for part in parts.values()}
     whole_fields = {}
-    raw_roles = {}
     for field, row in version["fields"].items():
         part = at_path[row["xpath"]]
         context = next(group.context for group in groups if part in group.body)
@@ -52,7 +51,6 @@ def readings(version, cache, method, size):
         if version["role"] == "vote" and field == "voteDate":
             supporting += (at_path[version["fields"]["votePurpose"]["xpath"]].whole(),)
         whole_fields[field] = (part.whole(), *supporting)
-        raw_roles[field] = row["value"]
     if method == "structure-v1":
         chunks = structure_chunks(groups, size)
     else:
@@ -62,14 +60,16 @@ def readings(version, cache, method, size):
     fiscal_year, date = version["fiscalYear"], version["publishedOn"]
     title = f"{issuer[0]} {fiscal_year}년 결산 {FILING_TITLES[version['role']]} · {date} · 접수번호 {receipt}"
     for spans in chunks:
+        supported = {key: version["fields"][key] for key, required in whole_fields.items() if covers(spans, required)}
         yield {
             "id": chunk_id(receipt, digest, method, spans), "source": receipt,
             "url": version["url"], "sha256": digest, "title": title, "company": issuer[0],
             "stockCode": STOCK_CODES[version["companyId"]], "corporationCode": issuer[1],
             "receipt": receipt, "publishedOn": date,
-            "periodEnd": fiscal_year + "-12-31", "filingRole": version["role"],
-            "annualValues": {key: raw_roles[key] for key, required in whole_fields.items()
-                             if covers(spans, required)},
+            "periodEnd": fiscal_year + "-12-31", "fiscalCycle": version["fiscalCycle"], "filingRole": version["role"],
+            "annualValues": {key: row["value"] for key, row in supported.items()},
+            "verifiedRows": {key: {"xpath": row["xpath"], "anchor": row["anchor"]}
+                             for key, row in supported.items() if row.get("anchor")},
             "text": "\n".join(parts[span.part].text[span.start:span.end] for span in spans),
             "locations": [{"partId": span.part, "spanId": origin_id(receipt, digest, span),
                            **parts[span.part].location} for span in spans],
@@ -103,7 +103,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--cache", required=True, type=local_path)
-    parser.add_argument("--questions", required=True, type=local_path)
+    parser.add_argument("--questions", type=local_path, help="Optional separate QA input for a local retrieval experiment")
     parser.add_argument("--output", required=True, type=local_path)
     parser.add_argument("--size", type=int, default=512)
     parser.add_argument("--method", choices=["structure-v1", "fixed-v1"], default="structure-v1")
@@ -112,9 +112,14 @@ def main():
         parser.error("--size must be positive")
     sources = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     snapshot = build_snapshot(sources, cache=args.cache)
-    questions = json.loads(args.questions.read_text(encoding="utf-8"))
     chunks = [chunk for version in snapshot["versions"]
               for chunk in readings(version, args.cache, args.method, args.size)]
+    if not args.questions:
+        write_json(args.output, {"schemaVersion": 1, "kind": "public-annual-dividend",
+                                 "checkedThrough": snapshot["checkedThrough"], "chunks": chunks})
+        print(f"Prepared {len(chunks)} public chunks for the local search index")
+        return
+    questions = json.loads(args.questions.read_text(encoding="utf-8"))
     examples = list(bind_questions(questions, snapshot["versions"], chunks))
     write_json(args.output, {"chunks": chunks, "questions": examples})
     lost = sum(group[0].startswith("unpreserved-") for example in examples for group in example["groups"])

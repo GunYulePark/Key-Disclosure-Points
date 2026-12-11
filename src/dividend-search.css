@@ -1,0 +1,12 @@
+.dividend-search-trace {
+  margin-block: 1rem;
+}
+
+.dividend-search-trace > button {
+  margin-block-start: .75rem;
+}
+
+.dividend-search-trace .change-conflict-table small {
+  display: block;
+  margin-block-start: .2rem;
+}

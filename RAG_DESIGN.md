@@ -865,7 +865,26 @@ Get-Content -Raw -Encoding utf8 "$p/search-prepared.json" | node scripts/merger-
 
 검색 평가 입력은 로컬에 보관한다. 각 질문의 `alternatives`는 필요한 근거마다 `[접수번호, 행 역할]`의 허용 목록을 담는다. 평가기만 이 정보를 읽으며 정렬은 원문에서 확인된 메타데이터와 질문에서 인식한 역할을 사용한다. 집에서 원본을 복원할 때는 `dividend_review_rows.py --refresh`의 캐시 경로를 `.local/annual-dividend-originals`로 지정한다.
 
-### 일반 유료 ChatGPT의 파일 없는 웹 검색
+## 결산배당 검토실의 로컬 검색
+
+개발판의 결산배당 질문에서 `검색 후보와 원문 위치`를 펼친다. 사전 검증한 DART 공시 행의 구조 청크를 E5 Dense와 BM25로 검색한다. 양쪽 순위를 RRF로 결합한 뒤 회사·결산기별 후보와 배당기준일·의결권 기준일·이사회안·주총 결과의 행 역할을 확인한다. 화면에 최대 20개 후보와 문맥 선택 범위를 표시한다. 발췌에서 위치를 검증한 행은 해당 판본의 원문 링크로 이어진다. 답변의 단정은 검증된 공시 행이 맡고, 검색 결과는 해당 질문의 근거를 확인하는 데 사용한다.
+
+개발용 Python에 lxml이 있어야 한다. 새 체크아웃에서는 `npm.cmd ci`와 `npm.cmd ci --prefix scripts/merger-rag`를 실행한다. E5 캐시가 처음 필요한 PC는 아래 첫 줄에서 공개 모델을 고정된 버전으로 받는다. 이후 인덱싱과 질의 임베딩은 로컬에서 실행한다. PostgreSQL 호환 PGlite와 pgvector는 검색 중 메모리에서 사용한다.
+
+```powershell
+node --input-type=module -e "import {openEmbedder} from './scripts/merger-rag/local-retrieval.mjs'; const model = await openEmbedder('.local/merger-rag/models'); await model.dispose()"
+python -X utf8 scripts/dividend_review_rows.py --cache .local/annual-dividend-originals --refresh --output .local/dividend-search/verified-rows.json
+python -X utf8 scripts/prepare_dividend_search.py --manifest research/dividend-review-sources.json --cache .local/annual-dividend-originals --output .local/dividend-search/corpus.json
+node scripts/merger-rag/dividend-index.mjs .local/dividend-search/corpus.json
+npm.cmd run build -- --dev-preview
+npm.cmd run preview -- --dev-preview --port=4179
+```
+
+[개발판 공시 질문](http://127.0.0.1:4179/Key-Disclosure-Points/#chat)에서 예를 들어 `종근당 2024년 결산 주당 배당금과 주총 승인 금액을 확인해줘`를 입력할 수 있다. 근거 패널의 `보통주 주당 배당금 원문 행`을 열면 종근당 `20250326800523`의 해당 행이 나온다. 평가용 파일의 질문과 정답 레이블은 인덱스 스키마가 받지 않는다. 공개 빌드는 이 패널을 포함하지 않는다.
+
+두 결산기의 실제 개발 질문 22개를 같은 로컬 HTTP 경로에서 재측정했다. 필요한 근거가 있는 19개에서 요구 근거 71개를 선택 문맥에 포함했고, 5위까지는 18개 질문이 필요한 근거를 모두 포함했다. 종근당·경보제약의 두 기준일과 주당 배당금을 함께 묻는 1개 질문에서만 6개가 필요했다. 원문이 없는 3개 질문에서는 후보 0개였다. 첫 로딩을 포함한 응답 3.39초, 이후 근거 응답 18개의 p95 27ms였다. 로컬 PC에서 측정했으며 별도 유료 API 비용은 없었다. 표본 중 일부로 앞 단계의 검색 규칙을 다듬었고, 독립 일반화 점수는 아직 산정하지 않았다.
+
+## 일반 유료 ChatGPT의 파일 없는 결산배당 검색
 
 같은 2025년 결산 질문 4개를 유료 ChatGPT Pro의 High 모드에서 새 채팅으로 비교했다. 웹 검색을 켜고 질문만 전달했다. 접수번호, 원문, 발췌 및 정답은 전달하지 않았다.
 

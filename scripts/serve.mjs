@@ -11,11 +11,22 @@ const port=requestedPort?Number(requestedPort.slice('--port='.length)):mergerRag
 if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Use a local port from 1024 to 65535.');
 const handlePilot=mergerRag?(await import('./merger-rag/http.mjs')).mergerRagHandler('http://127.0.0.1:'+port):null;
 const revisionSnapshot=fileURLToPath(new URL('../.local/revision-review/snapshot.json',import.meta.url));
+let dividendSearch;
 http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
  if(handlePilot&&await handlePilot(req,res,pathname))return;
  if(pathname==='/'){res.writeHead(302,{Location:base});res.end();return;}
  if(!pathname.startsWith(base)){res.writeHead(404);res.end();return;}
+ if(devPreview&&pathname===base+'api/dividend-search'){
+  try{
+   dividendSearch??=(await import('./merger-rag/dividend-http.mjs')).dividendSearchHandler(port);
+   await dividendSearch(req,res);
+  }catch{
+   res.writeHead(503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+   res.end(JSON.stringify({error:'local_dividend_index_unavailable'}));
+  }
+  return;
+ }
  if(devPreview&&pathname===base+'data/disclosure-revisions.json'){
   try{
    const body=await readFile(revisionSnapshot);

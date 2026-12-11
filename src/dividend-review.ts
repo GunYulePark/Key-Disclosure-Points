@@ -49,10 +49,12 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
   return {fiscalYears, cycle, ...asks, proposedRecordDate};
 }
 
-const fragment = (text: string) => encodeURIComponent(text).replaceAll("-", "%2D");
+export function dividendRowUrl(url: string, anchor?: string) {
+  return anchor ? url + "#:~:text=" + encodeURIComponent(anchor).replaceAll("-", "%2D") : url;
+}
 function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
   return {label: `DART ${roleNames[filing.role]} · ${filing.receipt}`,
-    url: filing.url + (row.anchor ? "#:~:text=" + fragment(row.anchor) : ""), excerpt: row.text};
+    url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text};
 }
 
 export function annualDividendEvidence(

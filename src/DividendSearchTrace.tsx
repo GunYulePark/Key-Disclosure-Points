@@ -1,0 +1,109 @@
+import {useEffect, useState} from "react";
+import {dividendRowUrl} from "./dividend-review";
+import {EvidenceToggle} from "./EvidencePreview";
+import "./dividend-search.css";
+
+type Passage = {
+  id: string; rank: number; company: string; filingRole: string; title: string; receipt: string;
+  periodEnd: string; publishedOn: string; url: string; text: string; selected: boolean;
+  locations: {xpath: string}[];
+  verifiedRows: Record<string, {xpath: string; anchor: string}>;
+};
+type SearchTrace = {
+  checkedThrough: string; asOf: string; state: "evidence" | "no_evidence" | "out_of_scope" | "ambiguous_period";
+  refresh: "current" | "previous"; contextLimit: number; passages: Passage[];
+};
+
+const roleLabel: Record<string, string> = {
+  record: "배당기준일 결정", decision: "배당 이사회안", result: "정기주주총회 결과",
+  vote: "주총 의결권 기준일", notice: "배당기준일 안내",
+};
+const fieldLabel: Record<string, string> = {
+  recordDate: "배당기준일", decisionDate: "이사회 결정일", recordNotice: "배당기준일 공시의 범위",
+  perShare: "보통주 주당 배당금", totalWon: "배당금 총액", plannedMeeting: "주총 예정일",
+  pendingApproval: "주총 승인 전 안내", voteDate: "의결권 기준일", votePurpose: "의결권 기준일 설정 사유",
+  meetingDate: "실제 주총일", approval: "재무제표 승인 결과", priorNotice: "기준일 사전 안내",
+};
+
+function safePassage(passage: Passage) {
+  if (!passage || typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt) ||
+      !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows ||
+      !Object.values(passage.verifiedRows).every(row => typeof row?.anchor === "string" && row.anchor.length <= 140 &&
+        passage.locations.some(location => location.xpath === row.xpath))) return false;
+  try {
+    const url = new URL(passage.url);
+    return url.origin === "https://dart.fss.or.kr" && url.pathname === "/report/viewer.do" &&
+      !url.hash && !url.username && !url.password && url.searchParams.get("rcpNo") === passage.receipt;
+  } catch {
+    return false;
+  }
+}
+
+export default function DividendSearchTrace({question, asOf}: {question: string; asOf?: string}) {
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<"idle" | "running" | "failed" | "ready">("idle");
+  const [trace, setTrace] = useState<SearchTrace>();
+  useEffect(() => {
+    if (!attempt) return;
+    const controller = new AbortController();
+    const endpoint = new URL("./api/dividend-search", document.baseURI);
+    setStatus("running");
+    fetch(endpoint, {
+      method: "POST", headers: {"Content-Type": "application/json"}, signal: controller.signal,
+      body: JSON.stringify({question, ...(asOf && {asOf})}),
+    }).then(async response => {
+      if (!response.ok) throw new Error("dividend_search_unavailable");
+      const result: SearchTrace = await response.json();
+      if (!Array.isArray(result.passages) || result.passages.length > 20 || !result.passages.every(safePassage)) {
+        throw new Error("dividend_search_bad_result");
+      }
+      if (!controller.signal.aborted) {
+        setTrace(result);
+        setStatus("ready");
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted) setStatus("failed");
+    });
+    return () => controller.abort();
+  }, [question, asOf, attempt]);
+  return <details className="chat-library-more dividend-search-trace">
+    <summary>검색 후보와 원문 위치</summary>
+    <button type="button" className="secondary" disabled={status === "running"} onClick={() => setAttempt(value => value + 1)}>
+      {status === "ready" ? "후보 다시 검색" : "후보 검색 실행"}
+    </button>
+    {status === "running" && <p role="status">결산기와 조회일을 적용해 원문 근거를 검색하고 있습니다.</p>}
+    {status === "failed" && <p role="status">이 개발판에서 로컬 검색 결과를 불러오지 못했습니다.</p>}
+    {status === "ready" && trace && <>
+      <p>조회 기준일 <time dateTime={trace.asOf}>{trace.asOf}</time> ·
+        저장 자료 확인일 <time dateTime={trace.checkedThrough}>{trace.checkedThrough}</time></p>
+      {trace.refresh === "previous" && <p>새 인덱스를 읽지 못해 마지막으로 검증된 인덱스를 검색했습니다.</p>}
+      {trace.state === "out_of_scope" && <p>세 회사의 결산배당 관련 질문에서 원문 후보를 표시합니다.</p>}
+      {trace.state === "no_evidence" && <p>해당 결산기와 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
+      {trace.state === "ambiguous_period" && <p>여러 결산기의 원문이 있습니다. 질문에 결산 연도나 기수를 넣어 주세요.</p>}
+      {trace.passages.length > 0 && <>
+        <p>검색 후보 {trace.passages.length}개 · 선택 문맥 {trace.passages.filter(passage => passage.selected).length}개</p>
+        <div className="change-conflict-table" role="region" aria-label="확인 가능한 검색 후보와 공식 출처" tabIndex={0}>
+          <table>
+            <thead><tr><th scope="col">순위</th><th scope="col">제출회사와 공시</th><th scope="col">공개일과 접수번호</th><th scope="col">원문 근거</th></tr></thead>
+            <tbody>{trace.passages.map(passage => {
+              const rowLinks = new Map(Object.entries(passage.verifiedRows).map(([field, row]) => {
+                const url = dividendRowUrl(passage.url, row.anchor);
+                return [url, {label: `${fieldLabel[field] ?? "근거"} 원문 행`, url}];
+              }));
+              return <tr key={passage.id}>
+              <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
+              <td>{passage.company}<small>{passage.periodEnd.slice(0, 4)}년 결산 · {roleLabel[passage.filingRole]}</small></td>
+              <td><time dateTime={passage.publishedOn}>{passage.publishedOn}</time><small>{passage.receipt}</small></td>
+              <td><EvidenceToggle label="원문 근거 보기" preview={{
+                title: passage.title, location: `원문 행 ${passage.locations.length}개`,
+                note: {label: "원문 발췌", text: passage.text}, verifiedDartRow: rowLinks.size > 0,
+                links: [...rowLinks.values(), {label: "선택 판본의 DART 원문", url: passage.url}],
+              }}/></td>
+            </tr>;
+            })}</tbody>
+          </table>
+        </div>
+      </>}
+    </>}
+  </details>;
+}

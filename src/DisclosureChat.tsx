@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
 import { Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
@@ -12,6 +12,10 @@ import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
+
+declare const __KDP_CENTRAL_PREVIEW__: boolean;
+const DividendSearchTrace = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
+  ? lazy(() => import("./DividendSearchTrace")) : null;
 
 const sourceLinks = {
   assets:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd",
@@ -424,6 +428,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.pairedKyongboEvent && sources.length > 0 && <section className="chat-answer-body" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough}/>
       </section>}
+      {DividendSearchTrace && scope.annualDividend && !dateError &&
+        <Suspense fallback={<p role="status">검색 후보 화면을 여는 중입니다.</p>}>
+          <DividendSearchTrace question={question} asOf={scope.annualDividendThrough}/>
+        </Suspense>}
       {!scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
