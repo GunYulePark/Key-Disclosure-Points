@@ -10,6 +10,7 @@ import {applyFilingLink, capFilingVersions, contextSize, filingVersion} from './
 import {indexDisclosureRows, rerankDisclosureRows} from './disclosure-rows.mjs';
 import {indexDisclosureVersionRows, rerankDisclosureVersions} from './disclosure-version-rows.mjs';
 import {disclosureQueryScope, matchesDisclosureScope, rankTreasuryTotals} from './disclosure-query-scope.mjs';
+import {annualDividendPartitions, interleaveDividendCandidates, rankAnnualDividendEvidence} from './dividend-retrieval.mjs';
 
 const topK = 20;
 const widths = [1, 5, 10, 20];
@@ -55,6 +56,13 @@ function keywordSearch(index, text, cutoff, scopedIds) {
     }, 0);
     return {id, score};
   }).filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, topK);
+}
+
+async function scopedRank(db, index, embedded, query, ids) {
+  const {rows} = await db.query(`select id, 1 - (embedding <=> $1::vector) as score
+    from passage where published_on <= $2::date and id = any($4::text[])
+    order by embedding <=> $1::vector, id limit $3`, [embedded, query.asOf, topK, ids]);
+  return rankFusion(rows, keywordSearch(index, query.text, query.asOf, new Set(ids))).slice(0, topK);
 }
 
 function evaluate(groups, ranking, width) {
@@ -139,9 +147,10 @@ async function readLinks(filename, chunks, versions) {
 
 async function main() {
   const option = process.argv[4];
-  const compareScope = process.argv[3] === '--company-scope';
+  const compareDividend = process.argv[3] === '--dividend-scope';
+  const compareScope = compareDividend || process.argv[3] === '--company-scope';
   if (!process.argv[2] || option && !['--rerank-rows', '--rerank-versions', '--adaptive-context'].includes(option) || process.argv.length > 5) {
-    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [--company-scope | .local/<verified-links>.json [--rerank-rows|--rerank-versions|--adaptive-context]] < prepared.json');
+    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [--company-scope | --dividend-scope | .local/<verified-links>.json [--rerank-rows|--rerank-versions|--adaptive-context]] < prepared.json');
   }
   if (compareScope && option) throw new Error('Select one scope benchmark mode.');
   const output = await localOutput(process.argv[2]);
@@ -156,7 +165,11 @@ async function main() {
   const verifiedLinks = compareCandidates ? await readLinks(process.argv[3], chunks, versions) : [];
   const methods = compareCandidates ? [...baselineMethods, ...candidateMethods] : baselineMethods;
   if (compareScope && chunks.some(chunk => !chunk.company || !/^\d{14}$/.test(chunk.receipt))) throw new Error('Missing issuer or receipt metadata.');
-  const comparedMethods = compareScope ? [...methods, 'scopedHybrid', 'scopedStock'] : methods;
+  if (compareDividend && chunks.some(chunk => chunk.filingRole &&
+      (chunk.annualValues === null || typeof chunk.annualValues !== 'object' || Array.isArray(chunk.annualValues)))) {
+    throw new Error('Missing verified dividend row roles.');
+  }
+  const comparedMethods = compareScope ? [...methods, 'scopedHybrid', compareDividend ? 'scopedDividend' : 'scopedStock'] : methods;
   const rowIndex = option ? indexDisclosureRows(chunks, versions) : null;
   const adaptive = option === '--adaptive-context';
   const versionIndex = option === '--rerank-versions' || adaptive ? indexDisclosureVersionRows(chunks, versions, rowIndex) : null;
@@ -202,22 +215,31 @@ async function main() {
       let selection;
       let versionMetrics;
       let scope;
+      let dividendSelection;
       if (compareScope) {
         start = performance.now();
         const resolved = disclosureQueryScope(query.text);
         const eligible = chunks.filter(chunk => chunk.publishedOn <= query.asOf && matchesDisclosureScope(chunk, resolved));
         const ids = new Set(eligible.map(chunk => chunk.id));
-        const {rows: scopedDense} = await db.query(`select id, 1 - (embedding <=> $1::vector) as score
-          from passage where published_on <= $2::date and id = any($4::text[])
-          order by embedding <=> $1::vector, id limit $3`, [embedding, query.asOf, topK, [...ids]]);
-        const scopedKeyword = keywordSearch(index, query.text, query.asOf, ids);
-        rankings.scopedHybrid = rankFusion(scopedDense, scopedKeyword).slice(0, topK);
+        rankings.scopedHybrid = await scopedRank(db, index, embedding, query, [...ids]);
         milliseconds.scopedHybrid = embeddingMs + performance.now() - start;
         start = performance.now();
-        const {ranking, promoted} = rankTreasuryTotals(rankings.scopedHybrid, query.text, resolved, byId);
-        rankings.scopedStock = ranking;
-        milliseconds.scopedStock = milliseconds.scopedHybrid + performance.now() - start;
-        scope = {...resolved, eligibleChunks: ids.size, promoted};
+        if (compareDividend) {
+          const partitions = annualDividendPartitions(eligible, query.text, resolved);
+          const partitioned = [];
+          for (const group of partitions) partitioned.push(await scopedRank(db, index, embedding, query, group));
+          const candidates = partitions.length ? interleaveDividendCandidates(partitioned) : rankings.scopedHybrid;
+          const {ranking, ...diagnostics} = rankAnnualDividendEvidence(candidates, query.text, resolved, eligible);
+          rankings.scopedDividend = ranking.slice(0, topK);
+          milliseconds.scopedDividend = milliseconds.scopedHybrid + performance.now() - start;
+          dividendSelection = {...diagnostics, partitions: partitions.length, candidateCount: candidates.length};
+          scope = {...resolved, eligibleChunks: ids.size};
+        } else {
+          const {ranking, promoted} = rankTreasuryTotals(rankings.scopedHybrid, query.text, resolved, byId);
+          rankings.scopedStock = ranking;
+          milliseconds.scopedStock = milliseconds.scopedHybrid + performance.now() - start;
+          scope = {...resolved, eligibleChunks: ids.size, promoted};
+        }
       }
       if (compareCandidates) {
         for (const [method, limit] of [['hybridCap2', 2], ['hybridCap3', 3]]) {
@@ -273,8 +295,9 @@ async function main() {
             ...(query.outOfScopeSources?.includes(source) && {outOfScope: true}),
             ...(compareCandidates && {version: versions.get(entry.id)})};
         })]));
-      const delivery = adaptive && Object.fromEntries(Object.keys(filingMethods).map(method => {
-        const limit = selection.versionRows[method].contextLimit ?? contextSize;
+      const deliveryMethods = compareDividend ? ['scopedDividend'] : adaptive ? Object.keys(filingMethods) : [];
+      const delivery = deliveryMethods.length && Object.fromEntries(deliveryMethods.map(method => {
+        const limit = (dividendSelection ?? selection.versionRows[method]).contextLimit ?? contextSize;
         const selected = rankings[method].slice(0, limit);
         return [method, {limit, chunkIds: selected.map(({id}) => id),
           characters: selected.reduce((total, {id}) => total + byId.get(id).text.length, 0),
@@ -283,7 +306,7 @@ async function main() {
       results.push({id: query.id, cohort: query.cohort, question: query.text, asOf: query.asOf, evidenceGroups: query.groups, metrics, groupRanks,
         ...(scope && {scope}),
         milliseconds, trace, ...(compareCandidates && {selection, versionMetrics}), ...(rowIndex && {rowEvidence: rowEvidence(groupRanks)}),
-        ...(adaptive && {delivery})});
+        ...(dividendSelection && {dividendSelection}), ...(delivery && {delivery})});
     }
     const aggregate = summarize(results, comparedMethods, compareCandidates);
     const scored = results.filter(row => row.evidenceGroups.length);

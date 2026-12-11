@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {disclosureQueryScope, matchesDisclosureScope, rankTreasuryTotals} from '../scripts/merger-rag/disclosure-query-scope.mjs';
+import {rankAnnualDividendEvidence} from '../scripts/merger-rag/dividend-retrieval.mjs';
 
 test('company aliases, report periods and exact receipts constrain candidate metadata independently', () => {
   const question = '종근당홀딩스와 KB Pharma 2026년 반기 자기주식수';
@@ -41,4 +42,29 @@ test('a joint treasury total lookup promotes each issuer’s latest dated stock 
   assert.deepEqual(rankTreasuryTotals(ranking, question + ' 최초·정정 이력', scope, chunks).ranking, ranking);
   const incomplete = ranking.filter(row => row.id !== 'ckd');
   assert.deepEqual(rankTreasuryTotals(incomplete, question, scope, chunks).ranking, incomplete);
+});
+
+test('annual dividend scope uses the year of accounts instead of the receipt or lookup year', () => {
+  const scope = disclosureQueryScope('2026-03-26 기준 경보제약 2024년 결산 배당 승인');
+  assert.deepEqual(scope.periodEnds, ['2024-12-31']);
+  assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2025-12-31'}, scope), false);
+});
+
+test('joint dividend ranking expands only for an additional distinct verified row', () => {
+  const question = '종근당과 경보제약 2024년 결산배당 기준일, 의결권을 행사할 주주의 기준일과 주당 최종액 비교';
+  const scope = disclosureQueryScope(question);
+  const roleByField = {recordDate:'decision', voteDate:'result', perShare:'result'};
+  const make = (company, field) => ({id:`${company}:${field}`, company, periodEnd:'2024-12-31',
+    receipt:`${company}:${roleByField[field]}`, filingRole:roleByField[field], annualValues:{[field]: 'value'}});
+  const chunks = scope.issuers.flatMap(company => Object.keys(roleByField).map(field => make(company, field)));
+  const makeRanking = items => items.map(({id}) => ({id, score:1}));
+  const full = rankAnnualDividendEvidence(makeRanking(chunks), question, scope, chunks);
+  assert.equal(full.contextLimit, 6);
+  assert.equal(full.ranking.length, 6);
+  const combined = chunks.map(chunk => ({...chunk, annualValues:{...chunk.annualValues}}));
+  combined[1].annualValues.perShare = 'value';
+  combined.splice(2, 1);
+  const packed = rankAnnualDividendEvidence(makeRanking(combined), question, scope, combined);
+  assert.equal(packed.contextLimit ?? 5, 5);
+  assert.equal(packed.ranking.length, 5);
 });

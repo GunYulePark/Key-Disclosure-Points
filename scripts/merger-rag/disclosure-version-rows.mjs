@@ -128,7 +128,7 @@ function resolveScopes(scopes, filings, receipts) {
   return [...receipts].every(receipt => resolved.some(row => row.version === receipt)) ? resolved : null;
 }
 
-function allocateEvidence(ranking, required, hits, allowExpansion) {
+export function allocateEvidence(ranking, required, hits, allowExpansion) {
   const bitByRole = new Map(required.map((role, i) => [role, 1 << i]));
   const full = (1 << required.length) - 1;
   const maxChunks = allowExpansion ? Math.min(ranking.length, required.length) : contextSize;

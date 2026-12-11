@@ -2,13 +2,22 @@
   "checkedThrough": "2026-11-30",
   "versions": [
     {
-      "companyId": "ckd",
+      "companyId": "kb",
       "fiscalYear": "2025",
-      "role": "record",
-      "receipt": "20251211800218",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800218&dcmNo=10918594&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "8512aaab925653b97ad36da936648f16ef23f71223a2673dce64b8e6ad70bf95",
-      "fiscalCycle": "13"
+      "role": "result",
+      "receipt": "20260326802440",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+      "fiscalCycle": "39"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260224801313",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "4739d5d6720b8099b3f6ebfe1c1c4c99df746669611d2288e1ec931948d7fce4",
+      "fiscalCycle": "39"
     },
     {
       "companyId": "kb",
@@ -22,10 +31,28 @@
     {
       "companyId": "hold",
       "fiscalYear": "2025",
-      "role": "vote",
-      "receipt": "20251212801213",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801213&dcmNo=10921946&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "41145d94ab39942b652aeeb3e5e0a47eb21a2cf9b00f4bcb6ee14cf3d5b43be4",
+      "role": "result",
+      "receipt": "20260326803185",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+      "fiscalCycle": "71"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "decision",
+      "receipt": "20260225800635",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "519435d77a22fd9e8c88e50ec8ebfd3872b5d0579f98c258ef4ba088a50136b4",
+      "fiscalCycle": "71"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20260225800628",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "eb580c2c67f17646f4d8b071b92ef6dcad9890fa7c25b9bd2fb5ea544aa36c12",
       "fiscalCycle": "71"
     },
     {
@@ -40,29 +67,20 @@
     {
       "companyId": "hold",
       "fiscalYear": "2025",
-      "role": "record",
-      "receipt": "20260225800628",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "eb580c2c67f17646f4d8b071b92ef6dcad9890fa7c25b9bd2fb5ea544aa36c12",
+      "role": "vote",
+      "receipt": "20251212801213",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801213&dcmNo=10921946&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "41145d94ab39942b652aeeb3e5e0a47eb21a2cf9b00f4bcb6ee14cf3d5b43be4",
       "fiscalCycle": "71"
     },
     {
-      "companyId": "kb",
+      "companyId": "ckd",
       "fiscalYear": "2025",
-      "role": "decision",
-      "receipt": "20260224801313",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "4739d5d6720b8099b3f6ebfe1c1c4c99df746669611d2288e1ec931948d7fce4",
-      "fiscalCycle": "39"
-    },
-    {
-      "companyId": "hold",
-      "fiscalYear": "2025",
-      "role": "decision",
-      "receipt": "20260225800635",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "519435d77a22fd9e8c88e50ec8ebfd3872b5d0579f98c258ef4ba088a50136b4",
-      "fiscalCycle": "71"
+      "role": "result",
+      "receipt": "20260326801137",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+      "fiscalCycle": "13"
     },
     {
       "companyId": "ckd",
@@ -74,31 +92,121 @@
       "fiscalCycle": "13"
     },
     {
-      "companyId": "kb",
+      "companyId": "ckd",
       "fiscalYear": "2025",
+      "role": "record",
+      "receipt": "20251211800218",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800218&dcmNo=10918594&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "8512aaab925653b97ad36da936648f16ef23f71223a2673dce64b8e6ad70bf95",
+      "fiscalCycle": "13"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2024",
       "role": "result",
-      "receipt": "20260326802440",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
-      "fiscalCycle": "39"
+      "receipt": "20250326802549",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326802549&dcmNo=10463647&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "e7d79efb5b8b5c69984435487e3ff48255e263e01c9044c86dcc852a32ec3d4d",
+      "fiscalCycle": "38"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2024",
+      "role": "decision",
+      "receipt": "20250225800801",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225800801&dcmNo=10342819&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "939e20ebbf69db173dfc4b5fcc7752d762fe254fb21720d26cb9f7b9db750a80",
+      "fiscalCycle": "38"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2024",
+      "role": "vote",
+      "receipt": "20241216801648",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241216801648&dcmNo=10230220&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "15a7cb3c82e27241ce1563eb6b6918c3f854a624b69e47f296882b74430e282f",
+      "fiscalCycle": "38"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2024",
+      "role": "record",
+      "receipt": "20241216801623",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241216801623&dcmNo=10230139&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "547529dafc20a562be7f676b498dd121a3d360425c64643c5f2e4b933ade68e5",
+      "fiscalCycle": "38"
     },
     {
       "companyId": "hold",
-      "fiscalYear": "2025",
+      "fiscalYear": "2024",
       "role": "result",
-      "receipt": "20260326803185",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
-      "fiscalCycle": "71"
+      "receipt": "20250326801349",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326801349&dcmNo=10461546&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "5ccb1ac19eb3f0a5a9d69db84128f52c33afe1a1eafa69aec76df25902350100",
+      "fiscalCycle": "70"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2024",
+      "role": "decision",
+      "receipt": "20250225801143",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225801143&dcmNo=10343769&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "98dc520a0fd648fccea0698206181677c261983214ec00c4297597aa7e6076ad",
+      "fiscalCycle": "70"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2024",
+      "role": "vote",
+      "receipt": "20241211800840",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241211800840&dcmNo=10221701&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "f35500c8246caf75d9920299adea9f9ff7943bf04a7b09fb160043b93dbcb7f5",
+      "fiscalCycle": "70"
+    },
+    {
+      "companyId": "hold",
+      "fiscalYear": "2024",
+      "role": "record",
+      "receipt": "20241211800836",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241211800836&dcmNo=10221654&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "04c3fb257a8308f724a939460cba4369fb86a19a0b0159cb77d1466fc78a97a2",
+      "fiscalCycle": "70"
     },
     {
       "companyId": "ckd",
-      "fiscalYear": "2025",
+      "fiscalYear": "2024",
       "role": "result",
-      "receipt": "20260326801137",
-      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML",
-      "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
-      "fiscalCycle": "13"
+      "receipt": "20250326800523",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326800523&dcmNo=10460099&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "33d7dcc04f8ecb4627b744dd27f4ad00b93df8b90c6b4f3e214852ece46956bd",
+      "fiscalCycle": "12"
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2024",
+      "role": "decision",
+      "receipt": "20250225801207",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225801207&dcmNo=10344025&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "6fa949058a25501c3c07448461a4d75b0799d749a27c38606f3dd407cba3862f",
+      "fiscalCycle": "12"
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2024",
+      "role": "record",
+      "receipt": "20241216801656",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241216801656&dcmNo=10230182&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "6545590cb71595b261e935eccb756c5c5f477073386a9dd397b9b24ae55b1af6",
+      "fiscalCycle": "12"
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2024",
+      "role": "vote",
+      "receipt": "20241216801089",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241216801089&dcmNo=10229515&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "2138c9a78c43d22c52227f5ccef16a3040552b9c100fdde1bfa7fd6c9f659150",
+      "fiscalCycle": "12"
     }
   ]
 }

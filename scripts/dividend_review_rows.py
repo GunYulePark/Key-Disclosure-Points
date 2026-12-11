@@ -77,6 +77,28 @@ def decision_fields(rows):
     }
 
 
+def legacy_approval(rows, cycle, fiscal_year):
+    decision = with_label(rows, "기타결의내용")
+    if not decision:
+        return None
+    text = decision[1][-1]
+    headings = list(re.finditer(r"제\s*(\d+)\s*호\s*의안\s*[:：]", text))
+    matching = []
+    for index, heading in enumerate(headings):
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        agenda = text[heading.start():end]
+        if not all(term in normalized(agenda) for term in (normalized(cycle), "재무제표", "승인")):
+            continue
+        years = set(re.findall(r"(20\d{2})[.-]", agenda))
+        if years != {fiscal_year}:
+            raise ValueError("approval_fiscal_period_mismatch")
+        state = re.search(r"(?:▶|→|▷)\s*(원안대로\s*승인|원안\s*가결|부결)", agenda)
+        if state:
+            matching.append(((decision[0], (decision[1][0], agenda[:state.end()])),
+                             "부결" if state[1] == "부결" else "가결"))
+    return unique(matching)
+
+
 def result_fields(rows, fiscal_year, fiscal_cycle):
     per_share = unique(row for row in rows if label(row) == "1주당배당금(원)"
                        and len(row[1]) == 4 and normalized(row[1][1]) in {"보통주", "보통주식"}
@@ -89,23 +111,26 @@ def result_fields(rows, fiscal_year, fiscal_cycle):
                       "재무제표" in row[1][2] and "승인" in row[1][2] and
                       normalized(row[1][2]).startswith(normalized(cycle)) and
                       normalized(row[1][3]) in {"가결", "부결"})
+    status = approval[1][3] if approval else None
     if approval:
         years = re.findall(r"(20\d{2})[.-]", approval[1][2])
         if years and set(years) != {fiscal_year}:
             raise ValueError("approval_fiscal_period_mismatch")
+    elif legacy := legacy_approval(rows, cycle, fiscal_year):
+        approval, status = legacy
     return {
         "perShare": (per_share, won),
         "totalWon": (with_label(rows, "배당금총액(원)"), won),
         "voteDate": (with_label(rows, "의결권행사기준일"), when),
         "meetingDate": (with_label(rows, "주주총회일자"), when),
-        "approval": (approval, lambda _: approval[1][3]),
+        "approval": (approval, lambda _: status),
     }
 
 
-def ancillary_fields(rows, fiscal_year, role):
+def ancillary_fields(rows, fiscal_year, fiscal_cycle, role):
     if role == "vote":
         purpose = with_label(rows, "설정사유")
-        if not purpose or "정기주주총회의결권행사" not in normalized(purpose[1][-1]):
+        if not purpose or f"제{fiscal_cycle}기정기주주총회의결권행사" not in normalized(purpose[1][-1]):
             raise ValueError("not_voting_record_date")
         return {"voteDate": (with_label(rows, "기준일"), when),
                 "votePurpose": (purpose, lambda value: value)}
@@ -119,7 +144,7 @@ def ancillary_fields(rows, fiscal_year, role):
 
 def anchor_for(rows, selected, key):
     cells = selected[1]
-    if key == "approval":
+    if key == "approval" and len(cells) >= 4:
         candidates = [cells[2]]
     elif key in {"recordDate", "voteDate", "meetingDate"}:
         candidates = [cells[-1], cells[0]]
@@ -188,7 +213,7 @@ def build_version(spec, raw):
     elif role == "result":
         candidates = result_fields(rows, fiscal_year, fiscal_cycle)
     else:
-        candidates = ancillary_fields(rows, fiscal_year, role)
+        candidates = ancillary_fields(rows, fiscal_year, fiscal_cycle, role)
     fields = {}
     tree = root.getroottree()
     for key, (row, parse) in candidates.items():
@@ -225,8 +250,13 @@ def build_snapshot(specification, *, cache, refresh=False):
             path.write_bytes(raw)
     for bundle in bundles.values():
         record, decision, result = (bundle.get(role) for role in ("record", "decision", "result"))
-        if (record and decision and record["receipt"] not in decision["relatedReceipts"] or
-                decision and result and decision["receipt"] not in result["relatedReceipts"]):
+        if record and decision and record["receipt"] not in decision["relatedReceipts"]:
+            first = record["fields"].get("recordDate", {}).get("value")
+            second = decision["fields"].get("recordDate", {}).get("value")
+            if not first or first != second or record["publishedOn"] > decision["publishedOn"]:
+                raise ValueError("missing_record_date_relation")
+            decision["recordDateMatch"] = record["receipt"]
+        if decision and result and decision["receipt"] not in result["relatedReceipts"]:
             raise ValueError("missing_official_family_link")
     return {"checkedThrough": through, "versions": versions}
 

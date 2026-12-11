@@ -61,3 +61,27 @@ test("a direct receipt lookup cannot borrow additional filing roles", () => {
   const otherIssuer = review(question.replace("경보제약", "종근당홀딩스"));
   assert.deepEqual(otherIssuer.sources, []);
 });
+
+test("a comparison preserves each requested fiscal year under one lookup date", () => {
+  const result = review("2026년 3월 27일 기준 경보제약 2024년 결산과 2025년 결산의 최종 주당 배당금 비교");
+  const older = result.row("2024년 결산 · 보통주 1주당 배당금 확정");
+  const newer = result.row("2025년 결산 · 보통주 1주당 배당금 확정");
+  assert.equal(older.text, newer.text);
+  assert.notEqual(older.source.url, newer.source.url);
+  const oldFiling = result.sources.find(item => item.reportYear === "2024" && item.dividendFiling.role === "result");
+  assert.match(oldFiling.dividendFiling.fields.approval.text, /원안대로 승인/u);
+});
+
+test("an inconsistency between the record date notice and the board report is visible", () => {
+  const question = "종근당 2025년 결산 배당의 배당기준일과 이사회안은?";
+  const sources = searchDisclosureLibrary(question).map(item => {
+    if (item.dividendFiling?.role !== "decision") return item;
+    const cloned = structuredClone(item);
+    cloned.dividendFiling.fields.recordDate.value = "2026-01-01";
+    return cloned;
+  });
+  const {details} = reviewDisclosureDecision(chatQuery(question, "all"), sources);
+  assert.match(details.find(item => item.label === "배당기준일").text, /^미확인/u);
+  assert.ok(details.find(item => item.label === "기준일 결정 원문").source);
+  assert.ok(details.find(item => item.label === "배당 이사회안 원문").source);
+});

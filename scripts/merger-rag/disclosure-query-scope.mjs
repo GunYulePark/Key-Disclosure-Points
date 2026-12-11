@@ -4,7 +4,7 @@ const issuerAliases = [
   ['종근당', /종근당(?!\s*(?:바이오|건강|홀딩스))|\bckd\b(?![-\s]*\d)|\b185750\b/giu],
 ];
 const reportingPeriods = {'1분기': '03-31', 반기: '06-30', 상반기: '06-30', '2분기': '06-30', '3분기': '09-30',
-  사업보고서: '12-31', 연간: '12-31', '4분기': '12-31'};
+  사업보고서: '12-31', 연간: '12-31', '4분기': '12-31', 결산: '12-31'};
 
 export function disclosureQueryScope(question) {
   const text = question.normalize('NFKC');
@@ -18,7 +18,7 @@ export function disclosureQueryScope(question) {
     remaining = remaining.replace(aliases, alias => ' '.repeat(alias.length));
   }
   const receipts = [...new Set(text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
-  const periods = [...text.matchAll(/\b(20\d{2})\s*년\s*(반기|상반기|[1-4]\s*분기|사업보고서|연간)/gu)]
+  const periods = [...text.matchAll(/\b(20\d{2})\s*년(?:도)?\s*(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
     .map(match => ({periodEnd: match[1] + '-' + reportingPeriods[match[2].replace(/\s+/g, '')], index: match.index}));
   const periodEnds = [...new Set(periods.map(period => period.periodEnd))];
   issuerMentions.sort((a, b) => a.index - b.index);

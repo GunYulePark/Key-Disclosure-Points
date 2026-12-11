@@ -23,7 +23,7 @@ const roleNames: Record<Role, string> = {
 export type AnnualDividendLookup = {
   fiscalYears: string[]; cycle?: string;
   recordDate: boolean; voteDate: boolean; perShare: boolean; total: boolean;
-  approval: boolean; payment: boolean; rights: boolean;
+  approval: boolean; payment: boolean; rights: boolean; proposedRecordDate: boolean;
 };
 
 export function annualDividendLookup(text: string): AnnualDividendLookup | undefined {
@@ -32,9 +32,10 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
   const fiscalYears = [...new Set([...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?결산/gu)]
     .map(match => match[1]))];
   const cycle = /제\s*(\d+)\s*기/u.exec(text)?.[1];
+  const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
   const asks = {
-    recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리/u.test(text),
-    voteDate: /의결권\s*(?:행사)?\s*기준일/u.test(text),
+    recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text),
+    voteDate: /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text),
     perShare: /주\s*당|배당액|확정액|최종액|배당금|금액|얼마/u.test(text),
     total: /총액|총\s*배당금/u.test(text),
     approval: /승인|가결|부결|확정|최종|주총일/u.test(text),
@@ -43,9 +44,9 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
   };
   if (!fiscalYears.length && !cycle && !asks.perShare && !asks.total && !asks.approval && !asks.payment) return;
   if (!Object.values(asks).some(Boolean)) {
-    return {fiscalYears, cycle, ...asks, recordDate: true, perShare: true, approval: true};
+    return {fiscalYears, cycle, ...asks, proposedRecordDate, recordDate: true, perShare: true, approval: true};
   }
-  return {fiscalYears, cycle, ...asks};
+  return {fiscalYears, cycle, ...asks, proposedRecordDate};
 }
 
 const fragment = (text: string) => encodeURIComponent(text).replaceAll("-", "%2D");
@@ -57,14 +58,14 @@ function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
 export function annualDividendEvidence(
   lookup: AnnualDividendLookup, companies: ChatCompany[], through: string, receipts: string[],
 ): ChatEvidence[] {
-  if (lookup.fiscalYears.length > 1 || receipts.length > 1) return [];
+  if (receipts.length > 1) return [];
   return companies.flatMap(company => {
     const scope = filings.filter(filing => filing.companyId === company &&
       (lookup.fiscalYears.length === 0 || lookup.fiscalYears.includes(filing.fiscalYear)) &&
       (!lookup.cycle || filing.fiscalCycle === lookup.cycle) &&
       (!receipts.length || filing.receipt === receipts[0]));
     const publicVersions = scope.filter(filing => filing.publishedOn <= through);
-    if (new Set(publicVersions.map(filing => filing.fiscalYear)).size > 1) return [];
+    if (!lookup.fiscalYears.length && new Set(publicVersions.map(filing => filing.fiscalYear)).size > 1) return [];
     return publicVersions.map(filing => ({
       id: `annual-dividend-${filing.receipt}`, title: roleNames[filing.role], kind: "fact", topic: "dividend",
       company: companyNames[company], date: filing.publishedOn, availableOn: filing.publishedOn,
@@ -91,16 +92,22 @@ function asDetail(label: string, record: VisibleRow | undefined, fallback: strin
 export function annualDividendDetails(
   lookup: AnnualDividendLookup, companies: ChatCompany[], sources: ChatEvidence[], receipts: string[], through: string,
 ): ChatDetail[] {
-  return companies.flatMap(company => {
-    const versions = sources.flatMap(item => item.dividendFiling?.companyId === company ? [item.dividendFiling] : []);
-    const label = (value: string) => companies.length === 1 ? value : companyNames[company] + " · " + value;
+  const years = lookup.fiscalYears.length > 1 ? lookup.fiscalYears : [null];
+  const groups = companies.flatMap(company => years.map(year => ({company, year})));
+  return groups.flatMap(({company, year}) => {
+    const versions = sources.flatMap(({dividendFiling: filing}) => filing?.companyId === company &&
+      (!year || filing.fiscalYear === year) ? [filing] : []);
+    const label = (value: string) => [companies.length > 1 ? companyNames[company] : "", year ? year + "년 결산" : "", value]
+      .filter(Boolean).join(" · ");
     if (!versions.length) return [{label: label("결산배당"), text: "미확인 · 조회 범위에서 해당 결산기의 공시 원문을 확인하지 못했습니다."}];
     const meeting = rowAt(versions, "result", "meetingDate");
     const approval = rowAt(versions, "result", "approval");
     const approved = approval?.row.value === "가결" && Boolean(meeting);
     const planned = rowAt(versions, "decision", "plannedMeeting");
     const pending = rowAt(versions, "decision", "pendingApproval");
-    const record = rowAt(versions, "record", "recordDate") ?? rowAt(versions, "decision", "recordDate");
+    const statedRecord = rowAt(versions, "record", "recordDate");
+    const decisionRecord = rowAt(versions, "decision", "recordDate");
+    const record = lookup.proposedRecordDate ? decisionRecord ?? statedRecord : statedRecord ?? decisionRecord;
     const vote = rowAt(versions, "result", "voteDate") ?? rowAt(versions, "vote", "voteDate");
     const prior = rowAt(versions, "notice", "priorNotice");
     const recordOnly = rowAt(versions, "record", "recordNotice");
@@ -109,10 +116,14 @@ export function annualDividendDetails(
       ? "주총 승인 전 · 해당 배당안은 주총 승인 과정에서 변경될 수 있습니다."
       : "미확인 · 실제 주총 승인 결과 원문을 확인하지 못했습니다.";
     const missing = "미확인 · 기준일까지 공개된 이 항목의 원문 근거가 없습니다.";
-    const amountRole = approved ? "result" : "decision";
+    const amountRole = approved && !lookup.proposedRecordDate ? "result" : "decision";
     const details: ChatDetail[] = [];
     if (lookup.recordDate) {
-      details.push(prior && !record
+      if (statedRecord && decisionRecord && statedRecord.row.value !== decisionRecord.row.value) {
+        details.push({label: label("배당기준일"), text: "미확인 · 기준일 결정과 배당 이사회안의 원문 표기가 다릅니다."},
+          asDetail(label("기준일 결정 원문"), statedRecord, missing),
+          asDetail(label("배당 이사회안 원문"), decisionRecord, missing));
+      } else details.push(prior && !record
         ? asDetail(label("배당기준일"), prior, missing, lookup.rights
           ? "미확인 · 연말 보유만으로 배당 권리가 확정되지 않으며, 이사회에서 기준일을 별도로 정할 예정이라고 안내했습니다."
           : "미확인 · 이사회에서 별도로 결정할 예정이라고 안내했습니다.")
@@ -123,7 +134,7 @@ export function annualDividendDetails(
       [lookup.total, "totalWon", "배당금 총액"]] as const) {
       if (ask) {
         const amount = rowAt(versions, amountRole, field);
-        const phase = approved ? (amount ? " 확정" : "") : amount ? " 이사회안" : "";
+        const phase = amount ? (amountRole === "result" ? " 확정" : " 이사회안") : "";
         details.push(asDetail(label(caption + phase), amount, missing));
       }
     }
