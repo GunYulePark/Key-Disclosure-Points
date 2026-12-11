@@ -5,7 +5,7 @@ import {build} from "esbuild";
 const {outputFiles} = await build({
   entryPoints: ["src/revision-review.ts"], bundle: true, write: false, platform: "node", format: "esm",
 });
-const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection, saveRevisionNote} = await import(
+const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection, revisionWorkState, saveRevisionNote} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -93,6 +93,12 @@ test("confirmation records survive rereads and bind to the evidence fingerprint"
   const changed = report();
   changed.items[0].fingerprint = "c".repeat(64);
   assert.equal(revisionNotes(storage, current).some(note => note.fingerprint === changed.items[0].fingerprint), false);
+  const earlier = revisionWorkState(changed.items[0], changed, revisionNotes(storage, current), false);
+  assert.equal(earlier.status, "pending");
+  assert.equal(earlier.earlier, true);
+  assert.equal(revisionWorkState(item, snapshot, revisionNotes(storage, current), false).status, "follow_up");
+  assert.equal(revisionReviewLocation(revisionReviewHref({company:"ckd", review:"earlier"})).review, "earlier");
+  assert.equal(revisionReviewLocation("#changes-revision-review?review=complete"), "invalid");
   assert.throws(() => saveRevisionNote(storage, item, changed, "confirmed", "", "2026-12-11T12:00:00Z"), /review_not_ready/);
 });
 

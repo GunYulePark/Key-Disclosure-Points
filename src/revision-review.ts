@@ -25,7 +25,12 @@ export type RevisionSnapshot = {
   items: FilingRevision[];
 };
 export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string};
-export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]};
+export const reviewFilterNames = {
+  pending: "검토 대기", needs_source: "원문 확인 필요", follow_up: "추가 확인 기록",
+  confirmed: "원문 대조 완료", earlier: "이전 근거의 기록",
+};
+type ReviewFilter = keyof typeof reviewFilterNames;
+export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
 export type RevisionEvidenceQuery = RevisionReviewLocation & {
   reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean;
 };
@@ -43,10 +48,11 @@ const date = (value: unknown): value is string => string(value) && datePattern.t
   new Date(value).toISOString().slice(0, 10) === value;
 const datetime = (value: unknown): value is string => string(value) && Number.isFinite(Date.parse(value));
 
-export function revisionReviewHref({receipt, asOf, company}: RevisionReviewLocation = {}) {
+export function revisionReviewHref({receipt, asOf, company, review}: RevisionReviewLocation = {}) {
   const parameters = new URLSearchParams();
   if (asOf) parameters.set("asOf", asOf);
   if (company) parameters.set("company", company);
+  if (review) parameters.set("review", review);
   const query = parameters.toString();
   return reviewPath + (receipt ? "/" + receipt : "") + (query ? "?" + query : "");
 }
@@ -58,16 +64,28 @@ export function revisionReviewLocation(hash: string): RevisionReviewLocation | "
   const parameters = new URLSearchParams(query);
   const asOf = parameters.get("asOf") ?? undefined;
   const company = parameters.get("company") ?? undefined;
+  const review = parameters.get("review") as ReviewFilter | null;
   if (rest.length || (path !== reviewPath && (!receipt || !receiptPattern.test(receipt))) ||
-      [...parameters].some(([key]) => (key !== "asOf" && key !== "company") || parameters.getAll(key).length !== 1) ||
-      (asOf !== undefined && !date(asOf)) || (company !== undefined && !Object.hasOwn(revisionCompanyNames, company))) return "invalid";
-  return {receipt, asOf, company: company as FilingRevision["company"] | undefined};
+      [...parameters].some(([key]) => !["asOf", "company", "review"].includes(key) || parameters.getAll(key).length !== 1) ||
+      (asOf !== undefined && !date(asOf)) || (company !== undefined && !Object.hasOwn(revisionCompanyNames, company)) ||
+      (review !== null && !Object.hasOwn(reviewFilterNames, review))) return "invalid";
+  return {receipt, asOf, company: company as FilingRevision["company"] | undefined, ...(review && {review})};
 }
 
 export function revisionSelection(snapshot: RevisionSnapshot, {receipt, asOf, company}: RevisionReviewLocation) {
   const items = snapshot.items.filter(item => (!asOf || item.publishedOn <= asOf) && (!company || item.company === company));
   const selected = receipt ? items.find(item => item.receipt === receipt) : items[0];
   return {items, selected, historical: Boolean(asOf && asOf < snapshot.through)};
+}
+
+export function revisionWorkState(item: FilingRevision, snapshot: RevisionSnapshot, notes: ReviewNote[], stale: boolean) {
+  const current = notes.find(note => note.fingerprint === item.fingerprint);
+  const earlier = notes.some(note => note.fingerprint !== item.fingerprint);
+  const needsSource = snapshot.failures.some(problem => problem.company === item.company &&
+    (!problem.receipt || problem.receipt === item.receipt));
+  const mayConfirm = item.state === "ready" && !needsSource && !stale;
+  const status: Exclude<ReviewFilter, "earlier"> = current?.outcome ?? (mayConfirm ? "pending" : "needs_source");
+  return {current, earlier, mayConfirm, status};
 }
 
 export function findRevisionEvidence(snapshot: RevisionSnapshot, query: RevisionEvidenceQuery) {
