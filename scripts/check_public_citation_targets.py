@@ -1,0 +1,132 @@
+"""Check DART text directives against the pinned HTML and recorded XPath locally."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+import unicodedata
+from urllib.parse import parse_qs, quote, unquote, urlsplit
+
+from check_rag_parsing import local_path
+from collector import ROOT, write_json
+from disclosure_revision_review import parse_html, row_cells, words
+
+
+def canonical(value):
+    return " ".join(unicodedata.normalize("NFC", value).casefold().split())
+
+
+def block_text(node):
+    return canonical(" ".join(row_cells(node)) if node.tag == "tr" else words(node))
+
+
+def directive(fragment):
+    if ":~:text=" not in fragment:
+        return None
+    pieces = fragment.split(":~:text=", 1)[1].split("&", 1)[0].split(",")
+    prefix = pieces.pop(0)[:-1] if len(pieces) > 1 and pieces[0].endswith("-") else ""
+    suffix = pieces.pop()[1:] if len(pieces) > 1 and pieces[-1].startswith("-") else ""
+    if not 1 <= len(pieces) <= 2 or not all(pieces):
+        raise ValueError("unsupported_dart_directive")
+    return canonical(unquote(prefix)), tuple(canonical(unquote(piece)) for piece in pieces), canonical(unquote(suffix))
+
+
+def anchor_matches(before, text, decoded):
+    prefix, pieces, suffix = decoded
+    start = text.find(pieces[0])
+    while start >= 0:
+        end = start + len(pieces[0])
+        if len(pieces) == 2:
+            second = text.find(pieces[1], end)
+            end = second + len(pieces[1]) if second >= 0 else -1
+        if (end >= 0 and (not prefix or (before + " " + text[:start]).rstrip().endswith(prefix))
+                and (not suffix or text[end:].lstrip().startswith(suffix))):
+            return True
+        start = text.find(pieces[0], start + 1)
+    return False
+
+
+def read_input(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def targets(dividend_cache, treasury_cache, treasury_index, revision_cache, revision_corpus):
+    dividends = read_input(ROOT / "src" / "dividend-review-rows.json")
+    for filing in dividends["versions"]:
+        receipt = filing["receipt"]
+        for field, row in filing["fields"].items():
+            base = filing["url"]
+            if anchor := row.get("anchor"):
+                base += "#:~:text=" + quote(anchor, safe="").replace("-", "%2D")
+            yield "dividend", receipt, field, base, row["xpath"], row.get("supportingRows", ()), filing["sha256"], dividend_cache / f"{receipt}.html"
+    treasury = read_input(treasury_index)["corpus"]
+    seen = set()
+    for chunk in treasury["chunks"]:
+        receipt = chunk["receipt"]
+        for row in chunk["verifiedRows"]:
+            key = receipt, row["field"], row["xpath"]
+            if key not in seen:
+                seen.add(key)
+                yield "treasury", receipt, row["field"], row["url"], row["xpath"], (), chunk["sha256"], treasury_cache / f"{receipt}-stock.html"
+    for chunk in read_input(revision_corpus)["chunks"]:
+        yield ("revision", chunk["receipt"], chunk["field"] + "/" + chunk["role"], chunk["rowUrl"] or chunk["url"],
+               chunk["xpath"], (), chunk["sha256"], revision_cache / (chunk["sha256"] + ".html"))
+
+
+def audit(records):
+    documents = {}
+    for corpus, receipt, field, url, xpath, supporting, digest, path in records:
+        item = {"corpus": corpus, "receipt": receipt, "field": field, "xpath": xpath, "url": url}
+        parsed = urlsplit(url)
+        if (parsed.scheme, parsed.netloc, parsed.path) != ("https", "dart.fss.or.kr", "/report/viewer.do") or parse_qs(parsed.query).get("rcpNo") != [receipt]:
+            yield {**item, "state": "wrong_receipt"}
+            continue
+        if (path, digest) not in documents:
+            raw = path.read_bytes()
+            if sha256(raw).hexdigest() != digest:
+                raise ValueError(f"citation_original_changed: {path.name}")
+            root = parse_html(raw)
+            blocks = root.xpath('//tr[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
+            documents[path, digest] = root, [(root.getroottree().getpath(node), block_text(node)) for node in blocks]
+        root, blocks = documents[path, digest]
+        positions = (xpath, *supporting)
+        if any(len(root.xpath(position)) != 1 for position in positions):
+            yield {**item, "state": "invalid_xpath"}
+            continue
+        decoded = directive(parsed.fragment)
+        if not decoded:
+            yield {**item, "state": "section_only"}
+            continue
+        candidates = [position for index, (position, text) in enumerate(blocks)
+                      if anchor_matches(" ".join(value for _, value in blocks[max(0, index - 2):index]), text, decoded)]
+        # A paragraph inside a table cell can echo the enclosing row's match; count the deeper match once.
+        candidates = [position for position in candidates if not any(other.startswith(position + "/") for other in candidates)]
+        if not any(candidate in positions or any(candidate.startswith(position + "/") for position in positions) for candidate in candidates):
+            yield {**item, "state": "target_not_matched", "matches": candidates}
+        elif len(candidates) != 1:
+            yield {**item, "state": "ambiguous", "matches": candidates}
+        else:
+            yield {**item, "state": "matched"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dividend-cache", required=True, type=local_path)
+    parser.add_argument("--treasury-cache", required=True, type=local_path)
+    parser.add_argument("--treasury-index", required=True, type=local_path)
+    parser.add_argument("--revision-cache", required=True, type=local_path)
+    parser.add_argument("--revision-corpus", required=True, type=local_path)
+    parser.add_argument("--output", required=True, type=local_path)
+    options = parser.parse_args()
+    results = list(audit(targets(options.dividend_cache, options.treasury_cache, options.treasury_index,
+                                 options.revision_cache, options.revision_corpus)))
+    counts = {kind: dict(Counter(item["state"] for item in results if item["corpus"] == kind))
+              for kind in ("dividend", "treasury", "revision")}
+    write_json(options.output, {"counts": counts, "results": results})
+    print(json.dumps(counts, ensure_ascii=False))
+    return int(any(item["state"] not in {"matched", "section_only"} for item in results))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

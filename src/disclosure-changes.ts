@@ -3,6 +3,7 @@ import {ckdAssetReview} from "./ckd-asset-review";
 import {charterEvidence} from "./agm-charter";
 import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteEffective, agmVoteMeeting,
   agmVoteProposal, agmVoteRule} from "./agm-vote";
+import {treasuryRatioOriginals} from "./treasury-ratio";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -34,6 +35,17 @@ type DisclosureChange = {
 
 function evidence(label: string, location: string, excerpt: string, url: string): ChangeEvidence {
   return { label, location, excerpt, url };
+}
+
+function treasuryRatioEditionEvidence(receipt: string) {
+  const rows = treasuryRatioOriginals(receipt);
+  const table = rows?.stock_ratio;
+  const note = rows?.stock_deemed_ratio;
+  return {text: `총수 표 ${table ? table.value + "%" : "미확인"} · 처분간주 주석 ${note ? note.value + "%" : "미확인"}`,
+    evidence: [
+      ...(table ? [evidence("DART 주식의 총수 현황", `${receipt} · 보유비율 행`, table.excerpt, table.url)] : []),
+      ...(note ? [evidence("DART 자기주식 처분간주 주석", `${receipt} · 보유비율 주석`, note.excerpt, note.url)] : []),
+    ]};
 }
 
 type FeaturedChange = {
@@ -177,6 +189,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     comparison: {
       editions: ["8.14 최초 반기보고서", "10.22 반기 정정본"],
       rows: [
+        {label: "자기주식 보유비율", before: treasuryRatioEditionEvidence("20260814003547"), after: treasuryRatioEditionEvidence("20261022000500")},
         {label: "I.4 자기주식 보유현황", before: {text: "총수 표 626,712주 · 상세표 생략", evidence: [ckdInitial]},
           after: {text: "보통주 626,712주(4.54%) · 미교환분과 행사 가능기간 기재", evidence: [evidence("DART 종근당 정정 본문",
             "20261022000500 · I.4 자기주식 보유현황", ckdTreasuryBody.corrected.text,
@@ -301,6 +314,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     comparison: {
       editions: ["8.14 최초 반기보고서", "10.12 반기 정정본"],
       rows: [
+        {label: "자기주식 보유비율", before: treasuryRatioEditionEvidence("20260814003989"), after: treasuryRatioEditionEvidence("20261012000414")},
         {label: "자기주식보고서", before: {text: "249,303주 보유 · 최초 제출일 미첨부", evidence: [holdInitial, holdCorrection]},
           after: {text: "10.12 첨부 게시 · 날인본 확인", evidence: [holdCorrection,
             evidence("DART 자기주식보고서 날인본", "10월 12일 게시 첨부 · dcmNo 11610445", "261012 - 자기주식보고서(날인본)",

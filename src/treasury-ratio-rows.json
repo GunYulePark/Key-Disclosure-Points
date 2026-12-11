@@ -1,0 +1,220 @@
+{
+  "checkedThrough": "2026-12-11",
+  "filings": [
+    {
+      "company": "종근당",
+      "receipt": "20260814003547",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "sha256": "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8,4.54",
+          "value": "4.54",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.54 | - | 4.54"
+        },
+        "stock_deemed_ratio": {
+          "field": "stock_deemed_ratio",
+          "xpath": "/html/body/p[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd#:~:text=%EC%B2%98%EB%B6%84%ED%95%9C%20%EA%B2%83%EC%9C%BC%EB%A1%9C%20%EB%B3%B4%EB%A9%B0%2C%20%EC%9D%B4%EC%97%90%20%EB%94%B0%EB%A5%B8%20%27%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8%27%EC%9D%80%200%25%20%EC%9E%85%EB%8B%88%EB%8B%A4.",
+          "value": "0",
+          "excerpt": "처분한 것으로 보며, 이에 따른 'Ⅶ. 자기주식 보유비율'은 0% 입니다."
+        },
+        "stock_omitted": {
+          "field": "stock_omitted",
+          "xpath": "/html/body/p[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd#:~:text=%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%ED%98%84%ED%99%A9%20%EA%B8%B0%EC%9E%AC%EB%A5%BC%20%EC%83%9D%EB%9E%B5%ED%95%A9%EB%8B%88%EB%8B%A4.",
+          "value": "",
+          "excerpt": "자기주식 보유현황 기재를 생략합니다."
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261022000303",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=9&offset=132324&length=59337&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.54",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.54 | - | 4.54"
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261022000477",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.54",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.54 | - | 4.54"
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261022000500",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.54",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.54 | - | 4.54"
+        }
+      }
+    },
+    {
+      "company": "종근당홀딩스",
+      "receipt": "20260814003989",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "sha256": "68eefc4165feb5f32bbd72f2b7e95eb555fe3941cd9bdadfb4913057d6c44095",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.98",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.98 | - | 4.98"
+        },
+        "stock_deemed_ratio": {
+          "field": "stock_deemed_ratio",
+          "xpath": "/html/body/p[4]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd#:~:text=%EC%B2%98%EB%B6%84%ED%95%9C%20%EA%B2%83%EC%9C%BC%EB%A1%9C%20%EB%B3%B4%EB%A9%B0%2C%20%EC%9D%B4%EC%97%90%20%EB%94%B0%EB%A5%B8%20%27VII.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8%27%EC%9D%80%200%25%20%EC%9E%85%EB%8B%88%EB%8B%A4.",
+          "value": "0",
+          "excerpt": "처분한 것으로 보며, 이에 따른 'VII. 자기주식 보유비율'은 0% 입니다."
+        },
+        "stock_omitted": {
+          "field": "stock_omitted",
+          "xpath": "/html/body/p[10]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd#:~:text=%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%ED%98%84%ED%99%A9%20%EA%B8%B0%EC%9E%AC%EB%A5%BC%20%EC%83%9D%EB%9E%B5%ED%95%A9%EB%8B%88%EB%8B%A4.",
+          "value": "",
+          "excerpt": "자기주식 보유현황 기재를 생략합니다."
+        }
+      }
+    },
+    {
+      "company": "종근당홀딩스",
+      "receipt": "20261012000414",
+      "publishedOn": "2026-10-12",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "96d9c48bc35c0eab165b59fbc26c25fc488fd107f278633405968d84cf1ba5ea",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=9&offset=162209&length=63815&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.98",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.98 | - | 4.98"
+        }
+      }
+    },
+    {
+      "company": "경보제약",
+      "receipt": "20260814003323",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "sha256": "1f6bc47e93efab8465ca7f0d1d1a577ef5078b63cc28947ffb0139768ea823ee",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=7&offset=31111&length=9384&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "-",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | - | - | -"
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261116001990",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=7&offset=59887&length=59577&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.54",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.54 | - | 4.54"
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261116002243",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "correction",
+      "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.54",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.54 | - | 4.54"
+        }
+      }
+    },
+    {
+      "company": "종근당홀딩스",
+      "receipt": "20261116002123",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "sha256": "2ffe8dc3914e497d6765cfde73a6795fe4ee9baf3aa20d77a7dcf4d6c47b60cb",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "4.98",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | 4.98 | - | 4.98"
+        }
+      }
+    },
+    {
+      "company": "경보제약",
+      "receipt": "20261116001891",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "sha256": "4ecdd4b53f46b797c5f76dcf8ecdc0d19483f9df98671ba9b633e0c7be7c9532",
+      "rows": {
+        "stock_ratio": {
+          "field": "stock_ratio",
+          "xpath": "/html/body/table[2]/tbody/tr[11]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=7&offset=32232&length=9624&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8",
+          "value": "-",
+          "excerpt": "(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\nⅦ. 자기주식 보유비율 | - | - | -"
+        }
+      }
+    }
+  ]
+}

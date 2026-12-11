@@ -28,6 +28,7 @@ SHARE_FIELDS = {
 }
 HOLDING_END = re.compile(r"권리행사\s*가능기간은\s*" + DATE + r"\s*부터\s*" + DATE)
 PLAN_END = re.compile(r"권리행사\s*가능기간\s*종료일\s*\([^)]{1,24}\)")
+DEEMED_RATIO = re.compile(r"처분한 것으로 보며, 이에 따른 '[^']*자기주식 보유비율'은 (\d+(?:\.\d+)?)%\s*입니다\.")
 
 
 def part(node, *, row=False):
@@ -74,7 +75,9 @@ def table_groups(root, spec, evidence):
         label = row.text.split(" | ", 1)[0]
         key = SHARE_FIELDS.get(normalized(label))
         if key:
-            evidence[row.id] = key, row_url(spec["url"], label)
+            # The first CKD half-year report repeats this exact table label in a footnote with a different ratio.
+            anchors = (label, row.text.split(" | ")[1]) if key == "stock_ratio" and words(root).count(label) > 1 else (label,)
+            evidence[row.id] = key, row_url(spec["url"], *anchors)
     if set(key for key, _ in evidence.values()) != set(SHARE_FIELDS.values()):
         raise ValueError("treasury_stock_required_rows_missing")
     yield "share_totals", Group(table_context, total_rows)
@@ -111,6 +114,8 @@ def narrative_groups(root, spec, evidence):
         target = None
         if "나.자기주식해당사항없습니다" in compact:
             target = "stock_absent", ("나. 자기주식", "해당사항 없습니다.")
+        elif match := DEEMED_RATIO.search(text):
+            target = "stock_deemed_ratio", (match[0],)
         elif "자기주식보유현황기재를생략합니다" in compact:
             sentence = re.search(r"자기주식\s*보유현황\s*기재를\s*생략합니다\.", text)
             if sentence:
@@ -220,11 +225,38 @@ def exercise_rows(corpus):
     return {"checkedThrough": corpus["checkedThrough"], "filings": list(filings.values())}
 
 
+def ratio_rows(corpus):
+    fields = {"stock_ratio", "stock_deemed_ratio", "stock_omitted"}
+    filings = {}
+    for chunk in corpus["chunks"]:
+        lines = {location["xpath"]: part for location, part in zip(chunk["locations"], chunk["text"].splitlines(), strict=True)}
+        for row in chunk["verifiedRows"]:
+            field = row["field"]
+            if field not in fields:
+                continue
+            filing = filings.setdefault(chunk["receipt"], {**{key: chunk[key] for key in
+                ("company", "receipt", "publishedOn", "periodEnd", "version")}, "sha256": chunk["sha256"], "rows": {}})
+            excerpt = lines[row["xpath"]]
+            if field == "stock_ratio":
+                label, common, preferred, value, *_ = excerpt.split(" | ")
+                if value != "-" and not re.fullmatch(r"\d+(?:\.\d+)?", value):
+                    raise ValueError("treasury_ratio_invalid_value")
+                excerpt = f"(단위: 주, %)\n구분 | 보통주 | 종류주 | 합계\n{label} | {common} | {preferred} | {value}"
+            else:
+                excerpt, = anchor_texts(row["url"])
+                value = DEEMED_RATIO.fullmatch(excerpt)[1] if field == "stock_deemed_ratio" else ""
+            if field in filing["rows"]:
+                raise ValueError("treasury_ratio_ambiguous_row")
+            filing["rows"][field] = {**row, "value": value, "excerpt": excerpt}
+    return {"checkedThrough": corpus["checkedThrough"], "filings": list(filings.values())}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=local_path)
     parser.add_argument("--output", required=True, type=local_path)
     parser.add_argument("--exercise-rows", type=local_path)
+    parser.add_argument("--ratio-rows", type=local_path)
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -234,6 +266,9 @@ def main():
     if args.exercise_rows:
         args.exercise_rows.parent.mkdir(parents=True, exist_ok=True)
         write_json(args.exercise_rows, exercise_rows(corpus))
+    if args.ratio_rows:
+        args.ratio_rows.parent.mkdir(parents=True, exist_ok=True)
+        write_json(args.ratio_rows, ratio_rows(corpus))
     print(f"Verified {len(manifest['sources'])} filing sections and {len(corpus['chunks'])} public treasury chunks")
 
 

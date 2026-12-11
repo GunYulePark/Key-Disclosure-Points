@@ -43,6 +43,19 @@ python -X utf8 scripts/krx_threshold_evidence.py --cache .local/krx-threshold --
 python -X utf8 scripts/governance_preparation_evidence.py --main-cache .local/governance-prep --cache .local/governance-prep --output .local/governance-prep/checked.json --refresh
 ```
 
+## 배당·자기주식·정정 원문 링크 검증
+
+같은 회사의 같은 판본 안에서도 표 제목이 주석에 반복된다. 종근당 반기 최초본은 총수 표 `4.54%`와 바로 아래 처분간주 주석 `0%`를 각각 적었다. 홀딩스 최초본의 대응 값은 `4.98%`와 `0%`다. 정정본에는 총수 표의 비율을 확인했고, 지정 접수에서 확인할 수 없는 처분간주 주석이나 실제 처분일은 미확인으로 둔다. 종근당 최초본에서 표 링크는 제목과 숫자를 함께 가리키고 주석 링크는 문장을 가리킨다. [DART 표 4.54 행](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd#:~:text=%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8,4.54) · [DART 처분간주 0% 주석](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd#:~:text=%EC%B2%98%EB%B6%84%ED%95%9C%20%EA%B2%83%EC%9C%BC%EB%A1%9C%20%EB%B3%B4%EB%A9%B0%2C%20%EC%9D%B4%EC%97%90%20%EB%94%B0%EB%A5%B8%20%27%E2%85%A6.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%EB%B9%84%EC%9C%A8%27%EC%9D%80%200%25%20%EC%9E%85%EB%8B%88%EB%8B%A4.)
+
+공식 원본을 기준으로 고정한 9문항에서 검색과 답변은 각각 3·2개에서 모두 9개로 개선됐다. 10월 22일의 명시적 정정 질문은 세 접수를 보여주고 선택한 판본에서는 없는 주석의 근거를 반환하지 않는다. 기존 자기주식 14문항은 유지됐다. 같은 PC의 HTTP에서 이 경로 3건을 검증했고 최초 검색 2.773초, 두 후속 요청 10ms·28ms였다. 외부 모델 호출 없이 두 원본의 주석을 구조 청크로 추가해 총 38개로 평가했다.
+
+원문 복원 후 아래 명령으로 접수번호, SHA-256, 기록된 XPath와 각 텍스트 지시어의 로컬 HTML 대상이 맞는지 확인한다. 배당 123개, 자기주식 78개, 정정 71개가 확인됐다. 이 수치는 로컬 원문 기준 지시어 검증 결과다. 종근당 표와 주석 등 대표 링크는 Chrome에서도 강조 위치를 직접 확인했다.
+
+```powershell
+$release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json | ConvertFrom-Json).release
+.venv\Scripts\python.exe -X utf8 scripts/check_public_citation_targets.py --dividend-cache .local/annual-dividend-originals --treasury-cache .local/treasury-search/official --treasury-index .local/treasury-search/index.json --revision-cache .local/revision-search/official --revision-corpus ".local/revision-review/releases/$release/corpus.json" --output .local/citation-targets.json
+```
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.

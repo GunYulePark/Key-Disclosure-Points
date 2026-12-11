@@ -95,6 +95,22 @@ test("board preparation withholds a late filing or another issuer and uses its f
   assert.ok(plan.details.some(detail => /4석.*최소 3명.*1명 차이/.test(detail.text)));
 });
 
+test("the same-day treasury ratio correction requires selection and never borrows the initial footnote", () => {
+  const lookup = prompt => reviewDisclosureDecision(chatQuery(prompt, "all"), searchDisclosureLibrary(prompt));
+  const question = "2026-12-11 기준 종근당 반기 자기주식 정정본의 보유비율과 처분간주 주석은?";
+  const choices = lookup(question).receiptChoices;
+  assert.deepEqual(choices.map(item => item.receipt), ["20261022000303", "20261022000477", "20261022000500"]);
+  const exact = lookup(question + " 접수번호 20261022000477");
+  assert.match(exact.details[0].text, /4\.54%/);
+  assert.match(exact.details[0].source.url, /rcpNo=20261022000477.*#:~:text=/);
+  assert.match(exact.details[1].text, /미확인/);
+  assert.equal(exact.details[1].source, undefined);
+  const initial = lookup(question.replace("정정본", "최초본"));
+  assert.match(initial.details[0].source.url, /:~:text=.+,4\.54$/);
+  assert.match(initial.details[1].text, /0%/);
+  assert.notEqual(initial.details[0].source.url, initial.details[1].source.url);
+});
+
 test("the CKD rules panel pins opening receipt, source URL and hash to the same quarterly filing", () => {
   const snapshotProof = snapshot.treasuryReview.filing_evidence;
   const filing = attachmentRecords.cases.find(item => item.company === "종근당" && item.periodEnd === "2026-09-30");

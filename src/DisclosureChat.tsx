@@ -371,11 +371,12 @@ function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuer
   </div>;
 }
 
-function LibraryAnswer({question, sources, scope, central, status, gemini, geminiPending, onSelectFiscalYear}: {
+function LibraryAnswer({question, sources, scope, central, status, gemini, geminiPending, onSelectFiscalYear, onSelectReceipt}: {
   question: string; sources: ChatEvidence[]; scope: ReturnType<typeof chatQuery>;
   central?: CentralChat; status: "pending" | "ready" | "unavailable";
   gemini?: GeminiResult; geminiPending: boolean;
   onSelectFiscalYear: (year: string) => void;
+  onSelectReceipt: (receipt: string) => void;
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
   const decision = reviewDisclosureDecision(scope, sources);
@@ -418,7 +419,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const treasuryTrace = !scope.externalCompanies.length && (scope.companies.length > 0 || scope.treasuryGroupLookup) &&
     (scope.topics.has("treasury") || scope.topics.has("treasury-disposal") || /교환권|교환\s*사채/u.test(question));
   const revisionTrace = !scope.externalCompanies.length && scope.receipts.length === 1 &&
-    !scope.treasuryExercise && !scope.annualDividend && /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);
+    !scope.treasuryExercise && !scope.treasuryRatio && !scope.annualDividend && /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);
   const traceIssuer = scope.companies.length === 1 ? chatCompanies[scope.companies[0]] : undefined;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));
@@ -442,9 +443,13 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
-        {decision && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
+        {decision && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
-            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation)}/>}
+            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise || scope.treasuryRatio || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation)}/>}
+        {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
+          {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
+            onClick={() => onSelectReceipt(row.receipt)}>{row.publishedOn} · {row.receipt}</button>)}
+        </div>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
             onClick={() => onSelectFiscalYear(year)}>{year}년 결산</button>)}
@@ -500,7 +505,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
-    scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation);
+    scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
@@ -602,6 +607,11 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
         sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}
         gemini={plan} geminiPending={useGemini && !plan} onSelectFiscalYear={year => {
           const text = `${submitted.question}\n결산기: ${year}`;
+          setQuestion(text);
+          setCompany(submitted.company);
+          submitQuestion(text, submitted.company);
+        }} onSelectReceipt={receipt => {
+          const text = `${submitted.question}\n접수번호 ${receipt}`;
           setQuestion(text);
           setCompany(submitted.company);
           submitQuestion(text, submitted.company);

@@ -5,11 +5,12 @@ import {disclosureQueryScope} from './disclosure-query-scope.mjs';
 import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
+import {asksForDeemedRatio, asksForStockRatio, treasuryRatioEdition} from '../../src/treasury-ratio-query-base.mjs';
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const corpusErrors = ['invalid_public_treasury_corpus','invalid_public_treasury_chunk','conflicting_public_treasury_receipt'];
 const permittedFields = new Set(['stock_total','stock_ratio','stock_issued','stock_circulating','stock_direct','stock_other',
-  'stock_absent','stock_omitted','eb_holding_end','eb_plan_end']);
+  'stock_absent','stock_omitted','stock_deemed_ratio','eb_holding_end','eb_plan_end']);
 const categories = new Set(['share_totals','share_holdings','share_note']);
 const keys = new Set(['company','receipt','publishedOn','periodEnd','stockCode','corporationCode','url','sha256','report',
   'version','id','title','category','text','locations','verifiedRows']);
@@ -79,7 +80,8 @@ function fieldsFor(question) {
   const actualTrade = /실제.{0,12}(?:취득|처분|소각|교환|매입)|(?:취득|처분|소각|교환|매입).{0,7}(?:실제|완료)/u.test(question);
   if (/보유\s*수량|주식\s*수량|자사주\s*수|자기\s*주식\s*수|몇\s*주|(?<!\d)0\s*주|총\s*(?:수량|주식)|보통주.*(?:자기주식|자사주)/u.test(question) &&
       !/직접\s*보유|기타\s*취득/u.test(question) && (!actualTrade || /보유\s*수량/u.test(question))) wants.push('stock_total');
-  if (/보유\s*(?:비율|비중)|발행\s*주식\s*(?:대비|총수\s*대비)/u.test(question)) wants.push('stock_ratio');
+  if (asksForStockRatio(question)) wants.push('stock_ratio');
+  if (asksForDeemedRatio(question)) wants.push('stock_deemed_ratio');
   if (/발행\s*주식(?:의)?\s*총수/u.test(question) && !wants.includes('stock_ratio')) wants.push('stock_issued');
   if (/유통\s*주식/u.test(question)) wants.push('stock_circulating');
   if (/직접\s*보유/u.test(question)) wants.push('stock_direct');
@@ -159,6 +161,13 @@ export async function loadTreasurySearch(filename = treasuryIndexFile) {
       return {...summary, state:'out_of_scope', passages:[], contextLimit:0};
     }
     const visible = corpus.chunks.filter(chunk => permittedChunk(chunk, scope, asOf));
+    const edition = treasuryRatioEdition(question);
+    if (asksForDeemedRatio(question) && edition.correction && !edition.latest && !scope.receipts.length) {
+      const corrections = new Map(visible.filter(chunk => chunk.version === 'correction').map(chunk => [chunk.receipt,
+        {receipt:chunk.receipt, company:chunk.company, publishedOn:chunk.publishedOn}]));
+      if (corrections.size > 1) return {...summary, state:'choose_revision', passages:[], contextLimit:0,
+        choices:[...corrections.values()].sort((left, right) => left.receipt.localeCompare(right.receipt))};
+    }
     const eligible = requestedFilingChunks(visible, question, scope);
     if (!eligible.length) return {...summary, state:'no_evidence', passages:[], contextLimit:0};
     if (!scope.issuerPeriods && !scope.receipts.length && new Set(eligible.map(chunk => chunk.periodEnd)).size > 1) {

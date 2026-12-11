@@ -26,7 +26,7 @@ const fieldLabel: Record<string, string> = {
   perShare: "보통주 주당 배당금", totalWon: "배당금 총액", plannedMeeting: "주총 예정일",
   pendingApproval: "주총 승인 전 안내", voteDate: "의결권 기준일", voteMonthDay: "의결권 기준일 월·일", votePurpose: "의결권 기준일 설정 사유",
   meetingDate: "실제 주총일", approval: "재무제표 승인 결과", priorNotice: "기준일 사전 안내",
-  stock_total: "자기주식 총수", stock_ratio: "자기주식 보유비율", stock_issued: "발행주식 총수",
+  stock_total: "자기주식 총수", stock_ratio: "총수 표의 보유비율", stock_deemed_ratio: "처분간주 주석의 보유비율", stock_issued: "발행주식 총수",
   stock_circulating: "유통주식수", stock_direct: "직접보유", stock_other: "기타 취득", stock_absent: "미보유 원문",
   stock_omitted: "생략 사유", eb_holding_end: "보유현황 주석의 행사기간", eb_plan_end: "단기 계획의 행사 종료일",
   response: "향후대책", impact: "영업정지영향", investment_amount: "투자금액", equity_ratio: "자기자본 대비",
@@ -94,6 +94,10 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
   }, [question, asOf, issuer, kind, attempt, snapshotFingerprint]);
   const missing = kind === "revision" ? trace?.unavailable?.filter((claim): claim is keyof typeof revisionUnconfirmedLabels =>
     Object.hasOwn(revisionUnconfirmedLabels, claim)).map(claim => revisionUnconfirmedLabels[claim]) ?? [] : [];
+  const missingTreasury = kind === "treasury" ? (trace?.unavailable ?? []).flatMap(slot => {
+    const [receipt, field] = slot.split(":");
+    return field === "stock_deemed_ratio" ? [`${receipt} ${fieldLabel[field]}`] : [];
+  }) : [];
   return <details className="chat-library-more dividend-search-trace">
     <summary>검색 후보와 원문 위치</summary>
     <button type="button" className="secondary" disabled={status === "running"} onClick={() => setAttempt(value => value + 1)}>
@@ -120,6 +124,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
         : "질문에 보고기간 또는 접수번호를 넣어 주세요."}</p>}
       {kind !== "dividend" && trace.state === "evidence" && (trace.unavailable?.length ?? 0) > missing.length &&
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
+      {missingTreasury.length > 0 && <p>처분간주 근거 미확인 · {missingTreasury.join(", ")}</p>}
       {missing.length > 0 && <p>검색 근거 미확인 · {missing.join(", ")}</p>}
       {trace.passages.length > 0 && <>
         <p>검색 후보 {trace.passages.length}개 · 선택 문맥 {trace.passages.filter(passage => passage.selected).length}개</p>

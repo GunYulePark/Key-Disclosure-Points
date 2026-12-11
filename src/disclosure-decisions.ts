@@ -17,12 +17,14 @@ import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishD
   krxFinalEnglishRule, krxMarketAsset, krxMarketThresholdThrough, krxMarketThresholdWon, krxReportedEnglish} from "./krx-market-threshold";
 import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteDetails, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
 import {governanceEvidenceThrough, governanceFiling, governanceFilingDetails, governancePreparationRules} from "./governance-preparation";
+import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-ratio";
 
 export type DisclosureDecision = {
   title: string;
   details: ChatDetail[];
   evidenceIds: string[];
   ruleSources?: ChatSource[];
+  receiptChoices?: {receipt: string; publishedOn: string}[];
   treasuryComparison?: TreasuryComparison;
   level: "priority" | "review";
 };
@@ -279,6 +281,14 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.krxMarketReview) return krxMarketDecision(query);
+  if (query.treasuryRatio) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    if (query.externalCompanies.length || query.companies.length !== 1) return {level: "review", evidenceIds: [],
+      title: "미확인 · 제출회사의 자기주식 비율 원문", details: [{label: "조회 범위", text: "확인할 회사 한 곳을 지정해 주세요."}]};
+    const cutoff = query.cutoff.state === "dated" ? query.cutoff.date : treasuryRatioCheckedThrough;
+    return {level: "review", evidenceIds: [], ...treasuryRatioDetails(query.cutoff.text, groupAssetCompanies[query.companies[0]],
+      query.receipts, query.periods, query.year, cutoff)};
+  }
   const governanceQuestion = query.governancePreparation;
   if (governanceQuestion) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
