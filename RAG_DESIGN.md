@@ -56,6 +56,18 @@ $release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json 
 .venv\Scripts\python.exe -X utf8 scripts/check_public_citation_targets.py --dividend-cache .local/annual-dividend-originals --treasury-cache .local/treasury-search/official --treasury-index .local/treasury-search/index.json --revision-cache .local/revision-search/official --revision-corpus ".local/revision-review/releases/$release/corpus.json" --output .local/citation-targets.json
 ```
 
+## 임원 보수 공시의 개정과 실제 판본
+
+금융위 2025년 11월 17일 개선방안 및 2026년 1월 28일 의결, 금감원 4월 27일 작성기준과 고시 제2026-6호 부칙을 확인했다. 5월 1일 시행 기준은 12월 결산사의 2026년 반기부터 적용한다. 제9-2-1조의 최근 3년 보수·성과와 주식기준보상 지급 및 미지급 평가 항목을 구분하고, 별지 제35호 PDF 391쪽은 분기에서 이 절을 생략할 수 있도록 정한다. [금융위 개선방안](https://www.fsc.go.kr/no010101/85650) · [금융위 의결](https://www.fsc.go.kr/no010101/86150) · [금감원 작성기준 게시물](https://dart.fss.or.kr/info/selectGuide.do?seqno=443) · [고시와 부칙](https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000283270&chrClsCd=010201) · [분기 기재 생략의 원문](https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4f6a4647bbc745e8b1b3c4335023047c&fileSn=5#page=391)
+
+공개 접수 13건의 원본 SHA-256과 서식 내 XPath를 확인했다. 종근당 3분기는 임원 보수 절 생략을 명시하고 홀딩스와 경보제약은 해당 표를 공개했다. 같은 2025년의 종근당 이사·감사 전체 보수총액은 사업보고서 1,685백만원·반기 전기 1,684백만원, 홀딩스 이사 보수 성과표는 반기 2,751백만원·3분기 2,841백만원, 경보제약 TSR은 반기 -14.9%·3분기 -6.4%다. 변경 경위와 확정값은 미확인이다. 반기 비교의 기본 판본은 8월 최초 제출이며 지정 정정 접수의 고유 URL을 유지한다. [DART 본문 출처 명세](research/compensation-review-sources.json)
+
+공개일, 정확 접수, 작성기준 및 수치 범위를 고정한 15문항에서 0개에서 15개로 개선됐다. 같은 공식 원문을 빈 캐시에 다시 받아 해시 일치도 확인했다. Python 가상환경에서 아래 명령으로 재현한다.
+
+```powershell
+.venv\Scripts\python.exe -X utf8 scripts/compensation_review_evidence.py --cache .local/compensation-originals --output .local/compensation-verified.json --refresh
+```
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.

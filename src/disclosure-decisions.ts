@@ -18,6 +18,7 @@ import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishD
 import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteDetails, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
 import {governanceEvidenceThrough, governanceFiling, governanceFilingDetails, governancePreparationRules} from "./governance-preparation";
 import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-ratio";
+import {compensationCheckedThrough, compensationDetails, compensationRuleDetails, compensationRuleSources} from "./compensation-review";
 
 export type DisclosureDecision = {
   title: string;
@@ -281,6 +282,18 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.krxMarketReview) return krxMarketDecision(query);
+  if (query.compensation) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    const asOf = query.cutoff.state === "dated" ? query.cutoff.date : compensationCheckedThrough;
+    const [company] = query.companies;
+    if (!query.externalCompanies.length && query.companies.length <= 1 && query.compensation.rule &&
+        !query.compensation.periods.length && !query.receipts.length) return {level: "review", evidenceIds: [],
+      title: "임원 보수 공시의 개정과 적용 시점", details: compensationRuleDetails(asOf), ruleSources: compensationRuleSources(asOf)};
+    if (query.externalCompanies.length || query.companies.length !== 1) return {level: "review", evidenceIds: [],
+      title: "미확인 · 제출회사의 임원 보수 원문", details: [{label: "조회 범위", text: "검토할 회사 한 곳을 지정해 주세요."}]};
+    const covered = compensationDetails(query.compensation, company, asOf, query.receipts);
+    return {level: "review", evidenceIds: [], ...covered, ...(query.compensation.rule && !query.receipts.length && {ruleSources: compensationRuleSources(asOf)})};
+  }
   if (query.treasuryRatio) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
     if (query.externalCompanies.length || query.companies.length !== 1) return {level: "review", evidenceIds: [],

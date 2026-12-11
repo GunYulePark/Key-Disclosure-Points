@@ -130,6 +130,14 @@
 .change-governance-prep { margin-top: 16px; }
 .change-governance-prep h4 { margin: 0 0 5px; font-size: 15px; }
 .change-governance-prep > p { margin: 5px 0 9px; color: var(--change-muted); font-size: 13px; }
+.change-compensation-table table { min-width: 525px; }
+.change-compensation-table small { display: block; margin-top: 4px; font-weight: 400; }
+.change-compensation-check { margin-top: 16px; }
+.change-compensation-check > p { margin: 7px 0 0; color: var(--change-muted); font-size: 13px; }
+.change-compensation-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.change-compensation-values > div { padding: 10px 12px; border: 1px solid var(--change-border); border-radius: 7px; }
+.change-compensation-values p { font-size: 12px; color: var(--change-muted); }
+.change-compensation-values strong { display: block; margin-bottom: 4px; }
 .change-asset-fields { margin-inline: 0; }
 .change-asset-table small { display: block; margin-top: 3px; font-weight: 400; }
 .change-asset-note { font-size: 13px; color: var(--change-muted); margin: 10px 0; }

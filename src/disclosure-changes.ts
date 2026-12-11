@@ -4,6 +4,7 @@ import {charterEvidence} from "./agm-charter";
 import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteEffective, agmVoteMeeting,
   agmVoteProposal, agmVoteRule} from "./agm-vote";
 import {treasuryRatioOriginals} from "./treasury-ratio";
+import {compensationRules} from "./compensation-review";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -408,6 +409,32 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     stepLabels: ["종전 공시", "개정 양식", "개정 후 공시", "표결 근거"],
     followUp: "의안별 집계표에서 분모와 주식수를 확인한다. 결과 공시의 비율과 정기보고서에 기재할 주식수가 일치하는지 대조한다.",
+    detailHref: "#chat",
+  },
+  {
+    id: "compensation",
+    topic: "임원 보수 공시",
+    company: "종근당·종근당홀딩스·경보제약 · 2026년 반기·분기보고서",
+    title: "임원 보수에 3년 성과와 주식기준보상 항목 추가",
+    status: "2026.05.01 적용",
+    notices: [
+      {date: "2025-11-17", title: "금융위원회 공시 개선방안", detail: "임원 보수와 기업성과, 주식기준보상 기재의 개선안을 발표했다.",
+        evidence: [evidence(compensationRules.proposal.label, "2. 기업성과와 임원보수 공시 개선", "임원 보수공시 강화는 ‘26년 반기보고서부터 적용", compensationRules.proposal.url)]},
+      {date: "2026-01-28", title: "금융위원회 개정 의결", detail: "기업성과와 보수를 함께 기재하는 항목, 주식기준보상 지급·미실현 금액 구분을 확정했다.",
+        evidence: [evidence(compensationRules.adoption.label, "3. 임원보수 공시 내실화", "총주주수익률(TSR), 영업이익 등을 임원 전체 보수총액에 병기", compensationRules.adoption.url)]},
+      {date: "2026-04-27", title: "금감원 개정 작성기준 게시", detail: "5월 1일 시행 서식과 별지 제35호의 분기 적용 예외를 공개했다.",
+        evidence: [evidence(compensationRules.notice.label, "2026.04.27 · 붙임 1~5", "기업공시서식 작성기준(2026.5.1. 시행)", compensationRules.notice.url),
+          evidence(compensationRules.timing.label, "제4-3조제1항제3호 더목·러목 및 부칙 제1조", "2026년 5월 1일부터 시행한다.", compensationRules.timing.url)]},
+    ],
+    steps: [
+      {title: "종전 보수 공시", detail: "2025년 사업보고서의 이사·감사 전체 표는 인원수, 보수총액과 1인당 평균 보수액을 기재했다."},
+      {title: "2026년 반기부터 새 항목 적용", detail: "최근 3년 이사·감사 보수와 영업이익·총주주수익률(TSR)을 대조하고 주식기준보상 지급액과 미지급 보상 평가액을 나눠 적는다."},
+      {title: "세 회사 반기보고서에서 반영 확인", detail: "실제 반기에서 전체 보수 표의 주식기준보상 열과 별도 성과표를 확인했다."},
+      {title: "분기 기재 예외와 전기 수치 확인", detail: "종근당은 3분기 생략 문구를 기재했다. 홀딩스와 경보제약은 표를 포함했으며 반기와 다른 전기 수치가 있다.",
+        evidence: [evidence(compensationRules.omission.label, "별지 제35호 · VIII.2 임원의 보수 등", "분기보고서의 경우에는 기업공시서식 작성기준 제9장 제2절을 기재하지 아니할 수 있다.", compensationRules.omission.url)]},
+    ],
+    stepLabels: ["종전 공시", "개정 기준", "실제 반기 공시", "후속 확인"],
+    followUp: "반기·사업보고서의 보수대장, 주식기준보상 지급·잔액 자료와 성과 산정표를 확인한다. 전기 수치가 달라지면 결산 기준과 계산 근거를 대조한다.",
     detailHref: "#chat",
   },
   {

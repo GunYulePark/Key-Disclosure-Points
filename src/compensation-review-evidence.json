@@ -1,0 +1,1111 @@
+{
+  "checkedThrough": "2026-12-12",
+  "filings": [
+    {
+      "publishedOn": "2026-03-18",
+      "companyId": "ckd",
+      "receipt": "20260318001376",
+      "periodEnd": "2025-12-31",
+      "role": "annual",
+      "sha256": "dbb5fb9a28cb9d56462aa75141787366d9c87aa69a13f01cf9038ed8a8151740",
+      "aggregate": {
+        "2025": {
+          "period": "2025",
+          "label": "당기",
+          "count": "8",
+          "total": "1,685",
+          "average": "211",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=126&offset=5896124&length=26011&dtd=dart4.xsd#:~:text=1%2C685",
+          "sha256": "dbb5fb9a28cb9d56462aa75141787366d9c87aa69a13f01cf9038ed8a8151740",
+          "xpath": "/html/body/table[5]/tbody/tr",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당 평균보수액\n8 | 1,685 | 211"
+        }
+      },
+      "performance": {}
+    },
+    {
+      "publishedOn": "2026-03-18",
+      "companyId": "hold",
+      "receipt": "20260318001530",
+      "periodEnd": "2025-12-31",
+      "role": "annual",
+      "sha256": "2d29cac0398a8c7cdad28876b9dd6181c0e5522b9261469e2e643ecb0d76ea4d",
+      "aggregate": {
+        "2025": {
+          "period": "2025",
+          "label": "당기",
+          "count": "5",
+          "total": "642",
+          "average": "161",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=129&offset=4952384&length=19143&dtd=dart4.xsd#:~:text=642",
+          "sha256": "2d29cac0398a8c7cdad28876b9dd6181c0e5522b9261469e2e643ecb0d76ea4d",
+          "xpath": "/html/body/table[5]/tbody/tr",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당 평균보수액\n5 | 642 | 161"
+        }
+      },
+      "performance": {}
+    },
+    {
+      "publishedOn": "2026-03-18",
+      "companyId": "kb",
+      "receipt": "20260318001475",
+      "periodEnd": "2025-12-31",
+      "role": "annual",
+      "sha256": "61fc6869814beb695036c0dea31c76f6e7c02279479fbb59831a70c63fb75fad",
+      "aggregate": {
+        "2025": {
+          "period": "2025",
+          "label": "당기",
+          "count": "5",
+          "total": "1,097",
+          "average": "219",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=86&offset=2639421&length=18232&dtd=dart4.xsd#:~:text=1%2C097",
+          "sha256": "61fc6869814beb695036c0dea31c76f6e7c02279479fbb59831a70c63fb75fad",
+          "xpath": "/html/body/table[5]/tbody/tr",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당 평균보수액\n5 | 1,097 | 219"
+        }
+      },
+      "performance": {}
+    },
+    {
+      "publishedOn": "2026-08-14",
+      "companyId": "ckd",
+      "receipt": "20260814003547",
+      "periodEnd": "2026-06-30",
+      "role": "half",
+      "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "10",
+          "total": "794",
+          "average": "79",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=120&offset=5182935&length=114588&dtd=dart4.xsd#:~:text=794",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n10 | 794 | 79",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "8",
+          "total": "1,684",
+          "average": "211",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=120&offset=5182935&length=114588&dtd=dart4.xsd#:~:text=1%2C684",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,684 | 211",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "8",
+          "total": "1,639",
+          "average": "205",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=120&offset=5182935&length=114588&dtd=dart4.xsd#:~:text=1%2C639",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,639 | 205",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "4,756",
+          "directorAverage": "122",
+          "auditorTotal": "83",
+          "auditorAverage": "42",
+          "operatingProfit": "37,492",
+          "tsr": "-20.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=120&offset=5182935&length=114588&dtd=dart4.xsd#:~:text=%2D20.1%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 4,756 | 122 | 83 | 42 | 37,492 | -20.1% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "8,748",
+          "directorAverage": "230",
+          "auditorTotal": "173",
+          "auditorAverage": "173",
+          "operatingProfit": "80,108",
+          "tsr": "-6.3%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=120&offset=5182935&length=114588&dtd=dart4.xsd#:~:text=%2D6.3%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 8,748 | 230 | 173 | 173 | 80,108 | -6.3% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "9,207",
+          "directorAverage": "236",
+          "auditorTotal": "171",
+          "auditorAverage": "171",
+          "operatingProfit": "88,118",
+          "tsr": "-31.2%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=120&offset=5182935&length=114588&dtd=dart4.xsd#:~:text=%2D31.2%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 9,207 | 236 | 171 | 171 | 88,118 | -31.2% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-08-14",
+      "companyId": "hold",
+      "receipt": "20260814003989",
+      "periodEnd": "2026-06-30",
+      "role": "half",
+      "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "5",
+          "total": "357",
+          "average": "89",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=130&offset=4363801&length=115609&dtd=dart4.xsd#:~:text=357",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 357 | 89",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "5",
+          "total": "642",
+          "average": "161",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=130&offset=4363801&length=115609&dtd=dart4.xsd#:~:text=642",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 642 | 161",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "4",
+          "total": "770",
+          "average": "162",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=130&offset=4363801&length=115609&dtd=dart4.xsd#:~:text=770",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n4 | 770 | 162",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "1,480",
+          "directorAverage": "316",
+          "auditorTotal": "145",
+          "auditorAverage": "145",
+          "operatingProfit": "13,868",
+          "tsr": "-15.5%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=130&offset=4363801&length=115609&dtd=dart4.xsd#:~:text=%2D15.5%25",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 1,480 | 316 | 145 | 145 | 13,868 | -15.5% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "2,751",
+          "directorAverage": "550",
+          "auditorTotal": "242",
+          "auditorAverage": "242",
+          "operatingProfit": "14,752",
+          "tsr": "-0.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=130&offset=4363801&length=115609&dtd=dart4.xsd#:~:text=%2D0.1%25",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 2,751 | 550 | 242 | 242 | 14,752 | -0.1% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "2,767",
+          "directorAverage": "439",
+          "auditorTotal": "245",
+          "auditorAverage": "245",
+          "operatingProfit": "16,584",
+          "tsr": "-17.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=130&offset=4363801&length=115609&dtd=dart4.xsd#:~:text=%2D17.1%25",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 2,767 | 439 | 245 | 245 | 16,584 | -17.1% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-08-14",
+      "companyId": "kb",
+      "receipt": "20260814003323",
+      "periodEnd": "2026-06-30",
+      "role": "half",
+      "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "6",
+          "total": "616",
+          "average": "103",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=74&offset=1897714&length=93732&dtd=dart4.xsd#:~:text=616",
+          "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n6 | 616 | 103",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "5",
+          "total": "1,097",
+          "average": "219",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=74&offset=1897714&length=93732&dtd=dart4.xsd#:~:text=1%2C097",
+          "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 1,097 | 219",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "5",
+          "total": "1,030",
+          "average": "206",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=74&offset=1897714&length=93732&dtd=dart4.xsd#:~:text=1%2C030",
+          "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 1,030 | 206",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "1,456",
+          "directorAverage": "112",
+          "auditorTotal": "130",
+          "auditorAverage": "130",
+          "operatingProfit": "1,643",
+          "tsr": "-8.6%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=74&offset=1897714&length=93732&dtd=dart4.xsd#:~:text=%2D8.6%25",
+          "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 1,456 | 112 | 130 | 130 | 1,643 | -8.6% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "2,817",
+          "directorAverage": "235",
+          "auditorTotal": "253",
+          "auditorAverage": "253",
+          "operatingProfit": "3,519",
+          "tsr": "-14.9%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=74&offset=1897714&length=93732&dtd=dart4.xsd#:~:text=%2D14.9%25",
+          "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 2,817 | 235 | 253 | 253 | 3,519 | -14.9% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "2,349",
+          "directorAverage": "214",
+          "auditorTotal": "252",
+          "auditorAverage": "252",
+          "operatingProfit": "10,454",
+          "tsr": "-25.9%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=74&offset=1897714&length=93732&dtd=dart4.xsd#:~:text=%2D25.9%25",
+          "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 2,349 | 214 | 252 | 252 | 10,454 | -25.9% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-11-16",
+      "companyId": "ckd",
+      "receipt": "20261116002243",
+      "periodEnd": "2026-09-30",
+      "role": "quarter",
+      "sha256": "470989fbc133c4c3787b94ee3a89192e62375091e3bbc722bbf46369121989bc",
+      "omission": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=122&offset=5432529&length=1047&dtd=dart4.xsd#:~:text=%EC%9E%84%EC%9B%90%EC%9D%98%20%EB%B3%B4%EC%88%98%20%EB%93%B1%EC%9D%80%20%EA%B8%B0%EC%97%85%EA%B3%B5%EC%8B%9C%EC%84%9C%EC%8B%9D%20%EC%9E%91%EC%84%B1%EA%B8%B0%EC%A4%80%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EB%B6%84%EA%B8%B0%EB%B3%B4%EA%B3%A0%EC%84%9C%EC%97%90%EB%8A%94%20%EA%B8%B0%EC%9E%AC%EB%A5%BC%20%EC%83%9D%EB%9E%B5%ED%95%98%EC%98%80%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "sha256": "470989fbc133c4c3787b94ee3a89192e62375091e3bbc722bbf46369121989bc",
+        "xpath": "/html/body/p[4]",
+        "excerpt": "임원의 보수 등은 기업공시서식 작성기준에 따라 분기보고서에는 기재를 생략하였습니다."
+      }
+    },
+    {
+      "publishedOn": "2026-11-16",
+      "companyId": "hold",
+      "receipt": "20261116002123",
+      "periodEnd": "2026-09-30",
+      "role": "quarter",
+      "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "5",
+          "total": "507",
+          "average": "127",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=128&offset=2486484&length=116524&dtd=dart4.xsd#:~:text=507",
+          "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 507 | 127",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "5",
+          "total": "642",
+          "average": "161",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=128&offset=2486484&length=116524&dtd=dart4.xsd#:~:text=642",
+          "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 642 | 161",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "4",
+          "total": "908",
+          "average": "188",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=128&offset=2486484&length=116524&dtd=dart4.xsd#:~:text=908",
+          "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n4 | 908 | 188",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "2,130",
+          "directorAverage": "424",
+          "auditorTotal": "199",
+          "auditorAverage": "199",
+          "operatingProfit": "16,459",
+          "tsr": "-19.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=128&offset=2486484&length=116524&dtd=dart4.xsd#:~:text=%2D19.1%25",
+          "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 2,130 | 424 | 199 | 199 | 16,459 | -19.1% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "2,841",
+          "directorAverage": "568",
+          "auditorTotal": "242",
+          "auditorAverage": "242",
+          "operatingProfit": "14,752",
+          "tsr": "-0.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=128&offset=2486484&length=116524&dtd=dart4.xsd#:~:text=%2D0.1%25",
+          "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 2,841 | 568 | 242 | 242 | 14,752 | -0.1% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "2,966",
+          "directorAverage": "466",
+          "auditorTotal": "245",
+          "auditorAverage": "245",
+          "operatingProfit": "16,584",
+          "tsr": "-17.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=128&offset=2486484&length=116524&dtd=dart4.xsd#:~:text=%2D17.1%25",
+          "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 2,966 | 466 | 245 | 245 | 16,584 | -17.1% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-11-16",
+      "companyId": "kb",
+      "receipt": "20261116001891",
+      "periodEnd": "2026-09-30",
+      "role": "quarter",
+      "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "6",
+          "total": "916",
+          "average": "153",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=74&offset=1014651&length=94573&dtd=dart4.xsd#:~:text=916",
+          "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n6 | 916 | 153",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "5",
+          "total": "1,097",
+          "average": "219",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=74&offset=1014651&length=94573&dtd=dart4.xsd#:~:text=1%2C097",
+          "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 1,097 | 219",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "5",
+          "total": "1,030",
+          "average": "206",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=74&offset=1014651&length=94573&dtd=dart4.xsd#:~:text=1%2C030",
+          "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 1,030 | 206",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "2,179",
+          "directorAverage": "156",
+          "auditorTotal": "195",
+          "auditorAverage": "195",
+          "operatingProfit": "1,743",
+          "tsr": "-4.7%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=74&offset=1014651&length=94573&dtd=dart4.xsd#:~:text=%2D4.7%25",
+          "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 2,179 | 156 | 195 | 195 | 1,743 | -4.7% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "2,817",
+          "directorAverage": "235",
+          "auditorTotal": "253",
+          "auditorAverage": "253",
+          "operatingProfit": "3,519",
+          "tsr": "-6.4%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=74&offset=1014651&length=94573&dtd=dart4.xsd#:~:text=%2D6.4%25",
+          "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 2,817 | 235 | 253 | 253 | 3,519 | -6.4% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "2,349",
+          "directorAverage": "214",
+          "auditorTotal": "252",
+          "auditorAverage": "252",
+          "operatingProfit": "10,454",
+          "tsr": "1.8%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=74&offset=1014651&length=94573&dtd=dart4.xsd#:~:text=1.8%25",
+          "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 2,349 | 214 | 252 | 252 | 10,454 | 1.8% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-10-22",
+      "companyId": "ckd",
+      "receipt": "20261022000303",
+      "periodEnd": "2026-06-30",
+      "role": "half-correction",
+      "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "10",
+          "total": "794",
+          "average": "79",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=122&offset=4863754&length=114588&dtd=dart4.xsd#:~:text=794",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n10 | 794 | 79",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "8",
+          "total": "1,684",
+          "average": "211",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=122&offset=4863754&length=114588&dtd=dart4.xsd#:~:text=1%2C684",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,684 | 211",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "8",
+          "total": "1,639",
+          "average": "205",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=122&offset=4863754&length=114588&dtd=dart4.xsd#:~:text=1%2C639",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,639 | 205",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "4,756",
+          "directorAverage": "122",
+          "auditorTotal": "83",
+          "auditorAverage": "42",
+          "operatingProfit": "37,492",
+          "tsr": "-20.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=122&offset=4863754&length=114588&dtd=dart4.xsd#:~:text=%2D20.1%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 4,756 | 122 | 83 | 42 | 37,492 | -20.1% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "8,748",
+          "directorAverage": "230",
+          "auditorTotal": "173",
+          "auditorAverage": "173",
+          "operatingProfit": "80,108",
+          "tsr": "-6.3%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=122&offset=4863754&length=114588&dtd=dart4.xsd#:~:text=%2D6.3%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 8,748 | 230 | 173 | 173 | 80,108 | -6.3% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "9,207",
+          "directorAverage": "236",
+          "auditorTotal": "171",
+          "auditorAverage": "171",
+          "operatingProfit": "88,118",
+          "tsr": "-31.2%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=122&offset=4863754&length=114588&dtd=dart4.xsd#:~:text=%2D31.2%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 9,207 | 236 | 171 | 171 | 88,118 | -31.2% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-10-22",
+      "companyId": "ckd",
+      "receipt": "20261022000477",
+      "periodEnd": "2026-06-30",
+      "role": "half-correction",
+      "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "10",
+          "total": "794",
+          "average": "79",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=122&offset=5241951&length=114588&dtd=dart4.xsd#:~:text=794",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n10 | 794 | 79",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "8",
+          "total": "1,684",
+          "average": "211",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=122&offset=5241951&length=114588&dtd=dart4.xsd#:~:text=1%2C684",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,684 | 211",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "8",
+          "total": "1,639",
+          "average": "205",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=122&offset=5241951&length=114588&dtd=dart4.xsd#:~:text=1%2C639",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,639 | 205",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "4,756",
+          "directorAverage": "122",
+          "auditorTotal": "83",
+          "auditorAverage": "42",
+          "operatingProfit": "37,492",
+          "tsr": "-20.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=122&offset=5241951&length=114588&dtd=dart4.xsd#:~:text=%2D20.1%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 4,756 | 122 | 83 | 42 | 37,492 | -20.1% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "8,748",
+          "directorAverage": "230",
+          "auditorTotal": "173",
+          "auditorAverage": "173",
+          "operatingProfit": "80,108",
+          "tsr": "-6.3%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=122&offset=5241951&length=114588&dtd=dart4.xsd#:~:text=%2D6.3%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 8,748 | 230 | 173 | 173 | 80,108 | -6.3% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "9,207",
+          "directorAverage": "236",
+          "auditorTotal": "171",
+          "auditorAverage": "171",
+          "operatingProfit": "88,118",
+          "tsr": "-31.2%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=122&offset=5241951&length=114588&dtd=dart4.xsd#:~:text=%2D31.2%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 9,207 | 236 | 171 | 171 | 88,118 | -31.2% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-10-22",
+      "companyId": "ckd",
+      "receipt": "20261022000500",
+      "periodEnd": "2026-06-30",
+      "role": "half-correction",
+      "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "10",
+          "total": "794",
+          "average": "79",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=122&offset=5281430&length=114588&dtd=dart4.xsd#:~:text=794",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n10 | 794 | 79",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "8",
+          "total": "1,684",
+          "average": "211",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=122&offset=5281430&length=114588&dtd=dart4.xsd#:~:text=1%2C684",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,684 | 211",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "8",
+          "total": "1,639",
+          "average": "205",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=122&offset=5281430&length=114588&dtd=dart4.xsd#:~:text=1%2C639",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n8 | 1,639 | 205",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "4,756",
+          "directorAverage": "122",
+          "auditorTotal": "83",
+          "auditorAverage": "42",
+          "operatingProfit": "37,492",
+          "tsr": "-20.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=122&offset=5281430&length=114588&dtd=dart4.xsd#:~:text=%2D20.1%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 4,756 | 122 | 83 | 42 | 37,492 | -20.1% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "8,748",
+          "directorAverage": "230",
+          "auditorTotal": "173",
+          "auditorAverage": "173",
+          "operatingProfit": "80,108",
+          "tsr": "-6.3%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=122&offset=5281430&length=114588&dtd=dart4.xsd#:~:text=%2D6.3%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 8,748 | 230 | 173 | 173 | 80,108 | -6.3% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "9,207",
+          "directorAverage": "236",
+          "auditorTotal": "171",
+          "auditorAverage": "171",
+          "operatingProfit": "88,118",
+          "tsr": "-31.2%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=122&offset=5281430&length=114588&dtd=dart4.xsd#:~:text=%2D31.2%25",
+          "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 9,207 | 236 | 171 | 171 | 88,118 | -31.2% | -"
+        }
+      }
+    },
+    {
+      "publishedOn": "2026-10-12",
+      "companyId": "hold",
+      "receipt": "20261012000414",
+      "periodEnd": "2026-06-30",
+      "role": "half-correction",
+      "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+      "aggregate": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "count": "5",
+          "total": "357",
+          "average": "89",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=132&offset=4472761&length=115609&dtd=dart4.xsd#:~:text=357",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 당기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 357 | 89",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "count": "5",
+          "total": "642",
+          "average": "161",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=132&offset=4472761&length=115609&dtd=dart4.xsd#:~:text=642",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[5]/tbody/tr[2]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n5 | 642 | 161",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "count": "4",
+          "total": "770",
+          "average": "162",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=132&offset=4472761&length=115609&dtd=dart4.xsd#:~:text=770",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[5]/tbody/tr[3]",
+          "excerpt": "2-1. 이사ㆍ감사 전체 · 전전기 · 백만원\n인원수 | 보수총액 | 1인당평균보수액\n4 | 770 | 162",
+          "equity": {
+            "payment": "-",
+            "exercisable": "-",
+            "notExercisable": "-",
+            "balance": "-",
+            "unpaid": "-",
+            "marketValue": "-"
+          }
+        }
+      },
+      "performance": {
+        "2026": {
+          "period": "2026",
+          "label": "당기",
+          "directorTotal": "1,480",
+          "directorAverage": "316",
+          "auditorTotal": "145",
+          "auditorAverage": "145",
+          "operatingProfit": "13,868",
+          "tsr": "-15.5%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=132&offset=4472761&length=115609&dtd=dart4.xsd#:~:text=%2D15.5%25",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[12]/tbody/tr[1]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 당기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n당기 | 1,480 | 316 | 145 | 145 | 13,868 | -15.5% | -"
+        },
+        "2025": {
+          "period": "2025",
+          "label": "전기",
+          "directorTotal": "2,751",
+          "directorAverage": "550",
+          "auditorTotal": "242",
+          "auditorAverage": "242",
+          "operatingProfit": "14,752",
+          "tsr": "-0.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=132&offset=4472761&length=115609&dtd=dart4.xsd#:~:text=%2D0.1%25",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[12]/tbody/tr[2]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전기 | 2,751 | 550 | 242 | 242 | 14,752 | -0.1% | -"
+        },
+        "2024": {
+          "period": "2024",
+          "label": "전전기",
+          "directorTotal": "2,767",
+          "directorAverage": "439",
+          "auditorTotal": "245",
+          "auditorAverage": "245",
+          "operatingProfit": "16,584",
+          "tsr": "-17.1%",
+          "other": "-",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=132&offset=4472761&length=115609&dtd=dart4.xsd#:~:text=%2D17.1%25",
+          "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+          "xpath": "/html/body/table[12]/tbody/tr[3]",
+          "excerpt": "3-2. 이사ㆍ감사 보수 및 성과 간 연동 · 전전기 · 금액 백만원, TSR %\n사업연도 | 이사의보수 총액* | 이사의 1인당 평균보수액 | 감사의보수총액** | 감사의 1인당 평균보수액 | 영업이익 | 총 주주 수익률 (TSR)*** | 기타 지표\n전전기 | 2,767 | 439 | 245 | 245 | 16,584 | -17.1% | -"
+        }
+      }
+    }
+  ]
+}
