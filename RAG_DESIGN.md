@@ -637,6 +637,34 @@ node .local/correction-fiscal-2026-12-11/audit-fiscal.mjs
 
 원문과 검증 결과는 `.local/correction-fiscal-2026-12-11/official.json`, `audit-results.json`에 기록했다.
 
+## JW중외제약 2025년 결산 배당의 최초본과 두 정정본 비교
+
+2026-12-11. 검토실에 `JW중외제약 2025년 결산 배당 최초본과 정정본을 나란히 보여줘`라고 입력하거나 해당 정정 이력에서 판본 비교를 연다. 날짜를 생략한 비교는 공식 원문을 확인한 2026-12-11까지의 등록 판본을 표시한다. 조회 기준일을 지정하면 그날까지의 판본만 표시한다. Chrome에서 최초본과 정정본 2건의 열, 본문 행과 정정표 행 이동을 확인했다.
+
+| 항목 | [2월 5일 최초본 `20260205801177`](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801177) | [2월 5일 정정본 `20260205801275`](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260205801275) | [3월 11일 정정본 `20260311802453`](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260311802453) |
+|---|---|---|---|
+| 배당기준일 | 2025-04-01 | 2025-04-01 → 2026-04-01 | 2026-04-01 · 동일 |
+| 보통주 주당 배당금 | 500원 | 500원 · 동일 | 500원 → 650원 |
+| 1우선주 주당 배당금 | 525원 | 525원 · 동일 | 525원 → 675원 |
+| 2우선주 주당 배당금 | 500원 | 500원 · 동일 | 500원 → 650원 |
+| 6우선주 주당 배당금 | 500원 | 500원 · 동일 | 500원 → 650원 |
+| 배당금 총액 | 12,087,046,950원 | 12,087,046,950원 · 동일 | 12,087,046,950원 → 15,710,630,400원 |
+
+공식 DART에서 세 HTML을 다시 받아 접수번호·문서 번호와 원문 행을 대조했다. 본문 18개 행과 정정표 6개 행의 링크가 일치했다. 같은 값이 정정표와 본문에 모두 나오는 배당기준일은 Chrome에서 각 링크가 별개의 행으로 이동해 강조되는지 확인했다. 1우선주 본문 행 강조도 확인했다.
+
+직전과 현재 판본에서 각각 확보한 본문 값이 같으면 동일로 표시한다. 값이 다른 경우 정정표의 전후 값까지 일치해야 변경으로 표시한다. 2월 정정본의 배당기준일 본문 행과 3월 정정본의 총액 정정표 행을 일부 뺀 렌더링 검증에서 해당 항목은 미확인으로 표시됐고 빠진 링크는 노출되지 않았다. 날짜 및 결산기 조건 5건의 로컬 탐색·표 구성 500회에서 p50 0.119ms, p95 0.321ms였으며 외부 모델 호출은 0건이었다. 브라우저 및 DART 열람 시간은 측정 범위 밖이다.
+
+```powershell
+$audit = '.local/jw-dividend-comparison-2026-12-11'
+node --test tests/disclosure-cutoff.test.mjs
+node scripts/trace-disclosure-chat.mjs "$audit/questions.json" | Set-Content -Encoding utf8 "$audit/desk-trace.json"
+$env:PYTHONPATH = 'scripts;.local/rag-parser-pilot/vendor'
+.\.venv\Scripts\python.exe -X utf8 "$audit/audit-links.py"
+node "$audit/bench.mjs"
+```
+
+다운로드한 DART HTML, 행 위치, 인용 링크와 평가 결과는 위 로컬 경로에 기록했다.
+
 ## 실행
 
 ```powershell

@@ -204,7 +204,7 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   if (query.correctionHistoryLookup) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
     const {correctionFamily: family, correctionHistory: history} = query;
-    if (!history || query.cutoff.state !== "dated") {
+    if (!history || !query.correctionHistoryThrough) {
       return {title: "미확인 · 정정 이력 조회 조건 확인", level: "review", evidenceIds: [], details: [{label: "조회 조건",
         text: "등록된 회사명과 공시 제목, 결산기, 조회 기준일을 입력해 주세요. 예시 2026-03-11 기준 JW중외제약 2025년 결산 현금·현물배당결정 정정 이력"}]};
     }

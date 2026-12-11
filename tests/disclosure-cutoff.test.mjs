@@ -2,15 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
+import {createElement} from "react";
+import {renderToStaticMarkup} from "react-dom/server";
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
-const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision} = await import(
+const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
+  buildDividendVersionComparison, DividendVersionTable} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -357,6 +360,53 @@ test("matching company and title span fiscal years while the public cutoff only 
     assert.deepEqual(searchDisclosureLibrary(closest).map(item => item.id), [original2024]);
     assert.match(decide(cutoff + "2023년 결산 " + subject).title, /^미확인/u);
   }
+});
+
+test("the JW dividend comparison uses each receipt's own body and correction rows", () => {
+  const input = "JW중외제약 2025년 결산 배당의 최초본과 정정본 2건을 나란히 보여줘.";
+  const query = chatQuery(input, "all");
+  assert.equal(query.correctionHistoryThrough, "2026-12-11");
+  assert.ok(query.dividendComparisonAvailable && query.dividendComparisonRequested);
+  const sources = searchDisclosureLibrary(input);
+  const comparison = buildDividendVersionComparison(sources);
+  assert.deepEqual(comparison.columns.map(item => item.id), ["20260205801177", "20260205801275", "20260311802453"]);
+  const row = label => comparison.rows.find(item => item.label === label).cells;
+  assert.deepEqual(row("배당기준일").map(item => item.current.value), ["2025-04-01", "2026-04-01", "2026-04-01"]);
+  assert.deepEqual(row("보통주 주당 배당금").map(item => item.current.value), ["500원", "500원", "650원"]);
+  assert.deepEqual(row("배당금 총액").map(item => item.current.value), ["12,087,046,950원", "12,087,046,950원", "15,710,630,400원"]);
+  for (const item of comparison.rows) {
+    assert.ok(item.cells.every(cell => new URL(cell.current.source.url).searchParams.get("rcpNo") === cell.receipt));
+    assert.ok(item.cells.filter(cell => cell.change?.state === "changed").every(cell =>
+      new URL(cell.change.source.url).searchParams.get("rcpNo") === cell.receipt));
+  }
+  assert.equal(row("배당기준일")[1].change.text, "2025-04-01 → 2026-04-01");
+  assert.equal(row("배당기준일")[2].change.state, "same");
+  assert.equal(row("배당금 총액")[1].change.state, "same");
+  assert.equal(row("배당금 총액")[2].change.text, "12,087,046,950원 → 15,710,630,400원");
+  assert.equal(comparison.rows.flatMap(row => row.cells).filter(cell => cell.change?.state === "changed").length, 6);
+  const beforeLast = buildDividendVersionComparison(searchDisclosureLibrary("2026-03-10 기준 " + input));
+  assert.equal(beforeLast.columns.length, 2);
+  assert.ok(beforeLast.rows.flatMap(row => row.cells).every(cell => cell.receipt !== "20260311802453"));
+  assert.deepEqual(buildDividendVersionComparison(searchDisclosureLibrary("2026-03-31 기준 " + input.replace("2025년", "2024년"))).columns, []);
+});
+
+test("the dividend table displays unconfirmed where a current body row or its correction evidence is missing", () => {
+  const sources = searchDisclosureLibrary("JW중외제약 2025년 결산 배당 최초본과 정정본 비교");
+  const original = sources.find(item => item.id === "20260205801177");
+  const first = sources.find(item => item.id === "20260205801275");
+  const last = sources.find(item => item.id === "20260311802453");
+  delete original.dividendVersion.values.common;
+  delete first.dividendVersion.values.recordDate;
+  last.dividendVersion.corrections = last.dividendVersion.corrections.filter(row => !(row.field === "total" && !row.equity));
+  const {rows} = buildDividendVersionComparison(sources);
+  assert.equal(rows.find(row => row.label === "보통주 주당 배당금").cells[0].current, undefined);
+  assert.equal(rows.find(row => row.label === "배당기준일").cells[1].current, undefined);
+  assert.deepEqual(rows.find(row => row.label === "배당기준일").cells[2].change, {state: "unconfirmed"});
+  assert.deepEqual(rows.find(row => row.label === "배당금 총액").cells[2].change, {state: "unconfirmed"});
+  const html = renderToStaticMarkup(createElement(DividendVersionTable, {versions: sources}));
+  assert.match(html, /<strong>미확인<\/strong>/u);
+  assert.match(html, /<strong>15,710,630,400원<\/strong><small>전후 변경 미확인<\/small>/u);
+  assert.doesNotMatch(html, /20260205801275 배당기준일 (?:본문|정정표) 행|20260311802453 배당금 총액 정정표 행/u);
 });
 
 test("a published merger resolution gives a scoped decision and a transition source dated to the cutoff", () => {

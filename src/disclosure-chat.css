@@ -108,6 +108,14 @@
 .chat-correction-versions button[aria-pressed="true"] { background: #e9f4ef; border-color: #2d7664; }
 .chat-correction-history .chat-answer-section { margin-top: 0; }
 .chat-correction-history #selected-correction:empty { display: none; }
+.chat-dividend-comparison { overflow-x: auto; max-width: 100%; }
+.chat-dividend-comparison table { width: 100%; min-width: 645px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.chat-dividend-comparison th, .chat-dividend-comparison td { padding: 10px 12px; border: 1px solid #dce5e8; text-align: left; vertical-align: top; }
+.chat-dividend-comparison th { background: #f3f7f8; color: #173844; }
+.chat-dividend-comparison th span, .chat-dividend-comparison td small { display: block; }
+.chat-dividend-comparison td small { margin-top: 3px; color: #536771; }
+.chat-dividend-links { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.chat-dividend-comparison a { color: #086c74; text-decoration: underline; }
 
 .chat-filing-comparison { display: grid; gap: 14px; margin-bottom: 14px; }
 .chat-filing-versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

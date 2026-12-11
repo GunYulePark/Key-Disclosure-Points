@@ -4,6 +4,7 @@ import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLibrary, type ChatCompany, type ChatDetail, type ChatEvidence, type ChatFiling, type TreasuryComparison } from "./disclosure-library";
 import { referenceCorrectionDecision, reviewDisclosureDecision } from "./disclosure-decisions";
+import { DividendVersionTable } from "./DividendVersionTable";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -16,7 +17,7 @@ const sourceLinks = {
 };
 const example = "CKD-510 마일스톤 300억 원을 받으면 공시해야 하나요?";
 const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "2026년 8월 14일 기준으로 종근당홀딩스 반기 자기주식보고서가 첨부됐나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example,
-  "2026-03-11 기준 JW중외제약 2025년 결산 현금·현물배당결정 정정 이력"];
+  "2026-03-11 기준 JW중외제약 2025년 결산 배당 최초본과 정정본을 비교해줘"];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -252,6 +253,7 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
 
 function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuery>; versions: ChatEvidence[]}) {
   const [receipt, setReceipt] = useState<string>();
+  const [comparing, setComparing] = useState(scope.dividendComparisonAvailable && scope.dividendComparisonRequested);
   const heading = useRef<HTMLHeadingElement>(null);
   const original = versions.find(item => item.correctionVersion === "original");
   const corrections = versions.filter(item => item.correctionVersion === "correction");
@@ -259,27 +261,34 @@ function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuer
   const decision = selected ? referenceCorrectionDecision(scope, selected.id, correctionReceiptEvidence(scope, selected.id)) : undefined;
   useEffect(() => { heading.current?.focus(); }, [receipt]);
   return <div className="chat-answer-body chat-correction-history">
-    {original && <p className="chat-correction-original">
-      <strong>최초 제출</strong> <time dateTime={original.date}>{original.date}</time> · 접수번호 {original.id}
-      <a href={original.links[0].url} target="_blank" rel="noreferrer">DART 최초본</a>
-    </p>}
-    {!!corrections.length && <ul className="chat-correction-versions" aria-label="기준일까지 공개된 정정본">
-      {corrections.map(item => <li key={item.id}>
-        <button type="button" className="secondary" aria-pressed={item.id === receipt}
-          aria-controls="selected-correction" onClick={() => setReceipt(item.id)}>
-          <span>접수일 <time dateTime={item.date}>{item.date}</time> · 접수번호 {item.id}</span>
-          <strong>변경 항목 보기</strong>
-        </button>
-      </li>)}
-    </ul>}
-    <div id="selected-correction">
-      {decision && <EvidencePreviewScope key={selected?.id}>
-        <section className="chat-answer-section" aria-label="선택한 정정본의 변경 항목">
-          <h3 tabIndex={-1} ref={heading}>{decision.title}</h3>
-          <DecisionDetails details={decision.details} verifiedDartRows/>
-        </section>
-      </EvidencePreviewScope>}
-    </div>
+    {scope.dividendComparisonAvailable && <div className="chat-composer-heading">
+      <button type="button" className="secondary" aria-pressed={comparing} onClick={() => setComparing(!comparing)}>
+        {comparing ? "판본 목록 보기" : "판본 비교"}
+      </button>
+    </div>}
+    {comparing ? <DividendVersionTable versions={versions}/> : <>
+      {original && <p className="chat-correction-original">
+        <strong>최초 제출</strong> <time dateTime={original.date}>{original.date}</time> · 접수번호 {original.id}
+        <a href={original.links[0].url} target="_blank" rel="noreferrer">DART 최초본</a>
+      </p>}
+      {!!corrections.length && <ul className="chat-correction-versions" aria-label="기준일까지 공개된 정정본">
+        {corrections.map(item => <li key={item.id}>
+          <button type="button" className="secondary" aria-pressed={item.id === receipt}
+            aria-controls="selected-correction" onClick={() => setReceipt(item.id)}>
+            <span>접수일 <time dateTime={item.date}>{item.date}</time> · 접수번호 {item.id}</span>
+            <strong>변경 항목 보기</strong>
+          </button>
+        </li>)}
+      </ul>}
+      <div id="selected-correction">
+        {decision && <EvidencePreviewScope key={selected?.id}>
+          <section className="chat-answer-section" aria-label="선택한 정정본의 변경 항목">
+            <h3 tabIndex={-1} ref={heading}>{decision.title}</h3>
+            <DecisionDetails details={decision.details} verifiedDartRows/>
+          </section>
+        </EvidencePreviewScope>}
+      </div>
+    </>}
   </div>;
 }
 
@@ -319,7 +328,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       <div className="chat-decision" data-level={decision?.level ?? (first && !limited ? first.decision?.level ?? "priority" : "review")} aria-live="polite">
         <h2 id="chat-library-title">{heading}</h2>
         {dated && <p><strong>{scope.correctionHistoryLookup ? "조회" : "판단"} 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료를 표시합니다.</p>}
-        {!dated && knowledgeDate && <p><strong>공개 자료 확인 범위 {knowledgeDate}</strong></p>}
+        {!dated && (scope.correctionHistoryThrough ?? knowledgeDate) &&
+          <p><strong>공개 자료 확인 범위 {scope.correctionHistoryThrough ?? knowledgeDate}</strong></p>}
         {resolution && !decision && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
         {cutoff.state === "invalid" && <p>판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14.</p>}
