@@ -16,7 +16,7 @@ const sourceLinks = {
 };
 const example = "CKD-510 마일스톤 300억 원을 받으면 공시해야 하나요?";
 const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "2026년 8월 14일 기준으로 종근당홀딩스 반기 자기주식보고서가 첨부됐나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example,
-  "2026-03-11 기준 JW중외제약 현금·현물배당결정 정정 이력"];
+  "2026-03-11 기준 JW중외제약 2025년 결산 현금·현물배당결정 정정 이력"];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -283,10 +283,11 @@ function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuer
   </div>;
 }
 
-function LibraryAnswer({question, sources, scope, central, status, gemini, geminiPending}: {
+function LibraryAnswer({question, sources, scope, central, status, gemini, geminiPending, onSelectFiscalYear}: {
   question: string; sources: ChatEvidence[]; scope: ReturnType<typeof chatQuery>;
   central?: CentralChat; status: "pending" | "ready" | "unavailable";
   gemini?: GeminiResult; geminiPending: boolean;
+  onSelectFiscalYear: (year: string) => void;
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
   const decision = reviewDisclosureDecision(scope, sources);
@@ -317,7 +318,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     <article className="chat-answer" aria-labelledby="chat-library-title">
       <div className="chat-decision" data-level={decision?.level ?? (first && !limited ? first.decision?.level ?? "priority" : "review")} aria-live="polite">
         <h2 id="chat-library-title">{heading}</h2>
-        {dated && <p><strong>판단 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료를 표시합니다.</p>}
+        {dated && <p><strong>{scope.correctionHistoryLookup ? "조회" : "판단"} 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료를 표시합니다.</p>}
         {!dated && knowledgeDate && <p><strong>공개 자료 확인 범위 {knowledgeDate}</strong></p>}
         {resolution && !decision && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
@@ -328,6 +329,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision && <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup}/>}
+        {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
+          {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
+            onClick={() => onSelectFiscalYear(year)}>{year}년 결산</button>)}
+        </div>}
         {!!decision?.ruleSources?.length && <div className="chat-sources">
           {decision.ruleSources.map(source => <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>)}
         </div>}
@@ -419,13 +424,15 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     return () => abort.abort();
   }, [csrf, geminiCandidates, requireAuth, submitted, useGemini]);
 
+  function submitQuestion(text: string, requested: ChatCompany | "all") {
+    const {cutoff} = chatQuery(text, requested);
+    setSubmitted(previous => ({question: text, company: requested, revision: (previous?.revision ?? 0) + 1}));
+    setFacts(cutoff.state === "dated" ? {...startingFacts, eventDate: cutoff.date} : startingFacts);
+  }
   function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = question.trim();
-    if (!text) return;
-    const {cutoff} = chatQuery(text, company);
-    setSubmitted(previous => ({question: text, company, revision: (previous?.revision ?? 0) + 1}));
-    setFacts(cutoff.state === "dated" ? {...startingFacts, eventDate: cutoff.date} : startingFacts);
+    if (text) submitQuestion(text, company);
   }
   const privateMatches = privateResult?.revision === submitted?.revision ? privateResult : null;
   const plan = geminiResult?.revision === submitted?.revision ? geminiResult ?? undefined : undefined;
@@ -457,6 +464,11 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       ? <MilestoneAnswer question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
       : <LibraryAnswer question={submitted.question} scope={scope!}
         sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}
-        gemini={plan} geminiPending={useGemini && !plan}/>}</EvidencePreviewScope>}
+        gemini={plan} geminiPending={useGemini && !plan} onSelectFiscalYear={year => {
+          const text = `${submitted.question}\n결산기: ${year}`;
+          setQuestion(text);
+          setCompany(submitted.company);
+          submitQuestion(text, submitted.company);
+        }}/>}</EvidencePreviewScope>}
   </section>;
 }

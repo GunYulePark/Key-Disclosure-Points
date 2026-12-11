@@ -23,13 +23,15 @@ type OriginalRow = {
 } & ({before: string; after: string; unit?: "원" | "%"} | {summary: string; anchor: TextAnchor});
 export type CorrectionChange = Pick<OriginalRow, "field" | "equity" | "label"> & {text: string; source: ChatSource};
 
+const jw = {company: "JW중외제약", title: "현금·현물배당결정", titles: /현금(?:(?:및)?현물)?배당결정/u, original: "20260205801177", fiscalYear: "2025"} as const;
+const gc = {company: "녹십자", title: "정기주주총회결과", titles: /정기(?:주주총회|주총)결과/u, original: "20260326802285", fiscalYear: "2025"} as const;
 const families = [
-  {company: "JW중외제약", title: "현금·현물배당결정", titles: /현금(?:(?:및)?현물)?배당결정/u, original: "20260205801177", fiscalYear: "2025"},
-  {company: "녹십자", title: "정기주주총회결과", titles: /정기(?:주주총회|주총)결과/u, original: "20260326802285", fiscalYear: "2025"},
+  jw, gc,
+  {...jw, original: "20250211801397", fiscalYear: "2024"},
+  {...gc, original: "20250326802148", fiscalYear: "2024"},
 ] as const;
-const [jw, gc] = families;
 type CorrectionFamily = typeof families[number];
-export const correctionReferenceCompanies = families.map(family => family.company);
+export const correctionReferenceCompanies = [...new Set(families.map(family => family.company))];
 
 // Curated summaries of the changed cells in each receipt's own correction table.
 const filings = new Map<string, {family: CorrectionFamily; document: string; rows: OriginalRow[]}>([
@@ -70,15 +72,33 @@ function receiptDate(receipt: string) {
   return `${receipt.slice(0, 4)}-${receipt.slice(4, 6)}-${receipt.slice(6, 8)}`;
 }
 
-export function correctionHistoryQuestion(company: string, question: string) {
+export function correctionFiscalYears(question: string) {
+  const patterns = [
+    /(?:결산기|사업\s*연도|회계\s*연도|\bfy)\s*[:=]?\s*(20\d{2})(?!\d)/giu,
+    /\b(20\d{2})\s*(?:년(?:도)?\s*(?:12\s*월(?:\s*31\s*일)?\s*)?|[.-]12\s*)?(?:말\s*)?(?:결산|사업\s*연도|회계\s*연도)/gu,
+    /\b(20\d{2})\s*년(?:도)?\s*(?:과|와|및|또는|[·/,-])\s*(?=20\d{2}\s*년(?:도)?\s*(?:말\s*)?결산)/gu,
+  ];
+  return [...new Set(patterns.flatMap(pattern => [...question.matchAll(pattern)].map(match => match[1])))];
+}
+
+export function correctionHistoryQuestion(company: string, question: string, fiscalYears: string[], cutoff?: string) {
   const compact = question.normalize("NFKC").replace(/[\s\p{P}\p{S}\u119e]/gu, "");
-  const matchingTitles = families.filter(family => family.titles.test(compact));
-  const [family] = matchingTitles;
-  const fiscalYear = /\b(20\d{2})\s*년(?:도)?\s*결산/u.exec(question)?.[1];
-  const namedYear = /\b(20\d{2})\s*년/u.exec(question)?.[1];
-  if (matchingTitles.length === 1 && family.company === company &&
-      (!fiscalYear || family.fiscalYear === fiscalYear) &&
-      (!namedYear || [family.fiscalYear, family.original.slice(0, 4)].includes(namedYear))) return family;
+  const matchingTitles = families.filter(family => family.company === company && family.titles.test(compact));
+  if (!matchingTitles.length) return;
+  const namedYears = [...new Set([...question.matchAll(/\b(20\d{2})\s*년(?:도)?(?!\s*\d{1,2}\s*월)/gu)].map(match => match[1]))];
+  if (fiscalYears.length > 1 || (!fiscalYears.length && namedYears.length > 1)) return {state: "conflict"} as const;
+  if (fiscalYears.length) {
+    const family = matchingTitles.find(item => item.fiscalYear === fiscalYears[0]);
+    return family ? {state: "selected", family} as const : {state: "unregistered", fiscalYear: fiscalYears[0]} as const;
+  }
+  const [namedYear] = namedYears;
+  // A bare year can refer to the fiscal year or the year of the original filing.
+  // Resolve that ambiguity before applying the as-of cutoff.
+  const candidates = namedYear ? matchingTitles.filter(item => item.fiscalYear === namedYear || item.original.startsWith(namedYear))
+    : matchingTitles.filter(item => !cutoff || receiptDate(item.original) <= cutoff);
+  if (candidates.length === 1) return {state: "selected", family: candidates[0]} as const;
+  if (!candidates.length) return {state: "unavailable"} as const;
+  return {state: "choose", fiscalYears: candidates.map(item => item.fiscalYear).sort()} as const;
 }
 
 export function correctionHistoryVersions(family: CorrectionFamily, cutoff: string) {
@@ -107,9 +127,10 @@ export function matchesCorrectionField(change: CorrectionChange, requested: {fie
   return change.field === requested.field && (!requested.equity || change.equity === requested.equity);
 }
 
-export function correctionReference(receipt: string, family?: CorrectionFamily) {
+export function correctionReference(receipt: string, family?: CorrectionFamily, fiscalYears: string[] = []) {
   const filing = filings.get(receipt);
-  if (!filing || (family && filing.family !== family)) return;
+  if (!filing || (family && filing.family !== family) ||
+      (fiscalYears.length && (fiscalYears.length !== 1 || fiscalYears[0] !== filing.family.fiscalYear))) return;
   const date = receiptDate(receipt);
   const viewer = `https://dart.fss.or.kr/report/viewer.do?rcpNo=${receipt}&dcmNo=${filing.document}&eleId=0&offset=0&length=0&dtd=HTML`;
   const encode = (part: string) => encodeURIComponent(part).replace(/[()'-]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase());

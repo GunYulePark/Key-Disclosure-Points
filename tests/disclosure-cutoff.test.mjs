@@ -267,13 +267,13 @@ test("a missing correction row remains unconfirmed when other receipts or unchan
 
 test("correction history lists only the registered filing versions published by the requested cutoff", () => {
   const cases = [
-    ["2026-02-04 기준 JW중외제약 현금·현물배당결정 정정 이력", []],
-    ["2026년 2월 5일 기준 JW중외제약 현금ㆍ현물 배당 결정 정정 이력", ["20260205801275", "20260205801177"]],
+    ["2026-02-04 기준 JW중외제약 2025년 결산 현금·현물배당결정 정정 이력", []],
+    ["2026년 2월 5일 기준 JW중외제약 2025년 결산 현금ㆍ현물 배당 결정 정정 이력", ["20260205801275", "20260205801177"]],
     ["2026-03-10 기준 JW 중외제약 2025년 결산 현금·현물배당결정", ["20260205801275", "20260205801177"]],
-    ["회사명: JW중외제약, 공시 제목: 현금ㆍ현물배당결정, 기준일: 2026-03-11", ["20260311802453", "20260205801275", "20260205801177"]],
-    ["2026-03-25 기준 녹십자 정기 주주총회 결과 정정 이력", []],
-    ["2026-03-30 기준 녹십자 정기주주총회결과 정정 이력", ["20260326802285"]],
-    ["2026-03-31 기준 녹십자 정기주총 결과 정정 이력", ["20260331804256", "20260326802285"]],
+    ["회사명: JW중외제약, 공시 제목: 현금ㆍ현물배당결정, 결산기: 2025, 기준일: 2026-03-11", ["20260311802453", "20260205801275", "20260205801177"]],
+    ["2026-03-25 기준 녹십자 2025년 결산 정기 주주총회 결과 정정 이력", []],
+    ["2026-03-30 기준 녹십자 2025년 결산 정기주주총회결과 정정 이력", ["20260326802285"]],
+    ["2026-03-31 기준 녹십자 2025년 결산 정기주총 결과 정정 이력", ["20260331804256", "20260326802285"]],
   ];
   for (const [question, ids] of cases) {
     const query = chatQuery(question, "all");
@@ -293,9 +293,10 @@ test("correction history lists only the registered filing versions published by 
 });
 
 test("choosing a correction preserves the history cutoff and opens only the selected receipt's verified rows", () => {
-  const question = "2026-03-11 기준 JW중외제약 현금·현물배당결정 정정 이력에서 배당기준일과 배당금 총액 변경은?";
+  const question = "2026-03-11 기준 JW중외제약 2025년 결산 현금·현물배당결정 정정 이력에서 배당기준일과 배당금 총액 변경은?";
   const query = chatQuery(question, "all");
   const candidates = searchDisclosureLibrary(question).filter(item => item.correctionVersion === "correction");
+  assert.equal(candidates.length, 2);
   for (const {id} of candidates) {
     const selected = correctionReceiptEvidence(query, id);
     const decision = referenceCorrectionDecision(query, id, selected);
@@ -314,13 +315,48 @@ test("choosing a correction preserves the history cutoff and opens only the sele
   const unavailable = [
     "2026-03-31 기준 JW중외제약 정기주주총회결과 정정 이력",
     "2026-03-31 기준 녹십자와 JW중외제약 현금·현물배당결정 정정 이력",
-    "2026-03-31 기준 JW중외제약 2024년 결산 현금·현물배당결정 정정 이력",
+    "2026-03-31 기준 JW중외제약 2023년 결산 현금·현물배당결정 정정 이력",
     "2026-03-31 기준 JW중외제약 정정 이력",
     "JW중외제약 현금·현물배당결정 정정 이력",
     "2026-02-30 기준 JW중외제약 현금·현물배당결정 정정 이력",
     "2026-02-05와 2026-03-31 기준 JW중외제약 현금·현물배당결정 정정 이력",
   ];
   for (const input of unavailable) assert.deepEqual(searchDisclosureLibrary(input), [], input);
+});
+
+test("matching company and title span fiscal years while the public cutoff only limits versions", () => {
+  const cutoff = "2026-03-31 기준 ";
+  const groups = [
+    ["JW중외제약", "현금·현물배당결정", "20250211801397", ["20260311802453", "20260205801275", "20260205801177"]],
+    ["녹십자", "정기주주총회결과", "20250326802148", ["20260331804256", "20260326802285"]],
+  ];
+  for (const [company, title, original2024, versions2025] of groups) {
+    const subject = `${company} ${title} 정정 이력`;
+    const old = cutoff + subject + "\n결산기: 2024";
+    const current = `FY2025 ${subject}, 조회 기준일: 2026-03-31`;
+    assert.deepEqual(searchDisclosureLibrary(old).map(item => [item.id, item.reportYear, item.correctionVersion]),
+      [[original2024, "2024", "original"]]);
+    assert.match(decide(old).title, /2024년 결산/u);
+    assert.match(decide(old).details[0].text, /정정본이 없습니다/u);
+    assert.deepEqual(searchDisclosureLibrary(current).map(item => item.id), versions2025);
+    assert.ok(searchDisclosureLibrary(current).every(item => item.reportYear === "2025"));
+    assert.equal(correctionReceiptEvidence(chatQuery(old, "all"), versions2025[0]), undefined);
+    assert.deepEqual(searchDisclosureLibrary(`${old} 접수번호 ${versions2025[0]}`), []);
+    assert.match(decide(`${old} 접수번호 ${versions2025[0]}`).title, /^미확인/u);
+
+    for (const unqualified of [cutoff + subject, cutoff + "2025년 " + subject]) {
+      assert.deepEqual(searchDisclosureLibrary(unqualified), []);
+      assert.equal(decide(unqualified).title, "결산기 선택");
+      assert.deepEqual(chatQuery(unqualified, "all").correctionHistory.fiscalYears, ["2024", "2025"]);
+    }
+    const conflict = cutoff + "2024년과 2025년 결산 " + subject;
+    assert.deepEqual(searchDisclosureLibrary(conflict), []);
+    assert.equal(chatQuery(conflict, "all").correctionHistory.state, "conflict");
+    assert.deepEqual(searchDisclosureLibrary(`2025-01-01 기준 ${subject} 결산기: 2024`), []);
+    const closest = "2025-12-31 기준 " + subject;
+    assert.deepEqual(searchDisclosureLibrary(closest).map(item => item.id), [original2024]);
+    assert.match(decide(cutoff + "2023년 결산 " + subject).title, /^미확인/u);
+  }
 });
 
 test("a published merger resolution gives a scoped decision and a transition source dated to the cutoff", () => {
