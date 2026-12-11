@@ -5,6 +5,7 @@ import { registeredCorrectionConflict } from "./correction-conflict";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
+import AgmVoteReview from "./AgmVoteReview";
 import {ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import {charterEvidence} from "./agm-charter";
@@ -205,6 +206,8 @@ export default function DisclosureChanges() {
       {selected.id === "assets" && <CkdAssetReview/>}
 
       {selected.id === "agm-charter" && <CkdAgendaCheck/>}
+
+      {selected.id === "agm-vote" && <AgmVoteReview/>}
 
       {selected.kyongboEvent && <section className="change-conflict" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={selected.kyongboEvent} through={snapshot.asOf}/>

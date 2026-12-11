@@ -92,6 +92,8 @@
 .change-review-fields, .change-review-case-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 24px 12px; }
 .change-review-fields label { display: grid; gap: 5px; color: var(--change-muted); font-size: 13px; font-weight: 700; }
 .change-review-fields input, .change-review-fields select { min-height: 36px; padding: 5px 9px; border: 1px solid var(--change-border); border-radius: 7px; background: #fff; }
+.agm-vote-agenda { min-width: 0; max-width: 100%; }
+.agm-vote-agenda select { width: min(100%, 24rem); }
 .change-review-basis { margin: 8px 24px; color: var(--change-muted); font-size: 13px; }
 .change-review-table { margin: 0 24px; }
 .change-review-table table { min-width: 520px; }

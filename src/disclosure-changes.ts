@@ -1,6 +1,7 @@
 import {kbInvestment, kbSuspension, type KyongboEvent} from "./kyongbo-filings";
 import {ckdAssetReview} from "./ckd-asset-review";
 import {charterEvidence} from "./agm-charter";
+import {agmVoteAdoption, agmVoteAnnounced, agmVoteDecided, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -356,6 +357,30 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "다음 결산의 배당기준일 신고, 배당 결정, 주총 결과에서 두 기준일과 확정 배당금을 확인한다.",
     detailHref: "#cases-dividend",
+  },
+  {
+    id: "agm-vote",
+    topic: "주총 표결결과 공시",
+    company: "종근당·종근당홀딩스·경보제약 · 2025년과 2026년 정기주총",
+    title: "가결 여부에 더해 의안별 찬반 비율 공개",
+    status: "2026.03.01 적용",
+    notices: [
+      {date: agmVoteAnnounced, title: "금융위원회 기업공시 개선방안 발표", detail: "의안별 표결결과를 공개하는 방안을 제시했다.",
+        evidence: [evidence(agmVoteProposal.label, "2. 주주총회·임원보수 공시 내실화", "의안별 찬성률 등 표결결과 공시", agmVoteProposal.url)]},
+      {date: agmVoteDecided, title: "공시규정 개정 의결", detail: "주총 당일에는 의안별 찬반 비율, 정기보고서에는 찬반 주식수까지 공개하도록 결정했다.",
+        evidence: [evidence(agmVoteAdoption.label, "2. 주주총회 표결결과 공시 강화", agmVoteAdoption.excerpt ?? "", agmVoteAdoption.url)]},
+      {date: agmVoteEffective, title: "개정 기준 적용", detail: "시행일 이후 개최한 주주총회부터 표결 수의 정기보고서 기재가 적용된다.",
+        evidence: [evidence(agmVoteRule.label, "제4-3조제1항제3호나목 및 부칙 제2조", agmVoteRule.excerpt ?? "", agmVoteRule.url)]},
+    ],
+    steps: [
+      {title: "2025년 주총은 승인 여부 공시", detail: "세 회사의 2025년 3월 26일 결과 공시는 기타 결의내용에 의안별 승인 결과를 기재했다."},
+      {title: "발행 기준과 행사 기준 구분", detail: "의결권 있는 발행주식 총수와 실제 행사 주식수를 각각 분모로 사용한다."},
+      {title: "2026년 당일 공시에 비율 추가", detail: "세 회사의 2026년 3월 26일 결과 공시에서 의안별 비율 19개 행을 확인했다."},
+      {title: "주식수 원문으로 비율 대조", detail: "6월 1일 기업지배구조보고서에서 발행·행사·찬성·반대 및 기권 등 주식수를 확인했다."},
+    ],
+    stepLabels: ["종전 공시", "개정 양식", "개정 후 공시", "표결 근거"],
+    followUp: "의안별 집계표에서 분모와 주식수를 확인한다. 결과 공시의 비율과 정기보고서에 기재할 주식수가 일치하는지 대조한다.",
+    detailHref: "#chat",
   },
   {
     id: "agm-charter",

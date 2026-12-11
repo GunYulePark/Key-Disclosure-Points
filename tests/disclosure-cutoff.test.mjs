@@ -48,6 +48,23 @@ test("KOSPI asset and facility thresholds include the exact won boundary", () =>
   assert.equal(krxThresholdScenario("2000000000000", "100000000000", "4999999999").facilityState, "below");
 });
 
+test("a vote inquiry keeps the two denominators distinct and honors the selected receipt", () => {
+  const question = "2026-06-01 기준 종근당 2025년 결산 주총 제4호 감사 선임 표결 분모와 찬성은?";
+  const evaluate = (text, company = "all") => {
+    const result = reviewDisclosureDecision(chatQuery(text, company), searchDisclosureLibrary(text, company));
+    return {text: result.details.map(detail => detail.text).join(" "), sources: result.details.map(detail => detail.source?.url ?? "")};
+  };
+  const all = evaluate(question);
+  assert.match(all.text, /발행주식 총수 기준 찬성 50\.0%.*행사 주식수 기준 찬성 97\.8%/);
+  assert.match(all.text, /7,017,007주.*3,582,144주.*3,505,112주/);
+  assert.doesNotMatch(all.text, /13,176,068주/);
+  const exact = evaluate(question + " 접수번호 20260326801137");
+  assert.match(exact.text, /주식수 미확인/);
+  assert.equal(exact.sources.some(source => source.includes("99667.htm")), false);
+  const outside = evaluate(question.replace("종근당", "삼성전자"), "ckd");
+  assert.equal(outside.sources.every(source => !source), true);
+});
+
 test("the CKD rules panel pins opening receipt, source URL and hash to the same quarterly filing", () => {
   const snapshotProof = snapshot.treasuryReview.filing_evidence;
   const filing = attachmentRecords.cases.find(item => item.company === "종근당" && item.periodEnd === "2026-09-30");

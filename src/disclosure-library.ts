@@ -22,6 +22,7 @@ import {annualDividendEvidence, annualDividendLookup, dividendReviewedThrough, t
 import {agmCharterEvidence, agmCharterLookup, charterEvidence} from "./agm-charter";
 import {asksForExerciseDates, exerciseCheckedThrough, treasuryExerciseEvidence} from "./treasury-exercise";
 import {krxMarketTopic} from "./krx-market-threshold";
+import {asksForAgmVotes} from "./agm-vote";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -108,10 +109,11 @@ function mentionsCompany(text: string, name: string) {
 
 const explicitCompany = /(?:^|[.!?\n])\s*(?:대상\s*회사|회사명)\s*[:=：]\s*["“]?([a-z가-힣][a-z가-힣0-9&-]{1,39})/iu;
 const reportSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+|dart에서\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:에서|의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년\s*(?:도\s*)?)?(?:(?:[1-4]\s*분기|반기|사업|기업지배구조|지배구조)\s*보고서|자기주식(?:보고서|[\s은이])|자사주(?:보고서|[\s은이])))/iu;
+const voteSubject = /^\s*(?:[.,]\s*)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가)?\s+(?=(?:20\d{2}\s*년\s*)?(?:결산\s*)?(?:정기\s*)?(?:주총|주주총회))/iu;
 const generalSubjects = /^(?:올해|작년|이번|다음|당사|우리|우리회사|대상회사|상장회사|상장사|기업|유가증권|코스피|코스닥|코넥스|공시|반기|분기|연간|사업|반기보고서|분기보고서|사업보고서|자기주식|자사주|정정|최초|기존|해당|타사|다른|일반)(?:의|은|는|이|가|도)?$/u;
 
-function externalCompanyScope(text: string) {
-  const subject = explicitCompany.exec(text)?.[1] ?? reportSubject.exec(text)?.[1];
+function externalCompanyScope(text: string, agmVotes: boolean) {
+  const subject = explicitCompany.exec(text)?.[1] ?? reportSubject.exec(text)?.[1] ?? (agmVotes ? voteSubject.exec(text)?.[1] : undefined);
   if (subject && !generalSubjects.test(subject)) {
     const key = normalized(subject);
     const names = caseCompanyNames.filter(name => mentionsCompany(text, name));
@@ -135,7 +137,8 @@ const stopWords = new Set(["공시", "관련", "질문", "자료", "정보", "�
 export function chatQuery(question: string, requested: ChatCompany | "all") {
   const plain = question.normalize("NFKC").toLowerCase();
   const cutoff = disclosureCutoff(plain);
-  const externalCompanies = externalCompanyScope(cutoff.text);
+  const agmVotes = asksForAgmVotes(cutoff.text);
+  const externalCompanies = externalCompanyScope(cutoff.text, agmVotes);
   const companies: ChatCompany[] = [];
   let remaining = cutoff.text;
   for (const [company, pattern] of [
@@ -229,14 +232,14 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     !correctionConflictLookup && asksForExerciseDates(cutoff.text);
   const exerciseThrough = treasuryExercise && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : exerciseCheckedThrough : undefined;
-  return {companies: annualDividend || agmCharter ? scopedCompanies : exactCompanies,
+  return {companies: annualDividend || agmCharter || agmVotes ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
-    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, krxMarketReview,
+    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, krxMarketReview, agmVotes,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -440,7 +443,7 @@ export function correctionReceiptEvidence(query: ReturnType<typeof chatQuery>, r
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []): ChatEvidence[] {
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
-  if (query.krxMarketReview) return [];
+  if (query.krxMarketReview || query.agmVotes) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);
   if (query.treasuryExercise && query.exerciseThrough) {

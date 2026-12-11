@@ -10,11 +10,12 @@ import dividendEvidence from "./dividend-evidence.json";
 import {annualDividendDetails} from "./dividend-review";
 import {agmCharterDetails, charterEvidence} from "./agm-charter";
 import {treasuryExerciseDetails} from "./treasury-exercise";
-import {groupAssetEvidence} from "./group-assets";
+import {groupAssetCompanies, groupAssetEvidence} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
 import {wonAmount} from "./milestone-review";
 import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines, krxEnglishProposal, krxEnglishStage, krxFacilityRule,
   krxFinalEnglishRule, krxMarketAsset, krxMarketThresholdThrough, krxMarketThresholdWon, krxReportedEnglish} from "./krx-market-threshold";
+import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteDetails, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
 
 export type DisclosureDecision = {
   title: string;
@@ -277,6 +278,23 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.krxMarketReview) return krxMarketDecision(query);
+  if (query.agmVotes) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    const date = query.cutoff.state === "dated" ? query.cutoff.date : agmVoteCheckedThrough;
+    const ruleSources = date >= agmVoteDecided ? [agmVoteAdoption, agmVoteRule] : date >= agmVoteAnnounced ? [agmVoteProposal] : [];
+    if (!query.externalCompanies.length && !query.companies.length && /규정|의무|서식|언제부터/u.test(query.cutoff.text) && date >= agmVoteDecided) {
+      return {title: "주총 표결결과 공시의 적용 시점", level: "review", evidenceIds: [], ruleSources, details: [
+        {label: "신규 기재", text: `${agmVoteEffective} 이후 개최 주총부터 적용합니다. 당일에는 의안별 표결 비율을, 정기보고서에는 의안별 주식수를 기재합니다.`},
+      ]};
+    }
+    if (query.externalCompanies.length || !query.companies.length) return {title: "미확인 · 대상 회사의 표결 원문", level: "review",
+      evidenceIds: [], details: [{label: "조회 범위", text: "종근당·종근당홀딩스·경보제약의 확인된 주주총회 표결 자료를 조회합니다."}]};
+    const details = query.companies.flatMap(company => agmVoteDetails(query.cutoff.text, company, date, query.receipts)
+      .map(item => query.companies.length > 1 ? {...item, label: `${groupAssetCompanies[company]} · ${item.label}`} : item));
+    const found = details.some(item => item.source);
+    return {title: found ? "정기주총 · 공시된 찬반 비율과 주식수" : "미확인 · 지정한 정기주총의 표결 원문",
+      level: "review", evidenceIds: [], details, ruleSources};
+  }
   if (query.treasuryExercise && query.exerciseThrough) {
     const facts = sources.filter(item => item.topic === "treasury-exercise");
     return {title: facts.length ? "교환사채 행사 종료일 · 보고서의 두 주석 대조" : "미확인 · 지정 범위의 종료일 원문 부족",
