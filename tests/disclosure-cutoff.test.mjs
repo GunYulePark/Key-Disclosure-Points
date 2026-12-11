@@ -30,8 +30,8 @@ test("the registered conflict keeps both filing values and confirms the share cl
     const [filing, ...others] = searchDisclosureLibrary(question);
     assert.equal(others.length, 0);
     assert.equal(filing.id, correctionReceipt);
-    const [conflict] = filing.correctionConflicts;
-    assert.equal(filing.correctionConflicts.length, 1);
+    const [conflict] = filing.correctionComparisons;
+    assert.equal(filing.correctionComparisons.length, 1);
     const {body, correction, corroboration, confirmedValue} = conflict;
     assert.equal(correction.value, "우선주 249,303주");
     assert.equal(body.value, "보통주 249,303주");
@@ -54,8 +54,8 @@ test("the registered conflict keeps both filing values and confirms the share cl
 test("the exchange exercise deadline uses its own rows and treats older transaction terms as related", () => {
   const question = "2026-10-12 기준 종근당홀딩스 20261012000414 정정사항과 본문의 교환청구 기간이 다른지 보여줘";
   const [filing] = searchDisclosureLibrary(question);
-  assert.equal(filing.correctionConflicts.length, 1);
-  const [deadline] = filing.correctionConflicts;
+  assert.equal(filing.correctionComparisons.length, 1);
+  const [deadline] = filing.correctionComparisons;
   assert.equal(deadline.correction.value, "2030-09-23");
   assert.equal(deadline.body.value, "2030-09-30");
   assert.equal(deadline.confirmedValue, "2030-09-23");
@@ -69,7 +69,7 @@ test("the exchange exercise deadline uses its own rows and treats older transact
   const competing = resolveCorrectionConflict({...deadline, corroboration: [...deadline.corroboration,
     {...deadline.corroboration[0], value: deadline.body.value}]});
   assert.equal(competing.confirmedValue, undefined);
-  const withoutCorroboration = {...filing, correctionConflicts: [resolveCorrectionConflict({...deadline, corroboration: []})]};
+  const withoutCorroboration = {...filing, correctionComparisons: [resolveCorrectionConflict({...deadline, corroboration: []})]};
   assert.match(reviewDisclosureDecision(chatQuery(question, "all"), [withoutCorroboration]).details[0].text, /^확정값 미확인/u);
 });
 
@@ -83,7 +83,7 @@ test("correction conflicts with missing, unrelated or later evidence leave the a
     "종근당홀딩스 2025년 반기보고서 정정표와 본문 불일치",
     "종근당홀딩스 2026년 3분기 정정표와 본문 불일치",
     "종근당홀딩스 사채 만기일이 정정표와 본문에서 다른지 보여줘",
-    "JW중외제약 20260311802453 배당금 정정표와 본문 불일치",
+    "녹십자 20260331804256 박기준 사외이사 정정표와 본문 불일치",
   ]) {
     const query = chatQuery(question, "all");
     assert.ok(query.correctionConflictLookup, question);
@@ -95,6 +95,38 @@ test("correction conflicts with missing, unrelated or later evidence leave the a
   assert.equal(versions.correctionConflictLookup, false);
   const attachments = chatQuery("종근당 반기보고서 최초 제출 때와 정정 제출 때 실제 첨부 상태가 어떻게 달라졌나요? 정정표의 기재, 실제 첨부 목록, 본문 변경을 구분해 주세요.", "all");
   assert.equal(attachments.correctionConflictLookup, false);
+});
+
+test("registered matching DART receipts compare only the requested body and correction rows", () => {
+  for (const [question, receipt, values] of [
+    ["JW중외제약 20260205801275 배당기준일 정정표와 본문 대조", "20260205801275", ["2026-04-01"]],
+    ["JW중외제약 20260311802453 보통주 주당 배당금과 배당금 총액 정정표와 본문 대조", "20260311802453", ["650원", "15,710,630,400원"]],
+    ["녹십자 20260331804256 심성훈 사외이사 선임 구분 정정표와 본문 불일치", "20260331804256", ["재선임"]],
+  ]) {
+    const [filing] = searchDisclosureLibrary(question);
+    assert.equal(filing.id, receipt);
+    assert.deepEqual(filing.correctionComparisons.map(item => item.body.value), values);
+    for (const item of filing.correctionComparisons) {
+      assert.equal(item.state, "match");
+      assert.equal(item.correction.value, item.body.value);
+      for (const row of [item.correction, item.body]) {
+        assert.equal(new URL(row.source.url).searchParams.get("rcpNo"), receipt);
+        assert.match(row.alternative.url, /^https:\/\/kind\.krx\.co\.kr\/external\//);
+      }
+    }
+  }
+});
+
+test("a later body value does not create a missing correction row or cross fiscal years", () => {
+  const subject = "JW중외제약 20260311802453 배당기준일 정정표와 본문 대조";
+  const [filing] = searchDisclosureLibrary(subject);
+  const [comparison] = filing.correctionComparisons;
+  assert.equal(comparison.correction, undefined);
+  assert.equal(comparison.body.value, "2026-04-01");
+  assert.equal(comparison.state, "unconfirmed");
+  assert.deepEqual(searchDisclosureLibrary("2026-03-10 기준 " + subject), []);
+  assert.deepEqual(searchDisclosureLibrary("2024년 결산 " + subject), []);
+  assert.deepEqual(searchDisclosureLibrary("녹십자 20260311802453 정정표와 본문 대조"), []);
 });
 
 test("the cutoff is independent of the fiscal period and supports common date formats", () => {

@@ -1,4 +1,5 @@
 import type {ChatDetail, ChatEvidence, ChatSource, TreasuryComparison, chatQuery} from "./disclosure-library";
+import {correctionComparisonStatus} from "./correction-conflict";
 import {matchesCorrectionField} from "./correction-reference-cases";
 import {annualApprovalDate} from "./disclosure-cutoff";
 import {datedDisclosureEvidence, electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
@@ -195,13 +196,15 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.correctionConflictLookup) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
-    const filing = sources.find(item => item.correctionConflicts?.length);
-    const conflicts = filing?.correctionConflicts ?? [];
-    return {title: filing ? "공시 원문 표기 불일치" : "미확인 · 대조할 원문 근거 부족",
+    const filing = sources.find(item => item.correctionComparisons?.length);
+    const comparisons = filing?.correctionComparisons ?? [];
+    const title = comparisons.some(item => item.state === "conflict") ? "공시 원문 표기 불일치"
+      : comparisons.some(item => item.state === "match") ? "정정표와 본문 대조"
+      : "미확인 · 대조할 원문 근거 부족";
+    return {title,
       level: "review", evidenceIds: filing ? [filing.id] : [],
-      details: conflicts.length
-        ? conflicts.map(item => ({label: item.field,
-          text: item.confirmedValue ? `공식 근거 확인값 ${item.confirmedValue}` : "확정값 미확인 · 같은 기준일의 별도 근거가 필요합니다."}))
+      details: comparisons.length
+        ? comparisons.map(item => ({label: item.field, text: correctionComparisonStatus(item)}))
         : [{label: "조회 결과", text: "질문에 해당하는 본문과 정정표의 불일치를 등록 사례에서 확인할 수 없습니다."}]};
   }
   if (query.referenceCorrectionLookup) {

@@ -11,7 +11,8 @@ import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
 import { ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
-import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionConflict } from "./correction-conflict";
+import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
+import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dividendVersionEvidence, jwDividendCheckedOn, jwDividendOriginal, type DividendVersionEvidence } from "./dividend-version-comparison";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
@@ -53,7 +54,7 @@ export type ChatEvidence = {
   treasuryComparison?: TreasuryComparison;
   treasuryReceiptFields?: ChatDetail[];
   correctionChanges?: CorrectionChange[];
-  correctionConflicts?: CorrectionConflict[];
+  correctionComparisons?: CorrectionComparison[];
   correctionVersion?: "original" | "correction";
   dividendVersion?: DividendVersionEvidence;
   links: ChatSource[];
@@ -410,7 +411,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);
   if (query.correctionConflictLookup) {
-    const evidence = correctionConflictEvidence(query);
+    const evidence = correctionConflictEvidence(query) ?? compareRegisteredCorrectionBody(query);
     return evidence ? [evidence] : [];
   }
   if (query.referenceCorrectionLookup) {

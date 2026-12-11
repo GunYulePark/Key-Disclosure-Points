@@ -1,4 +1,4 @@
-import {encodeDartText} from "./correction-reference-cases";
+import {dartRowBelongsTo, encodeDartText} from "./correction-reference-cases";
 import type {ChatEvidence, ChatSource} from "./disclosure-library";
 
 type QuotedValue = {value: string; source: ChatSource; alternative?: ChatSource};
@@ -13,7 +13,14 @@ type Conflict = {
   body: QuotedValue;
   corroboration: Corroboration[];
 };
-export type CorrectionConflict = Conflict & {confirmedValue?: string};
+export type CorrectionComparison = {
+  field: string;
+  correction?: QuotedValue;
+  body?: QuotedValue;
+  state: "match" | "conflict" | "unconfirmed";
+  corroboration: Corroboration[];
+  confirmedValue?: string;
+};
 
 const receipt = "20261012000414";
 const receivedOn = "2026-10-12";
@@ -67,11 +74,11 @@ const exchangeEnd: Conflict = {
 };
 
 function filingEvidence(selected: Conflict[], knowledgeDate?: string): ChatEvidence {
-  const correctionConflicts = selected.map(conflict => resolveCorrectionConflict(conflict, knowledgeDate));
-  const sources = correctionConflicts.flatMap(item => [item.correction.source, item.body.source, ...item.corroboration.map(entry => entry.source)]);
+  const correctionComparisons = selected.map(conflict => resolveCorrectionConflict(conflict, knowledgeDate));
+  const sources = correctionComparisons.flatMap(item => [item.correction.source, item.body.source, ...item.corroboration.map(entry => entry.source)]);
   return {id: receipt, title: "종근당홀딩스 2026년 반기보고서 기재정정", kind: "example",
     company: "종근당홀딩스", date: receivedOn, availableOn: receivedOn,
-    text: selected.map(item => item.field).join("\n"), correctionConflicts,
+    text: selected.map(item => item.field).join("\n"), correctionComparisons,
     links: [...new Map(sources.map(source => [source.url, source])).values()]};
 }
 
@@ -79,12 +86,25 @@ export function registeredCorrectionConflict(receiptNo: string) {
   return receiptNo === receipt ? filingEvidence([stockClass, exchangeEnd]) : undefined;
 }
 
-export function resolveCorrectionConflict(conflict: Conflict, asOf?: string): CorrectionConflict {
+export function resolveCorrectionConflict(conflict: Conflict, asOf?: string): Conflict & CorrectionComparison {
   const corroboration = conflict.corroboration.filter(source => !asOf || source.publishedOn <= asOf);
   const values = new Set(corroboration.filter(source => source.scope === "same-period").map(source => source.value));
   const [value] = values;
   const confirmedValue = values.size === 1 && [conflict.correction.value, conflict.body.value].includes(value) ? value : undefined;
-  return {...conflict, corroboration, confirmedValue};
+  return {...conflict, corroboration, confirmedValue, state: "conflict"};
+}
+
+export function compareFilingValues(field: string, filingReceipt: string, changedValue?: QuotedValue, bodyValue?: QuotedValue): CorrectionComparison {
+  const correction = changedValue && dartRowBelongsTo(filingReceipt, changedValue.source) ? changedValue : undefined;
+  const body = bodyValue && dartRowBelongsTo(filingReceipt, bodyValue.source) ? bodyValue : undefined;
+  return {field, correction, body, corroboration: [],
+    state: correction && body ? correction.value === body.value ? "match" : "conflict" : "unconfirmed"};
+}
+
+export function correctionComparisonStatus(item: CorrectionComparison) {
+  if (item.state === "match") return "두 원문 값 일치";
+  if (item.state === "unconfirmed") return "미확인 · 대조할 원문 행 부족";
+  return item.confirmedValue ? "공식 근거 확인값 " + item.confirmedValue : "확정값 미확인 · 같은 기준일의 별도 근거가 필요합니다.";
 }
 
 export function asksForCorrectionConflict(text: string, comparingVersions: boolean) {

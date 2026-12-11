@@ -4,6 +4,7 @@ import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLibrary, type ChatCompany, type ChatDetail, type ChatEvidence, type ChatFiling, type TreasuryComparison } from "./disclosure-library";
 import { referenceCorrectionDecision, reviewDisclosureDecision } from "./disclosure-decisions";
+import { correctionComparisonStatus } from "./correction-conflict";
 import { DividendVersionTable } from "./DividendVersionTable";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
@@ -252,40 +253,43 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
   </div>);
 }
 
-function CorrectionConflictTable({filing}: {filing: ChatEvidence}) {
-  const conflicts = filing.correctionConflicts;
-  if (!conflicts?.length) return null;
+function CorrectionComparisonTable({filing}: {filing: ChatEvidence}) {
+  const comparisons = filing.correctionComparisons;
+  if (!comparisons?.length) return null;
   return <section className="chat-answer-body chat-correction-conflict" aria-label="정정표와 본문 대조">
     <h3>{filing.title}</h3>
     <p className="chat-note"><time dateTime={filing.date}>{filing.date}</time> · 접수번호 {filing.id}</p>
-    {conflicts.map(conflict => <section key={conflict.field} className="chat-conflict-field" aria-label={conflict.field}>
+    {comparisons.map(item => <section key={item.field} className="chat-conflict-field" aria-label={item.field}>
       <div className="chat-dividend-comparison">
         <table>
-          <caption>{conflict.field}</caption>
+          <caption>{item.field}</caption>
           <thead><tr><th scope="col">정정표의 정정 후</th><th scope="col">본문</th></tr></thead>
           <tbody><tr>
-            {[conflict.correction, conflict.body].map(({value, source, alternative}) => <td key={source.url}>
-              <strong>{value}</strong>
-              <small>{source.label}</small>
-              <div className="chat-dividend-links">
-                <a href={source.url} target="_blank" rel="noreferrer" aria-label={source.label + " DART 원문 열기"}>DART 원문</a>
-                {alternative && <a href={alternative.url} target="_blank" rel="noreferrer">{alternative.label}</a>}
-              </div>
-            </td>)}
+            {(["correction", "body"] as const).map(side => {
+              const row = item[side];
+              return <td key={side}>{row ? <>
+                <strong>{row.value}</strong>
+                <small>{row.source.label}</small>
+                <div className="chat-dividend-links">
+                  <a href={row.source.url} target="_blank" rel="noreferrer" aria-label={row.source.label + " DART 원문 열기"}>DART 원문</a>
+                  {row.alternative && <a href={row.alternative.url} target="_blank" rel="noreferrer">{row.alternative.label}</a>}
+                </div>
+              </> : <strong>미확인</strong>}</td>;
+            })}
           </tr></tbody>
         </table>
       </div>
-      <p className="chat-conflict-result"><strong>{conflict.confirmedValue ? "공식 근거 확인값 · " + conflict.confirmedValue : "확정값 미확인"}</strong>
-        {!conflict.confirmedValue && " · 같은 기준일의 별도 근거가 필요합니다."}</p>
-      {!!conflict.corroboration.length && <ul className="chat-conflict-sources">
-        {conflict.corroboration.map(({source, location, publishedOn, scope}) => <li key={source.url}>
+      <p className="chat-conflict-result"><strong>{correctionComparisonStatus(item)}</strong></p>
+      {!!item.corroboration.length && <ul className="chat-conflict-sources">
+        {item.corroboration.map(({source, location, publishedOn, scope}) => <li key={source.url}>
           <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
           <span> · <time dateTime={publishedOn}>{publishedOn}</time> 공개 · {location}</span>
           {scope === "related" && <small>거래 조건 참고</small>}
         </li>)}
       </ul>}
     </section>)}
-    <p className="chat-note">공식 근거 확인값과 공시의 정정 여부는 별도로 확인합니다. 담당자는 정정 필요성과 범위를 판단할 때 두 원문 행과 별도 근거를 함께 대조하세요.</p>
+    {comparisons.some(item => item.state === "conflict") &&
+      <p className="chat-note">공식 근거 확인값과 공시의 정정 여부는 별도로 확인합니다. 담당자는 정정 필요성과 범위를 판단할 때 두 원문 행과 별도 근거를 함께 대조하세요.</p>}
   </section>;
 }
 
@@ -387,7 +391,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         </div>}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
-      {scope.correctionConflictLookup && selected[0] && <CorrectionConflictTable filing={selected[0]}/>}
+      {scope.correctionConflictLookup && selected[0] && <CorrectionComparisonTable filing={selected[0]}/>}
       {!scope.correctionConflictLookup && scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {!scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :

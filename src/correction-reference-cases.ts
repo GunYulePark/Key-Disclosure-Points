@@ -124,7 +124,7 @@ export function correctionFieldsRequested(question: string) {
   return [...new Map(requests.map(request => [request.label, request])).values()];
 }
 
-export function matchesCorrectionField(change: CorrectionChange, requested: {field: CorrectionField; equity?: string}) {
+export function matchesCorrectionField(change: Pick<CorrectionChange, "field" | "equity">, requested: {field: CorrectionField; equity?: string}) {
   return change.field === requested.field && (!requested.equity || change.equity === requested.equity);
 }
 
@@ -136,6 +136,25 @@ export function encodeDartText(part: string) {
   return encodeURIComponent(part).replace(/[()'-]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase());
 }
 
+export function dartRowBelongsTo(receipt: string, source: ChatSource) {
+  return source.url.startsWith(`https://dart.fss.or.kr/report/viewer.do?rcpNo=${receipt}&`) && source.url.includes(":~:text=");
+}
+
+function originalRowSource(viewer: string, row: OriginalRow): ChatSource {
+  const prefix = row.equity?.endsWith("우선주") ? "[종류주식에 대한 배당관련 사항] - " + row.equity : "";
+  const anchor = "after" in row ? row.anchor ?? [row.label.slice(prefix ? prefix.length + 1 : 0), row.after] : row.anchor;
+  // A line break separates the share class and measure in the preferred-share rows.
+  const directive = (prefix ? encodeDartText(prefix) + "-," : "") + anchor.map(encodeDartText).join(",");
+  return {label: `${row.label} DART 원문 행`, url: viewer + "#XFormD8_Form0_RepeatTable0:~:text=" + directive};
+}
+
+export function correctionAfterValue(receipt: string, field: CorrectionField, equity?: Equity) {
+  const filing = filings.get(receipt);
+  const row = filing?.rows.find(item => item.field === field && item.equity === equity);
+  if (!filing || !row || !("after" in row)) return;
+  return {value: row.after + (row.unit ?? ""), source: originalRowSource(dartViewer(receipt, filing.document), row)};
+}
+
 export function correctionReference(receipt: string, family?: CorrectionFamily, fiscalYears: string[] = []) {
   const filing = filings.get(receipt);
   if (!filing || (family && filing.family !== family) ||
@@ -144,14 +163,10 @@ export function correctionReference(receipt: string, family?: CorrectionFamily, 
   const viewer = dartViewer(receipt, filing.document);
   const changes: CorrectionChange[] = filing.rows.map(row => {
     const {field, equity, label} = row;
-    const prefix = equity?.endsWith("우선주") ? "[종류주식에 대한 배당관련 사항] - " + equity : "";
-    const anchor = "after" in row ? row.anchor ?? [label.slice(prefix ? prefix.length + 1 : 0), row.after] : row.anchor;
-    // A line break separates the share class and measure in the preferred-share rows.
-    const directive = (prefix ? encodeDartText(prefix) + "-," : "") + anchor.map(encodeDartText).join(",");
     const unit = "unit" in row ? row.unit ?? "" : "";
     return {field, equity, label,
       text: "summary" in row ? row.summary : `${row.before}${unit} → ${row.after}${unit}`,
-      source: {label: `${label} DART 원문 행`, url: viewer + "#XFormD8_Form0_RepeatTable0:~:text=" + directive}};
+      source: originalRowSource(viewer, row)};
   });
   return {company: filing.family.company, title: `${filing.family.company} ${filing.family.title} 기재정정`, date, changes};
 }

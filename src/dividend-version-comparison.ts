@@ -1,4 +1,4 @@
-import {correctionReference, dartViewer, encodeDartText, type CorrectionChange} from "./correction-reference-cases";
+import {correctionReference, dartRowBelongsTo, dartViewer, encodeDartText, type CorrectionChange} from "./correction-reference-cases";
 import type {ChatEvidence, ChatSource} from "./disclosure-library";
 
 export const jwDividendOriginal = "20260205801177";
@@ -48,8 +48,9 @@ export function dividendVersionEvidence(receipt: string): DividendVersionEvidenc
   return {values, corrections: correctionReference(receipt)?.changes ?? []};
 }
 
-function rowBelongsTo(receipt: string, source: ChatSource) {
-  return source.url.startsWith(`https://dart.fss.or.kr/report/viewer.do?rcpNo=${receipt}&`) && source.url.includes(":~:text=");
+export function dividendBodyRows(receipt: string) {
+  const body = dividendVersionEvidence(receipt);
+  return body ? fields.map(({key, ...field}) => ({...field, body: body.values[key]})) : [];
 }
 
 type DividendChange = {state: "same" | "unconfirmed"} | {state: "changed"; text: string; source: ChatSource};
@@ -58,7 +59,7 @@ export function buildDividendVersionComparison(versions: ChatEvidence[]) {
   const columns = versions.filter(version => bodies.has(version.id)).sort((left, right) => left.id.localeCompare(right.id));
   const verifiedValue = (version: ChatEvidence | undefined, key: DividendField) => {
     const value = version?.dividendVersion?.values[key];
-    return version && value && rowBelongsTo(version.id, value.source) ? value : undefined;
+    return version && value && dartRowBelongsTo(version.id, value.source) ? value : undefined;
   };
   const rows = fields.map(({key, label, field, ...scope}) => ({label, cells: columns.map(version => {
     const current = verifiedValue(version, key);
@@ -72,7 +73,7 @@ export function buildDividendVersionComparison(versions: ChatEvidence[]) {
       if (previous && current) {
         const text = `${previous.value} → ${current.value}`;
         if (previous.value === current.value && !correction) change = {state: "same"};
-        if (correction?.text === text && rowBelongsTo(version.id, correction.source)) {
+        if (correction?.text === text && dartRowBelongsTo(version.id, correction.source)) {
           change = {state: "changed", text, source: correction.source};
         }
       }
