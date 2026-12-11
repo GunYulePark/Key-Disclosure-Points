@@ -5,7 +5,7 @@ import "./dividend-search.css";
 
 type Passage = {
   id: string; rank: number; company: string; filingRole?: string; report?: string; title: string; receipt: string;
-  periodEnd: string; publishedOn: string; url: string; text: string; selected: boolean;
+  periodEnd: string | null; publishedOn: string; url: string; text: string; selected: boolean; revision?: string;
   locations: {xpath: string}[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | {field: string; url: string; xpath: string}[];
 };
@@ -27,14 +27,17 @@ const fieldLabel: Record<string, string> = {
   stock_total: "자기주식 총수", stock_ratio: "자기주식 보유비율", stock_issued: "발행주식 총수",
   stock_circulating: "유통주식수", stock_direct: "직접보유", stock_other: "기타 취득", stock_absent: "미보유 원문",
   stock_omitted: "생략 사유", eb_holding_end: "보유현황 주석의 행사기간", eb_plan_end: "단기 계획의 행사 종료일",
+  response: "향후대책", impact: "영업정지영향", investment_amount: "투자금액", equity_ratio: "자기자본 대비",
+  investment_note: "투자판단 참고사항", treasury_attachment: "자기주식보고서 첨부", treasury_body: "주식의 총수 등",
+  separate_note: "별도 재무제표 주석", related_date: "관련 공시 제출일", planned_end: "투자 종료 예정일",
 };
 
-function safePassage(passage: Passage, treasury: boolean) {
+function safePassage(passage: Passage, rowLinks: boolean) {
   if (!passage || typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
-  if (treasury) {
+  if (rowLinks) {
     if (!Array.isArray(passage.verifiedRows) || !passage.verifiedRows.every(row => typeof row?.field === "string" &&
-        typeof row?.url === "string" && row.url.startsWith(passage.url + "#:~:text=") &&
+        typeof row?.url === "string" && row.url.startsWith(passage.url + "#") && row.url.includes(":~:text=") &&
         passage.locations.some(location => location.xpath === row.xpath))) return false;
   } else if (Array.isArray(passage.verifiedRows) || !Object.values(passage.verifiedRows).every(row =>
     typeof row?.anchor === "string" && row.anchor.length <= 140 &&
@@ -55,23 +58,27 @@ function rowLinks(passage: Passage) {
   return new Map(sources.map(({field, url}) => [url, {label: `${fieldLabel[field] ?? "근거"} 원문 행`, url}]));
 }
 
-export default function DisclosureSearchTrace({question, asOf, treasury = false}: {question: string; asOf?: string; treasury?: boolean}) {
+type TraceKind = "dividend" | "treasury" | "revision";
+const kindLabel: Record<TraceKind, string> = {dividend: "결산배당", treasury: "자기주식", revision: "정정 공시"};
+
+export default function DisclosureSearchTrace({question, asOf, issuer, kind = "dividend"}:
+  {question: string; asOf?: string; issuer?: string; kind?: TraceKind}) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"idle" | "running" | "failed" | "ready">("idle");
   const [trace, setTrace] = useState<SearchTrace>();
   useEffect(() => {
     if (!attempt) return;
     const controller = new AbortController();
-    const endpoint = new URL(treasury ? "./api/treasury-search" : "./api/dividend-search", document.baseURI);
+    const endpoint = new URL(`./api/${kind}-search`, document.baseURI);
     setStatus("running");
     fetch(endpoint, {
       method: "POST", headers: {"Content-Type": "application/json"}, signal: controller.signal,
-      body: JSON.stringify({question, ...(asOf && {asOf})}),
+      body: JSON.stringify({question, ...(asOf && {asOf}), ...(issuer && {issuer})}),
     }).then(async response => {
       if (!response.ok) throw new Error("dividend_search_unavailable");
       const result: SearchTrace = await response.json();
       if (!Array.isArray(result.passages) || result.passages.length > 20 ||
-          !result.passages.every(passage => safePassage(passage, treasury))) {
+          !result.passages.every(passage => safePassage(passage, kind !== "dividend"))) {
         throw new Error("dividend_search_bad_result");
       }
       if (!controller.signal.aborted) {
@@ -82,7 +89,7 @@ export default function DisclosureSearchTrace({question, asOf, treasury = false}
       if (!controller.signal.aborted) setStatus("failed");
     });
     return () => controller.abort();
-  }, [question, asOf, treasury, attempt]);
+  }, [question, asOf, issuer, kind, attempt]);
   return <details className="chat-library-more dividend-search-trace">
     <summary>검색 후보와 원문 위치</summary>
     <button type="button" className="secondary" disabled={status === "running"} onClick={() => setAttempt(value => value + 1)}>
@@ -94,12 +101,13 @@ export default function DisclosureSearchTrace({question, asOf, treasury = false}
       <p>조회 기준일 <time dateTime={trace.asOf}>{trace.asOf}</time> ·
         저장 자료 확인일 <time dateTime={trace.checkedThrough}>{trace.checkedThrough}</time></p>
       {trace.refresh === "previous" && <p>새 인덱스를 읽지 못해 마지막으로 검증된 인덱스를 검색했습니다.</p>}
-      {trace.state === "out_of_scope" && <p>세 회사의 {treasury ? "자기주식" : "결산배당"} 질문에서 원문 후보를 표시합니다.</p>}
+      {trace.state === "out_of_scope" && <p>세 회사의 {kindLabel[kind]} 질문에서 원문 후보를 표시합니다.</p>}
       {trace.state === "no_evidence" && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
       {trace.state === "no_verified_fact" && <p>관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다.</p>}
-      {trace.state === "ambiguous_period" && <p>{treasury ? "반기나 분기 등 보고기간을 지정해 주세요."
-        : "여러 결산기의 원문이 있습니다. 질문에 결산 연도나 기수를 넣어 주세요."}</p>}
-      {treasury && trace.state === "evidence" && Boolean(trace.unavailable?.length) &&
+      {trace.state === "ambiguous_period" && <p>{kind === "dividend"
+        ? "여러 결산기의 원문이 있습니다. 질문에 결산 연도나 기수를 넣어 주세요."
+        : "질문에 보고기간 또는 접수번호를 넣어 주세요."}</p>}
+      {kind !== "dividend" && trace.state === "evidence" && Boolean(trace.unavailable?.length) &&
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
       {trace.passages.length > 0 && <>
         <p>검색 후보 {trace.passages.length}개 · 선택 문맥 {trace.passages.filter(passage => passage.selected).length}개</p>
@@ -110,9 +118,11 @@ export default function DisclosureSearchTrace({question, asOf, treasury = false}
               const links = rowLinks(passage);
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
-              <td>{passage.company}<small>{treasury ? `${passage.periodEnd} · ${passage.report}`
-                : `${passage.periodEnd.slice(0, 4)}년 결산 · ${roleLabel[passage.filingRole ?? ""]}`}</small></td>
-              <td><time dateTime={passage.publishedOn}>{passage.publishedOn}</time><small>{passage.receipt}</small></td>
+              <td>{passage.company}<small>{kind === "dividend"
+                ? `${passage.periodEnd?.slice(0, 4)}년 결산 · ${roleLabel[passage.filingRole ?? ""]}`
+                : [passage.periodEnd, passage.report].filter(Boolean).join(" · ")}</small></td>
+              <td><time dateTime={passage.publishedOn}>{passage.publishedOn}</time><small>{passage.receipt}</small>
+                {passage.revision && passage.revision !== passage.receipt && <small>대조 접수 {passage.revision}</small>}</td>
               <td><EvidenceToggle label="원문 근거 보기" preview={{
                 title: passage.title, location: `원문 행 ${passage.locations.length}개`,
                 note: {label: "원문 발췌", text: passage.text}, verifiedDartRow: links.size > 0,

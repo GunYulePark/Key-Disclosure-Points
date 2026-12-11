@@ -83,9 +83,10 @@ export async function loadDividendSearch(filename = store.path) {
   const {corpus, fingerprint, close, forQuery} = await store.open(filename);
   const byId = new Map(corpus.chunks.map(chunk => [chunk.id, chunk]));
   return {checkedThrough: corpus.checkedThrough, fingerprint, close, async search(payload) {
-    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf'].includes(key)) ||
+    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf','issuer'].includes(key)) ||
         typeof payload.question !== 'string' || !text(payload.question.trim(), 450) ||
-        (payload.asOf !== undefined && !date(payload.asOf))) {
+        (payload.asOf !== undefined && !date(payload.asOf)) ||
+        (payload.issuer !== undefined && !Object.hasOwn(issuerIds,payload.issuer))) {
       throw new Error('invalid_dividend_query');
     }
     const question = payload.question.trim();
@@ -97,6 +98,7 @@ export async function loadDividendSearch(filename = store.path) {
     if (!scope.issuers.length && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(question)) {
       scope.issuers = Object.keys(issuerIds);
     }
+    if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
     const summary = {fingerprint, checkedThrough: corpus.checkedThrough, asOf, scope};
     if (!scope.issuers.length || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
       return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};

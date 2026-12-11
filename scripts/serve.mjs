@@ -11,35 +11,39 @@ const port=requestedPort?Number(requestedPort.slice('--port='.length)):mergerRag
 if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Use a local port from 1024 to 65535.');
 const handlePilot=mergerRag?(await import('./merger-rag/http.mjs')).mergerRagHandler('http://127.0.0.1:'+port):null;
 const revisionSnapshot=fileURLToPath(new URL('../.local/revision-review/snapshot.json',import.meta.url));
-let dividendSearch;
-let treasurySearch;
+const localSearchHandlers=new Map();
+const localSearchFactories={
+ dividend:async()=>(await import('./merger-rag/dividend-http.mjs')).dividendSearchHandler(port),
+ treasury:async()=>{
+  const [{localSearchHandler},{loadTreasurySearch,treasuryIndexFile}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/treasury-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'treasury',indexFile:treasuryIndexFile,loadSearch:loadTreasurySearch});
+ },
+ revision:async()=>{
+  const [{localSearchHandler},{loadRevisionSearch,revisionIndexFile}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/revision-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'revision',indexFile:revisionIndexFile,loadSearch:loadRevisionSearch});
+ },
+};
 http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
  if(handlePilot&&await handlePilot(req,res,pathname))return;
  if(pathname==='/'){res.writeHead(302,{Location:base});res.end();return;}
  if(!pathname.startsWith(base)){res.writeHead(404);res.end();return;}
- if(devPreview&&pathname===base+'api/dividend-search'){
-  try{
-   dividendSearch??=(await import('./merger-rag/dividend-http.mjs')).dividendSearchHandler(port);
-   await dividendSearch(req,res);
-  }catch{
-   res.writeHead(503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
-   res.end(JSON.stringify({error:'local_dividend_index_unavailable'}));
+ const search=devPreview&&/^api\/(dividend|treasury|revision)-search$/.exec(pathname.slice(base.length));
+ if(search){
+  const name=search[1];
+  if(!localSearchHandlers.has(name)){
+   const creation=localSearchFactories[name]().catch(error=>{localSearchHandlers.delete(name);throw error;});
+   localSearchHandlers.set(name,creation);
   }
-  return;
- }
- if(devPreview&&pathname===base+'api/treasury-search'){
   try{
-   if(!treasurySearch){
-    const [{localSearchHandler},{loadTreasurySearch,treasuryIndexFile}]=await Promise.all([
-     import('./merger-rag/local-search-http.mjs'),import('./merger-rag/treasury-index.mjs'),
-    ]);
-    treasurySearch??=localSearchHandler(port,{name:'treasury',indexFile:treasuryIndexFile,loadSearch:loadTreasurySearch});
-   }
-   await treasurySearch(req,res);
+   await (await localSearchHandlers.get(name))(req,res);
   }catch{
    res.writeHead(503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
-   res.end(JSON.stringify({error:'local_treasury_index_unavailable'}));
+   res.end(JSON.stringify({error:'local_'+name+'_index_unavailable'}));
   }
   return;
  }

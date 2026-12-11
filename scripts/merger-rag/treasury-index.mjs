@@ -141,9 +141,10 @@ export async function loadTreasurySearch(filename = treasuryIndexFile) {
   const {corpus, fingerprint, close, forQuery} = await store.open(filename);
   const byId = new Map(corpus.chunks.map(chunk => [chunk.id, chunk]));
   return {close, async search(payload, {diagnostics = false} = {}) {
-    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf'].includes(key)) ||
+    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf','issuer'].includes(key)) ||
         typeof payload.question !== 'string' || !text(payload.question.trim(), 450) ||
-        (payload.asOf !== undefined && !date(payload.asOf))) throw new Error('invalid_treasury_query');
+        (payload.asOf !== undefined && !date(payload.asOf)) ||
+        (payload.issuer !== undefined && !Object.hasOwn(issuers,payload.issuer))) throw new Error('invalid_treasury_query');
     const cutoff = disclosureCutoff(payload.question.normalize('NFKC').trim());
     if (cutoff.state === 'ambiguous' || cutoff.state === 'invalid' ||
         (cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf)) throw new Error('invalid_treasury_query');
@@ -151,6 +152,7 @@ export async function loadTreasurySearch(filename = treasuryIndexFile) {
     const scope = disclosureQueryScope(question);
     const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? corpus.checkedThrough;
     if (!scope.issuers.length && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(question)) scope.issuers = Object.keys(issuers);
+    if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
     const summary = {fingerprint, checkedThrough:corpus.checkedThrough, asOf, scope};
     if (!scope.issuers.length || /툴젠|JW\s*중외|녹십자|한미\s*약품|종근당\s*(?:바이오|건강)/iu.test(question) ||
         !/자기\s*주식|자사주|교환\s*사채|교환권/u.test(question)) {

@@ -1,0 +1,185 @@
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {candidateLimit} from './disclosure-hybrid.mjs';
+import {disclosureQueryScope} from './disclosure-query-scope.mjs';
+import {allocateEvidence} from './disclosure-version-rows.mjs';
+import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
+import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
+
+const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
+const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
+  'treasury_body','separate_note','related_date','planned_end']);
+const roles = {
+  correction_table:'정정사항', previous_body:'직전 공시 본문', corrected_body:'정정 공시 본문',
+  related_date:'관련 공시 제출일', planned_end:'투자 종료 예정일',
+};
+const keys = new Set(['id','company','stockCode','corporationCode','revision','revisionOn','family','receipt','publishedOn',
+  'periodEnd','title','field','role','url','sha256','text','xpath','rowUrl','confirmedChange']);
+const errors = ['invalid_public_revision_corpus','invalid_public_revision_chunk','conflicting_public_revision_receipt'];
+const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+const text = (value, limit) => typeof value === 'string' && value.length > 0 && value.length <= limit;
+const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const receipt = value => typeof value === 'string' && /^\d{14}$/.test(value);
+const day = value => value.slice(0,8).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+
+function officialViewer(link, number) {
+  try {
+    const url = new URL(link);
+    const allowed = ['rcpNo','dcmNo','eleId','offset','length','dtd'];
+    return url.origin === 'https://dart.fss.or.kr' && url.pathname === '/report/viewer.do' &&
+      !url.username && !url.password && !url.hash && [...url.searchParams].length === allowed.length &&
+      allowed.every(key => url.searchParams.getAll(key).length === 1) &&
+      url.searchParams.get('rcpNo') === number && /^\d+$/.test(url.searchParams.get('dcmNo') ?? '') &&
+      ['HTML','dart4.xsd'].includes(url.searchParams.get('dtd'));
+  } catch {
+    return false;
+  }
+}
+
+export function validateRevisionCorpus(corpus) {
+  if (!object(corpus) || Object.keys(corpus).some(key => !['schemaVersion','kind','checkedThrough','chunks'].includes(key)) ||
+      corpus.schemaVersion !== 1 || corpus.kind !== 'public-revision-rows' || !date(corpus.checkedThrough) ||
+      !Array.isArray(corpus.chunks) || !corpus.chunks.length || corpus.chunks.length > 1500) throw new Error(errors[0]);
+  const ids = new Set();
+  const lineage = new Map();
+  for (const row of corpus.chunks) {
+    const issuer = object(row) && Object.hasOwn(issuers,row.company) && issuers[row.company];
+    if (!issuer || Object.keys(row).some(key => !keys.has(key)) || !/^[a-f\d]{24}$/.test(row.id) || ids.has(row.id) ||
+        row.stockCode !== issuer[0] || row.corporationCode !== issuer[1] ||
+        ![row.revision,row.family,row.receipt].every(receipt) || row.family === row.revision ||
+        !date(row.revisionOn) || row.revisionOn !== day(row.revision) || row.revisionOn > corpus.checkedThrough ||
+        !date(row.publishedOn) || row.publishedOn !== day(row.receipt) || row.publishedOn > row.revisionOn ||
+        day(row.family) > row.publishedOn || (row.periodEnd !== null && (!date(row.periodEnd) || row.periodEnd >= row.publishedOn)) ||
+        !fields.has(row.field) || !Object.hasOwn(roles,row.role) || !officialViewer(row.url,row.receipt) ||
+        (row.role === 'previous_body' ? row.receipt === row.revision : row.receipt !== row.revision) ||
+        !/^[a-f\d]{64}$/.test(row.sha256) || !text(row.xpath,300) || !row.xpath.startsWith('/html/body/') ||
+        !text(row.title,230) || !text(row.text,1800) || typeof row.confirmedChange !== 'boolean' ||
+        (row.rowUrl !== null && (!text(row.rowUrl,1300) || !row.rowUrl.startsWith(row.url + '#') ||
+          !row.rowUrl.includes(':~:text=')))) throw new Error(errors[1]);
+    const family = [row.company,row.family,row.revisionOn,row.periodEnd].join('\0');
+    if (lineage.has(row.revision) && lineage.get(row.revision) !== family) throw new Error(errors[2]);
+    ids.add(row.id);
+    lineage.set(row.revision,family);
+  }
+  return corpus;
+}
+
+const store = localPublicIndex('revision',validateRevisionCorpus,errors);
+export const revisionIndexFile = store.path;
+
+function requestFields(question) {
+  if (/실제.{0,10}(?:준공|투자\s*완료)|(?:준공|투자\s*완료).{0,10}(?:완료일|실제)|(?:항소심|본안).{0,18}(?:실제|최종).{0,8}(?:결과|판결|종료일)/u.test(question)) return [];
+  const found = [];
+  if (/향후\s*대책|대응|(?:일시|본)\s*집행정지|5\s*(?:번|\.)/u.test(question)) found.push('response');
+  if (/영업\s*정지\s*영향|6\s*(?:번|\.)/u.test(question)) found.push('impact');
+  if (/투자\s*금액|투자금/u.test(question)) found.push('investment_amount');
+  if (/자기자본\s*대비|대비.{0,8}비율/u.test(question)) found.push('equity_ratio');
+  if (/증액\s*사유|설비\s*증가|기타\s*투자\s*판단/u.test(question)) found.push('investment_note');
+  if (/자기\s*주식\s*보고서.{0,8}첨부|\[첨부\]\s*자기주식/u.test(question)) found.push('treasury_attachment');
+  if (/자기\s*주식\s*보유현황|주식의\s*총수\s*등/u.test(question)) found.push('treasury_body');
+  if (/주석.{0,8}11|종속기업\s*투자|종속기업.{0,16}관계기업\s*투자/u.test(question)) found.push('separate_note');
+  if (/관련\s*공시.{0,10}제출일/u.test(question)) found.push('related_date');
+  if (/투자.{0,12}종료\s*예정일|투자\s*종료일/u.test(question)) found.push('planned_end');
+  return found;
+}
+
+function requestRoles(question, field) {
+  if (field === 'related_date' || field === 'planned_end') return [field];
+  const correction = /정정\s*(?:표|사항)/u.test(question);
+  const body = /본문/u.test(question);
+  const previous = /직전|최초|이전|앞선|정정\s*전\s*(?:후|본문)/u.test(question);
+  const corrected = !previous || /전\s*후|[·와과]\s*정정|정정\s*(?:후|본문)|수정\s*본문/u.test(question);
+  if (!body) return ['correction_table'];
+  return [...(correction ? ['correction_table'] : []),...(previous ? ['previous_body'] : []),
+    ...(corrected ? ['corrected_body'] : [])];
+}
+
+function restrictRevisions(chunks, scope, question, asOf, requested) {
+  const month = /(?<!\d)(20\d{2})\s*년\s*(1[0-2]|0?[1-9])\s*월\s*(?:공시|정정)/u.exec(question);
+  const wantMonth = month && month[1] + '-' + month[2].padStart(2,'0');
+  const eligible = chunks.filter(row => row.revisionOn <= asOf && row.publishedOn <= asOf &&
+    (!scope.receipts.length || scope.receipts.includes(row.revision)) &&
+    (!scope.issuers.length || scope.issuers.includes(row.company)) &&
+    (!scope.periodEnds.length || row.periodEnd !== null &&
+      (scope.issuerPeriods ? row.periodEnd === scope.issuerPeriods[row.company] : scope.periodEnds.includes(row.periodEnd))) &&
+    (!wantMonth || row.revisionOn.startsWith(wantMonth)));
+  if (scope.receipts.length || !requested.length) return eligible;
+  const available = eligible.filter(row => requested.includes(row.field));
+  if (!available.length) return eligible;
+  const families = new Set(available.map(row => row.family));
+  const matching = eligible.filter(row => families.has(row.family));
+  if (/정정\s*이력|여러\s*판본/u.test(question)) return matching;
+  const latest = new Map();
+  for (const row of matching) {
+    if (row.revision > (latest.get(row.family) ?? '')) latest.set(row.family,row.revision);
+  }
+  return matching.filter(row => latest.get(row.family) === row.revision);
+}
+
+function chooseRows(ranking, rows, question, requested, byId) {
+  const targets = [...new Set(rows.map(row => row.revision))].flatMap(revision =>
+    requested.flatMap(field => requestRoles(question,field).map(role => [revision,field,role].join(':'))));
+  if (!targets.length || targets.length > 12) return {ranking, selected:new Set(), unavailable:targets};
+  const targetSet = new Set(targets);
+  const found = new Set();
+  const hits = new Map(ranking.map(({id}) => {
+    const row = byId.get(id);
+    const slot = [row.revision,row.field,row.role].join(':');
+    if (!targetSet.has(slot)) return [id,[]];
+    found.add(slot);
+    return [id,[{slot}]];
+  }));
+  const supported = targets.filter(slot => found.has(slot));
+  const plan = supported.length ? allocateEvidence(ranking,supported,hits,true) : null;
+  const selected = new Set(plan?.ids);
+  return {ranking:[...ranking.filter(row => selected.has(row.id)),...ranking.filter(row => !selected.has(row.id))],
+    selected, unavailable:plan ? targets.filter(slot => !found.has(slot)) : targets};
+}
+
+export async function loadRevisionSearch(filename = revisionIndexFile) {
+  const {corpus,fingerprint,close,forQuery} = await store.open(filename);
+  const byId = new Map(corpus.chunks.map(chunk => [chunk.id,chunk]));
+  return {close, async search(payload, {diagnostics = false} = {}) {
+    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf','issuer'].includes(key)) ||
+        typeof payload.question !== 'string' || !text(payload.question.trim(),450) ||
+        (payload.asOf !== undefined && !date(payload.asOf)) ||
+        (payload.issuer !== undefined && !Object.hasOwn(issuers,payload.issuer))) throw new Error('invalid_revision_query');
+    const cutoff = disclosureCutoff(payload.question.normalize('NFKC').trim());
+    if (cutoff.state === 'invalid' || cutoff.state === 'ambiguous' ||
+        (cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf)) throw new Error('invalid_revision_query');
+    const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? corpus.checkedThrough;
+    const question = cutoff.text;
+    const scope = disclosureQueryScope(question);
+    if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
+    if (scope.issuers.includes('종근당홀딩스') && /종근당\s*홀딩스(?:가|의|에서).{0,16}자회사/u.test(question)) scope.issuers = ['종근당홀딩스'];
+    const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope};
+    const empty = {contextLimit:0, passages:[]};
+    if ((!scope.issuers.length && !scope.receipts.length) ||
+        /툴젠|JW\s*중외|녹십자|한미\s*약품|종근당\s*(?:바이오|건강)/iu.test(question)) {
+      return {...summary,...empty,state:'out_of_scope'};
+    }
+    const requested = requestFields(question);
+    const matched = restrictRevisions(corpus.chunks,scope,question,asOf,requested);
+    const eligible = /정정\s*(?:표|사항).{0,12}만/u.test(question) && !/본문/u.test(question)
+      ? matched.filter(row => row.role === 'correction_table' && (!requested.length || requested.includes(row.field))) : matched;
+    if (!eligible.length) return {...summary,...empty,state:'no_evidence'};
+    if (!scope.receipts.length && !scope.periodEnds.length && new Set(eligible.map(row => row.family)).size > 1 &&
+        scope.issuers.length < 2) return {...summary,...empty,state:'ambiguous_period'};
+    const rank = await forQuery(question,asOf);
+    const methods = await rank(eligible.map(row => row.id));
+    const {ranking,selected,unavailable} = chooseRows(methods.hybrid,eligible,question,requested,byId);
+    const passages = ranking.slice(0,candidateLimit).map(({id,score},i) => {
+      const row = byId.get(id);
+      return {...row, score, rank:i+1, selected:selected.has(id), report:roles[row.role],
+        locations:[{xpath:row.xpath}], verifiedRows:row.rowUrl ? [{field:row.field, xpath:row.xpath, url:row.rowUrl}] : []};
+    });
+    return {...summary, state:selected.size ? 'evidence' : 'no_verified_fact', contextLimit:selected.size,
+      eligibleCount:eligible.length, unavailable, passages, ...(diagnostics && {methods})};
+  }};
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.length !== 3) throw new Error('Usage: node scripts/merger-rag/revision-index.mjs .local/<public-corpus>.json');
+  console.log(JSON.stringify(await store.write(await localCorpusPath(process.argv[2]))));
+}

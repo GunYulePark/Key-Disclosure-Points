@@ -41,11 +41,12 @@ class RevisionEvidenceTests(unittest.TestCase):
                                 "분기보고서", date(2026, 11, 15), date(2026, 11, 20))
 
     def test_suspension_body_excludes_the_text_repeated_in_the_correction_table(self):
-        raw = """<body><table><tr><td>5.향후대책</td><td>진행</td><td>전</td><td>후</td></tr></table>
+        raw = """<body><table><tr><td>5. 향후대책</td><td>진행</td><td>전</td><td>후</td></tr></table>
         <table><tr><td>5. 향후대책</td><td>후</td></tr><tr><td>6. 영업정지영향</td><td>영향</td></tr></table></body>""".encode()
         rows = suspension_rows(("https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930000001", raw))
         self.assertEqual(rows["5.향후대책"][0], "후")
         self.assertIn("table[2]", rows["5.향후대책"][1]["xpath"])
+        self.assertIn(",-%ED%9B%84", rows["5.향후대책"][1]["url"])
         self.assertEqual(rows["6.영업정지영향"][0], "영향")
         self.assertIn("table[2]", rows["6.영업정지영향"][1]["xpath"])
 

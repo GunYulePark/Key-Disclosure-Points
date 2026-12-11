@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope} from "./EvidencePreview";
 import {RevisionEvidence} from "./FilingRevisionReview";
+import DisclosureSearchTrace from "./DisclosureSearchTrace";
 import {findRevisionEvidence, loadRevisionSnapshot, revisionCompanyNames, revisionReviewHref,
   type RevisionEvidenceQuery, type RevisionSnapshot} from "./revision-review";
 
@@ -48,6 +49,8 @@ export default function RevisionChatAnswer({question, query}: {question: string;
         {selected.periodEnd && <p>보고기간 말 <time dateTime={selected.periodEnd}>{selected.periodEnd}</time></p>}
         <RevisionEvidence item={selected}/>
         <a href={revisionReviewHref({receipt: selected.receipt, company: selected.company, asOf: query.asOf})}>이 정정 접수의 검토 기록 열기</a>
+        <DisclosureSearchTrace question={query.receipt ? question : question + " " + selected.receipt}
+          asOf={query.asOf} issuer={revisionCompanyNames[selected.company]} kind="revision"/>
       </section></EvidencePreviewScope>}
     </article>
   </div>;

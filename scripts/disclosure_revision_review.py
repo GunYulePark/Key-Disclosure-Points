@@ -57,10 +57,25 @@ def row_cells(row):
     return tuple(words(cell) for cell in row.xpath("./th|./td"))
 
 
-def proof(url, raw, node, excerpt, *, anchor=None):
+def proof(url, raw, node, excerpt, *, anchor=None, suffix=None):
     fragment = "#:~:text=" + quote(anchor, safe="").replace("-", "%2D") if anchor else ""
+    if anchor and suffix:
+        fragment += ",-" + quote(suffix, safe="").replace("-", "%2D")
     return {"url": url + fragment, "sha256": sha256(raw).hexdigest(), "xpath": node.getroottree().getpath(node),
             "excerpt": excerpt}
+
+
+def row_anchor(cells, rows):
+    label = cells[0]
+    if sum(label in " ".join(other) for _, other in rows) == 1:
+        return {"anchor": label}
+    if len(cells) < 2:
+        return {}
+    beginning = " ".join(cells[1].split()[:5])
+    if beginning and sum(len(other) > 1 and other[0] == label and other[1].startswith(beginning)
+                         for _, other in rows) == 1:
+        return {"anchor": label, "suffix": beginning}
+    return {}
 
 
 def read_revision_table(raw, url, report, initial_date, revised_date):
@@ -84,7 +99,7 @@ def read_revision_table(raw, url, report, initial_date, revised_date):
     table = header.xpath("ancestor::table[1]")[0]
     return [
         {**dict(zip(columns, cells, strict=True)), "table": proof(url, raw, row, " | ".join(cells),
-                        anchor=cells[0] if sum(cells[0] in " ".join(other) for _, other in rows) == 1 else None)}
+                        **row_anchor(cells, rows))}
         for row, cells in rows if row is not header and len(cells) == len(columns) and
         row.xpath("ancestor::table[1]")[0] is table and all(cells)
     ]
@@ -348,8 +363,7 @@ def suspension_rows(body):
         if not row:
             continue
         node, cells = row
-        anchor = cells[0] if sum(cells[0] in " ".join(other) for _, other in rows) == 1 else None
-        result[field] = (cells[1], {**proof(url, raw, node, cells[1][:150], anchor=anchor),
+        result[field] = (cells[1], {**proof(url, raw, node, cells[1][:150], **row_anchor(cells, rows)),
                                    "hasBody": True, "tableRows": 1})
     return result
 

@@ -1,0 +1,153 @@
+"""Reopen pinned public correction rows for the local search index."""
+from __future__ import annotations
+
+import argparse
+from datetime import date
+from hashlib import sha256
+import json
+from urllib.parse import parse_qs, urldefrag, urlsplit
+
+from check_rag_parsing import local_path
+from collector import COMPANIES, fetch, write_json
+from disclosure_revision_review import parse_html, row_cells, words
+from treasury_holdings import compact
+
+STOCK_CODES = {"ckd": "185750", "hold": "001630", "kb": "214390"}
+FIELDS = {
+    ("business_suspension", "5.향후대책"): "response",
+    ("business_suspension", "6.영업정지영향"): "impact",
+    ("facility_investment", "2.투자내역-투자금액(원)"): "investment_amount",
+    ("facility_investment", "2.투자내역-자기자본대비(%)"): "equity_ratio",
+    ("facility_investment", "7.기타투자판단에참고할사항"): "investment_note",
+    ("treasury_attachment", "[첨부]자기주식보고서"): "treasury_attachment",
+    ("treasury_body", "I.회사의개요-4.주식의총수등"): "treasury_body",
+}
+ROLES = {"previous_body": "직전 공시 본문", "corrected_body": "정정 공시 본문", "correction_table": "정정사항",
+         "related_date": "정정 관련 공시 제출일", "planned_end": "투자 종료 예정일"}
+
+
+def field_key(change):
+    if change.get("scope") == "separate_financial_notes":
+        return "separate_note"
+    return FIELDS.get((change.get("scope"), compact(change["field"])))
+
+
+def receipt_date(receipt):
+    if len(receipt) != 14 or not receipt.isascii() or not receipt.isdigit():
+        raise ValueError("revision_search_bad_receipt")
+    return date(int(receipt[:4]), int(receipt[4:6]), int(receipt[6:8])).isoformat()
+
+
+def verify_source(source, expected_receipt, cache, documents, refresh):
+    url, fragment = urldefrag(source["url"])
+    parsed = urlsplit(url)
+    ids = parse_qs(parsed.query)
+    if (parsed.scheme != "https" or parsed.netloc != "dart.fss.or.kr" or parsed.path != "/report/viewer.do"
+            or ids.get("rcpNo") != [expected_receipt] or len(ids.get("dcmNo", [])) != 1
+            or len(source["sha256"]) != 64 or any(char not in "0123456789abcdef" for char in source["sha256"])
+            or not source["xpath"].startswith("/html/body/")):
+        raise ValueError("revision_search_unapproved_source")
+    key = url, source["sha256"]
+    if key not in documents:
+        local = cache / (source["sha256"] + ".html")
+        raw = fetch(url, allowed={"dart.fss.or.kr"}) if refresh else local.read_bytes()
+        if sha256(raw).hexdigest() != source["sha256"]:
+            raise ValueError("revision_search_original_changed")
+        if refresh:
+            local.write_bytes(raw)
+        documents[key] = parse_html(raw)
+    rows = documents[key].xpath(source["xpath"])
+    if len(rows) != 1 or not words(rows[0]):
+        raise ValueError("revision_search_original_location_missing")
+    return rows[0], url, fragment
+
+
+def table_parts(node, change):
+    cells = row_cells(node)
+    if (len(cells) < 3 or compact(cells[0]) != compact(change["field"]) or
+            compact(cells[-2]) != compact(change["before"]) or compact(cells[-1]) != compact(change["after"])):
+        raise ValueError("revision_search_comparison_columns_changed")
+    return (cells[0], "정정 전 " + cells[-2], "정정 후 " + cells[-1])
+
+
+def chunk(item, field, role, source, receipt, node, url, fragment, change=None):
+    if role == "correction_table":
+        lines = table_parts(node, change)
+    elif source.get("hasBody") and node.tag == "p" and field == "separate_note":
+        lines = (words(node), source["excerpt"])
+    else:
+        cells = row_cells(node) if node.tag == "tr" else ()
+        lines = (" | ".join(cells) if cells else words(node),)
+        if not cells and compact(source["excerpt"]) not in compact(words(node)):
+            raise ValueError("revision_search_paragraph_excerpt_mismatch")
+    body = "\n".join(lines)
+    company, corporation_code = COMPANIES[item["company"]]
+    parts = [item["receipt"], field, role, url, source["sha256"], source["xpath"]]
+    ident = sha256("\0".join(parts).encode()).hexdigest()[:24]
+    xpath = source["xpath"]
+    return {
+        "id": ident, "company": company, "stockCode": STOCK_CODES[item["company"]], "corporationCode": corporation_code,
+        "revision": item["receipt"], "revisionOn": item["publishedOn"], "family": item["evidence"]["initialReceipt"],
+        "receipt": receipt, "publishedOn": receipt_date(receipt), "periodEnd": item["periodEnd"],
+        "title": company + " " + item["title"] + " · " + ROLES[role],
+        "field": field, "role": role, "url": url, "sha256": source["sha256"],
+        "text": body, "xpath": xpath,
+        "rowUrl": url + "#" + fragment if ":~:text=" in fragment else None,
+        "confirmedChange": change["state"] != "unconfirmed" if change else False,
+    }
+
+
+def build_corpus(snapshot, cache, refresh):
+    if snapshot.get("schemaVersion") != 1 or snapshot.get("failures"):
+        raise ValueError("revision_search_requires_complete_collection")
+    if refresh:
+        cache.mkdir(parents=True, exist_ok=True)
+    documents, result = {}, []
+    through = date.fromisoformat(snapshot["through"]).isoformat()
+    for item in snapshot["items"]:
+        revision = item["receipt"]
+        if item["publishedOn"] != receipt_date(revision) or item["publishedOn"] > through:
+            raise ValueError("revision_search_receipt_outside_coverage")
+        initial = item["evidence"]["initialReceipt"]
+        prior = item["evidence"].get("prior", {}).get("receipt", initial)
+        if receipt_date(initial) > receipt_date(prior) or receipt_date(prior) > receipt_date(revision):
+            raise ValueError("revision_search_unordered_family")
+        for change in item["evidence"]["changes"]:
+            field = field_key(change)
+            if not field:
+                continue
+            for role, proof, receipt in (
+                ("correction_table", change["table"], revision),
+                ("previous_body", change.get("initialBody"), prior),
+                ("corrected_body", change.get("correctedBody"), revision),
+            ):
+                if proof:
+                    node, url, fragment = verify_source(proof, receipt, cache, documents, refresh)
+                    result.append(chunk(item, field, role, proof, receipt, node, url, fragment, change))
+        for slot, role in (("referenceDateMismatch", "related_date"), ("investmentDeadline", "planned_end")):
+            if evidence := item["evidence"].get(slot):
+                source = evidence["source"]
+                node, url, fragment = verify_source(source, revision, cache, documents, refresh)
+                if evidence["date"] not in words(node):
+                    raise ValueError("revision_search_date_not_in_original")
+                result.append(chunk(item, role, role, source, revision, node, url, fragment))
+    if len({row["id"] for row in result}) != len(result):
+        raise ValueError("duplicate_revision_search_chunk")
+    return {"schemaVersion": 1, "kind": "public-revision-rows", "checkedThrough": through, "chunks": result}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=local_path)
+    parser.add_argument("--cache", type=local_path, required=True)
+    parser.add_argument("--output", type=local_path, required=True)
+    parser.add_argument("--refresh", action="store_true")
+    args = parser.parse_args()
+    snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
+    corpus = build_corpus(snapshot, args.cache, args.refresh)
+    write_json(args.output, corpus)
+    print(f"Verified {len(corpus['chunks'])} chunks from {len(snapshot['items'])} correction receipts")
+
+
+if __name__ == "__main__":
+    main()
