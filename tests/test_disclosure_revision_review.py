@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError, parse_filings
-from disclosure_revision_review import find_separate_note, note_signal, read_revision_table, scan
+from disclosure_revision_review import find_separate_note, note_signal, read_revision_table, scan, suspension_rows
 
 
 @unittest.skipUnless(find_spec("lxml"), "requires lxml for HTML position verification")
@@ -39,6 +39,15 @@ class RevisionEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "correction_original_mismatch"):
             read_revision_table(raw, "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261120000001",
                                 "분기보고서", date(2026, 11, 15), date(2026, 11, 20))
+
+    def test_suspension_body_excludes_the_text_repeated_in_the_correction_table(self):
+        raw = """<body><table><tr><td>5.향후대책</td><td>진행</td><td>전</td><td>후</td></tr></table>
+        <table><tr><td>5. 향후대책</td><td>후</td></tr><tr><td>6. 영업정지영향</td><td>영향</td></tr></table></body>""".encode()
+        rows = suspension_rows(("https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930000001", raw))
+        self.assertEqual(rows["5.향후대책"][0], "후")
+        self.assertIn("table[2]", rows["5.향후대책"][1]["xpath"])
+        self.assertEqual(rows["6.영업정지영향"][0], "영향")
+        self.assertIn("table[2]", rows["6.영업정지영향"][1]["xpath"])
 
 
 class SnapshotRetentionTests(unittest.TestCase):

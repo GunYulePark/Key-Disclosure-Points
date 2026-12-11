@@ -9,18 +9,30 @@ from hashlib import sha256
 import json
 import os
 import re
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
 from check_rag_parsing import local_path
 from collector import COMPANIES, KST, CollectionError, collect_filings, decode, fetch, merge_filings, write_json
 from dart_sections import nodes, viewer_url
+from dividend_candidates import content_sources
 from dividend_review_rows import unique
 from treasury_attachment_review import FilingMenus, REGULAR_REPORT, option_values, read_listing, report_url
 from treasury_holdings import DATE, compact, dates
 
-CORRECTION_COLUMNS = ("항목", "정정요구ㆍ명령관련여부", "정정사유", "정정전", "정정후")
+CORRECTION_COLUMNS = {
+    ("항목", "정정요구ㆍ명령관련여부", "정정사유", "정정전", "정정후"): ("field", "order", "reason", "before", "after"),
+    ("항목", "정정사유", "정정전", "정정후"): ("field", "reason", "before", "after"),
+}
 SEPARATE_NOTE = re.compile(r"^5\.재무제표주석[‐‑–—-](\d+)\.(.+)$")
 NOTE_TITLES = {"종속기업투자": "종속기업및관계기업투자"}
+SUSPENSION_REPORT = "주요사항보고서(영업정지)"
+SUSPENSION_TITLES = {
+    "[기재정정]" + SUSPENSION_REPORT: "own",
+    "[기재정정]" + SUSPENSION_REPORT + "(자회사의주요경영사항)": "subsidiary",
+}
+SUSPENSION_FIELDS = {"5.향후대책", "6.영업정지영향"}
+ATTACHMENT_FIELD = "[첨부]자기주식보고서"
+TREASURY_FIELD = "I.회사의개요-4.주식의총수등"
 
 
 def parse_html(raw):
@@ -56,18 +68,19 @@ def read_revision_table(raw, url, report, initial_date, revised_date):
     rows = [(row, row_cells(row)) for row in root.xpath("//tr[not(.//tr)]")]
     target = unique(cells for _, cells in rows if cells and compact(cells[0]).startswith("1.정정대상공시서류:"))
     first = unique(cells for _, cells in rows if cells and compact(cells[0]).startswith("2.정정대상공시서류의최초제출일:"))
-    if not target or target[-1] != report or not first or dates(DATE, first[-1]) != [initial_date.isoformat()]:
+    report_names = {report, "주요사항보고(영업정지)"} if report == SUSPENSION_REPORT else {report}
+    if not target or compact(target[-1]) not in report_names or not first or dates(DATE, first[-1]) != [initial_date.isoformat()]:
         raise ValueError("correction_original_mismatch")
-    headings = tuple(compact(value) for value in CORRECTION_COLUMNS)
-    header = unique(row for row, cells in rows if tuple(map(compact, cells)) == headings)
-    if header is None:
+    layout = unique((row, CORRECTION_COLUMNS[headings]) for row, cells in rows
+                    if (headings := tuple(map(compact, cells))) in CORRECTION_COLUMNS)
+    if layout is None:
         raise ValueError("correction_comparison_table_unverified")
+    header, columns = layout
     table = header.xpath("ancestor::table[1]")[0]
     return [
-        {"field": cells[0], "order": cells[1], "reason": cells[2], "before": cells[3], "after": cells[4],
-         "table": proof(url, raw, row, " | ".join(cells),
+        {**dict(zip(columns, cells, strict=True)), "table": proof(url, raw, row, " | ".join(cells),
                         anchor=cells[0] if sum(cells[0] in " ".join(other) for _, other in rows) == 1 else None)}
-        for row, cells in rows if row is not header and len(cells) == len(headings) and
+        for row, cells in rows if row is not header and len(cells) == len(columns) and
         row.xpath("ancestor::table[1]")[0] is table and all(cells)
     ]
 
@@ -120,17 +133,124 @@ def note_signal(section, request):
             **proof(url, raw, after, excerpt, anchor=excerpt if len(excerpt) <= 140 else None)}
 
 
-def enrich_rows(rows, initial_sections, corrected_sections, request):
+def attachment_menu(filing, excerpt):
+    root = parse_html(filing["raw"])
+    menu = unique(root.xpath("//select[@id='att']"))
+    return proof(filing["url"], filing["raw"], menu, excerpt) if menu is not None else None
+
+
+def attached_document(entry, expected_original, request):
+    link = urlsplit(entry["url"])
+    query = parse_qs(link.query)
+    [document] = query.get("dcmNo", [])
+    if query.get("rcpNo") != [expected_original]:
+        return None
+    main = request(entry["url"])
+    compatible = unique(node for node in nodes(decode(main)) if node["rcpNo"] == expected_original and
+                        node["dcmNo"] == document and compact(node["text"]) == "자기주식보고서")
+    if not compatible:
+        return None
+    url = viewer_url(compatible)
+    raw = request(url)
+    root = parse_html(raw)
+    image = unique(node for node in root.xpath("//img[@src]") if "자기주식보고서" in compact(node.get("alt", "")))
+    if image is None:
+        return None
+    asset = urljoin(url, image.get("src"))
+    parsed = urlsplit(asset)
+    if (parsed.scheme != "https" or parsed.netloc != "dart.fss.or.kr" or parsed.path != "/report/download.do" or
+            parse_qs(parsed.query).get("dcmNo") != [document]):
+        return None
+    data = request(asset)
+    if not data.startswith(b"\xff\xd8\xff") or not data.endswith(b"\xff\xd9"):
+        return None
+    return {"viewer": proof(url, raw, image, image.get("alt")), "assetUrl": asset,
+            "assetSha256": sha256(data).hexdigest()}
+
+
+def verify_attachment(item, pair, request):
+    first, now, versions = pair["initial"], pair["current"], pair["versions"]
+    first_day = versions[first["receipt"]].isoformat()
+    current_day = versions[now["receipt"]].isoformat()
+    backup = {"state": "unconfirmed", "scope": "treasury_attachment", **item}
+    if first["files"] is None or now["files"] is None:
+        return backup
+    before_visible = [file for file in first["files"] if file["postedOn"] <= first_day]
+    before_count = len(before_visible)
+    initial = attachment_menu(first, f"{first_day}까지 공개된 자기주식보고서 첨부 항목 {before_count}개")
+    available = [file for file in now["files"] if file["postedOn"] <= current_day]
+    current = attachment_menu(now, f"{current_day}까지 공개된 자기주식보고서 첨부 항목 {len(available)}개")
+    if not initial or not current:
+        return backup
+    attachments = {"initialMenu": initial, "currentMenu": current, "initialCount": before_count, "currentCount": len(available)}
+    if not available:
+        return {**backup, "attachment": attachments}
+    newest = max(file["postedOn"] for file in available)
+    entry = unique(file for file in available if file["postedOn"] == newest)
+    if not entry:
+        return {**backup, "attachment": attachments}
+    try:
+        document = attached_document(entry, first["receipt"], request)
+    except (CollectionError, ValueError):
+        document = None
+    same_day = sum(day.isoformat() == newest for day in versions.values()) > 1
+    attachment_confirmed = (not before_count and len(available) == 1 and newest > first_day and newest == current_day and
+                            not same_day and compact(item["after"]).endswith("첨부") and
+                            not compact(item["after"]).endswith("미첨부") and document is not None)
+    return {**backup, "state": "verified_attachment" if attachment_confirmed else "unconfirmed",
+            "attachment": {**attachments, "postedOn": newest, "sameDayAmbiguous": same_day, **(document or {})}}
+
+
+def company_stock_section(sections):
+    chapter = unique(node for node in sections if compact(node["text"]) == "I.회사의개요")
+    if chapter is None:
+        return None
+    start, length = int(chapter["offset"]), int(chapter["length"])
+    return unique(node for node in sections if compact(node["text"]) == "4.주식의총수등" and
+                  node["dcmNo"] == chapter["dcmNo"] and start < int(node["offset"]) and
+                  int(node["offset"]) + int(node["length"]) <= start + length)
+
+
+def stock_section_proof(sections, request):
+    section = company_stock_section(sections)
+    if not section:
+        return None
+    url = viewer_url(section)
+    raw = request(url)
+    root = parse_html(raw)
+    title = unique(node for node in root.xpath("./body/p") if compact(words(node)) == "4.주식의총수등")
+    if title is None:
+        return None
+    return {**proof(url, raw, title, words(title), anchor=words(title)), "hasBody": True, "tableRows": 0}
+
+
+def reachable(read):
+    try:
+        return read()
+    except (CollectionError, ValueError):
+        return None
+
+
+def enrich_rows(rows, initial_sections, corrected_sections, pair, request):
     for item in rows:
-        match = SEPARATE_NOTE.fullmatch(compact(item["field"]))
+        field = compact(item["field"])
+        if field == ATTACHMENT_FIELD:
+            yield verify_attachment(item, pair, request)
+            continue
+        if field == TREASURY_FIELD:
+            yield {**item, "state": "unconfirmed", "scope": "treasury_body",
+                   "initialBody": reachable(lambda: stock_section_proof(initial_sections, request)),
+                   "correctedBody": reachable(lambda: stock_section_proof(corrected_sections, request))}
+            continue
+        match = SEPARATE_NOTE.fullmatch(field)
         if not match:
             yield {**item, "state": "unconfirmed"}
             continue
         number, title = match.groups()
         first = find_separate_note(initial_sections, number, title)
         updated = find_separate_note(corrected_sections, number, title)
-        previous = note_signal(first, request) if first else None
-        current = note_signal(updated, request) if updated else None
+        previous = reachable(lambda: note_signal(first, request)) if first else None
+        current = reachable(lambda: note_signal(updated, request)) if updated else None
         insertion = (compact(item["before"]) == "내용미기재" and compact(item["after"]) == "내용기재" and
                      previous is not None and current is not None and
                      not previous["hasBody"] and current["hasBody"])
@@ -138,20 +258,25 @@ def enrich_rows(rows, initial_sections, corrected_sections, request):
                "scope": "separate_financial_notes", "initialBody": previous, "correctedBody": current}
 
 
-def enrich_candidate(candidate, through, request):
+def candidate_kind(title, company):
+    report = REGULAR_REPORT.fullmatch(title)
+    if report and report[1] == "기재정정":
+        return "regular"
+    ownership = SUSPENSION_TITLES.get(compact(title))
+    if (ownership == "own" and company == "kb") or (ownership == "subsidiary" and company == "hold"):
+        return ownership
+    return None
+
+
+def filing_pair(candidate, report, through, request):
     receipt = candidate["receipt_no"]
-    match = REGULAR_REPORT.fullmatch(candidate["title"])
-    if not match or match[1] != "기재정정" or "철" in candidate.get("after", {}).get("remarks", ""):
-        raise ValueError("not_a_supported_regular_correction")
-    if not re.fullmatch(r"\d{14}", receipt):
+    if not re.fullmatch(r"\d{14}", receipt) or "철" in candidate.get("after", {}).get("remarks", ""):
         raise ValueError("invalid_receipt")
-    report, year, month = match[2], int(match[3]), int(match[4])
-    period_end = date(year, month, monthrange(year, month)[1])
     issuer = COMPANIES[candidate["company_id"]][0]
     current_url = report_url(receipt)
     current_raw = request(current_url)
-    versions, _, _ = read_listing(current_raw, receipt, issuer, report)
-    if versions[receipt].isoformat() != candidate["date"] or not period_end <= versions[receipt] <= through:
+    versions, current_files, _ = read_listing(current_raw, receipt, issuer, report)
+    if versions[receipt].isoformat() != candidate["date"] or versions[receipt] > through:
         raise ValueError("unexpected_correction_publication_date")
     menu = FilingMenus(decode(current_raw)).menus["family"]
     visible = [option_values(attrs, label) for attrs, label in menu]
@@ -161,27 +286,145 @@ def enrich_candidate(candidate, through, request):
         raise ValueError("filing_original_unconfirmed")
     initial_url = report_url(first)
     initial_raw = request(initial_url)
-    paired_versions, _, _ = read_listing(initial_raw, first, issuer, report)
+    paired_versions, initial_files, _ = read_listing(initial_raw, first, issuer, report)
     if paired_versions != versions:
         raise ValueError("filing_families_disagree")
-    initial, initial_sections = read_source(initial_url, initial_raw, first, report, period_end, request)
-    updated, updated_sections = read_source(current_url, current_raw, receipt, report, period_end, request)
+    return {"initial": {"receipt": first, "url": initial_url, "raw": initial_raw, "files": initial_files},
+            "current": {"receipt": receipt, "url": current_url, "raw": current_raw, "files": current_files},
+            "versions": versions}
+
+
+def regular_evidence(pair, report, period_end, request):
+    first, now = pair["initial"], pair["current"]
+    versions = pair["versions"]
+    if period_end > versions[first["receipt"]]:
+        raise ValueError("unexpected_original_publication_date")
+    initial, initial_sections = read_source(first["url"], first["raw"], first["receipt"], report, period_end, request)
+    updated, updated_sections = read_source(now["url"], now["raw"], now["receipt"], report, period_end, request)
     correction = unique(node for node in updated_sections if compact(node["text"]) == "정정신고(보고)")
     if not correction:
         raise ValueError("correction_statement_unavailable")
     url = viewer_url(correction)
     raw = request(url)
-    rows = read_revision_table(raw, url, report, versions[first], versions[receipt])
+    rows = read_revision_table(raw, url, report, versions[first["receipt"]], versions[now["receipt"]])
     if not rows:
         raise ValueError("correction_rows_unavailable")
-    changes = list(enrich_rows(rows, initial_sections, updated_sections, request))
-    evidence = {"initialReceipt": first, "initial": initial, "updated": updated, "changes": changes}
-    fingerprint_material = {"initial": first, "corrected": receipt, "changes": changes}
+    changes = list(enrich_rows(rows, initial_sections, updated_sections, pair, request))
+    return {"initialReceipt": first["receipt"], "initial": initial, "updated": updated, "changes": changes}
+
+
+def suspension_content(filing, request):
+    receipt = filing["receipt"]
+    page = decode(filing["raw"])
+    legacy = content_sources(page, receipt, "revision")
+    if legacy:
+        if len(legacy) != 1:
+            raise ValueError("ambiguous_event_sections")
+        body = request(legacy[0])
+        return (legacy[0], body), (legacy[0], body)
+    sections = [node for node in nodes(page) if node["rcpNo"] == receipt]
+    body = unique(node for node in sections if compact(node["text"]) == "영업정지")
+    correction = unique(node for node in sections if compact(node["text"]) == "정정신고(보고)")
+    if not body:
+        raise ValueError("event_body_unavailable")
+    body_url = viewer_url(body)
+    correction_url = viewer_url(correction) if correction else None
+    return (body_url, request(body_url)), ((correction_url, request(correction_url)) if correction_url else None)
+
+
+def suspension_rows(body):
+    url, raw = body
+    root = parse_html(raw)
+    rows = [(row, row_cells(row)) for row in root.xpath("//tr[not(.//tr)]")]
+    result = {}
+    for field in SUSPENSION_FIELDS:
+        row = unique((node, cells) for node, cells in rows if len(cells) == 2 and compact(cells[0]) == field)
+        if not row:
+            continue
+        node, cells = row
+        anchor = cells[0] if sum(cells[0] in " ".join(other) for _, other in rows) == 1 else None
+        result[field] = (cells[1], {**proof(url, raw, node, cells[1][:150], anchor=anchor),
+                                   "hasBody": True, "tableRows": 1})
+    return result
+
+
+def suspension_evidence(pair, candidate, ownership, request):
+    first, now = pair["initial"], pair["current"]
+    versions = pair["versions"]
+    today = versions[now["receipt"]]
+    prior_dates = [day for day in versions.values() if day < today]
+    # A day with multiple possible preceding editions needs an independently verified time.
+    same_day_has_other = sum(day == today for day in versions.values()) > 1
+    prior_receipt = unique(receipt for receipt, day in versions.items() if day == max(prior_dates)) if prior_dates else None
+    preceding = {}
+    prior_version = None
+    if prior_receipt and not same_day_has_other:
+        prior_url = report_url(prior_receipt)
+        prior_raw = request(prior_url)
+        issuer = COMPANIES[candidate["company_id"]][0]
+        earlier_versions, _, _ = read_listing(prior_raw, prior_receipt, issuer, SUSPENSION_REPORT)
+        if earlier_versions == versions:
+            prior_version = {"receipt": prior_receipt, "url": prior_url}
+            prior_body, _ = suspension_content({**prior_version, "raw": prior_raw}, request)
+            preceding = suspension_rows(prior_body)
+    body, statement = suspension_content(now, request)
+    if statement is None:
+        raise ValueError("event_correction_statement_unavailable")
+    document = parse_html(body[1])
+    is_subsidiary = any("자회사인" in words(node) or "자회사의주요경영사항" in compact(words(node))
+                        for node in document.xpath("//p|//tr[not(.//tr)]"))
+    if (ownership == "subsidiary") != is_subsidiary:
+        raise ValueError("event_issuer_scope_mismatch")
+    published = suspension_rows(body)
+    rows = read_revision_table(statement[1], statement[0], SUSPENSION_REPORT, versions[first["receipt"]], today)
+    changes = []
+    for row in rows:
+        field = compact(row["field"])
+        previous, current = preceding.get(field), published.get(field)
+        verified = (previous and current and
+                    compact(previous[0]).rstrip(".") == compact(row["before"]).rstrip(".") and
+                    compact(current[0]).rstrip(".") == compact(row["after"]).rstrip("."))
+        changes.append({**row, "scope": "business_suspension", "state": "verified_update" if verified else "unconfirmed",
+                        "initialBody": previous[1] if previous else None,
+                        "correctedBody": current[1] if current else None})
+    if not changes:
+        raise ValueError("event_correction_rows_unavailable")
+    return {"initialReceipt": first["receipt"], "initial": {"url": first["url"]}, "updated": {"url": now["url"]},
+            **({"subsidiary": "kb"} if ownership == "subsidiary" else {}),
+            "changes": changes, **({"prior": prior_version} if prior_version else {})}
+
+
+def enrich_candidate(candidate, through, request):
+    kind = candidate_kind(candidate["title"], candidate["company_id"])
+    if kind == "regular":
+        match = REGULAR_REPORT.fullmatch(candidate["title"])
+        report, year, month = match[2], int(match[3]), int(match[4])
+        period_end = date(year, month, monthrange(year, month)[1])
+        pair = filing_pair(candidate, report, through, request)
+        evidence = regular_evidence(pair, report, period_end, request)
+    elif kind:
+        period_end = None
+        pair = filing_pair(candidate, SUSPENSION_REPORT, through, request)
+        evidence = suspension_evidence(pair, candidate, kind, request)
+    else:
+        raise ValueError("not_a_supported_correction")
+    receipt = candidate["receipt_no"]
+    changes = evidence["changes"]
+    comparable = []
+    for change in changes:
+        if attachment := change.get("attachment"):
+            # The DART list can accumulate entries published after this review's cutoff.
+            comparable.append({**change, "attachment": {key: value for key, value in attachment.items()
+                                                        if key not in {"initialMenu", "currentMenu"}}})
+        else:
+            comparable.append(change)
+    fingerprint_material = {"initial": evidence["initialReceipt"], "corrected": receipt, "changes": comparable}
     fingerprint = sha256(json.dumps(fingerprint_material, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return {"candidateId": candidate["id"], "receipt": receipt, "company": candidate["company_id"],
-            "title": candidate["title"], "publishedOn": candidate["date"], "periodEnd": period_end.isoformat(),
+            "title": candidate["title"], "publishedOn": candidate["date"], "periodEnd": period_end.isoformat() if period_end else None,
             "evidence": evidence, "fingerprint": fingerprint,
-            "state": "ready" if all(row["state"] == "verified_addition" for row in changes) else "unconfirmed"}
+            "state": "ready" if all(row["state"] in {"verified_addition", "verified_update", "verified_attachment"}
+                                    for row in changes) else "unconfirmed"}
 
 
 def scan(start, through, *, previous, now, request=fetch, companies=COMPANIES):
@@ -194,7 +437,7 @@ def scan(start, through, *, previous, now, request=fetch, companies=COMPANIES):
         except CollectionError as error:
             problems.append({"company": company, "stage": "list", "code": str(error)})
             continue
-        relevant = [row for row in rows if (match := REGULAR_REPORT.fullmatch(row["title"])) and match[1] == "기재정정"]
+        relevant = [row for row in rows if candidate_kind(row["title"], company)]
         _, events = merge_filings([], relevant, now)
         listed += len(events)
         for candidate in events:

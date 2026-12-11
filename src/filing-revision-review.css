@@ -31,6 +31,12 @@
   resize: vertical;
 }
 
+.revision-select {
+  display: grid;
+  gap: .4rem;
+  max-width: 34rem;
+}
+
 .revision-unavailable {
   border-inline-start: 3px solid #986a1b;
   padding-inline-start: 1rem;

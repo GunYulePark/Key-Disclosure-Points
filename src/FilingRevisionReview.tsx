@@ -7,12 +7,13 @@ import "./filing-revision-review.css";
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul",
 });
+const short = (value: string) => value.length > 120 ? value.slice(0, 120) + "…" : value;
 
-function Original({title, original}: {title: string; original?: RevisionSource | null}) {
+function Original({title, original, noteLabel = "원문 발췌"}: {title: string; original?: RevisionSource | null; noteLabel?: string}) {
   if (!original) return <span>미확인</span>;
   return <EvidenceToggle label={title} preview={{
     title, location: original.xpath, verifiedDartRow: true,
-    note: {label: "원문 발췌", text: original.excerpt},
+    note: {label: noteLabel, text: original.excerpt},
     links: [{label: "DART 원문 열기", url: original.url}],
   }}/>;
 }
@@ -45,38 +46,67 @@ function ReviewEntry({item, snapshot, stale}: {item: FilingRevision; snapshot: R
     }
   }
   const currentId = "revision-" + item.receipt;
+  const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
+  const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
+  const holdings = item.receipt === "20261012000414";
   return <article className="revision-entry" aria-labelledby={currentId}>
     <header className="change-header">
       <div>
-        <p>{revisionCompanyNames[item.company]} · 보고 기준일 <time dateTime={item.periodEnd}>{item.periodEnd}</time></p>
+        <p>{revisionCompanyNames[item.company]}{item.evidence.subsidiary && ` · 자회사 ${revisionCompanyNames[item.evidence.subsidiary]}`}{item.periodEnd && <>
+          {" · 보고 기준일 "}<time dateTime={item.periodEnd}>{item.periodEnd}</time>
+        </>}</p>
         <h3 id={currentId}>{item.title}</h3>
       </div>
       <span className="change-status">{label}</span>
     </header>
     <div className="revision-filing-links">
       <a href={item.evidence.initial.url} target="_blank" rel="noreferrer">최초 접수 {item.evidence.initialReceipt}</a>
+      {comparison && <a href={comparison.url} target="_blank" rel="noreferrer">직전 접수 {comparison.receipt}</a>}
       <a href={item.evidence.updated.url} target="_blank" rel="noreferrer">정정 접수 {item.receipt}</a>
       <span>접수일 <time dateTime={item.publishedOn}>{item.publishedOn}</time></span>
     </div>
     <div className="change-conflict-table" role="region" aria-label="정정 전후 원문 비교" tabIndex={0}>
       <table>
-        <thead><tr><th scope="col">정정 항목</th><th scope="col">최초 본문</th><th scope="col">정정 본문</th><th scope="col">정정표</th></tr></thead>
+        <thead><tr><th scope="col">정정 항목</th><th scope="col">{comparison ? "직전 공시" : "최초 공시"}</th><th scope="col">정정 공시</th><th scope="col">정정표</th></tr></thead>
         <tbody>{item.evidence.changes.map(change => <tr key={change.table.xpath}>
           <th scope="row">{change.field}{change.state === "unconfirmed" && <p>변경 검증 미확인</p>}</th>
-          <td>
-            {change.initialBody && <p>{change.initialBody.hasBody ? "주석 본문 있음" : "주석 제목만 기재"}</p>}
-            <Original title="최초 주석 원문" original={change.initialBody}/>
+          <td>{change.attachment ? <>
+            <p>조회일 기준 첨부 {change.attachment.initialCount}개</p>
+            <Original title="최초 접수의 첨부 목록" original={change.attachment.initialMenu} noteLabel="공개일 적용 결과"/>
+          </> : <>
+            {change.initialBody && <p>{change.scope === "business_suspension" ? short(change.initialBody.excerpt) :
+              change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
+              change.initialBody.hasBody ? "주석 본문 있음" : "주석 제목만 기재"}</p>}
+            <Original title={change.scope === "business_suspension" ? "정정 전 대응 행" :
+              change.scope === "treasury_body" ? "최초 주식의 총수 등" : "최초 주석 원문"} original={change.initialBody}/>
+          </>}
           </td>
-          <td>
-            {change.correctedBody && <p>{change.correctedBody.hasBody ? "주석 본문 확인" : "주석 제목만 기재"}</p>}
-            <Original title="정정 주석 원문" original={change.correctedBody}/>
+          <td>{change.attachment ? <>
+            <p>{change.attachment.postedOn ? `첨부 게시일 ${change.attachment.postedOn}` : "조회일 기준 첨부 미확인"}</p>
+            {change.attachment.sameDayAmbiguous && <p>첨부 목록은 누적 표시입니다. 동일일 정정 중 최초 반영 접수는 미확인입니다.</p>}
+            <Original title="정정 접수의 첨부 목록" original={change.attachment.currentMenu} noteLabel="공개일 적용 결과"/>
+            {change.attachment.viewer && <Original title={change.attachment.sameDayAmbiguous
+              ? "당일 별도 게시 문서" : "자기주식 첨부 문서"} original={change.attachment.viewer}/>}
+            {change.attachment.assetUrl && <p><a href={change.attachment.assetUrl} target="_blank" rel="noreferrer">
+              {change.attachment.sameDayAmbiguous ? "게시 이미지 원문" : "첨부 이미지 원문"}
+            </a></p>}
+          </> : <>
+            {change.correctedBody && <p>{change.scope === "business_suspension" ? short(change.correctedBody.excerpt) :
+              change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
+              change.correctedBody.hasBody ? "주석 본문 확인" : "주석 제목만 기재"}</p>}
+            <Original title={change.scope === "business_suspension" ? "정정 후 대응 행" :
+              change.scope === "treasury_body" ? "정정 주식의 총수 등" : "정정 주석 원문"} original={change.correctedBody}/>
+          </>}
           </td>
-          <td><p>{change.before} → {change.after}</p><p>{change.reason}</p>
+          <td><p>{change.scope === "business_suspension" ? change.reason : short(change.before) + " → " + short(change.after)}</p>
+            {change.scope !== "business_suspension" && <p>{change.reason}</p>}
             <Original title="공식 정정표 해당 행" original={change.table}/>
           </td>
         </tr>)}</tbody>
       </table>
     </div>
+    {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
+    {holdings && <p><a href="#changes-treasury-holdings">같은 정정본의 주식 종류와 교환권 행사 종료일 대조</a></p>}
     <section className="revision-record" aria-label="담당자 확인 기록">
       <label htmlFor={currentId + "-memo"}>검토 메모</label>
       <textarea id={currentId + "-memo"} value={memo} maxLength={1000} rows={3}
@@ -109,6 +139,7 @@ function readNotes(receipt: string) {
 
 export default function FilingRevisionReview() {
   const [refresh, setRefresh] = useState(0);
+  const [selectedReceipt, setSelectedReceipt] = useState("");
   const [result, setResult] = useState<{snapshot?: RevisionSnapshot; message?: string}>({});
   useEffect(() => {
     const stop = new AbortController();
@@ -125,6 +156,7 @@ export default function FilingRevisionReview() {
     return () => stop.abort();
   }, [refresh]);
   const {snapshot, message} = result;
+  const selected = snapshot?.items.find(item => item.receipt === selectedReceipt) ?? snapshot?.items[0];
   return <EvidencePreviewScope key={snapshot?.items.map(item => item.fingerprint).join("|")}>
     <section className="change-overview revision-review" aria-labelledby="revision-review-title">
       <header className="change-header">
@@ -144,8 +176,17 @@ export default function FilingRevisionReview() {
               {problem.receipt ? `접수 ${problem.receipt}` : "공시 목록"}
             </li>)}</ul>
         </aside>}
-        {snapshot.items.map(item => <ReviewEntry key={item.receipt + item.fingerprint}
-          item={item} snapshot={snapshot} stale={Boolean(message)}/>)}
+        {selected && <>
+          <label className="revision-select">검토할 접수
+            <select value={selected.receipt} onChange={event => setSelectedReceipt(event.target.value)}>
+              {snapshot.items.map(item => <option key={item.receipt} value={item.receipt}>
+                {revisionCompanyNames[item.company]} · {item.publishedOn} · {item.receipt}
+              </option>)}
+            </select>
+          </label>
+          <ReviewEntry key={selected.receipt + selected.fingerprint}
+            item={selected} snapshot={snapshot} stale={Boolean(message)}/>
+        </>}
         {!snapshot.items.length && !snapshot.failures.length && <p>조회 범위에서 발견한 기재정정이 없습니다.</p>}
       </>}
     </section>

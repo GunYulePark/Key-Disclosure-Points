@@ -76,3 +76,47 @@ test("a failed source refresh keeps records readable while preventing completed 
   assert.throws(() => saveRevisionNote(storage, item, snapshot, "confirmed", "", snapshot.lastAttemptAt), /review_not_ready/);
   assert.equal(saveRevisionNote(storage, item, snapshot, "follow_up", "조회 재시도", snapshot.lastAttemptAt).outcome, "follow_up");
 });
+
+test("an attachment published on a day with multiple corrections cannot confirm the exact receipt", () => {
+  const snapshot = report();
+  const original = "20260814000002";
+  snapshot.items[0].evidence.initialReceipt = original;
+  snapshot.items[0].evidence.initial.url = main(original);
+  const row = snapshot.items[0].evidence.changes[0];
+  delete row.initialBody;
+  delete row.correctedBody;
+  row.scope = "treasury_attachment";
+  row.state = "verified_attachment";
+  row.attachment = {
+    initialMenu: {...proof(original), url: main(original)},
+    currentMenu: {...proof(current), url: main(current)},
+    initialCount: 0, currentCount: 1, postedOn: "2026-11-16", sameDayAmbiguous: false,
+    viewer: {...proof(original), url: proof(original).url + "&dcmNo=1003"},
+    assetUrl: "https://dart.fss.or.kr/report/download.do?dcmNo=1003&flNm=attachment.jpeg",
+    assetSha256: "a".repeat(64),
+  };
+  assert.equal(parseRevisionSnapshot(snapshot).items[0].state, "ready");
+  row.attachment.sameDayAmbiguous = true;
+  assert.throws(() => parseRevisionSnapshot(snapshot), /invalid_revision_snapshot/);
+  row.state = "unconfirmed";
+  snapshot.items[0].state = "unconfirmed";
+  assert.equal(parseRevisionSnapshot(snapshot).items[0].evidence.changes[0].attachment.postedOn, "2026-11-16");
+});
+
+test("a preceding event amendment has its own exact body receipt without a reporting period", () => {
+  const snapshot = report();
+  const item = snapshot.items[0];
+  item.company = "kb";
+  item.periodEnd = null;
+  const row = item.evidence.changes[0];
+  const preceding = "20261112000004";
+  item.evidence.initialReceipt = "20261031000002";
+  item.evidence.initial.url = main(item.evidence.initialReceipt);
+  item.evidence.prior = {receipt: preceding, url: main(preceding)};
+  row.scope = "business_suspension";
+  row.state = "verified_update";
+  row.initialBody = {...proof(preceding), hasBody: true, tableRows: 1};
+  assert.equal(parseRevisionSnapshot(snapshot).items[0].evidence.prior.receipt, preceding);
+  row.initialBody = {...proof(item.evidence.initialReceipt), hasBody: true, tableRows: 1};
+  assert.throws(() => parseRevisionSnapshot(snapshot), /invalid_revision_snapshot/);
+});

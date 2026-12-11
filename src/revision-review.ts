@@ -1,14 +1,21 @@
 export type RevisionSource = {url: string; sha256: string; xpath: string; excerpt: string};
 export type NoteSource = RevisionSource & {hasBody: boolean; tableRows: number};
+export type AttachmentProof = {
+  initialMenu: RevisionSource; currentMenu: RevisionSource; initialCount: number; currentCount: number;
+  postedOn?: string; sameDayAmbiguous?: boolean; viewer?: RevisionSource; assetUrl?: string; assetSha256?: string;
+};
 export type RevisionChange = {
-  field: string; order: string; reason: string; before: string; after: string;
-  state: "verified_addition" | "unconfirmed"; table: RevisionSource;
+  field: string; order?: string; reason: string; before: string; after: string;
+  scope?: "separate_financial_notes" | "business_suspension" | "treasury_attachment" | "treasury_body";
+  state: "verified_addition" | "verified_update" | "verified_attachment" | "unconfirmed"; table: RevisionSource;
   initialBody?: NoteSource | null; correctedBody?: NoteSource | null;
+  attachment?: AttachmentProof;
 };
 export type FilingRevision = {
   candidateId: string; company: "ckd" | "hold" | "kb"; receipt: string; title: string;
-  publishedOn: string; periodEnd: string; fingerprint: string; state: "ready" | "unconfirmed"; firstSeenAt: string;
-  evidence: {initialReceipt: string; initial: {url: string}; updated: {url: string}; changes: RevisionChange[]};
+  publishedOn: string; periodEnd: string | null; fingerprint: string; state: "ready" | "unconfirmed"; firstSeenAt: string;
+  evidence: {initialReceipt: string; initial: {url: string}; updated: {url: string};
+    prior?: {receipt: string; url: string}; subsidiary?: "kb"; changes: RevisionChange[]};
 };
 export type RevisionSnapshot = {
   schemaVersion: 1; start: string; through: string; lastAttemptAt: string; lastCompleteAt: string | null;
@@ -40,8 +47,8 @@ function officialUrl(value: unknown, receipt: string, pathname: string) {
   }
 }
 
-function source(value: unknown, receipt: string) {
-  return object(value) && officialUrl(value.url, receipt, "/report/viewer.do") &&
+function source(value: unknown, receipt: string, pathname = "/report/viewer.do") {
+  return object(value) && officialUrl(value.url, receipt, pathname) &&
     string(value.sha256) && digestPattern.test(value.sha256) && string(value.xpath) &&
     value.xpath.startsWith("/html/body/") && string(value.excerpt) && value.excerpt.length > 0;
 }
@@ -51,15 +58,49 @@ function note(value: unknown, receipt: string) {
     typeof value.tableRows === "number" && Number.isInteger(value.tableRows) && value.tableRows >= 0;
 }
 
-function change(value: unknown, receipt: string, first: string) {
-  if (!object(value) || !["verified_addition", "unconfirmed"].includes(String(value.state)) ||
-      !["field", "order", "reason", "before", "after"].every(key => string(value[key]) && value[key]) ||
+function attachment(value: unknown, receipt: string, first: string) {
+  if (!object(value) || !source(value.initialMenu, first, "/dsaf001/main.do") ||
+      !source(value.currentMenu, receipt, "/dsaf001/main.do") ||
+      ![value.initialCount, value.currentCount].every(x => typeof x === "number" && Number.isInteger(x) && x >= 0) ||
+      (value.postedOn !== undefined && (!date(value.postedOn) || value.postedOn.replaceAll("-", "") > receipt.slice(0, 8))) ||
+      (value.sameDayAmbiguous !== undefined && typeof value.sameDayAmbiguous !== "boolean")) return false;
+  if (value.viewer === undefined) return value.assetUrl === undefined && value.assetSha256 === undefined;
+  if (!object(value.viewer) || !source(value.viewer, first) || !string(value.viewer.url) || !string(value.assetUrl) ||
+      !string(value.assetSha256) || !digestPattern.test(value.assetSha256)) return false;
+  try {
+    const doc = new URL(value.viewer.url).searchParams.getAll("dcmNo");
+    const url = new URL(value.assetUrl);
+    const ids = url.searchParams.getAll("dcmNo");
+    return url.origin === "https://dart.fss.or.kr" && url.pathname === "/report/download.do" &&
+      !url.username && !url.password && ids.length === 1 && doc.length === 1 && ids[0] === doc[0];
+  } catch {
+    return false;
+  }
+}
+
+function change(value: unknown, receipt: string, previous: string, first: string) {
+  if (!object(value) || !["verified_addition", "verified_update", "verified_attachment", "unconfirmed"].includes(String(value.state)) ||
+      !["field", "reason", "before", "after"].every(key => string(value[key]) && value[key]) ||
+      (value.order !== undefined && !string(value.order)) ||
+      (value.scope !== undefined &&
+        !["separate_financial_notes", "business_suspension", "treasury_attachment", "treasury_body"].includes(String(value.scope))) ||
       !source(value.table, receipt) ||
-      (value.initialBody != null && !note(value.initialBody, first)) ||
-      (value.correctedBody != null && !note(value.correctedBody, receipt))) return false;
+      (value.initialBody != null && !note(value.initialBody, previous)) ||
+      (value.correctedBody != null && !note(value.correctedBody, receipt)) ||
+      (value.attachment !== undefined && (value.scope !== "treasury_attachment" || !attachment(value.attachment, receipt, first)))) return false;
   if (value.state === "verified_addition") {
     return object(value.initialBody) && object(value.correctedBody) &&
       value.initialBody.hasBody === false && value.correctedBody.hasBody === true;
+  }
+  if (value.state === "verified_update") {
+    return value.scope === "business_suspension" && object(value.initialBody) && object(value.correctedBody) &&
+      value.initialBody.hasBody === true && value.correctedBody.hasBody === true;
+  }
+  if (value.state === "verified_attachment") {
+    return object(value.attachment) && value.attachment.initialCount === 0 && value.attachment.currentCount === 1 &&
+      value.attachment.postedOn === `${receipt.slice(0, 4)}-${receipt.slice(4, 6)}-${receipt.slice(6, 8)}` &&
+      first.slice(0, 8) < receipt.slice(0, 8) &&
+      value.attachment.sameDayAmbiguous === false && object(value.attachment.viewer);
   }
   return true;
 }
@@ -68,18 +109,23 @@ function filing(value: unknown, through: string): value is FilingRevision {
   if (!object(value) || !string(value.company) || !Object.hasOwn(revisionCompanyNames, value.company) ||
       !string(value.receipt) || !receiptPattern.test(value.receipt) || !string(value.candidateId) ||
       !value.candidateId.startsWith("filing-" + value.receipt + "-") || !string(value.title) ||
-      !date(value.publishedOn) || !date(value.periodEnd) || value.periodEnd > value.publishedOn ||
+      !date(value.publishedOn) || (value.periodEnd !== null && (!date(value.periodEnd) || value.periodEnd > value.publishedOn)) ||
       value.publishedOn > through || value.receipt.slice(0, 8) !== value.publishedOn.replaceAll("-", "") ||
       !datetime(value.firstSeenAt) || !string(value.fingerprint) || !digestPattern.test(value.fingerprint) ||
       !["ready", "unconfirmed"].includes(String(value.state)) || !object(value.evidence)) return false;
-  const {initialReceipt, initial, updated, changes} = value.evidence;
+  const {initialReceipt, initial, prior, subsidiary, updated, changes} = value.evidence;
   if (!string(initialReceipt) || !receiptPattern.test(initialReceipt) || initialReceipt === value.receipt ||
       initialReceipt.slice(0, 8) > value.receipt.slice(0, 8) ||
       !object(initial) || !object(updated) || !officialUrl(initial.url, initialReceipt, "/dsaf001/main.do") ||
       !officialUrl(updated.url, value.receipt, "/dsaf001/main.do") || !Array.isArray(changes) || !changes.length) return false;
   const receipt = value.receipt;
-  return changes.every(item => change(item, receipt, initialReceipt)) &&
-    (value.state !== "ready" || changes.every(item => item.state === "verified_addition"));
+  if (prior !== undefined && (!object(prior) || !string(prior.receipt) || !receiptPattern.test(prior.receipt) ||
+      prior.receipt.slice(0, 8) >= receipt.slice(0, 8) || !officialUrl(prior.url, prior.receipt, "/dsaf001/main.do"))) return false;
+  if (subsidiary !== undefined && (value.company !== "hold" || subsidiary !== "kb" || value.periodEnd !== null)) return false;
+  const previous = object(prior) && string(prior.receipt) ? prior.receipt : initialReceipt;
+  return changes.every(item => change(item, receipt, previous, initialReceipt)) &&
+    (Boolean(prior) || changes.every(item => item.state !== "verified_update")) &&
+    (value.state !== "ready" || changes.every(item => item.state !== "unconfirmed"));
 }
 
 export function parseRevisionSnapshot(value: unknown): RevisionSnapshot {
