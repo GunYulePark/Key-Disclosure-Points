@@ -103,7 +103,8 @@ export async function loadDividendSearch(filename = store.path) {
     if (!scope.issuers.length || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
       return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};
     }
-    const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf && matchesDisclosureScope(chunk, scope));
+    const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf &&
+      matchesDisclosureScope(chunk, scope, {strictPeriod: true}));
     if (!eligible.length) return {...summary, state: 'no_evidence', contextLimit: 5, passages: []};
     if (!scope.periodEnds.length && !scope.fiscalCycles?.length && !scope.receipts.length &&
         new Set(eligible.map(chunk => chunk.periodEnd)).size > 1) {

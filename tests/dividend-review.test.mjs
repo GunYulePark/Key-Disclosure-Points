@@ -88,6 +88,12 @@ test("dividend comparisons only use the closing years named for each company", (
   assert.equal(decision.details.length, 3);
 });
 
+test("closing cycles are assigned to their named issuers", () => {
+  const result = review("2025-12-12 기준 종근당 제13기와 경보제약 제39기 결산배당 기준일");
+  assert.equal(new URL(result.row("종근당 · 제13기 결산 · 배당기준일").source.url).searchParams.get("rcpNo"), "20251211800218");
+  assert.equal(new URL(result.row("경보제약 · 제39기 결산 · 배당기준일").source.url).searchParams.get("rcpNo"), "20251212800679");
+});
+
 test("an inconsistency between the record date notice and the board report is visible", () => {
   const question = "종근당 2025년 결산 배당의 배당기준일과 이사회안은?";
   const sources = searchDisclosureLibrary(question).map(item => {

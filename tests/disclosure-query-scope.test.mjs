@@ -70,6 +70,12 @@ test('annual dividend scope preserves fiscal year, cycle and receipt as separate
   assert.equal(matchesDisclosureScope({company:'경보제약',receipt:'20260326800400',fiscalCycle:'38'}, pinned), false);
 });
 
+test('an exact dividend receipt cannot override a different closing period', () => {
+  const scope = disclosureQueryScope('종근당 2026년 결산배당 기준일, 접수 20251211800218');
+  const filing = {company:'종근당', periodEnd:'2025-12-31', receipt:'20251211800218'};
+  assert.equal(matchesDisclosureScope(filing, scope, {strictPeriod:true}), false);
+});
+
 test('joint dividend ranking expands only for an additional distinct verified row', () => {
   const question = '종근당과 경보제약 2024년 결산배당 기준일, 의결권을 행사할 주주의 기준일과 주당 최종액 비교';
   const scope = disclosureQueryScope(question);

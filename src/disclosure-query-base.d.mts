@@ -4,5 +4,6 @@ export function disclosureQueryScope(question: string): {
   periodEnds: string[];
   fiscalCycles?: string[];
   issuerDividendPeriods?: Record<string, string[]>;
+  issuerDividendCycles?: Record<string, string[]>;
   issuerPeriods?: Record<string, string>;
 };

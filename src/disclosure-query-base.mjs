@@ -7,18 +7,19 @@ const issuerAliases = [
 ];
 const reportingPeriods = {'1분기': '03-31', 반기: '06-30', 상반기: '06-30', '2분기': '06-30', '3분기': '09-30',
   사업보고서: '12-31', 연간: '12-31', '4분기': '12-31', 결산: '12-31'};
+const closingCycles = /제\s*(\d{1,4}(?:(?:\s*기)?\s*(?:과|와|및|,|·|ㆍ|\/|또는)\s*(?:제\s*)?\d{1,4})*)\s*기/gu;
 
-function pairDividendPeriods(mentions, groups) {
+function pairIssuerQualifiers(mentions, groups) {
   if (!groups.length || groups[0].index < mentions[0].index) return;
-  const periods = new Map();
+  const byIssuer = new Map();
   for (const [position, {issuer, index}] of mentions.entries()) {
     const nextMention = mentions[position + 1]?.index ?? Infinity;
     const assigned = groups.filter(group => group.index > index && group.index < nextMention);
     if (!assigned.length) return;
-    const endings = assigned.flatMap(group => group.years.map(year => year + '-12-31'));
-    periods.set(issuer, [...new Set([...(periods.get(issuer) ?? []), ...endings])]);
+    const values = assigned.flatMap(group => group.values);
+    byIssuer.set(issuer, [...new Set([...(byIssuer.get(issuer) ?? []), ...values])]);
   }
-  return Object.fromEntries(periods);
+  return Object.fromEntries(byIssuer);
 }
 
 export function disclosureQueryScope(question) {
@@ -35,20 +36,26 @@ export function disclosureQueryScope(question) {
   const receipts = [...new Set(text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
   const periods = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
     .map(match => ({periodEnd: match[1] + '-' + reportingPeriods[match[2].replace(/\s+/g, '')], index: match.index}));
-  const dividendGroups = /배당/u.test(text) ? dividendFiscalGroups(text) : [];
-  const dividendPeriods = dividendGroups.flatMap(group => group.years.map(year => year + '-12-31'));
+  const dividend = /배당/u.test(text);
+  const dividendGroups = dividend ? dividendFiscalGroups(text).map(({index, years}) =>
+    ({index, values: years.map(year => year + '-12-31')})) : [];
+  const dividendPeriods = dividendGroups.flatMap(group => group.values);
   const periodEnds = [...new Set([...dividendPeriods, ...periods.map(period => period.periodEnd)])];
-  const fiscalCycles = [...new Set([...text.matchAll(/제\s*(\d{1,4})\s*기/gu)].map(match => match[1]))];
+  const cycleGroups = [...text.matchAll(dividend ? closingCycles : /제\s*(\d{1,4})\s*기/gu)]
+    .map(match => ({index: match.index, values: match[1].match(/\d{1,4}/g)}));
+  const fiscalCycles = [...new Set(cycleGroups.flatMap(group => group.values))];
   issuerMentions.sort((a, b) => a.index - b.index);
   const issuerDividendPeriods = issuers.length > 1 && new Set(dividendPeriods).size > 1
-    ? pairDividendPeriods(issuerMentions, dividendGroups) : undefined;
-  const pairs = dividendGroups.every(group => group.years.length === 1) && issuerMentions.length === issuers.length &&
+    ? pairIssuerQualifiers(issuerMentions, dividendGroups) : undefined;
+  const issuerDividendCycles = dividend && issuers.length > 1 && fiscalCycles.length > 1
+    ? pairIssuerQualifiers(issuerMentions, cycleGroups) : undefined;
+  const pairs = dividendGroups.every(group => group.values.length === 1) && issuerMentions.length === issuers.length &&
     issuers.length === periods.length && periodEnds.length > 1
     ? issuerMentions.flatMap(({issuer, index}, i) => {
       const period = periods[i];
       return period.index > index && period.index < (issuerMentions[i + 1]?.index ?? Infinity) ? [[issuer, period.periodEnd]] : [];
     }) : [];
   return {issuers, receipts, periodEnds, ...(fiscalCycles.length && {fiscalCycles}),
-    ...(issuerDividendPeriods && {issuerDividendPeriods}),
+    ...(issuerDividendPeriods && {issuerDividendPeriods}), ...(issuerDividendCycles && {issuerDividendCycles}),
     ...(pairs.length && pairs.length === issuers.length && {issuerPeriods: Object.fromEntries(pairs)})};
 }

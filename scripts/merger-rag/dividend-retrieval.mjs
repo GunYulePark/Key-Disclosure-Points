@@ -86,9 +86,11 @@ export function rankAnnualDividendEvidence(ranking, question, scope, eligible) {
   const request = requestedFields(text);
   const choices = scope.issuers.flatMap(issuer => {
     const own = eligible.filter(chunk => chunk.company === issuer && chunk.filingRole);
+    const availablePeriods = [...new Set(own.map(chunk => chunk.periodEnd))];
+    const requestedPeriods = !scope.periodEnds.length && scope.fiscalCycles?.length ? availablePeriods : scope.periodEnds;
     const periods = scope.issuerDividendPeriods?.[issuer] ??
-      (scope.issuerPeriods?.[issuer] ? [scope.issuerPeriods[issuer]] : scope.periodEnds);
-    if (!periods.length && new Set(own.map(chunk => chunk.periodEnd)).size > 1) {
+      (scope.issuerPeriods?.[issuer] ? [scope.issuerPeriods[issuer]] : requestedPeriods);
+    if (!periods.length && availablePeriods.length > 1) {
       return [{issuer, status: 'fiscal_period_unresolved'}];
     }
     return (periods.length ? periods : [null]).flatMap(periodEnd =>
@@ -124,7 +126,7 @@ export function rankAnnualDividendEvidence(ranking, question, scope, eligible) {
 
 export function annualDividendPartitions(eligible, question, scope) {
   if (!/배당/u.test(question) || /정정|중간\s*배당|분기\s*배당|지배\s*구조/u.test(question) ||
-      scope.issuers.length <= 1 && scope.periodEnds.length <= 1) return [];
+      scope.issuers.length <= 1 && scope.periodEnds.length <= 1 && (scope.fiscalCycles?.length ?? 0) <= 1) return [];
   const groups = new Map();
   for (const chunk of eligible) {
     if (!chunk.filingRole) continue;
