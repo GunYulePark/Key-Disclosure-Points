@@ -24,6 +24,7 @@ export type RevisionSnapshot = {
 };
 export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string};
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]};
+export type RevisionEvidenceQuery = RevisionReviewLocation & {reportPeriod?: string; reportYear?: string; suspension?: boolean};
 
 const receiptPattern = /^\d{14}$/;
 const digestPattern = /^[a-f\d]{64}$/;
@@ -63,6 +64,22 @@ export function revisionSelection(snapshot: RevisionSnapshot, {receipt, asOf, co
   const items = snapshot.items.filter(item => (!asOf || item.publishedOn <= asOf) && (!company || item.company === company));
   const selected = receipt ? items.find(item => item.receipt === receipt) : items[0];
   return {items, selected, historical: Boolean(asOf && asOf < snapshot.through)};
+}
+
+export function findRevisionEvidence(snapshot: RevisionSnapshot, query: RevisionEvidenceQuery) {
+  return snapshot.items.filter(item => (!query.asOf || item.publishedOn <= query.asOf) &&
+    (!query.company || item.company === query.company) && (!query.receipt || item.receipt === query.receipt) &&
+    (!query.reportYear || (item.periodEnd?.startsWith(query.reportYear + "-") ?? false)) &&
+    (!query.reportPeriod || (item.periodEnd?.endsWith("-" + query.reportPeriod) ?? false)) &&
+    (!query.suspension || item.evidence.changes.some(change => change.scope === "business_suspension") ||
+      item.title.replaceAll(" ", "").includes("주요사항보고서(영업정지)")));
+}
+
+export async function loadRevisionSnapshot(signal: AbortSignal) {
+  const url = new URL("./data/disclosure-revisions.json", document.baseURI);
+  const response = await fetch(url, {signal, cache: "no-store"});
+  if (!response.ok) throw new Error("revision_snapshot_unavailable");
+  return parseRevisionSnapshot(await response.json());
 }
 
 function officialUrl(value: unknown, receipt: string, pathname: string) {

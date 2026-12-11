@@ -5,7 +5,7 @@ import {build} from "esbuild";
 const {outputFiles} = await build({
   entryPoints: ["src/revision-review.ts"], bundle: true, write: false, platform: "node", format: "esm",
 });
-const {parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection, saveRevisionNote} = await import(
+const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection, saveRevisionNote} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -69,6 +69,18 @@ test("an exact review link preserves its issuer and cutoff and never substitutes
   assert.equal(revisionSelection(snapshot, {}).selected.receipt, current);
   assert.equal(revisionReviewLocation(revisionReviewHref({...request, asOf:"2026-02-30"})), "invalid");
   assert.equal(revisionReviewLocation(revisionReviewHref(request) + "&company=kb"), "invalid");
+});
+
+test("a correction answer scopes the original evidence to the report period and visible receipt", () => {
+  const snapshot = parseRevisionSnapshot(report());
+  const {items: [known]} = snapshot;
+  const query = {company:"ckd", reportPeriod:"09-30", reportYear:"2026", asOf:"2026-11-16"};
+  assert.deepEqual(findRevisionEvidence(snapshot, query), [known]);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, company:"hold"}), []);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, reportYear:"2025"}), []);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, reportPeriod:"06-30"}), []);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, asOf:"2026-11-15", receipt:current}), []);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, suspension:true}), []);
 });
 
 test("confirmation records survive rereads and bind to the evidence fingerprint", () => {

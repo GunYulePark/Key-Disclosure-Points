@@ -1,0 +1,54 @@
+import {useEffect, useState} from "react";
+import {EvidencePreviewScope} from "./EvidencePreview";
+import {RevisionEvidence} from "./FilingRevisionReview";
+import {findRevisionEvidence, loadRevisionSnapshot, revisionCompanyNames, revisionReviewHref,
+  type RevisionEvidenceQuery, type RevisionSnapshot} from "./revision-review";
+
+export default function RevisionChatAnswer({question, query}: {question: string; query: RevisionEvidenceQuery}) {
+  const [snapshot, setSnapshot] = useState<RevisionSnapshot | null>();
+  const [choice, setChoice] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    loadRevisionSnapshot(controller.signal).then(data => {
+      if (!controller.signal.aborted) setSnapshot(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setSnapshot(null);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const matches = snapshot ? findRevisionEvidence(snapshot, query) : [];
+  const selected = matches.length === 1 ? matches[0] : matches.find(item => item.receipt === choice);
+  const heading = selected ? "지정한 정정 공시의 변경 항목" : matches.length > 1 ? "검토할 정정 접수 선택"
+    : snapshot === undefined ? "정정 원문 확인 중" : "미확인 · 지정 범위의 정정 원문";
+  return <div className="chat-turn">
+    <p className="chat-question" aria-label="입력한 질문">{question}</p>
+    <article className="chat-answer" aria-labelledby="chat-library-title">
+      <section className="chat-decision" data-level="review" aria-live="polite">
+        <h2 id="chat-library-title">{heading}</h2>
+        {query.asOf && <p>조회 기준일 <time dateTime={query.asOf}>{query.asOf}</time></p>}
+        {snapshot === null && <p>이 개발판에서 읽을 수 있는 정정 원문 내역이 없습니다.</p>}
+        {snapshot && <>
+          <p>수집 범위 <time dateTime={snapshot.start}>{snapshot.start}</time> ~ <time dateTime={snapshot.through}>{snapshot.through}</time></p>
+          {!matches.length && <p>지정한 회사·접수·조회 범위에서 확인한 정정 원문이 없습니다.</p>}
+          {snapshot.failures.some(problem => (!query.company || problem.company === query.company) &&
+            (!query.receipt || !problem.receipt || problem.receipt === query.receipt) &&
+            (!query.asOf || !problem.receipt || problem.receipt.slice(0, 8) <= query.asOf.replaceAll("-", ""))) &&
+            <p>수집 범위의 일부 공식 원문을 확인하지 못했습니다.</p>}
+        </>}
+      </section>
+      {matches.length > 1 && <ul className="chat-correction-versions" aria-label="해당 공시의 정정 판본">
+        {matches.map(item => <li key={item.receipt}><button type="button" className="secondary"
+          aria-pressed={item.receipt === selected?.receipt} onClick={() => setChoice(item.receipt)}>
+          <time dateTime={item.publishedOn}>{item.publishedOn}</time> · {item.receipt} · {revisionCompanyNames[item.company]}
+        </button></li>)}
+      </ul>}
+      {selected && <EvidencePreviewScope key={`${selected.receipt}:${selected.fingerprint}`}><section className="chat-answer-body revision-entry">
+        <h3>{revisionCompanyNames[selected.company]} · {selected.title}</h3>
+        {selected.periodEnd && <p>보고기간 말 <time dateTime={selected.periodEnd}>{selected.periodEnd}</time></p>}
+        <RevisionEvidence item={selected}/>
+        <a href={revisionReviewHref({receipt: selected.receipt, company: selected.company, asOf: query.asOf})}>이 정정 접수의 검토 기록 열기</a>
+      </section></EvidencePreviewScope>}
+    </article>
+  </div>;
+}

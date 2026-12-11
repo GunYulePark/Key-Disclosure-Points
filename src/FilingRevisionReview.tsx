@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {parseRevisionSnapshot, revisionCompanyNames, revisionNotes, revisionReviewHref, revisionSelection, saveRevisionNote,
+import {loadRevisionSnapshot, revisionCompanyNames, revisionNotes, revisionReviewHref, revisionSelection, saveRevisionNote,
   type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import "./filing-revision-review.css";
 
@@ -46,9 +46,6 @@ function ReviewEntry({item, snapshot, stale, historical}: {item: FilingRevision;
     }
   }
   const currentId = "revision-" + item.receipt;
-  const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
-  const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
-  const holdings = item.receipt === "20261012000414";
   return <article className="revision-entry" aria-labelledby={currentId}>
     <header className="change-header">
       <div>
@@ -59,6 +56,35 @@ function ReviewEntry({item, snapshot, stale, historical}: {item: FilingRevision;
       </div>
       <span className="change-status">{label}</span>
     </header>
+    <RevisionEvidence item={item}/>
+    {historical ? <p className="chat-note"><a href={revisionReviewHref({company: item.company, receipt: item.receipt})}>
+      현재 조회 범위에서 이 접수의 검토 기록 열기</a></p> : <section className="revision-record" aria-label="담당자 확인 기록">
+      <label htmlFor={currentId + "-memo"}>검토 메모</label>
+      <textarea id={currentId + "-memo"} value={memo} maxLength={1000} rows={3}
+        onChange={event => setMemo(event.target.value)}/>
+      <div className="revision-actions">
+        <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>원문 대조 완료 기록</button>
+        <button type="button" className="secondary" onClick={() => store("follow_up")}>추가 확인으로 기록</button>
+        {current && <span>최근 기록 {reviewTimes.format(new Date(current.savedAt))}</span>}
+      </div>
+      {!mayConfirm && <p className="chat-note">원문을 새로 확인한 뒤 완료를 기록할 수 있습니다.</p>}
+      {message && <p role="status">{message}</p>}
+      {notes.some(note => note.id !== current?.id) && <details>
+        <summary>이전 검토 기록</summary>
+        <ul>{notes.filter(note => note.id !== current?.id).map(note =>
+          <li key={note.id}>{reviewTimes.format(new Date(note.savedAt))} ·
+            {note.fingerprint !== item.fingerprint && "이전 근거 ·"}
+            {note.outcome === "confirmed" ? " 원문 대조 완료" : " 추가 확인"}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
+      </details>}
+    </section>}
+  </article>;
+}
+
+export function RevisionEvidence({item}: {item: FilingRevision}) {
+  const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
+  const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
+  const holdings = item.receipt === "20261012000414";
+  return <>
     <div className="revision-filing-links">
       <a href={item.evidence.initial.url} target="_blank" rel="noreferrer">최초 접수 {item.evidence.initialReceipt}</a>
       {comparison && <a href={comparison.url} target="_blank" rel="noreferrer">직전 접수 {comparison.receipt}</a>}
@@ -107,27 +133,7 @@ function ReviewEntry({item, snapshot, stale, historical}: {item: FilingRevision;
     </div>
     {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
     {holdings && <p><a href="#changes-treasury-holdings">같은 정정본의 주식 종류와 교환권 행사 종료일 대조</a></p>}
-    {historical ? <p className="chat-note"><a href={revisionReviewHref({company: item.company, receipt: item.receipt})}>
-      현재 조회 범위에서 이 접수의 검토 기록 열기</a></p> : <section className="revision-record" aria-label="담당자 확인 기록">
-      <label htmlFor={currentId + "-memo"}>검토 메모</label>
-      <textarea id={currentId + "-memo"} value={memo} maxLength={1000} rows={3}
-        onChange={event => setMemo(event.target.value)}/>
-      <div className="revision-actions">
-        <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>원문 대조 완료 기록</button>
-        <button type="button" className="secondary" onClick={() => store("follow_up")}>추가 확인으로 기록</button>
-        {current && <span>최근 기록 {reviewTimes.format(new Date(current.savedAt))}</span>}
-      </div>
-      {!mayConfirm && <p className="chat-note">원문을 새로 확인한 뒤 완료를 기록할 수 있습니다.</p>}
-      {message && <p role="status">{message}</p>}
-      {notes.some(note => note.id !== current?.id) && <details>
-        <summary>이전 검토 기록</summary>
-        <ul>{notes.filter(note => note.id !== current?.id).map(note =>
-          <li key={note.id}>{reviewTimes.format(new Date(note.savedAt))} ·
-            {note.fingerprint !== item.fingerprint && "이전 근거 ·"}
-            {note.outcome === "confirmed" ? " 원문 대조 완료" : " 추가 확인"}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
-      </details>}
-    </section>}
-  </article>;
+  </>;
 }
 
 function readNotes(receipt: string) {
@@ -143,10 +149,7 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
   const [result, setResult] = useState<{snapshot?: RevisionSnapshot; message?: string}>({});
   useEffect(() => {
     const stop = new AbortController();
-    const url = new URL("./data/disclosure-revisions.json", document.baseURI);
-    fetch(url, {signal: stop.signal, cache: "no-store"}).then(async response => {
-      if (!response.ok) throw new Error("unavailable");
-      const snapshot = parseRevisionSnapshot(await response.json());
+    loadRevisionSnapshot(stop.signal).then(snapshot => {
       if (!stop.signal.aborted) setResult({snapshot});
     }).catch(() => {
       if (!stop.signal.aborted) setResult(previous => ({...previous, message: previous.snapshot
@@ -165,7 +168,7 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
     if (requested && problem.receipt && problem.receipt !== requested) return false;
     return !location.asOf || !problem.receipt || problem.receipt.slice(0, 8) <= location.asOf.replaceAll("-", "");
   }) : [];
-  return <EvidencePreviewScope key={snapshot?.items.map(item => item.fingerprint).join("|")}>
+  return <EvidencePreviewScope key={`${selected?.receipt ?? ""}:${selected?.fingerprint ?? ""}`}>
     <section className="change-overview revision-review" aria-labelledby="revision-review-title">
       <header className="change-header">
         <div><p>종근당 · 종근당홀딩스 · 경보제약</p><h2 id="revision-review-title">최근 정정 검토</h2></div>

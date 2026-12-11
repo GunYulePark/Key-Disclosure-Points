@@ -10,13 +10,15 @@ import { dartRowBelongsTo } from "./correction-reference-cases";
 import { DividendVersionTable } from "./DividendVersionTable";
 import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
-import {revisionReviewHref} from "./revision-review";
+import {revisionReviewHref, type RevisionEvidenceQuery} from "./revision-review";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
 const DividendSearchTrace = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
   ? lazy(() => import("./DividendSearchTrace")) : null;
+const RevisionChatAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
+  ? lazy(() => import("./RevisionChatAnswer")) : null;
 
 const sourceLinks = {
   assets:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd",
@@ -370,6 +372,20 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
   const decision = reviewDisclosureDecision(scope, sources);
+  if (RevisionChatAnswer && !central && !decision && !scope.correctionHistoryLookup &&
+      !scope.externalCompanies.length && scope.receipts.length <= 1 && (cutoff.state === "dated" || cutoff.state === "none") &&
+      /정정표|정정본|정정\s*(?:공시|내역|이력|항목)|내용.{0,8}정정/u.test(cutoff.text)) {
+    const company = scope.correctionIssuer ?? (scope.companies.length === 1 ? scope.companies[0] : undefined);
+    const periods: Record<string, string> = {"사업": "12-31", "반기": "06-30", "1분기": "03-31", "3분기": "09-30"};
+    const reportPeriod = scope.periods.length === 1 ? periods[scope.periods[0]] : undefined;
+    const suspension = /영업\s*정지|품목\s*허가\s*취소/u.test(cutoff.text);
+    const reportYear = reportPeriod ? /(?<!\d)(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1] : undefined;
+    if (scope.receipts.length === 1 && (scope.companies.length <= 1 || company) || company && (reportPeriod || suspension)) {
+      const query: RevisionEvidenceQuery = {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension,
+        asOf: cutoff.state === "dated" ? cutoff.date : undefined};
+      return <Suspense fallback={<p role="status">정정 원문을 여는 중입니다.</p>}><RevisionChatAnswer question={question} query={query}/></Suspense>;
+    }
+  }
   const comparison = decision?.treasuryComparison;
   const aiSources = (gemini?.plan?.ids ?? []).flatMap(id => {
     const match = sources.find(item => item.id === id && (item.kind === "rule" || item.kind === "fact" || item.kind === "example"));
