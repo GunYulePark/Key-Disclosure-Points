@@ -68,6 +68,20 @@ $release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json 
 .venv\Scripts\python.exe -X utf8 scripts/compensation_review_evidence.py --cache .local/compensation-originals --output .local/compensation-verified.json --refresh
 ```
 
+### 공개 근거를 이용한 2025년 TSR 검산
+
+각 회사 반기의 주식기준보상 시장가치 각주에서 2024년 12월 30일과 2025년 12월 30일 종가를 읽는다. 경보제약·홀딩스의 3분기 각주에서도 같은 종가를 확인했다. 사업보고서의 보통주 주당 현금배당금은 주총의 결산 승인 금액과 일치할 때 사용한다. 서식의 산식으로 계산하고 소수점 한 자리로 반올림한다. [금감원 성과표와 산식, PDF 202쪽](https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4f6a4647bbc745e8b1b3c4335023047c&fileSn=4#page=202) · [판본·절·원본 해시](research/compensation-review-sources.json)
+
+| 회사 | 기초 종가 | 기말 종가 | 주당 배당 | 검산 |
+| --- | ---: | ---: | ---: | ---: |
+| 종근당 | 89,000원 | 82,900원 | 500원 | −6.3% |
+| 종근당홀딩스 | 47,700원 | 46,250원 | 1,400원 | −0.1% |
+| 경보제약 | 6,220원 | 5,770원 | 50원 | −6.4% |
+
+경보제약 검산은 3분기 성과표와 일치한다. 반기 성과표에는 −14.9%가 적혀 있다. 회사가 실제로 대입한 값과 정정 필요 여부는 미확인이다. 접수 하나를 지정하면 그 판본의 공개 수치만 인용한다. 8월 13일 조회에서는 배당 근거만 확인되고, 종가와 검산은 미확인이다.
+
+같은 명령으로 배당 절 3개와 각주를 함께 복원한다. 빈 캐시에서 13개 메인, 보수 절 13개, 배당 절 3개를 다시 받아 동일한 스냅샷 SHA-256 `a417c7b087642cbb548fd69eb4b4adb6a84edf0a5b18501b949d6ca192cb6655`를 확인했다. 고정 질문 12개의 조회일·회사·연도·접수·산식과 원문 인용을 검증했고 Chrome에서 경보제약 반기 종가 각주와 사업보고서 배당 행의 강조 위치를 확인했다. 검산 경로에서 외부 모델 호출은 0건이다.
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.

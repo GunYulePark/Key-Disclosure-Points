@@ -63,13 +63,24 @@ function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
     url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text};
 }
 
-export function verifiedAnnualApproval(company: ChatCompany, fiscalYear: string, cutoff: string) {
+function approvedAnnualDividend(company: ChatCompany, fiscalYear: string, cutoff: string) {
   const matched = filings.filter(filing => filing.companyId === company && filing.fiscalYear === fiscalYear &&
     filing.role === "result" && filing.publishedOn <= cutoff && filing.fields.approval?.value === "가결" &&
     filing.fields.meetingDate);
-  if (matched.length !== 1) return;
-  const filing = matched[0];
+  return matched.length === 1 ? matched[0] : undefined;
+}
+
+export function verifiedAnnualApproval(company: ChatCompany, fiscalYear: string, cutoff: string) {
+  const filing = approvedAnnualDividend(company, fiscalYear, cutoff);
+  if (!filing) return;
   return {date: String(filing.fields.meetingDate!.value), receipt: filing.receipt, evidence: proof(filing, filing.fields.approval!)};
+}
+
+export function verifiedAnnualCashDividend(company: ChatCompany, fiscalYear: string, cutoff: string) {
+  const filing = approvedAnnualDividend(company, fiscalYear, cutoff);
+  const amount = filing?.fields.perShare;
+  if (!filing || !amount || typeof amount.value !== "number") return;
+  return {won: amount.value, source: proof(filing, amount)};
 }
 
 export function annualDividendEvidence(

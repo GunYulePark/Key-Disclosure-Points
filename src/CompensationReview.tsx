@@ -1,13 +1,29 @@
 import {useState} from "react";
 import {compensationCheckedThrough, compensationComparison, compensationOriginal, compensationReportName,
-  compensationReports, compensationRules, compensationTitle} from "./compensation-review";
+  compensationReports, compensationRules, compensationTitle, compensationTsrInputs} from "./compensation-review";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import {groupAssetCompanies} from "./group-assets";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
-function OriginalLink({source, label}: {source: ChatSource; label: string}) {
-  return <EvidenceToggle label={label} preview={{title: source.label, location: "VIII.2 임원의 보수 등",
+function OriginalLink({source, label, location = "VIII.2 임원의 보수 등"}: {source: ChatSource; label: string; location?: string}) {
+  return <EvidenceToggle label={label} preview={{title: source.label, location,
     verifiedDartRow: true, note: {label: "원문 발췌", text: source.excerpt ?? ""}, links: [{label: "DART 원문 열기", url: source.url}]}}/>;
+}
+
+function TsrCalculation({company, asOf}: {company: ChatCompany; asOf: string}) {
+  const details = compensationTsrInputs(company, asOf);
+  return <details className="change-compensation-check change-tsr-calculation">
+    <summary>2025년 총주주수익률(TSR) 재계산</summary>
+    <dl>{details.map(({label, text, source, alternative}) => <div key={label}>
+      <dt>{label}</dt><dd>{text}
+        {(source || alternative) && <div className="change-conflict-links">
+          {source?.excerpt && <OriginalLink label={label + " 원문 근거"} source={source} location={source.label}/>}
+          {source && !source.excerpt && <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>}
+          {alternative && <OriginalLink label={alternative.label} source={alternative} location={alternative.label}/>}
+        </div>}
+      </dd>
+    </div>)}</dl>
+  </details>;
 }
 
 const comparisons = {
@@ -77,6 +93,7 @@ export default function CompensationReview() {
         </table>
       </div>
       <PriorPeriodComparison company={company} asOf={asOf}/>
+      <TsrCalculation company={company} asOf={asOf}/>
     </EvidencePreviewScope>
   </section>;
 }

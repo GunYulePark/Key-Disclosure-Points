@@ -8,6 +8,13 @@
       "periodEnd": "2025-12-31",
       "role": "annual",
       "sha256": "dbb5fb9a28cb9d56462aa75141787366d9c87aa69a13f01cf9038ed8a8151740",
+      "priorCashDividend": {
+        "won": 500,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=104&offset=5399333&length=20274&dtd=dart4.xsd#:~:text=%EC%A3%BC%EB%8B%B9%20%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%EA%B8%88%28%EC%9B%90%29",
+        "sha256": "6beb883ca2772cc4ca07425a4bcc981ab58840fb0ed0bbaa9d72b4bef9581806",
+        "xpath": "/html/body/table[4]/tbody/tr[12]",
+        "excerpt": "당기 · 제13기 · 2025년 결산\n주당 현금배당금(원) | 보통주 | 500"
+      },
       "aggregate": {
         "2025": {
           "period": "2025",
@@ -30,6 +37,13 @@
       "periodEnd": "2025-12-31",
       "role": "annual",
       "sha256": "2d29cac0398a8c7cdad28876b9dd6181c0e5522b9261469e2e643ecb0d76ea4d",
+      "priorCashDividend": {
+        "won": 1400,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=107&offset=4557680&length=20688&dtd=dart4.xsd#:~:text=%EC%A3%BC%EB%8B%B9%20%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%EA%B8%88%28%EC%9B%90%29",
+        "sha256": "59205ec09fcc848ce7e6760b353a4b5de81b5705adeaca530efc989498f0ce2e",
+        "xpath": "/html/body/table[5]/tbody/tr[12]",
+        "excerpt": "당기 · 제71기 · 2025년 결산\n주당 현금배당금(원) | 보통주 | 1,400"
+      },
       "aggregate": {
         "2025": {
           "period": "2025",
@@ -52,6 +66,13 @@
       "periodEnd": "2025-12-31",
       "role": "annual",
       "sha256": "61fc6869814beb695036c0dea31c76f6e7c02279479fbb59831a70c63fb75fad",
+      "priorCashDividend": {
+        "won": 50,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=64&offset=2297646&length=19755&dtd=dart4.xsd#:~:text=%EC%A3%BC%EB%8B%B9%20%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%EA%B8%88%28%EC%9B%90%29",
+        "sha256": "17628d25729eaa78b8dd3ce75f03e12f42e3fce4c29121e9420fc53ab969383c",
+        "xpath": "/html/body/table[4]/tbody/tr[12]",
+        "excerpt": "당기 · 제39기 · 2025년 결산\n주당 현금배당금(원) | 보통주 | 50"
+      },
       "aggregate": {
         "2025": {
           "period": "2025",
@@ -74,6 +95,14 @@
       "periodEnd": "2026-06-30",
       "role": "half",
       "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+      "priorPrices": {
+        "endWon": 82900,
+        "startWon": 89000,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=120&offset=5182935&length=114588&dtd=dart4.xsd#:~:text=2025%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%2082%2C900%EC%9B%90%2C%202024%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%2089%2C000%EC%9B%90",
+        "sha256": "4a63ef5c715ce9838a9d53689b13e8f34d8adfdc756e29ba7565d0277b7b4623",
+        "xpath": "/html/body/p[10]",
+        "excerpt": "※ 각 사업연도말 종가 등(원) 2026년 6월 30일 66,200원, 2025년 12월 30일 82,900원, 2024년 12월 30일 89,000원"
+      },
       "aggregate": {
         "2026": {
           "period": "2026",
@@ -188,6 +217,14 @@
       "periodEnd": "2026-06-30",
       "role": "half",
       "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+      "priorPrices": {
+        "endWon": 46250,
+        "startWon": 47700,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=130&offset=4363801&length=115609&dtd=dart4.xsd#:~:text=2025%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%2046%2C250%EC%9B%90%2C%202024%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%2047%2C700%EC%9B%90",
+        "sha256": "b204c47bd5794dd17e33de98520a354bb2abb43c31d44517089b6b468aebddbf",
+        "xpath": "/html/body/p[9]",
+        "excerpt": "** 시장가치 = 미지급수량 x 각 사업연도말 종가 등※ 각 사업연도말 종가 등(원) 2026년 6월 30일 39,100원, 2025년 12월 30일 46,250원, 2024년 12월 30일 47,700원"
+      },
       "aggregate": {
         "2026": {
           "period": "2026",
@@ -302,6 +339,14 @@
       "periodEnd": "2026-06-30",
       "role": "half",
       "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+      "priorPrices": {
+        "endWon": 5770,
+        "startWon": 6220,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=74&offset=1897714&length=93732&dtd=dart4.xsd#:~:text=2025%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%205%2C770%EC%9B%90%2C%202024%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%206%2C220%EC%9B%90",
+        "sha256": "35355eb8c23e16876225bd92040c2d9828118f3b806183dab7cedb21ce858817",
+        "xpath": "/html/body/p[10]",
+        "excerpt": "※ 각 사업연도말 종가 등(원) 2026년 6월 30일 5,160원, 2025년 12월 30일 5,770원, 2024년 12월 30일 6,220원"
+      },
       "aggregate": {
         "2026": {
           "period": "2026",
@@ -430,6 +475,14 @@
       "periodEnd": "2026-09-30",
       "role": "quarter",
       "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+      "priorPrices": {
+        "endWon": 46250,
+        "startWon": 47700,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=128&offset=2486484&length=116524&dtd=dart4.xsd#:~:text=2025%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%2046%2C250%EC%9B%90%2C%202024%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%2047%2C700%EC%9B%90",
+        "sha256": "62c78833dde2d5d554060c48250e534a21f6fd7ef611911a5f8b96a3e38eb83a",
+        "xpath": "/html/body/p[10]",
+        "excerpt": "※ 각 사업연도말 종가 등(원) 2026년 9월 30일 37,400원, 2025년 12월 30일 46,250원, 2024년 12월 30일 47,700원주1) 상기 '인원수'는 공시서류작성기준일 현재 재임 중인 임원의 수이며, '보수총액'은 공시서류작성기준일이 속하는 사업연도의 개시일부터 공시서류작성기준일까지의 기간동안 퇴직한 임원의 근로소득 및 퇴직소득 금액이 포함되어 있습니다."
+      },
       "aggregate": {
         "2026": {
           "period": "2026",
@@ -544,6 +597,14 @@
       "periodEnd": "2026-09-30",
       "role": "quarter",
       "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+      "priorPrices": {
+        "endWon": 5770,
+        "startWon": 6220,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=74&offset=1014651&length=94573&dtd=dart4.xsd#:~:text=2025%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%205%2C770%EC%9B%90%2C%202024%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%206%2C220%EC%9B%90",
+        "sha256": "bfd664fe46ec95043b1b5800ffca2713552bcd546128e597c1add424fbf0c2a6",
+        "xpath": "/html/body/p[13]",
+        "excerpt": "** 시장가치 = 미지급수량 x 각 사업연도말 종가 등※ 각 사업연도말 종가 2026년 9월 30일 5,450원, 2025년 12월 30일 5,770원, 2024년 12월 30일 6,220원"
+      },
       "aggregate": {
         "2026": {
           "period": "2026",

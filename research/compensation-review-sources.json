@@ -9,7 +9,12 @@
       "mainSha256": "040f44949795795f753c6c81c01889a738f9b12adb7002aedae722e90874c3b1",
       "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=126&offset=5896124&length=26011&dtd=dart4.xsd",
       "sha256": "dbb5fb9a28cb9d56462aa75141787366d9c87aa69a13f01cf9038ed8a8151740",
-      "periodEnd": "2025-12-31"
+      "periodEnd": "2025-12-31",
+      "dividend": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=104&offset=5399333&length=20274&dtd=dart4.xsd",
+        "sha256": "6beb883ca2772cc4ca07425a4bcc981ab58840fb0ed0bbaa9d72b4bef9581806",
+        "cycle": "제13기"
+      }
     },
     {
       "companyId": "hold",
@@ -19,7 +24,12 @@
       "mainSha256": "8ff600c3c85560c535a11b3fdea3e2fda46e65c1f7f86f81dd342a101d365daa",
       "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=129&offset=4952384&length=19143&dtd=dart4.xsd",
       "sha256": "2d29cac0398a8c7cdad28876b9dd6181c0e5522b9261469e2e643ecb0d76ea4d",
-      "periodEnd": "2025-12-31"
+      "periodEnd": "2025-12-31",
+      "dividend": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=107&offset=4557680&length=20688&dtd=dart4.xsd",
+        "sha256": "59205ec09fcc848ce7e6760b353a4b5de81b5705adeaca530efc989498f0ce2e",
+        "cycle": "제71기"
+      }
     },
     {
       "companyId": "kb",
@@ -29,7 +39,12 @@
       "mainSha256": "244596f95472a6cf9e99103e61650a875de564ab5d776e78ed3ee2d418f90811",
       "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=86&offset=2639421&length=18232&dtd=dart4.xsd",
       "sha256": "61fc6869814beb695036c0dea31c76f6e7c02279479fbb59831a70c63fb75fad",
-      "periodEnd": "2025-12-31"
+      "periodEnd": "2025-12-31",
+      "dividend": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=64&offset=2297646&length=19755&dtd=dart4.xsd",
+        "sha256": "17628d25729eaa78b8dd3ce75f03e12f42e3fce4c29121e9420fc53ab969383c",
+        "cycle": "제39기"
+      }
     },
     {
       "companyId": "ckd",

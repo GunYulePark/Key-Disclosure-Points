@@ -19,6 +19,7 @@ ROLE_TITLES = {"annual": "사업보고서", "half": "반기보고서", "half-cor
 SLOT_INDEX = {"당기": 0, "전기": 1, "전전기": 2}
 AGGREGATE = "2-1. 이사ㆍ감사 전체"
 PERFORMANCE = "3-2. 이사ㆍ감사 보수 및 성과 간 연동"
+PRIOR_PRICE = re.compile(r"2025년 12월 30일 ([\d,]+)원, 2024년 12월 30일 ([\d,]+)원")
 
 
 def read_original(url, path, digest, refresh):
@@ -105,6 +106,33 @@ def performance_rows(root, url, raw, period_end):
     return result
 
 
+def prior_year_prices(root, url, raw):
+    notes = [(node, PRIOR_PRICE.search(text)) for node in root.xpath("/html/body/p")
+             if "각 사업연도말 종가 등" in (text := words(node))]
+    matches = [(node, match) for node, match in notes if match]
+    if not matches or len({match.groups() for _, match in matches}) != 1:
+        raise ValueError("compensation_price_footnotes_missing_or_conflicting")
+    node, match = matches[0]
+    end, start = (int(amount(value).replace(",", "")) for value in match.groups())
+    return {"endWon": end, "startWon": start, **proof(url, raw, node, words(node), anchor=match[0])}
+
+
+def annual_cash_dividend(main, receipt, spec, cache, refresh):
+    candidates = [viewer_url(n) for n in nodes(decode(main)) if n["rcpNo"] == receipt and n["text"].endswith("배당에 관한 사항")]
+    if candidates != [spec["url"]]:
+        raise ValueError("compensation_wrong_annual_dividend_section")
+    raw = read_original(spec["url"], cache / f"{receipt}-dividend.html", spec["sha256"], refresh)
+    root = parse_html(raw)
+    label = "주당 현금배당금(원)"
+    node = only((node for node in root.xpath("/html/body/table/tbody/tr") if row_cells(node)[:2] == (label, "보통주")), "compensation_wrong_dividend_row")
+    header = node.xpath("../preceding-sibling::thead/tr[2]")
+    values = row_cells(node)
+    if len(header) != 1 or row_cells(header[0])[0] != spec["cycle"] or len(values) != 5 or words(root).count(label) != 1:
+        raise ValueError("compensation_wrong_dividend_period")
+    excerpt = f"당기 · {spec['cycle']} · 2025년 결산\n" + " | ".join(values[:3])
+    return {"won": int(amount(values[2]).replace(",", "")), **proof(spec["url"], raw, node, excerpt, anchor=label)}
+
+
 def read_filing(spec, cache, refresh):
     receipt, role, company = (spec[key] for key in ("receipt", "role", "companyId"))
     published_on = date(int(receipt[:4]), int(receipt[4:6]), int(receipt[6:8]))
@@ -124,6 +152,10 @@ def read_filing(spec, cache, refresh):
         text = words(omitted[0])
         return {**result, "omission": proof(url, raw, omitted[0], text, anchor=text)}
     annual = role == "annual"
+    if annual:
+        result["priorCashDividend"] = annual_cash_dividend(main, receipt, spec["dividend"], cache, refresh)
+    if role in {"half", "quarter"}:
+        result["priorPrices"] = prior_year_prices(body, url, raw)
     return {**result, "aggregate": aggregate_rows(body, url, raw, spec["periodEnd"], annual),
             "performance": {} if annual else performance_rows(body, url, raw, spec["periodEnd"])}
 
