@@ -81,6 +81,13 @@ test("a comparison preserves each requested fiscal year under one lookup date", 
   assert.match(oldFiling.dividendFiling.fields.approval.text, /원안대로 승인/u);
 });
 
+test("dividend comparisons only use the closing years named for each company", () => {
+  const {sources, decision} = review("2026-12-11 기준 종근당 2025·2026년 결산과 종근당홀딩스 2025년 결산의 배당기준일");
+  const periods = new Set(sources.map(item => `${item.company} ${item.reportYear}`));
+  assert.deepEqual(periods, new Set(["종근당 2025", "종근당 2026", "종근당홀딩스 2025"]));
+  assert.equal(decision.details.length, 3);
+});
+
 test("an inconsistency between the record date notice and the board report is visible", () => {
   const question = "종근당 2025년 결산 배당의 배당기준일과 이사회안은?";
   const sources = searchDisclosureLibrary(question).map(item => {

@@ -3,6 +3,7 @@ import {allocateEvidence} from './disclosure-version-rows.mjs';
 
 function requestedFields(text) {
   const asksApproval = /승인|가결|부결/u.test(text);
+  const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
   const request = {
     recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text),
     voteDate: /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text),
@@ -16,16 +17,17 @@ function requestedFields(text) {
     payment: /실제\s*지급|지급\s*(?:된|확정|완료|일)|입금/u.test(text),
     finalAmount: /최종|확정(?:된)?\s*(?:액|금액|주당|배당금)|승인\s*(?:된\s*)?금액|주당\s*승인/u.test(text),
   };
-  if (!Object.values(request).some(Boolean)) return {...request, recordDate:true, perShare:true, approval:true};
-  return request;
+  if (!Object.values(request).some(Boolean)) return {...request, proposedRecordDate, recordDate:true, perShare:true, approval:true};
+  return {...request, proposedRecordDate};
 }
 
 function rowCandidates(filings, field, role) {
   return filings.filter(chunk => chunk.filingRole === role && Object.hasOwn(chunk.annualValues ?? {}, field));
 }
 
-function recordChoices(filings) {
-  const publishedDates = ['record', 'decision'].flatMap(role => {
+function recordChoices(filings, proposed) {
+  const preferredRoles = proposed ? ['decision', 'record'] : ['record', 'decision'];
+  const publishedDates = preferredRoles.flatMap(role => {
     const chunks = rowCandidates(filings, 'recordDate', role);
     return chunks.length ? [{role, chunks}] : [];
   });
@@ -35,7 +37,7 @@ function recordChoices(filings) {
   if (!candidateRows.length) return [];
   const values = new Set(candidateRows.map(chunk => chunk.annualValues.recordDate));
   if (values.size === 1) return [{field: 'recordDate', receipt: candidateRows[0].receipt,
-    ids: candidateRows.map(chunk => chunk.id)}];
+    ids: publishedDates[0].chunks.map(chunk => chunk.id)}];
   return publishedDates.map(({role, chunks}) => ({field: 'recordDate-' + role, receipt: chunks[0].receipt,
     ids: chunks.map(chunk => chunk.id)}));
 }
@@ -46,7 +48,7 @@ function evidenceChoices(request, filings, comparative) {
   const approvalAlternatives = comparative && !hasResult
     ? [['plannedMeeting', 'decision'], ['pendingApproval', 'decision'], ['recordNotice', 'record']]
     : [['approval', 'result'], ['pendingApproval', 'decision'], ['recordNotice', 'record']];
-  const record = request.recordDate ? recordChoices(filings) : [];
+  const record = request.recordDate ? recordChoices(filings, request.proposedRecordDate) : [];
   const roles = [
     [request.recordDate && !record.length, [['priorNotice', 'notice']]],
     [request.voteDate, [['voteDate', 'result'], ['voteDate', 'vote'], ['voteDate', 'notice'], ['voteMonthDay', 'result']]],
@@ -82,7 +84,8 @@ export function rankAnnualDividendEvidence(ranking, question, scope, eligible) {
   const request = requestedFields(text);
   const choices = scope.issuers.flatMap(issuer => {
     const own = eligible.filter(chunk => chunk.company === issuer && chunk.filingRole);
-    const periods = scope.issuerPeriods?.[issuer] ? [scope.issuerPeriods[issuer]] : scope.periodEnds;
+    const periods = scope.issuerDividendPeriods?.[issuer] ??
+      (scope.issuerPeriods?.[issuer] ? [scope.issuerPeriods[issuer]] : scope.periodEnds);
     if (!periods.length && new Set(own.map(chunk => chunk.periodEnd)).size > 1) {
       return [{issuer, status: 'fiscal_period_unresolved'}];
     }

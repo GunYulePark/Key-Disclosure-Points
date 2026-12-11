@@ -1,5 +1,6 @@
 import snapshot from "./dividend-review-rows.json";
 import {dividendFiscalYears} from "./dividend-fiscal-years.mjs";
+import {disclosureQueryScope} from "./disclosure-query-base.mjs";
 import type {ChatCompany, ChatDetail, ChatEvidence, ChatSource} from "./disclosure-library";
 
 type Role = "record" | "decision" | "result" | "vote" | "notice";
@@ -22,7 +23,7 @@ const roleNames: Record<Role, string> = {
 };
 
 export type AnnualDividendLookup = {
-  fiscalYears: string[]; cycle?: string;
+  fiscalYears: string[]; issuerPeriods?: Record<string, string[]>; cycle?: string;
   recordDate: boolean; voteDate: boolean; perShare: boolean; total: boolean;
   approval: boolean; payment: boolean; rights: boolean; proposedRecordDate: boolean;
   boardDate: boolean; plannedMeeting: boolean; noticeDate: boolean;
@@ -50,10 +51,15 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
   };
   if (!fiscalYears.length && !cycle && !asks.perShare && !asks.total && !asks.approval && !asks.payment &&
       !asks.boardDate && !asks.plannedMeeting && !asks.noticeDate) return;
+  const issuerPeriods = fiscalYears.length > 1 ? disclosureQueryScope(text).issuerDividendPeriods : undefined;
   if (!Object.values(asks).some(Boolean)) {
-    return {fiscalYears, cycle, ...asks, proposedRecordDate, recordDate: true, perShare: true, approval: true};
+    return {fiscalYears, issuerPeriods, cycle, ...asks, proposedRecordDate, recordDate: true, perShare: true, approval: true};
   }
-  return {fiscalYears, cycle, ...asks, proposedRecordDate};
+  return {fiscalYears, issuerPeriods, cycle, ...asks, proposedRecordDate};
+}
+
+function companyFiscalYears(lookup: AnnualDividendLookup, company: ChatCompany) {
+  return lookup.issuerPeriods?.[companyNames[company]]?.map(period => period.slice(0, 4)) ?? lookup.fiscalYears;
 }
 
 export function dividendRowUrl(url: string, anchor?: string) {
@@ -95,8 +101,9 @@ export function annualDividendEvidence(
 ): ChatEvidence[] {
   if (receipts.length > 1) return [];
   return companies.flatMap(company => {
+    const years = companyFiscalYears(lookup, company);
     const scope = filings.filter(filing => filing.companyId === company &&
-      (lookup.fiscalYears.length === 0 || lookup.fiscalYears.includes(filing.fiscalYear)) &&
+      (years.length === 0 || years.includes(filing.fiscalYear)) &&
       (!lookup.cycle || filing.fiscalCycle === lookup.cycle) &&
       (!receipts.length || filing.receipt === receipts[0]));
     const publicVersions = scope.filter(filing => filing.publishedOn <= through);
@@ -127,8 +134,10 @@ function asDetail(label: string, record: VisibleRow | undefined, fallback: strin
 export function annualDividendDetails(
   lookup: AnnualDividendLookup, companies: ChatCompany[], sources: ChatEvidence[], receipts: string[], through: string,
 ): ChatDetail[] {
-  const years = lookup.fiscalYears.length > 1 ? lookup.fiscalYears : [null];
-  const groups = companies.flatMap(company => years.map(year => ({company, year})));
+  const groups = companies.flatMap(company => {
+    const years = lookup.fiscalYears.length > 1 ? companyFiscalYears(lookup, company) : [null];
+    return years.map(year => ({company, year}));
+  });
   return groups.flatMap(({company, year}) => {
     const versions = sources.flatMap(({dividendFiling: filing}) => filing?.companyId === company &&
       (!year || filing.fiscalYear === year) ? [filing] : []);

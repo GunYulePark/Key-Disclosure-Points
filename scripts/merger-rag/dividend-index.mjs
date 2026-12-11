@@ -94,7 +94,7 @@ export async function loadDividendSearch(filename = store.path) {
     if (cutoff.state === 'ambiguous' || cutoff.state === 'invalid' ||
         (cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf)) throw new Error('invalid_dividend_query');
     const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? corpus.checkedThrough;
-    const scope = disclosureQueryScope(question);
+    const scope = disclosureQueryScope(cutoff.text);
     if (!scope.issuers.length && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(question)) {
       scope.issuers = Object.keys(issuerIds);
     }

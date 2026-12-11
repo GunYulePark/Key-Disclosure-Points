@@ -25,7 +25,7 @@ const fieldLabel: Record<string, string> = {
   recordDate: "배당기준일", decisionDate: "이사회 결정일", recordNotice: "배당기준일 공시의 범위",
   perShare: "보통주 주당 배당금", totalWon: "배당금 총액", plannedMeeting: "주총 예정일",
   pendingApproval: "주총 승인 전 안내", voteDate: "의결권 기준일", voteMonthDay: "의결권 기준일 월·일", votePurpose: "의결권 기준일 설정 사유",
-  meetingDate: "실제 주총일", approval: "재무제표 승인 결과", priorNotice: "기준일 사전 안내",
+  meetingDate: "실제 주총일", approval: "재무제표 승인 결과", priorNotice: "기준일 사전 안내", noticeConfirmationDate: "안내 공시 확인일",
   stock_total: "자기주식 총수", stock_ratio: "총수 표의 보유비율", stock_deemed_ratio: "처분간주 주석의 보유비율", stock_issued: "발행주식 총수",
   stock_circulating: "유통주식수", stock_direct: "직접보유", stock_other: "기타 취득", stock_absent: "미보유 원문",
   stock_omitted: "생략 사유", eb_holding_end: "보유현황 주석의 행사기간", eb_plan_end: "단기 계획의 행사 종료일",

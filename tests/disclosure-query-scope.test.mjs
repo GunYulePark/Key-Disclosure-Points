@@ -50,6 +50,15 @@ test('annual dividend scope uses the year of accounts instead of the receipt or 
   assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2025-12-31'}, scope), false);
 });
 
+test('annual dividend scope can pair two closing years to one issuer and one to another', () => {
+  const paired = disclosureQueryScope('종근당 2025·2026년 결산과 종근당홀딩스 2025년 결산 배당기준일');
+  assert.deepEqual(paired.issuerDividendPeriods, {'종근당':['2025-12-31', '2026-12-31'], '종근당홀딩스':['2025-12-31']});
+  assert.equal(matchesDisclosureScope({company:'종근당홀딩스',periodEnd:'2026-12-31'}, paired), false);
+  const shared = disclosureQueryScope('종근당과 종근당홀딩스 2025·2026년 결산 배당기준일');
+  assert.equal(shared.issuerDividendPeriods, undefined);
+  assert.equal(matchesDisclosureScope({company:'종근당홀딩스',periodEnd:'2026-12-31'}, shared), true);
+});
+
 test('annual dividend scope preserves fiscal year, cycle and receipt as separate inputs', () => {
   const scope = disclosureQueryScope('경보제약 제38기 2024년 사업연도의 결산 배당 승인 2026년 4월 1일 기준');
   assert.deepEqual(scope.periodEnds, ['2024-12-31']);
