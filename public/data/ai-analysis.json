@@ -79,12 +79,30 @@
       "analysisDate": "2026-12-10",
       "totalChunks": 322,
       "completedChunks": 0
+    },
+    "filing-20261022000477-e1e8d0beec51": {
+      "id": "filing-20261022000477-e1e8d0beec51",
+      "title": "[기재정정]반기보고서 (2026.06)",
+      "signature": "8a67a2943606bb9842bed25add1177ad9ee0e566c224cc8b3a917dc087076d8c",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-11T21:05:41+09:00",
+      "analysisDate": "2026-12-11"
+    },
+    "filing-20261022000303-36d82e0fe586": {
+      "id": "filing-20261022000303-36d82e0fe586",
+      "title": "[기재정정]반기보고서 (2026.06)",
+      "signature": "7aaa4490713b3888a7f608ba9b2540971a2b7a6d3c2f750dfbb05cafbb18a5d8",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-11T21:06:32+09:00",
+      "analysisDate": "2026-12-11"
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-10T20:12:49+09:00",
+  "lastAttemptAt": "2026-12-11T21:05:41+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -102,7 +120,7 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261022000477-e1e8d0beec51",
+  "nextTaskId": "filing-20260814003547-8e0ac9ee84eb",
   "usage": {
     "month": "2026-12",
     "reservedUSD": 0.1625,
