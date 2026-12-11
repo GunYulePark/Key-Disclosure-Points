@@ -12,6 +12,7 @@ from collector import CollectionError, parse_filings
 from disclosure_revision_review import (
     archived_viewer, find_separate_note, investment_rows, note_signal, read_revision_statement, read_revision_table, scan, suspension_rows,
 )
+from publish_revision_review import restore_known_receipts, restore_manifest, reusable_snapshot, revision_requests
 
 
 @unittest.skipUnless(find_spec("lxml"), "requires lxml for HTML position verification")
@@ -88,7 +89,13 @@ class SnapshotRetentionTests(unittest.TestCase):
         start = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000002"
         with TemporaryDirectory() as temporary:
             cache = Path(temporary)
-            read = archived_viewer(lambda url: raw if url == viewer else b"report overview", cache)
+            requests = []
+
+            def request(url):
+                requests.append(url)
+                return raw if url == viewer else b"report overview"
+
+            read = archived_viewer(request, cache)
             self.assertEqual(read(start), b"report overview")
             self.assertEqual(list(cache.iterdir()), [])
             self.assertEqual(read(viewer), raw)
@@ -97,6 +104,56 @@ class SnapshotRetentionTests(unittest.TestCase):
             path.write_bytes(b"incomplete copy")
             self.assertEqual(read(viewer), raw)
             self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(requests, [start, viewer])
+
+    def test_revision_collection_retries_unavailable_sources_and_paces_successive_requests(self):
+        url = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000002"
+        with patch("publish_revision_review.fetch",
+                   side_effect=[CollectionError("official_source_unavailable"), b"viewer", b"overview"]) as fetch, \
+                patch("publish_revision_review.monotonic", return_value=5), patch("publish_revision_review.sleep") as wait:
+            request = revision_requests()
+            self.assertEqual(request(url), b"viewer")
+            self.assertEqual(request(url), b"overview")
+        self.assertEqual(fetch.call_count, 3)
+        fetch.assert_called_with(url, allowed={"dart.fss.or.kr"})
+        self.assertEqual(wait.call_args_list[0].args, (3,))
+        self.assertAlmostEqual(wait.call_args_list[1].args[0], 0.4)
+
+    def test_revision_collection_stops_retrying_rejected_and_persistently_unavailable_sources(self):
+        for code, attempts in (("official_url_rejected", 1), ("official_source_unavailable", 3)):
+            with self.subTest(code=code), patch("publish_revision_review.fetch", side_effect=CollectionError(code)) as fetch, \
+                    patch("publish_revision_review.sleep"):
+                with self.assertRaisesRegex(CollectionError, code):
+                    revision_requests()("https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000002")
+                self.assertEqual(fetch.call_count, attempts)
+
+    def test_restore_requires_the_pinned_receipts_and_original_row_digests(self):
+        manifest = restore_manifest()
+        one = {"receipt": "20261116002243", "fingerprint": "0" * 64, "firstSeenAt": "old",
+               "evidence": {"changes": [{"table": {"sha256": sha256(b"original row").hexdigest()}}]}}
+        pinned = {**manifest, "receipts": [one]}
+        snapshot = {**manifest, "failures": [], "items": [one]}
+        with TemporaryDirectory() as temporary:
+            cache = Path(temporary)
+            raw = cache / (one["evidence"]["changes"][0]["table"]["sha256"] + ".html")
+            raw.write_bytes(b"original row")
+            self.assertFalse(reusable_snapshot(snapshot, cache, manifest))
+            self.assertTrue(reusable_snapshot(snapshot, cache, pinned))
+            raw.write_bytes(b"truncated")
+            self.assertFalse(reusable_snapshot(snapshot, cache, pinned))
+
+    def test_restore_rejects_changed_receipt_evidence_instead_of_promoting_it(self):
+        manifest = restore_manifest()
+        spec = manifest["receipts"][0]
+        pinned = {**manifest, "receipts": [spec]}
+        official = {"receipt": spec["receipt"], "fingerprint": spec["fingerprint"]}
+        with patch("publish_revision_review.enrich_candidate", return_value=official) as enrich:
+            restored = restore_known_receipts(pinned, {}, manifest["lastCompleteAt"], None)
+            self.assertEqual(restored["items"][0]["firstSeenAt"], manifest["lastCompleteAt"])
+            self.assertEqual(enrich.call_args.args[0]["receipt_no"], spec["receipt"])
+        with patch("publish_revision_review.enrich_candidate", return_value={**official, "fingerprint": "0" * 64}):
+            with self.assertRaisesRegex(ValueError, "revision_restore_evidence_changed"):
+                restore_known_receipts(pinned, {}, manifest["lastCompleteAt"], None)
 
     def test_dart_empty_table_is_a_successful_zero_result_and_not_a_failed_page(self):
         table = """<table><caption>공시서류검색 목록</caption><tbody id="tbody"><tr>

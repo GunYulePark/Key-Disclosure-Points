@@ -5,6 +5,7 @@ import argparse
 from calendar import monthrange
 from contextlib import contextmanager
 from datetime import date, datetime
+from functools import lru_cache
 from hashlib import sha256
 import json
 import os
@@ -779,9 +780,10 @@ def scan(start, through, *, previous, now, request=fetch, companies=COMPANIES):
 
 def archived_viewer(request, cache):
     cache.mkdir(parents=True, exist_ok=True)
+    cached_request = lru_cache(maxsize=48)(request)
 
     def read(url):
-        raw = request(url)
+        raw = cached_request(url)
         parsed = urlsplit(url)
         if parsed.scheme == "https" and parsed.netloc == "dart.fss.or.kr" and parsed.path == "/report/viewer.do":
             digest = sha256(raw).hexdigest()

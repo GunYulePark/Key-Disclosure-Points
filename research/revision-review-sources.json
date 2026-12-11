@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "start": "2023-02-21",
+  "through": "2026-12-12",
+  "lastCompleteAt": "2026-12-12T05:48:40+09:00",
+  "listedCorrections": 23,
+  "indexFingerprint": "02f3dc084831535f3a3734d2820a261f21ac28466ebd0bdb035c67b9713c52db",
+  "receipts": [
+    {
+      "company": "ckd",
+      "receipt": "20261116002243",
+      "title": "[기재정정]분기보고서 (2026.09)",
+      "candidateId": "filing-20261116002243-0d5790cf4dd4",
+      "fingerprint": "497f819539438c001810ca69e75d789df1710452b5c31d811b994cdc71e18f35"
+    },
+    {
+      "company": "ckd",
+      "receipt": "20261022000500",
+      "title": "[기재정정]반기보고서 (2026.06)",
+      "candidateId": "filing-20261022000500-5741cabd7b0c",
+      "fingerprint": "d5cf191d2c7964b89d8ed23f13274721f877a48db3dcd37a032b048524325e87"
+    },
+    {
+      "company": "ckd",
+      "receipt": "20261022000477",
+      "title": "[기재정정]반기보고서 (2026.06)",
+      "candidateId": "filing-20261022000477-e1e8d0beec51",
+      "fingerprint": "144c38a6dd3a5506bc73341a597a47791434bd1546c7d1a324b375f970a42eb5"
+    },
+    {
+      "company": "ckd",
+      "receipt": "20261022000303",
+      "title": "[기재정정]반기보고서 (2026.06)",
+      "candidateId": "filing-20261022000303-36d82e0fe586",
+      "fingerprint": "851a11e9521b89527996dfe281a63204459f3904d4dc1e2af655ac179ad2e32e"
+    },
+    {
+      "company": "hold",
+      "receipt": "20261012000414",
+      "title": "[기재정정]반기보고서 (2026.06)",
+      "candidateId": "filing-20261012000414-72f3bcd1f1d1",
+      "fingerprint": "1f625d96032f1b0a538e99fbec95d543a49da8f3e310fa90479d2f1da975f32e"
+    },
+    {
+      "company": "hold",
+      "receipt": "20260930800443",
+      "title": "[기재정정]주요사항보고서(영업정지) (자회사의 주요경영사항)",
+      "candidateId": "filing-20260930800443-6fdda1971daa",
+      "fingerprint": "8e3b7229151f3ffdb3873641278dbc744046823cf25e8e8678180856a6580ff3"
+    },
+    {
+      "company": "kb",
+      "receipt": "20260930000336",
+      "title": "[기재정정]주요사항보고서(영업정지)",
+      "candidateId": "filing-20260930000336-e42591a87a6e",
+      "fingerprint": "af53eb7299fadc3bfe7c4ae3bdff84d5ddb6d13dc4b88c0f6978bbcc8236b272"
+    },
+    {
+      "company": "hold",
+      "receipt": "20260831800474",
+      "title": "[기재정정]주요사항보고서(영업정지) (자회사의 주요경영사항)",
+      "candidateId": "filing-20260831800474-0b7a7845a193",
+      "fingerprint": "53617439ed2c7d1af1811ec2f859366ca7df1f86a46821e126958cb4af4014e0"
+    },
+    {
+      "company": "kb",
+      "receipt": "20260831001253",
+      "title": "[기재정정]주요사항보고서(영업정지)",
+      "candidateId": "filing-20260831001253-489461b8d2ab",
+      "fingerprint": "4b65d0ae1ba682e80dbf3f013fd8753a5ef877b2ca51f072ae257150cd6cb60f"
+    },
+    {
+      "company": "hold",
+      "receipt": "20260202800837",
+      "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+      "candidateId": "filing-20260202800837-2ca378b9df8b",
+      "fingerprint": "eff731b3e806f98c73c196b494a7faa30ff1d16daf8cac0fd9ee2f381f55ca09"
+    },
+    {
+      "company": "kb",
+      "receipt": "20260202800827",
+      "title": "[기재정정]신규시설투자등",
+      "candidateId": "filing-20260202800827-165ee1e8f843",
+      "fingerprint": "c2c3f9a67dd88b911a91e153fef3e8e155892d4f873b7c5bf3e6cfe9287b6a73"
+    },
+    {
+      "company": "hold",
+      "receipt": "20250709800571",
+      "title": "[기재정정]주요사항보고서(영업정지) (자회사의 주요경영사항)",
+      "candidateId": "filing-20250709800571-d3590325f62d",
+      "fingerprint": "af2a0064491f34b83e4f8c462a938ef9714d11cf2edeb3c72555e1b016c94f2d"
+    },
+    {
+      "company": "kb",
+      "receipt": "20250709000454",
+      "title": "[기재정정]주요사항보고서(영업정지)",
+      "candidateId": "filing-20250709000454-a38f617f4dab",
+      "fingerprint": "8ccf9c1ec5de9753a1b6a5a80d1f4f2ac4ab7dc2897745feeb90e1b6ff9d9849"
+    },
+    {
+      "company": "hold",
+      "receipt": "20250618800633",
+      "title": "[기재정정]주요사항보고서(영업정지) (자회사의 주요경영사항)",
+      "candidateId": "filing-20250618800633-c541c3e6d1d7",
+      "fingerprint": "d6995b9624c9b2fdf8854584293c4e7946ffa4c3abce584855e444c3d847be1e"
+    },
+    {
+      "company": "kb",
+      "receipt": "20250618000387",
+      "title": "[기재정정]주요사항보고서(영업정지)",
+      "candidateId": "filing-20250618000387-14f3f63254ff",
+      "fingerprint": "6d1c7c1b25a803dce0ec233a215b2f7d7570773374371fda38383f01105a9eb1"
+    },
+    {
+      "company": "ckd",
+      "receipt": "20250325000403",
+      "title": "[기재정정]사업보고서 (2024.12)",
+      "candidateId": "filing-20250325000403-c70689e70138",
+      "fingerprint": "83ab320b86af8f5b47cd984756033f29cd234cdd2573e220ec4c22ee66d96945"
+    },
+    {
+      "company": "kb",
+      "receipt": "20240729800789",
+      "title": "[기재정정]조회공시요구(풍문또는보도)에대한답변(미확정)",
+      "candidateId": "filing-20240729800789-c93be47d8f1f",
+      "fingerprint": "5dad04c6118d051219675ec7b27345c8580f98afca1a476b2a451377b0c9b3ce"
+    },
+    {
+      "company": "hold",
+      "receipt": "20231201000260",
+      "title": "[기재정정]분기보고서 (2023.09)",
+      "candidateId": "filing-20231201000260-17e6e340a2d2",
+      "fingerprint": "8eaff079cef20364a7cf08d7f0ae65dfb874be46715a700ffce75ca330d59bc9"
+    },
+    {
+      "company": "ckd",
+      "receipt": "20231114001135",
+      "title": "[기재정정]반기보고서 (2023.06)",
+      "candidateId": "filing-20231114001135-b55ab20f60bd",
+      "fingerprint": "36e34a875d8c19b46c4a0e3ba977e56c2c158d44144d7ae153c32464c8f9cac2"
+    },
+    {
+      "company": "ckd",
+      "receipt": "20230316000376",
+      "title": "[기재정정]사업보고서 (2022.12)",
+      "candidateId": "filing-20230316000376-d08219bb650d",
+      "fingerprint": "cf8066271956c517e1c385afefaf02ae71ef9cc8bceeb90ccbc5cdf57799f476"
+    },
+    {
+      "company": "hold",
+      "receipt": "20230221002598",
+      "title": "[기재정정]주주총회소집공고",
+      "candidateId": "filing-20230221002598-4af569d1eb55",
+      "fingerprint": "e183cfb81071acb5430269bfef74adda6ea8b98f88da2f533377a79bce3c9f8f"
+    },
+    {
+      "company": "ckd",
+      "receipt": "20230221002580",
+      "title": "[기재정정]주주총회소집공고",
+      "candidateId": "filing-20230221002580-7a129112ab5a",
+      "fingerprint": "1450d6695e1819f2bf899d8c43a1e56d59cc233eb7115ce8c032ffb8d7415fe0"
+    }
+  ]
+}
