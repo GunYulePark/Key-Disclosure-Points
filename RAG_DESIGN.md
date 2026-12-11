@@ -740,6 +740,27 @@ API 입력은 Gemini가 정리할 검토 항목과 그 항목에 연결된 공�
 
 평가 명령은 `node scripts/merger-rag/evaluate.mjs .local/merger-rag/questions.json`이다. 파일은 평가 레코드 배열이며 `input`의 `question`, `eventDate`, `affiliated`, `whollyOwnedNoShares`와 예상 `status`를 지정한다. 정상 검색의 예상 판본 `era`와 근거 ID 목록 `evidence`도 기록한다. 승인 평가 정답 파일과 개별 결과는 Git에 추가하지 않는다.
 
+## 세 회사 공시의 로컬 검색 평가
+
+종근당·종근당홀딩스·경보제약의 2026년 반기·3분기, 시설투자 및 영업정지 원문 22개 판본을 사용했다. 정정표의 긴 행은 정정 전·후를 각 열 제목, 항목명, 행·셀 XPath와 함께 보존했다. 주식 총수 표의 기준일·단위·열 제목은 수치와 한 청크에 붙였다. 행이나 셀을 전부 찾고 필요한 문맥까지 보존한 경우는 고정 길이 55/57, 구조 기반 57/57이었다.
+
+| 방식 | Top 5 전체 필수 근거 | Top 5 평균 Recall | Top 20 MRR | 검색 p95 |
+|---|---:|---:|---:|---:|
+| E5 Dense | 6/10 | 0.767 | 0.792 | 17.5 ms |
+| BM25 | 7/10 | 0.850 | 0.825 | 13.9 ms |
+| Hybrid | 8/10 | 0.867 | 0.792 | 30.3 ms |
+| 회사·보고기간·지정 접수 적용 | 9/10 | 0.933 | 0.870 | 17.7 ms |
+| 여러 회사 자기주식 합계 행 우선 | 10/10 | 1.000 | 0.950 | 17.8 ms |
+
+같은 구조 청크 51개를 검색했다. Top 20 전체 근거는 모든 방식에서 10/10이었다. 다른 회사의 같은 사건, 다른 결산기의 같은 값, 같은 날의 다른 접수를 포함한 후보가 Top 5에 들어간 질문은 Hybrid 6/10에서 범위 적용 후 0/10이었다. 세 회사의 반기 보유수량을 묻는 질문은 회사별 최신 공개 판본에 있는 자기주식수 행을 예약하자 필수 근거의 순위가 10·8·5위에서 3·2·1위로 바뀌었다. 이번 수치는 개발 질문 기준이다. 로컬 CPU 인덱싱 약 9.2초, 외부 API 비용 0이며 답변 생성 시간과 비용은 집계하지 않았다.
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+$evalRoot = '.local/correction-conflict-2026-12-11'
+python -X utf8 scripts/check_disclosure_chunks.py "$evalRoot/core-chunk-manifest.json" --cache "$evalRoot/pinned-html" --out "$evalRoot/core-chunk-report.json"
+Get-Content -Raw -Encoding utf8 "$evalRoot/core-search-prepared.json" | node scripts/merger-rag/benchmark-disclosure-search.mjs "$evalRoot/core-search-provenance.json" --company-scope
+```
+
 ## 세 회사 자기주식의 같은 보고기간 비교
 
 공시 변경 사례 `#changes-treasury-three`와 검토실에서 보고서의 보유 기준일과 당시 공개된 접수·첨부를 함께 확인한다. 2026년 반기 말과 3분기 말의 KIND 본문 I.4를 대상으로 날짜·주 단위·발행수와 유통수의 차이를 검사했다. 최초·정정본을 포함한 11건에서 종근당 626,712주, 종근당홀딩스 249,303주와 경보제약 0주를 확인했다. 경보제약은 두 기간 모두 0을 나타내는 표의 대시와 본문의 자기주식 해당사항 없음 기재를 함께 확인했다. [경보제약 반기 본문](https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm#toc_7) · [경보제약 3분기 본문](https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_7)

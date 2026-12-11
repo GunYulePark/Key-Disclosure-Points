@@ -16,13 +16,15 @@ def date_key(value):
     return value
 
 
-def prepare_source(source, metadata):
-    groups, parts = build_source(source)
+def prepare_source(source, metadata, *, cache=None):
+    groups, parts = build_source(source, cache=cache)
     chunks = list(structure_chunks(groups, 512))
     ids = [chunk_id(source['id'], source['sha256'], 'structure-v1', chunk) for chunk in chunks]
     documents = [
         {'id': ident, 'source': source['id'], 'url': source['url'], 'sha256': source['sha256'],
          'title': metadata['title'], 'publishedOn': date_key(metadata['publishedOn']),
+         **{key: metadata[key] for key in ('company', 'stockCode', 'receipt') if metadata.get(key)},
+         **({'periodEnd': date_key(metadata['periodEnd'])} if metadata.get('periodEnd') else {}),
          'text': '\n'.join(parts[f.part].text[f.start:f.end] for f in chunk),
          'locations': [{'partId': f.part, 'spanId': origin_id(source['id'], source['sha256'], f),
                         **parts[f.part].location} for f in chunk]}
@@ -47,12 +49,13 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('manifest', type=local_path)
     cli.add_argument('questions', type=local_path)
+    cli.add_argument('--cache', type=local_path, help='Read pinned HTML bytes from a SHA-256-named cache')
     args = cli.parse_args()
     sources = json.loads(args.manifest.read_text(encoding='utf-8'))
     plan = json.loads(args.questions.read_text(encoding='utf-8'))
     docs, labels = [], {}
     for source in sources:
-        prepared, evidence = prepare_source(source, plan['sources'][source['id']])
+        prepared, evidence = prepare_source(source, plan['sources'][source['id']], cache=args.cache)
         docs.extend(prepared)
         labels.update(evidence)
     if len({doc['id'] for doc in docs}) != len(docs):
@@ -70,7 +73,8 @@ def main():
         seen.add(question['id'])
         cases.append({'id': question['id'], 'text': question['text'], 'asOf': cutoff, 'groups': groups,
                       'cohort': question.get('cohort', 'development' if groups else 'cutoff'),
-                      'forbiddenSources': question.get('forbiddenSources', [])})
+                      'forbiddenSources': question.get('forbiddenSources', []),
+                      **({'outOfScopeSources': question['outOfScopeSources']} if 'outOfScopeSources' in question else {})})
     print(json.dumps({'chunks': docs, 'questions': cases}, ensure_ascii=False))
 
 

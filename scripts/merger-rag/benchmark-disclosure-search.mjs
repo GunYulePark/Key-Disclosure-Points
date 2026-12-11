@@ -9,6 +9,7 @@ import {encode, model, openEmbedder, rankFusion, revision} from './local-retriev
 import {applyFilingLink, capFilingVersions, contextSize, filingVersion} from './disclosure-candidates.mjs';
 import {indexDisclosureRows, rerankDisclosureRows} from './disclosure-rows.mjs';
 import {indexDisclosureVersionRows, rerankDisclosureVersions} from './disclosure-version-rows.mjs';
+import {disclosureQueryScope, matchesDisclosureScope, rankTreasuryTotals} from './disclosure-query-scope.mjs';
 
 const topK = 20;
 const widths = [1, 5, 10, 20];
@@ -38,8 +39,8 @@ function buildKeywordIndex(chunks) {
   });
 }
 
-function keywordSearch(index, text, cutoff) {
-  const eligible = index.filter(doc => doc.publishedOn <= cutoff);
+function keywordSearch(index, text, cutoff, scopedIds) {
+  const eligible = index.filter(doc => doc.publishedOn <= cutoff && (!scopedIds || scopedIds.has(doc.id)));
   if (!eligible.length) return [];
   const average = eligible.reduce((sum, doc) => sum + doc.length, 0) / eligible.length || 1;
   const terms = [...new Set(tokens(text))].map(term => {
@@ -138,9 +139,11 @@ async function readLinks(filename, chunks, versions) {
 
 async function main() {
   const option = process.argv[4];
+  const compareScope = process.argv[3] === '--company-scope';
   if (!process.argv[2] || option && !['--rerank-rows', '--rerank-versions', '--adaptive-context'].includes(option) || process.argv.length > 5) {
-    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [.local/<verified-links>.json [--rerank-rows|--rerank-versions|--adaptive-context]] < prepared.json');
+    throw new Error('Usage: node benchmark-disclosure-search.mjs .local/<report>.json [--company-scope | .local/<verified-links>.json [--rerank-rows|--rerank-versions|--adaptive-context]] < prepared.json');
   }
+  if (compareScope && option) throw new Error('Select one scope benchmark mode.');
   const output = await localOutput(process.argv[2]);
   let input = '';
   for await (const part of process.stdin.setEncoding('utf8')) input += part;
@@ -149,9 +152,11 @@ async function main() {
   const snapshot = createHash('sha256').update(JSON.stringify(chunks)).digest('hex');
   const byId = new Map(chunks.map(chunk => [chunk.id, chunk]));
   const versions = new Map(chunks.map(chunk => [chunk.id, filingVersion(chunk)]));
-  const compareCandidates = Boolean(process.argv[3]);
+  const compareCandidates = Boolean(process.argv[3]) && !compareScope;
   const verifiedLinks = compareCandidates ? await readLinks(process.argv[3], chunks, versions) : [];
   const methods = compareCandidates ? [...baselineMethods, ...candidateMethods] : baselineMethods;
+  if (compareScope && chunks.some(chunk => !chunk.company || !/^\d{14}$/.test(chunk.receipt))) throw new Error('Missing issuer or receipt metadata.');
+  const comparedMethods = compareScope ? [...methods, 'scopedHybrid', 'scopedStock'] : methods;
   const rowIndex = option ? indexDisclosureRows(chunks, versions) : null;
   const adaptive = option === '--adaptive-context';
   const versionIndex = option === '--rerank-versions' || adaptive ? indexDisclosureVersionRows(chunks, versions, rowIndex) : null;
@@ -180,6 +185,7 @@ async function main() {
     for (const query of questions) {
       let start = performance.now();
       const [embedding] = await encode(embedder, [query.text], 'query');
+      const embeddingMs = performance.now() - start;
       const {rows: dense} = await db.query(`select id, 1 - (embedding <=> $1::vector) as score
         from passage where published_on <= $2::date order by embedding <=> $1::vector, id limit $3`,
       [embedding, query.asOf, topK]);
@@ -195,6 +201,24 @@ async function main() {
       const milliseconds = {dense: denseMs, keyword: keywordMs, fusion: fusionMs, hybrid: hybridMs};
       let selection;
       let versionMetrics;
+      let scope;
+      if (compareScope) {
+        start = performance.now();
+        const resolved = disclosureQueryScope(query.text);
+        const eligible = chunks.filter(chunk => chunk.publishedOn <= query.asOf && matchesDisclosureScope(chunk, resolved));
+        const ids = new Set(eligible.map(chunk => chunk.id));
+        const {rows: scopedDense} = await db.query(`select id, 1 - (embedding <=> $1::vector) as score
+          from passage where published_on <= $2::date and id = any($4::text[])
+          order by embedding <=> $1::vector, id limit $3`, [embedding, query.asOf, topK, [...ids]]);
+        const scopedKeyword = keywordSearch(index, query.text, query.asOf, ids);
+        rankings.scopedHybrid = rankFusion(scopedDense, scopedKeyword).slice(0, topK);
+        milliseconds.scopedHybrid = embeddingMs + performance.now() - start;
+        start = performance.now();
+        const {ranking, promoted} = rankTreasuryTotals(rankings.scopedHybrid, query.text, resolved, byId);
+        rankings.scopedStock = ranking;
+        milliseconds.scopedStock = milliseconds.scopedHybrid + performance.now() - start;
+        scope = {...resolved, eligibleChunks: ids.size, promoted};
+      }
       if (compareCandidates) {
         for (const [method, limit] of [['hybridCap2', 2], ['hybridCap3', 3]]) {
           start = performance.now();
@@ -234,18 +258,19 @@ async function main() {
           return [method, Object.fromEntries(widths.map(width => [width, evaluate(groups, uniqueVersions, width)]))];
         }));
       }
-      const metrics = Object.fromEntries(methods.map(method => [method,
+      const metrics = Object.fromEntries(comparedMethods.map(method => [method,
         Object.fromEntries(widths.map(width => [width, evaluate(query.groups, rankings[method], width)]))]));
-      const groupRanks = Object.fromEntries(methods.map(method => [method,
+      const groupRanks = Object.fromEntries(comparedMethods.map(method => [method,
         query.groups.map(group => {
           const match = rankings[method].findIndex(entry => group.includes(entry.id));
           return match < 0 ? null : match + 1;
         })]));
-      const trace = Object.fromEntries(methods.map(method => [method,
+      const trace = Object.fromEntries(comparedMethods.map(method => [method,
         rankings[method].map((entry, index) => {
           const {source, url, sha256, publishedOn, locations} = byId.get(entry.id);
           if (publishedOn > query.asOf || query.forbiddenSources.includes(source)) throw new Error('cutoff_violation');
           return {...entry, rank: index + 1, source, url, sha256, publishedOn, locations,
+            ...(query.outOfScopeSources?.includes(source) && {outOfScope: true}),
             ...(compareCandidates && {version: versions.get(entry.id)})};
         })]));
       const delivery = adaptive && Object.fromEntries(Object.keys(filingMethods).map(method => {
@@ -256,13 +281,14 @@ async function main() {
           metrics: evaluate(query.groups, selected, limit)}];
       }));
       results.push({id: query.id, cohort: query.cohort, question: query.text, asOf: query.asOf, evidenceGroups: query.groups, metrics, groupRanks,
+        ...(scope && {scope}),
         milliseconds, trace, ...(compareCandidates && {selection, versionMetrics}), ...(rowIndex && {rowEvidence: rowEvidence(groupRanks)}),
         ...(adaptive && {delivery})});
     }
-    const aggregate = summarize(results, methods, compareCandidates);
+    const aggregate = summarize(results, comparedMethods, compareCandidates);
     const scored = results.filter(row => row.evidenceGroups.length);
     const cohorts = Object.fromEntries([...new Set(scored.map(row => row.cohort))]
-      .map(cohort => [cohort, summarize(scored.filter(row => row.cohort === cohort), methods, compareCandidates)]));
+      .map(cohort => [cohort, summarize(scored.filter(row => row.cohort === cohort), comparedMethods, compareCandidates)]));
     const report = {snapshot, model, revision, dimensions: 384, topK, setupMs, chunkCount: chunks.length,
       sourceCount: new Set(chunks.map(chunk => chunk.source)).size, aggregate, cohorts, results,
       ...(compareCandidates && {versionCount: new Set(versions.values()).size, verifiedLinks})};

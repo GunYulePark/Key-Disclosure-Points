@@ -113,7 +113,7 @@ export function correctionComparisonStatus(item: CorrectionComparison) {
 export function asksForCorrectionConflict(text: string, comparingVersions: boolean) {
   if (!/본문/u.test(text) || !/정정\s*(?:표|사항)/u.test(text)) return false;
   return /불일치|상충|충돌|엇갈|어느\s*(?:쪽|값)|값[이가은는]?\s*(?:실제로\s*)?(?:다르|다른|달라)/u.test(text) ||
-    (!comparingVersions && /다르|다른|달라|차이|비교|대조|나란히/u.test(text));
+    (!comparingVersions && /다르|다른|달라|차이|비교|대조|나란히|일치|같나|같은지|같습니까/u.test(text));
 }
 
 export function correctionConflictEvidence(query: {

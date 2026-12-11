@@ -167,6 +167,13 @@ test("the exchange exercise deadline uses its own rows and treats older transact
   assert.match(reviewDisclosureDecision(chatQuery(question, "all"), [withoutCorroboration]).details[0].text, /^확정값 미확인/u);
 });
 
+test("a natural question asking if Holdings correction and body values are the same opens the comparison", () => {
+  const question = "2026-10-12 기준 종근당홀딩스 2026년 반기보고서 정정사항과 본문에서 자기주식의 주식 종류와 제3회 교환사채 교환청구기간 종료일이 같나요?";
+  const [filing] = searchDisclosureLibrary(question);
+  assert.equal(filing.id, "20261012000414");
+  assert.deepEqual(filing.correctionComparisons.map(item => item.confirmedValue), ["보통주 249,303주", "2030-09-23"]);
+});
+
 test("correction conflicts with missing, unrelated or later evidence leave the answer unconfirmed", () => {
   for (const question of [
     "2026-10-11 기준 종근당홀딩스 반기보고서 정정표와 본문 불일치",

@@ -5,9 +5,40 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
 from disclosure_chunks import Fragment, Group, Part, chunk_id, compare_cases, fixed_chunks, fragment_length, structure_chunks
+from check_disclosure_chunks import html_cell_group, html_paragraph_group
+
+try:
+    from lxml import html
+except ImportError:
+    html = None
 
 
 class DisclosureChunkTests(unittest.TestCase):
+    @unittest.skipUnless(html, 'lxml is required to validate source coordinates')
+    def test_correction_cell_chunks_keep_the_original_column_label_and_cell_xpath(self):
+        root = html.fromstring('''<table id="change"><thead><tr><th>항목</th><th>정정 전</th><th>정정 후</th></tr></thead>
+        <tbody><tr><td>5. 향후대책</td><td>항소 예정.</td><td>항소를 제기했습니다. 결정문을 송달받았습니다.</td></tr></tbody></table>''')
+        spec = {'id': 'after', 'table': '//table[@id="change"]', 'headerRow': 0, 'cell': [1, 2]}
+        group = html_cell_group(root, spec)
+        chunks = list(structure_chunks([group], 35))
+        self.assertEqual([part.text for part in group.context], ['5. 향후대책', '정정 후'])
+        self.assertEqual(group.body[0].location['xpath'], '/html/body/table/tbody/tr/td[3]')
+        self.assertEqual(group.body[0].location['column'], 2)
+        self.assertEqual(len(chunks), 2)
+        self.assertTrue(all(parts[:2] == tuple(p.whole() for p in group.context) for parts in chunks))
+        with self.assertRaisesRegex(ValueError, 'invalid_html_cell_column'):
+            html_cell_group(root, {**spec, 'cell': [1, 0]})
+
+    @unittest.skipUnless(html, 'lxml is required to validate source coordinates')
+    def test_paragraph_group_preserves_line_break_and_rejects_another_scope(self):
+        root = html.fromstring('<main><h3>4. 주식의 총수 등</h3><p>나. 자기주식<br>해당사항 없습니다.</p><aside><p>다른 절</p></aside></main>')
+        spec = {'id': 'note', 'before': ['//h3'], 'paragraphs': ['//main/p']}
+        group = html_paragraph_group(root, spec)
+        self.assertEqual(group.body[0].text, '나. 자기주식 해당사항 없습니다.')
+        self.assertEqual(group.body[0].location['xpath'], '/html/body/main/p')
+        with self.assertRaisesRegex(ValueError, 'html_context_outside_paragraph_scope'):
+            html_paragraph_group(root, {**spec, 'paragraphs': ['//aside/p']})
+
     def test_fixed_windows_map_cross_block_slices_with_overlap(self):
         first = Part('first', 'abcdefgh', {'kind': 'html'})
         second = Part('second', 'ijklmnop', {'kind': 'html'})
