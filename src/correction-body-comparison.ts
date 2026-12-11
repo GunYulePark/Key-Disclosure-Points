@@ -1,5 +1,5 @@
 import {compareFilingValues, type CorrectionComparison} from "./correction-conflict";
-import {correctionAfterValue, correctionReference, dartViewer, encodeDartText, matchesCorrectionField} from "./correction-reference-cases";
+import {correctionAfterValue, correctionHistoryVersions, correctionReference, dartViewer, encodeDartText, matchesCorrectionField} from "./correction-reference-cases";
 import {dividendBodyRows} from "./dividend-version-comparison";
 import type {ChatEvidence, ChatSource, chatQuery} from "./disclosure-library";
 
@@ -23,12 +23,15 @@ function withKindSource(value: {value: string; source: ChatSource} | undefined, 
   return value && {...value, alternative: {label, url: kindUrl + new URL(value.source.url).hash}};
 }
 
-export function compareRegisteredCorrectionBody(query: ReturnType<typeof chatQuery>): ChatEvidence | undefined {
-  const [receipt] = query.receipts;
-  const kindUrl = query.receipts.length === 1 && !query.companies.length ? kindDocuments.get(receipt) : undefined;
-  if (!kindUrl) return;
-  const filing = correctionReference(receipt, query.correctionFamily, query.fiscalYears);
-  if (!filing || (query.knowledgeDate && filing.date > query.knowledgeDate) ||
+export function compareRegisteredCorrectionBody(query: ReturnType<typeof chatQuery>, selectedReceipt?: string): ChatEvidence | undefined {
+  const {correctionFamily, correctionHistoryThrough, knowledgeDate} = query;
+  if (selectedReceipt && (query.receipts.length || !correctionFamily || !correctionHistoryThrough ||
+      !correctionHistoryVersions(correctionFamily, correctionHistoryThrough).some(version => version.receipt === selectedReceipt && !version.original))) return;
+  const receipt = selectedReceipt ?? (query.receipts.length === 1 ? query.receipts[0] : undefined);
+  const kindUrl = receipt && !query.companies.length ? kindDocuments.get(receipt) : undefined;
+  if (!receipt || !kindUrl) return;
+  const filing = correctionReference(receipt, correctionFamily, query.fiscalYears);
+  if (!filing || (knowledgeDate && filing.date > knowledgeDate) ||
       query.externalCompanies.some(company => company !== filing.company)) return;
   if (receipt === "20260331804256" && /이진희|박기준|박기환/u.test(query.cutoff.text)) return;
   const comparisons = bodyRows(receipt).map(row => {

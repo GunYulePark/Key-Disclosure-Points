@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
 import { Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLibrary, type ChatCompany, type ChatDetail, type ChatEvidence, type ChatFiling, type TreasuryComparison } from "./disclosure-library";
 import { referenceCorrectionDecision, reviewDisclosureDecision } from "./disclosure-decisions";
 import { correctionComparisonStatus } from "./correction-conflict";
+import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { DividendVersionTable } from "./DividendVersionTable";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
@@ -253,11 +254,11 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
   </div>);
 }
 
-function CorrectionComparisonTable({filing}: {filing: ChatEvidence}) {
+function CorrectionComparisonTable({filing, headingRef}: {filing: ChatEvidence; headingRef?: Ref<HTMLHeadingElement>}) {
   const comparisons = filing.correctionComparisons;
   if (!comparisons?.length) return null;
   return <section className="chat-answer-body chat-correction-conflict" aria-label="정정표와 본문 대조">
-    <h3>{filing.title}</h3>
+    <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{filing.title}</h3>
     <p className="chat-note"><time dateTime={filing.date}>{filing.date}</time> · 접수번호 {filing.id}</p>
     {comparisons.map(item => <section key={item.field} className="chat-conflict-field" aria-label={item.field}>
       <div className="chat-dividend-comparison">
@@ -294,16 +295,18 @@ function CorrectionComparisonTable({filing}: {filing: ChatEvidence}) {
 }
 
 function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuery>; versions: ChatEvidence[]}) {
+  const bodyComparison = scope.correctionConflictLookup;
   const [receipt, setReceipt] = useState<string>();
-  const [comparing, setComparing] = useState(scope.dividendComparisonAvailable && scope.dividendComparisonRequested);
+  const [comparing, setComparing] = useState(!bodyComparison && scope.dividendComparisonAvailable && scope.dividendComparisonRequested);
   const heading = useRef<HTMLHeadingElement>(null);
   const original = versions.find(item => item.correctionVersion === "original");
   const corrections = versions.filter(item => item.correctionVersion === "correction");
-  const selected = corrections.find(item => item.id === receipt);
-  const decision = selected ? referenceCorrectionDecision(scope, selected.id, correctionReceiptEvidence(scope, selected.id)) : undefined;
+  const selected = bodyComparison && corrections.length === 1 ? corrections[0] : corrections.find(item => item.id === receipt);
+  const bodyEvidence = bodyComparison && selected ? compareRegisteredCorrectionBody(scope, selected.id) : undefined;
+  const decision = !bodyComparison && selected ? referenceCorrectionDecision(scope, selected.id, correctionReceiptEvidence(scope, selected.id)) : undefined;
   useEffect(() => { heading.current?.focus(); }, [receipt]);
   return <div className="chat-answer-body chat-correction-history">
-    {scope.dividendComparisonAvailable && <div className="chat-composer-heading">
+    {!bodyComparison && scope.dividendComparisonAvailable && <div className="chat-composer-heading">
       <button type="button" className="secondary" aria-pressed={comparing} onClick={() => setComparing(!comparing)}>
         {comparing ? "판본 목록 보기" : "판본 비교"}
       </button>
@@ -315,14 +318,19 @@ function CorrectionHistory({scope, versions}: {scope: ReturnType<typeof chatQuer
       </p>}
       {!!corrections.length && <ul className="chat-correction-versions" aria-label="기준일까지 공개된 정정본">
         {corrections.map(item => <li key={item.id}>
-          <button type="button" className="secondary" aria-pressed={item.id === receipt}
+          <button type="button" className="secondary" aria-pressed={item.id === selected?.id}
             aria-controls="selected-correction" onClick={() => setReceipt(item.id)}>
             <span>접수일 <time dateTime={item.date}>{item.date}</time> · 접수번호 {item.id}</span>
-            <strong>변경 항목 보기</strong>
+            <strong>{bodyComparison ? "정정표·본문 대조" : "변경 항목 보기"}</strong>
           </button>
         </li>)}
       </ul>}
       <div id="selected-correction">
+        {bodyEvidence && <CorrectionComparisonTable filing={bodyEvidence} headingRef={heading}/>}
+        {bodyComparison && selected && !bodyEvidence && <section className="chat-answer-section">
+          <h3 tabIndex={-1} ref={heading}>미확인 · 대조할 원문 근거 부족</h3>
+          <p>선택한 접수의 정정표와 본문을 대조할 근거가 부족합니다.</p>
+        </section>}
         {decision && <EvidencePreviewScope key={selected?.id}>
           <section className="chat-answer-section" aria-label="선택한 정정본의 변경 항목">
             <h3 tabIndex={-1} ref={heading}>{decision.title}</h3>
@@ -380,7 +388,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
-        {decision && !(scope.correctionConflictLookup && selected.length) &&
+        {decision && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup}/>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
@@ -391,8 +399,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         </div>}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
-      {scope.correctionConflictLookup && selected[0] && <CorrectionComparisonTable filing={selected[0]}/>}
-      {!scope.correctionConflictLookup && scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
+      {scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected[0] && <CorrectionComparisonTable filing={selected[0]}/>}
+      {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {!scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}

@@ -7,13 +7,13 @@ import {renderToStaticMarkup} from "react-dom/server";
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
-  buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict} = await import(
+  buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -127,6 +127,33 @@ test("a later body value does not create a missing correction row or cross fisca
   assert.deepEqual(searchDisclosureLibrary("2026-03-10 기준 " + subject), []);
   assert.deepEqual(searchDisclosureLibrary("2024년 결산 " + subject), []);
   assert.deepEqual(searchDisclosureLibrary("녹십자 20260311802453 정정표와 본문 대조"), []);
+});
+
+test("a named dividend case can open each correction's body comparison without a receipt in the question", () => {
+  const question = "JW중외제약 2025년 결산 현금·현물배당결정의 정정표와 본문 배당기준일을 대조해줘";
+  const early = chatQuery("2026-02-05 조회 기준 " + question, "all");
+  const laterQuestion = "2026-03-11 조회 기준 " + question;
+  const later = chatQuery(laterQuestion, "all");
+  const versions = searchDisclosureLibrary(laterQuestion);
+  assert.deepEqual(versions.filter(item => item.correctionVersion === "correction").map(item => item.id),
+    ["20260311802453", "20260205801275"]);
+  assert.equal(compareRegisteredCorrectionBody(early, "20260311802453"), undefined);
+  assert.equal(compareRegisteredCorrectionBody(later, "20260205801177"), undefined);
+  assert.equal(compareRegisteredCorrectionBody(later, "20260331804256"), undefined);
+  assert.equal(compareRegisteredCorrectionBody(later, "20260205801275").correctionComparisons[0].state, "match");
+  assert.equal(compareRegisteredCorrectionBody(later, "20260311802453").correctionComparisons[0].state, "unconfirmed");
+  assert.ok(reviewDisclosureDecision(later, versions).title.endsWith("정정 이력"));
+});
+
+test("the named GC meeting comparison preserves the public date and resolved fiscal year", () => {
+  const question = "녹십자 2025년 결산 정기주주총회 결과의 정정표와 본문 사외이사 선임 구분을 대조해줘";
+  const at = date => date + " 기준 " + question;
+  const available = searchDisclosureLibrary(at("2026-03-31"));
+  assert.deepEqual(available.map(item => item.id), ["20260331804256", "20260326802285"]);
+  const comparison = compareRegisteredCorrectionBody(chatQuery(at("2026-03-31"), "all"), "20260331804256");
+  assert.equal(comparison.correctionComparisons[0].body.value, "재선임");
+  assert.deepEqual(searchDisclosureLibrary(at("2026-03-30")).map(item => item.id), ["20260326802285"]);
+  assert.deepEqual(searchDisclosureLibrary(at("2026-03-31").replace("2025년 결산", "2024년 결산")).map(item => item.id), ["20250326802148"]);
 });
 
 test("the cutoff is independent of the fiscal period and supports common date formats", () => {

@@ -1,8 +1,8 @@
 type Cutoff = {state: "none" | "invalid" | "ambiguous"; text: string}
   | {state: "dated"; text: string; date: string};
 
-const dateSuffix = /^\s*(?:[을를]?\s*기준(?:으로|일)?|당시|시점|현재|이후\s*(?:에\s*)?(?:공개|발표|게시|제출|공시|자료)|까지\s*(?:의\s*)?(?:공개|발표|게시|제출|공시|자료))/u;
-const datePrefix = /(?:(?:판단|검토|조회|검색)\s*기준일|(?:^|(?<=[.!?,;\n]))\s*기준일)\s*(?:은|는|이|을|[:=])?\s*$/u;
+const dateSuffix = /^\s*(?:[을를]?\s*(?:(?:판단|검토|조회|검색)\s*)?기준(?:으로|일)?|당시|시점|현재|이후\s*(?:에\s*)?(?:공개|발표|게시|제출|공시|자료)|까지\s*(?:의\s*)?(?:공개|발표|게시|제출|공시|자료))/u;
+const datePrefix = /(?:(?:판단|검토|조회|검색)\s*기준(?:일)?|(?:^|(?<=[.!?,;\n]))\s*기준일)\s*(?:은|는|이|을|[:=])?\s*$/u;
 const dateToken = /(?<!\d)(20\d{2})(?:\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일|\s*([.\/-])\s*(\d{1,2})\s*\4\s*(\d{1,2}))(?!\d)/gu;
 const dateJoin = /^\s*(?:과|와|및|또는|부터|에서|[·,~～])\s*$/u;
 
@@ -41,7 +41,7 @@ export function disclosureCutoff(text: string): Cutoff {
       neighbor && scoped.includes(neighbor) && dateJoin.test(neighbor.index! < match.index!
         ? text.slice(endOf(neighbor), match.index) : text.slice(endOf(match), neighbor.index)))));
   if (!matches.length) {
-    const explicit = /(?:판단|검토|조회|검색)\s*기준일\s*(?:은|는|이|을|[:=]|\d|$)|(?:^|[.!?,;\n])\s*기준일\s*[:=]/u.test(text);
+    const explicit = /(?:판단|검토|조회|검색)\s*기준(?:일)?\s*(?:은|는|이|을|[:=]|\d|$)|(?:^|[.!?,;\n])\s*기준일\s*[:=]/u.test(text);
     return {state: explicit ? "invalid" : "none", text};
   }
   const dates = matches.map(calendarDate);

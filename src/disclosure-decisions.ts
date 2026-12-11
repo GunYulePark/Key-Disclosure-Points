@@ -194,7 +194,7 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
-  if (query.correctionConflictLookup) {
+  if (query.correctionConflictLookup && !query.correctionHistoryLookup) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
     const filing = sources.find(item => item.correctionComparisons?.length);
     const comparisons = filing?.correctionComparisons ?? [];

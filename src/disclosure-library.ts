@@ -410,7 +410,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);
-  if (query.correctionConflictLookup) {
+  if (query.correctionConflictLookup && !query.correctionHistoryLookup) {
     const evidence = correctionConflictEvidence(query) ?? compareRegisteredCorrectionBody(query);
     return evidence ? [evidence] : [];
   }
@@ -425,7 +425,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
       id: receipt, title: family.title, company: family.company, kind: "listing", date, availableOn: date, reportYear: family.fiscalYear,
       correctionVersion: original ? "original" : "correction", text: original ? "최초 제출" : "기재정정",
       links: [link("DART 제출 원문", dart(receipt))],
-      dividendVersion: query.dividendComparisonAvailable ? dividendVersionEvidence(receipt) : undefined,
+      dividendVersion: query.dividendComparisonAvailable && !query.correctionConflictLookup ? dividendVersionEvidence(receipt) : undefined,
     }));
   }
   if (query.externalCompanies.length) {
