@@ -43,6 +43,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 정정 공시를 한국시간 오늘까지 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRevisions`를 실행한다. `-Through 2026-12-12`를 붙여 최신 공개본 이후의 확인 기준일을 지정할 수 있다. 검증한 수집본과 검색 인덱스가 함께 열리며 이전 공개본은 `.local/revision-review/releases`에 남는다. 조회 실패가 표시되면 최근 확인 결과를 읽거나 추가 확인 메모를 남길 수 있다.
 
+금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
+
 ## 집 PC 시작 순서
 
 1. Git, Node 24.x, Python 3.12 또는 3.13과 Codex를 준비한다.

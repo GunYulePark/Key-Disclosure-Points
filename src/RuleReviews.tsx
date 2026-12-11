@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {EvidencePreviewScope, EvidenceToggle} from './EvidencePreview';
 import reviews from './rule-reviews.json';
 import bioGuide from './bio-december-guide.json';
+import FormRevisionReview from './FormRevisionReview';
 
 const companies = new Map(reviews.flatMap(review => review.companies.map(company => [company.id, company] as const)));
 
@@ -62,6 +63,7 @@ export default function RuleReviews({compact=false}:{compact?:boolean}) {
   <div className="company-tabs" aria-label="규정 적용 회사">
    {[['all','전체'],...Array.from(companies.values(), item=>[item.id,item.name])].map(([id,name])=><button key={id} className={company===id?'selected':''} aria-pressed={company===id} onClick={()=>setCompany(id)}>{name}</button>)}
   </div>
+  {!compact && <FormRevisionReview/>}
   <KrxBioReview company={company} compact={compact}/>
   {reviews.map(review=><article className="review-document" key={review.id}>
    <div className="review-heading"><span className="priority P1">P1</span><div><h3>{review.title}</h3><p>금융감독원 정기보고서 검토 · 배포 {review.distributed_date} · 보도 {review.release_date} · 후속 모범사례 게시 {review.guidance_posted_date}</p></div></div>

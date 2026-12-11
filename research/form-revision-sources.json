@@ -1,0 +1,41 @@
+{
+  "sections": ["3-4-2", "7-3-6", "9-2-1", "12-2-1", "2-1-3"],
+  "versions": [
+    {
+      "notice": "general-450",
+      "publishedOn": "2026-09-30",
+      "effectiveOn": "2026-09-30",
+      "topic": "일부 공모펀드 간이투자설명서의 핵심 투자위험",
+      "changed": [],
+      "attachments": [
+        {"number": 1, "sha256": "a4134b47cf3a19b94e4ce718c6273e9276d190938e80999dc1044e217b85869b"},
+        {"number": 3, "sha256": "4db9cd0ae1ce7382b0bb8816dd52750075a943fc315e4e9652a116e521563197"},
+        {"number": 4, "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b"}
+      ]
+    },
+    {
+      "notice": "general-452",
+      "publishedOn": "2026-11-12",
+      "effectiveOn": "2026-11-13",
+      "topic": "IPO 사전수요조사 및 코너스톤 투자자",
+      "changed": ["2-1-3"],
+      "attachments": [
+        {"number": 1, "sha256": "0c7e7ffe2658c6c228f63824b96ae065b10f0c6a5b16f3e8976ad548c8dc977c"},
+        {"number": 3, "sha256": "910765085ce73e0b22d2c617294ce854f58ee9e317d734677a5ae338961bf850"},
+        {"number": 4, "sha256": "69b8d7a8d69cb0f353032dbf75877a5470ba83651031f4847acda14034b112f8"}
+      ]
+    },
+    {
+      "notice": "general-453",
+      "publishedOn": "2026-12-09",
+      "effectiveOn": "2026-12-09",
+      "topic": "합병 등 조직개편의 산정근거·이사회 검토·이해관계 공시",
+      "changed": ["12-2-1"],
+      "attachments": [
+        {"number": 1, "sha256": "302ddd3e517dbc1c8ba85e40286d0be91b406a6e7a1a145123764396d6d59445"},
+        {"number": 3, "sha256": "596aaf538d848e0a965656fddf8d24c5768a02d71d632e4686c14020392ccfa0"},
+        {"number": 4, "sha256": "aad320bdcc2239cc4e942c5a07df06d000342177823ef81386fb04ea4f7ff2eb"}
+      ]
+    }
+  ]
+}

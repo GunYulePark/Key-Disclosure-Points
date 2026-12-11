@@ -1,7 +1,7 @@
 # Run from a clone of the development branch. All previews bind to loopback.
 [CmdletBinding()]
 param(
-    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','Pages','Intake')]
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','RefreshFormReview','Pages','Intake')]
     [string]$Action = 'Status',
     [switch]$Sync,
     [string]$Through
@@ -140,11 +140,11 @@ try {
         Invoke-DevCommand git @('pull','--ff-only','origin',$devBranch)
     }
 
-    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','RefreshFormReview','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
         throw 'The local Python environment is missing. Run -Action Setup first.'
     }
-    if ($Through -and ($Action -ne 'RefreshRevisions' -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
-        throw '-Through takes an ISO calendar date on -Action RefreshRevisions.'
+    if ($Through -and ($Action -notin @('RefreshRevisions','RefreshFormReview') -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
+        throw '-Through takes an ISO calendar date on -Action RefreshRevisions or RefreshFormReview.'
     }
 
     switch ($Action) {
@@ -190,6 +190,12 @@ try {
         }
         'RefreshRevisions' {
             $refreshArgs = @('-X','utf8','scripts/publish_revision_review.py')
+            if ($Through) { $refreshArgs += @('--through',$Through) }
+            Invoke-DevCommand $python $refreshArgs
+        }
+        'RefreshFormReview' {
+            $refreshArgs = @('-X','utf8','scripts/check_form_revisions.py','--cache','.local/form-revision-review/official',
+                             '--output','.local/form-revision-review/snapshot.json','--refresh')
             if ($Through) { $refreshArgs += @('--through',$Through) }
             Invoke-DevCommand $python $refreshArgs
         }

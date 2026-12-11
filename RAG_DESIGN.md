@@ -82,6 +82,18 @@ $release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json 
 
 같은 명령으로 배당 절 3개와 각주를 함께 복원한다. 빈 캐시에서 13개 메인, 보수 절 13개, 배당 절 3개를 다시 받아 동일한 스냅샷 SHA-256 `a417c7b087642cbb548fd69eb4b4adb6a84edf0a5b18501b949d6ca192cb6655`를 확인했다. 고정 질문 12개의 조회일·회사·연도·접수·산식과 원문 인용을 검증했고 Chrome에서 경보제약 반기 종가 각주와 사업보고서 배당 행의 강조 위치를 확인했다. 검산 경로에서 외부 모델 호출은 0건이다.
 
+## 금감원 공시서식 판본과 검토 영향
+
+9월 30일, 11월 13일, 12월 9일 시행본에서 조문 제목으로 섹션을 나누고 PDF 줄바꿈·페이지 번호를 제외한 텍스트 해시를 대조했다. 11월에는 제2-1-3조 공모가격 결정, 12월에는 제12-2-1조 합병 등 가액·비율이 변경됐다. 제3-4-2조 자기주식, 제7-3-6조 주총 의사록, 제9-2-1조 임원 보수는 선택한 세 본문의 조문이 일치했다. 검증 범위는 이 5개 조문이다. [9월 공지 450](https://dart.fss.or.kr/info/selectGuide.do?seqno=450) · [11월 공지 452](https://dart.fss.or.kr/info/selectGuide.do?seqno=452) · [12월 공지 453](https://dart.fss.or.kr/info/selectGuide.do?seqno=453)
+
+조회 기준일까지 게시된 문서 중 그날 시행된 판본을 기본 선택한다. 시행 전 게시된 판본을 고르면 시행 전으로 표시한다. 조문별 직전·선택 판본의 PDF와 연결된 업무 사례를 열 수 있다. 로컬 갱신은 최근 공식 게시 목록을 확인하고 미등록 개정 공지를 영향 미확인으로 분리한다. 확인한 첨부가 달라지면 다음 검토용으로 멈추고 이전 스냅샷을 유지한다.
+
+```powershell
+.\scripts\resume-dev.ps1 -Action RefreshFormReview
+```
+
+빈 캐시 두 곳에서 게시 목록과 PDF 9개를 다시 받아 스냅샷 SHA-256 `a2f53a47e96958c97996ed5904ca153b394e75f361d656ad61b5ed5f9fa1c4b8`를 확인했다. 날짜·조문·쪽 연결 20개 조건, 실제 Chrome에서 11월 12일 조회와 공지 번호 452를 확인했다. 미검토 공지와 소스 불일치에 따른 이전 정상본 유지에는 통제 입력을 사용했다. [문서 명세](research/form-revision-sources.json)
+
 ## 시행 전 교환사채와 자기주식 소각기한
 
 법무부가 2026년 2월 25일 국회 의결을 안내했다. 3월 6일 시행 상법 제341조의4와 부칙 제2조는 소각의 원칙, 주총 승인 계획에 따른 보유·처분, 기존 직접취득 자기주식의 기산일을 구분한다. 요건에 맞는 시행 전 교환·상환 사채는 시행 뒤 채권이 소멸하거나 교환·상환 기간이 도과한 날부터 1년 이내를 기준으로 한다. 6월 30일 금감원 작성기준은 미교환분의 보유현황 표시를 안내한다. [법무부 2월 안내](https://www.immigration.go.kr/bbs/moj/182/491049/download.do#page=1) · [법률 제21448호 적용 조문과 부칙](https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&chrClsCd=010202&efYd=20260910&lsiSeq=273629) · [법무부 경과조치 PDF 17쪽](https://www.immigration.go.kr/bbs/moj/182/491790/download.do#page=17) · [금감원 6월 작성기준](https://dart.fss.or.kr/info/selectGuide.do?seqno=444)

@@ -15,3 +15,8 @@
   flex-wrap: wrap;
   gap: 8px 16px;
 }
+.form-revision-review .change-review-fields { margin-block: 12px; }
+.form-revision-notice, .form-review-pending { border: 1px solid #dbe5e2; border-radius: 8px; padding: 12px; margin-block: 12px; }
+.form-revision-notice p { margin: 4px 0; }
+.form-review-pending ul { margin: 5px 0 0; padding-inline-start: 20px; }
+.form-revision-review th small { display: block; margin-top: 3px; }

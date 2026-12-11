@@ -1,0 +1,138 @@
+"""Compare selected clauses of officially published FSS form versions."""
+from __future__ import annotations
+
+import argparse
+from datetime import date, datetime
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from urllib.parse import parse_qs, urlsplit
+
+from check_rag_parsing import local_path
+from collector import BOARDS, KST, ROOT, decode, fetch, parse_board
+
+MANIFEST = ROOT / "research" / "form-revision-sources.json"
+NOTICE_TITLE = re.compile(r"기업공시서식\s*작성기준\s*\(\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*시행\s*\)")
+CLAUSE = re.compile(r"^\s*제(\d+(?:-\d+)+)조\(([^)]*)\)")
+CHAPTER = re.compile(r"^\s*제\s*\d+\s*[장절]\s*")
+PAGE_NUMBER = re.compile(r"^\s*-\s*\d+\s*-\s*$")
+
+
+def official_notice(row):
+    title = NOTICE_TITLE.fullmatch(row["title"])
+    if title is None:
+        return None
+    return {"id": row["id"], "title": row["title"], "publishedOn": row["date"],
+            "effectiveOn": date(*(int(item) for item in title.groups())).isoformat(), "url": row["url"]}
+
+
+def file_proofs(spec, row, cache, refresh):
+    urls = {parse_qs(urlsplit(item["url"]).query)["fileSn"][0]: item["url"] for item in row["attachments"]}
+    proofs = {}
+    for attachment in spec["attachments"]:
+        number = attachment["number"]
+        url = urls[str(number)]
+        path = cache / f"{spec['notice']}-{number}.pdf"
+        raw = fetch(url, allowed={"www.fss.or.kr"}) if refresh else path.read_bytes()
+        digest = sha256(raw).hexdigest()
+        if not raw.startswith(b"%PDF-") or digest != attachment["sha256"]:
+            raise ValueError(f"form_attachment_unverified: {spec['notice']} attachment {number}")
+        if refresh:
+            path.write_bytes(raw)
+        proofs[number] = ({"url": url, "sha256": digest}, raw)
+    return proofs
+
+
+def clause_proofs(pdf, wanted):
+    import pymupdf
+
+    lines = []
+    with pymupdf.open(stream=pdf, filetype="pdf") as document:
+        for index, page in enumerate(document, 1):
+            lines.extend((index, line) for line in page.get_text().splitlines() if line.strip() and not PAGE_NUMBER.fullmatch(line))
+    headings = [(index, match) for index, (_, line) in enumerate(lines) if (match := CLAUSE.match(line))]
+    boundaries = sorted([index for index, _ in headings] +
+                        [index for index, (_, line) in enumerate(lines) if CHAPTER.match(line)])
+    sections = {}
+    for index, match in headings:
+        code, title = match.groups()
+        if code not in wanted:
+            continue
+        if code in sections:
+            raise ValueError(f"form_clause_heading_duplicated: {code}")
+        end = next((boundary for boundary in boundaries if boundary > index), len(lines))
+        article = lines[index:end]
+        # PDF line wrapping and folio numbering can change without an amendment.
+        normalized = "".join("".join(line.split()) for _, line in article)
+        if len(article) < 2 or len(normalized) < 100:
+            raise ValueError(f"form_clause_empty: {code}")
+        sections[code] = {"title": title, "page": article[0][0], "endPage": article[-1][0],
+                          "textSha256": sha256(normalized.encode()).hexdigest()}
+    if set(sections) != set(wanted):
+        raise ValueError(f"form_clause_set_missing: {sorted(set(wanted) - set(sections))}")
+    return sections
+
+
+def build_review(manifest, rows, cache, refresh, cutoff):
+    versions, previous = [], None
+    sources = {row["id"]: row for row in rows}
+    selected = [spec for spec in manifest["versions"] if spec["publishedOn"] <= cutoff]
+    for spec in selected:
+        row = sources[spec["notice"]]
+        notice = official_notice(row)
+        if not notice or any(notice[key] != spec[key] for key in ("publishedOn", "effectiveOn")):
+            raise ValueError(f"form_notice_mismatch: {spec['notice']}")
+        files = file_proofs(spec, row, cache, refresh)
+        sections = clause_proofs(files[4][1], manifest["sections"])
+        changed = {code for code, proof in sections.items() if previous and proof["textSha256"] != previous[code]["textSha256"]}
+        if changed != set(spec["changed"]):
+            raise ValueError(f"form_clause_diff_requires_review: {spec['notice']} {sorted(changed)}")
+        versions.append({**notice, "topic": spec["topic"],
+                         "files": {"summary": files[1][0], "redline": files[3][0], "text": files[4][0]},
+                         "sections": {code: {**proof, "change": "changed" if code in changed else "same" if previous else "baseline"}
+                                      for code, proof in sections.items()}})
+        previous = sections
+    known = {spec["notice"] for spec in manifest["versions"]}
+    first = manifest["versions"][0]["publishedOn"]
+    pending = sorted((notice for row in rows if row["id"] not in known and first <= row["date"] <= cutoff
+                      if (notice := official_notice(row))), key=lambda notice: notice["publishedOn"])
+    return {"checkedThrough": cutoff, "versions": versions, "pending": pending}
+
+
+def publish(snapshot, target: Path):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=target.parent, delete=False) as temp:
+        pending = Path(temp.name)
+        json.dump(snapshot, temp, ensure_ascii=False, indent=2)
+        temp.write("\n")
+    try:
+        pending.replace(target)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", required=True, type=local_path)
+    parser.add_argument("--output", required=True, type=local_path)
+    parser.add_argument("--through", type=date.fromisoformat, default=datetime.now(KST).date())
+    parser.add_argument("--refresh", action="store_true")
+    args = parser.parse_args()
+    if args.through > datetime.now(KST).date():
+        parser.error("--through must be a past or current date in Korea")
+    args.cache.mkdir(parents=True, exist_ok=True)
+    listing = args.cache / "general.html"
+    raw = fetch(BOARDS["general"][1], allowed={"dart.fss.or.kr"}) if args.refresh else listing.read_bytes()
+    rows = parse_board(decode(raw), "general")
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    checked = build_review(manifest, rows, args.cache, args.refresh, args.through.isoformat())
+    if args.refresh:
+        listing.write_bytes(raw)
+    publish(checked, args.output)
+    print(f"Verified {len(checked['versions'])} FSS publications; {len(checked['pending'])} pending document reviews")
+
+
+if __name__ == "__main__":
+    main()
