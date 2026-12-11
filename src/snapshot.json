@@ -1944,16 +1944,34 @@
       }
     ],
     "filing_evidence": {
-      "receipt_no": "20260814003547",
+      "receipt_no": "20261116002243",
       "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd",
       "location": "2026년 3분기 정정본 · 주식의 총수 등",
-      "excerpt": "| 13,802,780 | - | Ⅴ. 자기주식수 | 626,712 | - | 626,712 | 주1) | Ⅵ. 유통주식수 (Ⅳ-Ⅴ) | 13,176,068 | - | 13,176,068 | - | Ⅶ. 자기주식 보유비율 | 4.54 | - | 4.54 | 주1) | 주1) 당사는",
-      "sha256": "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7",
+      "excerpt": "Ⅴ. 자기주식수 | 626,712 | - | 626,712 | 주1)\nⅦ. 자기주식 보유비율 | 4.54 | - | 4.54 | 주1)",
+      "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
       "attachment_labels_observed": [
         "이번 갱신은 본문 선정 절 대조 · 첨부 원본 재검토 제외"
       ]
     },
     "documents": [
+      {
+        "key": "dec-2026-body",
+        "title": "기업공시서식 작성기준(2026.12.09 시행판)",
+        "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=4",
+        "pdf_pages": [94, 95, 96],
+        "location": "인쇄 88–90쪽 · 제3-4-2조 제4항 및 작성지침",
+        "summary": "보유 상장회사 대상, 계획과 이행현황, 2026.03.06 개정 전 발행한 교환사채의 미교환분 별도 행과 권리행사 가능기간을 확인했다.",
+        "sha256": "aad320bdcc2239cc4e942c5a07df06d000342177823ef81386fb04ea4f7ff2eb"
+      },
+      {
+        "key": "dec-2026-annex",
+        "title": "별지 제35-4호(2026.12.09 시행판)",
+        "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a3df6e23f8f1439690258d8165baf444&fileSn=5",
+        "pdf_pages": [400],
+        "location": "인쇄 395쪽 · 자기주식 보고서 작성 지침",
+        "summary": "반기 말 또는 사업연도 말 보유 시 적용되는 이사회 승인 및 자기주식보고서 항목을 확인했다.",
+        "sha256": "98914ca5037e9c5321e42513202f96696089ef4fb04e60d7381bbc631da105cd"
+      },
       {
         "key": "june-diff",
         "title": "6.30 개정 신구조문대비표",
@@ -1970,7 +1988,7 @@
       },
       {
         "key": "current-body",
-        "title": "현행 기업공시서식 작성기준(9.30)",
+        "title": "기업공시서식 작성기준(2026.09.30 시행판)",
         "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=4",
         "pdf_pages": [
           92,
@@ -1984,7 +2002,7 @@
       },
       {
         "key": "current-annex",
-        "title": "현행 별지서식(9.30)",
+        "title": "별지서식(2026.09.30 시행판)",
         "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=5",
         "pdf_pages": [
           398

@@ -4,6 +4,7 @@ import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
+import snapshot from "../src/snapshot.json" with {type: "json"};
 
 const {outputFiles} = await build({
   stdin: {
@@ -22,6 +23,15 @@ const question = "종근당홀딩스 2026년 반기보고서의 자기주식보�
 const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입니다. " + question);
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
+
+test("the CKD rules panel pins opening receipt, source URL and hash to the same quarterly filing", () => {
+  const snapshotProof = snapshot.treasuryReview.filing_evidence;
+  const filing = attachmentRecords.cases.find(item => item.company === "종근당" && item.periodEnd === "2026-09-30");
+  assert.equal(snapshotProof.receipt_no, filing.latest.receipt);
+  assert.equal(new URL(snapshotProof.url).searchParams.get("rcpNo"), filing.latest.receipt);
+  assert.equal(snapshotProof.url, filing.holdings.stockSource.url);
+  assert.equal(snapshotProof.sha256, filing.holdings.stockSource.sha256);
+});
 
 test("CKD electronic meeting preparation preserves the exact won threshold and requires an approval date after fiscal year end", () => {
   assert.equal(ckdAssetReview.annual.valueWon, 1786937713807n);

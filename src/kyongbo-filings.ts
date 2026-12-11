@@ -59,6 +59,13 @@ const investmentCorrection = "20260202800827";
 const suspensionAugust = "20260831001253";
 const suspensionSeptember = "20260930000336";
 
+function suspensionBody(receipt: typeof suspensionAugust | typeof suspensionSeptember, field: string) {
+  const section = receipt === suspensionAugust
+    ? "dcmNo=11560937&eleId=3&offset=6654&length=5986"
+    : "dcmNo=11596500&eleId=3&offset=7207&length=5919";
+  return dartViewer + receipt + "&" + section + "&dtd=dart4.xsd#:~:text=" + textDirective(field);
+}
+
 export const kbInvestment = {
   original: row(investmentOriginal, "KIND 경보제약 최초본", "2024.08.14 · 본문 2. 투자내역 · 원",
     ["투자금액(원)", "85,460,000,000"]),
@@ -80,8 +87,21 @@ export const kbSuspension = {
     ["당사는 제1심 판결에 대해 항소를 제기하였고", "집행정지를 신청할 예정임."]),
   september: correctionRow(suspensionSeptember, "KIND 경보제약 9월 정정본", "2026.09.30 · 5. 향후대책 · 정정 후",
     ["법원의 집행정지 인용이 결정되어 2026년 9월 30일", "이를 최종 확인하였습니다."]),
-  condition: row(suspensionSeptember, "KIND 경보제약 집행정지 종료 조건", "2026.09.30 · 본문 5. 향후대책 · 주문",
-    ["항소심 본안) 사건의 판결 선고일로부터 30일이 되는 날까지"]),
+  condition: {label: "DART 경보제약 집행정지 종료 조건", location: "20260930000336 · 본문 5. 향후대책 · 주문",
+    excerpt: "항소심 본안) 사건의 판결 선고일로부터 30일이 되는 날까지 그 효력을 정지한다.",
+    url: suspensionBody(suspensionSeptember, "항소심 본안) 사건의 판결 선고일로부터 30일이 되는 날까지")},
+  priorPlan: {label: "DART 경보제약 8월 본문", location: "20260831001253 · 5. 향후대책",
+    excerpt: "당사는 제1심 판결에 대해 항소를 제기하였고, 항소심 재판부에 품목허가취소처분에 대한 집행정지를 신청할 예정임.",
+    url: suspensionBody(suspensionAugust, "5. 향후대책")},
+  updatedPlan: {label: "DART 경보제약 9월 본문", location: "20260930000336 · 5. 향후대책",
+    excerpt: "법원의 집행정지 인용이 결정되어 2026년 9월 30일 결정문을 송달받아 이를 최종 확인하였습니다.",
+    url: suspensionBody(suspensionSeptember, "5. 향후대책")},
+  priorImpact: {label: "DART 경보제약 8월 본문", location: "20260831001253 · 6. 영업정지영향",
+    excerpt: "집행정지 신청 및 행정처분 취소 소송을 통해 영업활동 및 유통 업무 피해를 최소하기 위한 대책을 마련 중임.",
+    url: suspensionBody(suspensionAugust, "6. 영업정지영향")},
+  updatedImpact: {label: "DART 경보제약 9월 본문", location: "20260930000336 · 6. 영업정지영향",
+    excerpt: "행정처분 취소 소송을 통해 영업활동 및 유통 업무 피해를 최소하기 위한 대책을 마련 중임.",
+    url: suspensionBody(suspensionSeptember, "6. 영업정지영향")},
 };
 
 export const kyongboEventPairs = {

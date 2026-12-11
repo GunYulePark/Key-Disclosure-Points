@@ -1,6 +1,6 @@
 import { lazy, Suspense, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
-import { disclosureChanges, type ChangeEvidence } from "./disclosure-changes";
+import { disclosureChanges, type ChangeEvidence, type FilingComparison } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
@@ -40,6 +40,24 @@ function ChangeEvidenceDetails({ sources, context }: { sources: ChangeEvidence[]
         target="_blank" rel="noopener noreferrer">{source.alternative.label}<ArrowUpRight size={14} aria-hidden="true" /></a>}
     </figure>)}
   </details>;
+}
+
+function FilingChangeTable({comparison}: {comparison: FilingComparison}) {
+  return <section className="change-conflict change-comparison" aria-labelledby="changed-items-title">
+    <div className="change-conflict-heading"><h3 id="changed-items-title">공시에서 달라진 항목</h3></div>
+    <div className="change-conflict-table" role="region" aria-label="최초 또는 직전 공시와 정정 공시" tabIndex={0}>
+      <table>
+        <thead><tr><th scope="col">항목</th>{comparison.editions.map(edition => <th scope="col" key={edition}>{edition}</th>)}</tr></thead>
+        <tbody>{comparison.rows.map(row => <tr key={row.label}>
+          <th scope="row">{row.label}</th>
+          {([row.before, row.after] as const).map((value, i) => <td key={comparison.editions[i]}>
+            <p>{value.text}</p>
+            <ChangeEvidenceDetails context={`${row.label} ${comparison.editions[i]}`} sources={value.evidence}/>
+          </td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
 }
 
 function ChangeConflictSummary({receipt}: {receipt: string}) {
@@ -103,6 +121,18 @@ export default function DisclosureChanges() {
   const companyReview = hash === "#changes-treasury-three";
   const revisionReview = Boolean(FilingRevisionReview && hash === "#changes-revision-review");
   const selected = disclosureChanges.find(change => hash === `#changes-${change.id}`) ?? disclosureChanges[0];
+  const stepCards = <ol className="change-steps">
+    {selected.steps.map((step, index) => {
+      const {label: stepLabel, icon: Icon} = steps[index];
+      const label = selected.stepLabels?.[index] ?? (selected.event && index === 1 ? "발생한 변경" : stepLabel);
+      return <li key={label} className="change-step">
+        <div className="change-step-label"><Icon size={17} aria-hidden="true" />{label}</div>
+        <h3>{step.title}</h3>
+        <p>{step.detail}</p>
+        {step.evidence && <ChangeEvidenceDetails context={label} sources={step.evidence} />}
+      </li>;
+    })}
+  </ol>;
   const topicLink = (change: typeof selected) => <a key={change.id} href={`#changes-${change.id}`}
     aria-current={!companyReview && !revisionReview && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
 
@@ -130,6 +160,8 @@ export default function DisclosureChanges() {
         <span className="change-status">{selected.status}</span>
       </header>
 
+      {selected.comparison && <p className="change-issue">{selected.steps[0].detail}</p>}
+
       {selected.notices && <section className="change-notice-section" aria-labelledby="change-notice-title">
         <h3 id="change-notice-title">기관 안내와 시행</h3>
         <ol className="change-notices">
@@ -142,18 +174,10 @@ export default function DisclosureChanges() {
         </ol>
       </section>}
 
-      <ol className="change-steps">
-        {selected.steps.map((step, index) => {
-          const { label: stepLabel, icon: Icon } = steps[index];
-          const label = selected.stepLabels?.[index] ?? (selected.event && index === 1 ? "발생한 변경" : stepLabel);
-          return <li key={label} className="change-step">
-            <div className="change-step-label"><Icon size={17} aria-hidden="true" />{label}</div>
-            <h3>{step.title}</h3>
-            <p>{step.detail}</p>
-            {step.evidence && <ChangeEvidenceDetails context={label} sources={step.evidence} />}
-          </li>;
-        })}
-      </ol>
+      {selected.comparison ? <>
+        <FilingChangeTable comparison={selected.comparison}/>
+        <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>
+      </> : stepCards}
 
       {selected.conflictReceipt && <ChangeConflictSummary receipt={selected.conflictReceipt}/>}
 

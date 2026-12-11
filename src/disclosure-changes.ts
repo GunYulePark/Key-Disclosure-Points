@@ -4,6 +4,10 @@ import {ckdAssetReview} from "./ckd-asset-review";
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
 type ChangeNotice = { date: string; title: string; detail: string; evidence: ChangeEvidence[] };
+export type FilingComparison = {
+  editions: [string, string];
+  rows: {label: string; before: {text: string; evidence: ChangeEvidence[]}; after: {text: string; evidence: ChangeEvidence[]}}[];
+};
 
 type DisclosureChange = {
   id: string;
@@ -17,6 +21,7 @@ type DisclosureChange = {
   reference?: boolean;
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
   stepLabels?: [string, string, string, string];
+  comparison?: FilingComparison;
   tasks?: ChangeStep[];
   conflictReceipt?: string;
   followUp: string;
@@ -30,9 +35,11 @@ function evidence(label: string, location: string, excerpt: string, url: string)
 const treasuryForm = evidence("금감원 개정 신구조문대비표", "PDF 7쪽 · 제3-4-2조 작성지침",
   "작성기준일까지 교환 청구되지 않은 자기주식이 있는 경우 보유현황에 포함하되 별도의 행으로 기재하고",
   "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3#page=7");
-const treasuryRule = evidence("국가법령정보센터 · 대통령령 제36484호", "제176조의2 제6항 · 2026.06.30 시행 판본",
-  "‘사업연도말일을 기준으로 발행주식총수의 100분의 1 이상의 자기주식’을 ‘사업연도 말일을 기준으로 자기주식’으로 한다.",
-  "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=287509&efYd=20260630&ancYnChk=0&joNo=017602&urlMode=lsInfoP");
+const treasuryRule = {...evidence("국가법령정보센터 · 대통령령 제36484호", "제176조의2 제6항 · 2026.06.30 시행 판본",
+  "자기주식보고서 작성 대상을 발행주식총수의 100분의 1 이상의 자기주식을 보유한 주권상장법인에서 자기주식을 보유한 모든 주권상장법인으로 확대함.",
+  "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=287509"),
+  alternative: {label: "개정 이유의 작성 대상 확대", url: "https://law.go.kr/LSW/lsRvsRsnListP.do?chrClsCd=010202&lsId=010817&lsRvsGubun=all#:~:text=" +
+    encodeURIComponent("라. 자기주식보고서 작성 대상 주권상장법인의 범위 확대")}};
 const treasuryNotices: ChangeNotice[] = [
   {
     date: "2026-03-31",
@@ -52,21 +59,25 @@ const treasuryNotices: ChangeNotice[] = [
   },
   {
     date: "2026-06-30",
-    title: "개정 시행령·서식 시행",
+    title: "금감원 개정 서식 공지 및 시행",
     detail: "1% 요건이 삭제됐고, 개정 서식에 미교환분의 기재 방법이 반영됐다.",
-    evidence: [treasuryRule, treasuryForm],
+    evidence: [evidence("금감원 기업공시 길라잡이", "2026.06.30 게시 · 붙임 1~5",
+      "기업공시서식 작성기준(2026.6.30. 시행)", "https://dart.fss.or.kr/info/selectGuide.do?seqno=444"), treasuryRule, treasuryForm],
   },
 ];
 
+const ckdInitialSection = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd";
+const ckdCorrectionSection = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd";
+const attachmentRow = "#:~:text=" + encodeURIComponent("[첨부] 자기주식보고서");
 const ckdInitial = evidence("DART 종근당 최초 반기보고서", "2026.08.14 · I.4 주식의 총수 등 · 자기주식 보유현황",
   "발행주식총수의 100분의 1이상에 해당하는 자기주식을 보유하고 있지 않으므로 자기주식 보유현황 기재를 생략합니다.",
-  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd");
+  ckdInitialSection + "#:~:text=" + encodeURIComponent("자기주식 보유현황 기재를 생략합니다."));
 const ckdCorrection = evidence("DART 종근당 반기 정정표", "2026.10.22 · 정정사항 · 자기주식보고서 첨부 행",
   "[첨부] 자기주식보고서 여 자기주식보고서 미첨부 (주1) 미첨부 (주2) 첨부",
-  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd");
+  ckdCorrectionSection + attachmentRow);
 export const ckdTreasuryBody = {
   initial: {
-    url: ckdInitial.url,
+    url: ckdInitialSection,
     sha256: "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7",
     text: "I.4 ‘주식의 총수 등’의 주식총수 표에는 626,712주를 기재했습니다. ‘바. 자기주식 보유현황’의 상세 기재는 생략했습니다.",
     fragment: ckdInitial.excerpt,
@@ -78,17 +89,18 @@ export const ckdTreasuryBody = {
     fragment: "바. 자기주식 보유현황",
   },
   correctionTable: {
-    url: ckdCorrection.url,
+    url: ckdCorrectionSection,
     text: "첨부 행은 미첨부 → 첨부로 기재했습니다. 본문 변경 항목은 ‘I. 회사의 개요 - 4. 주식의 총수 등’입니다.",
     row: ["[첨부] 자기주식보고서", "(주2) 첨부"].map(text => encodeURIComponent(text).replaceAll("(", "%28").replaceAll(")", "%29")).join(","),
   },
 };
 const holdInitial = evidence("DART 종근당홀딩스 최초 반기보고서", "2026.08.14 · I.4 주식의 총수 등 · 주식의 총수 현황",
   "Ⅴ. 자기주식수 249,303 - 249,303",
-  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd");
+  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd#:~:text=" +
+  encodeURIComponent("Ⅴ. 자기주식수"));
 const holdCorrection = evidence("DART 종근당홀딩스 반기 정정표", "2026.10.12 · 정정사항 · 자기주식보고서 첨부 행",
   "[첨부] 자기주식보고서 여 자기주식보고서 미첨부 (주1) 미첨부 (주2) 첨부",
-  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=1&offset=892&length=71768&dtd=dart4.xsd");
+  "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=1&offset=892&length=71768&dtd=dart4.xsd" + attachmentRow);
 
 const meetingDecree = evidence("상법 시행령", "제42조의2 · 2027.01.01 시행",
   "최근 사업연도 말 현재의 자산총액이 2조원 이상인 상장회사를 말한다.",
@@ -99,6 +111,20 @@ const meetingGuide = evidence("법무부 전자주주총회 가이드라인", "2
 const meetingTiming = evidence("법무부 전자주주총회 가이드라인", "PDF 8쪽 · 최초 적용 주주총회",
   "그 이후 개최되는 임시주주총회 또는 차기 정기주주총회부터 위 의무가 적용된다고 봄이 상당하다.",
   meetingGuide.url);
+const electronicMeetingNotices: ChangeNotice[] = [
+  {date: "2026-05-28", title: "법무부 시행령 입법예고", detail: "자산 2조원 이상 상장회사의 의무 개최 기준을 예고했다.",
+    evidence: [evidence("법무부 입법예고 보도자료", "2026.05.28 · 시행령 개정안", "전자주주총회 관련 규정 등 ｢상법 시행령｣ 개정안 입법예고",
+      "https://www.moj.go.kr/bbs/moj/182/606948/artclView.do")]},
+  {date: "2026-07-14", title: "시행령 개정안 국무회의 통과", detail: "법무부가 의결된 개정안을 공개했다.",
+    evidence: [evidence("법무부 국무회의 통과 안내", "2026.07.14 · 본문",
+      "전자주주총회 도입을 위한 상법 시행령 개정안이 오늘(7. 14.) 국무회의에서 의결되었습니다.",
+      "https://www.moj.go.kr/bbs/moj/182/608497/artclView.do")]},
+  {date: "2026-07-21", title: "개정 시행령 공포", detail: "제42조의2의 전자주총 의무 대상과 해당 시행일이 확정됐다.", evidence: [meetingDecree]},
+  {date: "2026-11-25", title: "법무부 실무 가이드 공개", detail: "별도 재무제표와 최초 도달 결산의 주총 승인 시점을 안내했다.",
+    evidence: [evidence("법무부 가이드 공개", "2026.11.25 · 가이드라인 공지", "전자주주총회의 원활한 개최 및 운영을 위한 가이드라인",
+      ckdAssetReview.guideNotice), meetingGuide, meetingTiming]},
+  {date: "2027-01-01", title: "전자주총 제도 시행일", detail: "최근 사업연도 말 자산총액 2조원 이상 상장회사의 의무 개최 기준이 적용된다.", evidence: [meetingDecree]},
+];
 const dividendNotice = evidence("DART 배당 사전 안내", "2025.12.12 · 2. 주요내용 · 정관 제42조 제2항",
   "(변경 전) 매 결산기말(12월 31일) (변경 후) 이사회에서 정하는 날",
   "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801226&dcmNo=10921978&eleId=0&offset=0&length=0&dtd=HTML");
@@ -111,6 +137,19 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     title: "미첨부 자기주식보고서를 추가하고 본문을 보완",
     status: "정정 반영 확인",
     notices: treasuryNotices,
+    comparison: {
+      editions: ["8.14 최초 반기보고서", "10.22 반기 정정본"],
+      rows: [
+        {label: "I.4 자기주식 보유현황", before: {text: "총수 표 626,712주 · 상세표 생략", evidence: [ckdInitial]},
+          after: {text: "보통주 626,712주(4.54%) · 미교환분과 행사 가능기간 기재", evidence: [evidence("DART 종근당 정정 본문",
+            "20261022000500 · I.4 자기주식 보유현황", ckdTreasuryBody.corrected.text,
+            ckdTreasuryBody.corrected.url + "#:~:text=" + encodeURIComponent(ckdTreasuryBody.corrected.fragment))]}},
+        {label: "자기주식보고서", before: {text: "최초 제출일에 미첨부", evidence: [ckdCorrection]},
+          after: {text: "10.22 게시 확인 · 동일일 최초 첨부 접수 미확인", evidence: [ckdCorrection,
+            evidence("DART 첨부선택 목록", "20261022000500 · 10월 22일 게시 여부", "[추가] 자기주식보고서",
+              "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500#att")]}},
+      ],
+    },
     steps: [
       {
         title: "교환사채 미교환분의 기재 범위 확인",
@@ -142,12 +181,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     company: "종근당 · 결산과 주주총회 준비",
     title: "자산 2조원 도달 시 주총·이사회 준비",
     status: "도달 시나리오",
-    notices: [
-      {date: "2026-11-25", title: "법무부 실무 가이드 공개", detail: "대상 회사 판단에 쓰는 별도 재무제표와 결산 승인 시점을 안내했다.",
-        evidence: [evidence("법무부 가이드 공개", "2026.11.25 · 가이드라인 공지", "법무부 「전자주주총회의 원활한 개최 및 운영을 위한 가이드라인」을 배포합니다.",
-          ckdAssetReview.guideNotice), meetingGuide, meetingTiming]},
-      {date: "2027-01-01", title: "전자주총 제도 시행", detail: "최근 사업연도 말 자산총액 2조원 이상 상장회사의 의무 개최 기준이 시행된다.", evidence: [meetingDecree]},
-    ],
+    notices: electronicMeetingNotices,
     steps: [
       {
         title: "어떤 결산 수치로 판단할까",
@@ -225,6 +259,15 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     status: "첨부 반영 · 본문 정정 검토",
     conflictReceipt: "20261012000414",
     notices: treasuryNotices,
+    comparison: {
+      editions: ["8.14 최초 반기보고서", "10.12 반기 정정본"],
+      rows: [
+        {label: "자기주식보고서", before: {text: "249,303주 보유 · 최초 제출일 미첨부", evidence: [holdInitial, holdCorrection]},
+          after: {text: "10.12 첨부 게시 · 날인본 확인", evidence: [holdCorrection,
+            evidence("DART 자기주식보고서 날인본", "10월 12일 게시 첨부 · dcmNo 11610445", "261012 - 자기주식보고서(날인본)",
+              "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11610445&eleId=1&offset=603&length=344&dtd=dart4.xsd")]}},
+      ],
+    },
     steps: [
       { title: "반기 말 보유분의 첨부 의무 확인", detail: "기준일에 남아 있는 자기주식이 개정 기준의 보고 대상인지 확인해야 했다." },
       { title: "1% 요건 삭제", detail: "반기 말·사업연도 말에 자기주식을 보유한 상장회사까지 작성 대상이 확대됐다.", evidence: [treasuryRule] },
@@ -315,6 +358,15 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     status: "집행정지 인용 · 본안 결과 미확인",
     event: true,
     kyongboEvent: "suspension",
+    comparison: {
+      editions: ["8.31 직전 정정", "9.30 정정"],
+      rows: [
+        {label: "5. 향후대책", before: {text: "1심 패소 확인 · 항소 제기 · 집행정지 신청 예정", evidence: [kbSuspension.priorPlan]},
+          after: {text: "집행정지 인용 결정문 수령 · 본안 선고일 + 30일까지 효력정지", evidence: [kbSuspension.updatedPlan, kbSuspension.condition]}},
+        {label: "6. 영업정지영향", before: {text: "집행정지 신청과 취소 소송으로 피해 대응", evidence: [kbSuspension.priorImpact]},
+          after: {text: "취소 소송으로 피해 대응 · 본안 결과와 실제 종료일 미확인", evidence: [kbSuspension.updatedImpact]}},
+      ],
+    },
     steps: [
       { title: "일부 의약품 품목허가취소", detail: "경보제약은 2025.06.12 일부 품목의 허가취소 관련 영업정지를 최초 공시했다.", evidence: [kbSuspension.original] },
       { title: "항소심 재판부가 집행정지 인용", detail: "경보제약은 2026.09.30 인용 결정문을 송달받았다고 공시했다.", evidence: [kbSuspension.september] },

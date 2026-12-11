@@ -825,6 +825,16 @@ GPT는 네 질문에서 대상 접수 판본을 식별했으며, 공식 원문�
 
 검토실 재현 명령은 `node scripts/trace-disclosure-chat.mjs .local/correction-conflict-2026-12-11/paid-core-questions-with-choices.json`이다. `selectedCorrection`은 화면에서 해당 판본을 선택하는 동작을 재현한다.
 
+## 사례의 기관 공지와 전후 공시
+
+[종근당 자기주식 사례](http://127.0.0.1:4180/Key-Disclosure-Points/#changes-treasury)와 [종근당홀딩스 자기주식 사례](http://127.0.0.1:4180/Key-Disclosure-Points/#changes-treasury-holdings)는 기관 공지 다음에 보고서별 실제 기재를 나란히 표시한다. 종근당은 2026년 8월 14일 최초 반기 본문과 10월 22일 정정의 I.4를 대조한다. 그날의 공개 첨부 게시와 최초 반영 접수 미확인을 함께 표시한다. 종근당홀딩스는 최초 반기와 10월 12일 정정의 자기주식보고서 첨부 및 날인본을 연결한다. 본문의 주식 종류·교환권 종료일은 공식 근거로 값이 확인됐는지 해당 정정 화면에서 대조한다. [금융위 입법예고](https://www.fsc.go.kr/po040301/view?noticeId=4140) · [금융위 의결 안내](https://www.fsc.go.kr/no010101/87169) · [금감원 6월 서식 공지](https://dart.fss.or.kr/info/selectGuide.do?seqno=444)
+
+[경보제약 영업정지 사례](http://127.0.0.1:4180/Key-Disclosure-Points/#changes-kb-suspension)에서 8월·9월의 향후대책과 영업정지영향을 직접 비교한다. 9월 공시의 집행정지 종료 조건과 본안 결과 미확인은 그대로 표시한다. 종근당홀딩스 자회사 공시의 판본은 경보제약 직접 접수와 각각 연다. [직전 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831001253) · [정정 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000336)
+
+[종근당 자산 2조원 사례](http://127.0.0.1:4180/Key-Disclosure-Points/#changes-assets)는 2026년 5월 28일 예고, 7월 14일 의결 안내, 7월 21일 공포, 11월 25일 운영 가이드, 2027년 1월 1일 제도 시행일을 보여준다. 법무부 가이드는 별도 재무제표와 첫 기준 초과 결산을 승인한 정기주총 이후를 함께 확인하도록 안내한다. 화면에는 회사의 실제 2025년 말·2026년 3분기 원문과 별도의 도달 시나리오가 있다. [법무부 입법예고 안내](https://www.moj.go.kr/bbs/moj/182/606948/artclView.do) · [국무회의 의결 안내](https://www.moj.go.kr/bbs/moj/182/608497/artclView.do) · [상법 시행령 시행판](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288205&efYd=20270101) · [법무부 가이드라인](https://www.moj.go.kr/bbs/moj/495/612621/artclView.do)
+
+12월 9일 기업공시서식 본문 PDF 94–96쪽과 별지 PDF 400쪽을 6월 대비표와 대조했다. 새 작성 서식에서 보유 상장회사와 미교환분 별도 행 기준, 이사회 승인을 받을 자기주식보고서 별지를 다시 확인했다. 원본 PDF 해시와 물리 쪽수는 기준 안내의 근거에 있다. 원본 파일은 공개 기관에서 열 수 있다. [금감원 12월 서식 공지](https://dart.fss.or.kr/info/selectGuide.do?seqno=453)
+
 ## 세 회사 결산배당의 판본과 행 검증
 
 종근당·종근당홀딩스·경보제약의 2025년 결산과 2026년 주총을 대상으로 DART HTML 11개를 확인했다. 이사회 배당안은 공시 당시의 주당 금액·총액과 예정일을 개별 행에서 읽는다. 실제 승인 금액은 같은 결산기의 정기주총 결과에서 주총일과 승인 안건, 보통주 기말배당금 행을 찾았을 때 표시한다. 배당기준일과 의결권 행사 기준일은 원문에서 쓰인 역할을 유지한다. 기준일의 날짜가 같아도 하나의 공시가 두 권리를 입증한다고 가정하지 않는다.
