@@ -38,9 +38,15 @@ function validateSuite({schemaVersion, cases}) {
         search.required.some(group => !Array.isArray(group) || !group.length || !group.every(validTarget)))) {
       throw new Error(`Invalid search targets in ${id}.`);
     }
-    if (answer && (!Array.isArray(answer.required) || !answer.required.length ||
+    if (answer && (!Array.isArray(answer.required) ||
+        (!answer.required.length && answer.kind !== 'revision_report') ||
+        (answer.kind !== undefined && answer.kind !== 'revision_report') ||
+        (answer.kind === 'revision_report' && !['evidence','unconfirmed','choose_revision'].includes(answer.state)) ||
         answer.required.some(item => typeof item.text !== 'string' || !item.text ||
-          item.receipt && !receiptNumber.test(item.receipt)))) throw new Error(`Invalid answer targets in ${id}.`);
+          item.receipt && !receiptNumber.test(item.receipt) ||
+          item.xpath && (!item.receipt || typeof item.xpath !== 'string' || !item.xpath.startsWith('/html/'))))) {
+      throw new Error(`Invalid answer targets in ${id}.`);
+    }
   }
   return cases;
 }
@@ -105,10 +111,60 @@ async function searchCase(origin, {question, asOf, search}) {
 
 async function loadAnswerPath() {
   const {outputFiles} = await build({stdin: {
-    contents: 'export {chatQuery, searchDisclosureLibrary} from "./src/disclosure-library"; export {reviewDisclosureDecision} from "./src/disclosure-decisions";',
+    contents: `
+      export {chatQuery, searchDisclosureLibrary} from "./src/disclosure-library";
+      export {reviewDisclosureDecision} from "./src/disclosure-decisions";
+      export {collectedRevisionQuery, findRevisionEvidence, parseRevisionSnapshot} from "./src/revision-review";
+      export {revisionReviewReport} from "./src/revision-review-report";
+    `,
     resolveDir: fileURLToPath(root),
   }, bundle: true, write: false, platform: 'node', format: 'esm'});
   return import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].text).toString('base64'));
+}
+
+async function loadRevisionAnswerSnapshot(origin, engine) {
+  const reply = await fetch(`${origin}/Key-Disclosure-Points/data/disclosure-revisions.json`,
+    {redirect:'error', signal:AbortSignal.timeout(30_000)});
+  if (!reply.ok) throw new Error(`Revision snapshot returned HTTP ${reply.status}.`);
+  return engine.parseRevisionSnapshot(await reply.json());
+}
+
+function revisionReportAnswer(engine, snapshot, {question, asOf, answer}) {
+  const start = performance.now();
+  const scope = engine.chatQuery(question, 'all');
+  const decision = engine.reviewDisclosureDecision(scope, engine.searchDisclosureLibrary(question));
+  const query = engine.collectedRevisionQuery(scope, decision);
+  const matches = query ? engine.findRevisionEvidence(snapshot, query) : [];
+  const state = !query ? 'different_answer_path' : matches.length === 1 ? 'evidence'
+    : matches.length > 1 ? 'choose_revision' : 'unconfirmed';
+  const report = state === 'evidence' ? engine.revisionReviewReport(matches[0], snapshot, {asOf:query.asOf, stale:false}) : '';
+  const unescape = text => text.replace(/\\([\\`*_{}[\]<>!~|&])/gu,'$1');
+  const proofBlocks = [...report.matchAll(/^- \[[^\n]+\]\(<([^<>\n]+)>\)\n  - 발췌 · ([^\n]+)\n  - 위치 · ([^\n]+)/gmu)]
+    .map(([,url,excerpt,xpath]) => ({url, excerpt:unescape(excerpt), xpath:unescape(xpath)}));
+  const text = unescape(report);
+  const hasProof = item => proofBlocks.some(proof => proof.excerpt.includes(item.text) &&
+    (!item.xpath || proof.xpath === item.xpath) && (!item.url || item.url === proof.url) &&
+    (!item.receipt || dartRow(proof.url, item.receipt)));
+  const facts = answer.required.map(item => text.includes(item.text));
+  const citations = answer.required.flatMap(item => item.noCitation
+    ? [!hasProof(item) && text.split('\n').some(line => line.includes(item.text) && !line.includes('https://'))]
+    : item.receipt || item.url ? [hasProof(item)] : []);
+  const violations = [...report.matchAll(/\]\(<(https:\/\/dart\.fss\.or\.kr\/[^<>\n]+)>\)/gmu)].flatMap(([,url]) => {
+    const receipt = new URL(url).searchParams.get('rcpNo');
+    if (!receiptNumber.test(receipt)) return [];
+    const publishedOn = `${receipt.slice(0,4)}-${receipt.slice(4,6)}-${receipt.slice(6,8)}`;
+    return (answer.forbiddenReceipts ?? []).includes(receipt) || asOf && publishedOn > asOf ? [receipt] : [];
+  });
+  const choices = matches.map(item => item.receipt).sort();
+  const failures = [];
+  if (state !== answer.state || answer.choices && choices.join(',') !== [...answer.choices].sort().join(',')) failures.push('answer_revision_state');
+  if (facts.includes(false)) failures.push('answer_fact');
+  if (citations.includes(false)) failures.push('answer_citation');
+  if (asOf && (scope.cutoff.state !== 'dated' || scope.cutoff.date !== asOf)) failures.push('answer_cutoff');
+  if (violations.length) failures.push('answer_publication_or_receipt_scope');
+  if (answer.forbiddenText?.some(term => text.includes(term))) failures.push('unsupported_answer_text');
+  return {kind:'revision_report', state, facts, citations, violations:[...new Set(violations)], choices,
+    elapsedMs:Math.round(performance.now() - start), failures};
 }
 
 function answerCase(engine, {question, asOf, answer}) {
@@ -179,6 +235,8 @@ if (baseline && (baseline.schemaVersion !== 1 || baseline.suiteSha256 !== suiteS
 }
 const engine = cases.some(item => item.answer) ? await loadAnswerPath() : undefined;
 const origin = `http://127.0.0.1:${port}`;
+const revisionSnapshot = cases.some(item => item.answer?.kind === 'revision_report')
+  ? await loadRevisionAnswerSnapshot(origin, engine) : undefined;
 const results = [];
 for (const item of cases) {
   const row = {id: item.id};
@@ -191,7 +249,8 @@ for (const item of cases) {
   }
   if (item.answer) {
     try {
-      row.answer = answerCase(engine, item);
+      row.answer = item.answer.kind === 'revision_report'
+        ? revisionReportAnswer(engine, revisionSnapshot, item) : answerCase(engine, item);
     } catch (error) {
       row.answerError = error.message;
     }

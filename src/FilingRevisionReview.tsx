@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {loadRevisionSnapshot, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionNotes, revisionReviewHref,
+import {loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionNotes, revisionReviewHref,
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
   type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
@@ -13,10 +13,12 @@ const short = (value: string) => value.length > 120 ? value.slice(0, 120) + "…
 
 function Original({title, original, noteLabel = "원문 발췌"}: {title: string; original?: RevisionSource | null; noteLabel?: string}) {
   if (!original) return <span>미확인</span>;
+  const kind = matchingKindRevisionRow(original);
   return <EvidenceToggle label={title} preview={{
     title, location: original.xpath, verifiedDartRow: true,
     note: {label: noteLabel, text: original.excerpt},
-    links: [{label: "DART 원문 열기", url: original.url}],
+    links: [{label: "DART 원문 열기", url: original.url},
+      ...(kind ? [{label: "KIND 같은 판본의 원문 열기", url: kind.kindUrl}] : [])],
   }}/>;
 }
 

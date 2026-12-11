@@ -1,4 +1,4 @@
-import {reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref, revisionWorkState,
+import {matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref, revisionWorkState,
   type FilingRevision, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 
 function plain(value: string) {
@@ -9,12 +9,16 @@ const link = (label: string, url: string) => `[${plain(label)}](<${url}>)`;
 const stateLabel = {verified_addition: "추가 확인", verified_update: "변경 확인", verified_attachment: "첨부 게시 확인", unconfirmed: "미확인"};
 
 function source(label: string, original?: RevisionSource | null) {
-  return original ? [
+  if (!original) return [`- ${label} · 미확인`];
+  const kind = matchingKindRevisionRow(original);
+  return [
     `- ${link(label, original.url)}`,
     `  - 발췌 · ${plain(original.excerpt)}`,
     `  - 위치 · ${plain(original.xpath)}`,
     `  - SHA-256 · ${original.sha256}`,
-  ] : [`- ${label} · 미확인`];
+    ...(kind ? [`  - ${link(`KIND 같은 판본의 원문 ${kind.kindReceipt}`, kind.kindUrl)}`,
+      `  - KIND 위치 · ${plain(kind.kindXPath)}`, `  - KIND SHA-256 · ${kind.kindSha256}`] : []),
+  ];
 }
 
 function memoBlock(memo: string) {

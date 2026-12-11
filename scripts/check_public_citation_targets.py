@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
+import re
 import unicodedata
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
@@ -111,6 +112,34 @@ def candidates_for(blocks, decoded):
                     break
 
 
+def source_tree(path, digest, documents):
+    key = path, digest
+    if key not in documents:
+        raw = path.read_bytes()
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError(f"citation_original_changed: {path.name}")
+        root = parse_html(raw)
+        blocks = root.xpath('//tr[not(.//tr)]|//tr[.//tr]/td[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
+        documents[key] = root, [(root.getroottree().getpath(node), block_text(node)) for node in blocks]
+    return documents[key]
+
+
+def locator_state(root, blocks, positions, fragment):
+    if any(len(root.xpath(position)) != 1 for position in positions):
+        return {"state": "invalid_xpath"}
+    decoded = directive(fragment)
+    if not decoded:
+        return {"state": "section_only"}
+    candidates = list(dict.fromkeys(candidates_for(blocks, decoded)))
+    # A paragraph inside a table cell can echo the enclosing row's match; count the deeper match once.
+    candidates = [position for position in candidates if not any(other.startswith(position + "/") for other in candidates)]
+    if not any(candidate in positions or any(candidate.startswith(position + "/") for position in positions) for candidate in candidates):
+        return {"state": "target_not_matched", "matches": candidates}
+    if len(candidates) != 1:
+        return {"state": "ambiguous", "matches": candidates}
+    return {"state": "matched"}
+
+
 def audit(records):
     documents = {}
     for corpus, receipt, field, url, xpath, supporting, digest, path in records:
@@ -119,31 +148,34 @@ def audit(records):
         if (parsed.scheme, parsed.netloc, parsed.path) != ("https", "dart.fss.or.kr", "/report/viewer.do") or parse_qs(parsed.query).get("rcpNo") != [receipt]:
             yield {**item, "state": "wrong_receipt"}
             continue
-        if (path, digest) not in documents:
-            raw = path.read_bytes()
-            if sha256(raw).hexdigest() != digest:
-                raise ValueError(f"citation_original_changed: {path.name}")
-            root = parse_html(raw)
-            blocks = root.xpath('//tr[not(.//tr)]|//tr[.//tr]/td[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
-            documents[path, digest] = root, [(root.getroottree().getpath(node), block_text(node)) for node in blocks]
-        root, blocks = documents[path, digest]
-        positions = (xpath, *supporting)
-        if any(len(root.xpath(position)) != 1 for position in positions):
-            yield {**item, "state": "invalid_xpath"}
+        root, blocks = source_tree(path, digest, documents)
+        yield {**item, **locator_state(root, blocks, (xpath, *supporting), parsed.fragment)}
+
+
+def audit_kind(records, dart_cache, kind_cache):
+    documents = {}
+    archived = {(receipt, digest, xpath) for corpus, receipt, _, _, xpath, _, digest, _ in records
+                if corpus == "revision"}
+    for row in read_input(ROOT / "src/revision-kind-rows.json"):
+        receipt, digest, xpath = (row[key] for key in ("dartReceipt", "dartSha256", "dartXPath"))
+        kind_receipt, kind_digest, kind_xpath, url = (row[key] for key in ("kindReceipt", "kindSha256", "kindXPath", "kindUrl"))
+        result = {"corpus": "kind_revision", "receipt": receipt, "field": kind_receipt, "xpath": kind_xpath, "url": url}
+        parsed = urlsplit(url)
+        rel = f"/external/{receipt[:4]}/{receipt[4:6]}/{receipt[6:8]}/{kind_receipt[-6:]}/"
+        address = re.fullmatch(re.escape(rel) + r"([0-9]{14})/[0-9]{5}\.htm", parsed.path)
+        if ((receipt, digest, xpath) not in archived or (parsed.scheme, parsed.netloc) != ("https", "kind.krx.co.kr") or
+                kind_receipt[:8] != receipt[:8] or parsed.query or not address):
+            yield {**result, "state": "wrong_receipt"}
             continue
-        decoded = directive(parsed.fragment)
-        if not decoded:
-            yield {**item, "state": "section_only"}
+        dart, _ = source_tree(dart_cache / (digest + ".html"), digest, documents)
+        kind, blocks = source_tree(kind_cache / (address[1] + "-content.html"), kind_digest, documents)
+        original = dart.xpath(xpath)
+        alternative = kind.xpath(kind_xpath)
+        if len(original) != 1 or len(alternative) != 1 or canonical(words(original[0])) != canonical(words(alternative[0])):
+            yield {**result, "state": "original_row_changed"}
             continue
-        candidates = list(dict.fromkeys(candidates_for(blocks, decoded)))
-        # A paragraph inside a table cell can echo the enclosing row's match; count the deeper match once.
-        candidates = [position for position in candidates if not any(other.startswith(position + "/") for other in candidates)]
-        if not any(candidate in positions or any(candidate.startswith(position + "/") for position in positions) for candidate in candidates):
-            yield {**item, "state": "target_not_matched", "matches": candidates}
-        elif len(candidates) != 1:
-            yield {**item, "state": "ambiguous", "matches": candidates}
-        else:
-            yield {**item, "state": "matched"}
+        state = locator_state(kind, blocks, (kind_xpath,), parsed.fragment)
+        yield {**result, **(state if state["state"] != "section_only" else {"state": "unverified_kind_row"})}
 
 
 def main():
@@ -156,6 +188,7 @@ def main():
     parser.add_argument("--ckd510-cache", type=local_path)
     parser.add_argument("--pay-cache", type=local_path)
     parser.add_argument("--transition-cache", type=local_path)
+    parser.add_argument("--kind-cache", type=local_path, help="Verified KIND document HTML named by its official document number")
     parser.add_argument("--output", required=True, type=local_path)
     options = parser.parse_args()
     records = list(targets(options.dividend_cache, options.treasury_cache, options.treasury_index,
@@ -168,6 +201,8 @@ def main():
         if cache:
             records.extend(case_targets(kind, name, cache, suffix, options.treasury_cache))
     results = list(audit(records))
+    if options.kind_cache:
+        results.extend(audit_kind(records, options.revision_cache, options.kind_cache))
     counts = {kind: dict(Counter(item["state"] for item in results if item["corpus"] == kind))
               for kind in dict.fromkeys(item["corpus"] for item in results)}
     write_json(options.output, {"counts": counts, "results": results})

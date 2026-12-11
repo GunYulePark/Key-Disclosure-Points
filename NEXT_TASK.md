@@ -4,6 +4,8 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
+[경보제약 조회공시 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20240729800789?company=kb), [홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold), [종근당 전자투표 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20230221002580?company=ckd)에서 검증된 행의 DART와 KIND 두 원문을 열 수 있다. [회귀 평가 입력](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
+
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 회사 필터를 종근당으로 두고 `2026-12-11 기준 CKD Bio 2025년 결산 배당기준일`을 입력하면 해당 계열사의 원문 근거를 미확인으로 답한다. 같은 조건의 `CKD Pharm 2025년 결산 배당기준일`에서는 종근당의 실제 공시가 열린다.
 
 [종근당홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold)에서 정정표와 정오표 미기재 설명을 각각 연다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)의 `2023-12-01 기준 종근당홀딩스 2023년 3분기 XBRL 정정본의 정오표 기재 여부와 실제 변경 태그`에서 미확인 범위를 확인한다.
@@ -42,15 +44,15 @@
 
 [기업공시서식 판본과 변경 조문](http://127.0.0.1:4188/Key-Disclosure-Points/#rules-form-revisions)에서 공지일, 시행일, 신구 PDF와 관련 검토를 비교한다. 로컬에서 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 새로 고친다. 승인된 조문 대조 외의 새 공지는 영향 미확인으로 표시한다. [재현과 검증 범위](RAG_DESIGN.md#금감원-공시서식-판본과-검토-영향)
 
-근거를 변경할 때 실제 검색과 답변 회귀 평가는 `node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.json 4187 .local/public-review-evaluation/verified-baseline.json`으로 실행한다. 명령은 같은 PC에 보관한 질문과 기준선이 있을 때 사용한다. 다른 PC에서는 공개 원문으로 작성한 평가 목록을 해당 PC의 `.local`에 둔다. [입력 형식과 지표](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
+근거를 변경할 때 실제 검색과 답변 회귀 평가는 `node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.json 4188 .local/public-review-evaluation/verified-baseline.json`으로 실행한다. 명령은 같은 PC에 보관한 질문과 기준선이 있을 때 사용한다. 다른 PC에서는 공개 원문으로 작성한 평가 목록을 해당 PC의 `.local`에 둔다. [입력 형식과 지표](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
 
-[세 회사 자기주식 비교](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-treasury-three)에서 3분기를 선택하고 **자기주식 소각기한과 교환사채 경과조치**를 연다. 2025년 교환사채 원문과 2026년 소각기한 표를 대조한다. `세 회사 2026년 3분기 자기주식 소각기한 비교`는 챗봇에서도 실행할 수 있다. 확정 월일은 채권 소멸과 실제 기간 도과 근거가 확보된 뒤 다시 검토한다.
+[세 회사 자기주식 비교](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-treasury-three)에서 3분기를 선택하고 **자기주식 소각기한과 교환사채 경과조치**를 연다. 2025년 교환사채 원문과 2026년 소각기한 표를 대조한다. `세 회사 2026년 3분기 자기주식 소각기한 비교`는 챗봇에서도 실행할 수 있다. 확정 월일은 채권 소멸과 실제 기간 도과 근거가 확보된 뒤 다시 검토한다.
 
-[경보제약 시설투자 정정](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-revision-review/20260202800827?company=kb)에서 **정정 검토표 다운로드**로 선택한 접수의 원문 행, 확인값, 미확인 항목을 저장한다. 같은 근거에 남긴 기록의 메모는 포함을 선택할 때 내려받는다.
+[경보제약 시설투자 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20260202800827?company=kb)에서 **정정 검토표 다운로드**로 선택한 접수의 원문 행, 확인값, 미확인 항목을 저장한다. 같은 근거에 남긴 기록의 메모는 포함을 선택할 때 내려받는다.
 
-[임원 보수 사례](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-compensation)에서 공지, 5월 1일 시행, 실제 반기 보수·성과와 분기 기재를 비교한다. 같은 2025년 전기 수치가 판본마다 다르면 두 원문을 열어 보고, 지급 또는 정정의 결론은 회사의 산정 근거를 확보한 뒤 검토한다.
+[임원 보수 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-compensation)에서 공지, 5월 1일 시행, 실제 반기 보수·성과와 분기 기재를 비교한다. 같은 2025년 전기 수치가 판본마다 다르면 두 원문을 열어 보고, 지급 또는 정정의 결론은 회사의 산정 근거를 확보한 뒤 검토한다.
 
-[임원 보수 사례](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-compensation)의 **2025년 총주주수익률(TSR) 재계산**을 열거나 공시 질문에 `경보제약 2025년 전기 TSR 재계산`을 입력한다. 반기와 3분기 성과표, 두 종가와 배당 행을 대조한다. `2026년 8월 13일 기준`을 넣으면 계산은 미확인으로 표시된다. [원문 검증 명령](RAG_DESIGN.md#공개-근거를-이용한-2025년-tsr-검산)
+[임원 보수 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-compensation)의 **2025년 총주주수익률(TSR) 재계산**을 열거나 공시 질문에 `경보제약 2025년 전기 TSR 재계산`을 입력한다. 반기와 3분기 성과표, 두 종가와 배당 행을 대조한다. `2026년 8월 13일 기준`을 넣으면 계산은 미확인으로 표시된다. [원문 검증 명령](RAG_DESIGN.md#공개-근거를-이용한-2025년-tsr-검산)
 
 경보제약 정정 사례, 세 회사 자기주식 비교, 구조 청킹·검색 평가, 유료 ChatGPT 비교, 종근당 자산 2조원과 동일일 정정 3건을 검증했다. `node --test tests/disclosure-cutoff.test.mjs tests/disclosure-query-scope.test.mjs`로 판본·조회일·원문 행과 검색 범위를 확인한다. 실제 검토에 사용한 공개 원문은 `python -X utf8 scripts/restore_monitored_sources.py`로 로컬에 복원할 수 있다. 원문 32개 복원과 해시 재검증은 이 PC에서 완료했다. [다른 PC 복원](HOME_PC_HANDOFF.md#세-회사의-공개-사례-원문-복원) · [유료 GPT 비교](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교) · [동일일 정정본](RAG_DESIGN.md#종근당-10월-22일-정정-접수의-kind-원문)
 
@@ -70,9 +72,9 @@
 
 [주총 표결결과 사례](http://127.0.0.1:4185/Key-Disclosure-Points/#changes-agm-vote)에서 주총 당일, 5월 15일 1분기보고서와 6월 1일 지배구조보고서를 비교한다. 종근당의 제4호 감사 선임은 두 분모, 홀딩스의 제2호는 실제 찬성 집계와 원문 쉼표를 확인하는 사례다. [검증과 복원](RAG_DESIGN.md#세-회사-정기주총의-표결-비율과-주식수)
 
-[세 회사 대표 사례](http://127.0.0.1:4187/Key-Disclosure-Points/#changes)에서 종근당의 반기 자기주식, 홀딩스의 표결, 경보제약의 ADC 투자 정정을 나란히 확인한다. [자산 2조원 개발판](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-assets)에서 세 회사의 현재 공개 구성을 회사별 도달 가정과 대조한다. `종근당홀딩스 자산 2조원이 되면 이사회 준비는?`로 같은 내용을 검토실에서 확인할 수 있다.
+[세 회사 대표 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes)에서 종근당의 반기 자기주식, 홀딩스의 표결, 경보제약의 ADC 투자 정정을 나란히 확인한다. [자산 2조원 개발판](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-assets)에서 세 회사의 현재 공개 구성을 회사별 도달 가정과 대조한다. `종근당홀딩스 자산 2조원이 되면 이사회 준비는?`로 같은 내용을 검토실에서 확인할 수 있다.
 
-[종근당 자기주식 사례](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-treasury)와 [홀딩스 자기주식 사례](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-treasury-holdings)에 총수 표와 처분간주 주석의 전후 수치를 추가했다. `종근당 2026년 반기 자기주식 정정본의 보유비율과 처분간주 주석은?`으로 접수를 선택한다. 공개 배당·자기주식·정정의 [원문 링크 검증](RAG_DESIGN.md#배당자기주식정정-원문-링크-검증)을 같은 자료에서 다시 실행할 수 있다.
+[종근당 자기주식 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-treasury)와 [홀딩스 자기주식 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-treasury-holdings)에 총수 표와 처분간주 주석의 전후 수치를 추가했다. `종근당 2026년 반기 자기주식 정정본의 보유비율과 처분간주 주석은?`으로 접수를 선택한다. 공개 배당·자기주식·정정의 [원문 링크 검증](RAG_DESIGN.md#배당자기주식정정-원문-링크-검증)을 같은 자료에서 다시 실행할 수 있다.
 
 [최근 정정 검토 개발판](http://127.0.0.1:4185/Key-Disclosure-Points/#changes-revision-review)은 12월 12일까지 공식 DART 조회를 완료한 공개본을 읽는다. `.\scripts\resume-dev.ps1 -Action RefreshRevisions`로 다음 공개본을 검증하고 같은 주소에서 새로 고친다. [갱신 명령](HOME_PC_HANDOFF.md#공개-공시-검토실과-검색-인덱스-복원)
 

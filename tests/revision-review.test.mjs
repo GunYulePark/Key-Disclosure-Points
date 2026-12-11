@@ -3,13 +3,14 @@ import test from "node:test";
 import {build} from "esbuild";
 import {disclosureCutoff} from "../src/disclosure-cutoff-base.mjs";
 import {revisionPublicationScope} from "../src/revision-query-base.mjs";
+import kindRows from "../src/revision-kind-rows.json" with {type: "json"};
 
 const {outputFiles} = await build({
   stdin: {contents: 'export * from "./src/revision-review"; export * from "./src/revision-review-report";', resolveDir: process.cwd()},
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection,
-  revisionWorkState, saveRevisionNote, revisionReviewReport} = await import(
+  revisionWorkState, saveRevisionNote, revisionReviewReport, matchingKindRevisionRow} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -19,6 +20,16 @@ const main = receipt => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receip
 const proof = receipt => ({
   url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=" + receipt,
   sha256: "a".repeat(64), xpath: "/html/body/p[1]", excerpt: "주석",
+});
+
+test("the alternative KIND link is pinned to the exact DART receipt, source bytes and position", () => {
+  for (const row of kindRows) {
+    const source = {...proof(row.dartReceipt), sha256:row.dartSha256, xpath:row.dartXPath};
+    assert.equal(matchingKindRevisionRow(source)?.kindUrl, row.kindUrl);
+    assert.equal(matchingKindRevisionRow({...source, sha256:"0".repeat(64)}), undefined);
+    assert.equal(matchingKindRevisionRow({...source, xpath:"/html/body/p[999]"}), undefined);
+    assert.equal(matchingKindRevisionRow({...source, url:proof(current).url}), undefined);
+  }
 });
 
 function report() {

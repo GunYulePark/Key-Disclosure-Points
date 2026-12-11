@@ -1,6 +1,24 @@
-import {matchesRevisionPublication} from "./revision-query-base.mjs";
+import type {chatQuery} from "./disclosure-library";
+import type {DisclosureDecision} from "./disclosure-decisions";
+import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
+import verifiedKindRows from "./revision-kind-rows.json";
 
 export type RevisionSource = {url: string; sha256: string; xpath: string; excerpt: string};
+const kindRowKey = (receipt: string, digest: string, xpath: string) => [receipt, digest, xpath].join("\0");
+const kindRows = new Map(verifiedKindRows.map(row => [kindRowKey(row.dartReceipt, row.dartSha256, row.dartXPath), row]));
+
+export function matchingKindRevisionRow(source: RevisionSource) {
+  try {
+    const url = new URL(source.url);
+    const [receipt, ...others] = url.searchParams.getAll("rcpNo");
+    if (url.origin === "https://dart.fss.or.kr" && url.pathname === "/report/viewer.do" && receipt && !others.length) {
+      return kindRows.get(kindRowKey(receipt, source.sha256, source.xpath));
+    }
+  } catch {
+    return undefined;
+  }
+}
+
 export type NoteSource = RevisionSource & {hasBody: boolean; tableRows: number};
 type DatedRevisionSource = {date: string; source: RevisionSource};
 export type AttachmentProof = {
@@ -49,6 +67,42 @@ export type RevisionEvidenceQuery = RevisionReviewLocation & {
   agmVoteHours?: boolean; inquiryReference?: boolean; xbrlMetadata?: boolean; fiscalCycle?: string; companies?: FilingRevision["company"][];
   publicationDates?: string[] | null; preferLatest?: boolean;
 };
+
+const reportPeriods: Record<string, string> = {"사업": "12-31", "반기": "06-30", "1분기": "03-31", "3분기": "09-30"};
+
+export function collectedRevisionQuery(scope: ReturnType<typeof chatQuery>, decision?: DisclosureDecision): RevisionEvidenceQuery | undefined {
+  const {cutoff} = scope;
+  if (scope.correctionHistoryLookup || scope.externalCompanies.length || scope.receipts.length > 1 ||
+      (cutoff.state !== "dated" && cutoff.state !== "none")) return;
+  const filingTopic = revisionFilingTopic(cutoff.text);
+  const payTotal = filingTopic === "pay_total";
+  const businessPurpose = filingTopic === "business_purpose";
+  const agmVoteHours = filingTopic === "agm_vote_hours";
+  const inquiryReference = filingTopic === "inquiry_reference";
+  const xbrlMetadata = filingTopic === "xbrl_metadata";
+  const verifiedRevisionTopic = payTotal || businessPurpose || agmVoteHours || inquiryReference || xbrlMetadata;
+  const needsCollectedRevision = !decision || (scope.correctionConflictLookup && !decision.evidenceIds.length) ||
+    (verifiedRevisionTopic && !decision.details.some(detail => detail.source));
+  if (!needsCollectedRevision || !(/정정표|정정본|정정\s*(?:공시|내역|이력|항목)|내용.{0,8}정정/u.test(cutoff.text) ||
+      verifiedRevisionTopic && /정정/u.test(cutoff.text))) return;
+
+  const company = scope.correctionIssuer ?? (scope.companies.length === 1 ? scope.companies[0] : undefined);
+  const reportPeriod = scope.periods.length === 1 ? reportPeriods[scope.periods[0]] : undefined;
+  const suspension = filingTopic === "suspension";
+  const investment = filingTopic === "investment";
+  const reportYear = reportPeriod ? /(?<!\d)(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서|연간)/u.exec(cutoff.text)?.[1]
+    : agmVoteHours ? /(?<!\d)(20\d{2})\s*년\s*결산/u.exec(cutoff.text)?.[1] : undefined;
+  const fiscalCycle = agmVoteHours ? /제\s*(\d+)\s*기/u.exec(cutoff.text)?.[1] : undefined;
+  if (scope.receipts.length === 1 && (scope.companies.length <= 1 || company) ||
+      company && (reportPeriod || suspension || investment || verifiedRevisionTopic) ||
+      agmVoteHours && scope.companies.length > 1 && !scope.receipts.length) {
+    return {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension, investment,
+      payTotal, businessPurpose, agmVoteHours, inquiryReference, xbrlMetadata, fiscalCycle,
+      ...(agmVoteHours && !company && {companies: scope.companies}),
+      publicationDates: revisionPublicationScope(cutoff.text), preferLatest: asksForLatestRevision(cutoff.text),
+      asOf: cutoff.state === "dated" ? cutoff.date : undefined};
+  }
+}
 
 const receiptPattern = /^\d{14}$/;
 const digestPattern = /^[a-f\d]{64}$/;
