@@ -66,6 +66,19 @@ const exchangeEnd: Conflict = {
   ],
 };
 
+function filingEvidence(selected: Conflict[], knowledgeDate?: string): ChatEvidence {
+  const correctionConflicts = selected.map(conflict => resolveCorrectionConflict(conflict, knowledgeDate));
+  const sources = correctionConflicts.flatMap(item => [item.correction.source, item.body.source, ...item.corroboration.map(entry => entry.source)]);
+  return {id: receipt, title: "종근당홀딩스 2026년 반기보고서 기재정정", kind: "example",
+    company: "종근당홀딩스", date: receivedOn, availableOn: receivedOn,
+    text: selected.map(item => item.field).join("\n"), correctionConflicts,
+    links: [...new Map(sources.map(source => [source.url, source])).values()]};
+}
+
+export function registeredCorrectionConflict(receiptNo: string) {
+  return receiptNo === receipt ? filingEvidence([stockClass, exchangeEnd]) : undefined;
+}
+
 export function resolveCorrectionConflict(conflict: Conflict, asOf?: string): CorrectionConflict {
   const corroboration = conflict.corroboration.filter(source => !asOf || source.publishedOn <= asOf);
   const values = new Set(corroboration.filter(source => source.scope === "same-period").map(source => source.value));
@@ -101,10 +114,5 @@ export function correctionConflictEvidence(query: {
   const selected = asksStockClass || asksExchangeEnd
     ? [...(asksStockClass ? [stockClass] : []), ...(asksExchangeEnd ? [exchangeEnd] : [])]
     : [stockClass, exchangeEnd];
-  const correctionConflicts = selected.map(conflict => resolveCorrectionConflict(conflict, knowledgeDate));
-  const sources = correctionConflicts.flatMap(item => [item.correction.source, item.body.source, ...item.corroboration.map(entry => entry.source)]);
-  return {id: receipt, title: "종근당홀딩스 2026년 반기보고서 기재정정", kind: "example",
-    company: "종근당홀딩스", date: receivedOn, availableOn: receivedOn,
-    text: selected.map(item => item.field).join("\n"), correctionConflicts,
-    links: [...new Map(sources.map(source => [source.url, source])).values()]};
+  return filingEvidence(selected, knowledgeDate);
 }

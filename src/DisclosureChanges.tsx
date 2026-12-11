@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
 import { disclosureChanges, type ChangeEvidence } from "./disclosure-changes";
+import { registeredCorrectionConflict } from "./correction-conflict";
 import "./disclosure-changes.css";
 
 const steps = [
@@ -29,6 +30,41 @@ function ChangeEvidenceDetails({ sources, context }: { sources: ChangeEvidence[]
         aria-label={`${source.label} 원문 열기`}>원문 열기<ArrowUpRight size={14} aria-hidden="true" /></a>
     </figure>)}
   </details>;
+}
+
+function ChangeConflictSummary({receipt}: {receipt: string}) {
+  const filing = registeredCorrectionConflict(receipt);
+  const conflicts = filing?.correctionConflicts ?? [];
+  if (!filing || !conflicts.length) return null;
+  return <section className="change-conflict" aria-labelledby="change-conflict-title">
+    <div className="change-conflict-heading">
+      <h3 id="change-conflict-title">본문 수정 검토</h3>
+      <span>정정 접수 <time dateTime={filing.date}>{filing.date}</time> · {filing.id}</span>
+    </div>
+    <div className="change-conflict-table" role="region" aria-label="정정사항과 본문 및 확인값" tabIndex={0}>
+      <table>
+        <thead><tr><th scope="col">항목</th><th scope="col">정정사항</th><th scope="col">본문</th><th scope="col">공식 근거 확인값</th></tr></thead>
+        <tbody>{conflicts.map(item => <tr key={item.field}>
+          <th scope="row">{item.field}</th>
+          {[item.correction, item.body].map(({value, source, alternative}) => <td key={source.url}>
+            <strong>{value}</strong>
+            <div className="change-conflict-links">
+              <a href={source.url} target="_blank" rel="noreferrer" aria-label={source.label + " DART 원문 열기"}>DART 원문</a>
+              {alternative && <a href={alternative.url} target="_blank" rel="noreferrer" aria-label={alternative.label + " 열기"}>KIND</a>}
+            </div>
+          </td>)}
+          <td className="change-conflict-value">
+            <strong>{item.confirmedValue ?? "미확인"}</strong>
+            <div className="change-conflict-links">
+              {item.corroboration.filter(entry => entry.scope === "same-period").map(entry =>
+                <a key={entry.source.url} href={entry.source.url} target="_blank" rel="noreferrer"
+                  aria-label={entry.source.label + " " + entry.location + " 열기"}>{entry.source.label}</a>)}
+            </div>
+          </td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
 }
 
 export default function DisclosureChanges() {
@@ -76,6 +112,8 @@ export default function DisclosureChanges() {
           </li>;
         })}
       </ol>
+
+      {selected.conflictReceipt && <ChangeConflictSummary receipt={selected.conflictReceipt}/>}
 
       {selected.tasks && <section className="change-task-section" aria-labelledby="change-task-title">
         <h3 id="change-task-title">2조원 도달 시 준비사항</h3>

@@ -13,6 +13,7 @@ type DisclosureChange = {
   notices?: ChangeNotice[];
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
   tasks?: ChangeStep[];
+  conflictReceipt?: string;
   followUp: string;
   detailHref: string;
 };
@@ -208,16 +209,17 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     id: "treasury-holdings",
     topic: "홀딩스 자기주식",
     company: "종근당홀딩스 · 2026년 반기보고서",
-    title: "반기보고서에 자기주식보고서를 첨부",
-    status: "정정 반영 확인",
+    title: "자기주식보고서 첨부 후 본문 두 항목 대조",
+    status: "첨부 반영 · 본문 정정 검토",
+    conflictReceipt: "20261012000414",
     notices: treasuryNotices,
     steps: [
       { title: "반기 말 보유분의 첨부 의무 확인", detail: "기준일에 남아 있는 자기주식이 개정 기준의 보고 대상인지 확인해야 했다." },
       { title: "1% 요건 삭제", detail: "반기 말·사업연도 말에 자기주식을 보유한 상장회사까지 작성 대상이 확대됐다.", evidence: [treasuryRule] },
       { title: "자기주식보고서 미첨부", detail: "2026.08.14 최초본은 자기주식 249,303주를 표시했다. 첨부 누락은 이후 정정표에서 확인했다.", evidence: [holdInitial, holdCorrection] },
-      { title: "별도 첨부 추가", detail: "2026.10.12 정정표에서 첨부 추가와 본문 ‘주식의 총수 등’ 보완을 확인했다.", evidence: [holdCorrection] },
+      { title: "첨부 반영 후 두 표기 수정 검토", detail: "2026.10.12 정정본에 자기주식보고서가 추가됐다. 자기주식 주식 종류와 교환권 행사 종료일은 관련 표·주석을 대조해 수정 범위를 검토한다.", evidence: [holdCorrection] },
     ],
-    followUp: "첨부 반영은 확인했다. 상세표의 주식 종류와 교환사채 권리행사 종료일은 원문과 별도로 대조한다.",
+    followUp: "자기주식 대장과 교환사채 조건을 대조하고, 정정 필요성과 범위를 검토한다. 제출 시에는 정정표, 본문 총계와 주석, 첨부의 표기를 맞춘다.",
     detailHref: "#cases-treasury",
   },
   {
