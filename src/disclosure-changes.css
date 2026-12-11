@@ -150,6 +150,19 @@
 .treasury-transition-rows dd { margin: 2px 0 0; color: var(--change-muted); }
 .change-asset-fields { margin-inline: 0; }
 .change-asset-table small { display: block; margin-top: 3px; font-weight: 400; }
+.change-asset-company {
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--change-deep);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.change-asset-company[aria-pressed="true"] { background: #e9f4ee; }
+.change-asset-company:focus-visible { outline: 2px solid var(--change-deep); outline-offset: 1px; }
+.change-asset-detail-title { margin-block: 16px 8px; font-size: 14px; }
 .change-asset-note { font-size: 13px; color: var(--change-muted); margin: 10px 0; }
 .change-asset-scenario { padding: 10px 12px; border: 1px solid var(--change-border); border-radius: 7px; }
 .change-asset-scenario summary { font-size: 14px; color: var(--change-deep); font-weight: 700; cursor: pointer; }

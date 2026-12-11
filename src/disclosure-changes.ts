@@ -292,8 +292,8 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   },
   {
     id: "assets",
-    topic: "종근당 자산 2조원",
-    company: "종근당 · 결산과 주주총회 준비",
+    topic: "자산 2조원 준비",
+    company: "종근당·종근당홀딩스·경보제약 · 결산과 주주총회 준비",
     title: "자산 2조원 도달 시 주총·이사회 준비",
     status: "도달 시나리오",
     notices: electronicMeetingNotices,

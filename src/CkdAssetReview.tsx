@@ -8,6 +8,37 @@ import type {ChatCompany} from "./disclosure-library";
 
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
 
+export function GroupAssetThresholdTable({asOf, company, onSelect}:
+  {asOf: string; company: ChatCompany; onSelect: (company: ChatCompany) => void}) {
+  return <div className="change-conflict-table change-asset-table" role="region"
+    aria-label="세 회사 전자주총 기준에 사용하는 별도 자산 비교" tabIndex={0}>
+    <table>
+      <thead><tr><th scope="col">제출회사</th><th scope="col">2025년 말 별도 자산</th>
+        <th scope="col">전자주총 기준 2조원까지</th><th scope="col">2026년 3분기 말 별도 자산</th></tr></thead>
+      <tbody>{(Object.keys(groupAssetCompanies) as ChatCompany[]).map(id => {
+        const {annual, quarter, approval} = groupAssetEvidence(id, asOf);
+        const gap = annual && approval ? assetGapToElectronicMeetingThreshold(annual.separate.valueWon) : undefined;
+        return <tr key={id}>
+          <th scope="row"><button type="button" className="change-asset-company" aria-pressed={company === id}
+            onClick={() => onSelect(id)}>{groupAssetCompanies[id]}</button></th>
+          <td>{annual ? <>
+            <strong>{won(annual.separate.valueWon)}</strong>
+            <div className="change-conflict-links">
+              <a href={annual.separate.source.url} target="_blank" rel="noreferrer">DART 결산 원문</a>
+              {approval && <a href={approval.evidence.url} target="_blank" rel="noreferrer">{approval.date} 승인 행</a>}
+            </div>
+          </> : "미확인"}</td>
+          <td>{gap === undefined ? "결산 승인 미확인" : gap > 0n ? won(gap) : "2조원 기준 충족"}</td>
+          <td>{quarter ? <>
+            {won(quarter.separate.valueWon)}
+            <div className="change-conflict-links"><a href={quarter.separate.source.url} target="_blank" rel="noreferrer">DART 분기 원문</a></div>
+          </> : "미확인"}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+  </div>;
+}
+
 function MeetingScenario() {
   const [amount, setAmount] = useState("");
   const [approvedOn, setApprovedOn] = useState("");
@@ -80,7 +111,7 @@ export default function CkdAssetReview() {
   ];
   return <section className="change-conflict" aria-labelledby="ckd-asset-review-title">
     <div className="change-conflict-heading">
-      <h3 id="ckd-asset-review-title">회사별 자산총계와 결산 승인 근거</h3>
+      <h3 id="ckd-asset-review-title">세 회사의 별도 자산과 전자주총 준비</h3>
       <span>확인 기준일 {groupAssetCheckedThrough}</span>
     </div>
     <div className="change-review-fields change-asset-fields">
@@ -89,6 +120,8 @@ export default function CkdAssetReview() {
       </select></label>
       <label>공시 조회 기준일<input type="date" value={asOf} max={groupAssetCheckedThrough} onChange={event => setAsOf(event.target.value)}/></label>
     </div>
+    <GroupAssetThresholdTable asOf={asOf} company={company} onSelect={setCompany}/>
+    <h4 className="change-asset-detail-title">{groupAssetCompanies[company]} 별도·연결 원문 대조</h4>
     <div className="change-conflict-table change-asset-table" role="region" aria-label="결산과 분기의 별도 및 연결 자산총액" tabIndex={0}>
       <table><thead><tr><th scope="col">보고기간</th><th scope="col">별도·개별 자산총계</th><th scope="col">연결 자산총계</th><th scope="col">결산 승인과 활용</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.periodEnd}>
