@@ -169,9 +169,14 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
           </>}
           </td>
           <td><p>{change.scope === "business_suspension" ? change.reason :
-            (change.displayBefore ?? short(change.before)) + " → " + (change.displayAfter ?? short(change.after))}</p>
+            change.scope === "xbrl_metadata" ? "변경 전후 열은 모두 ‘-’로 표시됐습니다." :
+             (change.displayBefore ?? short(change.before)) + " → " + (change.displayAfter ?? short(change.after))}</p>
             {change.scope !== "business_suspension" && <p>{change.reason}</p>}
             <Original title="공식 정정표 해당 행" original={change.table}/>
+            {change.statementNote && <>
+              <p>정정신고에 정오표 미기재 사유가 있습니다. 변경된 세부 태그와 재무 수치의 전후 차이는 미확인입니다.</p>
+              <Original title="정오표 미기재 설명" original={change.statementNote}/>
+            </>}
           </td>
         </tr>)}</tbody>
       </table>

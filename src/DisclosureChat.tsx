@@ -386,7 +386,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const businessPurpose = filingTopic === "business_purpose";
   const agmVoteHours = filingTopic === "agm_vote_hours";
   const inquiryReference = filingTopic === "inquiry_reference";
-  const verifiedRevisionTopic = payTotal || businessPurpose || agmVoteHours || inquiryReference;
+  const xbrlMetadata = filingTopic === "xbrl_metadata";
+  const verifiedRevisionTopic = payTotal || businessPurpose || agmVoteHours || inquiryReference || xbrlMetadata;
   const needsCollectedRevision = !decision || (scope.correctionConflictLookup && !decision.evidenceIds.length) ||
     (verifiedRevisionTopic && !decision.details.some(detail => detail.source));
   if (RevisionChatAnswer && !central && needsCollectedRevision && !scope.correctionHistoryLookup &&
@@ -405,7 +406,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         company && (reportPeriod || suspension || investment || verifiedRevisionTopic) ||
         agmVoteHours && scope.companies.length > 1 && !scope.receipts.length) {
       const query: RevisionEvidenceQuery = {receipt: scope.receipts[0], company, reportPeriod, reportYear, suspension, investment,
-        payTotal, businessPurpose, agmVoteHours, inquiryReference, fiscalCycle, ...(agmVoteHours && !company && {companies: scope.companies}),
+        payTotal, businessPurpose, agmVoteHours, inquiryReference, xbrlMetadata, fiscalCycle,
+        ...(agmVoteHours && !company && {companies: scope.companies}),
         publicationDates: revisionPublicationScope(cutoff.text), preferLatest: asksForLatestRevision(cutoff.text),
         asOf: cutoff.state === "dated" ? cutoff.date : undefined};
       return <Suspense fallback={<p role="status">정정 원문을 여는 중입니다.</p>}><RevisionChatAnswer key={question} question={question} query={query}/></Suspense>;

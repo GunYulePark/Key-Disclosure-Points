@@ -13,12 +13,13 @@ type RevisionSupportingRow = {
 export type RevisionChange = {
   field: string; order?: string; reason: string; before: string; after: string;
   scope?: "separate_financial_notes" | "business_suspension" | "facility_investment" | "treasury_attachment" | "treasury_body" |
-    "executive_pay_total" | "business_purpose" | "agm_vote_hours" | "inquiry_reference";
+    "executive_pay_total" | "business_purpose" | "agm_vote_hours" | "inquiry_reference" | "xbrl_metadata";
   displayBefore?: string; displayAfter?: string;
   state: "verified_addition" | "verified_update" | "verified_attachment" | "unconfirmed"; table: RevisionSource;
   initialBody?: NoteSource | null; correctedBody?: NoteSource | null;
   attachment?: AttachmentProof;
   supportingRows?: RevisionSupportingRow[];
+  statementNote?: RevisionSource;
 };
 export type FilingRevision = {
   candidateId: string; company: "ckd" | "hold" | "kb"; receipt: string; title: string;
@@ -45,7 +46,7 @@ type ReviewFilter = keyof typeof reviewFilterNames;
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
 export type RevisionEvidenceQuery = RevisionReviewLocation & {
   reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean; payTotal?: boolean; businessPurpose?: boolean;
-  agmVoteHours?: boolean; inquiryReference?: boolean; fiscalCycle?: string; companies?: FilingRevision["company"][];
+  agmVoteHours?: boolean; inquiryReference?: boolean; xbrlMetadata?: boolean; fiscalCycle?: string; companies?: FilingRevision["company"][];
   publicationDates?: string[] | null; preferLatest?: boolean;
 };
 
@@ -131,7 +132,8 @@ export function findRevisionEvidence(snapshot: RevisionSnapshot, query: Revision
     (!query.payTotal || item.evidence.changes.some(change => change.scope === "executive_pay_total")) &&
     (!query.businessPurpose || item.evidence.changes.some(change => change.scope === "business_purpose")) &&
     (!query.agmVoteHours || item.evidence.changes.some(change => change.scope === "agm_vote_hours")) &&
-    (!query.inquiryReference || item.evidence.changes.some(change => change.scope === "inquiry_reference")));
+    (!query.inquiryReference || item.evidence.changes.some(change => change.scope === "inquiry_reference")) &&
+    (!query.xbrlMetadata || item.evidence.changes.some(change => change.scope === "xbrl_metadata")));
   if (query.preferLatest && matches.length > 1 && new Set(matches.map(item => item.evidence.initialReceipt)).size === 1) {
     return matches.sort((a, b) => b.receipt.localeCompare(a.receipt)).slice(0, 1);
   }
@@ -201,10 +203,12 @@ function change(value: unknown, receipt: string, previous: string, first: string
       (value.order !== undefined && !string(value.order)) ||
       (value.scope !== undefined &&
         !["separate_financial_notes", "business_suspension", "facility_investment", "treasury_attachment", "treasury_body",
-          "executive_pay_total", "business_purpose", "agm_vote_hours", "inquiry_reference"].includes(String(value.scope))) ||
+          "executive_pay_total", "business_purpose", "agm_vote_hours", "inquiry_reference", "xbrl_metadata"].includes(String(value.scope))) ||
       (value.displayBefore !== undefined && !string(value.displayBefore)) ||
       (value.displayAfter !== undefined && !string(value.displayAfter)) ||
       !source(value.table, receipt) ||
+      (value.statementNote !== undefined && (value.scope !== "xbrl_metadata" || !source(value.statementNote, receipt))) ||
+      (value.scope === "xbrl_metadata" && (!value.statementNote || value.state !== "unconfirmed")) ||
       (value.initialBody != null && !note(value.initialBody, previous)) ||
       (value.correctedBody != null && !note(value.correctedBody, receipt)) ||
       (value.attachment !== undefined && (value.scope !== "treasury_attachment" || !attachment(value.attachment, receipt, first)))) return false;

@@ -53,6 +53,8 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     report.push(`### ${heading}`, "", `- 원문 대조 · ${stateLabel[change.state]}`, `- 정정 사유 · ${plain(change.reason)}`,
       `- 정정표의 전 값 · ${plain(change.displayBefore ?? change.before) || "미확인"}`,
       `- 정정표의 후 값 · ${plain(change.displayAfter ?? change.after) || "미확인"}`, ...source("정정표 해당 행", change.table));
+    if (change.statementNote) report.push(...source("정오표 미기재 설명", change.statementNote),
+      "- XBRL 세부 태그와 재무 수치의 전후 차이 · 미확인");
     if (change.attachment) {
       const proof = change.attachment;
       report.push(...source("최초 첨부 목록", proof.initialMenu), ...source("정정 접수의 첨부 목록", proof.currentMenu));

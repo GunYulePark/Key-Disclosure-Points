@@ -35,6 +35,7 @@ export function asksForLatestRevision(question) {
 }
 
 export function revisionFilingTopic(question) {
+  if (/\bxbrl\b/iu.test(question)) return 'xbrl_metadata';
   if (/영업\s*정지|품목\s*허가\s*취소/u.test(question)) return 'suspension';
   if (/조회\s*공시|재\s*공시\s*예정일/u.test(question)) return 'inquiry_reference';
   if (/전자\s*투표|전자\s*위임장/u.test(question)) return 'agm_vote_hours';
@@ -51,6 +52,7 @@ export const revisionUnconfirmedLabels = {
   business_actual_investment: '실제 투자금액·예상 자금소요액',
   agm_explicit_holidays: '공휴일 행사 가능 여부의 별도 명시',
   inquiry_actual_followup: '실제 후속 공시 접수와 최종 결론',
+  xbrl_metadata_values: 'XBRL의 세부 태그와 재무 수치 전후 값',
 };
 
 export function unsupportedRevisionClaims(question) {
@@ -70,5 +72,7 @@ export function unsupportedRevisionClaims(question) {
   if (revisionFilingTopic(question) === 'inquiry_reference' &&
       /실제\s*재\s*공시|후속\s*공시|최종\s*(?:결론|결과)|확정된\s*결과/u.test(question))
     claims.push('inquiry_actual_followup');
+  if (revisionFilingTopic(question) === 'xbrl_metadata' && /태그|계정|재무\s*수치|금액|전후\s*값/u.test(question))
+    claims.push('xbrl_metadata_values');
   return claims;
 }

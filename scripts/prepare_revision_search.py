@@ -24,9 +24,11 @@ FIELDS = {
     ("executive_pay_total", PAY_TOTAL_FIELD): "pay_total",
     ("business_purpose", BUSINESS_PURPOSE_FIELD): "business_purpose",
     ("inquiry_reference", "2.내용"): "inquiry_reference",
+    ("xbrl_metadata", "XBRL"): "xbrl_metadata",
 }
 ROLES = {"previous_body": "직전 공시 본문", "corrected_body": "정정 공시 본문", "correction_table": "정정사항",
-         "related_date": "정정 관련 공시 제출일", "planned_end": "투자 종료 예정일", "initial_date_notation": "최초제출일 원문 표기"}
+         "related_date": "정정 관련 공시 제출일", "planned_end": "투자 종료 예정일", "initial_date_notation": "최초제출일 원문 표기",
+         "correction_note": "정정신고 설명"}
 
 
 def field_key(change):
@@ -143,6 +145,9 @@ def build_corpus(snapshot, cache, refresh):
                     if source := support.get(key):
                         node, url, fragment = verify_source(source, receipt, cache, documents, refresh)
                         result.append(chunk(item, support["field"], role, source, receipt, node, url, fragment, change))
+            if source := change.get("statementNote"):
+                node, url, fragment = verify_source(source, revision, cache, documents, refresh)
+                result.append(chunk(item, field, "correction_note", source, revision, node, url, fragment, change))
         for slot, role in (("referenceDateMismatch", "related_date"), ("investmentDeadline", "planned_end")):
             if evidence := item["evidence"].get(slot):
                 source = evidence["source"]

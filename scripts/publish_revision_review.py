@@ -55,7 +55,7 @@ def reusable_snapshot(previous, cache, manifest):
     digests = set()
     for item in previous["items"]:
         evidence = item["evidence"]
-        sources = [row[key] for row in evidence["changes"] for key in ("table", "initialBody", "correctedBody") if row.get(key)]
+        sources = [row[key] for row in evidence["changes"] for key in ("table", "initialBody", "correctedBody", "statementNote") if row.get(key)]
         sources.extend(detail[key] for row in evidence["changes"] for detail in row.get("supportingRows", [])
                        for key in ("correction", "initialBody", "correctedBody") if detail.get(key))
         sources.extend(evidence[key]["source"] for key in ("referenceDateMismatch", "investmentDeadline", "initialDateNotation")

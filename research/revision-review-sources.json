@@ -4,7 +4,7 @@
   "through": "2026-12-12",
   "lastCompleteAt": "2026-12-12T05:48:40+09:00",
   "listedCorrections": 23,
-  "indexFingerprint": "02f3dc084831535f3a3734d2820a261f21ac28466ebd0bdb035c67b9713c52db",
+  "indexFingerprint": "81f0c2c183627166888e77259317e8e82c18634031083212be5072920328816f",
   "receipts": [
     {
       "company": "ckd",
@@ -130,7 +130,7 @@
       "receipt": "20231201000260",
       "title": "[기재정정]분기보고서 (2023.09)",
       "candidateId": "filing-20231201000260-17e6e340a2d2",
-      "fingerprint": "8eaff079cef20364a7cf08d7f0ae65dfb874be46715a700ffce75ca330d59bc9"
+      "fingerprint": "c922678c7175907291e1c4dff6207523891da450f7278cf1171e341e8275b3bf"
     },
     {
       "company": "ckd",

@@ -1050,6 +1050,12 @@ node --test tests/disclosure-cutoff.test.mjs tests/milestone-chat.test.mjs
 
 Python 개발 환경에 lxml이 있어야 한다. 공식 본문선택과 파일 해시를 먼저 대조한 뒤 보고기간과 표 셀을 검증한다. 자산 실제값·가정·판본별 질문은 로컬 작업 캐시에 있다. [종근당 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001376) · [종근당홀딩스 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001530) · [경보제약 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001475)
 
+## 종근당홀딩스 XBRL 정정표와 정오표 미기재 설명
+
+2023년 3분기 최초 접수와 12월 1일 정정의 표지를 대조했다. 정정표는 XBRL의 영문 기본정보 등 단순 정정을 기록하고, 전후 열은 대시로 표시한다. 정정신고의 별도 설명에서 정오표 미기재를 확인한다. 두 판본의 XBRL 원본 파일을 직접 대조할 때까지 개별 태그와 재무 수치의 변경 여부는 미확인이다. [최초 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231114002403) · [정정 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231201000260) · [Open DART XBRL 원본 개발가이드](https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS003&apiId=2019019)
+
+검색은 같은 정정신고 안에서도 정정표 행과 정오표 미기재 설명 문단을 다른 근거로 표시한다. 로컬에 보관했던 공식 HTML의 SHA-256과 위치를 다시 확인해 반영했다.
+
 ## 경보제약 조회공시의 관련 공시일과 재공시 예정일
 
 2024년 7월 29일 최초·정정 접수에서 정정표의 2번 항목과 양쪽 본문의 관련 공시일을 대조했다. 날짜가 7월 29일에서 4월 30일로 변경됐으며, 같은 회사의 4월 30일 접수에서 7월 29일을 재공시 예정일로 기재했다. 7월 두 판본의 3번 재공시 예정일은 2025년 1월 27일이다. 해당 정정본에 실제 후속 접수나 최종 결론은 미확인이다. [4월 30일 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240430800157) · [7월 최초 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240729800208) · [7월 정정 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240729800789)

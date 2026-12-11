@@ -12,11 +12,11 @@ const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['00163
 const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
   'treasury_body','separate_note','related_date','planned_end','pay_total','initial_date_notation',
   'business_purpose','business_funding','business_relation','business_risk','business_outlook','business_staff',
-  'agm_vote_hours','agm_vote_dates','agm_voting_provider','inquiry_reference','inquiry_schedule']);
+  'agm_vote_hours','agm_vote_dates','agm_voting_provider','inquiry_reference','inquiry_schedule','xbrl_metadata']);
 const roles = {
   correction_table:'정정사항', previous_body:'직전 공시 본문', corrected_body:'정정 공시 본문',
   related_date:'관련 공시 제출일', planned_end:'투자 종료 예정일',
-  initial_date_notation:'최초제출일 원문 표기',
+  initial_date_notation:'최초제출일 원문 표기', correction_note:'정정신고 설명',
 };
 const keys = new Set(['id','company','stockCode','corporationCode','revision','revisionOn','family','receipt','publishedOn',
   'periodEnd','fiscalCycle','title','field','role','url','sha256','text','xpath','rowUrl','confirmedChange']);
@@ -76,6 +76,7 @@ export const revisionIndexFile = store.path;
 
 function requestFields(question, missingClaims) {
   const topic = revisionFilingTopic(question);
+  if (topic === 'xbrl_metadata') return ['xbrl_metadata'];
   if (topic === 'inquiry_reference') {
     const details = [];
     if (/관련\s*공시(?:\s*(?:일자?|날짜|기재))?/u.test(question)) details.push('inquiry_reference');
@@ -119,6 +120,12 @@ function requestFields(question, missingClaims) {
 function requestRoles(question, field) {
   if (field === 'related_date' || field === 'planned_end' || field === 'initial_date_notation') return [field];
   const correction = /정정\s*(?:표|사항)/u.test(question);
+  if (field === 'xbrl_metadata') {
+    const note = /정오표/u.test(question);
+    const values = unsupportedRevisionClaims(question).includes('xbrl_metadata_values');
+    return [...(!note || correction || values ? ['correction_table'] : []),
+      ...(note || values ? ['correction_note'] : [])];
+  }
   const body = /본문/u.test(question);
   const both = /앞뒤|전\s*[·/→-]?\s*후/u.test(question);
   const previous = both || /직전|최초|이전|앞선|정정\s*전\s*본문/u.test(question);
@@ -142,7 +149,8 @@ function restrictRevisions(chunks, scope, question, asOf, requested) {
     (topic !== 'agm_vote_hours' || !scope.fiscalCycles?.length || scope.fiscalCycles.includes(row.fiscalCycle)) &&
     (topic !== 'suspension' || /영업\s*정지/u.test(row.title)) &&
     (topic !== 'investment' || /신규\s*시설\s*투자/u.test(row.title)));
-  if (topic === 'pay_total' || topic === 'business_purpose' || topic === 'agm_vote_hours' || topic === 'inquiry_reference') {
+  if (topic === 'pay_total' || topic === 'business_purpose' || topic === 'agm_vote_hours' || topic === 'inquiry_reference' ||
+      topic === 'xbrl_metadata') {
     const relevant = new Set(eligible.filter(row => row.field === topic).map(row => row.revision));
     return eligible.filter(row => relevant.has(row.revision));
   }

@@ -405,6 +405,22 @@ def business_purpose_comparison(item, correction_raw, initial_sections, correcte
             "displayAfter": "투자와 자금소요액 항목(영업비밀 사유로 금액 생략), 기존 사업 연관성, 주요 위험과 구체화한 추진계획 기재"}
 
 
+def xbrl_metadata_statement(item, raw):
+    if compact(item["reason"]) != "영문기본정보등단순정정" or (item["before"], item["after"]) != ("-", "-"):
+        return None
+    document = parse_html(raw)
+    row = unique(document.xpath(item["table"]["xpath"]))
+    note = unique(node for node in document.xpath("./body/p") if
+                  "xbrl영문기본정보등에대한단순정정" in compact(words(node)).lower() and
+                  "정오표는미기재" in compact(words(node)))
+    if row is None or note is None:
+        return None
+    url = urldefrag(item["table"]["url"])[0]
+    return {**item, "scope": "xbrl_metadata", "state": "unconfirmed",
+            "table": proof(url, raw, row, item["table"]["excerpt"], anchor=item["reason"]),
+            "statementNote": proof(url, raw, note, words(note), anchor="정오표는 미기재")}
+
+
 def enrich_rows(rows, initial_sections, corrected_sections, pair, request, correction_raw, period_end):
     for item in rows:
         field = compact(item["field"])
@@ -425,6 +441,10 @@ def enrich_rows(rows, initial_sections, corrected_sections, pair, request, corre
             purpose = reachable(lambda: business_purpose_comparison(item, correction_raw, initial_sections,
                                                                    corrected_sections, request))
             yield purpose if purpose else {**item, "state": "unconfirmed", "scope": "business_purpose"}
+            continue
+        if field.upper() == "XBRL":
+            statement = xbrl_metadata_statement(item, correction_raw)
+            yield statement if statement else {**item, "state": "unconfirmed"}
             continue
         match = SEPARATE_NOTE.fullmatch(field)
         if not match:
@@ -697,6 +717,21 @@ def investment_evidence(pair, candidate, ownership, request):
                              and notice and "종료일은투자완료예상일" in compact(notice[0]) else {}))
 
 
+def revision_fingerprint(receipt, evidence):
+    comparable = []
+    for change in evidence["changes"]:
+        if attachment := change.get("attachment"):
+            # The DART list can accumulate entries published after this review's cutoff.
+            comparable.append({**change, "attachment": {key: value for key, value in attachment.items()
+                                                        if key not in {"initialMenu", "currentMenu"}}})
+        else:
+            comparable.append(change)
+    material = {"initial": evidence["initialReceipt"], "corrected": receipt, "changes": comparable,
+                **{key: evidence[key] for key in ("referenceDateMismatch", "investmentDeadline", "initialDateNotation")
+                   if key in evidence}}
+    return sha256(json.dumps(material, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
 def enrich_candidate(candidate, through, request):
     kind = candidate_kind(candidate["title"], candidate["company_id"])
     cycle = None
@@ -726,22 +761,10 @@ def enrich_candidate(candidate, through, request):
         raise ValueError("not_a_supported_correction")
     receipt = candidate["receipt_no"]
     changes = evidence["changes"]
-    comparable = []
-    for change in changes:
-        if attachment := change.get("attachment"):
-            # The DART list can accumulate entries published after this review's cutoff.
-            comparable.append({**change, "attachment": {key: value for key, value in attachment.items()
-                                                        if key not in {"initialMenu", "currentMenu"}}})
-        else:
-            comparable.append(change)
-    fingerprint_material = {"initial": evidence["initialReceipt"], "corrected": receipt, "changes": comparable,
-                            **{key: evidence[key] for key in ("referenceDateMismatch", "investmentDeadline", "initialDateNotation")
-                               if key in evidence}}
-    fingerprint = sha256(json.dumps(fingerprint_material, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return {"candidateId": candidate["id"], "receipt": receipt, "company": candidate["company_id"],
             "title": candidate["title"], "publishedOn": candidate["date"], "periodEnd": period_end.isoformat() if period_end else None,
             **({"fiscalCycle": cycle} if cycle else {}),
-            "evidence": evidence, "fingerprint": fingerprint,
+            "evidence": evidence, "fingerprint": revision_fingerprint(receipt, evidence),
             "state": "ready" if "referenceDateMismatch" not in evidence and all(row["state"] in {"verified_addition", "verified_update", "verified_attachment"}
                                     for row in changes) else "unconfirmed"}
 
