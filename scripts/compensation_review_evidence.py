@@ -108,13 +108,16 @@ def performance_rows(root, url, raw, period_end):
 
 def prior_year_prices(root, url, raw):
     notes = [(node, PRIOR_PRICE.search(text)) for node in root.xpath("/html/body/p")
-             if "각 사업연도말 종가 등" in (text := words(node))]
+             if "각 사업연도말 종가" in (text := words(node))]
     matches = [(node, match) for node, match in notes if match]
     if not matches or len({match.groups() for _, match in matches}) != 1:
         raise ValueError("compensation_price_footnotes_missing_or_conflicting")
     node, match = matches[0]
+    anchor = "이사ㆍ감사 전체를 대상으로 재무상태표상"
+    if words(root).count(anchor) != 1:
+        raise ValueError("compensation_aggregate_note_ambiguous")
     end, start = (int(amount(value).replace(",", "")) for value in match.groups())
-    return {"endWon": end, "startWon": start, **proof(url, raw, node, words(node), anchor=match[0])}
+    return {"endWon": end, "startWon": start, **proof(url, raw, node, words(node), anchor=anchor, end=match[0])}
 
 
 def annual_cash_dividend(main, receipt, spec, cache, refresh):

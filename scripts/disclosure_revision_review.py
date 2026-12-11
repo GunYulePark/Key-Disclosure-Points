@@ -58,10 +58,20 @@ def row_cells(row):
     return tuple(words(cell) for cell in row.xpath("./th|./td"))
 
 
-def proof(url, raw, node, excerpt, *, anchor=None, suffix=None):
-    fragment = "#:~:text=" + quote(anchor, safe="").replace("-", "%2D") if anchor else ""
-    if anchor and suffix:
-        fragment += ",-" + quote(suffix, safe="").replace("-", "%2D")
+def proof(url, raw, node, excerpt, *, anchor=None, prefix=None, end=None, suffix=None):
+    fragment = ""
+    if anchor:
+        def encoded(text):
+            return quote(text, safe="").replace("-", "%2D")
+
+        parts = [encoded(anchor)]
+        if prefix:
+            parts.insert(0, encoded(prefix) + "-")
+        if end:
+            parts.append(encoded(end))
+        if suffix:
+            parts.append("-" + encoded(suffix))
+        fragment = "#:~:text=" + ",".join(parts)
     return {"url": url + fragment, "sha256": sha256(raw).hexdigest(), "xpath": node.getroottree().getpath(node),
             "excerpt": excerpt}
 

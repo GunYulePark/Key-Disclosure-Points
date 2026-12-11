@@ -42,7 +42,7 @@
       "shares": 626712,
       "disposalLabel": "2025-10-14",
       "source": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000315&dcmNo=10840855&eleId=9&offset=5123&length=4637&dtd=dart4.xsd#:~:text=2025%EB%85%84%2010%EC%9B%94%2014%EC%9D%BC",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000315&dcmNo=10840855&eleId=9&offset=5123&length=4637&dtd=dart4.xsd#:~:text=2025%EB%85%84%2010%EC%9B%94%2014%EC%9D%BC,-%EB%B3%B4%ED%86%B5%EC%A3%BC%EC%8B%9D",
         "sha256": "d1a2ac6300ad15a5245dbdf013a82c376b6785c9b5a5fcb3fb824e4f156ae1e5",
         "xpath": "/html/body/table[2]/tbody/tr[1]",
         "excerpt": "2025년 10월 14일 | 보통주식 | - | 626,712 | 97,500 | 61,104,420,000 | - | - | -"
@@ -89,7 +89,7 @@
       "shares": 249303,
       "disposalLabel": "2025-10-23",
       "source": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023000406&dcmNo=10850755&eleId=9&offset=5066&length=5738&dtd=dart4.xsd#:~:text=2025%EB%85%84%2010%EC%9B%94%2023%EC%9D%BC",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023000406&dcmNo=10850755&eleId=9&offset=5066&length=5738&dtd=dart4.xsd#:~:text=2025%EB%85%84%2010%EC%9B%94%2023%EC%9D%BC,-%EB%B3%B4%ED%86%B5%EC%A3%BC%EC%8B%9D",
         "sha256": "f8bd1f8250f259939fa456697e78591ced85c62deb9b14eb96e627c8eaa4f58f",
         "xpath": "/html/body/table[2]/tbody/tr[1]",
         "excerpt": "2025년 10월 23일 | 보통주식 | 249,303 | 249,303 | 56,500 | 14,085,619,500 | (주5) | - | -"

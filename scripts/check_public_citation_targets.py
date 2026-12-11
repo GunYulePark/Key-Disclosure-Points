@@ -51,6 +51,29 @@ def read_input(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def stored_proofs(value, field=""):
+    if isinstance(value, dict):
+        if {"url", "xpath", "sha256"}.issubset(value):
+            yield field, value
+            return
+        for key, entry in value.items():
+            yield from stored_proofs(entry, key)
+    if isinstance(value, list):
+        for entry in value:
+            yield from stored_proofs(entry, field)
+
+
+def case_targets(kind, name, cache, suffix, treasury_cache):
+    snapshot = read_input(ROOT / "src" / name)
+    for filing in snapshot.get("filings", [*snapshot.get("historical", []), *snapshot.get("periodic", [])]):
+        receipt = filing["receipt"]
+        periodic = kind == "transition" and "periodEnd" in filing
+        directory = treasury_cache if periodic else cache
+        for field, proof in stored_proofs(filing):
+            extension = "-dividend.html" if field == "priorCashDividend" else "-stock.html" if periodic else suffix
+            yield kind, receipt, field, proof["url"], proof["xpath"], (), proof["sha256"], directory / (receipt + extension)
+
+
 def targets(dividend_cache, treasury_cache, treasury_index, revision_cache, revision_corpus):
     dividends = read_input(ROOT / "src" / "dividend-review-rows.json")
     for filing in dividends["versions"]:
@@ -72,6 +95,20 @@ def targets(dividend_cache, treasury_cache, treasury_index, revision_cache, revi
     for chunk in read_input(revision_corpus)["chunks"]:
         yield ("revision", chunk["receipt"], chunk["field"] + "/" + chunk["role"], chunk["rowUrl"] or chunk["url"],
                chunk["xpath"], (), chunk["sha256"], revision_cache / (chunk["sha256"] + ".html"))
+
+
+def candidates_for(blocks, decoded):
+    prefix, pieces, suffix = decoded
+    for index, (position, text) in enumerate(blocks):
+        before = " ".join(value for _, value in blocks[max(0, index - 2):index])
+        if anchor_matches(before, text, decoded):
+            yield position
+        elif len(pieces) == 2 and anchor_matches(before, text, (prefix, pieces[:1], "")):
+            # The verified note can follow the opening text of a range in a later paragraph.
+            for target, following in blocks[index + 1:index + 17]:
+                if anchor_matches("", following, ("", pieces[1:], suffix)):
+                    yield target
+                    break
 
 
 def audit(records):
@@ -98,8 +135,7 @@ def audit(records):
         if not decoded:
             yield {**item, "state": "section_only"}
             continue
-        candidates = [position for index, (position, text) in enumerate(blocks)
-                      if anchor_matches(" ".join(value for _, value in blocks[max(0, index - 2):index]), text, decoded)]
+        candidates = list(dict.fromkeys(candidates_for(blocks, decoded)))
         # A paragraph inside a table cell can echo the enclosing row's match; count the deeper match once.
         candidates = [position for position in candidates if not any(other.startswith(position + "/") for other in candidates)]
         if not any(candidate in positions or any(candidate.startswith(position + "/") for position in positions) for candidate in candidates):
@@ -117,12 +153,23 @@ def main():
     parser.add_argument("--treasury-index", required=True, type=local_path)
     parser.add_argument("--revision-cache", required=True, type=local_path)
     parser.add_argument("--revision-corpus", required=True, type=local_path)
+    parser.add_argument("--ckd510-cache", type=local_path)
+    parser.add_argument("--pay-cache", type=local_path)
+    parser.add_argument("--transition-cache", type=local_path)
     parser.add_argument("--output", required=True, type=local_path)
     options = parser.parse_args()
-    results = list(audit(targets(options.dividend_cache, options.treasury_cache, options.treasury_index,
-                                 options.revision_cache, options.revision_corpus)))
+    records = list(targets(options.dividend_cache, options.treasury_cache, options.treasury_index,
+                           options.revision_cache, options.revision_corpus))
+    for kind, name, cache, suffix in (
+        ("ckd510", "ckd510-filing-evidence.json", options.ckd510_cache, "-contract.html"),
+        ("pay", "compensation-review-evidence.json", options.pay_cache, "-pay.html"),
+        ("transition", "treasury-transition-evidence.json", options.transition_cache, "-body.html"),
+    ):
+        if cache:
+            records.extend(case_targets(kind, name, cache, suffix, options.treasury_cache))
+    results = list(audit(records))
     counts = {kind: dict(Counter(item["state"] for item in results if item["corpus"] == kind))
-              for kind in ("dividend", "treasury", "revision")}
+              for kind in dict.fromkeys(item["corpus"] for item in results)}
     write_json(options.output, {"counts": counts, "results": results})
     print(json.dumps(counts, ensure_ascii=False))
     return int(any(item["state"] not in {"matched", "section_only"} for item in results))

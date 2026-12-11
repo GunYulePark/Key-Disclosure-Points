@@ -58,7 +58,7 @@ def invoice(root, url, raw):
     (amount,) = amounts(subject[0])
     return {"amountUsd": amount, "invoiceOn": date.fromisoformat(day).isoformat(),
             "expected": proof(url, raw, body, subject[0], anchor=subject[0]),
-            "dateRow": proof(url, raw, decision, label + " | " + day, anchor=label),
+            "dateRow": proof(url, raw, decision, label + " | " + day, anchor=label, suffix=day),
             "invoiceNote": proof(url, raw, note, "당사 Invoice 발행일임.", anchor="당사 Invoice 발행일임.")}
 
 
@@ -88,7 +88,7 @@ def periodic(root, url, raw, company):
     adjacent, = table.xpath("following-sibling::*[1][self::p]")
     note = words(adjacent)
     basis = re.search(r"마일스톤 수취일\(\d{4}\.\d{2}\.\d{2}\)", note)
-    source = proof(url, raw, adjacent, basis[0], anchor=basis[0]) if basis else None
+    source = proof(url, raw, adjacent, basis[0], anchor=start[0], prefix=heading, end=basis[0]) if basis else None
     if company == "hold" and "종근당" not in words(root):
         raise ValueError("ckd510_consolidated_subsidiary_identity_missing")
     return {"upfrontUsd": upfront, "milestoneUsd": milestone, "received": received_source, "reportedDate": source}

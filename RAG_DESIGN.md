@@ -56,6 +56,8 @@ $release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json 
 .venv\Scripts\python.exe -X utf8 scripts/check_public_citation_targets.py --dividend-cache .local/annual-dividend-originals --treasury-cache .local/treasury-search/official --treasury-index .local/treasury-search/index.json --revision-cache .local/revision-search/official --revision-corpus ".local/revision-review/releases/$release/corpus.json" --output .local/citation-targets.json
 ```
 
+CKD-510, 임원 보수, 교환사채 소각기한 원본까지 복원했으면 앞 명령에 `--ckd510-cache .local/ckd510/official --pay-cache .local/compensation-originals --transition-cache .local/treasury-transition/official`을 추가한다. 기존 272개와 추가 109개의 원본 해시·XPath·링크 대상을 확인했다. 반복하는 13개 앵커는 행이나 시작·종료 문구를 좁혀 고쳤다. 조회 위치의 로컬 대조와 Chrome의 실제 강조 검증은 따로 기록한다.
+
 ## 임원 보수 공시의 개정과 실제 판본
 
 금융위 2025년 11월 17일 개선방안 및 2026년 1월 28일 의결, 금감원 4월 27일 작성기준과 고시 제2026-6호 부칙을 확인했다. 5월 1일 시행 기준은 12월 결산사의 2026년 반기부터 적용한다. 제9-2-1조의 최근 3년 보수·성과와 주식기준보상 지급 및 미지급 평가 항목을 구분하고, 별지 제35호 PDF 391쪽은 분기에서 이 절을 생략할 수 있도록 정한다. [금융위 개선방안](https://www.fsc.go.kr/no010101/85650) · [금융위 의결](https://www.fsc.go.kr/no010101/86150) · [금감원 작성기준 게시물](https://dart.fss.or.kr/info/selectGuide.do?seqno=443) · [고시와 부칙](https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000283270&chrClsCd=010201) · [분기 기재 생략의 원문](https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4f6a4647bbc745e8b1b3c4335023047c&fileSn=5#page=391)

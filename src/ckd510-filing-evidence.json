@@ -53,7 +53,7 @@
         "excerpt": "USD 5,000,000 수령 예정"
       },
       "dateRow": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250522800261&dcmNo=10655815&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B2%B0%EC%A0%95%28%ED%99%95%EC%9D%B8%29%EC%9D%BC%EC%9E%90",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250522800261&dcmNo=10655815&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B2%B0%EC%A0%95%28%ED%99%95%EC%9D%B8%29%EC%9D%BC%EC%9E%90,-2025%2D05%2D22",
         "sha256": "b95fada3a9e034b3c15f4d246fbfd20b7da626d9edd71ca91329ab8a6109d567",
         "xpath": "/html/body/div/div/table/tbody/tr[3]",
         "excerpt": "3. 결정(확인)일자 | 2025-05-22"
@@ -98,7 +98,7 @@
         "excerpt": "⑥수취금액 | 계약금 : USD 80,000,000 (약 1,061억원)개발 마일스톤 (IND 제출): USD 5,000,000 (약 69억)"
       },
       "reportedDate": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251114001538&dcmNo=10880856&eleId=15&offset=214333&length=141126&dtd=dart4.xsd#:~:text=%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251114001538&dcmNo=10880856&eleId=15&offset=214333&length=141126&dtd=dart4.xsd#:~:text=%E2%91%A5%EC%88%98%EC%B7%A8%EA%B8%88%EC%95%A1-,%EA%B3%84%EC%95%BD%EA%B8%88%20%3A%20USD%2080%2C000%2C000,%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
         "sha256": "0a4a15d5babb0bee2b603970b81bd4c261fd32590f60d6807e3883c3474c4e0f",
         "xpath": "/html/body/p[10]",
         "excerpt": "마일스톤 수취일(2025.05.22)"
@@ -120,7 +120,7 @@
         "excerpt": "⑥수취금액 | 계약금 : USD 80,000,000 (약 1,061억원)개발 마일스톤 (IND 제출): USD 5,000,000 (약 69억)"
       },
       "reportedDate": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=15&offset=223930&length=157190&dtd=dart4.xsd#:~:text=%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=15&offset=223930&length=157190&dtd=dart4.xsd#:~:text=%E2%91%A5%EC%88%98%EC%B7%A8%EA%B8%88%EC%95%A1-,%EA%B3%84%EC%95%BD%EA%B8%88%20%3A%20USD%2080%2C000%2C000,%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
         "sha256": "650355f040e4e9ae079fa8b42cc70be09ba2ee042c16aa47d0ec0e7e4ac8906e",
         "xpath": "/html/body/p[10]",
         "excerpt": "마일스톤 수취일(2025.05.22)"
@@ -142,7 +142,7 @@
         "excerpt": "⑥수취금액 | 계약금 : USD 80,000,000 (약 1,061억원)개발 마일스톤 (IND 제출): USD 5,000,000 (약 69억)"
       },
       "reportedDate": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=15&offset=252065&length=163242&dtd=dart4.xsd#:~:text=%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=15&offset=252065&length=163242&dtd=dart4.xsd#:~:text=%E2%91%A5%EC%88%98%EC%B7%A8%EA%B8%88%EC%95%A1-,%EA%B3%84%EC%95%BD%EA%B8%88%20%3A%20USD%2080%2C000%2C000,%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
         "sha256": "e2a58e94a62c04ba7f0049a8f303e5eabceb4a7b01d8adbd99f931137fe75097",
         "xpath": "/html/body/p[10]",
         "excerpt": "마일스톤 수취일(2025.05.22)"
@@ -164,7 +164,7 @@
         "excerpt": "⑥수취금액 | 계약금 : USD 80,000,000 (약 1,061억원)개발 마일스톤 (IND 제출): USD 5,000,000 (약 69억)"
       },
       "reportedDate": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=17&offset=274968&length=163242&dtd=dart4.xsd#:~:text=%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=17&offset=274968&length=163242&dtd=dart4.xsd#:~:text=%E2%91%A5%EC%88%98%EC%B7%A8%EA%B8%88%EC%95%A1-,%EA%B3%84%EC%95%BD%EA%B8%88%20%3A%20USD%2080%2C000%2C000,%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
         "sha256": "e2a58e94a62c04ba7f0049a8f303e5eabceb4a7b01d8adbd99f931137fe75097",
         "xpath": "/html/body/p[10]",
         "excerpt": "마일스톤 수취일(2025.05.22)"
@@ -186,7 +186,7 @@
         "excerpt": "⑥ 수취금액 | 계약금 : USD 80,000,000 (약 1,061억원) 개발 마일스톤(IND제출) : USD 5,000,000 (약 69억원)"
       },
       "reportedDate": {
-        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=15&offset=427079&length=499938&dtd=dart4.xsd#:~:text=%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=15&offset=427079&length=499938&dtd=dart4.xsd#:~:text=%E2%91%A5%20%EC%88%98%EC%B7%A8%EA%B8%88%EC%95%A1-,%EA%B3%84%EC%95%BD%EA%B8%88%20%3A%20USD%2080%2C000%2C000,%EB%A7%88%EC%9D%BC%EC%8A%A4%ED%86%A4%20%EC%88%98%EC%B7%A8%EC%9D%BC%282025.05.22%29",
         "sha256": "cfe16f5a031c4e136c2abdd36c758163665753efd2af940256028d114c429e71",
         "xpath": "/html/body/p[46]",
         "excerpt": "마일스톤 수취일(2025.05.22)"

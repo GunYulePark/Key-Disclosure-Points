@@ -70,7 +70,8 @@ def historical_filing(spec, cache, refresh):
     notes = [(node, values) for node, values in rows if len(values) == 2 and "교환청구 시점에 확정" in values[1]]
     note = official_row(raw, url, notes[0][0], "실제 본 자기주식 처분내용은 교환사채의 교환청구 시점에 확정되며") if len(notes) == 1 else None
     return {**result, "shares": share_count(cells[3]), "disposalLabel": disposal_label,
-            "source": official_row(raw, url, disposed, cells[0]), **({"note": note} if note else {})}
+            "source": proof(url, raw, disposed, " | ".join(cells), anchor=cells[0], suffix=cells[1]),
+            **({"note": note} if note else {})}
 
 
 def periodic_records(manifest, corpus, cache):
