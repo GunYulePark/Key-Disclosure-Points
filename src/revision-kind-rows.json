@@ -88,5 +88,59 @@
     "kindUrl": "https://kind.krx.co.kr/external/2023/02/21/000825/20230221002170/00591.htm#:~:text=1%29%20%EC%A0%84%EC%9E%90%ED%88%AC%ED%91%9C%2C%20%EC%A0%84%EC%9E%90%EC%9C%84%EC%9E%84%EC%9E%A5%EA%B6%8C%EC%9C%A0%EA%B4%80%EB%A6%AC%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%9D%B8%ED%84%B0%EB%84%B7%20%EC%A3%BC%EC%86%8C,24%EC%8B%9C%EA%B0%84%20%EC%A0%91%EC%86%8D%20%EA%B0%80%EB%8A%A5",
     "kindSha256": "3de663bf4a946a85ac394a6cfe148927253a96e035e8bac158b417a73375117f",
     "kindXPath": "/html/body/p[38]"
+  },
+  {
+    "dartReceipt": "20261022000303",
+    "dartSha256": "aa7fd95049cdd8d5347403d275ff48f0f81b75c835dd0dc9b2890b3c93e81c55",
+    "dartXPath": "/html/body/table[5]/tbody/tr[1]",
+    "kindReceipt": "20261022000386",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#:~:text=%5B%EC%B2%A8%EB%B6%80%5D%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%EB%B3%B4%EA%B3%A0%EC%84%9C",
+    "kindSha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
+    "kindXPath": "/html/body/table[5]/tbody/tr[1]"
+  },
+  {
+    "dartReceipt": "20261022000303",
+    "dartSha256": "aa7fd95049cdd8d5347403d275ff48f0f81b75c835dd0dc9b2890b3c93e81c55",
+    "dartXPath": "/html/body/table[5]/tbody/tr[2]",
+    "kindReceipt": "20261022000386",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#:~:text=I.%20%ED%9A%8C%EC%82%AC%EC%9D%98%20%EA%B0%9C%EC%9A%94%20%2D%204.%20%EC%A3%BC%EC%8B%9D%EC%9D%98%20%EC%B4%9D%EC%88%98%20%EB%93%B1",
+    "kindSha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
+    "kindXPath": "/html/body/table[5]/tbody/tr[2]"
+  },
+  {
+    "dartReceipt": "20261022000477",
+    "dartSha256": "fab275d6c49667a0b707de5987392432eaa65f5b9e3ccd4d83131c1461a3deab",
+    "dartXPath": "/html/body/table[5]/tbody/tr[1]",
+    "kindReceipt": "20261022000682",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#:~:text=%5B%EC%B2%A8%EB%B6%80%5D%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%EB%B3%B4%EA%B3%A0%EC%84%9C",
+    "kindSha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
+    "kindXPath": "/html/body/table[5]/tbody/tr[1]"
+  },
+  {
+    "dartReceipt": "20261022000477",
+    "dartSha256": "fab275d6c49667a0b707de5987392432eaa65f5b9e3ccd4d83131c1461a3deab",
+    "dartXPath": "/html/body/table[5]/tbody/tr[2]",
+    "kindReceipt": "20261022000682",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#:~:text=I.%20%ED%9A%8C%EC%82%AC%EC%9D%98%20%EA%B0%9C%EC%9A%94%20%2D%204.%20%EC%A3%BC%EC%8B%9D%EC%9D%98%20%EC%B4%9D%EC%88%98%20%EB%93%B1",
+    "kindSha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
+    "kindXPath": "/html/body/table[5]/tbody/tr[2]"
+  },
+  {
+    "dartReceipt": "20261022000500",
+    "dartSha256": "cc017dcbbcfa84849fdc9ba0abbb36223417f6a01885695ab0c213b95cf4bdee",
+    "dartXPath": "/html/body/table[5]/tbody/tr[1]",
+    "kindReceipt": "20261022000721",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#:~:text=%5B%EC%B2%A8%EB%B6%80%5D%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%EB%B3%B4%EA%B3%A0%EC%84%9C",
+    "kindSha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
+    "kindXPath": "/html/body/table[5]/tbody/tr[1]"
+  },
+  {
+    "dartReceipt": "20261022000500",
+    "dartSha256": "cc017dcbbcfa84849fdc9ba0abbb36223417f6a01885695ab0c213b95cf4bdee",
+    "dartXPath": "/html/body/table[5]/tbody/tr[2]",
+    "kindReceipt": "20261022000721",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#:~:text=I.%20%ED%9A%8C%EC%82%AC%EC%9D%98%20%EA%B0%9C%EC%9A%94%20%2D%204.%20%EC%A3%BC%EC%8B%9D%EC%9D%98%20%EC%B4%9D%EC%88%98%20%EB%93%B1",
+    "kindSha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
+    "kindXPath": "/html/body/table[5]/tbody/tr[2]"
   }
 ]
