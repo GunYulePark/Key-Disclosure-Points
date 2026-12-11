@@ -531,7 +531,7 @@ node --test tests/disclosure-cutoff.test.mjs
 
 ## 자기주식보고서 최초본과 정정본 비교 화면
 
-2026-12-11. 대상 회사, 보고연도와 보고기간을 특정한 자기주식 전후 비교 질문에서 검색된 최초본과 정정본을 한 답변에 배치했다. 정정일은 확인된 접수 이력에서 기준일까지의 판본을 선택한다. 지정 접수번호는 기존 접수 조회를 사용한다. 정정본 원문이 확인되지 않으면 해당 판본과 세부 변경을 미확인으로 표시한다.
+2026-12-11. 대상 회사, 보고연도와 보고기간을 특정한 자기주식 전후 비교 질문에서 검색된 최초본과 정정본을 한 답변에 배치했다. 정정일은 확인된 접수 이력에서 기준일까지의 판본을 선택한다. 종근당의 같은 날 열린 정정 접수는 아래의 지정 접수 조회를 사용한다. 정정본 원문이 확인되지 않으면 해당 판본과 세부 변경을 미확인으로 표시한다.
 
 | 종근당 2026년 반기 | 첨부 목록 확인 | 본문 I.4 |
 |---|---|---|
@@ -548,6 +548,28 @@ node --test tests/disclosure-cutoff.test.mjs
 ```
 
 검색 추적 결과는 `.local/compare-paid-web-2026-12-11/desk-trace-treasury-versions.json`에 저장했다.
+
+## 종근당 동일일 정정본의 접수번호별 검증
+
+2026-12-11. 종근당 2026년 10월 22일 반기보고서 정정 접수 3건을 각각 내려받아 DART 정정사항 표·I.4 본문·첨부선택 메뉴를 확인했다. 정정사항 표는 3건 모두 자기주식보고서 ‘미첨부 → 첨부’와 ‘I.4 주식의 총수 등’ 변경을 기재한다. I.4에서 상세 보유현황 626,712주(4.54%)와 권리행사 가능기간 2025-11-14~2030-09-14를 확인했다. 세 판본의 정정사항 절에서 공백을 정규화한 텍스트 해시, I.4 응답의 바이트 해시, 날인 이미지의 바이트 해시는 항목별로 일치했다. 비교 범위는 이 절과 이미지다.
+
+| 지정 접수번호 | 문서 ID | DART 원문 |
+|---|---|---|
+| `20261022000303` | `11623761` | [정정사항](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=1&offset=893&length=73055&dtd=dart4.xsd) · [I.4](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=9&offset=132324&length=59337&dtd=dart4.xsd) · [첨부선택](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000303#att) |
+| `20261022000477` | `11624610` | [정정사항](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=1&offset=893&length=73036&dtd=dart4.xsd) · [I.4](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=9&offset=132305&length=59337&dtd=dart4.xsd) · [첨부선택](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000477#att) |
+| `20261022000500` | `11624747` | [정정사항](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd) · [I.4](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd) · [첨부선택](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500#att) |
+
+세 현재 메뉴의 `2026.10.22 [추가] 자기주식보고서`는 최초 접수에 연결된 같은 별도 문서 ID `11623928`을 가리킨다. 메뉴에서 확인한 게시일은 표시하고 실제로 추가된 정정 접수는 미확인으로 남긴다. 검토실에서 접수번호만 입력해도 지정 판본의 링크 3개를 제공하며 중앙 검색과 모델 호출을 생략한다. 검증은 지정 접수 3건, 정정일 전 기준일, 미등록 접수, 여러 접수 동시 입력과 기존 질문 4건을 포함한다. 저장한 정정 접수별 인용 검증에서 메뉴가 있을 때 6/6, 메뉴를 뺐을 때 4/6을 확인했다. 이 점수에서 메뉴 항목은 날짜에 따른 첨부 관찰 여부를 뜻한다.
+
+```powershell
+$audit = '.local/ckd-same-day-2026-12-11'
+node scripts/trace-disclosure-chat.mjs "$audit/questions.json"
+node --test tests/disclosure-cutoff.test.mjs
+$receipt = '20261022000303'
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_treasury_citations.py --manifest "$audit/manifest-$receipt.json" --cache "$audit/cache" --out "$audit/$receipt" --company 종근당 --initial 20260814003547 --corrected $receipt
+```
+
+확인한 원문, 접수별 검증 JSON, 텍스트·이미지 해시와 검토실 추적은 위 로컬 경로에 기록했다.
 
 ## 실행
 

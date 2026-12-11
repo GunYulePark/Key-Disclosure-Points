@@ -1,4 +1,5 @@
 import type {ChatEvidence, ChatSource, TreasuryComparison, chatQuery} from "./disclosure-library";
+import type {TreasuryReceiptField} from "./treasury-correction-receipts";
 import {annualApprovalDate} from "./disclosure-cutoff";
 import {datedDisclosureEvidence, electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
 import {nextAnnualDividendReference} from "./governance-dates";
@@ -9,7 +10,7 @@ import preparation from "./company-preparation.json";
 
 export type DisclosureDecision = {
   title: string;
-  details: {label: string; text: string}[];
+  details: TreasuryReceiptField[];
   evidenceIds: string[];
   ruleSources?: ChatSource[];
   treasuryComparison?: TreasuryComparison;
@@ -200,6 +201,21 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]) 
     }
     return {title: "등록된 공시 사례", level: "review", evidenceIds,
       details: [{label: "대상 회사", text: subject + "의 등록 사례에서 확인한 내용입니다. 사례 밖의 사항은 미확인입니다."}]} satisfies DisclosureDecision;
+  }
+  if (query.treasuryReceiptLookup) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    if (query.receipts.length !== 1) {
+      return {title: "미확인 · 접수번호를 한 건씩 지정해 주세요", level: "review", evidenceIds: [], details: []} satisfies DisclosureDecision;
+    }
+    const [receipt] = query.receipts;
+    const exact = sources.find(item => item.id === receipt);
+    if (!exact?.treasuryReceiptFields) {
+      return {title: "미확인 · 지정 접수의 변경 근거 부족", level: "review", evidenceIds: [],
+        details: [{label: "접수번호 " + receipt, text: "질문의 범위에서 이 판본의 정정 내용과 첨부 근거를 확인할 수 없습니다.",
+          source: exact?.links[0]}]} satisfies DisclosureDecision;
+    }
+    return {title: "지정 정정본 · " + receipt, level: "review", evidenceIds: [receipt],
+      details: [{label: exact.title, text: "접수일 " + exact.date}, ...exact.treasuryReceiptFields]} satisfies DisclosureDecision;
   }
   const comparisons = sources.filter(item => item.treasuryComparison);
   if (query.treasuryComparison && comparisons.length === 1) {

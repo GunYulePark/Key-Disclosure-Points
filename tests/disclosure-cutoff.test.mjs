@@ -165,7 +165,45 @@ test("a requested CKD half-year comparison connects both receipts, body versions
   const initialEvidence = searchDisclosureLibrary(firstOnly);
   assert.match(initialEvidence[0].text, /상세 기재는 생략/);
   assert.ok(!links(initialEvidence).some(url => url.includes(revisedReceipt) || url.includes("11623928")));
-  assert.equal(decide("2026-10-22 " + subject + " 접수번호 20261022000477"), undefined);
+  const specified = decide("2026-10-22 " + subject + " 접수번호 20261022000477");
+  assert.equal(specified.treasuryComparison, undefined);
+  assert.deepEqual(specified.evidenceIds, ["20261022000477"]);
+});
+
+test("each of the three same-day CKD corrections uses only its own table, body and menu", () => {
+  const versions = [
+    ["20261022000303", "11623761", "132324"],
+    ["20261022000477", "11624610", "132305"],
+    ["20261022000500", "11624747", "132305"],
+  ];
+  for (const [receipt, document, offset] of versions) {
+    const input = "종근당 2026년 반기 자기주식보고서 접수번호 " + receipt;
+    const results = searchDisclosureLibrary(input);
+    const answer = decide(input);
+    assert.deepEqual(results.map(item => item.id), [receipt]);
+    assert.equal(answer.title, "지정 정정본 · " + receipt);
+    assert.equal(answer.treasuryComparison, undefined);
+    const detailLinks = answer.details.flatMap(item => item.source?.url ?? []);
+    assert.deepEqual(detailLinks, links(results));
+    assert.equal(detailLinks.length, 3);
+    assert.ok(detailLinks.every(url => new URL(url).searchParams.get("rcpNo") === receipt));
+    assert.ok(detailLinks.slice(0, 2).every(url => new URL(url).searchParams.get("dcmNo") === document));
+    assert.ok(detailLinks[1].includes("offset=" + offset + "&"));
+    assert.ok(detailLinks[2].endsWith("#att"));
+    assert.match(answer.details[1].text, /미첨부 → 첨부/);
+    assert.match(answer.details.find(detail => detail.label === "실제 첨부가 추가된 접수").text, /미확인/);
+    assert.equal(answer.details.find(detail => detail.label === "실제 첨부가 추가된 접수").source, undefined);
+    assert.deepEqual(searchDisclosureLibrary("2026-10-21 기준 " + input), []);
+    assert.match(decide("2026-10-21 기준 " + input).title, /^미확인/);
+    assert.deepEqual(searchDisclosureLibrary(receipt).map(item => item.id), [receipt]);
+  }
+  const missing = "종근당 자기주식보고서 접수번호 20261022999999";
+  assert.deepEqual(searchDisclosureLibrary(missing), []);
+  assert.match(decide(missing).title, /^미확인/);
+  assert.deepEqual(searchDisclosureLibrary("종근당홀딩스 자기주식보고서 접수번호 20261022000303"), []);
+  const multiple = "종근당 자기주식보고서 접수번호 20261022000303 및 20261022000477";
+  assert.deepEqual(searchDisclosureLibrary(multiple), []);
+  assert.match(decide(multiple).title, /한 건씩/);
 });
 
 test("a published merger resolution gives a scoped decision and a transition source dated to the cutoff", () => {

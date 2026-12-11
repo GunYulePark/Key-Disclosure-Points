@@ -9,6 +9,7 @@ import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
+import { ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields, type TreasuryReceiptField } from "./treasury-correction-receipts";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 
@@ -46,6 +47,7 @@ export type ChatEvidence = {
   reportPeriod?: string;
   reportYear?: string;
   treasuryComparison?: TreasuryComparison;
+  treasuryReceiptFields?: TreasuryReceiptField[];
   links: ChatSource[];
 };
 export type ChatFiling = Pick<typeof snapshot.filings[number], "receipt_no" | "company_id" | "received_date" | "title" | "url" | "remarks">;
@@ -157,9 +159,12 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const listingOnly = topics.size === 0 && /접수번호|원문\s*링크|보고서\s*링크|공시\s*목록/.test(plain);
   const treasuryComparison = topics.has("treasury") &&
     /최초.{0,20}(?:와|과|및|대비)\s*정정|정정.{0,20}(?:와|과|및|대비)\s*최초|정정\s*전\s*(?:[·/→-]|과|및)?\s*후|최초본.{0,20}정정본.{0,12}(?:비교|변경|차이)/u.test(cutoff.text);
+  const receipts = [...new Set(cutoff.text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
+  const treasuryReceiptLookup = receipts.length > 0 && (topics.has("treasury") || receipts.some(hasTreasuryCorrectionReceipt));
   return {companies: companies.length || externalCompanies.length || requested === "all" ? companies : [requested],
     externalCompanies,
-    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly, treasuryComparison};
+    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
+    receipts, treasuryComparison, treasuryReceiptLookup};
 }
 
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -359,11 +364,11 @@ export const publicEvidence: ChatEvidence[] = [
     links: item.evidence.slice(0, 3).map(e => link(e.location, e.url))})),
 ];
 
-export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []) {
+export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []): ChatEvidence[] {
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
   const cutoff = query.knowledgeDate;
-  const receipts = new Set(query.cutoff.text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? []);
+  const receipts = new Set(query.receipts);
   if (query.externalCompanies.length) {
     const names = new Set(query.externalCompanies.map(normalized));
     return [...registeredCases, ...mergerFilingsAt(cutoff ?? mergerKnowledgeDate, query.cutoff.text)].filter(item =>
@@ -376,6 +381,18 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
         const receipt = /[?&]rcpNo=(\d{14})(?!\d)/u.exec(source.url)?.[1];
         return receipt && receipts.has(receipt);
       })) && item.links.some(source => /^https:\/\//u.test(source.url))).slice(0, 8);
+  }
+  if (query.treasuryReceiptLookup && (receipts.size !== 1 || query.receipts.some(hasTreasuryCorrectionReceipt))) {
+    if (receipts.size !== 1 || (cutoff && cutoff < ckdTreasuryCorrectionDate) ||
+        (query.companies.length && !query.companies.includes("ckd")) ||
+        (query.year && query.year !== "2026") || (query.periods.length && !query.periods.includes("반기"))) return [];
+    const [receipt] = receipts;
+    const fields = treasuryCorrectionFields(receipt);
+    if (!fields) return [];
+    return [{id: receipt, title: "종근당 2026년 반기보고서 정정", kind: "fact", company: chatCompanies.ckd, topic: "treasury",
+      date: ckdTreasuryCorrectionDate, availableOn: ckdTreasuryCorrectionDate,
+      text: fields.map(field => field.text).join("\n"), treasuryReceiptFields: fields,
+      links: fields.flatMap(field => field.source ? [field.source] : [])}];
   }
   const filings = [...new Map([...snapshot.filings, ...extraFilings].map(item => [item.receipt_no, item])).values()]
     .filter(item => !/철회|취소/.test(item.remarks ?? ""));
@@ -436,7 +453,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
       (item.kind === "listing" ? -14 : 0) + (exactReceipt ? 50 : 0);
     return [{item: cutoff ? {...item, upcoming, links: item.links.filter(source => !source.url.startsWith("#"))} : item, score}];
   }).sort((a,b) => b.score - a.score || (b.item.date ?? "").localeCompare(a.item.date ?? ""));
-  if (listings.some(item => receipts.has(item.id)) || ((query.listingOnly || query.treasuryComparison) && receipts.size)) {
+  if (listings.some(item => receipts.has(item.id)) || ((query.listingOnly || query.treasuryReceiptLookup) && receipts.size)) {
     return ranked.flatMap(({item}) => item.kind === "listing" && receipts.has(item.id) ? [item] : []);
   }
   const rules = ranked.filter(({item}) => item.kind === "rule").slice(0, 2);
