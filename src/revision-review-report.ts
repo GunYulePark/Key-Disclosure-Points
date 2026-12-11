@@ -1,0 +1,79 @@
+import {reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref, revisionWorkState,
+  type FilingRevision, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
+
+function plain(value: string) {
+  return value.replace(/\s+/gu, " ").replace(/[\\`*_{}[\]<>!~|&]/gu, char => `\\${char}`).trim();
+}
+
+const link = (label: string, url: string) => `[${plain(label)}](<${url}>)`;
+const stateLabel = {verified_addition: "추가 확인", verified_update: "변경 확인", verified_attachment: "첨부 게시 확인", unconfirmed: "미확인"};
+
+function source(label: string, original?: RevisionSource | null) {
+  return original ? [
+    `- ${link(label, original.url)}`,
+    `  - 발췌 · ${plain(original.excerpt)}`,
+    `  - 위치 · ${plain(original.xpath)}`,
+    `  - SHA-256 · ${original.sha256}`,
+  ] : [`- ${label} · 미확인`];
+}
+
+function memoBlock(memo: string) {
+  const fence = "~".repeat(Math.max(3, ...(memo.match(/~+/gu) ?? []).map(run => run.length + 1)));
+  return [fence, memo, fence];
+}
+
+export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSnapshot,
+  {asOf, stale, note, includeMemo}: {asOf?: string; stale: boolean; note?: ReviewNote; includeMemo?: boolean}) {
+  const cutoff = asOf ?? snapshot.through;
+  if (item.publishedOn > cutoff || !snapshot.items.includes(item)) throw new Error("revision_report_scope_invalid");
+  const historical = cutoff < snapshot.through;
+  const includeNote = !historical && note?.receipt === item.receipt && note.fingerprint === item.fingerprint;
+  const work = revisionWorkState(item, snapshot, includeNote ? [note] : [], stale);
+  const {evidence} = item;
+  const attempt = revisionAttemptMessage(snapshot);
+  const previous = evidence.prior?.receipt !== evidence.initialReceipt ? evidence.prior : undefined;
+  const report = [
+    `# ${revisionCompanyNames[item.company]} ${plain(item.title)} 정정 검토`, "",
+    `- 정정 접수 · ${item.receipt} (${item.publishedOn})`,
+    ...(evidence.subsidiary ? [`- 자회사 · ${revisionCompanyNames[evidence.subsidiary]}`] : []),
+    ...(item.periodEnd ? [`- 보고기간 말 · ${item.periodEnd}`] : []),
+    `- 조회 기준일 · ${cutoff}`, `- 공개 자료 확인 범위 · ${snapshot.start}~${snapshot.through}`,
+    `- 원문 대조 상태 · ${historical ? "조회일의 공시 원문" : reviewFilterNames[work.status]}`,
+    `- 검토 근거 식별값 · ${item.fingerprint}`,
+    `- ${link(`최초 공시 ${evidence.initialReceipt}`, evidence.initial.url)}`,
+    ...(previous ? [`- ${link(`직전 공시 ${previous.receipt}`, previous.url)}`] : []),
+    `- ${link(`정정 공시 ${item.receipt}`, evidence.updated.url)}`,
+    `- 개발판 경로 · \`${revisionReviewHref({receipt: item.receipt, company: item.company, asOf: cutoff})}\``,
+    ...(attempt ? [`- ${plain(attempt)}`] : []),
+    ...(stale ? ["- 요청 범위의 최신 원문을 추가로 확인해야 합니다."] : []),
+    "", "## 정정 사항과 원문", "",
+  ];
+  for (const change of evidence.changes) {
+    const heading = plain(change.field);
+    report.push(`### ${heading}`, "", `- 원문 대조 · ${stateLabel[change.state]}`, `- 정정 사유 · ${plain(change.reason)}`,
+      `- 정정표의 전 값 · ${plain(change.before) || "미확인"}`, `- 정정표의 후 값 · ${plain(change.after) || "미확인"}`, ...source("정정표 해당 행", change.table));
+    if (change.attachment) {
+      const proof = change.attachment;
+      report.push(...source("최초 첨부 목록", proof.initialMenu), ...source("정정 접수의 첨부 목록", proof.currentMenu));
+      report.push(proof.postedOn ? `- 첨부 게시일 · ${proof.postedOn}` : "- 첨부 게시일 · 미확인");
+      if (proof.sameDayAmbiguous) report.push("- 동일일 정정 중 최초 첨부 접수 · 미확인");
+      if (proof.viewer) report.push(...source(proof.sameDayAmbiguous ? "당일 별도 게시" : "첨부 원문", proof.viewer));
+      if (proof.assetUrl && proof.assetSha256) report.push(`- ${link("첨부 이미지 원문", proof.assetUrl)} · SHA-256 ${proof.assetSha256}`);
+    } else {
+      report.push(...source(previous ? "직전 공시 본문" : "최초 공시 본문", change.initialBody), ...source("정정 공시 본문", change.correctedBody));
+    }
+    report.push("");
+  }
+  if (evidence.referenceDateMismatch) report.push("## 관련 공시 제출일", "",
+    `- 정정표의 관련 공시 제출일 · ${evidence.referenceDateMismatch.date}`, "- 앞선 접수일과 달라 경위와 정정 필요 여부는 미확인입니다.",
+    ...source("정정표의 관련 공시 제출일", evidence.referenceDateMismatch.source), "");
+  if (evidence.investmentDeadline) report.push("## 후속 공시 확인", "",
+    `- 투자 종료 예정일 · ${evidence.investmentDeadline.date}`, "- 실제 준공·투자 완료 · 미확인", ...source("투자기간 종료일", evidence.investmentDeadline.source), "");
+  if (evidence.changes.some(change => change.scope === "business_suspension")) report.push("## 후속 공시 확인", "",
+    "- 항소심 본안과 실제 종료일 · 후속 공시에서 확인", "");
+  if (includeNote && note) {
+    report.push("## 이 근거의 검토 기록", "", `- 저장 시각 · ${note.savedAt}`, `- 기록 상태 · ${reviewFilterNames[note.outcome]}`);
+    if (includeMemo && note.memo) report.push("", ...memoBlock(note.memo));
+  }
+  return report.join("\n").trimEnd() + "\n";
+}

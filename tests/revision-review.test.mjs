@@ -5,9 +5,11 @@ import {disclosureCutoff} from "../src/disclosure-cutoff-base.mjs";
 import {revisionPublicationScope} from "../src/revision-query-base.mjs";
 
 const {outputFiles} = await build({
-  entryPoints: ["src/revision-review.ts"], bundle: true, write: false, platform: "node", format: "esm",
+  stdin: {contents: 'export * from "./src/revision-review"; export * from "./src/revision-review-report";', resolveDir: process.cwd()},
+  bundle: true, write: false, platform: "node", format: "esm",
 });
-const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection, revisionWorkState, saveRevisionNote} = await import(
+const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection,
+  revisionWorkState, saveRevisionNote, revisionReviewReport} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -71,6 +73,24 @@ test("an exact review link preserves its issuer and cutoff and never substitutes
   assert.equal(revisionSelection(snapshot, {}).selected.receipt, current);
   assert.equal(revisionReviewLocation(revisionReviewHref({...request, asOf:"2026-02-30"})), "invalid");
   assert.equal(revisionReviewLocation(revisionReviewHref(request) + "&company=kb"), "invalid");
+});
+
+test("a portable review keeps its cutoff, exact original links, fingerprint and optional saved memo", () => {
+  const snapshot = parseRevisionSnapshot(report());
+  const item = snapshot.items[0];
+  const memo = "~~~\n![example](https://example.invalid)";
+  const note = saveRevisionNote(memoryStorage(), item, snapshot, "confirmed", memo, "2026-12-11T12:00:00Z");
+  const standard = revisionReviewReport(item, snapshot, {stale: false, note});
+  assert.match(standard, /원문 대조 완료/);
+  assert.ok(standard.includes(item.fingerprint));
+  assert.ok(standard.includes(item.evidence.changes[0].initialBody.url));
+  assert.ok(standard.includes(item.evidence.changes[0].correctedBody.url));
+  assert.doesNotMatch(standard, /example\.invalid/);
+  const withMemo = revisionReviewReport(item, snapshot, {stale: false, note, includeMemo: true});
+  assert.ok(withMemo.includes("~~~~\n" + memo + "\n~~~~"));
+  assert.doesNotMatch(revisionReviewReport(item, snapshot, {stale: false, note, includeMemo: true, asOf: "2026-11-16"}), /example\.invalid|저장 시각/);
+  assert.doesNotMatch(revisionReviewReport(item, snapshot, {stale: false, note: {...note, fingerprint: "c".repeat(64)}, includeMemo: true}), /example\.invalid/);
+  assert.throws(() => revisionReviewReport(item, snapshot, {stale: false, asOf: "2026-11-15"}), /scope_invalid/);
 });
 
 test("a correction answer scopes the original evidence to the report period and visible receipt", () => {

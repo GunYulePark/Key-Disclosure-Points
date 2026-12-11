@@ -20,6 +20,9 @@
   gap: .75rem 1.25rem;
 }
 
+.revision-export { margin: 12px 24px; }
+.revision-export label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+
 .revision-record textarea {
   width: 100%;
   padding: .6rem;

@@ -4,6 +4,8 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
+[경보제약 시설투자 정정](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-revision-review/20260202800827?company=kb)에서 **정정 검토표 다운로드**로 선택한 접수의 원문 행, 확인값, 미확인 항목을 저장한다. 같은 근거에 남긴 기록의 메모는 포함을 선택할 때 내려받는다.
+
 [임원 보수 사례](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-compensation)에서 공지, 5월 1일 시행, 실제 반기 보수·성과와 분기 기재를 비교한다. 같은 2025년 전기 수치가 판본마다 다르면 두 원문을 열어 보고, 지급 또는 정정의 결론은 회사의 산정 근거를 확보한 뒤 검토한다.
 
 경보제약 정정 사례, 세 회사 자기주식 비교, 구조 청킹·검색 평가, 유료 ChatGPT 비교, 종근당 자산 2조원과 동일일 정정 3건을 검증했다. `node --test tests/disclosure-cutoff.test.mjs tests/disclosure-query-scope.test.mjs`로 판본·조회일·원문 행과 검색 범위를 확인한다. 실제 검토에 사용한 공개 원문은 `python -X utf8 scripts/restore_monitored_sources.py`로 로컬에 복원할 수 있다. 원문 32개 복원과 해시 재검증은 이 PC에서 완료했다. [다른 PC 복원](HOME_PC_HANDOFF.md#세-회사의-공개-사례-원문-복원) · [유료 GPT 비교](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교) · [동일일 정정본](RAG_DESIGN.md#종근당-10월-22일-정정-접수의-kind-원문)
