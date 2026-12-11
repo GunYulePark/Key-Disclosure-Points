@@ -1,6 +1,6 @@
 import {calendarDate, dateToken} from './disclosure-cutoff-base.mjs';
 
-const publishingAfter = /^\s*(?:(?:자|의)\s*)?(?:(?:가장\s*)?최근\s*|최신\s*|마지막\s*)?(?:정정(?:\s*(?:본|공시|접수))?|공시|접수)/u;
+const publishingAfter = /^\s*(?:(?:자|의)\s*)?(?:(?:가장\s*)?최근\s*|최신\s*|마지막\s*)?(?:정정(?:\s*(?:본|공시|접수))?|조회\s*공시|공시|접수)/u;
 const publishingBefore = /(?:정정|공시|접수)\s*일(?:자)?\s*(?:은|는|이|을|[:=])?\s*$/u;
 const monthAndDay = /(?<!\d)(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?/gu;
 
@@ -36,6 +36,7 @@ export function asksForLatestRevision(question) {
 
 export function revisionFilingTopic(question) {
   if (/영업\s*정지|품목\s*허가\s*취소/u.test(question)) return 'suspension';
+  if (/조회\s*공시|재\s*공시\s*예정일/u.test(question)) return 'inquiry_reference';
   if (/전자\s*투표|전자\s*위임장/u.test(question)) return 'agm_vote_hours';
   if (/정관(?:상)?[^.?!]{0,10}사업\s*목적|사업\s*목적\s*추가|신규?\s*사업\s*공시/u.test(question)) return 'business_purpose';
   if (/신규\s*시설\s*투자|시설\s*투자|adc\s*공장/iu.test(question)) return 'investment';
@@ -49,6 +50,7 @@ export const revisionUnconfirmedLabels = {
   actual_treasury_attachment: '지정 접수의 첨부 원본',
   business_actual_investment: '실제 투자금액·예상 자금소요액',
   agm_explicit_holidays: '공휴일 행사 가능 여부의 별도 명시',
+  inquiry_actual_followup: '실제 후속 공시 접수와 최종 결론',
 };
 
 export function unsupportedRevisionClaims(question) {
@@ -65,5 +67,8 @@ export function unsupportedRevisionClaims(question) {
     claims.push('business_actual_investment');
   if (revisionFilingTopic(question) === 'agm_vote_hours' && /공휴일|휴일/u.test(question))
     claims.push('agm_explicit_holidays');
+  if (revisionFilingTopic(question) === 'inquiry_reference' &&
+      /실제\s*재\s*공시|후속\s*공시|최종\s*(?:결론|결과)|확정된\s*결과/u.test(question))
+    claims.push('inquiry_actual_followup');
   return claims;
 }

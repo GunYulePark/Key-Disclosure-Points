@@ -1,7 +1,8 @@
 export function revisionPublicationScope(question: string): string[] | null;
 export function matchesRevisionPublication(publishedOn: string, qualifiers: string[] | null): boolean;
 export function asksForLatestRevision(question: string): boolean;
-export function revisionFilingTopic(question: string): "suspension" | "investment" | "pay_total" | "business_purpose" | "agm_vote_hours" | undefined;
+export function revisionFilingTopic(question: string): "suspension" | "investment" | "pay_total" | "business_purpose" |
+  "agm_vote_hours" | "inquiry_reference" | undefined;
 export const revisionUnconfirmedLabels: Record<"actual_investment_completion" | "merits_ruling" | "responsibility" |
-  "actual_treasury_attachment" | "business_actual_investment" | "agm_explicit_holidays", string>;
+  "actual_treasury_attachment" | "business_actual_investment" | "agm_explicit_holidays" | "inquiry_actual_followup", string>;
 export function unsupportedRevisionClaims(question: string): Array<keyof typeof revisionUnconfirmedLabels>;

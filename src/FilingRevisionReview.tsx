@@ -112,10 +112,11 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
 export function RevisionEvidence({item}: {item: FilingRevision}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
+  const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
   const showsBodyExcerpt = (change: FilingRevision["evidence"]["changes"][number]) =>
     change.scope === "business_suspension" || change.scope === "facility_investment" || change.scope === "executive_pay_total" ||
-    change.scope === "business_purpose" || change.scope === "agm_vote_hours";
+    change.scope === "business_purpose" || change.scope === "agm_vote_hours" || change.scope === "inquiry_reference";
   const supportingRows = item.evidence.changes.flatMap(change => change.supportingRows ?? []);
   const holdings = item.receipt === "20261012000414";
   return <>
@@ -190,6 +191,7 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
       <Original title="투자기간 종료일 원문" original={investmentDeadline.source}/>
     </div>}
     {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
+    {inquiry && <p className="chat-note">이 판본에서 실제 후속 공시 접수와 조회 사안의 최종 결론은 미확인입니다.</p>}
     {holdings && <p><a href="#changes-treasury-holdings">같은 정정본의 주식 종류와 교환권 행사 종료일 대조</a></p>}
   </>;
 }

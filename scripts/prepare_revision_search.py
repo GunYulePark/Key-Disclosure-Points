@@ -23,6 +23,7 @@ FIELDS = {
     ("treasury_body", "I.회사의개요-4.주식의총수등"): "treasury_body",
     ("executive_pay_total", PAY_TOTAL_FIELD): "pay_total",
     ("business_purpose", BUSINESS_PURPOSE_FIELD): "business_purpose",
+    ("inquiry_reference", "2.내용"): "inquiry_reference",
 }
 ROLES = {"previous_body": "직전 공시 본문", "corrected_body": "정정 공시 본문", "correction_table": "정정사항",
          "related_date": "정정 관련 공시 제출일", "planned_end": "투자 종료 예정일", "initial_date_notation": "최초제출일 원문 표기"}
@@ -77,6 +78,10 @@ def table_parts(node, change):
 def chunk(item, field, role, source, receipt, node, url, fragment, change=None):
     if role == "correction_table" and node.tag == "tr":
         lines = table_parts(node, change)
+    elif field == "inquiry_reference":
+        if compact(source["excerpt"]) not in compact(words(node)):
+            raise ValueError("revision_search_inquiry_excerpt_mismatch")
+        lines = (source["excerpt"],)
     elif source.get("hasBody") and node.tag == "p" and field == "separate_note":
         lines = (words(node), source["excerpt"])
     else:

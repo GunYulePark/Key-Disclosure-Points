@@ -12,7 +12,7 @@ const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['00163
 const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
   'treasury_body','separate_note','related_date','planned_end','pay_total','initial_date_notation',
   'business_purpose','business_funding','business_relation','business_risk','business_outlook','business_staff',
-  'agm_vote_hours','agm_vote_dates','agm_voting_provider']);
+  'agm_vote_hours','agm_vote_dates','agm_voting_provider','inquiry_reference','inquiry_schedule']);
 const roles = {
   correction_table:'정정사항', previous_body:'직전 공시 본문', corrected_body:'정정 공시 본문',
   related_date:'관련 공시 제출일', planned_end:'투자 종료 예정일',
@@ -76,6 +76,12 @@ export const revisionIndexFile = store.path;
 
 function requestFields(question, missingClaims) {
   const topic = revisionFilingTopic(question);
+  if (topic === 'inquiry_reference') {
+    const details = [];
+    if (/관련\s*공시(?:\s*(?:일자?|날짜|기재))?/u.test(question)) details.push('inquiry_reference');
+    if (/재\s*공시\s*예정일|예정된\s*재\s*공시일/u.test(question)) details.push('inquiry_schedule');
+    return details.length || missingClaims.length ? details : ['inquiry_reference'];
+  }
   if (topic === 'agm_vote_hours') {
     const details = [];
     if (/운영\s*기관|관리\s*기관|위탁\s*(?:사|기관)|수탁\s*기관|어느\s*시스템/u.test(question)) details.push('agm_voting_provider');
@@ -118,6 +124,7 @@ function requestRoles(question, field) {
   const previous = both || /직전|최초|이전|앞선|정정\s*전\s*본문/u.test(question);
   const corrected = both || !previous || /[·와과]\s*정정|정정\s*(?:후|본문)|수정\s*본문/u.test(question);
   if (field === 'agm_voting_provider' && !body) return [previous ? 'previous_body' : 'corrected_body'];
+  if (field === 'inquiry_schedule' && !body) return previous ? ['previous_body'] : ['corrected_body'];
   if (!body) return ['correction_table'];
   return [...(correction ? ['correction_table'] : []),...(previous ? ['previous_body'] : []),
     ...(corrected ? ['corrected_body'] : [])];
@@ -135,7 +142,7 @@ function restrictRevisions(chunks, scope, question, asOf, requested) {
     (topic !== 'agm_vote_hours' || !scope.fiscalCycles?.length || scope.fiscalCycles.includes(row.fiscalCycle)) &&
     (topic !== 'suspension' || /영업\s*정지/u.test(row.title)) &&
     (topic !== 'investment' || /신규\s*시설\s*투자/u.test(row.title)));
-  if (topic === 'pay_total' || topic === 'business_purpose' || topic === 'agm_vote_hours') {
+  if (topic === 'pay_total' || topic === 'business_purpose' || topic === 'agm_vote_hours' || topic === 'inquiry_reference') {
     const relevant = new Set(eligible.filter(row => row.field === topic).map(row => row.revision));
     return eligible.filter(row => relevant.has(row.revision));
   }

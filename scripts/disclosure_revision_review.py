@@ -43,6 +43,7 @@ PAY_TOTAL_FIELD = "VIII.임원및직원등에관한사항2.임원의보수등<�
 BUSINESS_PURPOSE_FIELD = "I.회사의개요5.정관에관한사항다.정관상사업목적추가현황표"
 BUSINESS_PURPOSE_HEADING = "다.정관상사업목적추가현황표"
 AGM_NOTICE = "주주총회소집공고"
+INQUIRY_REPORT = "조회공시요구(풍문또는보도)에대한답변(미확정)"
 BUSINESS_PURPOSE_DETAILS = {
     "business_funding": ("투자와 자금소요액", "해당 사항은 영업비밀 사항으로 공시기준에 따라 기재를 생략합니다."),
     "business_relation": ("기존 사업과의 연관성", "추후 연속생산 도입까지 고려한 QbD 원천기술을 부분 확보할 수 있습니다."),
@@ -446,6 +447,8 @@ def candidate_kind(title, company):
         return "regular"
     if compact(title) == "[기재정정]" + AGM_NOTICE:
         return AGM_NOTICE, "own"
+    if company == "kb" and compact(title) == "[기재정정]" + INQUIRY_REPORT:
+        return INQUIRY_REPORT, "own"
     for report, titles in ((SUSPENSION_REPORT, SUSPENSION_TITLES), (INVESTMENT_REPORT, INVESTMENT_TITLES)):
         ownership = titles.get(compact(title))
         if (ownership == "own" and company == "kb") or (ownership == "subsidiary" and company == "hold"):
@@ -630,30 +633,30 @@ def normalized_subsidiary(name):
     return compact(name).replace("㈜", "").replace("(주)", "").replace("주식회사", "")
 
 
-def investment_statement(statement, revised_date):
+def related_filing_statement(statement, report, revised_date):
     url, raw = statement
     root = parse_html(raw)
     heading = unique(node for node in root.xpath("//span | //p") if compact(words(node)) == "정정신고(보고)")
     if heading is None:
-        raise ValueError("investment_correction_heading_missing")
+        raise ValueError("related_filing_correction_heading_missing")
     rows = [(node, row_cells(node)) for node in root.xpath("//table//tr[not(.//tr)]")]
     values = {}
     for label in ("정정일자", "1.정정관련공시서류", "2.정정관련공시서류제출일", "3.정정사유"):
         found = unique((node, cells) for node, cells in rows if len(cells) == 2 and compact(cells[0]) == label)
         if not found:
-            raise ValueError("investment_correction_header_unverified")
+            raise ValueError("related_filing_correction_header_unverified")
         values[label] = found
     if (dates(DATE, values["정정일자"][1][1]) != [revised_date.isoformat()] or
-            compact(values["1.정정관련공시서류"][1][1]) != INVESTMENT_REPORT):
-        raise ValueError("investment_wrong_correction_identity")
+            compact(values["1.정정관련공시서류"][1][1]) != report):
+        raise ValueError("related_filing_wrong_correction_identity")
     header = unique(node for node, cells in rows if tuple(map(compact, cells)) == ("정정항목", "정정전", "정정후"))
     if header is None:
-        raise ValueError("investment_correction_comparison_unverified")
+        raise ValueError("related_filing_correction_comparison_unverified")
     table = header.xpath("ancestor::table[1]")[0]
     node, reference = values["2.정정관련공시서류제출일"]
     declared_dates = dates(DATE, reference[1])
     if len(declared_dates) != 1:
-        raise ValueError("investment_reference_date_unverified")
+        raise ValueError("related_filing_reference_date_unverified")
     declared = {"date": declared_dates[0], "source": proof(url, raw, node, " | ".join(reference), anchor=reference[0])}
     reason = values["3.정정사유"][1][1]
     changes = [{"field": cells[0], "before": cells[1], "after": cells[2], "reason": reason,
@@ -673,7 +676,7 @@ def investment_evidence(pair, candidate, ownership, request):
     if prior and compact(target) != compact(previous_target):
         raise ValueError("investment_subject_mismatch")
     versions = pair["versions"]
-    rows, declared = investment_statement(statement, versions[pair["current"]["receipt"]])
+    rows, declared = related_filing_statement(statement, INVESTMENT_REPORT, versions[pair["current"]["receipt"]])
     changes = []
     for row in rows:
         field = INVESTMENT_FIELDS.get(compact(row["field"]))
@@ -712,6 +715,9 @@ def enrich_candidate(candidate, through, request):
             if agm is None:
                 return None
             period_end, cycle, evidence = agm
+        elif report == INQUIRY_REPORT:
+            from inquiry_reply_correction import inquiry_reply_evidence
+            evidence = inquiry_reply_evidence(pair, request)
         else:
             enrich = suspension_evidence if report == SUSPENSION_REPORT else investment_evidence
             evidence = enrich(pair, candidate, ownership, request)

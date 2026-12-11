@@ -81,6 +81,8 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     `- 투자 종료 예정일 · ${evidence.investmentDeadline.date}`, "- 실제 준공·투자 완료 · 미확인", ...source("투자기간 종료일", evidence.investmentDeadline.source), "");
   if (evidence.changes.some(change => change.scope === "business_suspension")) report.push("## 후속 공시 확인", "",
     "- 항소심 본안과 실제 종료일 · 후속 공시에서 확인", "");
+  if (evidence.changes.some(change => change.scope === "inquiry_reference")) report.push("## 후속 공시 확인", "",
+    "- 실제 후속 공시 접수와 조회 사안의 최종 결론 · 미확인", "");
   if (includeNote && note) {
     report.push("## 이 근거의 검토 기록", "", `- 저장 시각 · ${note.savedAt}`, `- 기록 상태 · ${reviewFilterNames[note.outcome]}`);
     if (includeMemo && note.memo) report.push("", ...memoBlock(note.memo));

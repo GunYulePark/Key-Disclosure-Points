@@ -13,7 +13,7 @@ type RevisionSupportingRow = {
 export type RevisionChange = {
   field: string; order?: string; reason: string; before: string; after: string;
   scope?: "separate_financial_notes" | "business_suspension" | "facility_investment" | "treasury_attachment" | "treasury_body" |
-    "executive_pay_total" | "business_purpose" | "agm_vote_hours";
+    "executive_pay_total" | "business_purpose" | "agm_vote_hours" | "inquiry_reference";
   displayBefore?: string; displayAfter?: string;
   state: "verified_addition" | "verified_update" | "verified_attachment" | "unconfirmed"; table: RevisionSource;
   initialBody?: NoteSource | null; correctedBody?: NoteSource | null;
@@ -45,7 +45,7 @@ type ReviewFilter = keyof typeof reviewFilterNames;
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
 export type RevisionEvidenceQuery = RevisionReviewLocation & {
   reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean; payTotal?: boolean; businessPurpose?: boolean;
-  agmVoteHours?: boolean; fiscalCycle?: string; companies?: FilingRevision["company"][];
+  agmVoteHours?: boolean; inquiryReference?: boolean; fiscalCycle?: string; companies?: FilingRevision["company"][];
   publicationDates?: string[] | null; preferLatest?: boolean;
 };
 
@@ -130,7 +130,8 @@ export function findRevisionEvidence(snapshot: RevisionSnapshot, query: Revision
     (!query.investment || item.evidence.changes.some(change => change.scope === "facility_investment")) &&
     (!query.payTotal || item.evidence.changes.some(change => change.scope === "executive_pay_total")) &&
     (!query.businessPurpose || item.evidence.changes.some(change => change.scope === "business_purpose")) &&
-    (!query.agmVoteHours || item.evidence.changes.some(change => change.scope === "agm_vote_hours")));
+    (!query.agmVoteHours || item.evidence.changes.some(change => change.scope === "agm_vote_hours")) &&
+    (!query.inquiryReference || item.evidence.changes.some(change => change.scope === "inquiry_reference")));
   if (query.preferLatest && matches.length > 1 && new Set(matches.map(item => item.evidence.initialReceipt)).size === 1) {
     return matches.sort((a, b) => b.receipt.localeCompare(a.receipt)).slice(0, 1);
   }
@@ -200,14 +201,14 @@ function change(value: unknown, receipt: string, previous: string, first: string
       (value.order !== undefined && !string(value.order)) ||
       (value.scope !== undefined &&
         !["separate_financial_notes", "business_suspension", "facility_investment", "treasury_attachment", "treasury_body",
-          "executive_pay_total", "business_purpose", "agm_vote_hours"].includes(String(value.scope))) ||
+          "executive_pay_total", "business_purpose", "agm_vote_hours", "inquiry_reference"].includes(String(value.scope))) ||
       (value.displayBefore !== undefined && !string(value.displayBefore)) ||
       (value.displayAfter !== undefined && !string(value.displayAfter)) ||
       !source(value.table, receipt) ||
       (value.initialBody != null && !note(value.initialBody, previous)) ||
       (value.correctedBody != null && !note(value.correctedBody, receipt)) ||
       (value.attachment !== undefined && (value.scope !== "treasury_attachment" || !attachment(value.attachment, receipt, first)))) return false;
-  if (value.supportingRows !== undefined && (value.scope !== "business_purpose" && value.scope !== "agm_vote_hours" ||
+  if (value.supportingRows !== undefined && (!["business_purpose", "agm_vote_hours", "inquiry_reference"].includes(String(value.scope)) ||
       !Array.isArray(value.supportingRows) ||
       !value.supportingRows.every(row => object(row) && string(row.field) && string(row.label) &&
         (row.correction === undefined || source(row.correction, receipt)) && source(row.correctedBody, receipt) &&
@@ -219,7 +220,7 @@ function change(value: unknown, receipt: string, previous: string, first: string
   }
   if (value.state === "verified_update") {
     return (value.scope === "business_suspension" || value.scope === "facility_investment" || value.scope === "executive_pay_total" ||
-      value.scope === "business_purpose" || value.scope === "agm_vote_hours") &&
+      value.scope === "business_purpose" || value.scope === "agm_vote_hours" || value.scope === "inquiry_reference") &&
       object(value.initialBody) && object(value.correctedBody) &&
       value.initialBody.hasBody === true && value.correctedBody.hasBody === true;
   }
@@ -263,7 +264,8 @@ function filing(value: unknown, through: string): value is FilingRevision {
   const previous = object(prior) && string(prior.receipt) ? prior.receipt : initialReceipt;
   return changes.every(item => change(item, receipt, previous, initialReceipt)) &&
     (Boolean(prior) || changes.every(item => item.state !== "verified_update" ||
-      item.scope === "executive_pay_total" || item.scope === "business_purpose" || item.scope === "agm_vote_hours")) &&
+      item.scope === "executive_pay_total" || item.scope === "business_purpose" || item.scope === "agm_vote_hours" ||
+      item.scope === "inquiry_reference")) &&
     (value.state !== "ready" || changes.every(item => item.state !== "unconfirmed"));
 }
 
