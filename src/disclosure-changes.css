@@ -31,6 +31,27 @@
 .change-reference summary { cursor: pointer; width: fit-content; }
 .change-reference .change-topics { margin: 8px 0 0; }
 
+.change-featured { margin-bottom: 20px; }
+.change-featured-header, .change-featured-actions { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.change-featured-header { margin-bottom: 12px; flex-wrap: wrap; }
+.change-featured-header h2 { font-size: clamp(20px, 2.1vw, 26px); letter-spacing: -.04em; }
+.change-featured-header a, .change-featured-link {
+  display: inline-flex; align-items: center; gap: 5px; color: var(--change-deep); font-size: 13px; font-weight: 700;
+}
+.change-featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.change-featured-case { padding: 16px; border: 1px solid var(--change-border); border-radius: 10px; background: #fff; }
+.change-featured-case header { padding-bottom: 10px; }
+.change-featured-case header p { color: var(--change-deep); font-weight: 700; font-size: 12px; }
+.change-featured-case h3 { margin: 3px 0 0; font-size: 17px; letter-spacing: -.045em; line-height: 1.37; }
+.change-featured-case dl { display: grid; gap: 2px; margin: 0; }
+.change-featured-case dl > div { padding: 6px 8px; border-radius: 5px; }
+.change-featured-case dt { color: var(--change-muted); font-size: 12px; font-weight: 700; }
+.change-featured-case dd { margin: 2px 0 0; font-size: 13px; line-height: 1.5; }
+.change-featured-case .change-featured-after { background: #edf5f1; }
+.change-featured-actions { margin-top: 10px; border-top: 1px solid var(--change-border); padding-top: 8px; }
+.change-featured-actions .change-evidence { min-width: 0; flex: 1; }
+.change-featured-link { white-space: nowrap; }
+
 .change-overview {
   background: #fff;
   border: 1px solid var(--change-border);
@@ -184,6 +205,10 @@
   .change-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .change-step:nth-child(2) { border-inline-end: 0; }
   .change-step:nth-child(-n+2) { border-bottom: 1px solid var(--change-border); }
+}
+
+@media (max-width: 820px) {
+  .change-featured-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 520px) {

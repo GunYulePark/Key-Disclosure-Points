@@ -10,10 +10,15 @@ function VoteEvidence({title, source}: {title: string; source: ChatSource}) {
     note: {label: "공시 원문", text: source.excerpt ?? ""}, links: [{label: "공식 원문 열기", url: source.url}]}}/>;
 }
 
-export default function AgmVoteReview() {
-  const [company, setCompany] = useState<ChatCompany>("ckd");
+export default function AgmVoteReview({query}: {query?: string}) {
+  const params = new URLSearchParams(query);
+  const requestedCompany = params.get("company");
+  const initialCompany = requestedCompany === "hold" || requestedCompany === "kb" ? requestedCompany : "ckd";
+  const requestedAgenda = params.get("agenda") ?? "1";
+  const initialMeeting = agmVoteMeeting(initialCompany, "2025", agmVoteCheckedThrough);
+  const [company, setCompany] = useState<ChatCompany>(initialCompany);
   const [asOf, setAsOf] = useState(agmVoteCheckedThrough);
-  const [agenda, setAgenda] = useState("1");
+  const [agenda, setAgenda] = useState(Object.hasOwn(initialMeeting?.rows ?? {}, requestedAgenda) ? requestedAgenda : "1");
   const previous = agmVoteMeeting(company, "2024", asOf);
   const current = agmVoteMeeting(company, "2025", asOf);
   const ratio = current?.rows[agenda];

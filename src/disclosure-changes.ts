@@ -1,7 +1,8 @@
 import {kbInvestment, kbSuspension, type KyongboEvent} from "./kyongbo-filings";
 import {ckdAssetReview} from "./ckd-asset-review";
 import {charterEvidence} from "./agm-charter";
-import {agmVoteAdoption, agmVoteAnnounced, agmVoteDecided, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
+import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteEffective, agmVoteMeeting,
+  agmVoteProposal, agmVoteRule} from "./agm-vote";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -34,6 +35,18 @@ type DisclosureChange = {
 function evidence(label: string, location: string, excerpt: string, url: string): ChangeEvidence {
   return { label, location, excerpt, url };
 }
+
+type FeaturedChange = {
+  company: string;
+  title: string;
+  triggerLabel: string;
+  trigger: string;
+  before: string;
+  after: string;
+  followUp: string;
+  evidence: ChangeEvidence[];
+  href: string;
+};
 
 const treasuryForm = evidence("금감원 개정 신구조문대비표", "PDF 7쪽 · 제3-4-2조 작성지침",
   "작성기준일까지 교환 청구되지 않은 자기주식이 있는 경우 보유현황에 포함하되 별도의 행으로 기재하고",
@@ -478,5 +491,53 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "메디포스트 공시는 종전 기준 적용 사례다. 개정 서식 적용 여부는 대상 거래의 이사회 결의일로 판단한다.",
     detailHref: "#rules-merger-fair-value",
+  },
+];
+
+const previousHoldVote = agmVoteMeeting("hold", "2024", agmVoteCheckedThrough)?.legacy;
+const holdVote = agmVoteMeeting("hold", "2025", agmVoteCheckedThrough);
+const holdVoteRatio = holdVote?.rows["2"];
+const holdVoteCount = holdVote?.quarterCounts["2"];
+
+export const featuredChanges: FeaturedChange[] = [
+  {
+    company: "종근당",
+    title: "반기 자기주식보고서 누락",
+    triggerLabel: "기관 공지 · 2026.06.30",
+    trigger: "금감원 개정 서식 시행. 자기주식 보유 상장사로 작성 대상이 확대됐다.",
+    before: "8.14 최초본. 총수 표에 626,712주, 상세 내역 생략, 보고서 미첨부.",
+    after: "10.22 정정본. 626,712주(4.54%)의 상세 내역·교환권 행사기간 기재, 보고서 추가.",
+    followUp: "미교환 수량과 이사회 승인·첨부를 대조한다. 10.22 최초 첨부 접수는 미확인.",
+    evidence: [treasuryNotices[2].evidence[0], treasuryRule, ckdInitial, ckdCorrection],
+    href: "#changes-treasury",
+  },
+  {
+    company: "종근당홀딩스",
+    title: "주총 결과에 의안별 표결 공개",
+    triggerLabel: "기관 공지 · 2026.01.28",
+    trigger: "금융위 개정 의결. 3.1 이후 주총 당일은 비율, 정기보고서는 주식수를 기재한다.",
+    before: "2025.03.26 당일 공시. 의안별 승인 결과를 기재.",
+    after: holdVoteRatio && holdVoteCount
+      ? `2026.03.26 제2호 찬성. 발행 기준 ${holdVoteRatio.forOfEligible}%, 행사 기준 ${holdVoteRatio.forOfExercised}%. 5.15 분기보고서 찬성 ${holdVoteCount.approved}주.`
+      : "제2호의 비율과 주식수 미확인.",
+    followUp: "의결권 있는 발행주식과 실제 행사 주식 분모를 구분해 집계표·정기보고서와 대조한다.",
+    evidence: [
+      evidence(agmVoteAdoption.label, "2026.01.28 · 2. 주주총회 표결결과 공시 강화", agmVoteAdoption.excerpt ?? "", agmVoteAdoption.url),
+      ...(previousHoldVote ? [evidence("DART 홀딩스 종전 주총 결과", "2025.03.26 · 기타 결의내용", previousHoldVote.excerpt, previousHoldVote.url)] : []),
+      ...(holdVoteRatio ? [evidence("DART 홀딩스 주총 결과", "2026.03.26 · 제2호 의안", holdVoteRatio.excerpt, holdVoteRatio.url)] : []),
+      ...(holdVoteCount ? [evidence("DART 홀딩스 1분기보고서", "2026.05.15 · 제2호 찬반 주식수", holdVoteCount.excerpt, holdVoteCount.url)] : []),
+    ],
+    href: "#changes-agm-vote?company=hold&agenda=2",
+  },
+  {
+    company: "경보제약",
+    title: "ADC 공장 투자금 증액 정정",
+    triggerLabel: "정정 사유 · 2026.02.02",
+    trigger: "생산설비 증가와 설계 변경으로 투자금액이 바뀌었다.",
+    before: "2024.08.14 최초본. 투자금액 854.6억 원, 자기자본 대비 59.19%.",
+    after: "2026.02.02 정정본. 960억 원, 자기자본 대비 66.49%.",
+    followUp: "정정표와 본문 금액을 맞추고 관련 공시 제출일을 확인한다. 실제 준공은 미확인.",
+    evidence: [kbInvestment.reason, kbInvestment.original, kbInvestment.amount, kbInvestment.bodyAmount],
+    href: "#changes-kb-investment",
   },
 ];

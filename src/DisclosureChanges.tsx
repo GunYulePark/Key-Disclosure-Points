@@ -1,6 +1,6 @@
 import { lazy, Suspense, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
-import { disclosureChanges, type ChangeEvidence, type FilingComparison } from "./disclosure-changes";
+import { disclosureChanges, featuredChanges, type ChangeEvidence, type FilingComparison } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
@@ -43,6 +43,30 @@ function ChangeEvidenceDetails({ sources, context }: { sources: ChangeEvidence[]
         target="_blank" rel="noopener noreferrer">{source.alternative.label}<ArrowUpRight size={14} aria-hidden="true" /></a>}
     </figure>)}
   </details>;
+}
+
+function FeaturedChanges() {
+  return <section className="change-featured" aria-labelledby="change-featured-title">
+    <header className="change-featured-header">
+      <h2 id="change-featured-title">세 회사 대표 공시 사례</h2>
+      <a href="#changes-assets">자산 2조원 도달 시 준비<ArrowRight size={15} aria-hidden="true" /></a>
+    </header>
+    <div className="change-featured-grid">
+      {featuredChanges.map(item => <article className="change-featured-case" key={item.company}>
+        <header><p>{item.company}</p><h3>{item.title}</h3></header>
+        <dl>
+          <div><dt>{item.triggerLabel}</dt><dd>{item.trigger}</dd></div>
+          <div><dt>기존 공시</dt><dd>{item.before}</dd></div>
+          <div className="change-featured-after"><dt>변경 후 공시</dt><dd>{item.after}</dd></div>
+          <div><dt>담당자 확인</dt><dd>{item.followUp}</dd></div>
+        </dl>
+        <div className="change-featured-actions">
+          <ChangeEvidenceDetails context={item.company} sources={item.evidence}/>
+          <a className="change-featured-link" href={item.href} aria-label={`${item.company} 사례 상세`}>사례 상세<ArrowRight size={15} aria-hidden="true" /></a>
+        </div>
+      </article>)}
+    </div>
+  </section>;
 }
 
 function FilingChangeTable({comparison}: {comparison: FilingComparison}) {
@@ -138,9 +162,11 @@ function CkdTreasuryCorrectionList() {
 
 export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
+  const [route, query] = hash.split("?");
+  const featured = route === "#changes" || route === "#changes-overview";
   const companyReview = hash === "#changes-treasury-three";
   const revisionLocation = __KDP_CENTRAL_PREVIEW__ ? revisionReviewLocation(hash) : undefined;
-  const selected = disclosureChanges.find(change => hash === `#changes-${change.id}`) ?? disclosureChanges[0];
+  const selected = disclosureChanges.find(change => route === `#changes-${change.id}`) ?? disclosureChanges[0];
   const stepCards = <ol className="change-steps">
     {selected.steps.map((step, index) => {
       const {label: stepLabel, icon: Icon} = steps[index];
@@ -154,10 +180,10 @@ export default function DisclosureChanges() {
     })}
   </ol>;
   const topicLink = (change: typeof selected) => <a key={change.id} href={`#changes-${change.id}`}
-    aria-current={!companyReview && !revisionLocation && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
-
-  return <div className="disclosure-changes">
+    aria-current={!featured && !companyReview && !revisionLocation && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
+  const topics = <>
     <nav className="change-topics" aria-label="공시 변경 사례 선택">
+      {!featured && <a href="#changes">대표 사례</a>}
       <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
       {disclosureChanges.filter(change => !change.reference).map(topicLink)}
       {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref()} aria-current={revisionLocation ? "page" : undefined}>최근 정정 검토</a>}
@@ -168,7 +194,12 @@ export default function DisclosureChanges() {
         {disclosureChanges.filter(change => change.reference).map(topicLink)}
       </nav>
     </details>
+  </>;
 
+  if (featured) return <div className="disclosure-changes"><FeaturedChanges/>{topics}</div>;
+
+  return <div className="disclosure-changes">
+    {topics}
     {revisionLocation && FilingRevisionReview ? <Suspense fallback={<p role="status">정정 검토 화면을 여는 중입니다.</p>}>
       <FilingRevisionReview location={revisionLocation}/>
     </Suspense> : companyReview ? <TreasuryCompanyReview/> : <article className="change-overview" key={selected.id} aria-labelledby="change-title">
@@ -207,7 +238,7 @@ export default function DisclosureChanges() {
 
       {selected.id === "agm-charter" && <CkdAgendaCheck/>}
 
-      {selected.id === "agm-vote" && <AgmVoteReview/>}
+      {selected.id === "agm-vote" && <AgmVoteReview key={hash} query={query}/>}
 
       {selected.kyongboEvent && <section className="change-conflict" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={selected.kyongboEvent} through={snapshot.asOf}/>
