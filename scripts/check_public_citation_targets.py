@@ -75,6 +75,19 @@ def case_targets(kind, name, cache, suffix, treasury_cache):
             yield kind, receipt, field, proof["url"], proof["xpath"], (), proof["sha256"], directory / (receipt + extension)
 
 
+def holdings_conflict_targets(cache):
+    for field, source in read_input(ROOT / "src/holdings-correction-conflict-rows.json").items():
+        params = parse_qs(urlsplit(source["url"]).query)
+        tokens = []
+        for key in ("rcpNo", "dcmNo", "eleId", "offset"):
+            token, = params.get(key, ())
+            if not re.fullmatch(r"[0-9]+", token):
+                raise ValueError("invalid_holdings_conflict_original")
+            tokens.append(token)
+        path = cache / ("-".join(tokens) + ".html")
+        yield "holdings_conflict", tokens[0], field, source["url"], source["xpath"], (), source["sha256"], path
+
+
 def targets(dividend_cache, treasury_cache, treasury_index, revision_cache, revision_corpus):
     dividends = read_input(ROOT / "src" / "dividend-review-rows.json")
     for filing in dividends["versions"]:
@@ -189,6 +202,7 @@ def main():
     parser.add_argument("--pay-cache", type=local_path)
     parser.add_argument("--transition-cache", type=local_path)
     parser.add_argument("--kind-cache", type=local_path, help="Verified KIND document HTML named by its official document number")
+    parser.add_argument("--holdings-conflict-cache", type=local_path)
     parser.add_argument("--output", required=True, type=local_path)
     options = parser.parse_args()
     records = list(targets(options.dividend_cache, options.treasury_cache, options.treasury_index,
@@ -200,6 +214,8 @@ def main():
     ):
         if cache:
             records.extend(case_targets(kind, name, cache, suffix, options.treasury_cache))
+    if options.holdings_conflict_cache:
+        records.extend(holdings_conflict_targets(options.holdings_conflict_cache))
     results = list(audit(records))
     if options.kind_cache:
         results.extend(audit_kind(records, options.revision_cache, options.kind_cache))

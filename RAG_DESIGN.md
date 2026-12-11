@@ -1054,6 +1054,10 @@ node --test tests/disclosure-cutoff.test.mjs tests/milestone-chat.test.mjs
 
 Python 개발 환경에 lxml이 있어야 한다. 공식 본문선택과 파일 해시를 먼저 대조한 뒤 보고기간과 표 셀을 검증한다. 자산 실제값·가정·판본별 질문은 로컬 작업 캐시에 있다. [종근당 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001376) · [종근당홀딩스 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001530) · [경보제약 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001475)
 
+## 홀딩스 정정표와 본문의 차이를 검토표로 기록
+
+정정 접수 `20261012000414`, 제출회사, 보고기간 말 2026-06-30이 일치할 때 자기주식 종류와 교환사채 행사 종료일의 정정표·본문을 함께 표시한다. 공식 근거 확인값은 해당 조회일까지 공개된 같은 기간의 날인 자기주식보고서와 반기재무제표 검토보고서에서 확인한다. 검토표는 네 DART 행의 주소와 발췌·XPath·SHA-256을 기록한다. `check_public_citation_targets.py --holdings-conflict-cache`를 사용해 보관 원문에서 추가 위치를 검증할 수 있다. [정정 원문](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000414) · [날인본](https://kind.krx.co.kr/external/2026/10/12/000643/20261012001537/90287.htm) · [반기재무제표 검토보고서](https://kind.krx.co.kr/external/2026/08/14/003437/20260814012110/90020.htm)
+
 ## 종근당홀딩스 XBRL 정정표와 정오표 미기재 설명
 
 2023년 3분기 최초 접수와 12월 1일 정정의 표지를 대조했다. 정정표는 XBRL의 영문 기본정보 등 단순 정정을 기록하고, 전후 열은 대시로 표시한다. 정정신고의 별도 설명에서 정오표 미기재를 확인한다. 두 판본의 XBRL 원본 파일을 직접 대조할 때까지 개별 태그와 재무 수치의 변경 여부는 미확인이다. [최초 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231114002403) · [정정 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231201000260) · [Open DART XBRL 원본 개발가이드](https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS003&apiId=2019019)

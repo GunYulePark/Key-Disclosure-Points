@@ -1,5 +1,6 @@
 import {matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref, revisionWorkState,
   type FilingRevision, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
+import {revisionConflictEvidence} from "./correction-conflict";
 
 function plain(value: string) {
   return value.replace(/\s+/gu, " ").replace(/[\\`*_{}[\]<>!~|&]/gu, char => `\\${char}`).trim();
@@ -76,6 +77,20 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       report.push(...source("정정 후 본문", row.correctedBody));
     }
     report.push("");
+  }
+  const conflicts = revisionConflictEvidence(item, cutoff)?.correctionComparisons;
+  if (conflicts?.length) {
+    report.push("## 정정표와 본문의 표시 차이", "");
+    for (const change of conflicts) {
+      report.push(`### ${plain(change.field)}`, "",
+        `- 정정표 · ${plain(change.correction?.value ?? "미확인")}`,
+        ...source("정정표 원문", change.correction?.proof),
+        `- 정정 본문 · ${plain(change.body?.value ?? "미확인")}`,
+        ...source("정정 본문 원문", change.body?.proof),
+        `- 공식 근거 확인값 · ${plain(change.confirmedValue ?? "미확인")}`,
+        ...change.corroboration.filter(entry => entry.scope === "same-period")
+          .map(entry => `- ${link(entry.source.label, entry.source.url)} · ${plain(entry.location)}`), "");
+    }
   }
   if (evidence.referenceDateMismatch) report.push("## 관련 공시 제출일", "",
     `- 정정표의 관련 공시 제출일 · ${evidence.referenceDateMismatch.date}`, "- 앞선 접수일과 달라 경위와 정정 필요 여부는 미확인입니다.",

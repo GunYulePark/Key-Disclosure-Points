@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
 import { disclosureChanges, featuredChanges, type ChangeEvidence, type FilingComparison } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
+import CorrectionConflictReview from "./CorrectionConflictReview";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
@@ -102,44 +103,6 @@ function CkdAgendaCheck() {
       {label: "DART 주총 결과", location: "3월 26일 · 제2-1호 의안", ...results["2-1"]},
       {label: "DART 주총 결과", location: "3월 26일 · 제2-2호 의안", ...results["2-2"]},
     ]}/>
-  </section>;
-}
-
-function ChangeConflictSummary({receipt}: {receipt: string}) {
-  const filing = registeredCorrectionConflict(receipt);
-  const conflicts = filing?.correctionComparisons ?? [];
-  if (!filing || !conflicts.length) return null;
-  return <section className="change-conflict" aria-labelledby="change-conflict-title">
-    <div className="change-conflict-heading">
-      <h3 id="change-conflict-title">본문 수정 검토</h3>
-      <span>정정 접수 <time dateTime={filing.date}>{filing.date}</time> · {filing.id}</span>
-    </div>
-    <div className="change-conflict-table" role="region" aria-label="정정사항과 본문 및 확인값" tabIndex={0}>
-      <table>
-        <thead><tr><th scope="col">항목</th><th scope="col">정정사항</th><th scope="col">본문</th><th scope="col">공식 근거 확인값</th></tr></thead>
-        <tbody>{conflicts.map(item => <tr key={item.field}>
-          <th scope="row">{item.field}</th>
-          {(["correction", "body"] as const).map(side => {
-            const row = item[side];
-            return <td key={side}>{row ? <>
-              <strong>{row.value}</strong>
-              <div className="change-conflict-links">
-                <a href={row.source.url} target="_blank" rel="noreferrer" aria-label={row.source.label + " DART 원문 열기"}>DART 원문</a>
-                {row.alternative && <a href={row.alternative.url} target="_blank" rel="noreferrer" aria-label={row.alternative.label + " 열기"}>KIND</a>}
-              </div>
-            </> : <strong>미확인</strong>}</td>;
-          })}
-          <td className="change-conflict-value">
-            <strong>{item.confirmedValue ?? "미확인"}</strong>
-            <div className="change-conflict-links">
-              {item.corroboration.filter(entry => entry.scope === "same-period").map(entry =>
-                <a key={entry.source.url} href={entry.source.url} target="_blank" rel="noreferrer"
-                  aria-label={entry.source.label + " " + entry.location + " 열기"}>{entry.source.label}</a>)}
-            </div>
-          </td>
-        </tr>)}</tbody>
-      </table>
-    </div>
   </section>;
 }
 
@@ -259,7 +222,7 @@ export default function DisclosureChanges() {
         <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>
       </> : stepCards}
 
-      {selected.conflictReceipt && <ChangeConflictSummary receipt={selected.conflictReceipt}/>}
+      {selected.conflictReceipt && <CorrectionConflictReview filing={registeredCorrectionConflict(selected.conflictReceipt)}/>}
 
       {selected.id === "treasury" && <CkdTreasuryCorrectionList/>}
 

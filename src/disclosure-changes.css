@@ -128,6 +128,9 @@
 .change-conflict-value { background: #e9f4ee; color: var(--change-deep); }
 .change-conflict-links { display: flex; flex-wrap: wrap; gap: 3px 9px; margin-top: 3px; font-size: 12px; }
 .change-conflict-links a { color: var(--change-deep); text-decoration: underline; }
+.change-conflict-excerpt { margin: 4px 0; font-size: 12px; }
+.change-conflict-excerpt summary { cursor: pointer; color: var(--change-deep); }
+.change-conflict-excerpt blockquote { margin: 4px 0 6px; padding-left: 8px; border-left: 2px solid var(--change-border); }
 .change-comparison { border-top: 1px solid var(--change-border); }
 .change-comparison table { min-width: 520px; }
 .change-comparison th:first-child { width: 25%; }

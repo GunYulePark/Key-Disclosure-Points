@@ -1,7 +1,9 @@
 import {dartRowBelongsTo, encodeDartText} from "./correction-reference-cases";
 import type {ChatEvidence, ChatSource} from "./disclosure-library";
+import type {FilingRevision, RevisionSource} from "./revision-review";
+import holdingsConflictRows from "./holdings-correction-conflict-rows.json";
 
-type QuotedValue = {value: string; source: ChatSource; alternative?: ChatSource};
+type QuotedValue = {value: string; source: ChatSource; alternative?: ChatSource; proof?: RevisionSource};
 type Corroboration = QuotedValue & {
   publishedOn: string;
   scope: "same-period" | "related";
@@ -29,23 +31,18 @@ const signedReport = "https://kind.krx.co.kr/external/2026/10/12/000643/20261012
 const reviewReport = "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012110/90020.htm";
 const bondFiling = "https://kind.krx.co.kr/external/2025/10/15/000607/20251015001594/11326.htm";
 
-function dartSection(section: "correction" | "body") {
-  const location = section === "correction" ? "eleId=1&offset=892&length=71768" : "eleId=9&offset=162209&length=63815";
-  return `https://dart.fss.or.kr/report/viewer.do?rcpNo=${receipt}&dcmNo=11610440&${location}&dtd=dart4.xsd`;
-}
-
-function citedFilingValue(value: string, label: string, section: "correction" | "body", anchor: string): QuotedValue {
+function citedFilingValue(value: string, label: string, section: "correction" | "body", proof: RevisionSource): QuotedValue {
   return {
-    value,
-    source: {label, url: dartSection(section) + "#:~:text=" + anchor},
+    value, proof,
+    source: {label, url: proof.url, excerpt: proof.excerpt},
     alternative: {label: section === "body" ? "KIND 본문 절" : "KIND 정정사항", url: kindCorrection + (section === "body" ? "#toc_8" : "")},
   };
 }
 
 const stockClass: Conflict = {
   field: "2026년 6월 30일 기준 자기주식 249,303주의 주식 종류",
-  correction: citedFilingValue("우선주 249,303주", "취득·처분 현황의 기말수량 총계", "correction", encodeDartText("우선주") + "-,249%2C303"),
-  body: citedFilingValue("보통주 249,303주", "자기주식 보유현황의 보유수량 총계", "body", encodeDartText("보통주") + "-,249%2C303,-4.98"),
+  correction: citedFilingValue("우선주 249,303주", "취득·처분 현황의 기말수량 총계", "correction", holdingsConflictRows.stockClassCorrection),
+  body: citedFilingValue("보통주 249,303주", "자기주식 보유현황의 보유수량 총계", "body", holdingsConflictRows.stockClassBody),
   corroboration: [
     {scope: "same-period", publishedOn: receivedOn, value: "보통주 249,303주",
       source: {label: "자기주식보고서 날인본", url: signedReport},
@@ -58,8 +55,8 @@ const stockClass: Conflict = {
 
 const exchangeEnd: Conflict = {
   field: "제3회 교환사채 권리행사 가능기간 종료일",
-  correction: citedFilingValue("2030-09-23", "자기주식 보유현황 주석 2", "correction", encodeDartText("2030년 09월 23일")),
-  body: citedFilingValue("2030-09-30", "단기 자기주식 취득·처분·소각 계획 주석 1", "body", encodeDartText("가능기간 종료일(2030. 09. 30)")),
+  correction: citedFilingValue("2030-09-23", "자기주식 보유현황 주석 2", "correction", holdingsConflictRows.exerciseEndCorrection),
+  body: citedFilingValue("2030-09-30", "단기 자기주식 취득·처분·소각 계획 주석 1", "body", holdingsConflictRows.exerciseEndBody),
   corroboration: [
     {scope: "same-period", publishedOn: receivedOn, value: "2030-09-23",
       source: {label: "자기주식보고서 날인본", url: signedReport},
@@ -82,8 +79,14 @@ function filingEvidence(selected: Conflict[], knowledgeDate?: string): ChatEvide
     links: [...new Map(sources.map(source => [source.url, source])).values()]};
 }
 
-export function registeredCorrectionConflict(receiptNo: string) {
-  return receiptNo === receipt ? filingEvidence([stockClass, exchangeEnd]) : undefined;
+export function registeredCorrectionConflict(receiptNo: string, asOf?: string) {
+  return receiptNo === receipt && (!asOf || asOf >= receivedOn) ? filingEvidence([stockClass, exchangeEnd], asOf) : undefined;
+}
+
+export function revisionConflictEvidence(item: FilingRevision, asOf?: string) {
+  if (item.company === "hold" && item.publishedOn === receivedOn && item.periodEnd === "2026-06-30") {
+    return registeredCorrectionConflict(item.receipt, asOf);
+  }
 }
 
 export function resolveCorrectionConflict(conflict: Conflict, asOf?: string): Conflict & CorrectionComparison {

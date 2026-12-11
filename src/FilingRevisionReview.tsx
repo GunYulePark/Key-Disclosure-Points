@@ -5,6 +5,8 @@ import {loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisi
   type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
 import KindReviewCandidates from "./KindReviewCandidates";
+import {revisionConflictEvidence} from "./correction-conflict";
+import CorrectionConflictReview from "./CorrectionConflictReview";
 import "./filing-revision-review.css";
 
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
@@ -82,7 +84,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
         {" · "}{reviewFilterNames[note.outcome]} · {reviewTimes.format(new Date(note.savedAt))}
       </li>)}</ul>
     </section>}
-    <RevisionEvidence item={item}/>
+      <RevisionEvidence item={item} asOf={asOf}/>
     <div className="revision-actions revision-export">
       <button type="button" className="secondary" onClick={exportReport}>정정 검토표 다운로드</button>
       {!historical && current && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 근거의 저장 메모 포함</label>}
@@ -112,7 +114,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   </article>;
 }
 
-export function RevisionEvidence({item}: {item: FilingRevision}) {
+export function RevisionEvidence({item, asOf}: {item: FilingRevision; asOf?: string}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
@@ -121,7 +123,7 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
     change.scope === "business_suspension" || change.scope === "facility_investment" || change.scope === "executive_pay_total" ||
     change.scope === "business_purpose" || change.scope === "agm_vote_hours" || change.scope === "inquiry_reference";
   const supportingRows = item.evidence.changes.flatMap(change => change.supportingRows ?? []);
-  const holdings = item.receipt === "20261012000414";
+  const conflicts = revisionConflictEvidence(item, asOf);
   return <>
     <div className="revision-filing-links">
       <a href={item.evidence.initial.url} target="_blank" rel="noreferrer">최초 접수 {item.evidence.initialReceipt}</a>
@@ -138,6 +140,7 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
         {" "}{item.evidence.initialReceipt.slice(0, 8).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")}입니다.</p>
       <Original title="최초제출일 표기 원문" original={initialDateNotation.source}/>
     </aside>}
+    <CorrectionConflictReview filing={conflicts}/>
     <div className="change-conflict-table" role="region" aria-label="정정 전후 원문 비교" tabIndex={0}>
       <table>
         <thead><tr><th scope="col">정정 항목</th><th scope="col">{comparison ? "직전 공시" : "최초 공시"}</th><th scope="col">정정 공시</th><th scope="col">정정표</th></tr></thead>
@@ -200,7 +203,7 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
     </div>}
     {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
     {inquiry && <p className="chat-note">이 판본에서 실제 후속 공시 접수와 조회 사안의 최종 결론은 미확인입니다.</p>}
-    {holdings && <p><a href="#changes-treasury-holdings">같은 정정본의 주식 종류와 교환권 행사 종료일 대조</a></p>}
+    {conflicts && <p><a href="#changes-treasury-holdings">이 정정본의 자기주식 공시서식과 작성 배경</a></p>}
   </>;
 }
 
