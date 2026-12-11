@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import {EvidencePreviewScope} from "./EvidencePreview";
 import {RevisionEvidence} from "./FilingRevisionReview";
 import DisclosureSearchTrace from "./DisclosureSearchTrace";
+import {revisionUnconfirmedLabels, unsupportedRevisionClaims} from "./revision-query-base.mjs";
 import {findRevisionEvidence, loadRevisionSnapshot, revisionCompanyNames, revisionReviewHref,
   type RevisionEvidenceQuery, type RevisionSnapshot} from "./revision-review";
 
@@ -20,6 +21,10 @@ export default function RevisionChatAnswer({question, query}: {question: string;
 
   const matches = snapshot ? findRevisionEvidence(snapshot, query) : [];
   const selected = matches.length === 1 ? matches[0] : matches.find(item => item.receipt === choice);
+  const attachmentConfirmed = selected?.evidence.changes.some(change =>
+    change.state === "verified_attachment" && change.attachment?.viewer && !change.attachment.sameDayAmbiguous);
+  const unconfirmed = selected ? unsupportedRevisionClaims(question).filter(claim =>
+    claim !== "actual_treasury_attachment" || !attachmentConfirmed) : [];
   const heading = selected ? "지정한 정정 공시의 변경 항목" : matches.length > 1 ? "검토할 정정 접수 선택"
     : snapshot === undefined ? "정정 원문 확인 중" : "미확인 · 지정 범위의 정정 원문";
   return <div className="chat-turn">
@@ -31,6 +36,7 @@ export default function RevisionChatAnswer({question, query}: {question: string;
         {snapshot === null && <p>이 개발판에서 읽을 수 있는 정정 원문 내역이 없습니다.</p>}
         {snapshot && <>
           <p>수집 범위 <time dateTime={snapshot.start}>{snapshot.start}</time> ~ <time dateTime={snapshot.through}>{snapshot.through}</time></p>
+          {query.publicationDates === null && <p>정정 공시의 접수일 형식을 확인하세요.</p>}
           {!matches.length && <p>지정한 회사·접수·조회 범위에서 확인한 정정 원문이 없습니다.</p>}
           {snapshot.failures.some(problem => (!query.company || problem.company === query.company) &&
             (!query.receipt || !problem.receipt || problem.receipt === query.receipt) &&
@@ -47,6 +53,7 @@ export default function RevisionChatAnswer({question, query}: {question: string;
       {selected && <EvidencePreviewScope key={`${selected.receipt}:${selected.fingerprint}`}><section className="chat-answer-body revision-entry">
         <h3>{revisionCompanyNames[selected.company]} · {selected.title}</h3>
         {selected.periodEnd && <p>보고기간 말 <time dateTime={selected.periodEnd}>{selected.periodEnd}</time></p>}
+        {unconfirmed.length > 0 && <p className="chat-note">미확인 · {unconfirmed.map(claim => revisionUnconfirmedLabels[claim]).join(", ")}</p>}
         <RevisionEvidence item={selected}/>
         <a href={revisionReviewHref({receipt: selected.receipt, company: selected.company, asOf: query.asOf})}>이 정정 접수의 검토 기록 열기</a>
         <DisclosureSearchTrace question={query.receipt ? question : question + " " + selected.receipt}

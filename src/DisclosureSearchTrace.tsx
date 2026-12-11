@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {dividendRowUrl} from "./dividend-review";
 import {EvidenceToggle} from "./EvidencePreview";
+import {revisionUnconfirmedLabels} from "./revision-query-base.mjs";
 import "./dividend-search.css";
 
 type Passage = {
@@ -11,8 +12,9 @@ type Passage = {
 };
 type SearchTrace = {
   checkedThrough: string; asOf: string;
-  state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period";
+  state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period" | "choose_revision";
   refresh: "current" | "previous"; contextLimit: number; passages: Passage[]; unavailable?: string[];
+  choices?: {receipt: string; publishedOn: string; company: string}[];
 };
 
 const roleLabel: Record<string, string> = {
@@ -90,6 +92,8 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
     });
     return () => controller.abort();
   }, [question, asOf, issuer, kind, attempt]);
+  const missing = kind === "revision" ? trace?.unavailable?.filter((claim): claim is keyof typeof revisionUnconfirmedLabels =>
+    Object.hasOwn(revisionUnconfirmedLabels, claim)).map(claim => revisionUnconfirmedLabels[claim]) ?? [] : [];
   return <details className="chat-library-more dividend-search-trace">
     <summary>검색 후보와 원문 위치</summary>
     <button type="button" className="secondary" disabled={status === "running"} onClick={() => setAttempt(value => value + 1)}>
@@ -103,12 +107,19 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       {trace.refresh === "previous" && <p>새 인덱스를 읽지 못해 마지막으로 검증된 인덱스를 검색했습니다.</p>}
       {trace.state === "out_of_scope" && <p>세 회사의 {kindLabel[kind]} 질문에서 원문 후보를 표시합니다.</p>}
       {trace.state === "no_evidence" && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
-      {trace.state === "no_verified_fact" && <p>관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다.</p>}
+      {trace.state === "no_verified_fact" && !missing.length && <p>{kind === "revision"
+        ? "검색 인덱스에서 질문에 답할 정정 원문 행은 미확인입니다."
+        : "관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다."}</p>}
+      {trace.state === "choose_revision" && <>
+        <p>질문에 해당하는 정정 접수가 여러 건입니다. 아래 접수번호 하나를 지정해 주세요.</p>
+        <ul>{trace.choices?.map(row => <li key={row.receipt}>{row.company} · {row.publishedOn} · {row.receipt}</li>)}</ul>
+      </>}
       {trace.state === "ambiguous_period" && <p>{kind === "dividend"
         ? "여러 결산기의 원문이 있습니다. 질문에 결산 연도나 기수를 넣어 주세요."
         : "질문에 보고기간 또는 접수번호를 넣어 주세요."}</p>}
-      {kind !== "dividend" && trace.state === "evidence" && Boolean(trace.unavailable?.length) &&
+      {kind !== "dividend" && trace.state === "evidence" && (trace.unavailable?.length ?? 0) > missing.length &&
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
+      {missing.length > 0 && <p>검색 근거 미확인 · {missing.join(", ")}</p>}
       {trace.passages.length > 0 && <>
         <p>검색 후보 {trace.passages.length}개 · 선택 문맥 {trace.passages.filter(passage => passage.selected).length}개</p>
         <div className="change-conflict-table" role="region" aria-label="확인 가능한 검색 후보와 공식 출처" tabIndex={0}>

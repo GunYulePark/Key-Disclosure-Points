@@ -5,6 +5,8 @@ import {disclosureQueryScope} from './disclosure-query-scope.mjs';
 import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
+import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope,
+  unsupportedRevisionClaims} from '../../src/revision-query-base.mjs';
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
@@ -68,15 +70,15 @@ export function validateRevisionCorpus(corpus) {
 const store = localPublicIndex('revision',validateRevisionCorpus,errors);
 export const revisionIndexFile = store.path;
 
-function requestFields(question) {
-  if (/실제.{0,10}(?:준공|투자\s*완료)|(?:준공|투자\s*완료).{0,10}(?:완료일|실제)|(?:항소심|본안).{0,18}(?:실제|최종).{0,8}(?:결과|판결|종료일)/u.test(question)) return [];
+function requestFields(question, missingClaims) {
   const found = [];
-  if (/향후\s*대책|대응|(?:일시|본)\s*집행정지|5\s*(?:번|\.)/u.test(question)) found.push('response');
-  if (/영업\s*정지\s*영향|6\s*(?:번|\.)/u.test(question)) found.push('impact');
+  if (/향후\s*대책|대응|(?:일시|본)\s*집행정지|(?<!\d)5\s*(?:번|\.(?!\d))/u.test(question)) found.push('response');
+  if (/영업\s*정지\s*영향|(?<!\d)6\s*(?:번|\.(?!\d))/u.test(question)) found.push('impact');
   if (/투자\s*금액|투자금/u.test(question)) found.push('investment_amount');
   if (/자기자본\s*대비|대비.{0,8}비율/u.test(question)) found.push('equity_ratio');
   if (/증액\s*사유|설비\s*증가|기타\s*투자\s*판단/u.test(question)) found.push('investment_note');
-  if (/자기\s*주식\s*보고서.{0,8}첨부|\[첨부\]\s*자기주식/u.test(question)) found.push('treasury_attachment');
+  if (/자기\s*주식\s*보고서.{0,8}첨부|\[첨부\]\s*자기주식/u.test(question) &&
+      (!missingClaims.includes('actual_treasury_attachment') || /정정\s*(?:표|사항)/u.test(question))) found.push('treasury_attachment');
   if (/자기\s*주식\s*보유현황|주식의\s*총수\s*등/u.test(question)) found.push('treasury_body');
   if (/주석.{0,8}11|종속기업\s*투자|종속기업.{0,16}관계기업\s*투자/u.test(question)) found.push('separate_note');
   if (/관련\s*공시.{0,10}제출일/u.test(question)) found.push('related_date');
@@ -88,33 +90,29 @@ function requestRoles(question, field) {
   if (field === 'related_date' || field === 'planned_end') return [field];
   const correction = /정정\s*(?:표|사항)/u.test(question);
   const body = /본문/u.test(question);
-  const previous = /직전|최초|이전|앞선|정정\s*전\s*(?:후|본문)/u.test(question);
-  const corrected = !previous || /전\s*후|[·와과]\s*정정|정정\s*(?:후|본문)|수정\s*본문/u.test(question);
+  const both = /앞뒤|전\s*[·/→-]?\s*후/u.test(question);
+  const previous = both || /직전|최초|이전|앞선|정정\s*전\s*본문/u.test(question);
+  const corrected = both || !previous || /[·와과]\s*정정|정정\s*(?:후|본문)|수정\s*본문/u.test(question);
   if (!body) return ['correction_table'];
   return [...(correction ? ['correction_table'] : []),...(previous ? ['previous_body'] : []),
     ...(corrected ? ['corrected_body'] : [])];
 }
 
 function restrictRevisions(chunks, scope, question, asOf, requested) {
-  const month = /(?<!\d)(20\d{2})\s*년\s*(1[0-2]|0?[1-9])\s*월\s*(?:공시|정정)/u.exec(question);
-  const wantMonth = month && month[1] + '-' + month[2].padStart(2,'0');
+  const publication = revisionPublicationScope(question);
+  const topic = revisionFilingTopic(question);
   const eligible = chunks.filter(row => row.revisionOn <= asOf && row.publishedOn <= asOf &&
     (!scope.receipts.length || scope.receipts.includes(row.revision)) &&
     (!scope.issuers.length || scope.issuers.includes(row.company)) &&
     (!scope.periodEnds.length || row.periodEnd !== null &&
       (scope.issuerPeriods ? row.periodEnd === scope.issuerPeriods[row.company] : scope.periodEnds.includes(row.periodEnd))) &&
-    (!wantMonth || row.revisionOn.startsWith(wantMonth)));
+    matchesRevisionPublication(row.revisionOn, publication) &&
+    (!topic || (topic === 'suspension' ? /영업\s*정지/u.test(row.title) : /신규\s*시설\s*투자/u.test(row.title))));
   if (scope.receipts.length || !requested.length) return eligible;
   const available = eligible.filter(row => requested.includes(row.field));
   if (!available.length) return eligible;
   const families = new Set(available.map(row => row.family));
-  const matching = eligible.filter(row => families.has(row.family));
-  if (/정정\s*이력|여러\s*판본/u.test(question)) return matching;
-  const latest = new Map();
-  for (const row of matching) {
-    if (row.revision > (latest.get(row.family) ?? '')) latest.set(row.family,row.revision);
-  }
-  return matching.filter(row => latest.get(row.family) === row.revision);
+  return eligible.filter(row => families.has(row.family));
 }
 
 function chooseRows(ranking, rows, question, requested, byId) {
@@ -159,13 +157,26 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
         /툴젠|JW\s*중외|녹십자|한미\s*약품|종근당\s*(?:바이오|건강)/iu.test(question)) {
       return {...summary,...empty,state:'out_of_scope'};
     }
-    const requested = requestFields(question);
-    const matched = restrictRevisions(corpus.chunks,scope,question,asOf,requested);
+    const missingClaims = unsupportedRevisionClaims(question);
+    let requested = requestFields(question,missingClaims);
+    let matched = restrictRevisions(corpus.chunks,scope,question,asOf,requested);
+    const versions = [...new Map(matched.map(row => [row.revision,
+      {receipt:row.revision, publishedOn:row.revisionOn, company:row.company}])).values()];
+    if (versions.length > 1) {
+      versions.sort((a,b) => b.receipt.localeCompare(a.receipt));
+      if (!scope.receipts.length && asksForLatestRevision(question) && new Set(matched.map(row => row.family)).size === 1) {
+        matched = matched.filter(row => row.revision === versions[0].receipt);
+      } else {
+        return {...summary,...empty,state:'choose_revision',choices:versions.slice(0,20)};
+      }
+    }
+    if (!requested.length && !missingClaims.length &&
+        /정정\s*(?:표|사항|내용|내역|항목)|변경\s*(?:내용|내역|항목)|(?:무엇|어떤\s*항목).{0,8}바뀌/u.test(question)) {
+      requested = [...new Set(matched.filter(row => row.role === 'correction_table').map(row => row.field))];
+    }
     const eligible = /정정\s*(?:표|사항).{0,12}만/u.test(question) && !/본문/u.test(question)
       ? matched.filter(row => row.role === 'correction_table' && (!requested.length || requested.includes(row.field))) : matched;
     if (!eligible.length) return {...summary,...empty,state:'no_evidence'};
-    if (!scope.receipts.length && !scope.periodEnds.length && new Set(eligible.map(row => row.family)).size > 1 &&
-        scope.issuers.length < 2) return {...summary,...empty,state:'ambiguous_period'};
     const rank = await forQuery(question,asOf);
     const methods = await rank(eligible.map(row => row.id));
     const {ranking,selected,unavailable} = chooseRows(methods.hybrid,eligible,question,requested,byId);
@@ -175,7 +186,7 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
         locations:[{xpath:row.xpath}], verifiedRows:row.rowUrl ? [{field:row.field, xpath:row.xpath, url:row.rowUrl}] : []};
     });
     return {...summary, state:selected.size ? 'evidence' : 'no_verified_fact', contextLimit:selected.size,
-      eligibleCount:eligible.length, unavailable, passages, ...(diagnostics && {methods})};
+      eligibleCount:eligible.length, unavailable:[...unavailable,...missingClaims], passages, ...(diagnostics && {methods})};
   }};
 }
 

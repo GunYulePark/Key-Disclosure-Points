@@ -1,3 +1,5 @@
+import {matchesRevisionPublication} from "./revision-query-base.mjs";
+
 export type RevisionSource = {url: string; sha256: string; xpath: string; excerpt: string};
 export type NoteSource = RevisionSource & {hasBody: boolean; tableRows: number};
 type DatedRevisionSource = {date: string; source: RevisionSource};
@@ -33,6 +35,7 @@ type ReviewFilter = keyof typeof reviewFilterNames;
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
 export type RevisionEvidenceQuery = RevisionReviewLocation & {
   reportPeriod?: string; reportYear?: string; suspension?: boolean; investment?: boolean;
+  publicationDates?: string[] | null; preferLatest?: boolean;
 };
 
 const receiptPattern = /^\d{14}$/;
@@ -89,13 +92,18 @@ export function revisionWorkState(item: FilingRevision, snapshot: RevisionSnapsh
 }
 
 export function findRevisionEvidence(snapshot: RevisionSnapshot, query: RevisionEvidenceQuery) {
-  return snapshot.items.filter(item => (!query.asOf || item.publishedOn <= query.asOf) &&
+  const matches = snapshot.items.filter(item => (!query.asOf || item.publishedOn <= query.asOf) &&
     (!query.company || item.company === query.company) && (!query.receipt || item.receipt === query.receipt) &&
+    (query.publicationDates === undefined || matchesRevisionPublication(item.publishedOn, query.publicationDates)) &&
     (!query.reportYear || (item.periodEnd?.startsWith(query.reportYear + "-") ?? false)) &&
     (!query.reportPeriod || (item.periodEnd?.endsWith("-" + query.reportPeriod) ?? false)) &&
     (!query.suspension || item.evidence.changes.some(change => change.scope === "business_suspension") ||
       item.title.replaceAll(" ", "").includes("주요사항보고서(영업정지)")) &&
     (!query.investment || item.evidence.changes.some(change => change.scope === "facility_investment")));
+  if (query.preferLatest && matches.length > 1 && new Set(matches.map(item => item.evidence.initialReceipt)).size === 1) {
+    return matches.sort((a, b) => b.receipt.localeCompare(a.receipt)).slice(0, 1);
+  }
+  return matches;
 }
 
 export async function loadRevisionSnapshot(signal: AbortSignal) {

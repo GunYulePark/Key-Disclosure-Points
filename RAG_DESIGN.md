@@ -865,6 +865,8 @@ DART 뷰어 원문 31개를 새로 받아 해시와 행 위치를 대조한 뒤 
 
 질문 화면에서 지정한 종근당 3분기 주석 정정의 최초 제목·정정 본문·정정사항을 확인했다. 기존 등록 요약에 없던 정정을 정정표와 본문 비교로 물으면 정적 요약의 미확인이 먼저 노출되던 경로를 수정했다. 실제 후보의 원문 접수는 각각의 공개일로 표시한다. 종근당 10월 22일 질문에서 정정표 해당 행만 요청하면 지정한 접수의 해당 정정표 행을 표시한다.
 
+접수일이나 항목명이 빠진 실제 질의 13개를 추가 평가했다. 이전 결과 2개, 보완 뒤 실제 개발 HTTP 응답 13개가 사전에 정한 증거·상태 조건과 일치했다. 근거가 있는 6개 질문의 18개 행을 선택했고, 홀딩스의 영업정지 한 질문만 6개가 필요했다. 동일일 정정 3개가 겹치는 질문은 접수 선택으로 응답했다. 경보제약의 투자금액과 준공일을 함께 묻는 질문은 금액의 공식 정정표만 인용하고 실제 준공일을 미확인으로 남겼다. 최초 검색은 약 4.41초였고 이후 최고 31ms였다. 외부 모델 호출은 없었다.
+
 ```powershell
 python -X utf8 scripts/disclosure_revision_review.py --from 2025-06-12 --through 2026-12-11 --out .local/revision-review/snapshot.json
 python -X utf8 scripts/prepare_revision_search.py .local/revision-review/snapshot.json --cache .local/revision-search/official --output .local/revision-search/corpus.json --refresh

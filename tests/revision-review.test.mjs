@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {build} from "esbuild";
+import {disclosureCutoff} from "../src/disclosure-cutoff-base.mjs";
+import {revisionPublicationScope} from "../src/revision-query-base.mjs";
 
 const {outputFiles} = await build({
   entryPoints: ["src/revision-review.ts"], bundle: true, write: false, platform: "node", format: "esm",
@@ -81,6 +83,22 @@ test("a correction answer scopes the original evidence to the report period and 
   assert.deepEqual(findRevisionEvidence(snapshot, {...query, reportPeriod:"06-30"}), []);
   assert.deepEqual(findRevisionEvidence(snapshot, {...query, asOf:"2026-11-15", receipt:current}), []);
   assert.deepEqual(findRevisionEvidence(snapshot, {...query, suspension:true}), []);
+});
+
+test("publication dates narrow candidates independently of the knowledge date and reported period", () => {
+  const snapshot = report();
+  const earlier = snapshot.items[0];
+  const later = {...earlier, receipt:"20261116000003"};
+  const unrelatedMonth = {...earlier, receipt:"20261201000004", publishedOn:"2026-12-01"};
+  snapshot.items = [unrelatedMonth, earlier, later];
+  const frame = disclosureCutoff("2026-12-04 기준 종근당 3분기보고서 11월 16일 정정본을 보여줘");
+  assert.equal(frame.date, "2026-12-04");
+  const query = {asOf:frame.date, reportPeriod:"09-30", publicationDates:revisionPublicationScope(frame.text)};
+  assert.deepEqual(findRevisionEvidence(snapshot, query).map(item => item.receipt), [earlier.receipt, later.receipt]);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, preferLatest:true}), [later]);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, receipt:unrelatedMonth.receipt}), []);
+  assert.deepEqual(findRevisionEvidence(snapshot, {...query, asOf:"2026-11-15"}), []);
+  assert.equal(revisionPublicationScope("2026년 2월 30일 정정본"), null);
 });
 
 test("confirmation records survive rereads and bind to the evidence fingerprint", () => {

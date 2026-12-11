@@ -1,0 +1,59 @@
+import {calendarDate, dateToken} from './disclosure-cutoff-base.mjs';
+
+const publishingAfter = /^\s*(?:(?:자|의)\s*)?(?:(?:가장\s*)?최근\s*|최신\s*|마지막\s*)?(?:정정(?:\s*(?:본|공시|접수))?|공시|접수)/u;
+const publishingBefore = /(?:정정|공시|접수)\s*일(?:자)?\s*(?:은|는|이|을|[:=])?\s*$/u;
+const monthAndDay = /(?<!\d)(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?/gu;
+
+export function revisionPublicationScope(question) {
+  const qualifiers = [];
+  const hasPublicationContext = (match) => publishingBefore.test(question.slice(0, match.index)) ||
+    publishingAfter.test(question.slice(match.index + match[0].length));
+  const fullDates = [...question.matchAll(dateToken)].filter(hasPublicationContext);
+  for (const match of fullDates) {
+    const date = calendarDate(match);
+    if (!date) return null;
+    qualifiers.push(date);
+  }
+  for (const match of question.matchAll(monthAndDay)) {
+    if (!hasPublicationContext(match) || fullDates.some(d => d.index <= match.index && match.index < d.index + d[0].length)) continue;
+    const [, year, month, day] = match;
+    const complete = `${year ?? '2000'}-${month.padStart(2, '0')}-${(day ?? '1').padStart(2, '0')}`;
+    if (!Number.isFinite(Date.parse(complete)) || new Date(complete).toISOString().slice(0, 10) !== complete) return null;
+    const prefix = complete.slice(year ? 0 : 4, day ? undefined : 7);
+    qualifiers.push(year ? prefix : '-' + prefix);
+  }
+  return [...new Set(qualifiers)];
+}
+
+export function matchesRevisionPublication(publishedOn, qualifiers) {
+  return qualifiers !== null && (!qualifiers.length || qualifiers.some(date =>
+    date.startsWith('--') ? publishedOn.slice(4).startsWith(date.slice(1)) : publishedOn.startsWith(date)));
+}
+
+export function asksForLatestRevision(question) {
+  return /최신|가장\s*최근|마지막.{0,5}(?:정정|접수)/u.test(question) && !/정정\s*이력|여러\s*판본/u.test(question);
+}
+
+export function revisionFilingTopic(question) {
+  if (/영업\s*정지|품목\s*허가\s*취소/u.test(question)) return 'suspension';
+  if (/신규\s*시설\s*투자|시설\s*투자|adc\s*공장/iu.test(question)) return 'investment';
+}
+
+export const revisionUnconfirmedLabels = {
+  actual_investment_completion: '실제 준공·투자 완료일',
+  merits_ruling: '본안 판결·효력정지 최종 종료일',
+  responsibility: '기재 누락 담당자·책임 소재',
+  actual_treasury_attachment: '지정 접수의 첨부 원본',
+};
+
+export function unsupportedRevisionClaims(question) {
+  const claims = [];
+  if (/실제.{0,10}(?:준공|투자\s*완료)|(?:준공|투자\s*완료).{0,10}(?:완료일|실제)/u.test(question))
+    claims.push('actual_investment_completion');
+  if (/(?:항소심|본안).{0,18}(?:실제|최종).{0,8}(?:결과|판결|종료일)|효력\s*정지.{0,8}최종\s*종료일/u.test(question))
+    claims.push('merits_ruling');
+  if (/(?:누가|누구|어느\s*담당자).{0,18}(?:누락|실수|책임)|책임\s*소재/u.test(question)) claims.push('responsibility');
+  if (/자기\s*주식\s*보고서/u.test(question) && /실제.{0,8}첨부|첨부\s*(?:파일|목록|증빙)|다운로드/u.test(question))
+    claims.push('actual_treasury_attachment');
+  return claims;
+}
