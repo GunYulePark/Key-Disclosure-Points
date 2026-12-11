@@ -23,17 +23,47 @@ export type RevisionSnapshot = {
   items: FilingRevision[];
 };
 export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string};
+export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]};
 
 const receiptPattern = /^\d{14}$/;
 const digestPattern = /^[a-f\d]{64}$/;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const reviewIdPattern = /^[a-f\d-]{36}$/;
 const recordPrefix = "kdp.revision-review.v1.";
+const reviewPath = "#changes-revision-review";
 export const revisionCompanyNames = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 const object = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
 const string = (value: unknown): value is string => typeof value === "string";
-const date = (value: unknown): value is string => string(value) && datePattern.test(value);
+const date = (value: unknown): value is string => string(value) && datePattern.test(value) && Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().slice(0, 10) === value;
 const datetime = (value: unknown): value is string => string(value) && Number.isFinite(Date.parse(value));
+
+export function revisionReviewHref({receipt, asOf, company}: RevisionReviewLocation = {}) {
+  const parameters = new URLSearchParams();
+  if (asOf) parameters.set("asOf", asOf);
+  if (company) parameters.set("company", company);
+  const query = parameters.toString();
+  return reviewPath + (receipt ? "/" + receipt : "") + (query ? "?" + query : "");
+}
+
+export function revisionReviewLocation(hash: string): RevisionReviewLocation | "invalid" | undefined {
+  if (hash !== reviewPath && !hash.startsWith(reviewPath + "/") && !hash.startsWith(reviewPath + "?")) return;
+  const [path, query, ...rest] = hash.split("?");
+  const receipt = path.slice(reviewPath.length + 1) || undefined;
+  const parameters = new URLSearchParams(query);
+  const asOf = parameters.get("asOf") ?? undefined;
+  const company = parameters.get("company") ?? undefined;
+  if (rest.length || (path !== reviewPath && (!receipt || !receiptPattern.test(receipt))) ||
+      [...parameters].some(([key]) => (key !== "asOf" && key !== "company") || parameters.getAll(key).length !== 1) ||
+      (asOf !== undefined && !date(asOf)) || (company !== undefined && !Object.hasOwn(revisionCompanyNames, company))) return "invalid";
+  return {receipt, asOf, company: company as FilingRevision["company"] | undefined};
+}
+
+export function revisionSelection(snapshot: RevisionSnapshot, {receipt, asOf, company}: RevisionReviewLocation) {
+  const items = snapshot.items.filter(item => (!asOf || item.publishedOn <= asOf) && (!company || item.company === company));
+  const selected = receipt ? items.find(item => item.receipt === receipt) : items[0];
+  return {items, selected, historical: Boolean(asOf && asOf < snapshot.through)};
+}
 
 function officialUrl(value: unknown, receipt: string, pathname: string) {
   if (!string(value)) return false;

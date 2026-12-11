@@ -6,6 +6,7 @@ import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
 import {ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
+import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
 
@@ -108,6 +109,7 @@ function CkdTreasuryCorrectionList() {
           <td><div className="change-conflict-links">
             <a href={row.correction} target="_blank" rel="noreferrer">정정표 첨부 행</a>
             <a href={row.body} target="_blank" rel="noreferrer">본문 I.4</a>
+            {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref({receipt: row.receipt, company: "ckd"})}>이 접수 검토</a>}
           </div></td>
         </tr>)}</tbody>
       </table>
@@ -119,7 +121,7 @@ function CkdTreasuryCorrectionList() {
 export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const companyReview = hash === "#changes-treasury-three";
-  const revisionReview = Boolean(FilingRevisionReview && hash === "#changes-revision-review");
+  const revisionLocation = __KDP_CENTRAL_PREVIEW__ ? revisionReviewLocation(hash) : undefined;
   const selected = disclosureChanges.find(change => hash === `#changes-${change.id}`) ?? disclosureChanges[0];
   const stepCards = <ol className="change-steps">
     {selected.steps.map((step, index) => {
@@ -134,13 +136,13 @@ export default function DisclosureChanges() {
     })}
   </ol>;
   const topicLink = (change: typeof selected) => <a key={change.id} href={`#changes-${change.id}`}
-    aria-current={!companyReview && !revisionReview && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
+    aria-current={!companyReview && !revisionLocation && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
 
   return <div className="disclosure-changes">
     <nav className="change-topics" aria-label="공시 변경 사례 선택">
       <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
       {disclosureChanges.filter(change => !change.reference).map(topicLink)}
-      {FilingRevisionReview && <a href="#changes-revision-review" aria-current={revisionReview ? "page" : undefined}>최근 정정 검토</a>}
+      {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref()} aria-current={revisionLocation ? "page" : undefined}>최근 정정 검토</a>}
     </nav>
     <details className="change-reference" open={selected.reference || undefined}>
       <summary>타사 참고 사례</summary>
@@ -149,8 +151,8 @@ export default function DisclosureChanges() {
       </nav>
     </details>
 
-    {revisionReview && FilingRevisionReview ? <Suspense fallback={<p role="status">정정 검토 화면을 여는 중입니다.</p>}>
-      <FilingRevisionReview/>
+    {revisionLocation && FilingRevisionReview ? <Suspense fallback={<p role="status">정정 검토 화면을 여는 중입니다.</p>}>
+      <FilingRevisionReview location={revisionLocation}/>
     </Suspense> : companyReview ? <TreasuryCompanyReview/> : <article className="change-overview" key={selected.id} aria-labelledby="change-title">
       <header className="change-header">
         <div>
@@ -202,6 +204,9 @@ export default function DisclosureChanges() {
 
       <footer className="change-follow-up">
         <div><h3>담당자 확인</h3><p>{selected.followUp}</p></div>
+        {__KDP_CENTRAL_PREVIEW__ && selected.reviewReceipt && <a href={revisionReviewHref({receipt: selected.reviewReceipt})}>
+          이 정정 접수 검토<ArrowRight size={16} aria-hidden="true" />
+        </a>}
         <a href={selected.detailHref}>상세 검토 보기<ArrowRight size={16} aria-hidden="true" /></a>
       </footer>
     </article>}

@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {parseRevisionSnapshot, revisionCompanyNames, revisionNotes, saveRevisionNote,
-  type FilingRevision, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
+import {parseRevisionSnapshot, revisionCompanyNames, revisionNotes, revisionReviewHref, revisionSelection, saveRevisionNote,
+  type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import "./filing-revision-review.css";
 
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
@@ -18,15 +18,15 @@ function Original({title, original, noteLabel = "원문 발췌"}: {title: string
   }}/>;
 }
 
-function ReviewEntry({item, snapshot, stale}: {item: FilingRevision; snapshot: RevisionSnapshot; stale: boolean}) {
+function ReviewEntry({item, snapshot, stale, historical}: {item: FilingRevision; snapshot: RevisionSnapshot; stale: boolean; historical: boolean}) {
   const [notes, setNotes] = useState<ReviewNote[]>(() => readNotes(item.receipt));
   const current = notes.find(note => note.fingerprint === item.fingerprint);
   const [memo, setMemo] = useState(current?.memo ?? "");
   const [message, setMessage] = useState("");
   const needsSources = snapshot.failures.some(problem => problem.company === item.company &&
     (!problem.receipt || problem.receipt === item.receipt));
-  const mayConfirm = item.state === "ready" && !needsSources && !stale;
-  const label = current?.outcome === "confirmed" ? "원문 대조 완료"
+  const mayConfirm = item.state === "ready" && !needsSources && !stale && !historical;
+  const label = historical ? "조회일의 공시 원문" : current?.outcome === "confirmed" ? "원문 대조 완료"
     : current?.outcome === "follow_up" ? "추가 확인" : mayConfirm ? "검토 대기" : "원문 확인 필요";
 
   useEffect(() => {
@@ -36,7 +36,7 @@ function ReviewEntry({item, snapshot, stale}: {item: FilingRevision; snapshot: R
   }, [item.receipt]);
 
   function store(outcome: ReviewNote["outcome"]) {
-    if (outcome === "confirmed" && !mayConfirm) return;
+    if (historical || outcome === "confirmed" && !mayConfirm) return;
     try {
       saveRevisionNote(localStorage, item, snapshot, outcome, memo, new Date().toISOString());
       setNotes(revisionNotes(localStorage, item.receipt));
@@ -107,7 +107,8 @@ function ReviewEntry({item, snapshot, stale}: {item: FilingRevision; snapshot: R
     </div>
     {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
     {holdings && <p><a href="#changes-treasury-holdings">같은 정정본의 주식 종류와 교환권 행사 종료일 대조</a></p>}
-    <section className="revision-record" aria-label="담당자 확인 기록">
+    {historical ? <p className="chat-note"><a href={revisionReviewHref({company: item.company, receipt: item.receipt})}>
+      현재 조회 범위에서 이 접수의 검토 기록 열기</a></p> : <section className="revision-record" aria-label="담당자 확인 기록">
       <label htmlFor={currentId + "-memo"}>검토 메모</label>
       <textarea id={currentId + "-memo"} value={memo} maxLength={1000} rows={3}
         onChange={event => setMemo(event.target.value)}/>
@@ -125,7 +126,7 @@ function ReviewEntry({item, snapshot, stale}: {item: FilingRevision; snapshot: R
             {note.fingerprint !== item.fingerprint && "이전 근거 ·"}
             {note.outcome === "confirmed" ? " 원문 대조 완료" : " 추가 확인"}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
       </details>}
-    </section>
+    </section>}
   </article>;
 }
 
@@ -137,9 +138,8 @@ function readNotes(receipt: string) {
   }
 }
 
-export default function FilingRevisionReview() {
+export default function FilingRevisionReview({location}: {location: RevisionReviewLocation | "invalid"}) {
   const [refresh, setRefresh] = useState(0);
-  const [selectedReceipt, setSelectedReceipt] = useState("");
   const [result, setResult] = useState<{snapshot?: RevisionSnapshot; message?: string}>({});
   useEffect(() => {
     const stop = new AbortController();
@@ -156,7 +156,15 @@ export default function FilingRevisionReview() {
     return () => stop.abort();
   }, [refresh]);
   const {snapshot, message} = result;
-  const selected = snapshot?.items.find(item => item.receipt === selectedReceipt) ?? snapshot?.items[0];
+  const valid = location !== "invalid";
+  const {items, selected, historical} = valid && snapshot ? revisionSelection(snapshot, location) :
+    {items: [], selected: undefined, historical: false};
+  const requested = valid ? location.receipt : undefined;
+  const failures = valid && snapshot ? snapshot.failures.filter(problem => {
+    if (location.company && problem.company !== location.company) return false;
+    if (requested && problem.receipt && problem.receipt !== requested) return false;
+    return !location.asOf || !problem.receipt || problem.receipt.slice(0, 8) <= location.asOf.replaceAll("-", "");
+  }) : [];
   return <EvidencePreviewScope key={snapshot?.items.map(item => item.fingerprint).join("|")}>
     <section className="change-overview revision-review" aria-labelledby="revision-review-title">
       <header className="change-header">
@@ -165,29 +173,41 @@ export default function FilingRevisionReview() {
       </header>
       {message && <p role="status">{message}</p>}
       {!snapshot && !message && <p role="status">정정 검토 내역을 불러오는 중입니다.</p>}
-      {snapshot && <>
+      {!valid && <p role="status">접수번호와 조회 기준일의 형식을 확인하세요. <a href={revisionReviewHref()}>최근 정정 검토 전체 보기</a></p>}
+      {snapshot && valid && <>
         <p>공시 조회 <time dateTime={snapshot.start}>{snapshot.start}</time> ~ <time dateTime={snapshot.through}>{snapshot.through}</time>
-          {" · 발견한 기재정정 "}{snapshot.listedCorrections}건</p>
-        {!!snapshot.failures.length && <aside className="revision-unavailable" aria-label="원문을 확인하지 못한 공시">
+          {!location.asOf && !location.company && ` · 발견한 기재정정 ${snapshot.listedCorrections}건`}</p>
+        {location.asOf && <p>선택한 조회 기준일 <time dateTime={location.asOf}>{location.asOf}</time></p>}
+        {location.company && <p>제출회사 {revisionCompanyNames[location.company]}</p>}
+        {location.asOf && location.asOf > snapshot.through && <p role="status">선택한 날짜까지 확인한 공시 목록이 없습니다.</p>}
+        {!!failures.length && <aside className="revision-unavailable" aria-label="원문을 확인하지 못한 공시">
           <p>일부 공시의 원문을 확인하지 못했습니다.</p>
-          <ul>{snapshot.failures.map((problem, index) =>
+          <ul>{failures.map((problem, index) =>
             <li key={problem.receipt ?? problem.company + index}>
               {revisionCompanyNames[problem.company as keyof typeof revisionCompanyNames]}{" "}
               {problem.receipt ? `접수 ${problem.receipt}` : "공시 목록"}
             </li>)}</ul>
         </aside>}
-        {selected && <>
+        {items.length > 0 && <>
           <label className="revision-select">검토할 접수
-            <select value={selected.receipt} onChange={event => setSelectedReceipt(event.target.value)}>
-              {snapshot.items.map(item => <option key={item.receipt} value={item.receipt}>
+            <select value={selected?.receipt ?? ""} onChange={event => {
+              if (event.target.value) window.location.hash = revisionReviewHref({...location, receipt: event.target.value});
+            }}>
+              {!selected && <option value="" disabled>검토할 접수를 선택하세요</option>}
+              {items.map(item => <option key={item.receipt} value={item.receipt}>
                 {revisionCompanyNames[item.company]} · {item.publishedOn} · {item.receipt}
               </option>)}
             </select>
           </label>
-          <ReviewEntry key={selected.receipt + selected.fingerprint}
-            item={selected} snapshot={snapshot} stale={Boolean(message)}/>
         </>}
-        {!snapshot.items.length && !snapshot.failures.length && <p>조회 범위에서 발견한 기재정정이 없습니다.</p>}
+        {requested && !selected && <p role="status">미확인 · 접수 {requested}의 원문을 지정한 범위에서 찾지 못했습니다.
+          {historical && <> <a href={revisionReviewHref({receipt: requested, company: location.company})}>현재 조회 범위 확인</a></>}
+        </p>}
+        {selected && <>
+          <ReviewEntry key={selected.receipt + selected.fingerprint}
+            item={selected} snapshot={snapshot} stale={Boolean(message) || Boolean(location.asOf && location.asOf > snapshot.through)} historical={historical}/>
+        </>}
+        {!requested && !items.length && !failures.length && <p>선택한 범위에서 열 수 있는 정정 공시가 없습니다.</p>}
       </>}
     </section>
   </EvidencePreviewScope>;

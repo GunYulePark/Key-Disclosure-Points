@@ -10,6 +10,7 @@ import { dartRowBelongsTo } from "./correction-reference-cases";
 import { DividendVersionTable } from "./DividendVersionTable";
 import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
+import {revisionReviewHref} from "./revision-review";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -421,6 +422,11 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       </div>
       {scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected[0] && <CorrectionComparisonTable filing={selected[0]}/>}
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
+      {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
+        !scope.externalCompanies.length && scope.receipts.length === 1 && /정정|누락|첨부/u.test(question) &&
+        <p className="chat-note"><a href={revisionReviewHref({receipt: scope.receipts[0],
+          ...(dated && {asOf: cutoff.date}), ...(scope.companies.length === 1 && {company: scope.companies[0]})})}>
+          접수 {scope.receipts[0]}의 정정 원문과 검토 기록 열기</a></p>}
       {scope.treasuryGroupPeriod && scope.treasuryGroupThrough && !dateError && <section className="chat-answer-body" aria-label="회사별 자기주식과 첨부 비교">
         <TreasuryCompanyTable period={scope.treasuryGroupPeriod} through={scope.treasuryGroupThrough}
           companies={scope.companies.map(id => chatCompanies[id])}/>

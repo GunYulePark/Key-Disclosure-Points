@@ -24,6 +24,7 @@ type DisclosureChange = {
   comparison?: FilingComparison;
   tasks?: ChangeStep[];
   conflictReceipt?: string;
+  reviewReceipt?: string;
   followUp: string;
   detailHref: string;
 };
@@ -258,6 +259,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     title: "자기주식보고서 첨부 후 본문 두 항목 대조",
     status: "첨부 반영 · 본문 정정 검토",
     conflictReceipt: "20261012000414",
+    reviewReceipt: "20261012000414",
     notices: treasuryNotices,
     comparison: {
       editions: ["8.14 최초 반기보고서", "10.12 반기 정정본"],
@@ -358,6 +360,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     status: "집행정지 인용 · 본안 결과 미확인",
     event: true,
     kyongboEvent: "suspension",
+    reviewReceipt: "20260930000336",
     comparison: {
       editions: ["8.31 직전 정정", "9.30 정정"],
       rows: [

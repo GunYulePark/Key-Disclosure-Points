@@ -5,7 +5,7 @@ import {build} from "esbuild";
 const {outputFiles} = await build({
   entryPoints: ["src/revision-review.ts"], bundle: true, write: false, platform: "node", format: "esm",
 });
-const {parseRevisionSnapshot, revisionNotes, saveRevisionNote} = await import(
+const {parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection, saveRevisionNote} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -53,6 +53,22 @@ test("rejects a correction marked verified when the original is borrowed from an
   const wrong = report();
   wrong.items[0].evidence.changes[0].initialBody.url = proof(current).url;
   assert.throws(() => parseRevisionSnapshot(wrong), /invalid_revision_snapshot/);
+});
+
+test("an exact review link preserves its issuer and cutoff and never substitutes another receipt", () => {
+  const snapshot = parseRevisionSnapshot(report());
+  const request = {receipt:current, company:"ckd", asOf:"2026-11-16"};
+  const route = revisionReviewLocation(revisionReviewHref(request));
+  assert.deepEqual(route, request);
+  const allowed = revisionSelection(snapshot, route);
+  assert.equal(allowed.selected.receipt, current);
+  assert.equal(allowed.historical, true);
+  assert.equal(revisionSelection(snapshot, {...route, asOf:"2026-11-15"}).selected, undefined);
+  assert.equal(revisionSelection(snapshot, {...route, company:"hold"}).selected, undefined);
+  assert.equal(revisionSelection(snapshot, {...route, receipt:first}).selected, undefined);
+  assert.equal(revisionSelection(snapshot, {}).selected.receipt, current);
+  assert.equal(revisionReviewLocation(revisionReviewHref({...request, asOf:"2026-02-30"})), "invalid");
+  assert.equal(revisionReviewLocation(revisionReviewHref(request) + "&company=kb"), "invalid");
 });
 
 test("confirmation records survive rereads and bind to the evidence fingerprint", () => {
