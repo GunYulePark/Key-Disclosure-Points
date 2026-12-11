@@ -20,6 +20,7 @@ import {governanceEvidenceThrough, governanceFiling, governanceFilingDetails, go
 import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-ratio";
 import {compensationCheckedThrough, compensationDetails, compensationRuleDetails, compensationRuleSources} from "./compensation-review";
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
+import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
 
 export type DisclosureDecision = {
   title: string;
@@ -283,6 +284,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.krxMarketReview) return krxMarketDecision(query);
+  if (query.ckd510Filing) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    const asOf = query.cutoff.state === "dated" ? query.cutoff.date : ckd510ReviewedThrough;
+    return {level: "review", evidenceIds: [], ...ckd510FilingDecision(query.cutoff.text, query.companies,
+      query.externalCompanies, asOf, query.receipts)};
+  }
   if (query.treasuryTransition) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
     const asOf = query.cutoff.state === "dated" ? query.cutoff.date : treasuryTransitionThrough;

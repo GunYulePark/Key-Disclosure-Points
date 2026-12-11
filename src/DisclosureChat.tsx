@@ -30,6 +30,7 @@ const sourceLinks = {
 };
 const example = "CKD-510 마일스톤 300억 원을 받으면 공시해야 하나요?";
 const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하나요?", "2026년 8월 14일 기준으로 종근당홀딩스 반기 자기주식보고서가 첨부됐나요?", "종근당홀딩스 배당기준일을 바꿔야 하나요?", "경보제약 지배구조 핵심지표 O/X는?", example,
+  "2025년 5월 22일 기준 종근당 CKD-510 마일스톤의 실제 입금일을 확인할 수 있나요?",
   "2026-09-30 기준 경보제약 영업정지 정정 이력을 보여줘",
   "경보제약 20260202800827 정정표와 본문 투자금액을 대조해줘",
   "2026-10-12 기준 세 회사의 2026년 반기 자기주식보고서 첨부를 비교해줘",
@@ -419,7 +420,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const treasuryTrace = !scope.treasuryTransition && !scope.externalCompanies.length && (scope.companies.length > 0 || scope.treasuryGroupLookup) &&
     (scope.topics.has("treasury") || scope.topics.has("treasury-disposal") || /교환권|교환\s*사채/u.test(question));
   const revisionTrace = !scope.externalCompanies.length && scope.receipts.length === 1 &&
-    !scope.treasuryExercise && !scope.treasuryRatio && !scope.treasuryTransition && !scope.annualDividend && /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);
+    !scope.treasuryExercise && !scope.treasuryRatio && !scope.treasuryTransition && !scope.annualDividend && !scope.ckd510Filing &&
+    /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);
   const traceIssuer = scope.companies.length === 1 ? chatCompanies[scope.companies[0]] : undefined;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));
@@ -445,7 +447,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
-            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.compensation)}/>}
+            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.compensation || scope.ckd510Filing)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
             onClick={() => onSelectReceipt(row.receipt)}>{row.publishedOn} · {row.receipt}</button>)}
@@ -506,7 +508,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition ||
-    scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.compensation);
+    scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.compensation || scope?.ckd510Filing);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

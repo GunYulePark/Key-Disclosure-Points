@@ -27,6 +27,7 @@ import {governancePreparationQuestion} from "./governance-preparation";
 import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
+import {asksForCkd510Filings} from "./ckd510-filing-review";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -241,6 +242,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const treasuryRatio = !referenceCorrectionLookup && !treasuryExercise && asksForDeemedRatio(cutoff.text);
   const compensation = !referenceCorrectionLookup && compensationQuestion(cutoff.text);
   const treasuryTransition = !referenceCorrectionLookup && !correctionConflictLookup && asksForTreasuryTransition(cutoff.text);
+  const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
   return {companies: annualDividend || agmCharter || agmVotes || treasuryTransition ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
@@ -249,7 +251,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     correctionIssuer, pairedKyongboEvent, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition,
-    krxMarketReview, agmVotes, governancePreparation, compensation,
+    krxMarketReview, agmVotes, governancePreparation, compensation, ckd510Filing,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -453,7 +455,7 @@ export function correctionReceiptEvidence(query: ReturnType<typeof chatQuery>, r
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []): ChatEvidence[] {
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
-  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation ||
+  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing ||
       query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);

@@ -3,6 +3,7 @@ import {EvidencePreviewScope, EvidenceToggle} from './EvidencePreview';
 import reviews from './rule-reviews.json';
 import bioGuide from './bio-december-guide.json';
 import FormRevisionReview from './FormRevisionReview';
+import Ckd510FilingReview from './Ckd510FilingReview';
 
 const companies = new Map(reviews.flatMap(review => review.companies.map(company => [company.id, company] as const)));
 
@@ -38,6 +39,7 @@ function KrxBioReview({company, compact}: {company: string; compact: boolean}) {
         </article>;
       })}
     </div>
+    {(company === 'all' || company === 'ckd') && <Ckd510FilingReview/>}
     <details open={!compact}>
       <summary>12월 개정사항 {bioGuide.checks.length}개</summary>
       <div className="change-grid">

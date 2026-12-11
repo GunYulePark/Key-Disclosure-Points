@@ -1,0 +1,95 @@
+{
+  "checkedThrough": "2026-12-12",
+  "filings": [
+    {
+      "companyId": "ckd",
+      "receipt": "20231106800224",
+      "role": "contract",
+      "periodEnd": null,
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20231106800224&dcmNo=9483150&eleId=0&offset=0&length=0&dtd=HTML",
+      "title": "종근당/투자판단관련주요경영사항/2023.11.06",
+      "mainSha256": "4b2aeaa6ddd87f017d7eba02ed600cd949d9e35faa529496654143fff827b4ae",
+      "sha256": "6892033679196e4b8e35993ad1fd57656660a62cb00e5a3baa502cc80f1fc590"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20250515001363",
+      "role": "periodic",
+      "periodEnd": "2025-03-31",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250515001363&dcmNo=10644373&eleId=15&offset=210109&length=124018&dtd=dart4.xsd",
+      "title": "종근당/분기보고서/2025.05.15",
+      "mainSha256": "60870abc00d57664878b7cffc88107e990ef635285360d00256e3cb10795a63c",
+      "sha256": "fade4f696a80228ce8f063f6fa515b21f5d48bf73dd634e0d2a09c2941110a09"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20250522800261",
+      "role": "invoice",
+      "periodEnd": null,
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250522800261&dcmNo=10655815&eleId=0&offset=0&length=0&dtd=HTML",
+      "title": "종근당/기타경영사항(자율공시)/2025.05.22",
+      "mainSha256": "cef9bd0a8d8c2e17d3fd4c48210869f4091156c94d9986ed3cee7b1436bbdf97",
+      "sha256": "b95fada3a9e034b3c15f4d246fbfd20b7da626d9edd71ca91329ab8a6109d567"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20250814002097",
+      "role": "periodic",
+      "periodEnd": "2025-06-30",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250814002097&dcmNo=10766846&eleId=15&offset=210166&length=128890&dtd=dart4.xsd",
+      "title": "종근당/반기보고서/2025.08.14",
+      "mainSha256": "3aa2552cffc9eaf86eb2ce16beb7853cc8a88a6c15ad20c90909eb29df422736",
+      "sha256": "295441c06d14ec91ff185b54ddc63c76f5efeaff0018a3a8fbcfbe099939a34c"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20251114001538",
+      "role": "periodic",
+      "periodEnd": "2025-09-30",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251114001538&dcmNo=10880856&eleId=15&offset=214333&length=141126&dtd=dart4.xsd",
+      "title": "종근당/분기보고서/2025.11.14",
+      "mainSha256": "d8b2c12f40f058de09150dba0e87ceb6993021be175c75dc81a299d61243cbdc",
+      "sha256": "0a4a15d5babb0bee2b603970b81bd4c261fd32590f60d6807e3883c3474c4e0f"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20260318001376",
+      "role": "periodic",
+      "periodEnd": "2025-12-31",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=15&offset=223930&length=157190&dtd=dart4.xsd",
+      "title": "종근당/사업보고서/2026.03.18",
+      "mainSha256": "040f44949795795f753c6c81c01889a738f9b12adb7002aedae722e90874c3b1",
+      "sha256": "650355f040e4e9ae079fa8b42cc70be09ba2ee042c16aa47d0ec0e7e4ac8906e"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20261116001990",
+      "role": "periodic",
+      "periodEnd": "2026-09-30",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=15&offset=252065&length=163242&dtd=dart4.xsd",
+      "title": "종근당/분기보고서/2026.11.16",
+      "mainSha256": "bb1754b5c4a171d87eb2d9105e6c143afc23cc3600751d8c88ea074f24953e93",
+      "sha256": "e2a58e94a62c04ba7f0049a8f303e5eabceb4a7b01d8adbd99f931137fe75097"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20261116002243",
+      "role": "periodic",
+      "periodEnd": "2026-09-30",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=17&offset=274968&length=163242&dtd=dart4.xsd",
+      "title": "종근당/분기보고서/2026.11.16",
+      "mainSha256": "f114e5148213e1efa15e72b53bde89b665a9b4c32d5847814ced512e85cf7a65",
+      "sha256": "e2a58e94a62c04ba7f0049a8f303e5eabceb4a7b01d8adbd99f931137fe75097"
+    },
+    {
+      "companyId": "hold",
+      "receipt": "20261116002123",
+      "role": "periodic",
+      "periodEnd": "2026-09-30",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=15&offset=427079&length=499938&dtd=dart4.xsd",
+      "title": "종근당홀딩스/분기보고서/2026.11.16",
+      "mainSha256": "7c6ae44a71b8afa241e9df0b88eb5d111005dfc53ce1d77b393fea09e0a1070c",
+      "sha256": "cfe16f5a031c4e136c2abdd36c758163665753efd2af940256028d114c429e71"
+    }
+  ]
+}

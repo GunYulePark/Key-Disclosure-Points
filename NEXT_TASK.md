@@ -4,6 +4,8 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
+[CKD-510 청구서·수취금액 대조](http://127.0.0.1:4188/Key-Disclosure-Points/#rules-bio-ckd510)에서 조회일을 2025-05-22, 2025-08-14, 2025-11-14로 바꿔 본문과 주석을 확인한다. 챗봇에서 2026년 3분기 접수 `20261116001990`, `20261116002243`를 각각 또는 함께 요청할 수 있다. Chrome 원문 행 강조 검증을 마친 뒤 작성용 검산과 사례 검색을 이어 간다. [원문 검증 명령](RAG_DESIGN.md#종근당-ckd-510-청구서와-공시-수취액)
+
 [기업공시서식 판본과 변경 조문](http://127.0.0.1:4188/Key-Disclosure-Points/#rules-form-revisions)에서 공지일, 시행일, 신구 PDF와 관련 검토를 비교한다. 로컬에서 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 새로 고친다. 승인된 조문 대조 외의 새 공지는 영향 미확인으로 표시한다. [재현과 검증 범위](RAG_DESIGN.md#금감원-공시서식-판본과-검토-영향)
 
 근거를 변경할 때 실제 검색과 답변 회귀 평가는 `node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.json 4187 .local/public-review-evaluation/verified-baseline.json`으로 실행한다. 명령은 같은 PC에 보관한 질문과 기준선이 있을 때 사용한다. 다른 PC에서는 공개 원문으로 작성한 평가 목록을 해당 PC의 `.local`에 둔다. [입력 형식과 지표](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)

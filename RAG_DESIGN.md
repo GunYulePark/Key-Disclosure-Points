@@ -82,6 +82,18 @@ $release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json 
 
 같은 명령으로 배당 절 3개와 각주를 함께 복원한다. 빈 캐시에서 13개 메인, 보수 절 13개, 배당 절 3개를 다시 받아 동일한 스냅샷 SHA-256 `a417c7b087642cbb548fd69eb4b4adb6a84edf0a5b18501b949d6ca192cb6655`를 확인했다. 고정 질문 12개의 조회일·회사·연도·접수·산식과 원문 인용을 검증했고 Chrome에서 경보제약 반기 종가 각주와 사업보고서 배당 행의 강조 위치를 확인했다. 검산 경로에서 외부 모델 호출은 0건이다.
 
+## 종근당 CKD-510 청구서와 공시 수취액
+
+2023년 최초 계약의 총액은 USD 1,305,000,000, 계약금 USD 80,000,000, 조건부 마일스톤 USD 1,225,000,000이다. 로열티는 별도다. 공개일 기준으로 2025년 5월 22일의 수령 예정 본문과 청구서 발행일, 8월 14일 반기의 수취금액 표, 11월 14일 3분기의 수취일·환율 주석을 따로 인용한다. 이후 보고서가 ‘마일스톤 수취일(2025.05.22)’이라 기재한 점을 표시하고 실제 입금일은 미확인으로 둔다. [최초 계약](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231106800224) · [청구 관련 자율공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250522800261) · [반기 계약 절](https://dart.fss.or.kr/report/viewer.do?rcpNo=20250814002097&dcmNo=10766846&eleId=15&offset=210166&length=128890&dtd=dart4.xsd)
+
+2026년 3분기 최초본·정정본의 주요계약 절은 같은 해시이고, 각 접수의 개별 위치를 인용한다. 홀딩스가 제출한 연결 보고서는 종속회사 종근당의 계약으로 표시한다. 공개 수취액 소계는 한 보고서의 수취금액 행에서 중복을 제거한 USD 85,000,000이다. 다른 수취액은 미확인이다.
+
+```powershell
+.venv\Scripts\python.exe -X utf8 scripts/ckd510_filing_evidence.py --cache .local/ckd510/official --output .local/ckd510/verified.json --refresh
+```
+
+메인과 계약 절을 빈 캐시에 다시 내려받아 SHA-256 `057a03e1635203fb6cf34a451731c1b5105e7824e4b3edb2f555c954d7dc2ace`인 동일 스냅샷을 생성했다. 실제 원문에서 조건을 정한 질문 12개를 검증했으며, 별도의 단일 가정 금액 검산 테스트를 유지했다. 원문 발췌 XPath는 생성 단계에서 확인했다. [DART 판본·절 명세](research/ckd510-filing-sources.json)
+
 ## 금감원 공시서식 판본과 검토 영향
 
 9월 30일, 11월 13일, 12월 9일 시행본에서 조문 제목으로 섹션을 나누고 PDF 줄바꿈·페이지 번호를 제외한 텍스트 해시를 대조했다. 11월에는 제2-1-3조 공모가격 결정, 12월에는 제12-2-1조 합병 등 가액·비율이 변경됐다. 제3-4-2조 자기주식, 제7-3-6조 주총 의사록, 제9-2-1조 임원 보수는 선택한 세 본문의 조문이 일치했다. 검증 범위는 이 5개 조문이다. [9월 공지 450](https://dart.fss.or.kr/info/selectGuide.do?seqno=450) · [11월 공지 452](https://dart.fss.or.kr/info/selectGuide.do?seqno=452) · [12월 공지 453](https://dart.fss.or.kr/info/selectGuide.do?seqno=453)
