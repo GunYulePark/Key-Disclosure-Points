@@ -30,6 +30,15 @@ test("the filing cutoff and dividend fiscal year are independent", () => {
   assert.match(wrongPeriod.decision.title, /미확인/u);
 });
 
+test("approval before the meeting opens the original filing's condition", () => {
+  const result = review("종근당 2025년 결산 현금배당 주주총회 승인, 2026-03-11 조회 기준");
+  const approval = result.row("주총 승인");
+  assert.match(approval.text, /승인 전/u);
+  const url = new URL(approval.source.url);
+  assert.equal(url.searchParams.get("rcpNo"), "20260311800880");
+  assert.match(decodeURIComponent(url.hash), /주주총회 승인과정에서 변경될 수 있습니다/u);
+});
+
 test("the dividend record date and voting record date have separate provenances", () => {
   const result = review("종근당홀딩스 제71기 결산배당의 기준일과 의결권 행사 기준일");
   assert.notEqual(result.row("배당기준일").text, result.row("의결권 행사 기준일").text);

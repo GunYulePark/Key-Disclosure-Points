@@ -173,6 +173,8 @@ def anchor_for(rows, selected, key):
         candidates = [cells[2]]
     elif key in {"recordDate", "voteDate", "meetingDate"}:
         candidates = [cells[-1], cells[0]]
+    elif key in {"recordNotice", "pendingApproval", "priorNotice"}:
+        candidates = [excerpt_for(key, cells), cells[0], cells[-1]]
     else:
         candidates = [cells[0], cells[-1]]
     return next((candidate for candidate in candidates if 4 <= len(candidate) <= 140 and sum(

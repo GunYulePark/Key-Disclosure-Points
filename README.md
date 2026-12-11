@@ -23,6 +23,8 @@ npm run preview -- --dev-preview
 
 [공시 변경 사례](http://127.0.0.1:4175/Key-Disclosure-Points/#changes) · [공시 검토실](http://127.0.0.1:4175/Key-Disclosure-Points/#chat) · [유료 GPT 비교 결과](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교) · [공개 원문 복원](HOME_PC_HANDOFF.md#세-회사의-공개-사례-원문-복원)
 
+세 회사의 실제 결산배당 질문 4개로 파일 없이 웹을 검색한 유료 ChatGPT Pro와 검토실을 비교했습니다. 업무상 확인 항목은 두 쪽 모두 16개를 맞혔습니다. 그중 답변이 사용한 공식 근거는 12개와 16개였으며, 검토실에서는 16개 모두 해당 DART 행을 바로 열 수 있었습니다. [채점 기준과 공식 원문](RAG_DESIGN.md#일반-유료-chatgpt의-파일-없는-결산배당-검색)
+
 ## 현재 자료
 
 - 기준일: **2026.10.16**. 실시간 수집 결과가 아닙니다.
