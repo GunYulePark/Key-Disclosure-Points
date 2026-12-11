@@ -740,6 +740,20 @@ API 입력은 Gemini가 정리할 검토 항목과 그 항목에 연결된 공�
 
 평가 명령은 `node scripts/merger-rag/evaluate.mjs .local/merger-rag/questions.json`이다. 파일은 평가 레코드 배열이며 `input`의 `question`, `eventDate`, `affiliated`, `whollyOwnedNoShares`와 예상 `status`를 지정한다. 정상 검색의 예상 판본 `era`와 근거 ID 목록 `evidence`도 기록한다. 승인 평가 정답 파일과 개별 결과는 Git에 추가하지 않는다.
 
+## 종근당 별도 결산과 전자주총 준비 시점
+
+종근당 제13기 사업보고서의 별도 재무상태표에 2025.12.31 자산총계 1,786,937,713,807원이 기재됐다. 2026.03.26 정기주총 결과에서 재무제표 승인을 확인했다. 2026.09.30 별도 자산총계는 1,861,633,663,043원이며 결산 준비의 참고 수치다. 2026년 말 결산액과 승인일은 확인 범위에서 미확인이다. [사업보고서 별도 재무상태표](https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm#toc_21) · [정기주총 결과](https://kind.krx.co.kr/external/2026/03/26/001137/20260326002996/91482.htm) · [3분기보고서 별도 재무상태표](https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_22)
+
+법무부는 2026.11.25 공지한 가이드라인에서 별도 재무제표와 결산 승인일을 기준으로 삼도록 안내한다. 종근당이 2026년 결산에서 처음 2조원 이상이 된다고 가정하면 그 결산을 승인한 정기주총 이후 첫 임시 또는 정기주총을 준비 대상으로 표시한다. Chrome에서 1,999,999,999,999원, 2,000,000,000,000원과 가정한 승인일 2027.03.26을 입력해 미달·승인일 확인·첫 주총 적용을 대조했다. 전자주총과 감사위원회·이사회 관련 조항의 검토는 각 근거에 따른다. [가이드 공지](https://www.moj.go.kr/bbs/moj/495/612621/artclView.do) · [가이드 PDF 8쪽](https://www.moj.go.kr/bbs/moj/495/502356/download.do#page=8) · [상법 시행령 제42조의2](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288205&efYd=20270101&joNo=004202&urlMode=lsInfoP)
+
+파싱에는 별도 재무상태표 구역, 보고기간, 원 단위, 현재기·비교기 열을 함께 검증한다. 공식 KIND에서 최초 결산과 3분기 비교열의 동일한 2025년 말 값이 일치했다. 로컬 PostgreSQL에서 재조회한 2조원과의 차이는 2025년 말 213,062,286,193원, 2026년 3분기 138,366,336,957원이다.
+
+```powershell
+$evalRoot = '.local/correction-conflict-2026-12-11'
+.\.local\rag-parser-pilot\docling-env\Scripts\python.exe -X utf8 scripts/check_asset_evidence.py "$evalRoot/ckd-kind-asset-manifest.json" --cache "$evalRoot/pinned-html" --out "$evalRoot/ckd-kind-asset-verified.json"
+node scripts/merger-rag/check-asset-sql.mjs "$evalRoot/ckd-kind-asset-verified.json"
+```
+
 ## 세 회사 공시의 로컬 검색 평가
 
 종근당·종근당홀딩스·경보제약의 2026년 반기·3분기, 시설투자 및 영업정지 원문 22개 판본을 사용했다. 정정표의 긴 행은 정정 전·후를 각 열 제목, 항목명, 행·셀 XPath와 함께 보존했다. 주식 총수 표의 기준일·단위·열 제목은 수치와 한 청크에 붙였다. 행이나 셀을 전부 찾고 필요한 문맥까지 보존한 경우는 고정 길이 55/57, 구조 기반 57/57이었다.

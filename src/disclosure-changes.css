@@ -94,6 +94,15 @@
 .change-filing-pairs small, .change-filing-pairs td a { display: block; margin-top: 3px; }
 .change-filing-pairs td a { color: var(--change-deep); text-decoration: underline; }
 
+.change-asset-table table { min-width: 580px; }
+.change-asset-table small { display: block; margin-top: 3px; font-weight: 400; }
+.change-asset-note { font-size: 13px; color: var(--change-muted); margin: 10px 0; }
+.change-asset-scenario { padding: 10px 12px; border: 1px solid var(--change-border); border-radius: 7px; }
+.change-asset-scenario summary { font-size: 14px; color: var(--change-deep); font-weight: 700; cursor: pointer; }
+.change-asset-scenario .change-review-fields { margin: 10px 0; }
+.change-asset-scenario p, .change-asset-scenario a { font-size: 13px; }
+.change-asset-scenario a { color: var(--change-deep); text-decoration: underline; }
+
 .change-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -4,7 +4,7 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
-경보제약 정정 사례, 세 회사 자기주식 비교, 구조 청킹·검색 평가 및 유료 ChatGPT의 질문만 사용한 비교를 검증했다. `node --test tests/disclosure-cutoff.test.mjs tests/disclosure-query-scope.test.mjs`로 판본·조회일·원문 행과 검색 범위를 확인한다. 이어서 종근당 자산 2조원 사례에서 결산 원문과 주총 준비 증빙을 연결한다. [경보제약 정정 판본](RAG_DESIGN.md#경보제약-시설투자와-영업정지의-정정-이력) · [유료 GPT 비교](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교)
+경보제약 정정 사례, 세 회사 자기주식 비교, 구조 청킹·검색 평가, 유료 ChatGPT 비교와 종근당 자산 2조원 사례를 검증했다. `node --test tests/disclosure-cutoff.test.mjs tests/disclosure-query-scope.test.mjs`로 판본·조회일·원문 행과 검색 범위를 확인한다. 다음 검증은 종근당 10월 22일의 세 접수에서 DART 직접 링크와 KIND 대체 원문이 같은 판본을 가리키는지 확인한다. [유료 GPT 비교](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교) · [종근당 자산 적용](RAG_DESIGN.md#종근당-별도-결산과-전자주총-준비-시점)
 
 ## 다른 PC에서 시작할 때
 

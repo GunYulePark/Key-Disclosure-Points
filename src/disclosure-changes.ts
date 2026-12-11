@@ -1,5 +1,5 @@
-import preparation from "./company-preparation.json";
 import {kbInvestment, kbSuspension, type KyongboEvent} from "./kyongbo-filings";
+import {ckdAssetReview} from "./ckd-asset-review";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -26,7 +26,6 @@ function evidence(label: string, location: string, excerpt: string, url: string)
   return { label, location, excerpt, url };
 }
 
-const ckdAssets = preparation.companies.find(company => company.id === "ckd")!;
 const treasuryForm = evidence("금감원 개정 신구조문대비표", "PDF 7쪽 · 제3-4-2조 작성지침",
   "작성기준일까지 교환 청구되지 않은 자기주식이 있는 경우 보유현황에 포함하되 별도의 행으로 기재하고",
   "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3#page=7");
@@ -95,7 +94,7 @@ const meetingDecree = evidence("상법 시행령", "제42조의2 · 2027.01.01 �
   "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20270101&joNo=004202&lsiSeq=288205&urlMode=lsInfoP");
 const meetingGuide = evidence("법무부 전자주주총회 가이드라인", "2026.11.25 공개 · PDF 8쪽 · 의무개최 대상 판단",
   "자산총액 2조원은 상장회사 별도(개별) 재무제표를 기준으로 한다.",
-  "https://www.immigration.go.kr/bbs/moj/182/502351/download.do#page=8");
+  ckdAssetReview.guide);
 const meetingTiming = evidence("법무부 전자주주총회 가이드라인", "PDF 8쪽 · 최초 적용 주주총회",
   "그 이후 개최되는 임시주주총회 또는 차기 정기주주총회부터 위 의무가 적용된다고 봄이 상당하다.",
   meetingGuide.url);
@@ -142,6 +141,12 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     company: "종근당 · 결산과 주주총회 준비",
     title: "자산 2조원 도달 시 주총·이사회 준비",
     status: "도달 시나리오",
+    notices: [
+      {date: "2026-11-25", title: "법무부 실무 가이드 공개", detail: "대상 회사 판단에 쓰는 별도 재무제표와 결산 승인 시점을 안내했다.",
+        evidence: [evidence("법무부 가이드 공개", "2026.11.25 · 가이드라인 공지", "법무부 「전자주주총회의 원활한 개최 및 운영을 위한 가이드라인」을 배포합니다.",
+          ckdAssetReview.guideNotice), meetingGuide, meetingTiming]},
+      {date: "2027-01-01", title: "전자주총 제도 시행", detail: "최근 사업연도 말 자산총액 2조원 이상 상장회사의 의무 개최 기준이 시행된다.", evidence: [meetingDecree]},
+    ],
     steps: [
       {
         title: "어떤 결산 수치로 판단할까",
@@ -155,11 +160,13 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       },
       {
         title: "확인한 별도 수치는 2조원 미만",
-        detail: "2025년 말 약 1조 7,869억원, 2026년 3분기 약 1조 8,616억원이다. 2026년 결산과 승인일은 후속 확인한다.",
-        evidence: [evidence("DART 종근당 사업보고서", "2025년 말 · 별도 재무상태표 · 단위 원",
-          "자산총계 1,786,937,713,807", ckdAssets.annualSeparateSource),
-        evidence("DART 종근당 3분기보고서", "2026년 3분기 · 요약별도재무정보 · 단위 백만원",
-          "자산총계 1,861,634 1,786,938 1,430,387", ckdAssets.source)],
+        detail: "2025년 말 별도 자산은 1,786,937,713,807원이며 정기주총에서 2026.03.26에 승인됐다. 2026년 3분기 별도 자산은 1,861,633,663,043원이다.",
+        evidence: [evidence("KIND 종근당 사업보고서", "2025년 말 · 4-1. 별도 재무상태표 · 단위 원",
+          "자산총계 1,786,937,713,807", ckdAssetReview.annual.url),
+        evidence("KIND 종근당 정기주주총회결과", "2026.03.26 · 1. 재무제표",
+          "1. 재무제표 승인", ckdAssetReview.approval.url),
+        evidence("KIND 종근당 3분기보고서", "2026년 3분기 · 4-1. 별도 재무상태표 · 단위 원",
+          "자산총계 1,861,633,663,043", ckdAssetReview.quarter.url)],
       },
       {
         title: "정관·소집공고·선임 안건 점검",

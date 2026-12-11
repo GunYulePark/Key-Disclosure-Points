@@ -1,4 +1,4 @@
-"""Verify asset evidence from fixed DART sections and write only the checked cells."""
+"""Verify asset evidence from fixed official filing sections and write their checked cells."""
 from __future__ import annotations
 
 import argparse
@@ -6,12 +6,13 @@ from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from hashlib import sha256
 import json
+import re
 from urllib.parse import parse_qs, urlsplit
 
 from case_followup import asset_rows, reported_threshold
 from case_pack import compact
 from check_rag_parsing import local_path
-from collector import COMPANIES, decode, fetch
+from collector import COMPANIES, decode, fetch, validate_url
 
 
 SECTION_SCOPE = {
@@ -20,6 +21,7 @@ SECTION_SCOPE = {
     ('summary', '나.요약재무정보'): 'separate',
     ('summary', '가.요약연결재무정보'): 'consolidated',
 }
+ASSET_HOSTS = {'dart.fss.or.kr', 'kind.krx.co.kr'}
 
 
 def text(node):
@@ -33,12 +35,26 @@ def node_at(root, path):
     return found[0]
 
 
+def source_receipt(url):
+    validate_url(url, ASSET_HOSTS)
+    location = urlsplit(url)
+    if location.hostname == 'kind.krx.co.kr':
+        match = re.fullmatch(r'/external/(\d{4})/(\d{2})/(\d{2})/(\d{6})/\d{14}/1101[123]\.htm', location.path)
+        if not location.query and match:
+            return ''.join(match.groups())
+    else:
+        ids = parse_qs(location.query).get('rcpNo', [])
+        if location.path == '/report/viewer.do' and len(ids) == 1 and re.fullmatch(r'\d{14}', ids[0]):
+            return ids[0]
+    raise ValueError('invalid_asset_receipt')
+
+
 def verify_source(source, raw):
     from lxml import html
 
     if sha256(raw).hexdigest() != source['sha256']:
         raise ValueError('asset_source_version_changed')
-    receipt = parse_qs(urlsplit(source['url']).query)['rcpNo'][0]
+    receipt = source_receipt(source['url'])
     root = html.fromstring(decode(raw), parser=html.HTMLParser(no_network=True))
     section = node_at(root, source['sectionPath'])
     context = node_at(root, source['contextPath'])
@@ -51,7 +67,13 @@ def verify_source(source, raw):
     if not preceding or context is not preceding[-1] or compact(f"(단위 : {source['unit']})") not in compact(text(context)):
         raise ValueError('asset_unit_mismatch')
     table_cells = table.xpath('./thead/tr/th|./thead/tr/td')
-    rows = asset_rows(raw)
+    location = urlsplit(source['url'])
+    kind = location.hostname == 'kind.krx.co.kr'
+    if kind and (section.xpath('preceding-sibling::h3[@id][1]/@id') != [location.fragment] or
+                 table.xpath('preceding-sibling::h3[@id][1]/@id') != [location.fragment]):
+        raise ValueError('kind_asset_section_anchor_mismatch')
+    rows = asset_rows(html.tostring(table, encoding='utf-8') if kind else raw)
+    legacy_index = 0 if kind else source['tableIndex']
     tree = root.getroottree()
     results = []
     for check in source['checks']:
@@ -64,7 +86,7 @@ def verify_source(source, raw):
         if compact(text(row.xpath('./th|./td')[0])) != '자산총계' or compact(text(header)) != compact(check['header']):
             raise ValueError('asset_header_mismatch')
         display = text(selected)
-        legacy = [cell['display'] for item in rows if item['table_index'] == source['tableIndex']
+        legacy = [cell['display'] for item in rows if item['table_index'] == legacy_index
                   and item['row_index'] == check['row']
                   for cell in item['values'] if cell['cell_index'] == index]
         if display != check['display'] or legacy != [display]:
@@ -107,12 +129,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=local_path)
     parser.add_argument('--out', required=True, type=local_path)
+    parser.add_argument('--cache', type=local_path, help='Read pinned HTML bytes from a SHA-256-named cache')
     args = parser.parse_args()
     sources = json.loads(args.manifest.read_text(encoding='utf-8'))
-    facts = [fact for source in sources for fact in verify_source(source, fetch(source['url']))]
+    facts = []
+    for source in sources:
+        digest = source['sha256']
+        if not re.fullmatch(r'[0-9a-f]{64}', digest):
+            raise ValueError('invalid_asset_source_digest')
+        source_receipt(source['url'])
+        raw = (args.cache / f'{digest}.html').read_bytes() if args.cache else fetch(source['url'], allowed=ASSET_HOSTS)
+        facts.extend(verify_source(source, raw))
     verify_period_links(facts)
     args.out.write_text(json.dumps({'facts': facts}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f'{len(facts)} verified cells from {len(sources)} DART sections')
+    print(f'{len(facts)} verified cells from {len(sources)} official filing sections')
 
 
 if __name__ == '__main__':

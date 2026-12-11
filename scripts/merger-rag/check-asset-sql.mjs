@@ -68,6 +68,7 @@ try {
     const {rows} = await reopened.query(`select company_id, accounting_scope, statement_type, period_end::text,
       receipt, source_url, source_sha256, cell_path, section_title, column_title, display_value, display_unit,
       numeric_value::text, (numeric_value * case display_unit when '백만원' then 1000000 else 1 end)::text as displayed_won,
+      (2000000000000::numeric - numeric_value * case display_unit when '백만원' then 1000000 else 1 end)::text as gap_from_two_trillion_won,
       context_locations
       from asset_pilot.financial_facts where receipt=$1 and source_sha256=$2 and cell_path=$3`,
     [f.receipt, f.sha256, f.cellPath]);

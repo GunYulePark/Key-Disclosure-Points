@@ -4,6 +4,7 @@ import { disclosureChanges, type ChangeEvidence } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
+import CkdAssetReview from "./CkdAssetReview";
 import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
 
@@ -127,6 +128,8 @@ export default function DisclosureChanges() {
       </ol>
 
       {selected.conflictReceipt && <ChangeConflictSummary receipt={selected.conflictReceipt}/>}
+
+      {selected.id === "assets" && <CkdAssetReview/>}
 
       {selected.kyongboEvent && <section className="change-conflict" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={selected.kyongboEvent} through={snapshot.asOf}/>
