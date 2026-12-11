@@ -31,7 +31,7 @@ export type RevisionSnapshot = {
 export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string};
 export const reviewFilterNames = {
   pending: "검토 대기", needs_source: "원문 확인 필요", follow_up: "추가 확인 기록",
-  confirmed: "원문 대조 완료", earlier: "이전 근거의 기록",
+  confirmed: "원문 대조 완료", earlier: "이전 근거의 기록", related: "이전 검토의 후속 정정",
 };
 type ReviewFilter = keyof typeof reviewFilterNames;
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
@@ -89,8 +89,23 @@ export function revisionWorkState(item: FilingRevision, snapshot: RevisionSnapsh
   const needsSource = snapshot.failures.some(problem => problem.company === item.company &&
     (!problem.receipt || problem.receipt === item.receipt));
   const mayConfirm = item.state === "ready" && !needsSource && !stale && !snapshot.collectionAttempt;
-  const status: Exclude<ReviewFilter, "earlier"> = current?.outcome ?? (mayConfirm ? "pending" : "needs_source");
+  const status: Exclude<ReviewFilter, "earlier" | "related"> = current?.outcome ?? (mayConfirm ? "pending" : "needs_source");
   return {current, earlier, mayConfirm, status};
+}
+
+export function relatedRevisionVersions(item: FilingRevision, visible: FilingRevision[]) {
+  return visible.filter(candidate => candidate.receipt !== item.receipt && candidate.company === item.company &&
+    candidate.periodEnd === item.periodEnd && candidate.evidence.initialReceipt === item.evidence.initialReceipt &&
+    candidate.evidence.subsidiary === item.evidence.subsidiary)
+    .sort((left, right) => right.publishedOn.localeCompare(left.publishedOn) || right.receipt.localeCompare(left.receipt));
+}
+
+export function previousRevisionReviews(item: FilingRevision, family: FilingRevision[], notes: ReadonlyMap<string, ReviewNote[]>) {
+  return family.flatMap(prior => {
+    if (prior.publishedOn >= item.publishedOn) return [];
+    const note = notes.get(prior.receipt)?.find(record => record.receipt === prior.receipt && record.fingerprint === prior.fingerprint);
+    return note ? [{item: prior, note}] : [];
+  });
 }
 
 export function findRevisionEvidence(snapshot: RevisionSnapshot, query: RevisionEvidenceQuery) {

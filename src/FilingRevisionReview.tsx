@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import {loadRevisionSnapshot, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionNotes, revisionReviewHref,
-  revisionSelection, revisionWorkState, saveRevisionNote,
+  previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
   type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
 import "./filing-revision-review.css";
@@ -20,8 +20,9 @@ function Original({title, original, noteLabel = "원문 발췌"}: {title: string
   }}/>;
 }
 
-function ReviewEntry({item, snapshot, stale, historical, asOf, notes, onSaved}: {
-  item: FilingRevision; snapshot: RevisionSnapshot; stale: boolean; historical: boolean; asOf?: string; notes: ReviewNote[]; onSaved: () => void;
+function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, previousReviews, onSaved}: {
+  item: FilingRevision; snapshot: RevisionSnapshot; stale: boolean; historical: boolean; asOf?: string; notes: ReviewNote[];
+  family: FilingRevision[]; previousReviews: ReturnType<typeof previousRevisionReviews>; onSaved: () => void;
 }) {
   const {current, earlier, mayConfirm, status} = revisionWorkState(item, snapshot, notes, stale);
   const [memo, setMemo] = useState(current?.memo ?? "");
@@ -62,6 +63,22 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, onSaved}: 
       </div>
       <span className="change-status">{historical ? "조회일의 공시 원문" : reviewFilterNames[status]}</span>
     </header>
+    {!!family.length && <details className="revision-family">
+      <summary>같은 공시의 다른 정정 접수</summary>
+      <ul>{family.map(edition => <li key={edition.receipt}>
+        <time dateTime={edition.publishedOn}>{edition.publishedOn}</time>
+        {" · "}{edition.publishedOn === item.publishedOn ? "같은 날 별도 접수"
+          : edition.publishedOn < item.publishedOn ? "이전 정정" : "후속 정정"}
+        {" · "}<a href={revisionReviewHref({receipt: edition.receipt, company: item.company, asOf})}>{edition.receipt} 검토 열기</a>
+      </li>)}</ul>
+    </details>}
+    {!historical && !current && !!previousReviews.length && <section className="revision-unavailable" aria-label="이전 검토의 후속 정정">
+      <p>같은 공시의 이전 접수에 검토 기록이 있습니다. 이번 접수의 정정표와 본문을 대조한 뒤 새 기록을 남깁니다.</p>
+      <ul>{previousReviews.map(({item: prior, note}) => <li key={prior.receipt}>
+        <a href={revisionReviewHref({receipt: prior.receipt, company: item.company, asOf})}>{prior.receipt} 이전 검토 기록</a>
+        {" · "}{reviewFilterNames[note.outcome]} · {reviewTimes.format(new Date(note.savedAt))}
+      </li>)}</ul>
+    </section>}
     <RevisionEvidence item={item}/>
     <div className="revision-actions revision-export">
       <button type="button" className="secondary" onClick={exportReport}>정정 검토표 다운로드</button>
@@ -194,12 +211,16 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
   const requested = valid ? location.receipt : undefined;
   const stale = Boolean(message) || Boolean(valid && snapshot && location.asOf && location.asOf > snapshot.through);
   const workFilter = valid && !historical ? location.review : undefined;
+  const notesByReceipt = new Map(items.map(item => [item.receipt, historical ? [] : readNotes(item.receipt)]));
   const entries = snapshot ? items.map(item => {
-    const notes = historical ? [] : readNotes(item.receipt);
-    return {item, notes, ...revisionWorkState(item, snapshot, notes, stale)};
+    const notes = notesByReceipt.get(item.receipt) ?? [];
+    const family = relatedRevisionVersions(item, items);
+    const previousReviews = previousRevisionReviews(item, family, notesByReceipt);
+    return {item, notes, family, previousReviews, ...revisionWorkState(item, snapshot, notes, stale)};
   }) : [];
   const matches = (entry: typeof entries[number], filter: keyof typeof reviewFilterNames) =>
-    filter === "earlier" ? entry.earlier : entry.status === filter;
+    filter === "earlier" ? entry.earlier :
+      filter === "related" ? !entry.current && entry.previousReviews.length > 0 : entry.status === filter;
   const visible = workFilter ? entries.filter(entry => matches(entry, workFilter)) : entries;
   const selectedEntry = requested ? entries.find(({item}) => item.receipt === scoped?.receipt) : visible[0];
   const selected = selectedEntry?.item;
@@ -280,6 +301,7 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
         {selectedEntry && <>
           <ReviewEntry key={selectedEntry.item.receipt + selectedEntry.item.fingerprint}
             item={selectedEntry.item} snapshot={snapshot} stale={stale} historical={historical} asOf={location.asOf} notes={selectedEntry.notes}
+            family={selectedEntry.family} previousReviews={selectedEntry.previousReviews}
             onSaved={() => {
               setRecordChanges(changes => changes + 1);
               if (workFilter && !requested) navigate({receipt: selectedEntry.item.receipt});
