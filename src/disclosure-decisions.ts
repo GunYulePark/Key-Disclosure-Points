@@ -19,6 +19,7 @@ import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided
 import {governanceEvidenceThrough, governanceFiling, governanceFilingDetails, governancePreparationRules} from "./governance-preparation";
 import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-ratio";
 import {compensationCheckedThrough, compensationDetails, compensationRuleDetails, compensationRuleSources} from "./compensation-review";
+import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 
 export type DisclosureDecision = {
   title: string;
@@ -282,6 +283,36 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.krxMarketReview) return krxMarketDecision(query);
+  if (query.treasuryTransition) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    const asOf = query.cutoff.state === "dated" ? query.cutoff.date : treasuryTransitionThrough;
+    const {companies, externalCompanies, receipts, periods} = query;
+    const question = query.cutoff.text;
+    const unknown = (text: string): DisclosureDecision => ({level: "review", evidenceIds: [], title: "미확인 · 자기주식 소각 검토 범위",
+      details: [{label: "조회 범위", text}]});
+    if (externalCompanies.length || receipts.length > 1 || receipts.length && companies.length !== 1) {
+      return unknown("대상 회사와 판본의 접수번호를 확인해 주세요.");
+    }
+    if (!companies.length && !receipts.length) return {level: "review", evidenceIds: [], title: "상법 개정 · 자기주식 소각과 경과조치", details: treasuryTransitionRule(asOf)};
+    const [period] = periods;
+    const year = /\b(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서)/u.exec(question)?.[1] ?? "2026";
+    const end = period === "반기" ? "06-30" : period === "3분기" ? "09-30" : undefined;
+    if (periods.length > 1 || period && (!end || year !== "2026")) return unknown("등록된 소각기한 원문은 2026년 반기·3분기입니다. 보고기간 또는 정확한 접수를 확인해 주세요.");
+    const selection = {periodEnd: end && `${year}-${end}`, receipt: receipts[0],
+      correction: /정정\s*(?:본|판본|공시)|기재\s*정정/u.test(question),
+      initial: /최초\s*(?:본|판본|제출)/u.test(question), latest: /최종|최신|마지막/u.test(question)};
+    if (companies.length > 1) return {level: "review", evidenceIds: [], title: "회사별 자기주식 소각기한",
+      details: [...treasuryTransitionRule(asOf), ...companies.flatMap(company => {
+        const {details, receiptChoices} = treasuryTransitionReview(company, asOf, selection);
+        const label = groupAssetCompanies[company];
+        return receiptChoices ? [{label, text: `정정 접수 선택 · ${receiptChoices.map(row => row.receipt).join(", ")}`}]
+          : details.map(detail => ({...detail, label: label + " · " + detail.label}));
+      })]};
+    const review = treasuryTransitionReview(companies[0], asOf, selection);
+    if (review.receiptChoices) return {level: "review", evidenceIds: [], title: "정정 접수 선택", ...review};
+    return {level: "review", evidenceIds: [], title: "자기주식 소각기한 · 공시와 경과조치",
+      details: [...(receipts.length ? [] : treasuryTransitionRule(asOf)), ...review.details]};
+  }
   if (query.compensation) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
     const asOf = query.cutoff.state === "dated" ? query.cutoff.date : compensationCheckedThrough;

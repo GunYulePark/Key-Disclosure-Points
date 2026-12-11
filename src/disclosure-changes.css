@@ -143,6 +143,11 @@
 .change-tsr-calculation dl { display: grid; gap: 10px; margin: 10px 0 0; }
 .change-tsr-calculation dt { font-weight: 600; }
 .change-tsr-calculation dd { margin: 2px 0 0; color: var(--change-muted); }
+.treasury-transition-review { border-block: 1px solid var(--change-border); padding: 12px 0; }
+.treasury-transition-review summary { cursor: pointer; font-weight: 700; }
+.treasury-transition-rows { display: grid; gap: 10px; margin: 12px 0; }
+.treasury-transition-rows dt { font-weight: 600; }
+.treasury-transition-rows dd { margin: 2px 0 0; color: var(--change-muted); }
 .change-asset-fields { margin-inline: 0; }
 .change-asset-table small { display: block; margin-top: 3px; font-weight: 400; }
 .change-asset-note { font-size: 13px; color: var(--change-muted); margin: 10px 0; }

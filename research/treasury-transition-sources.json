@@ -1,0 +1,64 @@
+{
+  "filings": [
+    {
+      "companyId": "ckd",
+      "receipt": "20250930000617",
+      "role": "decision",
+      "title": "종근당/주요사항보고서(교환사채권발행결정)/2025.09.30",
+      "section": "교환사채권 발행결정",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250930000617&dcmNo=10829862&eleId=2&offset=3376&length=19133&dtd=dart4.xsd",
+      "mainSha256": "bc6b3b24c130d9c68cbe126e0ab71060671a21bf8ce9c7e72584dd99eb7bfb5d",
+      "sha256": "95b4b2a621e612de7a6c1bf2485abb36a995ab5cc05ed03ee010de2aabd26999"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20251015800511",
+      "role": "issuance",
+      "title": "종근당/유상증자또는주식관련사채등의발행결과(자율공시)/2025.10.15",
+      "section": null,
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015800511&dcmNo=10840819&eleId=0&offset=0&length=0&dtd=HTML",
+      "mainSha256": "69eb471d9bd9fc901d15c7d8155d172013be6b147d815ff99da73bb1e0c5ef89",
+      "sha256": "7d92122fde25a5013271216f28c98ccd421a6e1664c0a40d9ccf4f6228a83941"
+    },
+    {
+      "companyId": "ckd",
+      "receipt": "20251015000315",
+      "role": "disposition",
+      "title": "종근당/자기주식처분결과보고서/2025.10.15",
+      "section": "3. 처분내용",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000315&dcmNo=10840855&eleId=9&offset=5123&length=4637&dtd=dart4.xsd",
+      "mainSha256": "90ba6ed3f28b00f18f8b83941364106454c744c141c152cce13bd31ce0a9be7a",
+      "sha256": "d1a2ac6300ad15a5245dbdf013a82c376b6785c9b5a5fcb3fb824e4f156ae1e5"
+    },
+    {
+      "companyId": "hold",
+      "receipt": "20251015000373",
+      "role": "decision",
+      "title": "종근당홀딩스/주요사항보고서(교환사채권발행결정)/2025.10.15",
+      "section": "교환사채권 발행결정",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000373&dcmNo=10841164&eleId=2&offset=3374&length=20769&dtd=dart4.xsd",
+      "mainSha256": "17dbe57ba19b811c677322e6e2af9b505f4772913f445a4ed24ae9626bad84b8",
+      "sha256": "48509895858cdd739475fc2c24158ee34dab2b992c8e11b61da44fb16eca920a"
+    },
+    {
+      "companyId": "hold",
+      "receipt": "20251023800522",
+      "role": "issuance",
+      "title": "종근당홀딩스/유상증자또는주식관련사채등의발행결과(자율공시)/2025.10.23",
+      "section": null,
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023800522&dcmNo=10850773&eleId=0&offset=0&length=0&dtd=HTML",
+      "mainSha256": "64e2ddd845e78d6f183dffbf2afd0f7df29ca38a238f54febe986e574adcb6dd",
+      "sha256": "3dc74904d75613333574104391b6194a594990b4e99bc7d90a932c701beebf5e"
+    },
+    {
+      "companyId": "hold",
+      "receipt": "20251023000406",
+      "role": "disposition",
+      "title": "종근당홀딩스/자기주식처분결과보고서/2025.10.23",
+      "section": "3. 처분내용",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023000406&dcmNo=10850755&eleId=9&offset=5066&length=5738&dtd=dart4.xsd",
+      "mainSha256": "c3f0979be2a1797d3bb7a49f39f0a7203dcb2e5e9562b41d0a0ceb956e5fac5b",
+      "sha256": "f8bd1f8250f259939fa456697e78591ced85c62deb9b14eb96e627c8eaa4f58f"
+    }
+  ]
+}

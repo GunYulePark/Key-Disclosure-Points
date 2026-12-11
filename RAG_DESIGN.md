@@ -82,6 +82,18 @@ $release = (Get-Content -Raw -Encoding UTF8 .local/revision-review/current.json 
 
 같은 명령으로 배당 절 3개와 각주를 함께 복원한다. 빈 캐시에서 13개 메인, 보수 절 13개, 배당 절 3개를 다시 받아 동일한 스냅샷 SHA-256 `a417c7b087642cbb548fd69eb4b4adb6a84edf0a5b18501b949d6ca192cb6655`를 확인했다. 고정 질문 12개의 조회일·회사·연도·접수·산식과 원문 인용을 검증했고 Chrome에서 경보제약 반기 종가 각주와 사업보고서 배당 행의 강조 위치를 확인했다. 검산 경로에서 외부 모델 호출은 0건이다.
 
+## 시행 전 교환사채와 자기주식 소각기한
+
+법무부가 2026년 2월 25일 국회 의결을 안내했다. 3월 6일 시행 상법 제341조의4와 부칙 제2조는 소각의 원칙, 주총 승인 계획에 따른 보유·처분, 기존 직접취득 자기주식의 기산일을 구분한다. 요건에 맞는 시행 전 교환·상환 사채는 시행 뒤 채권이 소멸하거나 교환·상환 기간이 도과한 날부터 1년 이내를 기준으로 한다. 6월 30일 금감원 작성기준은 미교환분의 보유현황 표시를 안내한다. [법무부 2월 안내](https://www.immigration.go.kr/bbs/moj/182/491049/download.do#page=1) · [법률 제21448호 적용 조문과 부칙](https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&chrClsCd=010202&efYd=20260910&lsiSeq=273629) · [법무부 경과조치 PDF 17쪽](https://www.immigration.go.kr/bbs/moj/182/491790/download.do#page=17) · [금감원 6월 작성기준](https://dart.fss.or.kr/info/selectGuide.do?seqno=444)
+
+2025년 종근당과 종근당홀딩스의 교환사채 납입일은 10월 14일과 10월 23일이다. 홀딩스의 처분결과보고서는 발행일 교환청구를 간주했고 실제 처분은 교환청구 시점에 확정한다고 기재했다. 세 회사의 2026년 반기·3분기에서 상세 보유와 소각기한을 비교한다. 두 보유 회사의 3분기 표는 2031년을 기재했으며 실제 처분일, 소각일과 소각기한의 확정 월일은 미확인이다. 홀딩스 10월 정정 반기의 기간 종료일은 2030년 9월 23일·30일 두 표기가 있다. 정확한 접수번호를 지정한 질문에서는 지정 판본의 기재만 인용한다. [2025년 원문 명세](research/treasury-transition-sources.json) · [정기보고서 원문 명세](research/treasury-search-sources.json)
+
+```powershell
+.venv\Scripts\python.exe -X utf8 scripts/treasury_transition_evidence.py --cache .local/treasury-transition/official --stock-cache .local/treasury-search/official --output .local/treasury-transition/verified.json --refresh
+```
+
+원문을 새로 받은 캐시에서 스냅샷 SHA-256 `b3db3d2ebac14cf3786b66a83727a56a68f6c897f483295f981a0c2a75a7264e`를 재현했다. 기존 공시와 규정으로 먼저 정한 질문 12개는 2개에서 12개로 개선했다. 같은 날 정정 선택, 3사 비교, 최초본 생략, 조회일 이전·다른 회사 접수도 점검했다.
+
 ## 공개 공시 검토의 로컬 회귀 평가
 
 로컬 개발판의 동일 HTTP 검색과 챗봇에서 호출하는 결정 함수를 평가한다. 검색은 문서 접수, 원문 행의 필드, 필요한 판본 역할과 XPath로 확인한다. 답변은 같은 항목에서 확인된 문구와 인용을 함께 채점한다. 정답은 실행에서만 읽으며 HTTP로 보내는 값은 질문과 조회일이다.

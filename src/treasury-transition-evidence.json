@@ -1,0 +1,392 @@
+{
+  "checkedThrough": "2026-12-11",
+  "historical": [
+    {
+      "receipt": "20250930000617",
+      "companyId": "ckd",
+      "role": "decision",
+      "publishedOn": "2025-09-30",
+      "shares": 626712,
+      "endOn": "2030-09-14",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250930000617&dcmNo=10829862&eleId=2&offset=3376&length=19133&dtd=dart4.xsd#:~:text=2030%EB%85%84%2009%EC%9B%94%2014%EC%9D%BC",
+        "sha256": "95b4b2a621e612de7a6c1bf2485abb36a995ab5cc05ed03ee010de2aabd26999",
+        "xpath": "/html/body/table[1]/tbody/tr[26]",
+        "excerpt": "종료일 | 2030년 09월 14일"
+      },
+      "quantity": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250930000617&dcmNo=10829862&eleId=2&offset=3376&length=19133&dtd=dart4.xsd#:~:text=626%2C712",
+        "sha256": "95b4b2a621e612de7a6c1bf2485abb36a995ab5cc05ed03ee010de2aabd26999",
+        "xpath": "/html/body/table[1]/tbody/tr[23]",
+        "excerpt": "주식수 | 626,712"
+      }
+    },
+    {
+      "receipt": "20251015800511",
+      "companyId": "ckd",
+      "role": "issuance",
+      "publishedOn": "2025-10-15",
+      "paidOn": "2025-10-14",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015800511&dcmNo=10840819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%82%A9%EC%9E%85%EC%9D%BC",
+        "sha256": "7d92122fde25a5013271216f28c98ccd421a6e1664c0a40d9ccf4f6228a83941",
+        "xpath": "/html/body/div/div/table/tbody/tr[8]",
+        "excerpt": "납입일 | 2025-10-14"
+      }
+    },
+    {
+      "receipt": "20251015000315",
+      "companyId": "ckd",
+      "role": "disposition",
+      "publishedOn": "2025-10-15",
+      "shares": 626712,
+      "disposalLabel": "2025-10-14",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000315&dcmNo=10840855&eleId=9&offset=5123&length=4637&dtd=dart4.xsd#:~:text=2025%EB%85%84%2010%EC%9B%94%2014%EC%9D%BC",
+        "sha256": "d1a2ac6300ad15a5245dbdf013a82c376b6785c9b5a5fcb3fb824e4f156ae1e5",
+        "xpath": "/html/body/table[2]/tbody/tr[1]",
+        "excerpt": "2025년 10월 14일 | 보통주식 | - | 626,712 | 97,500 | 61,104,420,000 | - | - | -"
+      }
+    },
+    {
+      "receipt": "20251015000373",
+      "companyId": "hold",
+      "role": "decision",
+      "publishedOn": "2025-10-15",
+      "shares": 249303,
+      "endOn": "2030-09-23",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000373&dcmNo=10841164&eleId=2&offset=3374&length=20769&dtd=dart4.xsd#:~:text=2030%EB%85%84%2009%EC%9B%94%2023%EC%9D%BC",
+        "sha256": "48509895858cdd739475fc2c24158ee34dab2b992c8e11b61da44fb16eca920a",
+        "xpath": "/html/body/table[1]/tbody/tr[26]",
+        "excerpt": "종료일 | 2030년 09월 23일"
+      },
+      "quantity": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000373&dcmNo=10841164&eleId=2&offset=3374&length=20769&dtd=dart4.xsd#:~:text=249%2C303",
+        "sha256": "48509895858cdd739475fc2c24158ee34dab2b992c8e11b61da44fb16eca920a",
+        "xpath": "/html/body/table[1]/tbody/tr[23]",
+        "excerpt": "주식수 | 249,303"
+      }
+    },
+    {
+      "receipt": "20251023800522",
+      "companyId": "hold",
+      "role": "issuance",
+      "publishedOn": "2025-10-23",
+      "paidOn": "2025-10-23",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023800522&dcmNo=10850773&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%82%A9%EC%9E%85%EC%9D%BC",
+        "sha256": "3dc74904d75613333574104391b6194a594990b4e99bc7d90a932c701beebf5e",
+        "xpath": "/html/body/div/div/table/tbody/tr[8]",
+        "excerpt": "납입일 | 2025-10-23"
+      }
+    },
+    {
+      "receipt": "20251023000406",
+      "companyId": "hold",
+      "role": "disposition",
+      "publishedOn": "2025-10-23",
+      "shares": 249303,
+      "disposalLabel": "2025-10-23",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023000406&dcmNo=10850755&eleId=9&offset=5066&length=5738&dtd=dart4.xsd#:~:text=2025%EB%85%84%2010%EC%9B%94%2023%EC%9D%BC",
+        "sha256": "f8bd1f8250f259939fa456697e78591ced85c62deb9b14eb96e627c8eaa4f58f",
+        "xpath": "/html/body/table[2]/tbody/tr[1]",
+        "excerpt": "2025년 10월 23일 | 보통주식 | 249,303 | 249,303 | 56,500 | 14,085,619,500 | (주5) | - | -"
+      },
+      "note": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023000406&dcmNo=10850755&eleId=9&offset=5066&length=5738&dtd=dart4.xsd#:~:text=%EC%8B%A4%EC%A0%9C%20%EB%B3%B8%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EC%B2%98%EB%B6%84%EB%82%B4%EC%9A%A9%EC%9D%80%20%EA%B5%90%ED%99%98%EC%82%AC%EC%B1%84%EC%9D%98%20%EA%B5%90%ED%99%98%EC%B2%AD%EA%B5%AC%20%EC%8B%9C%EC%A0%90%EC%97%90%20%ED%99%95%EC%A0%95%EB%90%98%EB%A9%B0",
+        "sha256": "f8bd1f8250f259939fa456697e78591ced85c62deb9b14eb96e627c8eaa4f58f",
+        "xpath": "/html/body/table[3]/tbody/tr[2]",
+        "excerpt": "주2) | 실제 본 자기주식 처분내용은 교환사채의 교환청구 시점에 확정되며, 해당 자기주식은 현재 한국예탁결제원에 예탁되어 있습니다."
+      }
+    }
+  ],
+  "periodic": [
+    {
+      "receipt": "20260814003547",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "sha256": "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7",
+      "companyId": "ckd",
+      "shares": 626712,
+      "holdings": [],
+      "statement": {
+        "field": "stock_omitted",
+        "xpath": "/html/body/p[11]",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=7&offset=58685&length=34364&dtd=dart4.xsd#:~:text=%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%ED%98%84%ED%99%A9%20%EA%B8%B0%EC%9E%AC%EB%A5%BC%20%EC%83%9D%EB%9E%B5%ED%95%A9%EB%8B%88%EB%8B%A4.",
+        "sha256": "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7",
+        "excerpt": "바. 자기주식 보유현황 당사는 자본시장과 금융투자업에 관한 법률 제165조의3 및 동법 시행령 제176조의2 규정에 의해 교환대상 자기주식을 발행일에 처분한 것으로 보아, 당반기말 현재 당사는 발행주식총수의 100분의 1이상에 해당하는 자기주식을 보유하고 있지 않으므로 자기주식 보유현황 기재를 생략합니다. 자세한 사항은 기공시된 주요상황보고서(교환사채권발행결정, 2025.09.30)를 참고하시기 바랍니다.※ 교환청구기간 : 시작일 2025년 11월 14일~ 종료일 2030년 09월 14일사. 종류주식(명칭) 발행현황해당사항 없습니다.아. 발행 이후 전환권 행사현황해당사항 없습니다."
+      }
+    },
+    {
+      "receipt": "20261022000303",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+      "companyId": "ckd",
+      "shares": 626712,
+      "holdings": [
+        {
+          "class": "직접보유",
+          "shares": 531021,
+          "limit": "2031년",
+          "field": "stock_direct",
+          "xpath": "/html/body/table[8]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=9&offset=132324&length=59337&dtd=dart4.xsd#:~:text=531%2C021,3.85,-%EC%A3%BC%EA%B0%80%EC%95%88%EC%A0%95%20%EB%B0%8F%20%EC%A3%BC%EC%A3%BC%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0",
+          "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n직접보유 | 보통주 | 531,021 | 2018년 | 2031년"
+        },
+        {
+          "class": "기타 취득",
+          "shares": 95691,
+          "limit": "2031년",
+          "field": "stock_other",
+          "xpath": "/html/body/table[8]/tbody/tr[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=9&offset=132324&length=59337&dtd=dart4.xsd#:~:text=95%2C691,0.69,-%ED%9A%8C%EC%82%AC%EB%B6%84%ED%95%A0%20%EB%B0%8F%20%EB%AC%B4%EC%83%81%EC%A6%9D%EC%9E%90%20%EB%8B%A8%EC%A3%BC%EC%B7%A8%EB%93%9D",
+          "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n기타 취득 | 보통주 | 95,691 | 2013년 | 2031년"
+        }
+      ]
+    },
+    {
+      "receipt": "20261022000477",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+      "companyId": "ckd",
+      "shares": 626712,
+      "holdings": [
+        {
+          "class": "직접보유",
+          "shares": 531021,
+          "limit": "2031년",
+          "field": "stock_direct",
+          "xpath": "/html/body/table[8]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=531%2C021,3.85,-%EC%A3%BC%EA%B0%80%EC%95%88%EC%A0%95%20%EB%B0%8F%20%EC%A3%BC%EC%A3%BC%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0",
+          "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n직접보유 | 보통주 | 531,021 | 2018년 | 2031년"
+        },
+        {
+          "class": "기타 취득",
+          "shares": 95691,
+          "limit": "2031년",
+          "field": "stock_other",
+          "xpath": "/html/body/table[8]/tbody/tr[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=95%2C691,0.69,-%ED%9A%8C%EC%82%AC%EB%B6%84%ED%95%A0%20%EB%B0%8F%20%EB%AC%B4%EC%83%81%EC%A6%9D%EC%9E%90%20%EB%8B%A8%EC%A3%BC%EC%B7%A8%EB%93%9D",
+          "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n기타 취득 | 보통주 | 95,691 | 2013년 | 2031년"
+        }
+      ]
+    },
+    {
+      "receipt": "20261022000500",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+      "companyId": "ckd",
+      "shares": 626712,
+      "holdings": [
+        {
+          "class": "직접보유",
+          "shares": 531021,
+          "limit": "2031년",
+          "field": "stock_direct",
+          "xpath": "/html/body/table[8]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=531%2C021,3.85,-%EC%A3%BC%EA%B0%80%EC%95%88%EC%A0%95%20%EB%B0%8F%20%EC%A3%BC%EC%A3%BC%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0",
+          "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n직접보유 | 보통주 | 531,021 | 2018년 | 2031년"
+        },
+        {
+          "class": "기타 취득",
+          "shares": 95691,
+          "limit": "2031년",
+          "field": "stock_other",
+          "xpath": "/html/body/table[8]/tbody/tr[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=95%2C691,0.69,-%ED%9A%8C%EC%82%AC%EB%B6%84%ED%95%A0%20%EB%B0%8F%20%EB%AC%B4%EC%83%81%EC%A6%9D%EC%9E%90%20%EB%8B%A8%EC%A3%BC%EC%B7%A8%EB%93%9D",
+          "sha256": "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n기타 취득 | 보통주 | 95,691 | 2013년 | 2031년"
+        }
+      ]
+    },
+    {
+      "receipt": "20260814003989",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "sha256": "68eefc4165feb5f32bbd72f2b7e95eb555fe3941cd9bdadfb4913057d6c44095",
+      "companyId": "hold",
+      "shares": 249303,
+      "holdings": [],
+      "statement": {
+        "field": "stock_omitted",
+        "xpath": "/html/body/p[10]",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd#:~:text=%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EB%B3%B4%EC%9C%A0%ED%98%84%ED%99%A9%20%EA%B8%B0%EC%9E%AC%EB%A5%BC%20%EC%83%9D%EB%9E%B5%ED%95%A9%EB%8B%88%EB%8B%A4.",
+        "sha256": "68eefc4165feb5f32bbd72f2b7e95eb555fe3941cd9bdadfb4913057d6c44095",
+        "excerpt": "당사는 자본시장과 금융투자업에 관한 법률 제165조의3 및 동법 시행령 제176조의2 규정에 의해 교환대상 자기주식을 발행일에 처분한 것으로 보아, 당반기말 현재 당사는 발행주식총수의 100분의 1이상에 해당하는 자기주식을 보유하고 있지 않으므로 자기주식 보유현황 기재를 생략합니다. 자세한 사항은 기공시된 주요상황보고서(교환사채권발행결정, 2025.10.15)를 참고하시기 바랍니다.※ 교환청구기간 : 시작일 2025년 10월 24일 ~ 종료일 2030년 9월 23일사. 종류주식(명칭) 발행현황"
+      }
+    },
+    {
+      "receipt": "20261012000414",
+      "publishedOn": "2026-10-12",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "sha256": "96d9c48bc35c0eab165b59fbc26c25fc488fd107f278633405968d84cf1ba5ea",
+      "companyId": "hold",
+      "shares": 249303,
+      "holdings": [
+        {
+          "class": "직접보유",
+          "shares": 249276,
+          "limit": "2031년",
+          "field": "stock_direct",
+          "xpath": "/html/body/table[8]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=9&offset=162209&length=63815&dtd=dart4.xsd#:~:text=249%2C276,4.98,-%EC%A3%BC%EA%B0%80%EC%95%88%EC%A0%95%20%EB%B0%8F%20%EC%A3%BC%EC%A3%BC%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0",
+          "sha256": "96d9c48bc35c0eab165b59fbc26c25fc488fd107f278633405968d84cf1ba5ea",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n직접보유 | 보통주 | 249,276 | 2024년 | 2031년"
+        },
+        {
+          "class": "기타 취득",
+          "shares": 27,
+          "limit": "2031년",
+          "field": "stock_other",
+          "xpath": "/html/body/table[8]/tbody/tr[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=9&offset=162209&length=63815&dtd=dart4.xsd#:~:text=27,0.00,-%EC%A3%BC%EC%8B%9D%EB%B3%91%ED%95%A9%EB%8B%A8%EC%A3%BC%EC%B7%A8%EB%93%9D",
+          "sha256": "96d9c48bc35c0eab165b59fbc26c25fc488fd107f278633405968d84cf1ba5ea",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n기타 취득 | 보통주 | 27 | 2025년 | 2031년"
+        }
+      ]
+    },
+    {
+      "receipt": "20260814003323",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "sha256": "1f6bc47e93efab8465ca7f0d1d1a577ef5078b63cc28947ffb0139768ea823ee",
+      "companyId": "kb",
+      "shares": 0,
+      "holdings": [],
+      "statement": {
+        "field": "stock_absent",
+        "xpath": "/html/body/p[5]",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=7&offset=31111&length=9384&dtd=dart4.xsd#:~:text=%EB%82%98.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D,%ED%95%B4%EB%8B%B9%EC%82%AC%ED%95%AD%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "sha256": "1f6bc47e93efab8465ca7f0d1d1a577ef5078b63cc28947ffb0139768ea823ee",
+        "excerpt": "나. 자기주식해당사항 없습니다.다. 다양한 종류의 주식해당사항 없습니다."
+      }
+    },
+    {
+      "receipt": "20261116001990",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+      "companyId": "ckd",
+      "shares": 626712,
+      "holdings": [
+        {
+          "class": "직접보유",
+          "shares": 531021,
+          "limit": "2031년",
+          "field": "stock_direct",
+          "xpath": "/html/body/table[8]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=7&offset=59887&length=59577&dtd=dart4.xsd#:~:text=531%2C021,3.85,-%EC%A3%BC%EA%B0%80%EC%95%88%EC%A0%95%20%EB%B0%8F%20%EC%A3%BC%EC%A3%BC%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0",
+          "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n직접보유 | 보통주 | 531,021 | 2018년 | 2031년"
+        },
+        {
+          "class": "기타 취득",
+          "shares": 95691,
+          "limit": "2031년",
+          "field": "stock_other",
+          "xpath": "/html/body/table[8]/tbody/tr[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=7&offset=59887&length=59577&dtd=dart4.xsd#:~:text=95%2C691,0.69,-%ED%9A%8C%EC%82%AC%EB%B6%84%ED%95%A0%20%EB%B0%8F%20%EB%AC%B4%EC%83%81%EC%A6%9D%EC%9E%90%20%EB%8B%A8%EC%A3%BC%EC%B7%A8%EB%93%9D",
+          "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n기타 취득 | 보통주 | 95,691 | 2013년 | 2031년"
+        }
+      ]
+    },
+    {
+      "receipt": "20261116002243",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "correction",
+      "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+      "companyId": "ckd",
+      "shares": 626712,
+      "holdings": [
+        {
+          "class": "직접보유",
+          "shares": 531021,
+          "limit": "2031년",
+          "field": "stock_direct",
+          "xpath": "/html/body/table[8]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd#:~:text=531%2C021,3.85,-%EC%A3%BC%EA%B0%80%EC%95%88%EC%A0%95%20%EB%B0%8F%20%EC%A3%BC%EC%A3%BC%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0",
+          "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n직접보유 | 보통주 | 531,021 | 2018년 | 2031년"
+        },
+        {
+          "class": "기타 취득",
+          "shares": 95691,
+          "limit": "2031년",
+          "field": "stock_other",
+          "xpath": "/html/body/table[8]/tbody/tr[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd#:~:text=95%2C691,0.69,-%ED%9A%8C%EC%82%AC%EB%B6%84%ED%95%A0%20%EB%B0%8F%20%EB%AC%B4%EC%83%81%EC%A6%9D%EC%9E%90%20%EB%8B%A8%EC%A3%BC%EC%B7%A8%EB%93%9D",
+          "sha256": "63e48abc210615ef1e5abb91b2555ce333e966927985708af0f8ed1f79f5333d",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n기타 취득 | 보통주 | 95,691 | 2013년 | 2031년"
+        }
+      ]
+    },
+    {
+      "receipt": "20261116002123",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "sha256": "2ffe8dc3914e497d6765cfde73a6795fe4ee9baf3aa20d77a7dcf4d6c47b60cb",
+      "companyId": "hold",
+      "shares": 249303,
+      "holdings": [
+        {
+          "class": "직접보유",
+          "shares": 249276,
+          "limit": "2031년",
+          "field": "stock_direct",
+          "xpath": "/html/body/table[8]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd#:~:text=249%2C276,4.98,-%EC%A3%BC%EA%B0%80%EC%95%88%EC%A0%95%20%EB%B0%8F%20%EC%A3%BC%EC%A3%BC%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0",
+          "sha256": "2ffe8dc3914e497d6765cfde73a6795fe4ee9baf3aa20d77a7dcf4d6c47b60cb",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n직접보유 | 보통주 | 249,276 | 2024년 | 2031년"
+        },
+        {
+          "class": "기타 취득",
+          "shares": 27,
+          "limit": "2031년",
+          "field": "stock_other",
+          "xpath": "/html/body/table[8]/tbody/tr[5]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd#:~:text=27,0.00,-%EC%A3%BC%EC%8B%9D%EB%B3%91%ED%95%A9%EB%8B%A8%EC%A3%BC%EC%B7%A8%EB%93%9D",
+          "sha256": "2ffe8dc3914e497d6765cfde73a6795fe4ee9baf3aa20d77a7dcf4d6c47b60cb",
+          "excerpt": "구분 | 주식종류 | 보유수량(주) | 취득연도 | 소각기한\n기타 취득 | 보통주 | 27 | 2025년 | 2031년"
+        }
+      ]
+    },
+    {
+      "receipt": "20261116001891",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "sha256": "4ecdd4b53f46b797c5f76dcf8ecdc0d19483f9df98671ba9b633e0c7be7c9532",
+      "companyId": "kb",
+      "shares": 0,
+      "holdings": [],
+      "statement": {
+        "field": "stock_absent",
+        "xpath": "/html/body/p[5]",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=7&offset=32232&length=9624&dtd=dart4.xsd#:~:text=%EB%82%98.%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D,%ED%95%B4%EB%8B%B9%EC%82%AC%ED%95%AD%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "sha256": "4ecdd4b53f46b797c5f76dcf8ecdc0d19483f9df98671ba9b633e0c7be7c9532",
+        "excerpt": "나. 자기주식해당사항 없습니다.다. 다양한 종류의 주식해당사항 없습니다."
+      }
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 import {useState} from "react";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryReviewPeriods, type TreasuryReviewPeriod} from "./treasury-filing-versions";
+import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionSources} from "./treasury-transition";
+import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
+import {groupAssetCompanies} from "./group-assets";
+import type {ChatCompany, ChatDetail} from "./disclosure-library";
 
 const formatShares = new Intl.NumberFormat("ko-KR");
 
@@ -28,6 +32,47 @@ export function TreasuryCompanyTable({period, through, companies}: ReviewProps) 
   </>;
 }
 
+function TransitionDetails({details}: {details: ChatDetail[]}) {
+  return <dl className="treasury-transition-rows">{details.map(({label, text, source, alternative}) => <div key={label}>
+    <dt>{label}</dt><dd>{text}
+      {(source || alternative) && <div className="change-conflict-links">
+        {[source, alternative].flatMap(proof => !proof ? [] : [proof.excerpt
+          ? <EvidenceToggle key={proof.url} label={proof.label} preview={{title: proof.label, location: "DART 공시 원문",
+            verifiedDartRow: true, note: {label: "원문 발췌", text: proof.excerpt}, links: [{label: "DART 원문 열기", url: proof.url}]}}/>
+          : <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>])}
+      </div>}
+    </dd>
+  </div>)}</dl>;
+}
+
+function TreasuryTransitionPanel({period, through}: ReviewProps) {
+  const [company, setCompany] = useState<ChatCompany>("ckd");
+  const [receipt, setReceipt] = useState<string>();
+  const review = treasuryTransitionReview(company, through, {periodEnd: period, receipt});
+  const notices = through >= "2026-02-25" ? [{label: "기관 공지", text: "2026-02-25 법무부가 국회 본회의 의결을 알렸습니다.",
+    source: treasuryTransitionSources.bill}] : [];
+  return <details className="change-compensation-check treasury-transition-review">
+    <summary>자기주식 소각기한과 교환사채 경과조치</summary>
+    <TransitionDetails details={[...notices, ...treasuryTransitionRule(through)]}/>
+    <div className="change-review-fields">
+      <label>소각기한 검토 회사<select value={company} onChange={event => {
+        setCompany(event.target.value as ChatCompany);
+        setReceipt(undefined);
+      }}>
+        {Object.entries(groupAssetCompanies).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select></label>
+    </div>
+    {review.receiptChoices && <div className="change-review-case-links" role="group" aria-label="정정 접수 선택">
+      {review.receiptChoices.map(row => <button type="button" className="secondary" key={row.receipt}
+        onClick={() => setReceipt(row.receipt)}>{row.publishedOn} · {row.receipt}</button>)}
+    </div>}
+    {receipt && <button type="button" className="secondary" onClick={() => setReceipt(undefined)}>접수 목록 다시 보기</button>}
+    <EvidencePreviewScope key={`${company}:${receipt ?? ""}`}>
+      <TransitionDetails details={review.details}/>
+    </EvidencePreviewScope>
+  </details>;
+}
+
 export default function TreasuryCompanyReview() {
   const [period, setPeriod] = useState<TreasuryReviewPeriod>("2026-06-30");
   const [through, setThrough] = useState(treasuryCheckedThrough);
@@ -40,6 +85,7 @@ export default function TreasuryCompanyReview() {
       <label>공시 조회 기준일<input type="date" value={through} onChange={event => setThrough(event.target.value)}/></label>
     </div>
     {through ? <TreasuryCompanyTable period={period} through={through}/> : <p className="change-review-basis">공시 조회 기준일을 입력하세요.</p>}
+    {through && <TreasuryTransitionPanel key={`${period}:${through}`} period={period} through={through}/>}
     <div className="change-review-case-links">
       <a href="#changes-treasury">종근당 정정 검토</a>
       <a href="#changes-treasury-holdings">종근당홀딩스 정정 검토</a>

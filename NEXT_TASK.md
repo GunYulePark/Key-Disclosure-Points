@@ -6,6 +6,8 @@
 
 근거를 변경할 때 실제 검색과 답변 회귀 평가는 `node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.json 4187 .local/public-review-evaluation/verified-baseline.json`으로 실행한다. 명령은 같은 PC에 보관한 질문과 기준선이 있을 때 사용한다. 다른 PC에서는 공개 원문으로 작성한 평가 목록을 해당 PC의 `.local`에 둔다. [입력 형식과 지표](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
 
+[세 회사 자기주식 비교](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-treasury-three)에서 3분기를 선택하고 **자기주식 소각기한과 교환사채 경과조치**를 연다. 2025년 교환사채 원문과 2026년 소각기한 표를 대조한다. `세 회사 2026년 3분기 자기주식 소각기한 비교`는 챗봇에서도 실행할 수 있다. 확정 월일은 채권 소멸과 실제 기간 도과 근거가 확보된 뒤 다시 검토한다.
+
 [경보제약 시설투자 정정](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-revision-review/20260202800827?company=kb)에서 **정정 검토표 다운로드**로 선택한 접수의 원문 행, 확인값, 미확인 항목을 저장한다. 같은 근거에 남긴 기록의 메모는 포함을 선택할 때 내려받는다.
 
 [임원 보수 사례](http://127.0.0.1:4187/Key-Disclosure-Points/#changes-compensation)에서 공지, 5월 1일 시행, 실제 반기 보수·성과와 분기 기재를 비교한다. 같은 2025년 전기 수치가 판본마다 다르면 두 원문을 열어 보고, 지급 또는 정정의 결론은 회사의 산정 근거를 확보한 뒤 검토한다.
