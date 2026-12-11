@@ -31,6 +31,8 @@ ROLES = {"previous_body": "직전 공시 본문", "corrected_body": "정정 공�
 def field_key(change):
     if change.get("scope") == "separate_financial_notes":
         return "separate_note"
+    if change.get("scope") == "agm_vote_hours":
+        return "agm_vote_hours"
     return FIELDS.get((change.get("scope"), compact(change["field"])))
 
 
@@ -91,6 +93,7 @@ def chunk(item, field, role, source, receipt, node, url, fragment, change=None):
         "id": ident, "company": company, "stockCode": STOCK_CODES[item["company"]], "corporationCode": corporation_code,
         "revision": item["receipt"], "revisionOn": item["publishedOn"], "family": item["evidence"]["initialReceipt"],
         "receipt": receipt, "publishedOn": receipt_date(receipt), "periodEnd": item["periodEnd"],
+        **({"fiscalCycle": item["fiscalCycle"]} if item.get("fiscalCycle") else {}),
         "title": company + " " + item["title"] + " · " + ROLES[role],
         "field": field, "role": role, "url": url, "sha256": source["sha256"],
         "text": body, "xpath": xpath,

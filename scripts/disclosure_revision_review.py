@@ -42,6 +42,7 @@ TREASURY_FIELD = "I.회사의개요-4.주식의총수등"
 PAY_TOTAL_FIELD = "VIII.임원및직원등에관한사항2.임원의보수등<이사ㆍ감사전체의보수현황>"
 BUSINESS_PURPOSE_FIELD = "I.회사의개요5.정관에관한사항다.정관상사업목적추가현황표"
 BUSINESS_PURPOSE_HEADING = "다.정관상사업목적추가현황표"
+AGM_NOTICE = "주주총회소집공고"
 BUSINESS_PURPOSE_DETAILS = {
     "business_funding": ("투자와 자금소요액", "해당 사항은 영업비밀 사항으로 공시기준에 따라 기재를 생략합니다."),
     "business_relation": ("기존 사업과의 연관성", "추후 연속생산 도입까지 고려한 QbD 원천기술을 부분 확보할 수 있습니다."),
@@ -443,6 +444,8 @@ def candidate_kind(title, company):
     report = REGULAR_REPORT.fullmatch(title)
     if report and report[1] == "기재정정":
         return "regular"
+    if compact(title) == "[기재정정]" + AGM_NOTICE:
+        return AGM_NOTICE, "own"
     for report, titles in ((SUSPENSION_REPORT, SUSPENSION_TITLES), (INVESTMENT_REPORT, INVESTMENT_TITLES)):
         ownership = titles.get(compact(title))
         if (ownership == "own" and company == "kb") or (ownership == "subsidiary" and company == "hold"):
@@ -692,6 +695,7 @@ def investment_evidence(pair, candidate, ownership, request):
 
 def enrich_candidate(candidate, through, request):
     kind = candidate_kind(candidate["title"], candidate["company_id"])
+    cycle = None
     if kind == "regular":
         match = REGULAR_REPORT.fullmatch(candidate["title"])
         report, year, month = match[2], int(match[3]), int(match[4])
@@ -702,8 +706,15 @@ def enrich_candidate(candidate, through, request):
         period_end = None
         report, ownership = kind
         pair = filing_pair(candidate, report, through, request)
-        enrich = suspension_evidence if report == SUSPENSION_REPORT else investment_evidence
-        evidence = enrich(pair, candidate, ownership, request)
+        if report == AGM_NOTICE:
+            from agm_vote_notice_correction import agm_notice_evidence
+            agm = agm_notice_evidence(pair, request)
+            if agm is None:
+                return None
+            period_end, cycle, evidence = agm
+        else:
+            enrich = suspension_evidence if report == SUSPENSION_REPORT else investment_evidence
+            evidence = enrich(pair, candidate, ownership, request)
     else:
         raise ValueError("not_a_supported_correction")
     receipt = candidate["receipt_no"]
@@ -722,6 +733,7 @@ def enrich_candidate(candidate, through, request):
     fingerprint = sha256(json.dumps(fingerprint_material, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return {"candidateId": candidate["id"], "receipt": receipt, "company": candidate["company_id"],
             "title": candidate["title"], "publishedOn": candidate["date"], "periodEnd": period_end.isoformat() if period_end else None,
+            **({"fiscalCycle": cycle} if cycle else {}),
             "evidence": evidence, "fingerprint": fingerprint,
             "state": "ready" if "referenceDateMismatch" not in evidence and all(row["state"] in {"verified_addition", "verified_update", "verified_attachment"}
                                     for row in changes) else "unconfirmed"}
@@ -747,8 +759,9 @@ def scan(start, through, *, previous, now, request=fetch, companies=COMPANIES):
                 problems.append({"company": company, "receipt": candidate["receipt_no"], "stage": "evidence",
                                  "code": str(error)})
                 continue
-            receipt = item["receipt"]
-            pending[receipt] = {**item, "firstSeenAt": pending.get(receipt, {}).get("firstSeenAt", now)}
+            if item is not None:
+                receipt = item["receipt"]
+                pending[receipt] = {**item, "firstSeenAt": pending.get(receipt, {}).get("firstSeenAt", now)}
     items = sorted((item for item in pending.values() if item["publishedOn"] <= through.isoformat() and
                     item["company"] in companies), key=lambda item: item["receipt"], reverse=True)
     earlier_items = [item for item in pending.values() if item not in items]

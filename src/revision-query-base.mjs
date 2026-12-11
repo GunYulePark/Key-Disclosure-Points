@@ -36,6 +36,7 @@ export function asksForLatestRevision(question) {
 
 export function revisionFilingTopic(question) {
   if (/영업\s*정지|품목\s*허가\s*취소/u.test(question)) return 'suspension';
+  if (/전자\s*투표|전자\s*위임장/u.test(question)) return 'agm_vote_hours';
   if (/정관(?:상)?[^.?!]{0,10}사업\s*목적|사업\s*목적\s*추가|신규?\s*사업\s*공시/u.test(question)) return 'business_purpose';
   if (/신규\s*시설\s*투자|시설\s*투자|adc\s*공장/iu.test(question)) return 'investment';
   if (/보수\s*총액|임원(?:의)?\s*보수|1\s*인당\s*평균\s*보수/u.test(question)) return 'pay_total';
@@ -47,6 +48,7 @@ export const revisionUnconfirmedLabels = {
   responsibility: '기재 누락 담당자·책임 소재',
   actual_treasury_attachment: '지정 접수의 첨부 원본',
   business_actual_investment: '실제 투자금액·예상 자금소요액',
+  agm_explicit_holidays: '공휴일 행사 가능 여부의 별도 명시',
 };
 
 export function unsupportedRevisionClaims(question) {
@@ -61,5 +63,7 @@ export function unsupportedRevisionClaims(question) {
   if (revisionFilingTopic(question) === 'business_purpose' &&
       /실제\s*투자|투자\s*(?:금액|규모)|(?:예상\s*)?자금\s*소요액/u.test(question))
     claims.push('business_actual_investment');
+  if (revisionFilingTopic(question) === 'agm_vote_hours' && /공휴일|휴일/u.test(question))
+    claims.push('agm_explicit_holidays');
   return claims;
 }

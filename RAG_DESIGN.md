@@ -1044,6 +1044,14 @@ node --test tests/disclosure-cutoff.test.mjs tests/milestone-chat.test.mjs
 
 Python 개발 환경에 lxml이 있어야 한다. 공식 본문선택과 파일 해시를 먼저 대조한 뒤 보고기간과 표 셀을 검증한다. 자산 실제값·가정·판본별 질문은 로컬 작업 캐시에 있다. [종근당 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001376) · [종근당홀딩스 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001530) · [경보제약 사업보고서](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001475)
 
+## 같은 날 두 전자투표 안내가 정정된 주총 소집공고
+
+종근당 `20230221001999`→`20230221002580`과 종근당홀딩스 `20230221001941`→`20230221002598`의 정정표와 공고 본문을 대조했다. 2023년 3월 12일부터 21일까지라는 행사기간과 마지막 날 17시 마감은 유지됐다. 종전 안내는 기간 중 09~22시, 정정본은 첫날 09시부터 기간 중 24시간이었다. 정정 사유는 단순 오기재로 기재됐다. [종근당·홀딩스 변경 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-agm-vote-hours)
+
+원문에서 종근당 삼성증권, 홀딩스 한국예탁결제원을 각각 확인했다. 공휴일 행사 가능은 홀딩스 정정본에 명시됐다. 경보제약 `20230221002538`은 같은 날짜에 접수됐지만, 3월 11~20일 전자투표 안내는 최초본과 같았다. 전자투표 변경 근거에 경보제약 접수를 사용하지 않는다. [경보제약 정정 접수](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230221002538)
+
+검증된 기수와 회계연도를 접수일과 따로 보존한다. 질문에서 두 회사의 기간을 함께 찾으면 해당 접수를 선택할 수 있다. 21개 정정 접수와 105개 구조 청크에서 12개 질문을 검증했다. 기존에는 4개, 개선 후 12개가 통과했다. 근거가 있는 7개는 상위 5개에서 필요한 행을 모두 찾았다. `node scripts/evaluate-public-review.mjs .local/older-corrections-2026-12-12/electronic-vote-suite.json 4188`로 재현한다.
+
 ## 종근당 2023년 반기 사업목적 공시 정정
 
 금감원은 2023년 6월 28일 제3-7-2조 신설을 공지했다. 시행일은 6월 30일이며 2023년 반기보고서부터 적용했다. 10월 31일 배포하고 11월 1일 조간으로 보도한 반기보고서 점검 결과는 기재 미흡 기업에 결과와 모범사례를 안내할 계획을 설명한다. [DART 개정 공지](https://dart.fss.or.kr/info/selectGuide.do?seqno=386) · [신구대비표 PDF 4쪽](https://eiec.kdi.re.kr/policy/callDownload.do?num=240188&filenum=1#page=4) · [중점점검 보도자료](https://eiec.kdi.re.kr/policy/materialView.do?num=244147)

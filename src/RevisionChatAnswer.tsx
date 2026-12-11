@@ -23,8 +23,11 @@ export default function RevisionChatAnswer({question, query}: {question: string;
   const selected = matches.length === 1 ? matches[0] : matches.find(item => item.receipt === choice);
   const attachmentConfirmed = selected?.evidence.changes.some(change =>
     change.state === "verified_attachment" && change.attachment?.viewer && !change.attachment.sameDayAmbiguous);
+  const explicitHoliday = selected?.evidence.changes.some(change => change.scope === "agm_vote_hours" &&
+    change.state === "verified_update" && /공휴일도\s*행사\s*가능/u.test(change.correctedBody?.excerpt ?? ""));
   const unconfirmed = selected ? unsupportedRevisionClaims(question).filter(claim =>
-    claim !== "actual_treasury_attachment" || !attachmentConfirmed) : [];
+    (claim !== "actual_treasury_attachment" || !attachmentConfirmed) &&
+    (claim !== "agm_explicit_holidays" || !explicitHoliday)) : [];
   const heading = selected ? "지정한 정정 공시의 변경 항목" : matches.length > 1 ? "검토할 정정 접수 선택"
     : snapshot === undefined ? "정정 원문 확인 중" : "미확인 · 지정 범위의 정정 원문";
   return <div className="chat-turn">
@@ -40,6 +43,7 @@ export default function RevisionChatAnswer({question, query}: {question: string;
           {query.publicationDates === null && <p>정정 공시의 접수일 형식을 확인하세요.</p>}
           {!matches.length && <p>지정한 회사·접수·조회 범위에서 확인한 정정 원문이 없습니다.</p>}
           {snapshot.failures.some(problem => (!query.company || problem.company === query.company) &&
+            (!query.companies?.length || query.companies.some(company => company === problem.company)) &&
             (!query.receipt || !problem.receipt || problem.receipt === query.receipt) &&
             (!query.asOf || !problem.receipt || problem.receipt.slice(0, 8) <= query.asOf.replaceAll("-", ""))) &&
             <p>수집 범위의 일부 공식 원문을 확인하지 못했습니다.</p>}

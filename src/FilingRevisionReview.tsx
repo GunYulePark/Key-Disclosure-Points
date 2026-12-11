@@ -115,7 +115,7 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
   const showsBodyExcerpt = (change: FilingRevision["evidence"]["changes"][number]) =>
     change.scope === "business_suspension" || change.scope === "facility_investment" || change.scope === "executive_pay_total" ||
-    change.scope === "business_purpose";
+    change.scope === "business_purpose" || change.scope === "agm_vote_hours";
   const supportingRows = item.evidence.changes.flatMap(change => change.supportingRows ?? []);
   const holdings = item.receipt === "20261012000414";
   return <>
@@ -181,7 +181,7 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
         <h4>{row.label}</h4>
         <p>{row.correctedBody.excerpt}</p>
         {row.initialBody && <Original title="최초 본문" original={row.initialBody}/>}
-        <Original title="정정신고의 상세 항목" original={row.correction}/>
+        {row.correction && <Original title="정정신고의 상세 항목" original={row.correction}/>}
         <Original title="정정 후 본문" original={row.correctedBody}/>
       </li>)}</ul>
     </details>}

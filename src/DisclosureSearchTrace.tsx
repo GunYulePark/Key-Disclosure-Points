@@ -36,6 +36,7 @@ const fieldLabel: Record<string, string> = {
   business_purpose: "정관상 사업목적 추가 현황", business_funding: "투자와 자금소요액",
   business_relation: "기존 사업과의 연관성", business_risk: "주요 위험",
   business_outlook: "향후 추진계획", business_staff: "조직 및 인력 확보 계획",
+  agm_vote_hours: "전자투표 접속 시간", agm_vote_dates: "전자투표 행사 기간", agm_voting_provider: "전자투표 관리기관",
 };
 
 function safePassage(passage: Passage, rowLinks: boolean) {

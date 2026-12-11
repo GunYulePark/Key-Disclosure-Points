@@ -89,6 +89,19 @@ const ckdPurposeRequest = evidence("DART 종근당 정정신고", "3. 정정사�
   dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20231114001135&dcmNo=9495702&eleId=1&offset=735&length=6401&dtd=dart3.xsd",
     "중간점검 결과 정정요구 사항 추가 기재"));
 
+const ckdVoteNoticeBefore = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230221001999&dcmNo=8995074&eleId=2&offset=2393&length=4519&dtd=dart3.xsd";
+const ckdVoteNoticeAfter = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230221002580&dcmNo=8996102&eleId=3&offset=4665&length=4625&dtd=dart3.xsd";
+const holdVoteNoticeBefore = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230221001941&dcmNo=8994987&eleId=2&offset=2394&length=4684&dtd=dart3.xsd";
+const holdVoteNoticeAfter = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230221002598&dcmNo=8996123&eleId=3&offset=4486&length=4745&dtd=dart3.xsd";
+const kbVoteNoticeAfter = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230221002538&dcmNo=8996009&eleId=3&offset=13053&length=3498&dtd=dart3.xsd";
+const beforeVoteHours = "기간 중 오전 9시부터 오후 10시까지 시스템 접속 가능";
+const ckdVoteHours = evidence("DART 종근당 정정 소집공고", "5. 의결권 행사 · 전자투표 접속 시간",
+  "첫날은 오전 9시부터 전자투표시스템 접속 가능하며, 그 이후 기간 중에는 24시간 접속 가능",
+  dividendRowUrl(ckdVoteNoticeAfter, "24시간 접속 가능"));
+const holdVoteHours = evidence("DART 종근당홀딩스 정정 소집공고", "5. 의결권 행사 · 전자투표 접속 시간",
+  "기간 중 24시간 시스템 접속 가능 (공휴일도 행사 가능)",
+  dividendRowUrl(holdVoteNoticeAfter, "24시간 시스템 접속 가능 (공휴일도 행사 가능)"));
+
 function treasuryRatioEditionEvidence(receipt: string) {
   const rows = treasuryRatioOriginals(receipt);
   const table = rows?.stock_ratio;
@@ -543,6 +556,52 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     followUp: "사업목적 추가일, 실제 추진 경과와 향후 일정을 구분해 작성한다. 구체적 금액을 확인할 근거가 없으면 회사가 공개한 기재 생략 사유를 확인한다.",
     reviewReceipt: "20231114001135",
     detailHref: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231114001135",
+  },
+  {
+    id: "agm-vote-hours",
+    topic: "2023년 전자투표 시간 정정",
+    company: "종근당·종근당홀딩스 · 2023년 2월 21일 소집공고",
+    title: "같은 날 올린 두 정정본의 전자투표 안내",
+    status: "기간 유지 · 접속 시간 정정",
+    stepLabels: ["검토할 문제", "최초 공고", "두 정정 공고", "다른 발행사와 구분"],
+    steps: [
+      {title: "전자투표 기간과 접속 시간을 각각 확인",
+        detail: "종근당과 종근당홀딩스는 같은 날 소집공고를 정정했다. 전자투표와 전자위임장 수여기간은 3월 12~21일로 같았고, 기간 중 접속 시간의 안내를 수정했다."},
+      {title: "최초 공고에서 09시부터 22시까지 안내",
+        detail: "두 회사 모두 기간 중 09시부터 22시까지 접속 가능하다고 기재했다. 마지막 날에는 17시까지 가능하다고 별도로 적었다.",
+        evidence: [
+          evidence("DART 종근당 최초 소집공고", "5. 의결권 행사 · 전자투표 접속 시간", beforeVoteHours,
+            dividendRowUrl(ckdVoteNoticeBefore, beforeVoteHours)),
+          evidence("DART 종근당홀딩스 최초 소집공고", "5. 의결권 행사 · 전자투표 접속 시간", beforeVoteHours,
+            dividendRowUrl(holdVoteNoticeBefore, beforeVoteHours)),
+        ]},
+      {title: "첫날 09시부터, 기간 중 24시간",
+        detail: "정정본은 마지막 날 17시 마감을 유지했다. 홀딩스는 공휴일 행사 가능도 명시했다. 관리기관은 종근당 삼성증권, 홀딩스 한국예탁결제원이다.",
+        evidence: [ckdVoteHours, holdVoteHours,
+          evidence("DART 종근당 관리기관", "5. 의결권 행사 · 전자투표 관리업무", "관리업무를 삼성증권에 위탁하였습니다",
+            dividendRowUrl(ckdVoteNoticeAfter, "관리업무를 삼성증권에 위탁하였습니다")),
+          evidence("DART 종근당홀딩스 관리기관", "5. 의결권 행사 · 전자투표 관리업무", "관리업무를 한국예탁결제원에 위탁하였습니다",
+            dividendRowUrl(holdVoteNoticeAfter, "관리업무를 한국예탁결제원에 위탁하였습니다"))]},
+      {title: "경보제약은 3월 11~20일",
+        detail: "같은 날 경보제약의 소집공고 정정도 있었다. 전자투표 안내는 최초본과 정정본에서 3월 11일 09시부터 3월 20일 17시까지로 일치했다.",
+        evidence: [evidence("DART 경보제약 정정 소집공고", "5. 의결권 행사 · 전자투표 행사기간",
+          "2023년 3월 11일 09시 ~ 2023년 3월 20일 17시",
+          dividendRowUrl(kbVoteNoticeAfter, "2023년 3월 11일 09시 ~ 2023년 3월 20일 17시"))]},
+    ],
+    comparison: {editions: ["2023.02.21 · 최초 소집공고", "2023.02.21 · 정정 소집공고"], rows: [
+      {label: "종근당 · 삼성증권",
+        before: {text: "기간 중 09~22시 · 마지막 날 17시", evidence: [
+          evidence("DART 종근당 최초 접수", "5. 의결권 행사 · 전자투표 접속 시간", beforeVoteHours, dividendRowUrl(ckdVoteNoticeBefore, beforeVoteHours))]},
+        after: {text: "첫날 09시 개시 · 기간 중 24시간 · 마지막 날 17시", evidence: [ckdVoteHours]}},
+      {label: "종근당홀딩스 · 한국예탁결제원",
+        before: {text: "기간 중 09~22시 · 마지막 날 17시", evidence: [
+          evidence("DART 종근당홀딩스 최초 접수", "5. 의결권 행사 · 전자투표 접속 시간", beforeVoteHours,
+            dividendRowUrl(holdVoteNoticeBefore, beforeVoteHours))]},
+        after: {text: "첫날 09시 개시 · 기간 중 24시간 · 공휴일 가능 명시 · 마지막 날 17시", evidence: [holdVoteHours]}},
+    ]},
+    followUp: "소집공고 제출 전 관리기관의 안내와 행사기간, 첫날 개시와 마지막 날 마감, 공휴일 문구를 대조한다.",
+    reviewReceipt: "20230221002580",
+    detailHref: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230221002580",
   },
   {
     id: "compensation",

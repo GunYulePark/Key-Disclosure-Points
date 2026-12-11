@@ -11,14 +11,15 @@ import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
   'treasury_body','separate_note','related_date','planned_end','pay_total','initial_date_notation',
-  'business_purpose','business_funding','business_relation','business_risk','business_outlook','business_staff']);
+  'business_purpose','business_funding','business_relation','business_risk','business_outlook','business_staff',
+  'agm_vote_hours','agm_vote_dates','agm_voting_provider']);
 const roles = {
   correction_table:'정정사항', previous_body:'직전 공시 본문', corrected_body:'정정 공시 본문',
   related_date:'관련 공시 제출일', planned_end:'투자 종료 예정일',
   initial_date_notation:'최초제출일 원문 표기',
 };
 const keys = new Set(['id','company','stockCode','corporationCode','revision','revisionOn','family','receipt','publishedOn',
-  'periodEnd','title','field','role','url','sha256','text','xpath','rowUrl','confirmedChange']);
+  'periodEnd','fiscalCycle','title','field','role','url','sha256','text','xpath','rowUrl','confirmedChange']);
 const errors = ['invalid_public_revision_corpus','invalid_public_revision_chunk','conflicting_public_revision_receipt'];
 const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const text = (value, limit) => typeof value === 'string' && value.length > 0 && value.length <= limit;
@@ -55,13 +56,14 @@ export function validateRevisionCorpus(corpus) {
         !date(row.revisionOn) || row.revisionOn !== day(row.revision) || row.revisionOn > corpus.checkedThrough ||
         !date(row.publishedOn) || row.publishedOn !== day(row.receipt) || row.publishedOn > row.revisionOn ||
         day(row.family) > row.publishedOn || (row.periodEnd !== null && (!date(row.periodEnd) || row.periodEnd >= row.publishedOn)) ||
+        (row.fiscalCycle !== undefined && (typeof row.fiscalCycle !== 'string' || !/^\d{1,4}$/.test(row.fiscalCycle))) ||
         !fields.has(row.field) || !Object.hasOwn(roles,row.role) || !officialViewer(row.url,row.receipt) ||
         (row.role === 'previous_body' ? row.receipt === row.revision : row.receipt !== row.revision) ||
         !/^[a-f\d]{64}$/.test(row.sha256) || !text(row.xpath,300) || !row.xpath.startsWith('/html/body/') ||
         !text(row.title,230) || !text(row.text,1800) || typeof row.confirmedChange !== 'boolean' ||
         (row.rowUrl !== null && (!text(row.rowUrl,1300) || !row.rowUrl.startsWith(row.url + '#') ||
           !row.rowUrl.includes(':~:text=')))) throw new Error(errors[1]);
-    const family = [row.company,row.family,row.revisionOn,row.periodEnd].join('\0');
+    const family = [row.company,row.family,row.revisionOn,row.periodEnd,row.fiscalCycle].join('\0');
     if (lineage.has(row.revision) && lineage.get(row.revision) !== family) throw new Error(errors[2]);
     ids.add(row.id);
     lineage.set(row.revision,family);
@@ -73,7 +75,15 @@ const store = localPublicIndex('revision',validateRevisionCorpus,errors);
 export const revisionIndexFile = store.path;
 
 function requestFields(question, missingClaims) {
-  if (revisionFilingTopic(question) === 'business_purpose') {
+  const topic = revisionFilingTopic(question);
+  if (topic === 'agm_vote_hours') {
+    const details = [];
+    if (/운영\s*기관|관리\s*기관|위탁\s*(?:사|기관)|수탁\s*기관|어느\s*시스템/u.test(question)) details.push('agm_voting_provider');
+    if (/행사\s*기간|(?:시작|종료|마감)\s*(?:일|날짜)|기간\s*날짜/u.test(question)) details.push('agm_vote_dates');
+    if (!details.length || /접속\s*시간|공휴일|휴일|마감\s*시간|시작\s*시간/u.test(question)) details.push('agm_vote_hours');
+    return details;
+  }
+  if (topic === 'business_purpose') {
     const details = [
       ['business_funding', /영업\s*비밀|투자\s*(?:금액|규모|소요액)|자금\s*(?:조달|소요액)|투자\s*회수/u],
       ['business_relation', /기존\s*사업.{0,12}(?:연관|관련)/u],
@@ -107,6 +117,7 @@ function requestRoles(question, field) {
   const both = /앞뒤|전\s*[·/→-]?\s*후/u.test(question);
   const previous = both || /직전|최초|이전|앞선|정정\s*전\s*본문/u.test(question);
   const corrected = both || !previous || /[·와과]\s*정정|정정\s*(?:후|본문)|수정\s*본문/u.test(question);
+  if (field === 'agm_voting_provider' && !body) return [previous ? 'previous_body' : 'corrected_body'];
   if (!body) return ['correction_table'];
   return [...(correction ? ['correction_table'] : []),...(previous ? ['previous_body'] : []),
     ...(corrected ? ['corrected_body'] : [])];
@@ -121,9 +132,10 @@ function restrictRevisions(chunks, scope, question, asOf, requested) {
     (!scope.periodEnds.length || row.periodEnd !== null &&
       (scope.issuerPeriods ? row.periodEnd === scope.issuerPeriods[row.company] : scope.periodEnds.includes(row.periodEnd))) &&
     matchesRevisionPublication(row.revisionOn, publication) &&
+    (topic !== 'agm_vote_hours' || !scope.fiscalCycles?.length || scope.fiscalCycles.includes(row.fiscalCycle)) &&
     (topic !== 'suspension' || /영업\s*정지/u.test(row.title)) &&
     (topic !== 'investment' || /신규\s*시설\s*투자/u.test(row.title)));
-  if (topic === 'pay_total' || topic === 'business_purpose') {
+  if (topic === 'pay_total' || topic === 'business_purpose' || topic === 'agm_vote_hours') {
     const relevant = new Set(eligible.filter(row => row.field === topic).map(row => row.revision));
     return eligible.filter(row => relevant.has(row.revision));
   }
@@ -209,8 +221,11 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
       return {...row, score, rank:i+1, selected:selected.has(id), report:roles[row.role],
         locations:[{xpath:row.xpath}], verifiedRows:row.rowUrl ? [{field:row.field, xpath:row.xpath, url:row.rowUrl}] : []};
     });
+    const unresolvedClaims = missingClaims.filter(claim => claim !== 'agm_explicit_holidays' || !matched.some(row =>
+      row.field === 'agm_vote_hours' && row.role === 'corrected_body' && row.confirmedChange &&
+      /공휴일도\s*행사\s*가능/u.test(row.text)));
     return {...summary, state:selected.size ? 'evidence' : 'no_verified_fact', contextLimit:selected.size,
-      eligibleCount:eligible.length, unavailable:[...unavailable,...missingClaims], passages, ...(diagnostics && {methods})};
+      eligibleCount:eligible.length, unavailable:[...unavailable,...unresolvedClaims], passages, ...(diagnostics && {methods})};
   }};
 }
 

@@ -15,7 +15,7 @@ from disclosure_revision_review import archived_viewer, scan, snapshot_lock
 from prepare_revision_search import build_corpus
 
 
-FIRST_REVIEW = date(2023, 3, 16)
+FIRST_REVIEW = date(2023, 2, 21)
 REPLAY_THROUGH = date(2026, 12, 11)
 RELEASE_ID = re.compile(r"[a-f0-9]{32}")
 DIGEST = re.compile(r"[a-f0-9]{64}")

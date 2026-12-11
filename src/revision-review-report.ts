@@ -66,7 +66,8 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     for (const row of change.supportingRows ?? []) {
       report.push(`- ${plain(row.label)}`);
       if (row.initialBody) report.push(...source("최초 본문", row.initialBody));
-      report.push(...source("정정신고 상세", row.correction), ...source("정정 후 본문", row.correctedBody));
+      if (row.correction) report.push(...source("정정신고 상세", row.correction));
+      report.push(...source("정정 후 본문", row.correctedBody));
     }
     report.push("");
   }
