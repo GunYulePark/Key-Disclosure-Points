@@ -240,7 +240,14 @@ export default function DisclosureChanges() {
       {selected.id === "agm-charter" && <CkdAgendaCheck/>}
 
       {selected.id === "agm-vote" && <AgmVoteReview key={hash} query={query}/>}
-      {selected.id === "compensation" && <CompensationReview/>}
+      {selected.id === "compensation" && <>
+        <CompensationReview/>
+        {__KDP_CENTRAL_PREVIEW__ && <p className="change-asset-note">
+          <a href={revisionReviewHref({receipt: "20230316000376", company: "ckd"})}>
+            종근당 2022년 사업보고서 보수총액 정정 원문 대조
+          </a>
+        </p>}
+      </>}
 
       {selected.kyongboEvent && <section className="change-conflict" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={selected.kyongboEvent} through={snapshot.asOf}/>

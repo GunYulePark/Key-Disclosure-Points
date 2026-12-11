@@ -93,6 +93,7 @@ async function searchCase(origin, {question, asOf, search}) {
   if (violations.length) failures.push('search_publication_or_receipt_scope');
   if (selectedRanks.includes(null)) failures.push('required_row_not_selected');
   if (!search.required.length && selected.length) failures.push('selected_without_verified_target');
+  if (search.unavailable?.some(claim => !(result.unavailable ?? []).includes(claim))) failures.push('unconfirmed_claim');
   if (search.choices && [...search.choices].sort().join(',') !== (result.choices ?? []).map(row => row.receipt).sort().join(',')) {
     failures.push('search_choices');
   }

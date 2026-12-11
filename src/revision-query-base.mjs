@@ -37,6 +37,7 @@ export function asksForLatestRevision(question) {
 export function revisionFilingTopic(question) {
   if (/영업\s*정지|품목\s*허가\s*취소/u.test(question)) return 'suspension';
   if (/신규\s*시설\s*투자|시설\s*투자|adc\s*공장/iu.test(question)) return 'investment';
+  if (/보수\s*총액|임원(?:의)?\s*보수|1\s*인당\s*평균\s*보수/u.test(question)) return 'pay_total';
 }
 
 export const revisionUnconfirmedLabels = {

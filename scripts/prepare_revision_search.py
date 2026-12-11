@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urldefrag, urlsplit
 
 from check_rag_parsing import local_path
 from collector import COMPANIES, fetch, write_json
-from disclosure_revision_review import parse_html, row_cells, words
+from disclosure_revision_review import PAY_TOTAL_FIELD, parse_html, row_cells, words
 from treasury_holdings import compact
 
 STOCK_CODES = {"ckd": "185750", "hold": "001630", "kb": "214390"}
@@ -21,9 +21,10 @@ FIELDS = {
     ("facility_investment", "7.기타투자판단에참고할사항"): "investment_note",
     ("treasury_attachment", "[첨부]자기주식보고서"): "treasury_attachment",
     ("treasury_body", "I.회사의개요-4.주식의총수등"): "treasury_body",
+    ("executive_pay_total", PAY_TOTAL_FIELD): "pay_total",
 }
 ROLES = {"previous_body": "직전 공시 본문", "corrected_body": "정정 공시 본문", "correction_table": "정정사항",
-         "related_date": "정정 관련 공시 제출일", "planned_end": "투자 종료 예정일"}
+         "related_date": "정정 관련 공시 제출일", "planned_end": "투자 종료 예정일", "initial_date_notation": "최초제출일 원문 표기"}
 
 
 def field_key(change):
@@ -131,6 +132,13 @@ def build_corpus(snapshot, cache, refresh):
                 if evidence["date"] not in words(node):
                     raise ValueError("revision_search_date_not_in_original")
                 result.append(chunk(item, role, role, source, revision, node, url, fragment))
+        if notation := item["evidence"].get("initialDateNotation"):
+            source = notation["source"]
+            node, url, fragment = verify_source(source, revision, cache, documents, refresh)
+            if notation["reported"] not in words(node):
+                raise ValueError("revision_search_date_not_in_original")
+            result.append(chunk(item, "initial_date_notation", "initial_date_notation",
+                                source, revision, node, url, fragment))
     if len({row["id"] for row in result}) != len(result):
         raise ValueError("duplicate_revision_search_chunk")
     return {"schemaVersion": 1, "kind": "public-revision-rows", "checkedThrough": through, "chunks": result}

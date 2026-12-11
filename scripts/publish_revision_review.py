@@ -15,7 +15,7 @@ from disclosure_revision_review import archived_viewer, scan, snapshot_lock
 from prepare_revision_search import build_corpus
 
 
-FIRST_REVIEW = date(2025, 6, 12)
+FIRST_REVIEW = date(2023, 3, 16)
 REPLAY_THROUGH = date(2026, 12, 11)
 RELEASE_ID = re.compile(r"[a-f0-9]{32}")
 DIGEST = re.compile(r"[a-f0-9]{64}")
@@ -46,7 +46,8 @@ def reusable_snapshot(previous, cache):
     for item in previous["items"]:
         evidence = item["evidence"]
         sources = [row[key] for row in evidence["changes"] for key in ("table", "initialBody", "correctedBody") if row.get(key)]
-        sources.extend(evidence[key]["source"] for key in ("referenceDateMismatch", "investmentDeadline") if key in evidence)
+        sources.extend(evidence[key]["source"] for key in ("referenceDateMismatch", "investmentDeadline", "initialDateNotation")
+                       if key in evidence)
         if any(not (cache / (source["sha256"] + ".html")).is_file() for source in sources):
             return False
     return True

@@ -39,6 +39,8 @@ INVESTMENT_FIELDS = {"2.투자내역-투자금액(원)": "투자금액(원)", "2
                      "7.기타투자판단에참고할사항": "7.기타투자판단과관련한중요사항"}
 ATTACHMENT_FIELD = "[첨부]자기주식보고서"
 TREASURY_FIELD = "I.회사의개요-4.주식의총수등"
+PAY_TOTAL_FIELD = "VIII.임원및직원등에관한사항2.임원의보수등<이사ㆍ감사전체의보수현황>"
+LEGACY_MONTH_NOTATION = re.compile(r"(20\d{2})년\s*(\d{1,2})년\s*(\d{1,2})일")
 
 
 def parse_html(raw):
@@ -89,31 +91,52 @@ def row_anchor(cells, rows):
     return {}
 
 
-def read_revision_table(raw, url, report, initial_date, revised_date):
+def read_revision_statement(raw, url, report, initial_date, revised_date):
     root = parse_html(raw)
     blocks = [words(node) for node in root.xpath("./body/p | ./body/table") if words(node)]
     if len(blocks) < 2 or not compact(blocks[0]).startswith("정정신고"):
         raise ValueError("correction_heading_missing")
     if dates(DATE, blocks[1]) != [revised_date.isoformat()]:
         raise ValueError("correction_date_mismatch")
-    rows = [(row, row_cells(row)) for row in root.xpath("//tr[not(.//tr)]")]
-    target = unique(cells for _, cells in rows if cells and compact(cells[0]).startswith("1.정정대상공시서류:"))
-    first = unique(cells for _, cells in rows if cells and compact(cells[0]).startswith("2.정정대상공시서류의최초제출일:"))
+    rows = [(row, row_cells(row)) for row in root.xpath("//tr")]
+    paragraphs = [(node, (words(node),)) for node in root.xpath("./body/p")]
+
+    def labelled_value(prefix):
+        found = unique((node, cells) for node, cells in (*rows, *paragraphs)
+                       if cells and compact(cells[0]).startswith(prefix))
+        if found:
+            node, cells = found
+            return node, cells[-1].split(":", 1)[-1].strip()
+
+    target = labelled_value("1.정정대상공시서류:")
+    first = labelled_value("2.정정대상공시서류의최초제출일:")
     report_names = {report, "주요사항보고(영업정지)"} if report == SUSPENSION_REPORT else {report}
-    if not target or compact(target[-1]) not in report_names or not first or dates(DATE, first[-1]) != [initial_date.isoformat()]:
+    if not target or compact(target[1]) not in report_names or not first:
         raise ValueError("correction_original_mismatch")
+    date_notation = None
+    if dates(DATE, first[1]) != [initial_date.isoformat()]:
+        legacy = LEGACY_MONTH_NOTATION.fullmatch(first[1])
+        if first[0].tag != "p" or not legacy or tuple(map(int, legacy.groups())) != (
+                initial_date.year, initial_date.month, initial_date.day):
+            raise ValueError("correction_original_mismatch")
+        date_notation = {"reported": first[1], "source": proof(url, raw, first[0], words(first[0]), anchor=first[1])}
     layout = unique((row, CORRECTION_COLUMNS[headings]) for row, cells in rows
                     if (headings := tuple(map(compact, cells))) in CORRECTION_COLUMNS)
     if layout is None:
         raise ValueError("correction_comparison_table_unverified")
     header, columns = layout
     table = header.xpath("ancestor::table[1]")[0]
-    return [
+    changes = [
         {**dict(zip(columns, cells, strict=True)), "table": proof(url, raw, row, " | ".join(cells),
                         **row_anchor(cells, rows))}
         for row, cells in rows if row is not header and len(cells) == len(columns) and
         row.xpath("ancestor::table[1]")[0] is table and all(cells)
     ]
+    return changes, date_notation
+
+
+def read_revision_table(raw, url, report, initial_date, revised_date):
+    return read_revision_statement(raw, url, report, initial_date, revised_date)[0]
 
 
 def read_source(main, raw, receipt, report, period_end, request):
@@ -262,7 +285,50 @@ def reachable(read):
         return None
 
 
-def enrich_rows(rows, initial_sections, corrected_sections, pair, request):
+def pay_total_comparison(item, correction_raw, initial_sections, corrected_sections, period_end, request):
+    from compensation_review_evidence import aggregate_rows, table_near
+
+    statement = parse_html(correction_raw)
+    row, = statement.xpath(item["table"]["xpath"])
+    old_cell, new_cell = row.xpath("./td[position() > last() - 2]")
+    year = period_end.isoformat()
+    def pay_tables(root, url, raw):
+        aggregate = aggregate_rows(root, url, raw, year, legacy=True)[year[:4]]
+        by_type = table_near(root, "2-2. 유형별", "백만원")
+        body = tuple(map(row_cells, by_type.xpath("./thead/tr | ./tbody/tr")))
+        if not body or tuple(map(compact, body[0][:3])) != ("구분", "인원수", "보수총액"):
+            raise ValueError("report_pay_type_table_unavailable")
+        return aggregate, body
+
+    old_table, old_types = pay_tables(old_cell, item["table"]["url"], correction_raw)
+    new_table, new_types = pay_tables(new_cell, item["table"]["url"], correction_raw)
+
+    def pay_source(sections):
+        section = unique(node for node in sections if compact(node["text"]) == "2.임원의보수등")
+        if not section:
+            raise ValueError("report_pay_section_unavailable")
+        url = viewer_url(section)
+        raw = request(url)
+        aggregate, types = pay_tables(parse_html(raw), url, raw)
+        return {**aggregate, "hasBody": True, "tableRows": 1}, types
+
+    def values(row):
+        return row["count"], row["total"], row["average"]
+
+    def display(row):
+        return f'{row["count"]}명 · 보수총액 {row["total"]}백만원 · 1인당 평균 {row["average"]}백만원'
+
+    before, before_types = reachable(lambda: pay_source(initial_sections)) or (None, ())
+    after, after_types = reachable(lambda: pay_source(corrected_sections)) or (None, ())
+    verified = (before is not None and after is not None and values(before) == values(old_table)
+                and values(after) == values(new_table) and values(before) != values(after)
+                and before_types == old_types and after_types == new_types)
+    return {**item, "state": "verified_update" if verified else "unconfirmed", "scope": "executive_pay_total",
+            "initialBody": before, "correctedBody": after,
+            "displayBefore": display(old_table), "displayAfter": display(new_table)}
+
+
+def enrich_rows(rows, initial_sections, corrected_sections, pair, request, correction_raw, period_end):
     for item in rows:
         field = compact(item["field"])
         if field == ATTACHMENT_FIELD:
@@ -272,6 +338,11 @@ def enrich_rows(rows, initial_sections, corrected_sections, pair, request):
             yield {**item, "state": "unconfirmed", "scope": "treasury_body",
                    "initialBody": reachable(lambda: stock_section_proof(initial_sections, request)),
                    "correctedBody": reachable(lambda: stock_section_proof(corrected_sections, request))}
+            continue
+        if field == PAY_TOTAL_FIELD:
+            pay = reachable(lambda: pay_total_comparison(item, correction_raw, initial_sections, corrected_sections,
+                                                         period_end, request))
+            yield pay if pay else {**item, "state": "unconfirmed", "scope": "executive_pay_total"}
             continue
         match = SEPARATE_NOTE.fullmatch(field)
         if not match:
@@ -338,11 +409,12 @@ def regular_evidence(pair, report, period_end, request):
         raise ValueError("correction_statement_unavailable")
     url = viewer_url(correction)
     raw = request(url)
-    rows = read_revision_table(raw, url, report, versions[first["receipt"]], versions[now["receipt"]])
+    rows, date_notation = read_revision_statement(raw, url, report, versions[first["receipt"]], versions[now["receipt"]])
     if not rows:
         raise ValueError("correction_rows_unavailable")
-    changes = list(enrich_rows(rows, initial_sections, updated_sections, pair, request))
-    return {"initialReceipt": first["receipt"], "initial": initial, "updated": updated, "changes": changes}
+    changes = list(enrich_rows(rows, initial_sections, updated_sections, pair, request, raw, period_end))
+    return {"initialReceipt": first["receipt"], "initial": initial, "updated": updated, "changes": changes,
+            **({"initialDateNotation": date_notation} if date_notation else {})}
 
 
 def event_content(filing, section, request):
@@ -566,7 +638,8 @@ def enrich_candidate(candidate, through, request):
         else:
             comparable.append(change)
     fingerprint_material = {"initial": evidence["initialReceipt"], "corrected": receipt, "changes": comparable,
-                            **{key: evidence[key] for key in ("referenceDateMismatch", "investmentDeadline") if key in evidence}}
+                            **{key: evidence[key] for key in ("referenceDateMismatch", "investmentDeadline", "initialDateNotation")
+                               if key in evidence}}
     fingerprint = sha256(json.dumps(fingerprint_material, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return {"candidateId": candidate["id"], "receipt": receipt, "company": candidate["company_id"],
             "title": candidate["title"], "publishedOn": candidate["date"], "periodEnd": period_end.isoformat() if period_end else None,

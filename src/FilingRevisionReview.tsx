@@ -112,9 +112,9 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
 export function RevisionEvidence({item}: {item: FilingRevision}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
-  const {referenceDateMismatch, investmentDeadline} = item.evidence;
-  const eventRow = (change: FilingRevision["evidence"]["changes"][number]) =>
-    change.scope === "business_suspension" || change.scope === "facility_investment";
+  const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
+  const showsBodyExcerpt = (change: FilingRevision["evidence"]["changes"][number]) =>
+    change.scope === "business_suspension" || change.scope === "facility_investment" || change.scope === "executive_pay_total";
   const holdings = item.receipt === "20261012000414";
   return <>
     <div className="revision-filing-links">
@@ -127,6 +127,11 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
       <p>정정표의 관련 공시 제출일은 {referenceDateMismatch.date}입니다. 위 DART 접수 이력의 앞선 접수와 일치하지 않습니다. 표기의 경위와 추가 정정 필요 여부는 미확인입니다.</p>
       <Original title="정정표의 관련 공시 제출일 원문" original={referenceDateMismatch.source}/>
     </aside>}
+    {initialDateNotation && <aside className="revision-unavailable" aria-label="최초제출일의 원문 표기">
+      <p>정정신고의 최초제출일 표기는 {initialDateNotation.reported}입니다. DART 최초 접수에서 확인한 접수일은
+        {" "}{item.evidence.initialReceipt.slice(0, 8).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")}입니다.</p>
+      <Original title="최초제출일 표기 원문" original={initialDateNotation.source}/>
+    </aside>}
     <div className="change-conflict-table" role="region" aria-label="정정 전후 원문 비교" tabIndex={0}>
       <table>
         <thead><tr><th scope="col">정정 항목</th><th scope="col">{comparison ? "직전 공시" : "최초 공시"}</th><th scope="col">정정 공시</th><th scope="col">정정표</th></tr></thead>
@@ -136,10 +141,10 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
             <p>조회일 기준 첨부 {change.attachment.initialCount}개</p>
             <Original title="최초 접수의 첨부 목록" original={change.attachment.initialMenu} noteLabel="공개일 적용 결과"/>
           </> : <>
-            {change.initialBody && <p>{eventRow(change) ? short(change.initialBody.excerpt) :
+            {change.initialBody && <p>{showsBodyExcerpt(change) ? short(change.initialBody.excerpt) :
               change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
               change.initialBody.hasBody ? "주석 본문 있음" : "주석 제목만 기재"}</p>}
-            <Original title={eventRow(change) ? "정정 전 본문 행" :
+            <Original title={showsBodyExcerpt(change) ? "정정 전 본문 행" :
               change.scope === "treasury_body" ? "최초 주식의 총수 등" : "최초 주석 원문"} original={change.initialBody}/>
           </>}
           </td>
@@ -153,14 +158,15 @@ export function RevisionEvidence({item}: {item: FilingRevision}) {
               {change.attachment.sameDayAmbiguous ? "게시 이미지 원문" : "첨부 이미지 원문"}
             </a></p>}
           </> : <>
-            {change.correctedBody && <p>{eventRow(change) ? short(change.correctedBody.excerpt) :
+            {change.correctedBody && <p>{showsBodyExcerpt(change) ? short(change.correctedBody.excerpt) :
               change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
               change.correctedBody.hasBody ? "주석 본문 확인" : "주석 제목만 기재"}</p>}
-            <Original title={eventRow(change) ? "정정 후 본문 행" :
+            <Original title={showsBodyExcerpt(change) ? "정정 후 본문 행" :
               change.scope === "treasury_body" ? "정정 주식의 총수 등" : "정정 주석 원문"} original={change.correctedBody}/>
           </>}
           </td>
-          <td><p>{change.scope === "business_suspension" ? change.reason : short(change.before) + " → " + short(change.after)}</p>
+          <td><p>{change.scope === "business_suspension" ? change.reason :
+            (change.displayBefore ?? short(change.before)) + " → " + (change.displayAfter ?? short(change.after))}</p>
             {change.scope !== "business_suspension" && <p>{change.reason}</p>}
             <Original title="공식 정정표 해당 행" original={change.table}/>
           </td>

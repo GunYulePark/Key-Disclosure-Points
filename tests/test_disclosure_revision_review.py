@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError, parse_filings
 from disclosure_revision_review import (
-    archived_viewer, find_separate_note, investment_rows, note_signal, read_revision_table, scan, suspension_rows,
+    archived_viewer, find_separate_note, investment_rows, note_signal, read_revision_statement, read_revision_table, scan, suspension_rows,
 )
 
 
@@ -43,6 +43,19 @@ class RevisionEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "correction_original_mismatch"):
             read_revision_table(raw, "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261120000001",
                                 "분기보고서", date(2026, 11, 15), date(2026, 11, 20))
+
+    def test_legacy_correction_preserves_nested_cells_and_the_reported_date_notation(self):
+        raw = """<body><p>정 정 신 고 (보고)</p><table><tr><td>2023년 03월 16일</td></tr></table>
+        <p>1. 정정대상 공시서류 : 사업보고서</p><p>2. 정정대상 공시서류의 최초제출일 : 2023년 03년 14일</p>
+        <table><tr><th>항목</th><th>정정사유</th><th>정정전</th><th>정정후</th></tr>
+          <tr><td>보수총액</td><td>단순오기</td><td><table><tr><td>1,291</td></tr></table></td>
+            <td><table><tr><td>1,719</td></tr></table></td></tr></table></body>""".encode()
+        url = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230316000001"
+        changes, notation = read_revision_statement(raw, url, "사업보고서", date(2023, 3, 14), date(2023, 3, 16))
+        self.assertEqual([(row["before"], row["after"]) for row in changes], [("1,291", "1,719")])
+        self.assertEqual(notation["reported"], "2023년 03년 14일")
+        with self.assertRaisesRegex(ValueError, "correction_original_mismatch"):
+            read_revision_statement(raw, url, "사업보고서", date(2023, 2, 14), date(2023, 3, 16))
 
     def test_suspension_body_excludes_the_text_repeated_in_the_correction_table(self):
         raw = """<body><table><tr><td>5. 향후대책</td><td>진행</td><td>전</td><td>후</td></tr></table>

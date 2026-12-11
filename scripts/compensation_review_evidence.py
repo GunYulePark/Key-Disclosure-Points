@@ -32,7 +32,7 @@ def read_original(url, path, digest, refresh):
 
 
 def table_near(root, caption, units):
-    heading = only((node for node in root.xpath('/html/body/p') if words(node) == caption), "compensation_wrong_caption")
+    heading = only((node for node in root.xpath('./body/p | ./p') if words(node) == caption), "compensation_wrong_caption")
     unit, table = heading.xpath('following-sibling::*[position() <= 2]')
     if unit.tag != "table" or table.tag != "table" or "".join(words(unit).split()) != "(단위:" + units + ")":
         raise ValueError("compensation_wrong_table_or_units")

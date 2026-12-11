@@ -32,6 +32,7 @@ const fieldLabel: Record<string, string> = {
   response: "향후대책", impact: "영업정지영향", investment_amount: "투자금액", equity_ratio: "자기자본 대비",
   investment_note: "투자판단 참고사항", treasury_attachment: "자기주식보고서 첨부", treasury_body: "주식의 총수 등",
   separate_note: "별도 재무제표 주석", related_date: "관련 공시 제출일", planned_end: "투자 종료 예정일",
+  pay_total: "이사·감사 전체의 보수총액", initial_date_notation: "최초제출일 원문 표기",
 };
 
 function safePassage(passage: Passage, rowLinks: boolean) {

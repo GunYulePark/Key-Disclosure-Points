@@ -51,7 +51,8 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
   for (const change of evidence.changes) {
     const heading = plain(change.field);
     report.push(`### ${heading}`, "", `- 원문 대조 · ${stateLabel[change.state]}`, `- 정정 사유 · ${plain(change.reason)}`,
-      `- 정정표의 전 값 · ${plain(change.before) || "미확인"}`, `- 정정표의 후 값 · ${plain(change.after) || "미확인"}`, ...source("정정표 해당 행", change.table));
+      `- 정정표의 전 값 · ${plain(change.displayBefore ?? change.before) || "미확인"}`,
+      `- 정정표의 후 값 · ${plain(change.displayAfter ?? change.after) || "미확인"}`, ...source("정정표 해당 행", change.table));
     if (change.attachment) {
       const proof = change.attachment;
       report.push(...source("최초 첨부 목록", proof.initialMenu), ...source("정정 접수의 첨부 목록", proof.currentMenu));
@@ -67,6 +68,9 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
   if (evidence.referenceDateMismatch) report.push("## 관련 공시 제출일", "",
     `- 정정표의 관련 공시 제출일 · ${evidence.referenceDateMismatch.date}`, "- 앞선 접수일과 달라 경위와 정정 필요 여부는 미확인입니다.",
     ...source("정정표의 관련 공시 제출일", evidence.referenceDateMismatch.source), "");
+  if (evidence.initialDateNotation) report.push("## 최초제출일 표기", "",
+    `- 정정신고 원문 표기 · ${plain(evidence.initialDateNotation.reported)}`,
+    ...source("최초제출일 표기 원문", evidence.initialDateNotation.source), "");
   if (evidence.investmentDeadline) report.push("## 후속 공시 확인", "",
     `- 투자 종료 예정일 · ${evidence.investmentDeadline.date}`, "- 실제 준공·투자 완료 · 미확인", ...source("투자기간 종료일", evidence.investmentDeadline.source), "");
   if (evidence.changes.some(change => change.scope === "business_suspension")) report.push("## 후속 공시 확인", "",

@@ -10,10 +10,11 @@ import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, 
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
-  'treasury_body','separate_note','related_date','planned_end']);
+  'treasury_body','separate_note','related_date','planned_end','pay_total','initial_date_notation']);
 const roles = {
   correction_table:'정정사항', previous_body:'직전 공시 본문', corrected_body:'정정 공시 본문',
   related_date:'관련 공시 제출일', planned_end:'투자 종료 예정일',
+  initial_date_notation:'최초제출일 원문 표기',
 };
 const keys = new Set(['id','company','stockCode','corporationCode','revision','revisionOn','family','receipt','publishedOn',
   'periodEnd','title','field','role','url','sha256','text','xpath','rowUrl','confirmedChange']);
@@ -33,7 +34,7 @@ function officialViewer(link, number) {
       !url.username && !url.password && !url.hash && [...url.searchParams].length === allowed.length &&
       allowed.every(key => url.searchParams.getAll(key).length === 1) &&
       url.searchParams.get('rcpNo') === number && /^\d+$/.test(url.searchParams.get('dcmNo') ?? '') &&
-      ['HTML','dart4.xsd'].includes(url.searchParams.get('dtd'));
+      ['HTML','dart3.xsd','dart4.xsd'].includes(url.searchParams.get('dtd'));
   } catch {
     return false;
   }
@@ -83,11 +84,13 @@ function requestFields(question, missingClaims) {
   if (/주석.{0,8}11|종속기업\s*투자|종속기업.{0,16}관계기업\s*투자/u.test(question)) found.push('separate_note');
   if (/관련\s*공시.{0,10}제출일/u.test(question)) found.push('related_date');
   if (/투자.{0,12}종료\s*예정일|투자\s*종료일/u.test(question)) found.push('planned_end');
+  if (/보수\s*총액|임원(?:의)?\s*보수|1\s*인당\s*평균\s*보수/u.test(question)) found.push('pay_total');
+  if (/최초\s*제출일.{0,10}(?:표기|오기)|(?:표기|오기).{0,10}최초\s*제출일/u.test(question)) found.push('initial_date_notation');
   return found;
 }
 
 function requestRoles(question, field) {
-  if (field === 'related_date' || field === 'planned_end') return [field];
+  if (field === 'related_date' || field === 'planned_end' || field === 'initial_date_notation') return [field];
   const correction = /정정\s*(?:표|사항)/u.test(question);
   const body = /본문/u.test(question);
   const both = /앞뒤|전\s*[·/→-]?\s*후/u.test(question);
@@ -107,7 +110,12 @@ function restrictRevisions(chunks, scope, question, asOf, requested) {
     (!scope.periodEnds.length || row.periodEnd !== null &&
       (scope.issuerPeriods ? row.periodEnd === scope.issuerPeriods[row.company] : scope.periodEnds.includes(row.periodEnd))) &&
     matchesRevisionPublication(row.revisionOn, publication) &&
-    (!topic || (topic === 'suspension' ? /영업\s*정지/u.test(row.title) : /신규\s*시설\s*투자/u.test(row.title))));
+    (topic !== 'suspension' || /영업\s*정지/u.test(row.title)) &&
+    (topic !== 'investment' || /신규\s*시설\s*투자/u.test(row.title)));
+  if (topic === 'pay_total') {
+    const payRevisions = new Set(eligible.filter(row => row.field === 'pay_total').map(row => row.revision));
+    return eligible.filter(row => payRevisions.has(row.revision));
+  }
   if (scope.receipts.length || !requested.length) return eligible;
   const available = eligible.filter(row => requested.includes(row.field));
   if (!available.length) return eligible;
