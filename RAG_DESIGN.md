@@ -8,12 +8,12 @@
 
 금융위원회의 2025년 11월 17일 개선방안과 2026년 1월 28일 개정 의결을 연결했다. 고시 제2026-6호 제4-3조 및 부칙 제2조의 표결 수 기재는 3월 1일 이후 개최되는 주총부터 적용한다. 거래소 결과 공시의 안건별 찬반 비율과 정기보고서에 기재할 구체적인 주식수를 각각 확인한다. [개선방안](https://www.fsc.go.kr/no010101/85650) · [의결 공지](https://www.fsc.go.kr/no010101/86150) · [시행 판본](https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000274042)
 
-2025년과 2026년의 세 회사 당일 DART 결과 6판본을 확인했다. 2026년 당일 19개 의안의 발행주식 대비 찬성률, 행사 주식 대비 찬성률, 행사 주식 대비 반대·기권 등 비율을 보존했다. 6월 1일 KIND 기업지배구조보고서에 발행·행사·찬성·그 밖의 주식 수가 나오는 33개 행을 확인했다. 2026년 당일 비율 19개 전부에서 계산값과 표시값이 일치했다. 2026년 1분기보고서의 해당 절에 기재된 집계 수는 원문을 다시 받아 별도 대조한다. [종근당 표결 행이 있는 공식 보고서](https://kind.krx.co.kr/external/2026/06/01/000818/20260601001339/99667.htm#DetailedPrinciple_1-2) · [홀딩스 공식 보고서](https://kind.krx.co.kr/external/2026/06/01/001195/20260601001962/99667.htm#DetailedPrinciple_1-2) · [경보제약 공식 보고서](https://kind.krx.co.kr/external/2026/06/01/001393/20260601002280/99667.htm#DetailedPrinciple_1-2)
+2025년과 2026년의 세 회사 당일 DART 결과 6판본을 확인했다. 2026년 당일 19개 의안의 발행주식 대비 찬성률, 행사 주식 대비 찬성률, 행사 주식 대비 반대·기권 등 비율을 보존했다. 5월 15일 DART 1분기보고서와 6월 1일 KIND 기업지배구조보고서는 두 결산기 33개 의안씩 발행·행사·찬성·그 밖의 주식수를 기재했다. 서로의 주식수는 33건 모두 일치했고, 당일 비율 19건도 원문과 계산 결과가 일치했다. [종근당 KIND 보고서](https://kind.krx.co.kr/external/2026/06/01/000818/20260601001339/99667.htm#DetailedPrinciple_1-2) · [홀딩스 KIND 보고서](https://kind.krx.co.kr/external/2026/06/01/001195/20260601001962/99667.htm#DetailedPrinciple_1-2) · [경보제약 KIND 보고서](https://kind.krx.co.kr/external/2026/06/01/001393/20260601002280/99667.htm#DetailedPrinciple_1-2)
 
-근거를 먼저 고정한 12문항에서 기존 결과 1개, 개편 결과 12개가 통과했다. 2025년 경보제약의 제1호 안건은 2026년에 공개된 보고서의 찬성 표기가 100.0%이고 반대·기권 등 주식수가 5,356주다. 지정한 접수와 조회일로 볼 때 공개되지 않은 값과 주주 인원은 미확인으로 둔다. 정형 값의 검색과 대조에는 로컬 발췌를 사용하며 외부 모델 호출이 없다.
+근거를 먼저 고정한 12문항에서 기존 결과 1개, 개편 결과 12개가 통과했다. 1분기보고서의 추가 문제 8개는 3개에서 8개로 개선됐다. 홀딩스의 2026년 제2호는 DART 원문에 `2,747,232,`로 찍혀 있고 KIND에는 `2,747,232`로 나온다. 두 집계는 일치하며 표기 정정 필요 여부는 미확인이다. 경보제약의 2025년 제1호는 반대·기권 등 5,356주가 두 판본에서 일치하며 행사 대비 찬성이 DART에는 99.96%, KIND에는 100.0%로 표시된다. 자료가 공개되기 전 조회와 지정 접수에서는 해당 판본에서 확인할 수 있는 값만 답한다. 정형 값의 검색과 대조에는 로컬 발췌를 사용하며 외부 모델 호출이 없다. [홀딩스 DART 정관 안건 행](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002752&dcmNo=11387789&eleId=125&offset=2206903&length=41033&dtd=dart4.xsd#:~:text=%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4%28%EC%A0%9C28%EC%A1%B0%20%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%29) · [DART 분기 원문 명세](research/agm-vote-quarter-sources.json)
 
 ```powershell
-python -X utf8 scripts/agm_vote_evidence.py --daily-cache .local/annual-dividend-originals --governance-cache .local/krx-threshold --output .local/agm-vote/checked.json
+python -X utf8 scripts/agm_vote_evidence.py --daily-cache .local/annual-dividend-originals --governance-cache .local/krx-threshold --quarter-cache .local/agm-vote-cases-2026-12-12 --output .local/agm-vote/checked.json
 ```
 
 ## 거래소 영문공시와 신규시설투자의 자산 기준

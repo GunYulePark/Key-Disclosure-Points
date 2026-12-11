@@ -1,5 +1,6 @@
 import {useState} from "react";
-import {agmVoteCheckedThrough, agmVoteConsistency, agmVoteMeeting, originalVoteCount, originalVoteResult} from "./agm-vote";
+import {agmVoteCheckedThrough, agmVoteConsistency, agmVoteCountFormatting, agmVoteCountsMatch, agmVoteMeeting,
+  originalVoteCount, originalVoteResult} from "./agm-vote";
 import {groupAssetCompanies} from "./group-assets";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
@@ -16,8 +17,9 @@ export default function AgmVoteReview() {
   const previous = agmVoteMeeting(company, "2024", asOf);
   const current = agmVoteMeeting(company, "2025", asOf);
   const ratio = current?.rows[agenda];
-  const count = current?.counts[agenda];
-  const consistency = agmVoteConsistency(ratio, count);
+  const quarter = current?.quarterCounts[agenda];
+  const governance = current?.counts[agenda];
+  const consistency = agmVoteConsistency(ratio, quarter ?? governance);
   return <section className="change-conflict" aria-labelledby="agm-vote-heading">
     <div className="change-conflict-heading"><h3 id="agm-vote-heading">주총 결과 공시 전후와 표결 근거</h3></div>
     <div className="change-review-fields">
@@ -41,12 +43,18 @@ export default function AgmVoteReview() {
           <p>의결권 있는 발행주식 총수 기준 찬성 {ratio.forOfEligible}%</p>
           <p>행사 주식수 기준 찬성 {ratio.forOfExercised}% · 반대·기권 등 {ratio.otherOfExercised}%</p>
         </> : "미확인"}</td><td>{ratio && <VoteEvidence title="개정 후 DART 표결 비율 행" source={originalVoteResult(ratio)}/>}</td></tr>
-        <tr><th scope="row">표결 주식수 확인</th><td>{count ? <>
-          <strong>{count.publishedOn} 기업지배구조보고서</strong>
-          <p>의결권 있는 발행주식 {count.eligible}주 · 행사 {count.exercised}주</p>
-          <p>찬성 {count.approved}주 · 반대·기권 등 {count.other}주</p>
+        <tr><th scope="row">2026.05.15 1분기보고서</th><td>{quarter ? <>
+          <p>의결권 있는 발행주식 {quarter.eligible}주 · 행사 {quarter.exercised}주</p>
+          <p>찬성 {quarter.approved}주 · 반대·기권 등 {quarter.other}주</p>
+          <p>행사 기준 찬성 {quarter.forOfExercised}% · 반대·기권 등 {quarter.otherOfExercised}%</p>
+          {agmVoteCountFormatting(quarter) && <p>{agmVoteCountFormatting(quarter)}</p>}
           {consistency === "review" && <p>비율과 주식수가 달라 확정값 미확인</p>}
-        </> : "조회일의 주식수 미확인"}</td><td>{count && <VoteEvidence title="KIND 표결 주식수 원문" source={originalVoteCount(count)}/>}</td></tr>
+        </> : "조회일의 주식수 미확인"}</td><td>{quarter && <VoteEvidence title="DART 정기보고서 표결 주식수" source={originalVoteCount(quarter)}/>}</td></tr>
+        <tr><th scope="row">2026.06.01 기업지배구조보고서</th><td>{governance ? <>
+          <p>찬성 {governance.approved}주 · 반대·기권 등 {governance.other}주</p>
+          <p>행사 기준 찬성 {governance.forOfExercised}% · 반대·기권 등 {governance.otherOfExercised}%</p>
+          {quarter && <p>{agmVoteCountsMatch(quarter, governance) ? "분기보고서와 주식수 일치" : "분기보고서와 주식수 차이 · 확정값 미확인"}</p>}
+        </> : "조회일의 주식수 미확인"}</td><td>{governance && <VoteEvidence title="KIND 표결 주식수 원문" source={originalVoteCount(governance)}/>}</td></tr>
       </tbody></table>
     </div>
     </EvidencePreviewScope>

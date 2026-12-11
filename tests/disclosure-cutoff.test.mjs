@@ -65,6 +65,22 @@ test("a vote inquiry keeps the two denominators distinct and honors the selected
   assert.equal(outside.sources.every(source => !source), true);
 });
 
+test("a quarterly vote count follows its publication date and preserves unusual original typography", () => {
+  const lookup = (date, receipt = "") => {
+    const prompt = `${date} 기준 종근당홀딩스 2025년 결산 주총 제2호 찬반 주식수는? ${receipt}`;
+    return reviewDisclosureDecision(chatQuery(prompt, "all"), searchDisclosureLibrary(prompt)).details;
+  };
+  const before = lookup("2026-05-14");
+  assert.ok(before.some(detail => detail.text.includes("주식수 미확인")));
+  const quarter = lookup("2026-05-15").find(detail => detail.label === "제2호 · 표결 주식수");
+  assert.match(quarter.text, /찬성 2,747,232주.*“2,747,232,”.*정정 필요 여부는 미확인/);
+  assert.match(quarter.source.url, /rcpNo=20260515002752.*eleId=125.*#:~:text=/);
+  const compared = lookup("2026-06-01");
+  assert.ok(compared.some(detail => detail.text.includes("주식수는 분기보고서와 일치")));
+  const pinned = lookup("2026-06-01", "접수번호 20260515002752");
+  assert.deepEqual(pinned.flatMap(detail => detail.source ? [detail.source.url] : []), [quarter.source.url]);
+});
+
 test("the CKD rules panel pins opening receipt, source URL and hash to the same quarterly filing", () => {
   const snapshotProof = snapshot.treasuryReview.filing_evidence;
   const filing = attachmentRecords.cases.find(item => item.company === "종근당" && item.periodEnd === "2026-09-30");
