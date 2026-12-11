@@ -1,0 +1,100 @@
+{
+  "checkedThrough": "2026-12-11",
+  "fiscalYear": "2025",
+  "meetingDate": "2026-03-26",
+  "companies": {
+    "ckd": {
+      "cycle": "13",
+      "notice": {
+        "receipt": "20260311003926",
+        "agenda": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543"
+        },
+        "articles": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=15&offset=37667&length=1093859&dtd=dart4.xsd",
+          "sha256": "d1bf5995ca679768bd99c756b11fea9c0a49f037b4aa7cc2cf0232fd7b803acf"
+        }
+      },
+      "result": {
+        "receipt": "20260326801137",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6"
+      },
+      "history": [
+        {
+          "receipt": "20260515002659",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002659&dcmNo=11387501&eleId=8&offset=94246&length=16807&dtd=dart4.xsd",
+          "sha256": "2fdbb62512d0de36d2f852ec60884a4a54713edcf388811f325791e3e7ea1ea9"
+        },
+        {
+          "receipt": "20261116002243",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=10&offset=142371&length=16735&dtd=dart4.xsd",
+          "sha256": "4f832db9e60a072abbee7d6885d7b43eec1268d21f38b2b62e84b932bc82839a"
+        }
+      ]
+    },
+    "hold": {
+      "cycle": "71",
+      "notice": {
+        "receipt": "20260225003126",
+        "agenda": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee"
+        },
+        "articles": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=15&offset=49658&length=160642&dtd=dart4.xsd",
+          "sha256": "45449113df76fd6ba2d7b0cce2af899952c94565be6c54dde6c31c142a3f007c"
+        }
+      },
+      "result": {
+        "receipt": "20260326803185",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0"
+      },
+      "history": [
+        {
+          "receipt": "20260515002752",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002752&dcmNo=11387789&eleId=8&offset=125906&length=16496&dtd=dart4.xsd",
+          "sha256": "bd62fa07f0e9c39c0c5409d4ed51056fd26b79194b61f5311b8b67d7626b4595"
+        },
+        {
+          "receipt": "20261116002123",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=8&offset=154926&length=15104&dtd=dart4.xsd",
+          "sha256": "b2a18d8eb12543680816c6975cbef7aa18850c213b3d7da4c84b64ed01e45753"
+        }
+      ]
+    },
+    "kb": {
+      "cycle": "39",
+      "notice": {
+        "receipt": "20260225004961",
+        "agenda": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd",
+          "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a"
+        },
+        "articles": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=15&offset=39988&length=66574&dtd=dart4.xsd",
+          "sha256": "2de1acb24ed3fabec9560d228dd6e020741d6c885eb4825cae7dbe30bc1f7a01"
+        }
+      },
+      "result": {
+        "receipt": "20260326802440",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML",
+        "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47"
+      },
+      "history": [
+        {
+          "receipt": "20260515001275",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515001275&dcmNo=11383784&eleId=8&offset=41717&length=17965&dtd=dart4.xsd",
+          "sha256": "1ee647f3e4ec23b698acd5ea71e3efeb023f2dc8fad5d3877510b96f9c56576e"
+        },
+        {
+          "receipt": "20261116001891",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=8&offset=41860&length=10088&dtd=dart4.xsd",
+          "sha256": "4cc3bc7032b32323133ae07ad5a79dc2a73e2446f1c487e3564334e5903755b8"
+        }
+      ]
+    }
+  }
+}

@@ -8,6 +8,7 @@ import governance from "./governance-krx.json";
 import indicators from "./governance-indicators.json";
 import dividendEvidence from "./dividend-evidence.json";
 import {annualDividendDetails} from "./dividend-review";
+import {agmCharterDetails, charterEvidence} from "./agm-charter";
 import {groupAssetEvidence} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
 import {wonAmount} from "./milestone-review";
@@ -216,6 +217,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.agmCharter && query.agmCharterThrough) {
+    const facts = sources.filter(item => item.topic === "agm-charter");
+    return {title: facts.length ? charterEvidence.fiscalYear + "년 결산 정기주총 · 정관과 안건 대조"
+      : "미확인 · 해당 정기주총 원문 근거 부족", level: "review", evidenceIds: facts.map(item => item.id),
+      details: agmCharterDetails(query.agmCharter, query.companies, facts, query.receipts.length > 0)};
+  }
   if (query.annualDividend && query.annualDividendThrough) {
     const facts = sources.filter(item => item.dividendFiling);
     const {fiscalYears} = query.annualDividend;

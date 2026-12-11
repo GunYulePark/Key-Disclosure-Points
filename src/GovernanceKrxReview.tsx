@@ -48,6 +48,7 @@ export default function GovernanceKrxReview() {
         </div>)}
       </dl>
       <h3>세 회사의 제출·준비 일정</h3>
+      <p><a href="#changes-agm-charter">세 회사의 정관 제28조와 주총 결과 대조</a></p>
       <p>세 회사 모두 {dotted(krx.pastAnnualFiledOn)}에 사업보고서를 제출하고 {dotted(krx.pastAgmOn)}에 정기주총을 열었습니다. 두 날짜의 간격은 {pastLead}일입니다.</p>
       <p>2027년 배당정보 준비 기준일은 <strong>{dotted(dividendReference)}</strong>입니다. 세 회사의 직전 정기주총일인 3월 26일에 해당하는 2027년 날짜에서 6주를 역산했습니다.</p>
       <ul className="case-sources"><li><External url={krx.law}>상법 제363조의2 · 산정 기준일</External></li></ul>

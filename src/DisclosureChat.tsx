@@ -400,6 +400,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const supplemental = sources.filter(item => !main.includes(item) &&
     (!comparison || (item.id !== comparison.initial.receipt && item.id !== comparison.corrected?.receipt)));
   const dated = cutoff.state === "dated";
+  const publishedThrough = scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ?? knowledgeDate;
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
   const treasuryGroup = scope.treasuryGroupPeriod && scope.treasuryGroupThrough && !dateError;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
@@ -415,8 +416,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       <div className="chat-decision" data-level={decision?.level ?? (first && !limited ? first.decision?.level ?? "priority" : "review")} aria-live="polite">
         <h2 id="chat-library-title">{heading}</h2>
         {dated && <p><strong>{scope.correctionHistoryLookup ? "조회" : "판단"} 기준일 {cutoff.date}</strong> · 그날까지 공개된 자료를 표시합니다.</p>}
-        {!dated && (scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? knowledgeDate) &&
-          <p><strong>공개 자료 확인 범위 {scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? knowledgeDate}</strong></p>}
+        {!dated && publishedThrough && <p><strong>공개 자료 확인 범위 {publishedThrough}</strong></p>}
         {resolution && !decision && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
         {cutoff.state === "invalid" && <p>판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14.</p>}
@@ -426,7 +426,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
-          <DecisionDetails details={decision.details} verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend)}/>}
+          <DecisionDetails details={decision.details}
+            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter)}/>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
             onClick={() => onSelectFiscalYear(year)}>{year}년 결산</button>)}
@@ -454,7 +455,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         <Suspense fallback={<p role="status">검색 후보 화면을 여는 중입니다.</p>}>
           <DividendSearchTrace question={question} asOf={scope.annualDividendThrough}/>
         </Suspense>}
-      {!scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
+      {!scope.agmCharter && !scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>
@@ -481,7 +482,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
-    scope?.annualDividend);
+    scope?.annualDividend || scope?.agmCharter);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

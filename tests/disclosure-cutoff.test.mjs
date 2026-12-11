@@ -442,6 +442,27 @@ test("a named merger links its original or follow-up disclosure as of that date"
 const decide = (question, company = "all") =>
   reviewDisclosureDecision(chatQuery(question, company), searchDisclosureLibrary(question, company));
 
+test("AGM charter proposals cannot establish votes before the result or in a different fiscal year", () => {
+  const before = decide("종근당홀딩스 2025년 결산 주총 제28조 이사 임기 가결 2026-02-25 기준");
+  assert.ok(before.details.some(item => item.source?.url.includes("20260225003126")));
+  assert.ok(before.details.some(item => item.label === "가결 결과" && item.text.startsWith("미확인")));
+  assert.ok(before.details.every(item => !item.source || !item.source.url.includes("20260326803185")));
+  const later = "종근당 2026년 결산 정기주총 제28조 가결 2026-12-12 기준";
+  assert.match(decide(later).title, /^미확인/u);
+  assert.deepEqual(searchDisclosureLibrary(later), []);
+});
+
+test("a copied AGM agenda heading preserves the literal source and separates the charter votes", () => {
+  const answer = decide("종근당 2025년 결산 정기주총 제1호 의안 표기 불일치와 정관 제28조, 2026-03-26 기준");
+  const problematic = answer.details.find(item => item.label === "표기 확인이 필요한 결과 행");
+  assert.match(problematic.source.excerpt, /재무제표\(제2호 의안/u);
+  assert.match(problematic.source.url, /rcpNo=20260326801137.*#:~:text=/u);
+  assert.ok(answer.details.some(item => item.text === "제2-2호 의안 · 특별결의 · 가결"));
+  assert.ok(answer.details.some(item => item.label === "담당자 확인" && item.text.endsWith("미확인입니다.")));
+  const wrongIssuer = "경보제약 20260326801137 정기주총 제28조 가결 2026-03-26 기준";
+  assert.deepEqual(searchDisclosureLibrary(wrongIssuer), []);
+});
+
 test("a requested CKD half-year comparison connects both receipts, body versions and the independently observed attachment", () => {
   const subject = "기준으로 종근당의 2026년 반기보고서에서 최초 제출 때와 정정 제출 때 자기주식보고서의 실제 첨부 상태가 어떻게 달라졌나요?";
   const initialReceipt = "20260814003547";

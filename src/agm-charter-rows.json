@@ -1,0 +1,485 @@
+{
+  "checkedThrough": "2026-12-11",
+  "meetingDate": "2026-03-26",
+  "fiscalYear": "2025",
+  "companies": {
+    "ckd": {
+      "cycle": "13",
+      "charterAgenda": "2-2",
+      "proposals": {
+        "1": {
+          "title": "제13기(2025.01.01 ~ 2025.12.31) 재무제표 (이익잉여금처분계산서(안) 포함) 승인의 건",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C1%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C13%EA%B8%B0%282025.01.01%20~%202025.12.31%29%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%28%EC%9D%B4%EC%9D%B5%EC%9E%89%EC%97%AC%EA%B8%88%EC%B2%98%EB%B6%84%EA%B3%84%EC%82%B0%EC%84%9C%28%EC%95%88%29%20%ED%8F%AC%ED%95%A8%29%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제1호 의안 : 제13기(2025.01.01 ~ 2025.12.31) 재무제표 (이익잉여금처분계산서(안) 포함) 승인의 건"
+        },
+        "2": {
+          "title": "정관 일부 변경의 건",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C2%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제2호 의안 : 정관 일부 변경의 건"
+        },
+        "2-1": {
+          "title": "제2조(목적), 사업목적 추가",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C2%2D1%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C2%EC%A1%B0%28%EB%AA%A9%EC%A0%81%29%2C%20%EC%82%AC%EC%97%85%EB%AA%A9%EC%A0%81%20%EC%B6%94%EA%B0%80",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제2-1호 의안 : 제2조(목적), 사업목적 추가"
+        },
+        "2-2": {
+          "title": "제28조(이사 및 감사의 임기), 이사의 임기 변경",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C2%2D2%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C28%EC%A1%B0%28%EC%9D%B4%EC%82%AC%20%EB%B0%8F%20%EA%B0%90%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%29%2C%20%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제2-2호 의안 : 제28조(이사 및 감사의 임기), 이사의 임기 변경"
+        },
+        "3": {
+          "title": "이사 선임의 건(사내이사 2명)",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C3%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%202%EB%AA%85%29",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제3호 의안 : 이사 선임의 건(사내이사 2명)"
+        },
+        "3-1": {
+          "title": "사내이사 후보 이규웅(임기 2년)",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C3%2D1%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EC%9D%B4%EA%B7%9C%EC%9B%85%28%EC%9E%84%EA%B8%B0%202%EB%85%84%29",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제3-1호 의안 : 사내이사 후보 이규웅(임기 2년)"
+        },
+        "3-2": {
+          "title": "사내이사 후보 권유경(임기 3년)",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C3%2D2%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EA%B6%8C%EC%9C%A0%EA%B2%BD%28%EC%9E%84%EA%B8%B0%203%EB%85%84%29",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제3-2호 의안 : 사내이사 후보 권유경(임기 3년)"
+        },
+        "4": {
+          "title": "감사 선임의 건(상근감사 후보 이우람)",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C4%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EA%B0%90%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%EC%83%81%EA%B7%BC%EA%B0%90%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EC%9D%B4%EC%9A%B0%EB%9E%8C%29",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[9]",
+          "excerpt": "제4호 의안 : 감사 선임의 건(상근감사 후보 이우람)"
+        },
+        "5": {
+          "title": "이사 보수 한도액 승인의 건",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C5%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제5호 의안 : 이사 보수 한도액 승인의 건"
+        },
+        "6": {
+          "title": "감사 보수 한도액 승인의 건",
+          "receipt": "20260311003926",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A0%9C6%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제6호 의안 : 감사 보수 한도액 승인의 건"
+        }
+      },
+      "charter": {
+        "before": "이사의 임기는 3년으로 한다.",
+        "after": "이사의 임기는 3년을 초과하지 않는 범위내에서 주주총회에서 결정한다.",
+        "receipt": "20260311003926",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=15&offset=37667&length=1093859&dtd=dart4.xsd#:~:text=%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%EB%8A%94%203%EB%85%84%EC%9D%84%20%EC%B4%88%EA%B3%BC%ED%95%98%EC%A7%80%20%EC%95%8A%EB%8A%94%20%EB%B2%94%EC%9C%84%EB%82%B4%EC%97%90%EC%84%9C%20%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%EC%84%9C%20%EA%B2%B0%EC%A0%95%ED%95%9C%EB%8B%A4.",
+        "sha256": "d1bf5995ca679768bd99c756b11fea9c0a49f037b4aa7cc2cf0232fd7b803acf",
+        "xpath": "/html/body/table[252]/tbody/tr[2]",
+        "excerpt": "이사의 임기는 3년으로 한다. → 이사의 임기는 3년을 초과하지 않는 범위내에서 주주총회에서 결정한다."
+      },
+      "results": {
+        "1": {
+          "title": "제13기(2025.01.01~2025.12.31) 재무제표(제2호 의안: 정관 일부 변경의 건이익잉여금처분계산서(안) 포함) 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C13%EA%B8%B0%282025.01.01~2025.12.31%29%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%28%EC%A0%9C2%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4%EC%9D%B4%EC%9D%B5%EC%9E%89%EC%97%AC%EA%B8%88%EC%B2%98%EB%B6%84%EA%B3%84%EC%82%B0%EC%84%9C%28%EC%95%88%29%20%ED%8F%AC%ED%95%A8%29%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[3]",
+          "excerpt": "1 | 보통결의 | 제13기(2025.01.01~2025.12.31) 재무제표(제2호 의안: 정관 일부 변경의 건이익잉여금처분계산서(안) 포함) 승인의 건 | 가결"
+        },
+        "2-1": {
+          "title": "제2조(목적), 사업목적 추가",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C2%EC%A1%B0%28%EB%AA%A9%EC%A0%81%29%2C%20%EC%82%AC%EC%97%85%EB%AA%A9%EC%A0%81%20%EC%B6%94%EA%B0%80",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "excerpt": "2-1 | 특별결의 | 제2조(목적), 사업목적 추가 | 가결"
+        },
+        "2-2": {
+          "title": "제28조(이사 및 감사의 임기), 이사의 임기 변경",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C28%EC%A1%B0%28%EC%9D%B4%EC%82%AC%20%EB%B0%8F%20%EA%B0%90%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%29%2C%20%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+          "excerpt": "2-2 | 특별결의 | 제28조(이사 및 감사의 임기), 이사의 임기 변경 | 가결"
+        },
+        "3-1": {
+          "title": "사내이사 이규웅(임기 2년) 선임의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%20%EC%9D%B4%EA%B7%9C%EC%9B%85%28%EC%9E%84%EA%B8%B0%202%EB%85%84%29%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[6]",
+          "excerpt": "3-1 | 보통결의 | 사내이사 이규웅(임기 2년) 선임의 건 | 가결"
+        },
+        "3-2": {
+          "title": "사내이사 권유경(임기 3년) 선임의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%20%EA%B6%8C%EC%9C%A0%EA%B2%BD%28%EC%9E%84%EA%B8%B0%203%EB%85%84%29%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+          "excerpt": "3-2 | 보통결의 | 사내이사 권유경(임기 3년) 선임의 건 | 가결"
+        },
+        "4": {
+          "title": "상근감사 이우람 선임의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%83%81%EA%B7%BC%EA%B0%90%EC%82%AC%20%EC%9D%B4%EC%9A%B0%EB%9E%8C%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[8]",
+          "excerpt": "4 | 보통결의 | 상근감사 이우람 선임의 건 | 가결"
+        },
+        "5": {
+          "title": "이사 보수 한도액 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[9]",
+          "excerpt": "5 | 보통결의 | 이사 보수 한도액 승인의 건 | 가결"
+        },
+        "6": {
+          "title": "감사 보수 한도액 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[10]",
+          "excerpt": "6 | 보통결의 | 감사 보수 한도액 승인의 건 | 가결"
+        }
+      },
+      "history": [
+        {
+          "receipt": "20260515002659",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002659&dcmNo=11387501&eleId=8&offset=94246&length=16807&dtd=dart4.xsd#:~:text=1.%20%EC%8B%9C%ED%97%98%EC%88%98%ED%83%81%20%EC%82%AC%EC%97%85%20%EC%A7%84%ED%96%89%EC%97%90%20%EB%B6%80%ED%95%A9%ED%95%98%EB%8A%94%20%EC%A0%95%EA%B4%80%EC%83%81%EC%9D%98%20%EC%82%AC%EC%97%85%20%EB%AA%A9%EC%A0%81%20%EC%B6%94%EA%B0%80%202.%20%EA%B8%89%EB%B3%80%ED%95%98%EB%8A%94%20%EA%B2%BD%EC%98%81%ED%99%98%EA%B2%BD%EC%97%90%20%EB%8C%80%EB%B9%84%ED%95%98%EC%97%AC%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EC%9D%98%20%ED%83%84%EB%A0%A5%EC%A0%81%2C%20%ED%9A%A8%EC%9C%A8%EC%A0%81%20%EC%9A%B4%EC%98%81%EC%9D%84%20%EC%9C%84%ED%95%B4%20%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "2fdbb62512d0de36d2f852ec60884a4a54713edcf388811f325791e3e7ea1ea9",
+          "xpath": "/html/body/table[1]/tbody/tr[3]",
+          "excerpt": "2026년 03월 26일 | 제13기 정기주주총회 | 1. 사업목적 추가 2. 이사 임기 규정 변경 | 1. 시험수탁 사업 진행에 부합하는 정관상의 사업 목적 추가 2. 급변하는 경영환경에 대비하여 이사회의 탄력적, 효율적 운영을 위해 등기임원 임기 변경"
+        },
+        {
+          "receipt": "20261116002243",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=10&offset=142371&length=16735&dtd=dart4.xsd#:~:text=1.%20%EC%8B%9C%ED%97%98%EC%88%98%ED%83%81%20%EC%82%AC%EC%97%85%20%EC%A7%84%ED%96%89%EC%97%90%20%EB%B6%80%ED%95%A9%ED%95%98%EB%8A%94%20%EC%A0%95%EA%B4%80%EC%83%81%EC%9D%98%20%EC%82%AC%EC%97%85%20%EB%AA%A9%EC%A0%81%20%EC%B6%94%EA%B0%80%202.%20%EA%B8%89%EB%B3%80%ED%95%98%EB%8A%94%20%EA%B2%BD%EC%98%81%ED%99%98%EA%B2%BD%EC%97%90%20%EB%8C%80%EB%B9%84%ED%95%98%EC%97%AC%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EC%9D%98%20%ED%83%84%EB%A0%A5%EC%A0%81%2C%20%ED%9A%A8%EC%9C%A8%EC%A0%81%20%EC%9A%B4%EC%98%81%EC%9D%84%20%EC%9C%84%ED%95%B4%20%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "4f832db9e60a072abbee7d6885d7b43eec1268d21f38b2b62e84b932bc82839a",
+          "xpath": "/html/body/table[1]/tbody/tr[3]",
+          "excerpt": "2026년 03월 26일 | 제13기 정기주주총회 | 1. 사업목적 추가 2. 이사 임기 규정 변경 | 1. 시험수탁 사업 진행에 부합하는 정관상의 사업 목적 추가 2. 급변하는 경영환경에 대비하여 이사회의 탄력적, 효율적 운영을 위해 등기임원 임기 변경"
+        }
+      ],
+      "mixedAgendaRows": [
+        "1"
+      ]
+    },
+    "hold": {
+      "cycle": "71",
+      "charterAgenda": "2",
+      "proposals": {
+        "1": {
+          "title": "제71기(2025.01.01~2025.12.31) 재무제표(이익잉여금처분계산서(안) 포함) 승인의 건 - 현금배당 : 1주당 1,400원(액면가 대비 56%)",
+          "receipt": "20260225003126",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A0%9C%201%20%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C71%EA%B8%B0%282025.01.01~2025.12.31%29%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%28%EC%9D%B4%EC%9D%B5%EC%9E%89%EC%97%AC%EA%B8%88%EC%B2%98%EB%B6%84%EA%B3%84%EC%82%B0%EC%84%9C%28%EC%95%88%29%20%ED%8F%AC%ED%95%A8%29%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4%20%2D%20%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%20%3A%201%EC%A3%BC%EB%8B%B9%201%2C400%EC%9B%90%28%EC%95%A1%EB%A9%B4%EA%B0%80%20%EB%8C%80%EB%B9%84%2056%25%29",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제 1 호 의안 : 제71기(2025.01.01~2025.12.31) 재무제표(이익잉여금처분계산서(안) 포함) 승인의 건 - 현금배당 : 1주당 1,400원(액면가 대비 56%)"
+        },
+        "2": {
+          "title": "정관 일부 변경의 건(제28조. 이사의 임기 변경)",
+          "receipt": "20260225003126",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A0%9C%202%20%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4%28%EC%A0%9C28%EC%A1%B0.%20%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD%29",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제 2 호 의안 : 정관 일부 변경의 건(제28조. 이사의 임기 변경)"
+        },
+        "3": {
+          "title": "사외이사 중임의 건 (2명)",
+          "receipt": "20260225003126",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A0%9C%203%20%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%A4%91%EC%9E%84%EC%9D%98%20%EA%B1%B4%20%282%EB%AA%85%29",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제 3 호 의안 : 사외이사 중임의 건 (2명)"
+        },
+        "3-1": {
+          "title": "사외이사 중임의 건(후보. 나승용, 2년)",
+          "receipt": "20260225003126",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A0%9C3%2D1%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%A4%91%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%ED%9B%84%EB%B3%B4.%20%EB%82%98%EC%8A%B9%EC%9A%A9%2C%202%EB%85%84%29",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제3-1호 의안 : 사외이사 중임의 건(후보. 나승용, 2년)"
+        },
+        "3-2": {
+          "title": "사외이사 중임의 건(후보. 조정희, 2년)",
+          "receipt": "20260225003126",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A0%9C3%2D2%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%A4%91%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%ED%9B%84%EB%B3%B4.%20%EC%A1%B0%EC%A0%95%ED%9D%AC%2C%202%EB%85%84%29",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제3-2호 의안 : 사외이사 중임의 건(후보. 조정희, 2년)"
+        },
+        "4": {
+          "title": "제72기 이사보수 한도액 승인의 건",
+          "receipt": "20260225003126",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A0%9C%204%20%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C72%EA%B8%B0%20%EC%9D%B4%EC%82%AC%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제 4 호 의안 : 제72기 이사보수 한도액 승인의 건"
+        },
+        "5": {
+          "title": "제72기 감사보수 한도액 승인의 건4. 경영참고사항 비치상법 제542조의4에 의거 경영참고사항을 우리 회사의 본점, 금융위원회, 한국거래소및 한국예탁결제원 증권대행부에 비치하오니 참고하시기 바랍니다.",
+          "receipt": "20260225003126",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A0%9C%205%20%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C72%EA%B8%B0%20%EA%B0%90%EC%82%AC%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B44.%20%EA%B2%BD%EC%98%81%EC%B0%B8%EA%B3%A0%EC%82%AC%ED%95%AD%20%EB%B9%84%EC%B9%98%EC%83%81%EB%B2%95%20%EC%A0%9C542%EC%A1%B0%EC%9D%984%EC%97%90%20%EC%9D%98%EA%B1%B0%20%EA%B2%BD%EC%98%81%EC%B0%B8%EA%B3%A0%EC%82%AC%ED%95%AD%EC%9D%84%20%EC%9A%B0%EB%A6%AC%20%ED%9A%8C%EC%82%AC%EC%9D%98%20%EB%B3%B8%EC%A0%90%2C%20%EA%B8%88%EC%9C%B5%EC%9C%84%EC%9B%90%ED%9A%8C%2C%20%ED%95%9C%EA%B5%AD%EA%B1%B0%EB%9E%98%EC%86%8C%EB%B0%8F%20%ED%95%9C%EA%B5%AD%EC%98%88%ED%83%81%EA%B2%B0%EC%A0%9C%EC%9B%90%20%EC%A6%9D%EA%B6%8C%EB%8C%80%ED%96%89%EB%B6%80%EC%97%90%20%EB%B9%84%EC%B9%98%ED%95%98%EC%98%A4%EB%8B%88%20%EC%B0%B8%EA%B3%A0%ED%95%98%EC%8B%9C%EA%B8%B0%20%EB%B0%94%EB%9E%8D%EB%8B%88%EB%8B%A4.",
+          "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+          "xpath": "/html/body/p[10]",
+          "excerpt": "제 5 호 의안 : 제72기 감사보수 한도액 승인의 건4. 경영참고사항 비치상법 제542조의4에 의거 경영참고사항을 우리 회사의 본점, 금융위원회, 한국거래소및 한국예탁결제원 증권대행부에 비치하오니 참고하시기 바랍니다."
+        }
+      },
+      "charter": {
+        "before": "이사의 임기는 3년으로 한다.",
+        "after": "이사의 임기는 3년을 초과하지 않는 범위 내에서 주주총회에서 결정한다.",
+        "receipt": "20260225003126",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=15&offset=49658&length=160642&dtd=dart4.xsd#:~:text=%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%EB%8A%94%203%EB%85%84%EC%9D%84%20%EC%B4%88%EA%B3%BC%ED%95%98%EC%A7%80%20%EC%95%8A%EB%8A%94%20%EB%B2%94%EC%9C%84%20%EB%82%B4%EC%97%90%EC%84%9C%20%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%EC%84%9C%20%EA%B2%B0%EC%A0%95%ED%95%9C%EB%8B%A4.",
+        "sha256": "45449113df76fd6ba2d7b0cce2af899952c94565be6c54dde6c31c142a3f007c",
+        "xpath": "/html/body/table[27]/tbody/tr",
+        "excerpt": "이사의 임기는 3년으로 한다. → 이사의 임기는 3년을 초과하지 않는 범위 내에서 주주총회에서 결정한다."
+      },
+      "results": {
+        "1": {
+          "title": "제71기(2025.01.01~2025.12.31)재무제표(이익잉여금처분계산서(안) 포함) 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326803185",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C71%EA%B8%B0%282025.01.01~2025.12.31%29%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%28%EC%9D%B4%EC%9D%B5%EC%9E%89%EC%97%AC%EA%B8%88%EC%B2%98%EB%B6%84%EA%B3%84%EC%82%B0%EC%84%9C%28%EC%95%88%29%20%ED%8F%AC%ED%95%A8%29%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[3]",
+          "excerpt": "1 | 보통결의 | 제71기(2025.01.01~2025.12.31)재무제표(이익잉여금처분계산서(안) 포함) 승인의 건 | 가결"
+        },
+        "2": {
+          "title": "정관 일부 변경의 건(정관 제28조)",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326803185",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4%28%EC%A0%95%EA%B4%80%20%EC%A0%9C28%EC%A1%B0%29",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "excerpt": "2 | 특별결의 | 정관 일부 변경의 건(정관 제28조) | 가결"
+        },
+        "3-1": {
+          "title": "사외이사 중임의 건(후보 나승용, 임기 2년)",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326803185",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%A4%91%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%ED%9B%84%EB%B3%B4%20%EB%82%98%EC%8A%B9%EC%9A%A9%2C%20%EC%9E%84%EA%B8%B0%202%EB%85%84%29",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+          "excerpt": "3-1 | 보통결의 | 사외이사 중임의 건(후보 나승용, 임기 2년) | 가결"
+        },
+        "3-2": {
+          "title": "사외이사 중임의 건(후보 조정희, 임기 2년)",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326803185",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%A4%91%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%ED%9B%84%EB%B3%B4%20%EC%A1%B0%EC%A0%95%ED%9D%AC%2C%20%EC%9E%84%EA%B8%B0%202%EB%85%84%29",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[6]",
+          "excerpt": "3-2 | 보통결의 | 사외이사 중임의 건(후보 조정희, 임기 2년) | 가결"
+        },
+        "4": {
+          "title": "제72기 이사보수 한도액 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326803185",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C72%EA%B8%B0%20%EC%9D%B4%EC%82%AC%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+          "excerpt": "4 | 보통결의 | 제72기 이사보수 한도액 승인의 건 | 가결"
+        },
+        "5": {
+          "title": "제72기 감사보수 한도액 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326803185",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C72%EA%B8%B0%20%EA%B0%90%EC%82%AC%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[8]",
+          "excerpt": "5 | 보통결의 | 제72기 감사보수 한도액 승인의 건 | 가결"
+        }
+      },
+      "history": [
+        {
+          "receipt": "20260515002752",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002752&dcmNo=11387789&eleId=8&offset=125906&length=16496&dtd=dart4.xsd#:~:text=1.%20%EA%B8%89%EB%B3%80%ED%95%98%EB%8A%94%20%EA%B2%BD%EC%98%81%ED%99%98%EA%B2%BD%EC%97%90%20%EB%8C%80%EB%B9%84%ED%95%98%EC%97%AC%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EC%9D%98%20%ED%83%84%EB%A0%A5%EC%A0%81%2C%20%ED%9A%A8%EC%9C%A8%EC%A0%81%20%EC%9A%B4%EC%98%81%EC%9D%84%20%EC%9C%84%ED%95%B4%20%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD%20%283%EB%85%84%20%E2%86%92%203%EB%85%84%EC%9D%84%20%EC%B4%88%EA%B3%BC%ED%95%98%EC%A7%80%20%EC%95%8A%EB%8A%94%20%EB%B2%94%EC%9C%84%20%EB%82%B4%EC%97%90%EC%84%9C%20%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%EC%84%9C%20%EA%B2%B0%EC%A0%95%29",
+          "sha256": "bd62fa07f0e9c39c0c5409d4ed51056fd26b79194b61f5311b8b67d7626b4595",
+          "xpath": "/html/body/table[2]/tbody/tr[3]",
+          "excerpt": "2026년 03월 26일 | 제71기정기주주총회 | 1. 이사의 임기 | 1. 급변하는 경영환경에 대비하여 이사회의 탄력적, 효율적 운영을 위해 등기임원의 임기 변경 (3년 → 3년을 초과하지 않는 범위 내에서 주주총회에서 결정)"
+        },
+        {
+          "receipt": "20261116002123",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=8&offset=154926&length=15104&dtd=dart4.xsd#:~:text=1.%20%EA%B8%89%EB%B3%80%ED%95%98%EB%8A%94%20%EA%B2%BD%EC%98%81%ED%99%98%EA%B2%BD%EC%97%90%20%EB%8C%80%EB%B9%84%ED%95%98%EC%97%AC%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EC%9D%98%20%ED%83%84%EB%A0%A5%EC%A0%81%2C%20%ED%9A%A8%EC%9C%A8%EC%A0%81%20%EC%9A%B4%EC%98%81%EC%9D%84%20%EC%9C%84%ED%95%B4%20%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD%20%283%EB%85%84%20%E2%86%92%203%EB%85%84%EC%9D%84%20%EC%B4%88%EA%B3%BC%ED%95%98%EC%A7%80%20%EC%95%8A%EB%8A%94%20%EB%B2%94%EC%9C%84%20%EB%82%B4%EC%97%90%EC%84%9C%20%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%EC%84%9C%20%EA%B2%B0%EC%A0%95%29",
+          "sha256": "b2a18d8eb12543680816c6975cbef7aa18850c213b3d7da4c84b64ed01e45753",
+          "xpath": "/html/body/table[2]/tbody/tr",
+          "excerpt": "2026년 03월 26일 | 제71기정기주주총회 | 1. 이사의 임기 | 1. 급변하는 경영환경에 대비하여 이사회의 탄력적, 효율적 운영을 위해 등기임원의 임기 변경 (3년 → 3년을 초과하지 않는 범위 내에서 주주총회에서 결정)"
+        }
+      ],
+      "mixedAgendaRows": []
+    },
+    "kb": {
+      "cycle": "39",
+      "charterAgenda": "2",
+      "proposals": {
+        "1": {
+          "title": "제39기(2025.01.01~2025.12.31) 재무제표(이익잉여금처분계산서 (안)포함) 승인의 건 (※ 현금배당 1주당 50원)",
+          "receipt": "20260225004961",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EC%A0%9C1%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C39%EA%B8%B0%282025.01.01~2025.12.31%29%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%28%EC%9D%B4%EC%9D%B5%EC%9E%89%EC%97%AC%EA%B8%88%EC%B2%98%EB%B6%84%EA%B3%84%EC%82%B0%EC%84%9C%20%28%EC%95%88%29%ED%8F%AC%ED%95%A8%29%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4%20%28%E2%80%BB%20%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%201%EC%A3%BC%EB%8B%B9%2050%EC%9B%90%29",
+          "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+          "xpath": "/html/body/p[15]",
+          "excerpt": "제1호 의안 : 제39기(2025.01.01~2025.12.31) 재무제표(이익잉여금처분계산서 (안)포함) 승인의 건 (※ 현금배당 1주당 50원)"
+        },
+        "2": {
+          "title": "정관 변경의 건 (제28조, 이사의 임기 변경)",
+          "receipt": "20260225004961",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EC%A0%9C2%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%95%EA%B4%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4%20%28%EC%A0%9C28%EC%A1%B0%2C%20%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD%29",
+          "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+          "xpath": "/html/body/p[16]",
+          "excerpt": "제2호 의안 : 정관 변경의 건 (제28조, 이사의 임기 변경)"
+        },
+        "3": {
+          "title": "이사 선임의 건 ·",
+          "receipt": "20260225004961",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EC%A0%9C3%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4%20%C2%B7",
+          "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+          "xpath": "/html/body/p[16]",
+          "excerpt": "제3호 의안 : 이사 선임의 건 ·"
+        },
+        "3-1": {
+          "title": "사외이사 선임의 건(후보 정상택, 2년)",
+          "receipt": "20260225004961",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EC%A0%9C3%2D1%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%ED%9B%84%EB%B3%B4%20%EC%A0%95%EC%83%81%ED%83%9D%2C%202%EB%85%84%29",
+          "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+          "xpath": "/html/body/p[16]",
+          "excerpt": "제3-1호 의안 : 사외이사 선임의 건(후보 정상택, 2년)"
+        },
+        "4": {
+          "title": "제39기 이사 보수한도액 승인의 건(30억)",
+          "receipt": "20260225004961",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EC%A0%9C4%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C39%EA%B8%B0%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4%2830%EC%96%B5%29",
+          "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+          "xpath": "/html/body/p[16]",
+          "excerpt": "제4호 의안 : 제39기 이사 보수한도액 승인의 건(30억)"
+        },
+        "5": {
+          "title": "제39기 감사 보수한도액 승인의 건(3억)",
+          "receipt": "20260225004961",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EC%A0%9C5%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%9C39%EA%B8%B0%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4%283%EC%96%B5%29",
+          "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+          "xpath": "/html/body/p[16]",
+          "excerpt": "제5호 의안 : 제39기 감사 보수한도액 승인의 건(3억)"
+        }
+      },
+      "charter": {
+        "before": "이사의 임기는 3년으로 한다.",
+        "after": "이사의 임기는 3년을 초과하지 않는 범위 내에서 주주총회에서 결정한다.",
+        "receipt": "20260225004961",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=15&offset=39988&length=66574&dtd=dart4.xsd#:~:text=%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%EB%8A%94%203%EB%85%84%EC%9D%84%20%EC%B4%88%EA%B3%BC%ED%95%98%EC%A7%80%20%EC%95%8A%EB%8A%94%20%EB%B2%94%EC%9C%84%20%EB%82%B4%EC%97%90%EC%84%9C%20%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%EC%84%9C%20%EA%B2%B0%EC%A0%95%ED%95%9C%EB%8B%A4.",
+        "sha256": "2de1acb24ed3fabec9560d228dd6e020741d6c885eb4825cae7dbe30bc1f7a01",
+        "xpath": "/html/body/table[14]/tbody/tr[1]",
+        "excerpt": "이사의 임기는 3년으로 한다. → 이사의 임기는 3년을 초과하지 않는 범위 내에서 주주총회에서 결정한다."
+      },
+      "results": {
+        "1": {
+          "title": "제39기 재무제표 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326802440",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C39%EA%B8%B0%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[3]",
+          "excerpt": "1 | 보통결의 | 제39기 재무제표 승인의 건 | 가결"
+        },
+        "2": {
+          "title": "정관 변경의 건",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326802440",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%95%EA%B4%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+          "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "excerpt": "2 | 특별결의 | 정관 변경의 건 | 가결"
+        },
+        "3": {
+          "title": "이사 선임의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326802440",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4",
+          "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+          "excerpt": "3 | 보통결의 | 이사 선임의 건 | 가결"
+        },
+        "4": {
+          "title": "이사 보수한도액 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326802440",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[6]",
+          "excerpt": "4 | 보통결의 | 이사 보수한도액 승인의 건 | 가결"
+        },
+        "5": {
+          "title": "감사 보수한도액 승인의 건",
+          "method": "보통결의",
+          "state": "가결",
+          "receipt": "20260326802440",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+          "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+          "excerpt": "5 | 보통결의 | 감사 보수한도액 승인의 건 | 가결"
+        }
+      },
+      "history": [
+        {
+          "receipt": "20260515001275",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515001275&dcmNo=11383784&eleId=8&offset=41717&length=17965&dtd=dart4.xsd#:~:text=1.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EC%9D%98%20%ED%83%84%EB%A0%A5%EC%A0%81%20%EC%9A%B4%EC%98%81%EC%9D%84%20%EC%9C%84%ED%95%B4%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "1ee647f3e4ec23b698acd5ea71e3efeb023f2dc8fad5d3877510b96f9c56576e",
+          "xpath": "/html/body/table[1]/tbody/tr[4]",
+          "excerpt": "2026년 03월 26일 | 제39기 정기주주총회 | 1. 이사의 임기 변경(제28조) | 1. 이사회의 탄력적 운영을 위해 임기 변경"
+        },
+        {
+          "receipt": "20261116001891",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=8&offset=41860&length=10088&dtd=dart4.xsd#:~:text=1.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EC%9D%98%20%ED%83%84%EB%A0%A5%EC%A0%81%20%EC%9A%B4%EC%98%81%EC%9D%84%20%EC%9C%84%ED%95%B4%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "4cc3bc7032b32323133ae07ad5a79dc2a73e2446f1c487e3564334e5903755b8",
+          "xpath": "/html/body/table[1]/tbody/tr[2]",
+          "excerpt": "2026년 03월 26일 | 제39기 정기주주총회 | 1. 이사의 임기 변경(제28조) | 1. 이사회의 탄력적 운영을 위해 임기 변경"
+        }
+      ],
+      "mixedAgendaRows": []
+    }
+  }
+}

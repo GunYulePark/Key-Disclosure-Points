@@ -7,6 +7,7 @@ import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
 import {ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
+import {charterEvidence} from "./agm-charter";
 import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
 
@@ -58,6 +59,22 @@ function FilingChangeTable({comparison}: {comparison: FilingComparison}) {
         </tr>)}</tbody>
       </table>
     </div>
+  </section>;
+}
+
+function CkdAgendaCheck() {
+  const {proposals, results} = charterEvidence.companies.ckd;
+  return <section className="change-conflict" aria-labelledby="ckd-agenda-title">
+    <div className="change-conflict-heading">
+      <h3 id="ckd-agenda-title">종근당 제1호 의안 제목에 제2호 문구 포함</h3>
+      <p>소집공고에는 재무제표 승인과 정관 변경이 각각 표시됐다. 주총 결과에서 제2-1호와 제2-2호의 별도 가결 행을 확인했다. 결과 제목의 정정 필요 여부는 미확인이다.</p>
+    </div>
+    <ChangeEvidenceDetails context="종근당 소집공고와 주총 결과 대조" sources={[
+      {label: "DART 주총 소집공고", location: "3월 11일 · 제1호 의안", ...proposals["1"]},
+      {label: "DART 주총 결과", location: "3월 26일 · 제1호 의안", ...results["1"]},
+      {label: "DART 주총 결과", location: "3월 26일 · 제2-1호 의안", ...results["2-1"]},
+      {label: "DART 주총 결과", location: "3월 26일 · 제2-2호 의안", ...results["2-2"]},
+    ]}/>
   </section>;
 }
 
@@ -186,6 +203,8 @@ export default function DisclosureChanges() {
       {selected.id === "treasury" && <CkdTreasuryCorrectionList/>}
 
       {selected.id === "assets" && <CkdAssetReview/>}
+
+      {selected.id === "agm-charter" && <CkdAgendaCheck/>}
 
       {selected.kyongboEvent && <section className="change-conflict" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={selected.kyongboEvent} through={snapshot.asOf}/>

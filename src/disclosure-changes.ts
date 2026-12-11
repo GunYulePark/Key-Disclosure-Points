@@ -1,5 +1,6 @@
 import {kbInvestment, kbSuspension, type KyongboEvent} from "./kyongbo-filings";
 import {ckdAssetReview} from "./ckd-asset-review";
+import {charterEvidence} from "./agm-charter";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -133,6 +134,24 @@ const dividendNotice = evidence("DART 배당 사전 안내", "2025.12.12 · 2. �
   "(변경 전) 매 결산기말(12월 31일) (변경 후) 이사회에서 정하는 날",
   "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212801226&dcmNo=10921978&eleId=0&offset=0&length=0&dtd=HTML");
 
+const termComparison: FilingComparison = {
+  editions: ["종전 정관", "2026.03.26 주총 가결"],
+  rows: ([
+    ["종근당", "ckd"], ["종근당홀딩스", "hold"], ["경보제약", "kb"],
+  ] as const).map(([label, id]) => {
+    const company = charterEvidence.companies[id];
+    const vote = company.results[company.charterAgenda];
+    const history = company.history[0];
+    const proposal = evidence("DART " + label + " 주총 소집공고", "3. 정관의 변경 · 제28조 신구대조",
+      company.charter.excerpt, company.charter.url);
+    return {label, before: {text: company.charter.before, evidence: [proposal]},
+      after: {text: company.charter.after, evidence: [proposal,
+        evidence("DART " + label + " 주총 결과", "회의목적사항 · 제" + company.charterAgenda + "호 의안",
+          vote.excerpt, vote.url),
+        evidence("DART " + label + " 1분기보고서", "I.5. 정관에 관한 사항 · 3월 26일 정관 변경 이력",
+          history.excerpt, history.url)]}};
+  }),
+};
 export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
   {
     id: "treasury",
@@ -337,6 +356,24 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "다음 결산의 배당기준일 신고, 배당 결정, 주총 결과에서 두 기준일과 확정 배당금을 확인한다.",
     detailHref: "#cases-dividend",
+  },
+  {
+    id: "agm-charter",
+    topic: "세 회사 정관과 주총 안건",
+    company: "종근당·종근당홀딩스·경보제약 · 2025년 결산 정기주총",
+    title: "이사 임기 조항을 바꾸고 소집공고와 주총 결과를 대조",
+    status: "세 회사 정관 변경 가결 · 종근당 결과 제목 확인",
+    event: true,
+    comparison: termComparison,
+    stepLabels: ["이슈", "소집공고", "주총 결과", "정관 이력"],
+    steps: [
+      {title: "선임 안건의 임기를 주총에서 결정", detail: "세 회사는 정관 제28조의 임기를 일률적인 3년에서 3년 이하의 범위로 바꾸는 안건을 냈다."},
+      {title: "소집공고에 신구대조와 후보별 임기 기재", detail: "각 회사의 소집공고에서 제28조 신구대조를 확인했다. 종근당은 사내이사 후보에 각각 2년과 3년을 제시했다."},
+      {title: "2026.03.26 주총에서 별도 특별결의", detail: "종근당 제2-2호, 종근당홀딩스 제2호, 경보제약 제2호의 가결 행을 대조했다."},
+      {title: "분기보고서의 정관 변경 이력 확인", detail: "2026.05.15 공개된 각 1분기보고서에 이사 임기 조항의 변경 이력이 기재됐다."},
+    ],
+    followUp: "소집공고와 주총 결과의 안건 번호와 제목을 먼저 맞춘다. 표기가 다르면 의사록과 제출 이력을 대조해 정정 필요 여부를 판단한다.",
+    detailHref: "#chat",
   },
   {
     id: "kb-investment",
