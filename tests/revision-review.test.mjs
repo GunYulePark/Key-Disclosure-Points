@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {build} from "esbuild";
+
+const {outputFiles} = await build({
+  entryPoints: ["src/revision-review.ts"], bundle: true, write: false, platform: "node", format: "esm",
+});
+const {parseRevisionSnapshot, revisionNotes, saveRevisionNote} = await import(
+  "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
+);
+
+const first = "20261116000001";
+const current = "20261116000002";
+const main = receipt => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
+const proof = receipt => ({
+  url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=" + receipt,
+  sha256: "a".repeat(64), xpath: "/html/body/p[1]", excerpt: "주석",
+});
+
+function report() {
+  const now = "2026-12-11T12:00:00Z";
+  return {
+    schemaVersion: 1, start: "2026-11-01", through: "2026-12-11", lastAttemptAt: now,
+    lastCompleteAt: now, listedCorrections: 1, failures: [], items: [{
+      candidateId: "filing-" + current + "-1234", company: "ckd", receipt: current,
+      title: "분기보고서", publishedOn: "2026-11-16", periodEnd: "2026-09-30", firstSeenAt: now,
+      fingerprint: "b".repeat(64), state: "ready", evidence: {
+        initialReceipt: first, initial: {url: main(first)}, updated: {url: main(current)},
+        changes: [{
+          field: "5. 재무제표 주석", order: "부", reason: "내용 누락", before: "내용 미기재",
+          after: "내용 기재", state: "verified_addition", table: proof(current),
+          initialBody: {...proof(first), hasBody: false, tableRows: 0},
+          correctedBody: {...proof(current), hasBody: true, tableRows: 3},
+        }],
+      },
+    }],
+  };
+}
+
+function memoryStorage() {
+  const values = new Map();
+  return {
+    get length() { return values.size; },
+    key: index => [...values.keys()][index] ?? null,
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  };
+}
+
+test("rejects a correction marked verified when the original is borrowed from another receipt", () => {
+  const good = report();
+  assert.equal(parseRevisionSnapshot(good).items[0].state, "ready");
+  const wrong = report();
+  wrong.items[0].evidence.changes[0].initialBody.url = proof(current).url;
+  assert.throws(() => parseRevisionSnapshot(wrong), /invalid_revision_snapshot/);
+});
+
+test("confirmation records survive rereads and bind to the evidence fingerprint", () => {
+  const snapshot = parseRevisionSnapshot(report());
+  const item = snapshot.items[0];
+  const storage = memoryStorage();
+  const checked = saveRevisionNote(storage, item, snapshot, "confirmed", "두 원문 확인", "2026-12-11T12:00:00.001Z");
+  const followUp = saveRevisionNote(storage, item, snapshot, "follow_up", "추가 확인", "2026-12-11T12:00:00.002Z");
+  assert.deepEqual(revisionNotes(storage, current), [followUp, checked]);
+  const changed = report();
+  changed.items[0].fingerprint = "c".repeat(64);
+  assert.equal(revisionNotes(storage, current).some(note => note.fingerprint === changed.items[0].fingerprint), false);
+  assert.throws(() => saveRevisionNote(storage, item, changed, "confirmed", "", "2026-12-11T12:00:00Z"), /review_not_ready/);
+});
+
+test("a failed source refresh keeps records readable while preventing completed confirmation", () => {
+  const snapshot = report();
+  snapshot.failures.push({company: "ckd", receipt: current, stage: "evidence", code: "timeout"});
+  const item = parseRevisionSnapshot(snapshot).items[0];
+  const storage = memoryStorage();
+  assert.throws(() => saveRevisionNote(storage, item, snapshot, "confirmed", "", snapshot.lastAttemptAt), /review_not_ready/);
+  assert.equal(saveRevisionNote(storage, item, snapshot, "follow_up", "조회 재시도", snapshot.lastAttemptAt).outcome, "follow_up");
+});

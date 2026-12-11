@@ -61,7 +61,11 @@ def decode(raw):
  raise CollectionError('encoding_unrecognized')
 def parse_filings(text,company,corp_code,start,end):
  m=re.search(r'총\s*([\d,]+)\s*건',text)
- if not m:raise CollectionError('filing_count_missing')
+ if not m:
+  empty=re.search(r'<tbody id="tbody">\s*<tr>\s*<td class="no_data end" colspan="6"[^>]*>\s*조회 결과가 없습니다\.\s*</td>\s*</tr>\s*</tbody>',text)
+  if empty and '<caption>공시서류검색 목록</caption>' in text and not re.search(r'id="r_\d{14}"',text):
+   return [],0
+  raise CollectionError('filing_count_missing')
  total=int(m[1].replace(',',''));rows=[]
  for row in re.findall(r'<tr[^>]*>(.*?)</tr>',text,re.S):
   receipt=re.search(r'id="r_(\d{14})"',row)

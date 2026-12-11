@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
 import { disclosureChanges, type ChangeEvidence } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
@@ -8,6 +8,9 @@ import CkdAssetReview from "./CkdAssetReview";
 import {ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
 import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
+
+declare const __KDP_CENTRAL_PREVIEW__: boolean;
+const FilingRevisionReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./FilingRevisionReview")) : null;
 
 const steps = [
   { label: "이슈", icon: CircleAlert },
@@ -98,14 +101,16 @@ function CkdTreasuryCorrectionList() {
 export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const companyReview = hash === "#changes-treasury-three";
+  const revisionReview = Boolean(FilingRevisionReview && hash === "#changes-revision-review");
   const selected = disclosureChanges.find(change => hash === `#changes-${change.id}`) ?? disclosureChanges[0];
   const topicLink = (change: typeof selected) => <a key={change.id} href={`#changes-${change.id}`}
-    aria-current={!companyReview && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
+    aria-current={!companyReview && !revisionReview && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
 
   return <div className="disclosure-changes">
     <nav className="change-topics" aria-label="공시 변경 사례 선택">
       <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
       {disclosureChanges.filter(change => !change.reference).map(topicLink)}
+      {FilingRevisionReview && <a href="#changes-revision-review" aria-current={revisionReview ? "page" : undefined}>최근 정정 검토</a>}
     </nav>
     <details className="change-reference" open={selected.reference || undefined}>
       <summary>타사 참고 사례</summary>
@@ -114,7 +119,9 @@ export default function DisclosureChanges() {
       </nav>
     </details>
 
-    {companyReview ? <TreasuryCompanyReview/> : <article className="change-overview" key={selected.id} aria-labelledby="change-title">
+    {revisionReview && FilingRevisionReview ? <Suspense fallback={<p role="status">정정 검토 화면을 여는 중입니다.</p>}>
+      <FilingRevisionReview/>
+    </Suspense> : companyReview ? <TreasuryCompanyReview/> : <article className="change-overview" key={selected.id} aria-labelledby="change-title">
       <header className="change-header">
         <div>
           <p>{selected.company}</p>
