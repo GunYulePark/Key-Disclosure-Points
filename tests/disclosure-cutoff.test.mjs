@@ -35,6 +35,22 @@ test("an incomplete lookup date cannot use the newest available dividend notice"
   assert.equal(chatQuery("2026-12-11 기준 " + subject + "은 12월 31일인가?", "all").cutoff.state, "dated");
 });
 
+test("an intraday lookup cannot use a later filing from the same day", () => {
+  const subject = "종근당 2026년 반기보고서 자기주식보고서 20261022000500 정정표";
+  for (const date of ["2026-10-22 17:30 기준", "2026년 10월 22일 오후 5시 반 기준",
+    "2026-10-22T17:30:00+09:00 기준", "조회 기준일: 2026-10-22 17:30", "2026-10-22 17:30까지 공개된"]) {
+    const question = `${date} ${subject}`;
+    const scope = chatQuery(question, "all");
+    assert.equal(scope.cutoff.state, "invalid");
+    assert.equal(scope.cutoff.reason, "intraday");
+    assert.deepEqual(searchDisclosureLibrary(question), []);
+    assert.equal(correctionReceiptEvidence(scope, "20261022000500"), undefined);
+  }
+  const askForReceipt = "2026-10-22 기준 종근당 17:26 접수 20261022000477 정정표";
+  assert.equal(chatQuery(askForReceipt, "all").cutoff.state, "dated");
+  assert.equal(chatQuery(`공시 접수 시각 2026-10-22 17:46의 ${subject}`, "all").cutoff.state, "none");
+});
+
 test("excluded affiliate names cannot inherit an issuer selected in the review workspace", () => {
   const questions = [
     ["CKD Bio 2025년 결산 배당기준일", "종근당바이오"],

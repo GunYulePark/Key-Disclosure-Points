@@ -4,6 +4,9 @@ const datePrefix = /(?:(?:판단|검토|조회|검색)\s*기준(?:일)?|(?:^|(?<
 export const dateToken = /(?<!\d)(20\d{2})(?:\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일|\s*([.\/-])\s*(\d{1,2})\s*\4\s*(\d{1,2}))(?!\d)/gu;
 const incompleteDateToken = /(?<![\d./-])(?:(?:20\d{2}\s*년\s*)?\d{1,2}\s*월(?:\s*(?:\d{1,2}\s*일|초|중순|말))?|(?:(?:20\d{2}|\d{2})\s*[./-]\s*)?\d{1,2}\s*[./-]\s*\d{1,2}|20\d{2}\s*[./-]\s*\d{1,2})(?![\d./-])/gu;
 const dateJoin = /^\s*(?:과|와|및|또는|부터|에서|[·,~～])\s*$/u;
+const timeAfterDate = /^(?:[Tt]\s*|\s*,?\s*)(?:(?:오전|오후)\s*)?(?:\d{1,2}\s*:\s*\d{2}(?:\s*:\s*\d{2}(?:\.\d+)?)?|\d{1,2}\s*시(?:\s*(?:\d{1,2}\s*분|반))?)(?!\d)(?:\s*(?:Z|KST|UTC|[+-]\d{2}:?\d{2}))?/iu;
+const timeCutoffSuffix = /^\s*(?:까지|이전|이후|보다\s*전)/u;
+const timeCutoffPrefix = /(?:판단|검토|조회|검색)\s*기준\s*(?:시각|시간)\s*(?:은|는|이|을|[:=])?\s*$/u;
 
 export function calendarDate([, year, koreanMonth, koreanDay, , numericMonth, numericDay]) {
   const date = [year, (koreanMonth ?? numericMonth).padStart(2, "0"),
@@ -19,6 +22,16 @@ export function disclosureCutoff(text) {
     !/제\s*$/u.test(text.slice(0, match.index)) &&
     !datesInText.some(full => full.index < endOf(match) && match.index < endOf(full))));
   const tokens = [...datesInText, ...incomplete].sort((left, right) => left.index - right.index);
+  for (const match of tokens) {
+    const left = text.slice(0, match.index);
+    const right = text.slice(endOf(match));
+    const time = timeAfterDate.exec(right);
+    if (!time) continue;
+    const afterTime = right.slice(time[0].length);
+    if (datePrefix.test(left) || timeCutoffPrefix.test(left) || dateSuffix.test(afterTime) || timeCutoffSuffix.test(afterTime)) {
+      return {state: "invalid", reason: "intraday", text};
+    }
+  }
   const scoped = tokens.filter(match => datePrefix.test(text.slice(0, match.index)) ||
     (incomplete.has(match) ? incompleteDateSuffix : dateSuffix).test(text.slice(endOf(match))));
   const matches = tokens.filter((match, index) =>

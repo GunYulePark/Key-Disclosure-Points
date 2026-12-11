@@ -1,4 +1,5 @@
-type Cutoff = {state: "none" | "invalid" | "ambiguous"; text: string}
+type Cutoff = {state: "none" | "ambiguous"; text: string}
+  | {state: "invalid"; reason?: "intraday"; text: string}
   | {state: "dated"; text: string; date: string};
 
 export const dateToken: RegExp;

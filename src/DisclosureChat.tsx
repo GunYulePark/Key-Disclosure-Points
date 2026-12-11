@@ -424,7 +424,9 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {!dated && publishedThrough && <p><strong>공개 자료 확인 범위 {publishedThrough}</strong></p>}
         {resolution && !decision && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
-        {cutoff.state === "invalid" && <p>판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14.</p>}
+        {cutoff.state === "invalid" && <p>{cutoff.reason === "intraday"
+          ? "공개 자료는 날짜 단위로 조회합니다. 접수 시각을 원문에서 확인한 뒤 해당 접수번호를 지정하세요."
+          : "판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14."}</p>}
         {cutoff.state === "ambiguous" && <p>질문에 기준일이 여러 개 있습니다. 날짜별로 한 번씩 질문해 주세요.</p>}
         {!first && !decision && !dateError && status === "ready" && <p>{dated
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
