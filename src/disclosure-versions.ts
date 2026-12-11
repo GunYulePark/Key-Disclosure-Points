@@ -207,7 +207,7 @@ export function observedMergerDate(text: string, cutoff: string) {
   return matching.length === 1 && matching[0].firstFiledOn <= cutoff ? matching[0].decisionDate : undefined;
 }
 
-function mergerFilingsAt(cutoff: string, question: string): ChatEvidence[] {
+export function mergerFilingsAt(cutoff: string, question: string): ChatEvidence[] {
   const named = namedMergerCases(question);
   return mergerCases.flatMap((item, index) => {
     if (item.firstFiledOn > cutoff || (named.length && !named.includes(item))) return [];

@@ -1,6 +1,6 @@
-import type {ChatEvidence, chatQuery} from "./disclosure-library";
+import type {ChatEvidence, ChatSource, chatQuery} from "./disclosure-library";
 import {annualApprovalDate} from "./disclosure-cutoff";
-import {electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
+import {datedDisclosureEvidence, electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
 import {nextAnnualDividendReference} from "./governance-dates";
 import governance from "./governance-krx.json";
 import indicators from "./governance-indicators.json";
@@ -11,6 +11,7 @@ export type DisclosureDecision = {
   title: string;
   details: {label: string; text: string}[];
   evidenceIds: string[];
+  ruleSources?: ChatSource[];
   level: "priority" | "review";
 };
 
@@ -179,6 +180,26 @@ function dividendRecordDecision(query: Query, sources: ChatEvidence[]): Disclosu
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]) {
+  if (query.externalCompanies.length) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
+    const subject = query.externalCompanies.join(" · ");
+    const examples = sources.filter(item => item.kind === "example");
+    if (!examples.length) {
+      return {title: "미확인 · 해당 회사의 원문 근거 부족", level: "review", evidenceIds: [],
+        details: [{label: "대상 회사", text: subject + "의 질문에 해당하는 원문 근거가 등록된 사례에서 확인되지 않습니다."}]} satisfies DisclosureDecision;
+    }
+    const evidenceIds = examples.map(item => item.id);
+    if (query.observedResolution && query.knowledgeDate && examples.some(item => item.id.startsWith("merger-observed-"))) {
+      const rules = datedDisclosureEvidence(query.knowledgeDate, query.cutoff.text).filter(item => item.kind === "rule");
+      const decision = mergerDecision(query, [...examples, ...rules]);
+      if (decision) {
+        const ruleSources = rules.filter(rule => decision.evidenceIds.includes(rule.id)).flatMap(rule => rule.links);
+        return {...decision, evidenceIds, ruleSources};
+      }
+    }
+    return {title: "등록된 공시 사례", level: "review", evidenceIds,
+      details: [{label: "대상 회사", text: subject + "의 등록 사례에서 확인한 내용입니다. 사례 밖의 사항은 미확인입니다."}]} satisfies DisclosureDecision;
+  }
   return mergerDecision(query, sources) ?? meetingDecision(query, sources)
     ?? dividendRecordDecision(query, sources) ?? dividendDecision(query, sources);
 }

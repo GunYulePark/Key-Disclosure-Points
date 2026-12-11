@@ -39,7 +39,7 @@ const results = cases.map(({id, question}) => {
   const evidence = searchDisclosureLibrary(question.trim(), 'all', filings);
   return {
     id, question,
-    scope: {cutoff: query.cutoff, companies: query.companies, periods: query.periods},
+    scope: {cutoff: query.cutoff, companies: query.companies, externalCompanies: query.externalCompanies, periods: query.periods},
     decision: reviewDisclosureDecision(query, evidence) ?? null,
     evidence,
   };

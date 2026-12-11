@@ -131,8 +131,7 @@ test("a named merger links its original or follow-up disclosure as of that date"
   assert.ok(!links(original).some(url => url.includes("20261208000352")));
   const later = searchDisclosureLibrary("2026-12-09" + scope);
   assert.ok(links(later).some(url => url.includes("20261208000352")));
-  assert.ok(later.some(item => item.id.startsWith("merger-old-")));
-  assert.ok(!later.some(item => item.kind === "example" && !item.company?.includes("메디포스트")));
+  assert.ok(later.every(item => item.kind === "example" && item.company?.includes("메디포스트")));
   assert.equal(chatQuery(scope, "all").resolution, "2026-12-07");
 });
 
@@ -148,7 +147,7 @@ test("a published merger resolution gives a scoped decision and a transition sou
   const old = "2026-12-09 기준 메디포스트 합병에는 개정 공정가액을 적용하나요?";
   assert.match(decide(old).title, /종전 기준/);
   assert.match(decide(old).details[0].text, /2026-12-07/);
-  assert.ok(links(searchDisclosureLibrary(old)).some(url => url.includes("lsId=010513")));
+  assert.ok(decide(old).ruleSources.some(source => source.url.includes("lsId=010513")));
 
   const current = "이사회 결의일 2026-12-09. 합병 공정가액을 적용할 판본은?";
   assert.match(decide(current).title, /개정 기준/);
@@ -158,6 +157,35 @@ test("a published merger resolution gives a scoped decision and a transition sou
   assert.equal(decide(conflicting).title, "이사회 결의일 대조 필요");
   const noResolution = "2026-12-09 기준 이사회에서 확정하기 전인 합병의 적용 판본은?";
   assert.equal(decide(noResolution), undefined);
+});
+
+test("a named company outside monitoring never falls back to a monitored company or another company's case", () => {
+  for (const question of [
+    "2026-08-14 기준으로 툴젠의 2026년 반기보고서 최초 제출 당시 자기주식보고서가 실제로 첨부됐나요?",
+    "2026-10-23 기준으로 툴젠의 2026년 반기보고서에서 최초 제출 때와 정정 제출 때 자기주식보고서의 실제 첨부 상태가 어떻게 달라졌나요?",
+    "툴젠 자기주식 처분을 삼성전자 사례와 비교해 확인해줘",
+  ]) {
+    assert.deepEqual(chatQuery(question, "ckd").externalCompanies, ["툴젠"]);
+    assert.deepEqual(searchDisclosureLibrary(question, "ckd"), []);
+    assert.match(decide(question, "ckd").title, /미확인/);
+    assert.match(decide(question, "ckd").details[0].text, /툴젠/);
+  }
+  assert.deepEqual(chatQuery("종근당바이오 반기보고서의 자기주식보고서가 첨부됐나요?", "all").companies, []);
+  assert.match(decide("종근당바이오 반기보고서의 자기주식보고서가 첨부됐나요?").title, /미확인/);
+  assert.deepEqual(chatQuery("이번 반기보고서 자기주식보고서의 첨부 기준은?", "all").externalCompanies, []);
+});
+
+test("a registered case is limited to its company, subject, published cutoff, and receipt", () => {
+  const subject = "한세실업 감사위원 분리선임 사례의 원문은?";
+  assert.deepEqual(searchDisclosureLibrary("2026-03-04 기준 " + subject), []);
+  const matches = searchDisclosureLibrary("2026-03-05 기준 " + subject);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].company, "한세실업");
+  assert.equal(matches[0].kind, "example");
+  assert.ok(links(matches).some(url => url.includes("20260305004158")));
+  assert.match(decide("2026-03-05 기준 " + subject).title, /등록된 공시 사례/);
+  assert.match(decide("2026-12-09 기준 한세실업 반기보고서의 자기주식보고서 첨부 여부").title, /미확인/);
+  assert.match(decide("2026-12-09 기준 메디포스트 합병 접수번호 20261208000125").title, /미확인/);
 });
 
 test("the electronic meeting scenario applies the annual approval and keeps assumed amounts out of actual facts", () => {

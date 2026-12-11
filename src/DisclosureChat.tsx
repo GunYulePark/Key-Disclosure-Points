@@ -244,11 +244,14 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}
         {cutoff.state === "invalid" && <p>판단 기준일의 연도·월·일을 확인하세요. 예시 2026-08-14.</p>}
         {cutoff.state === "ambiguous" && <p>질문에 기준일이 여러 개 있습니다. 날짜별로 한 번씩 질문해 주세요.</p>}
-        {!first && !dateError && status === "ready" && <p>{dated
+        {!first && !decision && !dateError && status === "ready" && <p>{dated
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision?.details.map(detail => <p key={detail.label}><strong>{detail.label}</strong> · {detail.text}</p>)}
+        {!!decision?.ruleSources?.length && <div className="chat-sources">
+          {decision.ruleSources.map(source => <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>)}
+        </div>}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
       {(first || status !== "ready") && <div className="chat-answer-body">
@@ -275,7 +278,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
-  const useMilestone = parsed.supported && scope &&
+  const externalCaseOnly = Boolean(scope?.externalCompanies.length);
+  const useMilestone = parsed.supported && scope && !externalCaseOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
   const requireAuth = central?.onAuthRequired;
@@ -284,12 +288,12 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const geminiCandidates = useMemo(() => publicMatches
     .filter(item => item.kind === "rule" || item.kind === "fact" || item.kind === "example")
     .slice(0, 8).map(item => item.id), [publicMatches]);
-  const useGemini = Boolean(central?.geminiReady && scope && !scope.historical && geminiCandidates.length);
+  const useGemini = Boolean(central?.geminiReady && scope && !externalCaseOnly && !scope.historical && geminiCandidates.length);
   useEffect(() => {
     if (!csrf || !submitted || useMilestone) return;
     const active = submitted;
     const search = chatQuery(active.question, active.company);
-    if (!search.terms.length || search.historical) return;
+    if (!search.terms.length || search.historical || search.externalCompanies.length) return;
     const abort = new AbortController();
     const searchCompany = search.companies.length === 1 ? search.companies[0] : "all";
     async function lookup() {
@@ -344,7 +348,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   }
   const privateMatches = privateResult?.revision === submitted?.revision ? privateResult : null;
   const plan = geminiResult?.revision === submitted?.revision ? geminiResult ?? undefined : undefined;
-  const status = privateMatches?.status ?? (central && scope?.terms.length && !scope.historical && !useMilestone ? "pending" : "ready");
+  const status = privateMatches?.status ?? (central && scope?.terms.length && !scope.historical && !useMilestone && !externalCaseOnly ? "pending" : "ready");
 
   return <section className="disclosure-chat" aria-label="공시 질의">
     {central && <GeminiConnection central={central}/>}
