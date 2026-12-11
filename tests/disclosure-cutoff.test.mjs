@@ -7,13 +7,14 @@ import {renderToStaticMarkup} from "react-dom/server";
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
-  buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody} = await import(
+  buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody,
+  ckdAssetReview, ckdElectronicMeetingScenario, treasuryFilingAt, attachmentRecords} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -21,6 +22,20 @@ const question = "종근당홀딩스 2026년 반기보고서의 자기주식보�
 const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입니다. " + question);
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
+
+test("CKD electronic meeting preparation preserves the exact won threshold and requires an approval date after fiscal year end", () => {
+  assert.equal(ckdAssetReview.annual.valueWon, 1786937713807n);
+  assert.equal(ckdAssetReview.quarter.valueWon, 1861633663043n);
+  assert.equal(ckdAssetReview.approval.date, "2026-03-26");
+  assert.equal(ckdElectronicMeetingScenario("", "").state, "missing-amount");
+  assert.equal(ckdElectronicMeetingScenario("1,999,999,999,999", "2027-03-26").state, "below");
+  assert.equal(ckdElectronicMeetingScenario("2,000,000,000,000", "").state, "missing-approval");
+  for (const invalid of ["2026-12-31", "2027-02-30", "2027-00-01"]) {
+    assert.equal(ckdElectronicMeetingScenario("2,000,000,000,000", invalid).state, "invalid-approval");
+  }
+  assert.equal(ckdElectronicMeetingScenario("2,000,000,000,000", "2027-03-26").state, "after-approval");
+  assert.equal(ckdElectronicMeetingScenario("2조원", "2027-03-26").state, "invalid-amount");
+});
 
 test("three-company half-year treasury review distinguishes the reporting date and each public attachment date", () => {
   const compare = date => searchDisclosureLibrary(`${date} 기준 세 회사의 2026년 반기 자기주식보고서 첨부를 비교해줘`);
@@ -60,6 +75,23 @@ test("three-company treasury comparison keeps quarterly reporting distinct and d
   assert.deepEqual(searchDisclosureLibrary("세 회사의 2025년 반기 자기주식보고서 첨부 비교"), []);
 });
 
+test("missing pinned treasury evidence withholds actual attachment status and unsupported zero holdings", () => {
+  const complete = attachmentRecords.cases.find(item => item.id === "hold-2026-06-30");
+  assert.equal(treasuryFilingAt(complete, "2026-10-12").state, "reflected");
+  for (const missing of [{attachment: null}, {listingSha256: ""}]) {
+    const removed = treasuryFilingAt({...complete, latest: {...complete.latest, ...missing}}, "2026-10-12");
+    assert.equal(removed.state, "needs_evidence");
+    assert.equal(removed.visibleAttachment, null);
+    assert.equal(removed.kindAttachmentSource, undefined);
+    assert.equal(removed.shares, 249303);
+  }
+  const kb = attachmentRecords.cases.find(item => item.id === "kb-2026-06-30");
+  const unsupported = treasuryFilingAt({...kb, holdings: {...kb.holdings, stockSource: null}}, "2026-08-14");
+  assert.equal(unsupported.state, "needs_evidence");
+  assert.equal(unsupported.shares, undefined);
+  assert.equal(unsupported.kindNoHoldingSource, undefined);
+});
+
 test("Kyongbo filing history keeps four exact corrections and respects the public cutoff", () => {
   const title = "경보제약 주요사항보고서(영업정지) 정정 이력";
   const [original, june, july, august, september] = ["20250612000379", "20250618000387", "20250709000454", "20260831001253", "20260930000336"];
@@ -86,6 +118,10 @@ test("Kyongbo answers identify only the selected suspension correction and withh
   assert.deepEqual(results.map(item => item.id), [receipt]);
   const decision = reviewDisclosureDecision(query, results);
   assert.match(decision.details[0].text, /인용 결정문.*30일이 되는 날까지/u);
+  const officialCorrection = new URL(decision.details[0].alternative.url);
+  assert.equal(officialCorrection.searchParams.get("rcpNo"), receipt);
+  assert.equal(officialCorrection.searchParams.get("eleId"), "1");
+  assert.ok(officialCorrection.hash.startsWith("#:~:text="));
   for (const label of ["항소심 본안 결과·선고일", "집행정지 종료일"]) {
     const detail = decision.details.find(item => item.label === label);
     assert.match(detail.text, /^미확인/u);
@@ -131,6 +167,7 @@ test("a Kyongbo event comparison preserves the reporting issuer and both exact r
   assert.equal(parent.id, "20260930800443");
   assert.equal(parent.company, "종근당홀딩스");
   assert.ok(links([parent]).every(url => url.includes("20260930001131")));
+  assert.equal(new URL(parent.correctionChanges[0].alternative.url).searchParams.get("rcpNo"), "20260930800443");
   assert.deepEqual(searchDisclosureLibrary("경보제약 20260930800443의 향후대책"), []);
   assert.deepEqual(searchDisclosureLibrary("종근당홀딩스가 자회사 경보제약에 대해 낸 20260930000336의 향후대책"), []);
 });
@@ -429,11 +466,11 @@ test("a requested CKD half-year comparison connects both receipts, body versions
 
 test("each of the three same-day CKD corrections uses only its own table, body and menu", () => {
   const versions = [
-    ["20261022000303", "11623761", "132324"],
-    ["20261022000477", "11624610", "132305"],
-    ["20261022000500", "11624747", "132305"],
+    ["20261022000303", "11623761", "132324", "000386", "20261022000986"],
+    ["20261022000477", "11624610", "132305", "000682", "20261022001617"],
+    ["20261022000500", "11624747", "132305", "000721", "20261022001693"],
   ];
-  for (const [receipt, document, offset] of versions) {
+  for (const [receipt, document, offset, kindSuffix, kindDocument] of versions) {
     const input = "종근당 2026년 반기 자기주식보고서 접수번호 " + receipt;
     const results = searchDisclosureLibrary(input);
     const answer = decide(input);
@@ -447,6 +484,11 @@ test("each of the three same-day CKD corrections uses only its own table, body a
     assert.ok(detailLinks.slice(0, 2).every(url => new URL(url).searchParams.get("dcmNo") === document));
     assert.ok(detailLinks[1].includes("offset=" + offset + "&"));
     assert.ok(detailLinks[2].endsWith("#att"));
+    const alternativeLinks = answer.details.flatMap(item => item.alternative?.url ?? []);
+    assert.equal(alternativeLinks.length, 3);
+    assert.ok(alternativeLinks[0].includes(`/${kindSuffix}/${kindDocument}/11012.htm#:~:text=`));
+    assert.ok(alternativeLinks[1].endsWith(`/${kindSuffix}/${kindDocument}/11012.htm#toc_8`));
+    assert.equal(new URL(alternativeLinks[2]).searchParams.get("acptno"), "20261022" + kindSuffix);
     assert.match(answer.details[1].text, /미첨부 → 첨부/);
     assert.match(answer.details.find(detail => detail.label === "실제 첨부가 추가된 접수").text, /미확인/);
     assert.equal(answer.details.find(detail => detail.label === "실제 첨부가 추가된 접수").source, undefined);

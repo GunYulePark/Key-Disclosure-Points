@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "kind-20240814011328",
+      "issuer": "hold",
+      "publishedOn": "2024-08-14",
+      "title": "종근당홀딩스 ADC 신설 신규시설투자등 최초 자회사의 주요경영사항 · 2024-08-14",
+      "format": "html",
+      "sha256": "c33be094f44698db1d2e40a161ddc701ac65ae4ad8816bf93b87b8298a5e4efe",
+      "url": "https://kind.krx.co.kr/external/2024/08/14/003572/20240814011328/61361.htm"
+    },
+    {
+      "id": "kind-20240814011249",
+      "issuer": "kb",
+      "publishedOn": "2024-08-14",
+      "title": "경보제약 ADC 신설 신규시설투자등 최초 · 2024-08-14",
+      "format": "html",
+      "sha256": "94f26cc514f1b089eb05522a4ae989a004c0feedac144ba285c8d0823095bdf5",
+      "url": "https://kind.krx.co.kr/external/2024/08/14/003549/20240814011249/61361.htm"
+    },
+    {
+      "id": "kind-20250612001200",
+      "issuer": "hold",
+      "publishedOn": "2025-06-12",
+      "title": "종근당홀딩스 영업정지 최초 자회사 공시",
+      "format": "html",
+      "sha256": "80615e01eba1bae8116459a1bf00cb01c580406a50fea4698ff1d2bb2b96d25a",
+      "url": "https://kind.krx.co.kr/external/2025/06/12/000448/20250612001200/11303.htm"
+    },
+    {
+      "id": "kind-20250612001116",
+      "issuer": "kb",
+      "publishedOn": "2025-06-12",
+      "title": "경보제약 영업정지 주요사항보고서 · 품목허가취소 최초 · 2025-06-12",
+      "format": "html",
+      "sha256": "753c61cf54a5c97691840eecb2995f44e4e2dd2c8f2cceef4fbdbd4a2bcfafb7",
+      "url": "https://kind.krx.co.kr/external/2025/06/12/000419/20250612001116/11303.htm"
+    },
+    {
+      "id": "kind-20250618001597",
+      "issuer": "hold",
+      "publishedOn": "2025-06-18",
+      "title": "종근당홀딩스 영업정지 정정 자회사 공시",
+      "format": "html",
+      "sha256": "e9804ac61565288452ca4082761fea890371137efc5b8135fce29dd726c63a86",
+      "url": "https://kind.krx.co.kr/external/2025/06/18/000633/20250618001597/11303.htm"
+    },
+    {
+      "id": "kind-20250618001565",
+      "issuer": "kb",
+      "publishedOn": "2025-06-18",
+      "title": "경보제약 영업정지 주요사항보고서 · 품목허가취소 기재정정 · 2025-06-18",
+      "format": "html",
+      "sha256": "3c706c714162cec5b8fb9076d84366a3a314d160175f3e40a26fc554f97528b2",
+      "url": "https://kind.krx.co.kr/external/2025/06/18/000623/20250618001565/11303.htm"
+    },
+    {
+      "id": "kind-20250709001528",
+      "issuer": "hold",
+      "publishedOn": "2025-07-09",
+      "title": "종근당홀딩스 영업정지 정정 자회사 공시",
+      "format": "html",
+      "sha256": "20d7e3bac55cafaef3bb577fce7b2c646f879cb7183b2af512a33b498c5c458f",
+      "url": "https://kind.krx.co.kr/external/2025/07/09/000571/20250709001528/11303.htm"
+    },
+    {
+      "id": "kind-20250709001494",
+      "issuer": "kb",
+      "publishedOn": "2025-07-09",
+      "title": "경보제약 영업정지 주요사항보고서 · 품목허가취소 기재정정 · 2025-07-09",
+      "format": "html",
+      "sha256": "a4415e7c216ab4b7cfc9f8c4c5ad6fe2199884abe7b005a2258a12973726f56d",
+      "url": "https://kind.krx.co.kr/external/2025/07/09/000560/20250709001494/11303.htm"
+    },
+    {
+      "id": "kind-20260202002743",
+      "issuer": "hold",
+      "publishedOn": "2026-02-02",
+      "title": "종근당홀딩스 ADC 신설 신규시설투자등 정정 자회사의 주요경영사항 · 2026-02-02",
+      "format": "html",
+      "sha256": "6c66d810d91a4453b8c58e1b1a4b06cc230532ec9cdc5ace2c9f7fc2bef9c1e8",
+      "url": "https://kind.krx.co.kr/external/2026/02/02/000837/20260202002743/61361.htm"
+    },
+    {
+      "id": "kind-20260202002418",
+      "issuer": "kb",
+      "publishedOn": "2026-02-02",
+      "title": "경보제약 ADC 신설 신규시설투자등 정정 · 2026-02-02",
+      "format": "html",
+      "sha256": "5c974dc80cbd47b574f47ce53aec8a457357887916656139be207ead7df653c3",
+      "url": "https://kind.krx.co.kr/external/2026/02/02/000827/20260202002418/61361.htm"
+    },
+    {
+      "id": "kind-20260318009103",
+      "issuer": "ckd",
+      "publishedOn": "2026-03-18",
+      "title": "종근당 2025년 사업보고서",
+      "format": "html",
+      "sha256": "8d2e1c557f9e434363c8c7a47e4487183a2dec2817e7b7c1e23c1d0f87512427",
+      "url": "https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm"
+    },
+    {
+      "id": "kind-20260318010202",
+      "issuer": "hold",
+      "publishedOn": "2026-03-18",
+      "title": "종근당홀딩스 2025년 사업보고서",
+      "format": "html",
+      "sha256": "c77a6b852cb2fcb40146d78e0172510a01ba0e473835c292287b97120f5ff6a8",
+      "url": "https://kind.krx.co.kr/external/2026/03/18/002187/20260318010202/11011.htm"
+    },
+    {
+      "id": "kind-20260318009840",
+      "issuer": "kb",
+      "publishedOn": "2026-03-18",
+      "title": "경보제약 2025년 사업보고서",
+      "format": "html",
+      "sha256": "ed3a6d3fdcaf2dcb2c7fd45f0a7098d258cb6b3b988a625c5bd984da0b6ad9bc",
+      "url": "https://kind.krx.co.kr/external/2026/03/18/002104/20260318009840/11011.htm"
+    },
+    {
+      "id": "kind-20260326002996",
+      "issuer": "ckd",
+      "publishedOn": "2026-03-26",
+      "title": "종근당 제13기 정기주주총회결과",
+      "format": "html",
+      "sha256": "c31e82ac5ef4a1dac7f4edf6a7e8f11591af40d6baa4a2c1ff2d1392a7cd3b26",
+      "url": "https://kind.krx.co.kr/external/2026/03/26/001137/20260326002996/91482.htm"
+    },
+    {
+      "id": "kind-20260814010446",
+      "issuer": "ckd",
+      "publishedOn": "2026-08-14",
+      "title": "종근당 2026년 반기보고서 · 2026-08-14",
+      "format": "html",
+      "sha256": "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8",
+      "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm"
+    },
+    {
+      "id": "kind-20260814012107",
+      "issuer": "hold",
+      "publishedOn": "2026-08-14",
+      "title": "종근당홀딩스 2026년 반기보고서 · 2026-08-14",
+      "format": "html",
+      "sha256": "6d2e533cd9023c6f788cd8e17d8ce35182dfeda8965736e343c9c0451a112edd",
+      "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm"
+    },
+    {
+      "id": "kind-20260814009631",
+      "issuer": "kb",
+      "publishedOn": "2026-08-14",
+      "title": "경보제약 2026년 반기보고서 · 2026-08-14",
+      "format": "html",
+      "sha256": "befa333570c13e236cc558aae75d900c7e79a55e383539842ef9bd106860cfb9",
+      "url": "https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm"
+    },
+    {
+      "id": "kind-20260831001167",
+      "issuer": "hold",
+      "publishedOn": "2026-08-31",
+      "title": "종근당홀딩스 영업정지 주요사항보고서 · 품목허가취소 기재정정 자회사 경보제약 · 2026-08-31",
+      "format": "html",
+      "sha256": "9cf316b4b76cc3def3c333cdda02ed12a31e189e31e636f4ab6c42e0e8e69901",
+      "url": "https://kind.krx.co.kr/external/2026/08/31/000474/20260831001167/11303.htm"
+    },
+    {
+      "id": "kind-20260831001125",
+      "issuer": "kb",
+      "publishedOn": "2026-08-31",
+      "title": "경보제약 영업정지 주요사항보고서 · 품목허가취소 기재정정 · 2026-08-31",
+      "format": "html",
+      "sha256": "0233b916b760fe9ba06b34b55ef6934e13091eee4686a46758bbb82c875096ca",
+      "url": "https://kind.krx.co.kr/external/2026/08/31/000457/20260831001125/11303.htm"
+    },
+    {
+      "id": "kind-20260930001131",
+      "issuer": "hold",
+      "publishedOn": "2026-09-30",
+      "title": "종근당홀딩스 영업정지 주요사항보고서 · 품목허가취소 기재정정 자회사 경보제약 · 2026-09-30",
+      "format": "html",
+      "sha256": "1d37e211c2c78f5157a81c474106190167594ca50d934931e8e536667cda2a78",
+      "url": "https://kind.krx.co.kr/external/2026/09/30/000443/20260930001131/11303.htm"
+    },
+    {
+      "id": "kind-20260930001094",
+      "issuer": "kb",
+      "publishedOn": "2026-09-30",
+      "title": "경보제약 영업정지 주요사항보고서 · 품목허가취소 기재정정 · 2026-09-30",
+      "format": "html",
+      "sha256": "b445e8830dc49ce373f55493b3672572d57d8efc6ddea2db74302c3abaf000dc",
+      "url": "https://kind.krx.co.kr/external/2026/09/30/000430/20260930001094/11303.htm"
+    },
+    {
+      "id": "kind-20261012001527",
+      "issuer": "hold",
+      "publishedOn": "2026-10-12",
+      "title": "종근당홀딩스 2026년 반기보고서 기재정정 · 2026-10-12",
+      "format": "html",
+      "sha256": "ae9a583e80d25c0c368f83de09cf64119ba8d00dfedc372318bad52912542baa",
+      "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm"
+    },
+    {
+      "id": "kind-20261012001537",
+      "issuer": "hold",
+      "publishedOn": "2026-10-12",
+      "title": "종근당홀딩스 자기주식보고서 첨부 원문",
+      "format": "html",
+      "sha256": "d47e1e852674089567292dbd2d3e3768edca15da1f502a0948690c75b06e15b2",
+      "url": "https://kind.krx.co.kr/external/2026/10/12/000643/20261012001537/90287.htm"
+    },
+    {
+      "id": "kind-20261022000986",
+      "issuer": "ckd",
+      "publishedOn": "2026-10-22",
+      "title": "종근당 2026년 반기보고서 기재정정 · 2026-10-22",
+      "format": "html",
+      "sha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
+      "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm"
+    },
+    {
+      "id": "kind-20261022001095",
+      "issuer": "ckd",
+      "publishedOn": "2026-10-22",
+      "title": "종근당 자기주식보고서 첨부 원문",
+      "format": "html",
+      "sha256": "37d2a1c6c2c99f4bc1dde1c355cb698c2a33ce906db4baf2d413e03ee871f550",
+      "url": "https://kind.krx.co.kr/external/2026/10/22/000445/20261022001095/90287.htm"
+    },
+    {
+      "id": "kind-20261022001617",
+      "issuer": "ckd",
+      "publishedOn": "2026-10-22",
+      "title": "종근당 2026년 반기보고서 기재정정 · 2026-10-22",
+      "format": "html",
+      "sha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
+      "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm"
+    },
+    {
+      "id": "kind-20261022001693",
+      "issuer": "ckd",
+      "publishedOn": "2026-10-22",
+      "title": "종근당 2026년 반기보고서 기재정정 · 2026-10-22",
+      "format": "html",
+      "sha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
+      "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm"
+    },
+    {
+      "id": "kind-20261116005452",
+      "issuer": "ckd",
+      "publishedOn": "2026-11-16",
+      "title": "종근당 2026년 3분기보고서 · 2026-11-16",
+      "format": "html",
+      "sha256": "c9e64abd90c1cf97805c40e8c90f1d2b73879d41af7099c3c7627c540449303f",
+      "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm"
+    },
+    {
+      "id": "kind-20261116006074",
+      "issuer": "ckd",
+      "publishedOn": "2026-11-16",
+      "title": "종근당 2026년 3분기보고서 기재정정 · 2026-11-16",
+      "format": "html",
+      "sha256": "e370c962e25f3c28b788079f12bb731723910c9ed67361afa2f3a8e8395c6c49",
+      "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm"
+    },
+    {
+      "id": "kind-20261116005774",
+      "issuer": "hold",
+      "publishedOn": "2026-11-16",
+      "title": "종근당홀딩스 2026년 3분기보고서 · 2026-11-16",
+      "format": "html",
+      "sha256": "7163dcf240833eb46bdf30aa515c594e085691de0e445df05e89a878880eef50",
+      "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm"
+    },
+    {
+      "id": "kind-20261116005204",
+      "issuer": "kb",
+      "publishedOn": "2026-11-16",
+      "title": "경보제약 2026년 3분기보고서 · 2026-11-16",
+      "format": "html",
+      "sha256": "bcc1d6ef0c5936fcecd07286d358ac4de91a0092c45bfb280e24b53aa9a86a2c",
+      "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm"
+    },
+    {
+      "id": "moj-electronic-meeting-guide-20261125",
+      "issuer": "moj",
+      "publishedOn": "2026-11-25",
+      "title": "법무부 전자주주총회의 원활한 개최 및 운영을 위한 가이드라인",
+      "format": "pdf",
+      "sha256": "91433e4b329b771e6a0d6cd93306bda1b4d3bde7d60c99ced04a49d9a2114b04",
+      "url": "https://www.immigration.go.kr/bbs/moj/182/502351/download.do"
+    }
+  ]
+}

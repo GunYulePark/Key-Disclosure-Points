@@ -28,15 +28,25 @@ export function treasuryFilingAt(item: TreasuryHistory, cutoff?: string) {
   const latest = selected.receipt === item.latest.receipt;
   const initial = selected.receipt === item.initial.receipt ? item.initialAsOf : undefined;
   const original = latest ? item.latest : initial;
-  const attachment = original?.attachment;
-  const datedAttachment = cutoff && item.latest.attachment && item.latest.attachment.postedOn <= cutoff
+  const menu = latest ? item.latest : initial ? item.initial : undefined;
+  const attachment = menu?.listingSha256 ? original?.attachment : undefined;
+  const datedAttachment = cutoff && item.latest.listingSha256 && item.latest.attachment && item.latest.attachment.postedOn <= cutoff
     ? item.latest.attachment : null;
   const visibleAttachment = datedAttachment ?? (attachment && (!cutoff || attachment.postedOn <= cutoff) ? attachment : null);
-  const filingState = (attachment && !visibleAttachment ? undefined : original?.state) ?? "needs_evidence";
-  const state = visibleAttachment && (filingState === "correction_candidate" || filingState === "needs_evidence")
-    ? "attached" : filingState;
-  const shares = latest ? item.holdings.shares : initial?.shares;
-  const stockSource = latest ? item.holdings.stockSource : initial?.stockSource;
+  const reportedStockSource = latest ? item.holdings.stockSource : initial?.stockSource;
+  const stockSource = reportedStockSource?.sha256 ? reportedStockSource : undefined;
+  const shares = stockSource ? latest ? item.holdings.shares : initial?.shares : undefined;
+  const filingState = original?.state ?? "needs_evidence";
+  let state = "needs_evidence";
+  if (visibleAttachment) {
+    state = filingState === "reflected" ? "reflected" : "attached";
+  } else if (filingState === "quarter_exempt") {
+    state = filingState;
+  } else if (filingState === "no_holding" && shares === 0 && latest && item.holdings.reason === "dated_zero_with_explicit_note") {
+    state = filingState;
+  } else if (filingState === "correction_candidate" && menu?.listingSha256 && shares != null && shares > 0) {
+    state = filingState;
+  }
   const kindStock = kindStockSections.get(selected.receipt);
   const kindAttachment = visibleAttachment && kindAttachmentDocuments.get(item.initial.receipt);
   return {selected, latest, state, shares, stockSource, visibleAttachment,

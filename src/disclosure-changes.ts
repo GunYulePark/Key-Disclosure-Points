@@ -1,7 +1,7 @@
 import {kbInvestment, kbSuspension, type KyongboEvent} from "./kyongbo-filings";
 import {ckdAssetReview} from "./ckd-asset-review";
 
-export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string };
+export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
 type ChangeNotice = { date: string; title: string; detail: string; evidence: ChangeEvidence[] };
 

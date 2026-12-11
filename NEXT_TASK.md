@@ -4,7 +4,7 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
-경보제약 정정 사례, 세 회사 자기주식 비교, 구조 청킹·검색 평가, 유료 ChatGPT 비교와 종근당 자산 2조원 사례를 검증했다. `node --test tests/disclosure-cutoff.test.mjs tests/disclosure-query-scope.test.mjs`로 판본·조회일·원문 행과 검색 범위를 확인한다. 다음 검증은 종근당 10월 22일의 세 접수에서 DART 직접 링크와 KIND 대체 원문이 같은 판본을 가리키는지 확인한다. [유료 GPT 비교](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교) · [종근당 자산 적용](RAG_DESIGN.md#종근당-별도-결산과-전자주총-준비-시점)
+경보제약 정정 사례, 세 회사 자기주식 비교, 구조 청킹·검색 평가, 유료 ChatGPT 비교, 종근당 자산 2조원과 동일일 정정 3건을 검증했다. `node --test tests/disclosure-cutoff.test.mjs tests/disclosure-query-scope.test.mjs`로 판본·조회일·원문 행과 검색 범위를 확인한다. 실제 검토에 사용한 공개 원문은 `python -X utf8 scripts/restore_monitored_sources.py`로 로컬에 복원할 수 있다. 원문 32개 복원과 해시 재검증은 이 PC에서 완료했다. [다른 PC 복원](HOME_PC_HANDOFF.md#세-회사의-공개-사례-원문-복원) · [유료 GPT 비교](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교) · [동일일 정정본](RAG_DESIGN.md#종근당-10월-22일-정정-접수의-kind-원문)
 
 ## 다른 PC에서 시작할 때
 

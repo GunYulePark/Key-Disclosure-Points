@@ -4,7 +4,24 @@
 
 종근당·종근당홀딩스·경보제약의 공시 변경사항, 점검 포인트와 공식 원문 근거를 공개 열람하는 사이트입니다.
 
-**사이트: https://gunyulepark.github.io/Key-Disclosure-Points/**
+[공개 사이트](https://gunyulepark.github.io/Key-Disclosure-Points/)
+
+## 개발판에서 검토할 공시
+
+| 회사 | 검토 항목 |
+| --- | --- |
+| 종근당 | 반기 자기주식보고서 미첨부와 10월 22일 정정 3건, 자산 2조원 도달 시 전자주총 준비 |
+| 종근당홀딩스 | 반기 정정표와 본문의 자기주식 종류·교환권 행사 종료일, 주총 의결권 기준일과 배당기준일 |
+| 경보제약 | 반기·3분기 자기주식 미보유, ADC 공장 투자금 정정, 품목허가취소 관련 영업정지의 정정 이력 |
+
+개발판에서는 규정·기관 공지, 기존 공시, 바뀐 항목과 담당자 확인사항을 한 화면에서 볼 수 있습니다. Node.js 22 이상에서 의존성을 설치한 뒤 다음 명령을 실행하세요.
+
+```sh
+npm run build -- --dev-preview
+npm run preview -- --dev-preview
+```
+
+[공시 변경 사례](http://127.0.0.1:4175/Key-Disclosure-Points/#changes) · [공시 검토실](http://127.0.0.1:4175/Key-Disclosure-Points/#chat) · [유료 GPT 비교 결과](RAG_DESIGN.md#세-회사-업무-질문의-유료-gpt-비교) · [공개 원문 복원](HOME_PC_HANDOFF.md#세-회사의-공개-사례-원문-복원)
 
 ## 현재 자료
 
@@ -46,7 +63,7 @@ npm run preview
 
 로컬 미리보기: `http://127.0.0.1:4174/Key-Disclosure-Points/`
 
-자료를 추가할 때 `src/snapshot.json`의 기준일·목록·근거를 함께 갱신하고, `npm run check`와 `npm run build` 후 **소스와 `docs/`를 함께 커밋**합니다. 기존 항목의 변경은 증거와 판단 상태를 확인한 뒤 반영합니다. 공개판에 업무 메모나 수신자 정보를 추가하지 않습니다.
+자료를 추가할 때 `src/snapshot.json`의 기준일·목록·근거를 함께 갱신하고 개발판 빌드와 테스트로 확인합니다. 개발 브랜치에는 확인한 소스와 기록을 커밋합니다. 공개 배포와 내부 자료 취급 기준은 [개발 작업 규칙](AGENTS.md)을 따릅니다.
 
 ## GitHub Pages 설정
 

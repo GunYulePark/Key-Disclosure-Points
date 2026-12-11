@@ -1,5 +1,5 @@
 import type {ChatSource} from "./disclosure-library";
-import {kyongboEventPairs, kyongboKindRow, kyongboKindVersions} from "./kyongbo-filings";
+import {kyongboDartCorrectionRow, kyongboEventPairs, kyongboKindRow, kyongboKindVersions} from "./kyongbo-filings";
 
 const fields = {
   recordDate: {label: "배당기준일", pattern: /배당\s*기준일/u},
@@ -29,7 +29,7 @@ type OriginalRow = {
   label: string;
   anchor?: TextAnchor;
 } & ({before: string; after: string; unit?: "원" | "%"} | {summary: string; anchor: TextAnchor});
-export type CorrectionChange = Pick<OriginalRow, "field" | "equity" | "label"> & {text: string; source: ChatSource};
+export type CorrectionChange = Pick<OriginalRow, "field" | "equity" | "label"> & {text: string; source: ChatSource; alternative?: ChatSource};
 
 const jw = {company: "JW중외제약", title: "현금·현물배당결정", titles: /현금(?:(?:및)?현물)?배당결정/u, original: "20260205801177", fiscalYear: "2025"} as const;
 const gc = {company: "녹십자", title: "정기주주총회결과", titles: /정기(?:주주총회|주총)결과/u, original: "20260326802285", fiscalYear: "2025"} as const;
@@ -222,9 +222,11 @@ export function correctionReference(receipt: string, family?: CorrectionFamily, 
   const changes: CorrectionChange[] = filing.rows.map(row => {
     const {field, equity, label} = row;
     const unit = "unit" in row ? row.unit ?? "" : "";
+    const alternative = !filing.document && kyongboDartCorrectionRow(receipt,
+      "summary" in row ? row.anchor : row.anchor ?? [row.label, row.after]);
     return {field, equity, label,
       text: "summary" in row ? row.summary : `${row.before}${unit} → ${row.after}${unit}`,
-      source: originalRowSource(receipt, filing.document, row)};
+      source: originalRowSource(receipt, filing.document, row), ...(alternative ? {alternative} : {})};
   });
   return {company: filing.family.company, subject: filing.family.subject, title: `${filing.family.company} ${filing.family.title} 기재정정`, date, changes};
 }

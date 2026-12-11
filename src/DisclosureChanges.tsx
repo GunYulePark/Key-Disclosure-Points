@@ -5,6 +5,7 @@ import { registeredCorrectionConflict } from "./correction-conflict";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
+import {ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
 import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
 
@@ -32,6 +33,8 @@ function ChangeEvidenceDetails({ sources, context }: { sources: ChangeEvidence[]
       <blockquote>{source.excerpt}</blockquote>
       <a className="change-source" href={source.url} target="_blank" rel="noopener noreferrer"
         aria-label={`${source.label} 원문 열기`}>원문 열기<ArrowUpRight size={14} aria-hidden="true" /></a>
+      {source.alternative && <a className="change-source change-source-alternative" href={source.alternative.url}
+        target="_blank" rel="noopener noreferrer">{source.alternative.label}<ArrowUpRight size={14} aria-hidden="true" /></a>}
     </figure>)}
   </details>;
 }
@@ -71,6 +74,24 @@ function ChangeConflictSummary({receipt}: {receipt: string}) {
         </tr>)}</tbody>
       </table>
     </div>
+  </section>;
+}
+
+function CkdTreasuryCorrectionList() {
+  return <section className="change-conflict" aria-labelledby="ckd-correction-list">
+    <div className="change-conflict-heading"><h3 id="ckd-correction-list">2026.10.22 정정본 3건</h3></div>
+    <div className="change-conflict-table" role="region" aria-label="종근당 10월 22일 정정본 원문" tabIndex={0}>
+      <table><thead><tr><th scope="col">DART 접수번호</th><th scope="col">KIND 공시 시각</th><th scope="col">선택 판본의 원문</th></tr></thead>
+        <tbody>{ckdTreasuryCorrectionVersions().map(row => <tr key={row.receipt}>
+          <th scope="row">{row.receipt}</th><td><time dateTime={`2026-10-22T${row.kindTime}:00+09:00`}>{row.kindTime}</time></td>
+          <td><div className="change-conflict-links">
+            <a href={row.correction} target="_blank" rel="noreferrer">정정표 첨부 행</a>
+            <a href={row.body} target="_blank" rel="noreferrer">본문 I.4</a>
+          </div></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p className="change-asset-note">목록에서 자기주식보고서가 10월 22일에 추가된 것을 확인했습니다. 그날의 세 정정 접수 중 처음 첨부된 접수는 미확인입니다.</p>
   </section>;
 }
 
@@ -128,6 +149,8 @@ export default function DisclosureChanges() {
       </ol>
 
       {selected.conflictReceipt && <ChangeConflictSummary receipt={selected.conflictReceipt}/>}
+
+      {selected.id === "treasury" && <CkdTreasuryCorrectionList/>}
 
       {selected.id === "assets" && <CkdAssetReview/>}
 

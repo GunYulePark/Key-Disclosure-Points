@@ -22,7 +22,7 @@ import {kyongboEventIn, kyongboEventPairs, kyongboKindRow} from "./kyongbo-filin
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
 export type ChatSource = {label: string; url: string; excerpt?: string};
-export type ChatDetail = {label: string; text: string; source?: ChatSource};
+export type ChatDetail = {label: string; text: string; source?: ChatSource; alternative?: ChatSource};
 type TreasuryFiling = {
   receipt: string; date: string; attachment: string; body?: string; sources: ChatSource[];
 };

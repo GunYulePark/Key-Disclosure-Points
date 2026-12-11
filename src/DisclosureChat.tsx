@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type Ref } from "
 import { Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLibrary, type ChatCompany, type ChatDetail, type ChatEvidence, type ChatFiling, type TreasuryComparison } from "./disclosure-library";
+import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLibrary, type ChatCompany, type ChatDetail, type ChatEvidence, type ChatFiling, type ChatSource, type TreasuryComparison } from "./disclosure-library";
 import { referenceCorrectionDecision, reviewDisclosureDecision } from "./disclosure-decisions";
 import { correctionComparisonStatus } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
@@ -32,11 +32,13 @@ const integer = new Intl.NumberFormat("ko-KR");
 const eok = (won:bigint) => decimal.format(Number(won) / 100_000_000) + "억 원";
 const pdfPage = (page:number) => bioGuide.pdfUrl + "#page=" + page;
 
-function SourceLink({href, children, verifiedDartRow, excerpt}: {href:string; children:string; verifiedDartRow?: boolean; excerpt?: string}) {
+function SourceLink({href, children, verifiedDartRow, excerpt, alternative}: {
+  href: string; children: string; verifiedDartRow?: boolean; excerpt?: string; alternative?: ChatSource;
+}) {
   const page = href.match(/#page=(\d+)$/)?.[1];
   return <EvidenceToggle label={children} preview={{title: children, location: page ? "PDF " + page + "쪽" : children, verifiedDartRow,
     note: excerpt ? {label: "원문 발췌", text: excerpt} : undefined,
-    links: [{url: href, label: "공식 원문 열기"}]}}/>;
+    links: [{url: href, label: "공식 원문 열기"}, ...(alternative ? [alternative] : [])]}}/>;
 }
 
 function buildDraft(amount: bigint, facts: MilestoneFacts) {
@@ -256,6 +258,7 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
     <p><strong>{detail.label}</strong> · {detail.text}</p>
     {detail.source && <div className="chat-sources">
       <SourceLink href={detail.source.url} excerpt={detail.source.excerpt}
+        alternative={detail.alternative}
         verifiedDartRow={verifiedDartRows && detail.source.url.startsWith("https://dart.fss.or.kr/")}>
         {detail.source.label}
       </SourceLink>

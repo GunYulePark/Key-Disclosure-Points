@@ -16,6 +16,17 @@
 
 집에서도 코드 수정·메타데이터 검증·로컬 테스트는 가능하다. 원본 byte/본문/페이지를 다시 대조하려면 승인된 경로로 동일 원본을 확보해야 한다. 원본이 없을 때 `--cache` 검증 성공이나 전체 환경 재현 완료로 보고하지 않는다.
 
+### 세 회사의 공개 사례 원문 복원
+
+[개발판 공개 출처 목록](research/monitored-disclosure-sources.json)에 종근당·종근당홀딩스·경보제약의 KIND 공시와 법무부 가이드 PDF의 주소·판본·해시가 있다. 집 PC에서도 해당 공개 사이트에서 같은 원문을 내려받아 로컬에 보관할 수 있다.
+
+```powershell
+python -X utf8 scripts/restore_monitored_sources.py
+python -X utf8 scripts/restore_monitored_sources.py --check-only
+```
+
+기본 캐시는 `.local/monitored-sources`다. 출처 응답의 해시가 변경되면 새 판본으로 처리하기 전에 목록과 원문을 대조한다. `--source`로 원하는 목록 ID만 복원할 수 있다. 기존 중앙 개발 DB의 법령 2개는 아래 중앙 복원 절차를 사용한다.
+
 ## 집 PC 시작 순서
 
 1. Git, Node 24.x, Python 3.12 또는 3.13과 Codex를 준비한다.
