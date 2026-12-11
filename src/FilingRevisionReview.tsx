@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionNotes, revisionReviewHref,
+import {loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
   type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
@@ -71,7 +71,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
     {!!family.length && <details className="revision-family">
       <summary>같은 공시의 다른 정정 접수</summary>
       <ul>{family.map(edition => <li key={edition.receipt}>
-        <time dateTime={edition.publishedOn}>{edition.publishedOn}</time>
+        <RevisionPublishedDate item={edition}/>
         {" · "}{edition.publishedOn === item.publishedOn ? "같은 날 별도 접수"
           : edition.publishedOn < item.publishedOn ? "이전 정정" : "후속 정정"}
         {" · "}<a href={revisionReviewHref({receipt: edition.receipt, company: item.company, asOf})}>{edition.receipt} 검토 열기</a>
@@ -114,6 +114,12 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   </article>;
 }
 
+function RevisionPublishedDate({item}: {item: FilingRevision}) {
+  const time = revisionKindPublishedAt(item);
+  return time ? <time dateTime={`${item.publishedOn}T${time}+09:00`}>{item.publishedOn} · KIND {time}</time>
+    : <time dateTime={item.publishedOn}>{item.publishedOn}</time>;
+}
+
 export function RevisionEvidence({item, asOf}: {item: FilingRevision; asOf?: string}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
@@ -129,7 +135,7 @@ export function RevisionEvidence({item, asOf}: {item: FilingRevision; asOf?: str
       <a href={item.evidence.initial.url} target="_blank" rel="noreferrer">최초 접수 {item.evidence.initialReceipt}</a>
       {comparison && <a href={comparison.url} target="_blank" rel="noreferrer">직전 접수 {comparison.receipt}</a>}
       <a href={item.evidence.updated.url} target="_blank" rel="noreferrer">정정 접수 {item.receipt}</a>
-      <span>접수일 <time dateTime={item.publishedOn}>{item.publishedOn}</time></span>
+      <span>접수일 <RevisionPublishedDate item={item}/></span>
     </div>
     {referenceDateMismatch && <aside className="revision-unavailable" aria-label="공시 제출일 대조 필요">
       <p>정정표의 관련 공시 제출일은 {referenceDateMismatch.date}입니다. 위 DART 접수 이력의 앞선 접수와 일치하지 않습니다. 표기의 경위와 추가 정정 필요 여부는 미확인입니다.</p>

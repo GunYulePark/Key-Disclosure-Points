@@ -19,6 +19,13 @@ export function matchingKindRevisionRow(source: RevisionSource) {
   }
 }
 
+export function revisionKindPublishedAt(item: FilingRevision) {
+  for (const {table} of item.evidence.changes) {
+    const original = matchingKindRevisionRow(table);
+    if (original?.dartReceipt === item.receipt && original.kindPublishedAt) return original.kindPublishedAt;
+  }
+}
+
 export type NoteSource = RevisionSource & {hasBody: boolean; tableRows: number};
 type DatedRevisionSource = {date: string; source: RevisionSource};
 export type AttachmentProof = {
@@ -168,8 +175,13 @@ export function relatedRevisionVersions(item: FilingRevision, visible: FilingRev
 }
 
 export function previousRevisionReviews(item: FilingRevision, family: FilingRevision[], notes: ReadonlyMap<string, ReviewNote[]>) {
+  const time = revisionKindPublishedAt(item);
   return family.flatMap(prior => {
-    if (prior.publishedOn >= item.publishedOn) return [];
+    if (prior.publishedOn > item.publishedOn) return [];
+    if (prior.publishedOn === item.publishedOn) {
+      const priorTime = revisionKindPublishedAt(prior);
+      if (!time || !priorTime || priorTime >= time) return [];
+    }
     const note = notes.get(prior.receipt)?.find(record => record.receipt === prior.receipt && record.fingerprint === prior.fingerprint);
     return note ? [{item: prior, note}] : [];
   });

@@ -1,4 +1,4 @@
-import {matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref, revisionWorkState,
+import {matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
 
@@ -37,9 +37,11 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
   const {evidence} = item;
   const attempt = revisionAttemptMessage(snapshot);
   const previous = evidence.prior?.receipt !== evidence.initialReceipt ? evidence.prior : undefined;
+  const time = revisionKindPublishedAt(item);
   const report = [
     `# ${revisionCompanyNames[item.company]} ${plain(item.title)} 정정 검토`, "",
     `- 정정 접수 · ${item.receipt} (${item.publishedOn})`,
+    ...(time ? [`- KIND 공개 시각 · ${item.publishedOn} ${time} (한국시간)`] : []),
     ...(evidence.subsidiary ? [`- 자회사 · ${revisionCompanyNames[evidence.subsidiary]}`] : []),
     ...(item.periodEnd ? [`- 보고기간 말 · ${item.periodEnd}`] : []),
     `- 조회 기준일 · ${cutoff}`, `- 공개 자료 확인 범위 · ${snapshot.start}~${snapshot.through}`,

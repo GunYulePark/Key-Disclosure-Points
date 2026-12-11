@@ -43,7 +43,8 @@ export function KindCandidateList({list, location, revisions = []}: {
     {hasFailures && <p role="status">일부 회사의 KIND 공시 목록을 확인하지 못했습니다.</p>}
     {rows.length > 0 ? <ul>{rows.map(row => {
       const match = verified.find(({item, original}) => original.kindReceipt === row.kindReceipt &&
-        item.company === row.company && item.publishedOn === row.publishedOn);
+        item.company === row.company && item.publishedOn === row.publishedOn &&
+        (!original.kindPublishedAt || original.kindPublishedAt === row.publishedAt));
       const kindUrl = match?.original.kindUrl ??
         `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.kindReceipt}&docno=`;
       return <li key={row.kindReceipt}>

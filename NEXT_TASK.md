@@ -4,6 +4,8 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
+[종근당 17:26 판본](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000477?company=ckd)에 검토 기록을 남긴 뒤 [17:46 판본](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000500?company=ckd)에서 앞선 기록과 이번 접수의 검토 상태를 확인한다. 실제 브라우저 저장 검증에는 같은 브라우저 프로필을 사용한다. 검토표에는 연결한 KIND 공개 시각과 선택 접수의 원문을 표시한다.
+
 [종근당 자기주식보고서 변경 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-treasury)의 10월 22일 세 접수를 연다. KIND 후보도 함께 보려면 로컬에서 `./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py --from 2026-10-22 --through 2026-10-22 --company ckd`를 실행하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd)를 새로 고친다. 각 후보의 DART 검토 링크와 KIND 정정표를 확인한 뒤, 기본 명령으로 최근 후보 목록을 다시 조회한다.
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-10-22 17:30 기준 종근당 2026년 반기보고서 최신 자기주식보고서 정정표`를 입력하면 날짜 단위 조회와 접수번호 지정 안내가 나타난다. 같은 날 17:26 KIND 공시에 해당하는 판본은 [종근당 정정 접수 20261022000477](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000477?company=ckd)에서 연다.

@@ -10,7 +10,8 @@ const {outputFiles} = await build({
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection,
-  revisionWorkState, saveRevisionNote, revisionReviewReport, matchingKindRevisionRow} = await import(
+  revisionWorkState, saveRevisionNote, revisionReviewReport, matchingKindRevisionRow, previousRevisionReviews,
+  relatedRevisionVersions, revisionKindPublishedAt} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -61,6 +62,30 @@ function memoryStorage() {
     setItem: (key, value) => values.set(key, value),
   };
 }
+
+test("a confirmed KIND public time distinguishes an earlier note from a later same-day revision", () => {
+  const base = report().items[0];
+  const receipts = ["20261022000303", "20261022000477", "20261022000500"];
+  const versions = receipts.map((receipt, index) => {
+    const original = kindRows.find(row => row.dartReceipt === receipt);
+    return {...base, receipt, publishedOn: "2026-10-22", periodEnd: "2026-06-30", fingerprint: String(index).repeat(64), evidence: {
+      ...base.evidence, initialReceipt: "20260814003547", changes: [{...base.evidence.changes[0],
+        table: {...proof(receipt), sha256: original.dartSha256, xpath: original.dartXPath}}],
+    }};
+  });
+  const [first, middle, last] = versions;
+  assert.deepEqual(versions.map(revisionKindPublishedAt), ["15:41", "17:26", "17:46"]);
+  const saved = new Map(versions.map(item => [item.receipt, [{receipt:item.receipt, fingerprint:item.fingerprint}]]));
+  const priorNotes = (item, family = versions) => previousRevisionReviews(item, relatedRevisionVersions(item, family), saved)
+    .map(({item: prior}) => prior.receipt);
+  assert.deepEqual(priorNotes(middle), [first.receipt]);
+  assert.deepEqual(priorNotes(last), [middle.receipt, first.receipt]);
+  assert.deepEqual(priorNotes(first), []);
+  const unverified = structuredClone(middle);
+  unverified.evidence.changes[0].table.sha256 = "f".repeat(64);
+  assert.deepEqual(priorNotes(unverified, [first, unverified, last]), []);
+  assert.deepEqual(priorNotes(last, [first, unverified, last]), [first.receipt]);
+});
 
 test("rejects a correction marked verified when the original is borrowed from another receipt", () => {
   const good = report();
