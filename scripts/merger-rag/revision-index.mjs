@@ -5,7 +5,7 @@ import {disclosureQueryScope} from './disclosure-query-scope.mjs';
 import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
-import {hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
+import {disclosureCompanyNames, hasOutsideCorpusIssuer, kyongboReportingIssuer} from '../../src/disclosure-query-base.mjs';
 import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope,
   unsupportedRevisionClaims} from '../../src/revision-query-base.mjs';
 
@@ -200,7 +200,8 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
     const question = cutoff.text;
     const scope = disclosureQueryScope(question);
     if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
-    if (scope.issuers.includes('종근당홀딩스') && /종근당\s*홀딩스(?:가|의|에서).{0,16}자회사/u.test(question)) scope.issuers = ['종근당홀딩스'];
+    const company = kyongboReportingIssuer(question);
+    if (company) scope.issuers = [disclosureCompanyNames[company]];
     const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope};
     const empty = {contextLimit:0, passages:[]};
     if (payload.snapshotFingerprint && payload.snapshotFingerprint !== fingerprint) {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {disclosureQueryScope, matchesDisclosureScope, rankTreasuryTotals} from '../scripts/merger-rag/disclosure-query-scope.mjs';
 import {rankAnnualDividendEvidence} from '../scripts/merger-rag/dividend-retrieval.mjs';
+import {kyongboReportingIssuer} from '../src/disclosure-query-base.mjs';
 
 test('company aliases, report periods and exact receipts constrain candidate metadata independently', () => {
   const question = '종근당홀딩스와 KB Pharma 2026년 반기 자기주식수';
@@ -42,6 +43,12 @@ test('the year and month in a filed title constrain its period without replacing
   const impossible = disclosureQueryScope('종근당홀딩스 분기보고서 (2023.13) XBRL 정정표');
   assert.equal(impossible.invalidReportTitlePeriod, true);
   assert.equal(matchesDisclosureScope({company:'종근당홀딩스',periodEnd:'2023-09-30'}, impossible), false);
+});
+
+test('the named filing issuer can be the parent or the subsidiary even when both names appear', () => {
+  assert.equal(kyongboReportingIssuer('CKD Holdings(001630)가 자회사 경보제약의 영업정지로 제출한 정정표'), 'hold');
+  assert.equal(kyongboReportingIssuer('종근당홀딩스의 자회사 Kyongbo Pharm이 직접 제출한 영업정지 정정표'), 'kb');
+  assert.equal(kyongboReportingIssuer('종근당홀딩스와 경보제약의 영업정지 공시를 각각 확인'), undefined);
 });
 
 test('a joint treasury total lookup promotes each issuer’s latest dated stock row without adding candidates', () => {

@@ -53,6 +53,27 @@ export function hasOutsideCorpusIssuer(question) {
   return excludedGroupIssuers(question).length > 0 || referenceIssuer.test(question.normalize('NFKC'));
 }
 
+export function kyongboReportingIssuer(question) {
+  const text = question.normalize('NFKC');
+  const {mentions} = disclosureIssuerMentions(text);
+  const holdings = mentions.find(mention => mention.company === 'hold');
+  const kyongbo = mentions.find(mention => mention.company === 'kb');
+  if (!holdings || !kyongbo) return;
+  const after = mention => text.slice(mention.end).replace(/^[\s)\]]+/u, '');
+  const explicit = mention => /(?:제출회사|제출인)\s*[:=]\s*(?:\(주\)\s*)?$/u
+    .test(text.slice(Math.max(0, mention.index - 32), mention.index)) ||
+    /^(?:(?:이|가|에서|의)?\s*(?:직접|자체)(?:가|로|에서)?\s*(?:제출|공시)|(?:이|가|에서)\s*(?:제출|공시(?:하|했|한)))/u
+      .test(after(mention));
+  const parentReporter = explicit(holdings);
+  const subsidiaryReporter = explicit(kyongbo);
+  if (parentReporter && subsidiaryReporter) return;
+  if (subsidiaryReporter) return 'kb';
+  if (parentReporter) return 'hold';
+  const between = text.slice(holdings.end, kyongbo.index);
+  if (holdings.index < kyongbo.index && /^[\s)\]]*(?:가|의|에서).{0,24}(?:자회사|종속회사)/u.test(between) &&
+      !/두\s*회사|각\s*회사|양사|공시를\s*각각/u.test(text)) return 'hold';
+}
+
 export function reportTitlePeriods(question) {
   return [...question.normalize('NFKC').matchAll(explicitReportTitle)].map(match => {
     const [, report, year, month] = match;

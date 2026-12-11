@@ -1,6 +1,6 @@
 import {calendarDate, dateToken} from './disclosure-cutoff-base.mjs';
 
-const publishingAfter = /^\s*(?:(?:자|의)\s*)?(?:(?:가장\s*)?최근\s*|최신\s*|마지막\s*)?(?:정정(?:\s*(?:본|공시|접수))?|조회\s*공시|공시|접수)/u;
+const publishingAfter = /^\s*(?:(?:자|의)\s*)?(?:(?:가장\s*)?최근\s*|최신\s*|마지막\s*)?(?:정정(?:\s*(?:본|공시|접수))?|조회\s*공시|공시|접수|(?:영업\s*정지|신규\s*시설\s*투자(?:등)?)\s*(?:(?:향후\s*대책|영향|투자\s*(?:금액|기간))\s*)?(?:공시|정정))/u;
 const publishingBefore = /(?:정정|공시|접수)\s*일(?:자)?\s*(?:은|는|이|을|[:=])?\s*$/u;
 const monthAndDay = /(?<!\d)(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?/gu;
 

@@ -129,6 +129,8 @@ test("publication dates narrow candidates independently of the knowledge date an
   assert.deepEqual(findRevisionEvidence(snapshot, {...query, preferLatest:true}), [later]);
   assert.deepEqual(findRevisionEvidence(snapshot, {...query, receipt:unrelatedMonth.receipt}), []);
   assert.deepEqual(findRevisionEvidence(snapshot, {...query, asOf:"2026-11-15"}), []);
+  assert.deepEqual(revisionPublicationScope("2026년 9월 30일 영업정지 향후대책 정정 전후 본문"), ["2026-09-30"]);
+  assert.deepEqual(revisionPublicationScope("2026년 9월 30일 영업정지 시작일"), []);
   assert.equal(revisionPublicationScope("2026년 2월 30일 정정본"), null);
 });
 

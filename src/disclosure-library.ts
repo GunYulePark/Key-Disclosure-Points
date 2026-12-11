@@ -28,7 +28,7 @@ import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
-import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, reportTitlePeriods} from "./disclosure-query-base.mjs";
+import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, kyongboReportingIssuer, reportTitlePeriods} from "./disclosure-query-base.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
@@ -201,8 +201,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const dividendComparisonRequested = /나란히|비교|전\s*[·/]?\s*후|최초(?:본|\s*제출)?.{0,18}(?:와|과|및)\s*(?:두\s*)?정정/u.test(cutoff.text);
   const kyongboEvent = kyongboEventIn(cutoff.text);
   const kyongboBoth = companies.length === 2 && companies.includes("hold") && companies.includes("kb") && !externalCompanies.length;
-  const correctionIssuer = kyongboBoth && /종근당\s*홀딩스\s*(?:가|의|에서).{0,24}(?:자회사|종속회사)/u.test(cutoff.text)
-    ? "hold" as const : undefined;
+  const correctionIssuer = kyongboBoth ? kyongboReportingIssuer(cutoff.text) : undefined;
   const pairedKyongboEvent = !receipts.length && kyongboBoth && !correctionIssuer &&
     /비교|각각|나란히|같은\s*(?:사건|건)/u.test(cutoff.text) ? kyongboEvent : undefined;
   const directIssuer = correctionIssuer ?? (companies.length === 1 ? companies[0] : !companies.length && requested !== "all" ? requested : undefined);

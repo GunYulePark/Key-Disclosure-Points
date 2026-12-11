@@ -7,6 +7,7 @@ export function disclosureIssuerMentions(question: string): {
 };
 export function excludedGroupIssuers(question: string, options?: {atStart?: boolean}): string[];
 export function hasOutsideCorpusIssuer(question: string): boolean;
+export function kyongboReportingIssuer(question: string): "hold" | "kb" | undefined;
 export function reportTitlePeriods(question: string): {report: "사업" | "반기" | "분기"; periodEnd: string | null; index: number}[];
 export function disclosureQueryScope(question: string): {
   issuers: string[];
