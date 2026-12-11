@@ -5,6 +5,7 @@ import {disclosureQueryScope} from './disclosure-query-scope.mjs';
 import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
+import {hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
 import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope,
   unsupportedRevisionClaims} from '../../src/revision-query-base.mjs';
 
@@ -204,8 +205,7 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
     if (payload.snapshotFingerprint && payload.snapshotFingerprint !== fingerprint) {
       return {...summary,...empty,state:'stale_snapshot'};
     }
-    if ((!scope.issuers.length && !scope.receipts.length) ||
-        /툴젠|JW\s*중외|녹십자|한미\s*약품|종근당\s*(?:바이오|건강)/iu.test(question)) {
+    if ((!scope.issuers.length && !scope.receipts.length) || hasOutsideCorpusIssuer(question)) {
       return {...summary,...empty,state:'out_of_scope'};
     }
     const missingClaims = unsupportedRevisionClaims(question);

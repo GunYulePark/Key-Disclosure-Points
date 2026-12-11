@@ -35,6 +35,23 @@ test("an incomplete lookup date cannot use the newest available dividend notice"
   assert.equal(chatQuery("2026-12-11 기준 " + subject + "은 12월 31일인가?", "all").cutoff.state, "dated");
 });
 
+test("excluded affiliate names cannot inherit an issuer selected in the review workspace", () => {
+  const questions = [
+    ["CKD Bio 2025년 결산 배당기준일", "종근당바이오"],
+    ["대상 회사: CKD Bio. 2025년 결산 배당기준일", "종근당바이오"],
+    ["종근당산업 2026년 반기와 종근당홀딩스 2026년 반기 자기주식 수량", "종근당산업"],
+    ["CKD Health 2026년 반기보고서 자기주식수", "종근당건강"],
+  ];
+  for (const [text, company] of questions) {
+    const question = "2026-12-11 기준 " + text;
+    const query = chatQuery(question, "ckd");
+    const sources = searchDisclosureLibrary(question, "ckd");
+    assert.ok(query.externalCompanies.includes(company));
+    assert.ok(!sources.some(item => item.kind === "fact"));
+    assert.match(reviewDisclosureDecision(query, sources).title, /미확인/);
+  }
+});
+
 test("KOSPI domestic December issuers change facility and English disclosure balance sheets in different months", () => {
   const lookup = question => {
     const scope = chatQuery(question, "all");

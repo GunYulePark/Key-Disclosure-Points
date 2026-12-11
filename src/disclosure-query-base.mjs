@@ -4,8 +4,14 @@ export const disclosureCompanyNames = Object.freeze({ckd:'종근당', hold:'종�
 const issuerAliases = [
   ['hold', /종근당\s*홀딩스|\bckd[\s\-–‑]*홀딩스|\b(?:ckd[\s\-–‑]*holdings|chong\s+kun\s+dang\s+holdings)\b(?:\s+corp\.?)?|\b(?:ckdhd|001630)\b/giu],
   ['kb', /경보\s*제약|\b(?:kbp|kb\s+pharma|kyongbo\s+pharm(?:aceutical|a)?)\b(?:\s+co\.?,?\s+ltd\.?)?|\b214390\b/giu],
-  ['ckd', /종근당(?!\s*(?:바이오|건강|홀딩스|산업))|\b(?:chong\s+kun\s+dang\s+pharmaceutical|ckd[\s\-–‑]+pharm(?:aceutical)?)\b(?:\s+corp\.?)?|\bckd\b(?![\s\-–‑]*(?:\d|bio\b|health\b|otto\b|바이오|건강))|\b185750\b/giu],
+  ['ckd', /종근당(?!\s*(?:바이오|건강|홀딩스|산업))|\b(?:chong\s+kun\s+dang\s+pharmaceutical|ckd[\s\-–‑]+pharm(?:aceutical)?)\b(?:\s+corp\.?)?|\bckd\b(?![\s\-–‑]*(?:\d|bio\b|health(?:care)?\b|industry\b|otto\b|바이오|건강|산업))|\b185750\b/giu],
 ];
+const excludedGroupAliases = [
+  ['종근당바이오', /종근당\s*바이오|\b(?:ckd|chong\s*kun\s*dang)[\s\-–‑]*bio\b|\bckd[\s\-–‑]*바이오/iu],
+  ['종근당건강', /종근당\s*건강|\b(?:ckd|chong\s*kun\s*dang)[\s\-–‑]*health(?:care)?\b|\bckd[\s\-–‑]*건강/iu],
+  ['종근당산업', /종근당\s*산업|\b(?:ckd|chong\s*kun\s*dang)[\s\-–‑]*industry\b|\bckd[\s\-–‑]*산업/iu],
+];
+const referenceIssuer = /툴젠|\btoolgen\b|jw\s*중외|녹십자|한미\s*약품/iu;
 const reportingPeriods = {'1분기': '03-31', 반기: '06-30', 상반기: '06-30', '2분기': '06-30', '3분기': '09-30',
   사업보고서: '12-31', 연간: '12-31', '4분기': '12-31', 결산: '12-31'};
 const closingCycles = /제\s*(\d{1,4}(?:(?:\s*기)?\s*(?:과|와|및|,|·|ㆍ|\/|또는)\s*(?:제\s*)?\d{1,4})*)\s*기/gu;
@@ -32,6 +38,18 @@ export function disclosureIssuerMentions(question) {
     }
   }
   return {companies, mentions, remaining};
+}
+
+export function excludedGroupIssuers(question, {atStart = false} = {}) {
+  const text = question.normalize('NFKC');
+  return excludedGroupAliases.flatMap(([company, pattern]) => {
+    const match = pattern.exec(text);
+    return match && (!atStart || match.index === 0) ? [company] : [];
+  });
+}
+
+export function hasOutsideCorpusIssuer(question) {
+  return excludedGroupIssuers(question).length > 0 || referenceIssuer.test(question.normalize('NFKC'));
 }
 
 function pairIssuerQualifiers(mentions, groups) {

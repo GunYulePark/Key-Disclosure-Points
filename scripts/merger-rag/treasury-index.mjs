@@ -5,6 +5,7 @@ import {disclosureQueryScope} from './disclosure-query-scope.mjs';
 import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
+import {hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
 import {asksForDeemedRatio, asksForStockRatio, treasuryRatioEdition} from '../../src/treasury-ratio-query-base.mjs';
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
@@ -156,7 +157,7 @@ export async function loadTreasurySearch(filename = treasuryIndexFile) {
     if (!scope.issuers.length && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(question)) scope.issuers = Object.keys(issuers);
     if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
     const summary = {fingerprint, checkedThrough:corpus.checkedThrough, asOf, scope};
-    if (!scope.issuers.length || /툴젠|JW\s*중외|녹십자|한미\s*약품|종근당\s*(?:바이오|건강)/iu.test(question) ||
+    if (!scope.issuers.length || hasOutsideCorpusIssuer(question) ||
         !/자기\s*주식|자사주|교환\s*사채|교환권/u.test(question)) {
       return {...summary, state:'out_of_scope', passages:[], contextLimit:0};
     }

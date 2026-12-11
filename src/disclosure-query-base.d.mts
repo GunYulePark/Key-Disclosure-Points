@@ -5,6 +5,8 @@ export function disclosureIssuerMentions(question: string): {
   mentions: {company: DisclosureCompany; index: number; end: number}[];
   remaining: string;
 };
+export function excludedGroupIssuers(question: string, options?: {atStart?: boolean}): string[];
+export function hasOutsideCorpusIssuer(question: string): boolean;
 export function disclosureQueryScope(question: string): {
   issuers: string[];
   receipts: string[];

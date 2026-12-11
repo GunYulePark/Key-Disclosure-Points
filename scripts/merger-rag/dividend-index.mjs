@@ -5,6 +5,7 @@ import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureQueryScope, matchesDisclosureScope} from './disclosure-query-scope.mjs';
 import {annualDividendPartitions, interleaveDividendCandidates, rankAnnualDividendEvidence} from './dividend-retrieval.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
+import {hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
 
 const indexTag = 'public-annual-dividend';
 const issuerIds = {'종근당':'185750', '종근당홀딩스':'001630', '경보제약':'214390'};
@@ -100,7 +101,7 @@ export async function loadDividendSearch(filename = store.path) {
     }
     if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
     const summary = {fingerprint, checkedThrough: corpus.checkedThrough, asOf, scope};
-    if (!scope.issuers.length || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
+    if (!scope.issuers.length || hasOutsideCorpusIssuer(question) || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
       return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};
     }
     const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf &&

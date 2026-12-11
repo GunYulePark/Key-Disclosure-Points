@@ -28,7 +28,7 @@ import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
-import {disclosureCompanyNames, disclosureIssuerMentions} from "./disclosure-query-base.mjs";
+import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers} from "./disclosure-query-base.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
@@ -118,7 +118,8 @@ const voteSubject = /^\s*(?:[.,]\s*)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&
 const generalSubjects = /^(?:올해|작년|이번|다음|당사|우리|우리회사|대상회사|상장회사|상장사|기업|유가증권|코스피|코스닥|코넥스|공시|반기|분기|연간|사업|반기보고서|분기보고서|사업보고서|자기주식|자사주|정정|최초|기존|해당|타사|다른|일반)(?:의|은|는|이|가|도)?$/u;
 
 function externalCompanyScope(text: string, agmVotes: boolean) {
-  const match = explicitCompany.exec(text) ?? reportSubject.exec(text) ?? (agmVotes ? voteSubject.exec(text) : null);
+  const explicit = explicitCompany.exec(text);
+  const match = explicit ?? reportSubject.exec(text) ?? (agmVotes ? voteSubject.exec(text) : null);
   if (match && !generalSubjects.test(match[1])) {
     const subject = match[1];
     const key = normalized(subject);
@@ -126,10 +127,13 @@ function externalCompanyScope(text: string, agmVotes: boolean) {
     const matched = names.find(name => normalized(name) === key);
     if (matched) return [matched];
     const subjectAt = match.index + match[0].lastIndexOf(subject);
-    if (disclosureIssuerMentions(text.slice(subjectAt)).mentions[0]?.index === 0) return [];
+    const scopedText = text.slice(subjectAt);
+    const excluded = excludedGroupIssuers(scopedText, {atStart: true});
+    if (excluded.length) return excluded;
+    if (disclosureIssuerMentions(scopedText).mentions[0]?.index === 0) return explicit ? [] : excludedGroupIssuers(text);
     return [subject];
   }
-  return caseCompanyNames.filter(name => mentionsCompany(text, name));
+  return [...new Set([...excludedGroupIssuers(text), ...caseCompanyNames.filter(name => mentionsCompany(text, name))])];
 }
 
 function reportPeriods(text: string) {
