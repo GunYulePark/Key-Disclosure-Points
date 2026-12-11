@@ -1,4 +1,5 @@
 import {useState} from "react";
+import KrxMarketThresholdReview from "./KrxMarketThresholdReview";
 import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeetingScenario} from "./ckd-asset-review";
 import {groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
 import type {ChatCompany} from "./disclosure-library";
@@ -75,5 +76,6 @@ export default function CkdAssetReview() {
     </div>
     <p className="change-asset-note">2026년 말 별도 자산총액과 그 결산의 승인일은 확인 범위에서 미확인입니다.</p>
     <MeetingScenario/>
+    {asOf && <KrxMarketThresholdReview company={company} asOf={asOf}/>}
   </section>;
 }

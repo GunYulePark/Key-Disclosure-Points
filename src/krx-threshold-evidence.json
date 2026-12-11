@@ -1,0 +1,86 @@
+{
+  "checkedThrough": "2026-12-11",
+  "annual2024": {
+    "ckd": {
+      "scope": "consolidated",
+      "periodEnd": "2024-12-31",
+      "unit": "원",
+      "display": "1,458,764,796,383",
+      "scaledWon": "1458764796383",
+      "header": "제 12 기",
+      "cellPath": "/html/body/table[131]/tbody/tr[26]/td[2]",
+      "url": "https://kind.krx.co.kr/external/2025/03/25/000383/20250325001610/11011.htm#toc_20",
+      "sha256": "21df87999b1ce68bf9ee38c3304c69da8b9fad7f1b27cc22d1474f18fe880a65",
+      "receipt": "20250325000383",
+      "publishedOn": "2025-03-25"
+    },
+    "hold": {
+      "scope": "consolidated",
+      "periodEnd": "2024-12-31",
+      "unit": "원",
+      "display": "1,495,801,604,857",
+      "scaledWon": "1495801604857",
+      "header": "제 70 기",
+      "cellPath": "/html/body/table[323]/tbody/tr[30]/td[2]",
+      "url": "https://kind.krx.co.kr/external/2025/03/18/001665/20250318007798/11011.htm#toc_19",
+      "sha256": "53d2a3f2df213dad2167915ab0f2ceedd6c46dbe9cfa1ed38018f843cdfa0846",
+      "receipt": "20250318001665",
+      "publishedOn": "2025-03-18"
+    },
+    "kb": {
+      "scope": "separate",
+      "periodEnd": "2024-12-31",
+      "unit": "원",
+      "display": "283,886,655,960",
+      "scaledWon": "283886655960",
+      "header": "제 38 기",
+      "cellPath": "/html/body/table[100]/tbody/tr[19]/td[2]",
+      "url": "https://kind.krx.co.kr/external/2025/03/18/001888/20250318008894/11011.htm#toc_21",
+      "sha256": "f3945bbb73673bde646b27bb9aca8f2934e12e0f2ebe7ae9d8f69404b585d22c",
+      "receipt": "20250318001888",
+      "publishedOn": "2025-03-18",
+      "noConsolidated": {
+        "url": "https://kind.krx.co.kr/external/2025/03/18/001888/20250318008894/11011.htm#toc_19",
+        "excerpt": "해당사항 없습니다."
+      }
+    }
+  },
+  "englishReported": {
+    "ckd": {
+      "companyId": "ckd",
+      "publishedOn": "2026-06-01",
+      "dartReceipt": "20260601800818",
+      "url": "https://kind.krx.co.kr/external/2026/06/01/000818/20260601001339/99667.htm#DetailedPrinciple_2-1",
+      "sha256": "5698eedbcbadd8c4fb234372248c64315212b1452d4c2a6ed2f1b421a74257c1",
+      "ratio": "41.4",
+      "annualMeetingResultOn": "2026-04-01",
+      "rowPath": "/html/body/div/div/div/div/div[14]/div[22]/table-group/table/tbody/tr/td/div/div[2]/table/tbody/tr[29]",
+      "ratioPath": "/html/body/div/div/div/div/div[14]/div[21]/table-group",
+      "excerpt": "28 2026-04-01 Outcome of Annual Shareholders' Meeting 정기주주총회결과"
+    },
+    "hold": {
+      "companyId": "hold",
+      "publishedOn": "2026-06-01",
+      "dartReceipt": "20260601801195",
+      "url": "https://kind.krx.co.kr/external/2026/06/01/001195/20260601001962/99667.htm#DetailedPrinciple_2-1",
+      "sha256": "a4c74837cf0f6d207dadfdaf7515064be4e0a9b8aceb17aa97e029ca7872eeb5",
+      "ratio": "40.0",
+      "annualMeetingResultOn": "2026-04-02",
+      "rowPath": "/html/body/div/div/div/div/div[14]/div[22]/table-group/table/tbody/tr/td/div/table/tbody/tr[2]",
+      "ratioPath": "/html/body/div/div/div/div/div[14]/div[21]/table-group",
+      "excerpt": "2026.04.02 Outcome of Annual Shareholders' Meeting 정기주주총회결과"
+    },
+    "kb": {
+      "companyId": "kb",
+      "publishedOn": "2026-06-01",
+      "dartReceipt": "20260601801393",
+      "url": "https://kind.krx.co.kr/external/2026/06/01/001393/20260601002280/99667.htm#DetailedPrinciple_2-1",
+      "sha256": "5abb46c495c5bf33963fe888cfedbf3928ae921c5515bae764fb4b6770ea6460",
+      "ratio": "0",
+      "noEnglishText": "공시대상기간 영문 공시 내역은 없습니다.",
+      "rowPath": "/html/body/div/div/div/div/div[14]/div[22]/table-group/table/tbody/tr",
+      "ratioPath": "/html/body/div/div/div/div/div[14]/div[21]/table-group",
+      "excerpt": "공시대상기간 영문 공시 내역은 없습니다."
+    }
+  }
+}

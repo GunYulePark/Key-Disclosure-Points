@@ -8,14 +8,14 @@ import snapshot from "../src/snapshot.json" with {type: "json"};
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
   buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody,
-  ckdAssetReview, ckdElectronicMeetingScenario, treasuryFilingAt, attachmentRecords} = await import(
+  ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, attachmentRecords} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -23,6 +23,30 @@ const question = "종근당홀딩스 2026년 반기보고서의 자기주식보�
 const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입니다. " + question);
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
+
+test("KOSPI domestic December issuers change facility and English disclosure balance sheets in different months", () => {
+  const lookup = question => {
+    const scope = chatQuery(question, "all");
+    return reviewDisclosureDecision(scope, searchDisclosureLibrary(question));
+  };
+  const april = "2026-04-01 기준 종근당홀딩스 ";
+  const english = lookup(april + "영문공시 적용 자산총액은?");
+  const facilities = lookup(april + "대규모법인 신규시설투자 공시기준은?");
+  assert.match(english.details[0].text, /2024-12-31 1,495,801,604,857원/);
+  assert.match(english.details[0].source.url, /20250318007798\/11011\.htm#toc_19:~:text=/);
+  assert.match(facilities.details[0].text, /2025-12-31 1,628,780,738,713원/);
+  assert.match(facilities.details[0].source.url, /rcpNo=20260318001530/);
+  const outside = lookup("2026-06-01 기준 툴젠 영문공시 적용 여부와 자산 2조원은?");
+  assert.match(outside.title, /미확인/);
+  assert.equal(outside.ruleSources.length, 0);
+});
+
+test("KOSPI asset and facility thresholds include the exact won boundary", () => {
+  assert.deepEqual(krxThresholdScenario("2,000,000,000,000", "100,000,000,000", "5,000,000,000"),
+    {englishEligible: true, threshold: 5, facilityState: "file"});
+  assert.equal(krxThresholdScenario("1999999999999", "100000000000", "5000000000").facilityState, "below");
+  assert.equal(krxThresholdScenario("2000000000000", "100000000000", "4999999999").facilityState, "below");
+});
 
 test("the CKD rules panel pins opening receipt, source URL and hash to the same quarterly filing", () => {
   const snapshotProof = snapshot.treasuryReview.filing_evidence;

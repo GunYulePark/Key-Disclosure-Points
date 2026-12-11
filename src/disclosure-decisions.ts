@@ -13,6 +13,8 @@ import {treasuryExerciseDetails} from "./treasury-exercise";
 import {groupAssetEvidence} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
 import {wonAmount} from "./milestone-review";
+import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines, krxEnglishProposal, krxEnglishStage, krxFacilityRule,
+  krxFinalEnglishRule, krxMarketAsset, krxMarketThresholdThrough, krxMarketThresholdWon, krxReportedEnglish} from "./krx-market-threshold";
 
 export type DisclosureDecision = {
   title: string;
@@ -30,6 +32,62 @@ function exactEok(value: bigint) {
   const unit = 100_000_000n;
   const fraction = (value % unit).toString().padStart(8, "0").replace(/0+$/u, "");
   return (value / unit).toLocaleString("ko-KR") + (fraction ? "." + fraction : "");
+}
+
+function krxMarketDecision(query: Query): DisclosureDecision | undefined {
+  const topic = query.krxMarketReview;
+  if (!topic || query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+  const result = (title: string, details: ChatDetail[], ruleSources: ChatSource[] = []): DisclosureDecision =>
+    ({title, details, level: "review", evidenceIds: [], ruleSources});
+  if (query.externalCompanies.length || query.companies.length !== 1) return result("미확인 · 제출회사 범위 확인", [
+    {label: "조회 범위", text: "대상 회사 한 곳을 지정해 주세요. 종근당·종근당홀딩스·경보제약의 확인된 결산과 공시를 조회합니다."},
+  ]);
+  const [company] = query.companies;
+  const asOf = query.cutoff.state === "dated" ? query.cutoff.date : krxMarketThresholdThrough;
+  const text = query.cutoff.text;
+  if (topic === "english" && asOf < krxEnglishApprovedOn && /2\s*단계|의결|확정/u.test(text)) {
+    return result("미확인 · 2단계 개정 의결", [{label: "조회 기준일", text: "조회 기준일까지 개정 의결 원문은 미확인입니다."}],
+      asOf >= "2025-11-17" ? [krxEnglishProposal] : []);
+  }
+  if (topic === "english" && /3\s*단계|(?:2027\s*년|내년)\s*3\s*월/u.test(text)) {
+    return result("3단계 영문공시 · 시행 판본 미확인", [{label: "발표된 계획", text: asOf >= krxEnglishApprovedOn
+      ? "금융위원회는 2027년 3월 전체 코스피 확대를 추진할 계획이라고 밝혔습니다. 확인 범위에서 최종 시행 판본과 세부 적용일은 미확인입니다."
+      : "조회 기준일까지 2027년 3월 확대에 대한 의결 자료는 미확인입니다."}],
+      asOf >= krxEnglishApprovedOn ? [krxEnglishAdoption] : []);
+  }
+  const {window, asset} = krxMarketAsset(company, asOf, topic);
+  const rules = topic === "facility" ? [krxFacilityRule(asOf)] : [
+    ...(asOf >= krxEnglishApprovedOn ? [krxEnglishAdoption] : []),
+    ...(asOf >= krxEnglishBylawOn ? [krxFinalEnglishRule] : []),
+  ];
+  const specifiedFiscalYear = /\b(20\d{2})\s*년\s*(?:사업연도\s*)?(?:말|결산)/u.exec(text)?.[1];
+  if (specifiedFiscalYear && window.periodEnd.slice(0, 4) !== specifiedFiscalYear) {
+    return result("미확인 · 요청한 결산의 적용", [{label: "결산기", text: `${specifiedFiscalYear}년 말 수치는 이 조회일에 적용되는 결산 원문으로 미확인입니다. 조회일의 규정상 결산은 ${window.periodEnd}입니다.`}], rules);
+  }
+  const actual = asset && asOf <= krxMarketThresholdThrough;
+  if (!actual || !asset) return result("미확인 · 적용 결산의 원문 부족", [{label: "결산기", text: window.periodEnd}], rules);
+  const large = asset.value >= krxMarketThresholdWon;
+  const scope = asset.scope === "consolidated" ? "연결" : "개별";
+  const details: ChatDetail[] = [{label: `적용 결산 · ${scope} 자산총계`, source: asset.source,
+    text: `${window.periodEnd} ${asset.display}원. ${window.appliesFrom}부터 적용하는 결산이며 2조원 기준에 ${large ? "해당합니다." : "미달합니다."}`}];
+  if (asset.noConsolidated) details.push({label: "연결재무제표", text: "공시상 해당사항 없음", source: asset.noConsolidated});
+  if (topic === "facility") {
+    details.push({label: "자기자본 대비 투자금액", text: `신규시설투자의 공시 기준은 일반법인 10% 이상, 대규모법인 5% 이상입니다. 이 결산에서는 ${large ? "5%" : "10%"} 기준을 검토합니다.`});
+    return result("신규시설투자 · 대규모법인 기준", details, rules);
+  }
+  if (asOf >= krxEnglishApprovedOn) {
+    const stage = krxEnglishStage(asOf);
+    details.push({label: "의무 범위", text: stage === "expanded"
+      ? "2026-05-01부터 자산 2조원 이상 코스피 상장사의 주요경영사항·공정공시·조회공시 등 시행세칙에 열거된 항목에 적용합니다."
+      : stage === "agm" ? "주주총회 결의 영문공시는 2026-03-01부터 적용합니다. 확대 항목은 2026-05-01부터 적용하며 3~4월 경과규정을 확인합니다."
+      : "조회일에는 종전 1단계가 적용됩니다. 주주총회 결의는 2026-03-01, 확대 항목은 2026-05-01부터 시행됩니다."});
+    if (stage === "expanded" && /기한|언제까지|며칠|당일|거래일|외국인\s*지분/u.test(text)) {
+      details.push({label: "영문공시 제출기한", text: krxEnglishDeadlines, source: krxFinalEnglishRule});
+    }
+  }
+  const report = krxReportedEnglish(company, asOf);
+  if (report) details.push({label: "실제 영문공시 기록", text: `${report.publishedOn} 기업지배구조보고서의 영문공시 비율은 ${report.ratio}%입니다. ${report.detail}`, source: report.source});
+  return result("거래소 영문공시 · 적용 결산과 실제 제출", details, rules);
 }
 
 function mergerDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
@@ -218,6 +276,7 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.krxMarketReview) return krxMarketDecision(query);
   if (query.treasuryExercise && query.exerciseThrough) {
     const facts = sources.filter(item => item.topic === "treasury-exercise");
     return {title: facts.length ? "교환사채 행사 종료일 · 보고서의 두 주석 대조" : "미확인 · 지정 범위의 종료일 원문 부족",
