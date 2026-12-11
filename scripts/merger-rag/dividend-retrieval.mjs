@@ -7,6 +7,7 @@ function requestedFields(text) {
   const request = {
     recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text),
     voteDate: /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text),
+    votePurpose: /설정\s*사유|의결권[^.?!]{0,18}(?:설정\s*)?목적/u.test(text),
     perShare: /주\s*당|배당액|확정액|최종액|배당금|금액|얼마/u.test(text),
     totalWon: /총액|총\s*배당금/u.test(text),
     approval: asksApproval,
@@ -52,6 +53,7 @@ function evidenceChoices(request, filings, comparative) {
   const roles = [
     [request.recordDate && !record.length, [['priorNotice', 'notice']]],
     [request.voteDate, [['voteDate', 'result'], ['voteDate', 'vote'], ['voteDate', 'notice'], ['voteMonthDay', 'result']]],
+    [request.votePurpose, [['votePurpose', 'vote']]],
     [request.perShare, amountRoles.map(role => ['perShare', role])],
     [request.totalWon, amountRoles.map(role => ['totalWon', role])],
     [request.approval, approvalAlternatives],

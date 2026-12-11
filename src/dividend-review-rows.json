@@ -60,6 +60,56 @@
       "relatedReceipts": []
     },
     {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "vote",
+      "receipt": "20251211800225",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800225&dcmNo=10918742&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "14240b4eac5d266aca79af2a68aa3560b6bd5adcaf91c1e1391f118359d6efdc",
+      "fiscalCycle": "13",
+      "publishedOn": "2025-12-11",
+      "fields": {
+        "voteDate": {
+          "value": "2025-12-31",
+          "text": "1. 기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[1]",
+          "anchor": "2025-12-31"
+        },
+        "votePurpose": {
+          "value": "제13기 정기주주총회 의결권 행사를 위한 권리주주의 확정",
+          "text": "3. 설정사유 | 제13기 정기주주총회 의결권 행사를 위한 권리주주의 확정",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 설정사유"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "vote",
+      "receipt": "20251212800705",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212800705&dcmNo=10921160&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "9cd06b1482f8c8b489b48d2f3652a1e77e1f6a9692b9a3c93e3e732f4251c09c",
+      "fiscalCycle": "39",
+      "publishedOn": "2025-12-12",
+      "fields": {
+        "voteDate": {
+          "value": "2025-12-31",
+          "text": "1. 기준일 | 2025-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[1]",
+          "anchor": "2025-12-31"
+        },
+        "votePurpose": {
+          "value": "제 39기 정기주주총회 의결권 행사를 위한 권리주주의 확정",
+          "text": "3. 설정사유 | 제 39기 정기주주총회 의결권 행사를 위한 권리주주의 확정",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 설정사유"
+        }
+      },
+      "relatedReceipts": []
+    },
+    {
       "companyId": "kb",
       "fiscalYear": "2025",
       "role": "result",

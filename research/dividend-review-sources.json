@@ -20,6 +20,24 @@
       "fiscalCycle": "14"
     },
     {
+      "companyId": "ckd",
+      "fiscalYear": "2025",
+      "role": "vote",
+      "receipt": "20251211800225",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800225&dcmNo=10918742&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "14240b4eac5d266aca79af2a68aa3560b6bd5adcaf91c1e1391f118359d6efdc",
+      "fiscalCycle": "13"
+    },
+    {
+      "companyId": "kb",
+      "fiscalYear": "2025",
+      "role": "vote",
+      "receipt": "20251212800705",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251212800705&dcmNo=10921160&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "9cd06b1482f8c8b489b48d2f3652a1e77e1f6a9692b9a3c93e3e732f4251c09c",
+      "fiscalCycle": "39"
+    },
+    {
       "companyId": "kb",
       "fiscalYear": "2025",
       "role": "result",

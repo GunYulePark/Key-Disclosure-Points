@@ -47,7 +47,8 @@ function dividendEvidence(receipt: string, field: Parameters<typeof annualDivide
 const ckdDividendChangeNotice = dividendEvidence("20261211801260", "priorNotice", "2. 주요내용 · 배당기준일 관련 유의사항");
 const ckdDividendConfirmationDate = dividendEvidence("20261211801260", "noticeConfirmationDate", "3. 결정(확인)일자");
 const ckdDividendPreviousDate = dividendEvidence("20251211800218", "recordDate", "2. 주주명부폐쇄(기준일)");
-const ckdDividendPreviousVote = dividendEvidence("20260326801137", "voteDate", "4. 의결권행사기준일");
+const ckdDividendPreviousVote = dividendEvidence("20251211800225", "voteDate", "1. 기준일")
+  .concat(dividendEvidence("20251211800225", "votePurpose", "3. 설정사유"));
 const ckdDividendCurrentVote = dividendEvidence("20261211800885", "voteDate", "1. 기준일")
   .concat(dividendEvidence("20261211800885", "votePurpose", "3. 설정사유"));
 const ckdDividendPreviousAmount = dividendEvidence("20260326801137", "perShare", "2. 배당 · 기말배당금");
@@ -55,10 +56,10 @@ const ckdDividendCharterVote = evidence("DART 종근당 제11기 정기주총 �
   "제2호 의안: 정관 일부 변경의 건 ▶ 원안대로 승인",
   dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20240328801670&dcmNo=9775253&eleId=0&offset=0&length=0&dtd=HTML",
     "제2호 의안: 정관 일부 변경의 건"));
-const ckdDividendCharterClause = evidence("DART 종근당 2026년 결산배당 안내", "2. 주요내용 · 정관 제42조 제2항",
-  "(변경 전) 매 결산기말(12월 31일) (변경 후) 이사회에서 정하는 날",
-  dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20261211801260&dcmNo=11701818&eleId=0&offset=0&length=0&dtd=HTML",
-    "(변경 후) 이사회에서 정하는 날"));
+const ckdDividendCharterClause = evidence("DART 종근당 제11기 정기주총 소집공고", "제2호 의안 · 정관 신구대비표 제42조 제2항",
+  "이 회사는 이사회 결의로 제1항의 배당을 받을 수 있는 주주를 확정하기 위한 기준일을 정할 수 있으며, 기준일을 정한 경우 그 기준일의 2주 전에 이를 공고하여야 한다.",
+  dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228007657&dcmNo=9675889&eleId=15&offset=32084&length=969976&dtd=dart3.xsd",
+    "이 회사는 이사회 결의로 제1항의 배당을 받을 수 있는 주주를 확정하기 위한 기준일을 정할 수 있으며"));
 
 function treasuryRatioEditionEvidence(receipt: string) {
   const rows = treasuryRatioOriginals(receipt);

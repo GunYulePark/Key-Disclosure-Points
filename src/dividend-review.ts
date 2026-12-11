@@ -24,7 +24,7 @@ const roleNames: Record<Role, string> = {
 
 export type AnnualDividendLookup = {
   fiscalYears: string[]; issuerPeriods?: Record<string, string[]>; cycle?: string;
-  recordDate: boolean; voteDate: boolean; perShare: boolean; total: boolean;
+  recordDate: boolean; voteDate: boolean; votePurpose: boolean; perShare: boolean; total: boolean;
   approval: boolean; payment: boolean; rights: boolean; proposedRecordDate: boolean;
   boardDate: boolean; plannedMeeting: boolean; noticeDate: boolean;
 };
@@ -40,6 +40,7 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
     recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text) ||
       !voteDate && /[,·/]\s*기준일|과\s*기준일|배당(?:금|안)?(?:의)?\s*기준일/u.test(text),
     voteDate,
+    votePurpose: /설정\s*사유|의결권[^.?!]{0,18}(?:설정\s*)?목적/u.test(text),
     perShare: /주\s*당|배당액|확정액|최종액|배당금|금액|얼마/u.test(text),
     total: /총액|총\s*배당금/u.test(text),
     approval: /승인|가결|부결|확정|최종|주총일/u.test(text),
@@ -50,7 +51,7 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
     noticeDate: /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일/u.test(text),
   };
   if (!fiscalYears.length && !cycle && !asks.perShare && !asks.total && !asks.approval && !asks.payment &&
-      !asks.boardDate && !asks.plannedMeeting && !asks.noticeDate) return;
+      !asks.boardDate && !asks.plannedMeeting && !asks.noticeDate && !asks.votePurpose) return;
   const issuerPeriods = fiscalYears.length > 1 ? disclosureQueryScope(text).issuerDividendPeriods : undefined;
   if (!Object.values(asks).some(Boolean)) {
     return {fiscalYears, issuerPeriods, cycle, ...asks, proposedRecordDate, recordDate: true, perShare: true, approval: true};
@@ -179,6 +180,8 @@ export function annualDividendDetails(
     if (lookup.voteDate) details.push(vote || !voteMonthDay ? asDetail(label("의결권 행사 기준일"), vote, missing) :
       asDetail(label("의결권 행사 기준일"), voteMonthDay, missing,
         `원문 표기 ${voteMonthDay.row.value} · 기준일의 연도는 미확인입니다.`));
+    if (lookup.votePurpose) details.push(asDetail(label("의결권 기준일 설정 사유"),
+      rowAt(versions, "vote", "votePurpose"), missing));
     for (const [ask, field, caption] of [[lookup.perShare, "perShare", "보통주 1주당 배당금"],
       [lookup.total, "totalWon", "배당금 총액"]] as const) {
       if (ask) {

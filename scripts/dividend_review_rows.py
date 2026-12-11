@@ -40,6 +40,11 @@ def with_label(rows, name):
     return unique(row for row in rows if label(row) == name)
 
 
+def filing_rows(root):
+    return [(node, tuple(" ".join(cell.text_content().split()) for cell in node.xpath("./td|./th")))
+            for node in root.xpath(ROW_XPATH) if node.xpath("./td|./th")]
+
+
 def when(text):
     match = re.fullmatch(DATE, text)
     if not match:
@@ -241,8 +246,7 @@ def build_version(spec, raw):
         raise ValueError("receipt_date_mismatch")
     if "자회사인" in normalized(root.xpath("normalize-space(//body)"))[:600]:
         raise ValueError("subsidiary_filing")
-    rows = [(node, tuple(" ".join(cell.text_content().split()) for cell in node.xpath("./td|./th")))
-            for node in root.xpath(ROW_XPATH) if node.xpath("./td|./th")]
+    rows = filing_rows(root)
     if role in {"record", "decision"}:
         classification = with_label(rows, "배당구분")
         if not classification or normalized(classification[1][-1]).removesuffix("배당") != "결산":
