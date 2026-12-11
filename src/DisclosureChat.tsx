@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Copy, Send } from "lucide-react";
 import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import { chatCompanies, chatQuery, searchDisclosureLibrary, type ChatCompany, type ChatEvidence, type ChatFiling } from "./disclosure-library";
+import { chatCompanies, chatQuery, searchDisclosureLibrary, type ChatCompany, type ChatEvidence, type ChatFiling, type TreasuryComparison } from "./disclosure-library";
 import { reviewDisclosureDecision } from "./disclosure-decisions";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
@@ -206,6 +206,40 @@ function classifyIntent(question: string) {
   return "facts";
 }
 
+function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryComparison; cutoff?: string}) {
+  const {initial, corrected, correctionTable, checkedThrough} = comparison;
+  return <section className="chat-filing-comparison" aria-label="자기주식보고서 판본 비교">
+    {(!cutoff || cutoff > checkedThrough) && <p className="chat-note">DART 판본 이력 확인일 {checkedThrough}</p>}
+    <div className="chat-filing-versions">
+      <article>
+        <h3>최초본</h3>
+        <p>{initial.date} · 접수번호 {initial.receipt}</p>
+        <p><strong>{initial.attachment}</strong></p>
+        <p>{initial.body ?? "상세 본문 근거 미확인"}</p>
+        <div className="chat-sources">{initial.sources.map(source =>
+          <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>)}</div>
+      </article>
+      <article>
+        <h3>정정본</h3>
+        {corrected ? <>
+          <p>{corrected.date} · 접수번호 {corrected.receipt}</p>
+          <p><strong>{corrected.attachment}</strong></p>
+          <p>{corrected.body ?? "상세 본문 근거 미확인"}</p>
+          <div className="chat-sources">{corrected.sources.map(source =>
+            <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>)}</div>
+        </> : <p>확인 범위에서 정정본 미확인</p>}
+      </article>
+    </div>
+    {corrected && <div className="chat-filing-correction">
+      <h3>정정표에 적힌 변경</h3>
+      <p>{correctionTable?.text ?? "정정표의 세부 변경 내용 미확인"}</p>
+      {correctionTable && <div className="chat-sources">
+        <SourceLink href={correctionTable.source.url}>{correctionTable.source.label}</SourceLink>
+      </div>}
+    </div>}
+  </section>;
+}
+
 function LibraryAnswer({question, sources, scope, central, status, gemini, geminiPending}: {
   question: string; sources: ChatEvidence[]; scope: ReturnType<typeof chatQuery>;
   central?: CentralChat; status: "pending" | "ready" | "unavailable";
@@ -213,6 +247,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
   const decision = reviewDisclosureDecision(scope, sources);
+  const comparison = decision?.treasuryComparison;
   const aiSources = (gemini?.plan?.ids ?? []).flatMap(id => {
     const match = sources.find(item => item.id === id && (item.kind === "rule" || item.kind === "fact" || item.kind === "example"));
     return match ? [match] : [];
@@ -223,7 +258,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     : first?.kind === "rule" ? sources.find(item => item.kind === "fact") : undefined;
   const selected = decision?.evidenceIds.flatMap(id => sources.filter(item => item.id === id)) ?? [];
   const main = selected.length ? selected : aiSources.length ? aiSources : [first, companion].filter(item => item !== undefined);
-  const supplemental = sources.filter(item => !main.includes(item));
+  const supplemental = sources.filter(item => !main.includes(item) &&
+    (!comparison || (item.id !== comparison.initial.receipt && item.id !== comparison.corrected?.receipt)));
   const dated = cutoff.state === "dated";
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
@@ -255,7 +291,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
       {(first || status !== "ready") && <div className="chat-answer-body">
-        {main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
+        {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
+          main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>
           <summary>관련 자료 {supplemental.length}건</summary>
           {supplemental.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}

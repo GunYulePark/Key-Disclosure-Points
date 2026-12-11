@@ -8,12 +8,22 @@ import preparation from "./company-preparation.json";
 import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
+import { ckdTreasuryBody } from "./disclosure-changes";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
 export type ChatSource = {label: string; url: string};
+type TreasuryFiling = {
+  receipt: string; date: string; attachment: string; body?: string; sources: ChatSource[];
+};
+export type TreasuryComparison = {
+  initial: TreasuryFiling;
+  corrected?: TreasuryFiling;
+  correctionTable?: {text?: string; source: ChatSource};
+  checkedThrough: string;
+};
 export type ChatEvidence = {
   id: string;
   title: string;
@@ -35,6 +45,7 @@ export type ChatEvidence = {
   decision?: {title: string; level: "priority" | "review"};
   reportPeriod?: string;
   reportYear?: string;
+  treasuryComparison?: TreasuryComparison;
   links: ChatSource[];
 };
 export type ChatFiling = Pick<typeof snapshot.filings[number], "receipt_no" | "company_id" | "received_date" | "title" | "url" | "remarks">;
@@ -144,9 +155,11 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const historical = cutoff.state !== "none" || resolution !== undefined || knowledgeDate !== undefined
     || (/\b20\d{2}\s*년\s*(당시|시점|기준으로|기준일)/u.test(plain) && year < snapshot.asOf.slice(0, 4));
   const listingOnly = topics.size === 0 && /접수번호|원문\s*링크|보고서\s*링크|공시\s*목록/.test(plain);
+  const treasuryComparison = topics.has("treasury") &&
+    /최초.{0,20}(?:와|과|및|대비)\s*정정|정정.{0,20}(?:와|과|및|대비)\s*최초|정정\s*전\s*(?:[·/→-]|과|및)?\s*후|최초본.{0,20}정정본.{0,12}(?:비교|변경|차이)/u.test(cutoff.text);
   return {companies: companies.length || externalCompanies.length || requested === "all" ? companies : [requested],
     externalCompanies,
-    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly};
+    topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly, treasuryComparison};
 }
 
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -194,7 +207,45 @@ const treasuryStateLabels: Record<string, string> = {
   correction_candidate: "제출본에 자기주식보고서 미첨부", needs_evidence: "첨부 여부 판단 보류",
 };
 
-function treasuryFact(item: typeof treasury.cases[number], cutoff?: string): ChatEvidence | undefined {
+type TreasuryHistory = typeof treasury.cases[number];
+type TreasuryVersion = TreasuryHistory["initial" | "latest"];
+
+function treasuryBody(source?: {url: string; sha256: string} | null) {
+  if (!source?.sha256) return undefined;
+  return [ckdTreasuryBody.initial, ckdTreasuryBody.corrected].find(entry => entry.url === source.url && entry.sha256 === source.sha256);
+}
+
+function treasuryComparisonFor(item: TreasuryHistory, selected: TreasuryHistory["versions"][number]): TreasuryComparison {
+  const initial = treasuryFiling(item.initial, item.initialAsOf?.stockSource, item.initialAsOf ?? item.initial);
+  const showCorrection = selected.receipt === item.latest.receipt && selected.receipt !== item.initial.receipt;
+  const corrected = showCorrection ? treasuryFiling(item.latest, item.holdings.stockSource) : undefined;
+  const tableUrl = showCorrection ? item.latestCorrectionUrl : undefined;
+  const verifiedTable = tableUrl === ckdTreasuryBody.correctionTable.url ? ckdTreasuryBody.correctionTable : undefined;
+  const correctionTable = tableUrl ? {
+    text: verifiedTable?.text,
+    source: link("정정신고 · 정정사항 표", verifiedTable ? tableUrl + "#:~:text=" + verifiedTable.row : tableUrl),
+  } : undefined;
+  return {initial, corrected, correctionTable, checkedThrough: treasury.checkedOn};
+}
+
+function treasuryFiling(version: TreasuryVersion, stockSource?: TreasuryHistory["holdings"]["stockSource"],
+                        filingEvidence: Pick<TreasuryVersion, "state" | "attachment"> = version): TreasuryFiling {
+  const observedAttachment = filingEvidence.attachment;
+  const attachment = version.listingSha256 && observedAttachment && observedAttachment.postedOn <= version.date ? observedAttachment : null;
+  const missing = version.listingSha256 && !observedAttachment && ["correction_candidate", "historical_missing"].includes(filingEvidence.state);
+  const body = treasuryBody(stockSource);
+  return {receipt: version.receipt, date: version.date,
+    attachment: attachment ? "첨부 확인 · 게시일 " + attachment.postedOn : missing ? "당시 미첨부" : "첨부 여부 미확인",
+    body: body?.text,
+    sources: [
+      link("DART 첨부선택 메뉴", version.url + "#att"),
+      ...(attachment ? [link("자기주식보고서 첨부 원문", attachment.url)] : []),
+      ...(stockSource?.sha256 ? [link("본문 I.4 주식의 총수 등", body
+        ? stockSource.url + "#:~:text=" + encodeURIComponent(body.fragment) : stockSource.url)] : []),
+    ]};
+}
+
+function treasuryFact(item: TreasuryHistory, cutoff?: string, compare = false): ChatEvidence | undefined {
   const selected = cutoff ? item.versions.filter(version => version.date <= cutoff)
     .sort((a, b) => b.date.localeCompare(a.date) || b.receipt.localeCompare(a.receipt))[0] : item.latest;
   if (!selected) return undefined;
@@ -210,6 +261,7 @@ function treasuryFact(item: typeof treasury.cases[number], cutoff?: string): Cha
     ? "attached" : filingState;
   const shares = latest ? item.holdings.shares : initial?.shares;
   const stockSource = latest ? item.holdings.stockSource : initial?.stockSource;
+  const verifiedBody = treasuryBody(stockSource);
   const notesSource = latest ? item.holdings.noteSource : undefined;
   const mismatch = latest ? item.holdings.classMismatch : undefined;
   const ebConflict = latest && item.holdings.reason === "eb_end_date_conflict";
@@ -243,13 +295,15 @@ function treasuryFact(item: typeof treasury.cases[number], cutoff?: string): Cha
   return {id: item.id, title: period + " 자기주식보고서", kind: "fact", company: item.company, topic: "treasury",
     reportPeriod: period, reportYear: item.periodEnd.slice(0, 4),
     text: "보고서 기준일 " + item.periodEnd + " · " + (treasuryStateLabels[state] ?? treasuryStateLabels.needs_evidence)
-      + (shares == null ? "" : " · 자기주식 " + shares.toLocaleString("ko-KR") + "주")
-      + (visibleAttachment ? " · 첨부 게시일 " + visibleAttachment.postedOn : ""),
+      + (shares == null || verifiedBody ? "" : " · 자기주식 " + shares.toLocaleString("ko-KR") + "주")
+      + (visibleAttachment ? " · 첨부 게시일 " + visibleAttachment.postedOn : "")
+      + (verifiedBody ? "\n" + verifiedBody.text : ""),
     action, date: selected.date, availableOn: selected.date,
     decision: {title: (cutoff && cutoff > treasury.checkedOn ? "마지막 확인 · " : "")
       + (treasuryStateLabels[state] ?? treasuryStateLabels.needs_evidence),
       level: state === "correction_candidate" ? "priority" : "review"},
     location: stockSource ? "I. 회사의 개요 · 4. 주식의 총수 등" : "DART 공시 본문과 첨부문서 목록",
+    ...(compare ? {treasuryComparison: treasuryComparisonFor(item, selected)} : {}),
     links: [
       ...(stockSource?.sha256 ? [link("주식의 총수 등 · 선택 판본", stockSource.url)] : []),
       ...(latest && item.latestCorrectionUrl ? [link("정정신고 · 정정사항 표", item.latestCorrectionUrl)] : []),
@@ -341,9 +395,11 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const primaryTopics = Math.max(0, ...query.topics.values());
   const terms = query.terms.map(normalized).filter(term => term.length > 1);
   const normalizedQuestion = normalized(question);
-  const evidence = cutoff
+  const compare = query.treasuryComparison && !receipts.size && focus.size === 1 && query.periods.length === 1 && !!query.year;
+  const evidence = cutoff || compare
     ? [...publicEvidence.filter(item => !treasuryFacts.includes(item)),
-      ...treasury.cases.flatMap(item => treasuryFact(item, cutoff) ?? []), ...datedDisclosureEvidence(cutoff, query.cutoff.text)]
+      ...treasury.cases.flatMap(item => treasuryFact(item, cutoff, compare) ?? []),
+      ...(cutoff ? datedDisclosureEvidence(cutoff, query.cutoff.text) : [])]
     : publicEvidence;
   const ranked = [...evidence, ...listings].flatMap(item => {
     const exactReceipt = item.kind === "listing" && receipts.has(item.id);
@@ -380,7 +436,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
       (item.kind === "listing" ? -14 : 0) + (exactReceipt ? 50 : 0);
     return [{item: cutoff ? {...item, upcoming, links: item.links.filter(source => !source.url.startsWith("#"))} : item, score}];
   }).sort((a,b) => b.score - a.score || (b.item.date ?? "").localeCompare(a.item.date ?? ""));
-  if (listings.some(item => receipts.has(item.id)) || (query.listingOnly && receipts.size)) {
+  if (listings.some(item => receipts.has(item.id)) || ((query.listingOnly || query.treasuryComparison) && receipts.size)) {
     return ranked.flatMap(({item}) => item.kind === "listing" && receipts.has(item.id) ? [item] : []);
   }
   const rules = ranked.filter(({item}) => item.kind === "rule").slice(0, 2);

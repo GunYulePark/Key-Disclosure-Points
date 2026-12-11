@@ -529,6 +529,26 @@ node scripts/trace-disclosure-chat.mjs .local/compare-paid-web-2026-12-11/questi
 node --test tests/disclosure-cutoff.test.mjs
 ```
 
+## 자기주식보고서 최초본과 정정본 비교 화면
+
+2026-12-11. 대상 회사, 보고연도와 보고기간을 특정한 자기주식 전후 비교 질문에서 검색된 최초본과 정정본을 한 답변에 배치했다. 정정일은 확인된 접수 이력에서 기준일까지의 판본을 선택한다. 지정 접수번호는 기존 접수 조회를 사용한다. 정정본 원문이 확인되지 않으면 해당 판본과 세부 변경을 미확인으로 표시한다.
+
+| 종근당 2026년 반기 | 첨부 목록 확인 | 본문 I.4 |
+|---|---|---|
+| 최초 `20260814003547` · 8월 14일 | 당시 미첨부 | 주식총수 표에 626,712주를 기재했고 상세 보유현황 기재를 생략 |
+| 정정 `20261022000500` · 10월 22일 | 10월 22일 추가 첨부 | 상세표에 626,712주(4.54%)와 교환사채 권리행사 가능기간을 기재 |
+
+정정표의 첨부 전후 기재는 실제 첨부 목록과 별도 영역에 나온다. DART 최초 접수 화면에도 이후 추가 항목이 누적되므로 최초일 판단에는 그날 현재의 게시 상태를 사용했다. 실제 첨부 파일에는 최초 공시 접수번호와 별도 문서 ID가 들어 있으므로 정정본의 메뉴 링크와 별도 링크로 표시한다. [최초본 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547#att) · [정정본 첨부 메뉴](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000500#att) · [자기주식보고서 첨부 원문](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003547&dcmNo=11623928)
+
+기존 네 질문을 다시 실행했다. Chrome 개발판에서 종근당 두 질문의 판본·본문·첨부 상태를 확인했고, 검색 추적에서는 툴젠 두 질문이 다른 회사 자료 없이 미확인으로 남았다. 초기 질문과 10월 21일 비교에서 10월 22일 정정 링크가 반환되지 않는지 검사했다. 종근당의 공식 첨부 증빙과 본문 링크는 기존 인용 검증을 다시 실행해 확인했다.
+
+```powershell
+node scripts/trace-disclosure-chat.mjs .local/compare-paid-web-2026-12-11/questions.json
+node --test tests/disclosure-cutoff.test.mjs
+```
+
+검색 추적 결과는 `.local/compare-paid-web-2026-12-11/desk-trace-treasury-versions.json`에 저장했다.
+
 ## 실행
 
 ```powershell

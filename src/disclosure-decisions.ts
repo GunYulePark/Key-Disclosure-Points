@@ -1,4 +1,4 @@
-import type {ChatEvidence, ChatSource, chatQuery} from "./disclosure-library";
+import type {ChatEvidence, ChatSource, TreasuryComparison, chatQuery} from "./disclosure-library";
 import {annualApprovalDate} from "./disclosure-cutoff";
 import {datedDisclosureEvidence, electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
 import {nextAnnualDividendReference} from "./governance-dates";
@@ -12,6 +12,7 @@ export type DisclosureDecision = {
   details: {label: string; text: string}[];
   evidenceIds: string[];
   ruleSources?: ChatSource[];
+  treasuryComparison?: TreasuryComparison;
   level: "priority" | "review";
 };
 
@@ -199,6 +200,12 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]) 
     }
     return {title: "등록된 공시 사례", level: "review", evidenceIds,
       details: [{label: "대상 회사", text: subject + "의 등록 사례에서 확인한 내용입니다. 사례 밖의 사항은 미확인입니다."}]} satisfies DisclosureDecision;
+  }
+  const comparisons = sources.filter(item => item.treasuryComparison);
+  if (query.treasuryComparison && comparisons.length === 1) {
+    const [item] = comparisons;
+    return {title: "자기주식보고서 · 최초본과 정정본", level: "review", evidenceIds: [item.id],
+      details: [], treasuryComparison: item.treasuryComparison} satisfies DisclosureDecision;
   }
   return mergerDecision(query, sources) ?? meetingDecision(query, sources)
     ?? dividendRecordDecision(query, sources) ?? dividendDecision(query, sources);

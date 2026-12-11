@@ -138,6 +138,36 @@ test("a named merger links its original or follow-up disclosure as of that date"
 const decide = (question, company = "all") =>
   reviewDisclosureDecision(chatQuery(question, company), searchDisclosureLibrary(question, company));
 
+test("a requested CKD half-year comparison connects both receipts, body versions and the independently observed attachment", () => {
+  const subject = "기준으로 종근당의 2026년 반기보고서에서 최초 제출 때와 정정 제출 때 자기주식보고서의 실제 첨부 상태가 어떻게 달라졌나요?";
+  const initialReceipt = "20260814003547";
+  const revisedReceipt = "20261022000500";
+  const at = date => decide(date + " " + subject).treasuryComparison;
+  const before = at("2026-10-21");
+  assert.equal(before.initial.receipt, initialReceipt);
+  assert.match(before.initial.attachment, /미첨부/);
+  assert.match(before.initial.body, /626,712주.*상세 기재는 생략/);
+  assert.equal(before.corrected, undefined);
+  assert.equal(before.correctionTable, undefined);
+  assert.ok(!before.initial.sources.some(source => source.url.includes("11623928")));
+
+  const reviewed = at("2026-10-22");
+  assert.equal(reviewed.corrected.receipt, revisedReceipt);
+  assert.match(reviewed.corrected.attachment, /첨부 확인.*2026-10-22/);
+  assert.match(reviewed.corrected.body, /상세 보유현황.*626,712주\(4.54%\).*2030-09-14/);
+  assert.ok(reviewed.initial.sources.some(source => source.url.includes(`rcpNo=${initialReceipt}#att`)));
+  assert.ok(reviewed.corrected.sources.some(source => source.url.includes(`rcpNo=${revisedReceipt}#att`)));
+  assert.ok(reviewed.corrected.sources.some(source => source.url.includes(`rcpNo=${initialReceipt}&dcmNo=11623928`)));
+  assert.match(reviewed.correctionTable.text, /미첨부 → 첨부.*주식의 총수 등/);
+  assert.match(reviewed.correctionTable.source.url, /rcpNo=20261022000500.*#:~:text=/);
+
+  const firstOnly = "2026-08-14 기준 종근당 2026년 반기 최초본 자기주식보고서 첨부와 본문 보유현황은?";
+  const initialEvidence = searchDisclosureLibrary(firstOnly);
+  assert.match(initialEvidence[0].text, /상세 기재는 생략/);
+  assert.ok(!links(initialEvidence).some(url => url.includes(revisedReceipt) || url.includes("11623928")));
+  assert.equal(decide("2026-10-22 " + subject + " 접수번호 20261022000477"), undefined);
+});
+
 test("a published merger resolution gives a scoped decision and a transition source dated to the cutoff", () => {
   const before = "2026-08-21 기준 카카오 합병의 이사회 결의와 적용 기준은?";
   assert.match(decide(before).title, /종전 기준/);

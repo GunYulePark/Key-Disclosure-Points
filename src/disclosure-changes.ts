@@ -59,6 +59,25 @@ const ckdInitial = evidence("DART 종근당 최초 반기보고서", "2026.08.14
 const ckdCorrection = evidence("DART 종근당 반기 정정표", "2026.10.22 · 정정사항 · 자기주식보고서 첨부 행",
   "[첨부] 자기주식보고서 여 자기주식보고서 미첨부 (주1) 미첨부 (주2) 첨부",
   "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=1&offset=893&length=73036&dtd=dart4.xsd");
+export const ckdTreasuryBody = {
+  initial: {
+    url: ckdInitial.url,
+    sha256: "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7",
+    text: "I.4 ‘주식의 총수 등’의 주식총수 표에는 626,712주를 기재했습니다. ‘바. 자기주식 보유현황’의 상세 기재는 생략했습니다.",
+    fragment: ckdInitial.excerpt,
+  },
+  corrected: {
+    url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd",
+    sha256: "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
+    text: "I.4 ‘주식의 총수 등’에 상세 보유현황을 추가했습니다. 보통주 626,712주(4.54%)와 교환사채 권리행사 가능기간(2025-11-14~2030-09-14)을 기재했습니다.",
+    fragment: "바. 자기주식 보유현황",
+  },
+  correctionTable: {
+    url: ckdCorrection.url,
+    text: "첨부 행은 미첨부 → 첨부로 기재했습니다. 본문 변경 항목은 ‘I. 회사의 개요 - 4. 주식의 총수 등’입니다.",
+    row: ["[첨부] 자기주식보고서", "(주2) 첨부"].map(text => encodeURIComponent(text).replaceAll("(", "%28").replaceAll(")", "%29")).join(","),
+  },
+};
 const holdInitial = evidence("DART 종근당홀딩스 최초 반기보고서", "2026.08.14 · I.4 주식의 총수 등 · 주식의 총수 현황",
   "Ⅴ. 자기주식수 249,303 - 249,303",
   "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd");
