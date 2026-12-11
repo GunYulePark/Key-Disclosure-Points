@@ -63,6 +63,14 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
+ if(devPreview&&pathname===base+'data/kind-review-candidates.json'){
+  try{
+   const body=await readFile(new URL('../.local/kind-review-candidates/snapshot.json',import.meta.url));
+   res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+   res.end(body);
+  }catch{res.writeHead(404);res.end();}
+  return;
+ }
  const relative=decodeURIComponent(pathname.slice(base.length))||'index.html';
  const file=path.resolve(docs,relative);
  if(!file.startsWith(docs+path.sep)){res.writeHead(403);res.end();return;}

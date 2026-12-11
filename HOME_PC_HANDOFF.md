@@ -49,6 +49,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 
+DART 원문을 받는 동안 KIND 공시 목록을 확인할 수 있다. 공개 검토 복원으로 Python 의존성을 설치한 PC에서 `.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py`를 실행한다. 개발판의 최근 정정 검토에서 **KIND에서 찾은 공시 후보**를 연다. 후보의 접수번호와 시각으로 해당 문서를 찾아 DART 판본을 대조한다.
+
 ## 집 PC 시작 순서
 
 1. Git, Node 24.x, Python 3.12 또는 3.13과 Codex를 준비한다.

@@ -4,6 +4,8 @@
 
 업무 검토와 신규 평가는 **종근당·종근당홀딩스·경보제약**의 실제 공시로 진행한다. 기존 타사 사례는 규정이나 양식을 뒷받침하는 참고 자료로 유지한다.
 
+`./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py`로 세 회사의 최근 KIND 공시 후보를 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 후보 목록을 연다. 각 공시의 DART 접수와 본문 행을 확인한 뒤 기존 정정 검토에 연결한다.
+
 [경보제약 조회공시 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20240729800789?company=kb), [홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold), [종근당 전자투표 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20230221002580?company=ckd)에서 검증된 행의 DART와 KIND 두 원문을 열 수 있다. [회귀 평가 입력](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 회사 필터를 종근당으로 두고 `2026-12-11 기준 CKD Bio 2025년 결산 배당기준일`을 입력하면 해당 계열사의 원문 근거를 미확인으로 답한다. 같은 조건의 `CKD Pharm 2025년 결산 배당기준일`에서는 종근당의 실제 공시가 열린다.
