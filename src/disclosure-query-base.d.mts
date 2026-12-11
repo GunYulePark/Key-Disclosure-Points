@@ -1,3 +1,10 @@
+export const disclosureCompanyNames: Readonly<{ckd: string; hold: string; kb: string}>;
+type DisclosureCompany = keyof typeof disclosureCompanyNames;
+export function disclosureIssuerMentions(question: string): {
+  companies: DisclosureCompany[];
+  mentions: {company: DisclosureCompany; index: number; end: number}[];
+  remaining: string;
+};
 export function disclosureQueryScope(question: string): {
   issuers: string[];
   receipts: string[];

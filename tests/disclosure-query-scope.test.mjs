@@ -26,6 +26,14 @@ test('different reporting periods are paired only with clearly adjacent issuers'
   assert.equal(matchesDisclosureScope({company:'경보제약',periodEnd:'2026-09-30'}, ambiguous), true);
 });
 
+test('official aliases and adjacent stock codes preserve each issuer’s separate reporting periods', () => {
+  const scope = disclosureQueryScope('CKD Pharm(종목코드: 185750) 2025년 결산과 CKD Holdings[001630] 2024년 결산의 배당금');
+  assert.deepEqual(scope.issuerDividendPeriods, {'종근당':['2025-12-31'], '종근당홀딩스':['2024-12-31']});
+  assert.deepEqual(disclosureQueryScope('KYONGBO PHARMACEUTICAL CO., LTD 제39기와 CKD홀딩스 제71기 배당 비교').issuerDividendCycles,
+    {'경보제약':['39'], '종근당홀딩스':['71']});
+  assert.deepEqual(disclosureQueryScope('CKD–510, CKD Bio, 종근당바이오, 종근당산업의 보고서').issuers, []);
+});
+
 test('a joint treasury total lookup promotes each issuer’s latest dated stock row without adding candidates', () => {
   const question = '2026년 반기 종근당과 종근당홀딩스의 자기주식 수량을 비교';
   const make = (company, receipt, publishedOn, text, kind) => ({company, receipt, publishedOn, text, locations:[{kind}]});

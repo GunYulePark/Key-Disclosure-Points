@@ -28,8 +28,9 @@ import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
+import {disclosureCompanyNames, disclosureIssuerMentions} from "./disclosure-query-base.mjs";
 
-export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
+export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
 export type ChatSource = {label: string; url: string; excerpt?: string};
 export type ChatDetail = {label: string; text: string; source?: ChatSource; alternative?: ChatSource};
@@ -100,7 +101,6 @@ const caseCompanyNames = [...new Set([
   ...mergerCases.map(example => example.company),
   ...correctionReferenceCompanies,
 ].flatMap(splitCompanyNames))].filter(name => !Object.values(chatCompanies).some(company => normalized(company) === normalized(name)));
-const monitoredNames = new Set([...Object.values(chatCompanies).map(normalized), "ckd", "ckdhd", "kbp"]);
 
 function splitCompanyNames(value: string) {
   return value.split(/\s*·\s*/u);
@@ -112,19 +112,21 @@ function mentionsCompany(text: string, name: string) {
   return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?:에서|의|은|는|이|가|을|를|과|와|도)?(?![\\p{L}\\p{N}])`, "iu").test(text);
 }
 
-const explicitCompany = /(?:^|[.!?\n])\s*(?:대상\s*회사|회사명)\s*[:=：]\s*["“]?([a-z가-힣][a-z가-힣0-9&-]{1,39})/iu;
+const explicitCompany = /(?:^|[.!?\n])\s*(?:대상\s*회사|회사명)\s*[:=：]\s*["“]?(?:(?:\(주\)|주식회사)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}|\d{6}(?!\d))/iu;
 const reportSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+|dart에서\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:에서|의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년\s*(?:도\s*)?)?(?:(?:[1-4]\s*분기|반기|사업|기업지배구조|지배구조)\s*보고서|자기주식(?:보고서|[\s은이])|자사주(?:보고서|[\s은이])))/iu;
 const voteSubject = /^\s*(?:[.,]\s*)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가)?\s+(?=(?:20\d{2}\s*년\s*)?(?:결산\s*)?(?:정기\s*)?(?:주총|주주총회))/iu;
 const generalSubjects = /^(?:올해|작년|이번|다음|당사|우리|우리회사|대상회사|상장회사|상장사|기업|유가증권|코스피|코스닥|코넥스|공시|반기|분기|연간|사업|반기보고서|분기보고서|사업보고서|자기주식|자사주|정정|최초|기존|해당|타사|다른|일반)(?:의|은|는|이|가|도)?$/u;
 
 function externalCompanyScope(text: string, agmVotes: boolean) {
-  const subject = explicitCompany.exec(text)?.[1] ?? reportSubject.exec(text)?.[1] ?? (agmVotes ? voteSubject.exec(text)?.[1] : undefined);
-  if (subject && !generalSubjects.test(subject)) {
+  const match = explicitCompany.exec(text) ?? reportSubject.exec(text) ?? (agmVotes ? voteSubject.exec(text) : null);
+  if (match && !generalSubjects.test(match[1])) {
+    const subject = match[1];
     const key = normalized(subject);
     const names = caseCompanyNames.filter(name => mentionsCompany(text, name));
     const matched = names.find(name => normalized(name) === key);
     if (matched) return [matched];
-    if (monitoredNames.has(key)) return [];
+    const subjectAt = match.index + match[0].lastIndexOf(subject);
+    if (disclosureIssuerMentions(text.slice(subjectAt)).mentions[0]?.index === 0) return [];
     return [subject];
   }
   return caseCompanyNames.filter(name => mentionsCompany(text, name));
@@ -144,17 +146,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const cutoff = disclosureCutoff(plain);
   const agmVotes = asksForAgmVotes(cutoff.text);
   const externalCompanies = externalCompanyScope(cutoff.text, agmVotes);
-  const companies: ChatCompany[] = [];
-  let remaining = cutoff.text;
-  for (const [company, pattern] of [
-    ["hold", /종근당\s*홀딩스|\b(?:ckdhd|001630)\b/g],
-    ["kb", /경보\s*제약|\b(?:kbp|kb\s+pharma|kyongbo\s+(?:pharma|pharmaceutical)|214390)\b/g],
-    ["ckd", /종근당(?!\s*(?:바이오|건강))|\bckd\b(?![-\s]*\d)|\b185750\b/g],
-  ] as const) {
-    const next = remaining.replace(pattern, " ");
-    if (next !== remaining) companies.push(company);
-    remaining = next;
-  }
+  const {companies, remaining} = disclosureIssuerMentions(cutoff.text);
   const compact = normalized(remaining);
   const topics = new Map<string, number>();
   for (const [topic, aliases] of Object.entries(topicTerms)) {

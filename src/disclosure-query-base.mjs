@@ -1,13 +1,38 @@
 import {dividendFiscalGroups} from './dividend-fiscal-years.mjs';
 
+export const disclosureCompanyNames = Object.freeze({ckd:'종근당', hold:'종근당홀딩스', kb:'경보제약'});
 const issuerAliases = [
-  ['종근당홀딩스', /종근당\s*홀딩스|\bckdhd\b|\b001630\b/giu],
-  ['경보제약', /경보\s*제약|\b(?:kbp|kb\s+pharma|kyongbo\s+(?:pharma|pharmaceutical))\b|\b214390\b/giu],
-  ['종근당', /종근당(?!\s*(?:바이오|건강|홀딩스))|\bckd\b(?![-\s]*\d)|\b185750\b/giu],
+  ['hold', /종근당\s*홀딩스|\bckd[\s\-–‑]*홀딩스|\b(?:ckd[\s\-–‑]*holdings|chong\s+kun\s+dang\s+holdings)\b(?:\s+corp\.?)?|\b(?:ckdhd|001630)\b/giu],
+  ['kb', /경보\s*제약|\b(?:kbp|kb\s+pharma|kyongbo\s+pharm(?:aceutical|a)?)\b(?:\s+co\.?,?\s+ltd\.?)?|\b214390\b/giu],
+  ['ckd', /종근당(?!\s*(?:바이오|건강|홀딩스|산업))|\b(?:chong\s+kun\s+dang\s+pharmaceutical|ckd[\s\-–‑]+pharm(?:aceutical)?)\b(?:\s+corp\.?)?|\bckd\b(?![\s\-–‑]*(?:\d|bio\b|health\b|otto\b|바이오|건강))|\b185750\b/giu],
 ];
 const reportingPeriods = {'1분기': '03-31', 반기: '06-30', 상반기: '06-30', '2분기': '06-30', '3분기': '09-30',
   사업보고서: '12-31', 연간: '12-31', '4분기': '12-31', 결산: '12-31'};
 const closingCycles = /제\s*(\d{1,4}(?:(?:\s*기)?\s*(?:과|와|및|,|·|ㆍ|\/|또는)\s*(?:제\s*)?\d{1,4})*)\s*기/gu;
+const adjacentAlias = /^[\s([\]),/·]*?(?:(?:종목\s*코드|회사\s*코드|코드)\s*[:=]?\s*)?$/u;
+
+export function disclosureIssuerMentions(question) {
+  const text = question.normalize('NFKC');
+  const companies = [];
+  const found = [];
+  let remaining = text;
+  for (const [company, aliases] of issuerAliases) {
+    const matches = [...remaining.matchAll(aliases)];
+    if (matches.length) companies.push(company);
+    found.push(...matches.map(match => ({company, index:match.index, end:match.index + match[0].length})));
+    remaining = remaining.replace(aliases, alias => ' '.repeat(alias.length));
+  }
+  const mentions = [];
+  for (const match of found.sort((a,b) => a.index - b.index)) {
+    const previous = mentions.at(-1);
+    if (previous?.company === match.company && adjacentAlias.test(text.slice(previous.end, match.index))) {
+      previous.end = match.end;
+    } else {
+      mentions.push(match);
+    }
+  }
+  return {companies, mentions, remaining};
+}
 
 function pairIssuerQualifiers(mentions, groups) {
   if (!groups.length || groups[0].index < mentions[0].index) return;
@@ -24,15 +49,9 @@ function pairIssuerQualifiers(mentions, groups) {
 
 export function disclosureQueryScope(question) {
   const text = question.normalize('NFKC');
-  const issuers = [];
-  const issuerMentions = [];
-  let remaining = text;
-  for (const [issuer, aliases] of issuerAliases) {
-    const matches = [...remaining.matchAll(aliases)];
-    if (matches.length) issuers.push(issuer);
-    issuerMentions.push(...matches.map(match => ({issuer, index: match.index})));
-    remaining = remaining.replace(aliases, alias => ' '.repeat(alias.length));
-  }
+  const {companies, mentions} = disclosureIssuerMentions(text);
+  const issuers = companies.map(company => disclosureCompanyNames[company]);
+  const issuerMentions = mentions.map(({company,index}) => ({issuer:disclosureCompanyNames[company], index}));
   const receipts = [...new Set(text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
   const periods = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
     .map(match => ({periodEnd: match[1] + '-' + reportingPeriods[match[2].replace(/\s+/g, '')], index: match.index}));
@@ -44,7 +63,6 @@ export function disclosureQueryScope(question) {
   const cycleGroups = [...text.matchAll(dividend ? closingCycles : /제\s*(\d{1,4})\s*기/gu)]
     .map(match => ({index: match.index, values: match[1].match(/\d{1,4}/g)}));
   const fiscalCycles = [...new Set(cycleGroups.flatMap(group => group.values))];
-  issuerMentions.sort((a, b) => a.index - b.index);
   const issuerDividendPeriods = issuers.length > 1 && new Set(dividendPeriods).size > 1
     ? pairIssuerQualifiers(issuerMentions, dividendGroups) : undefined;
   const issuerDividendCycles = dividend && issuers.length > 1 && fiscalCycles.length > 1
