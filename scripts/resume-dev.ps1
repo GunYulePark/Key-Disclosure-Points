@@ -1,7 +1,7 @@
 # Run from a clone of the development branch. All previews bind to loopback.
 [CmdletBinding()]
 param(
-    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','Pages','Intake')]
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','Pages','Intake')]
     [string]$Action = 'Status',
     [switch]$Sync
 )
@@ -57,6 +57,115 @@ function Import-DevelopmentConnection {
     }
 }
 
+function Restore-PublicReview {
+    Invoke-DevCommand $python @('-m','pip','install','-r','requirements-review.txt')
+    Invoke-DevCommand npm.cmd @('ci','--prefix','scripts/merger-rag')
+    $modelSetup = @"
+import {openEmbedder} from './scripts/merger-rag/local-retrieval.mjs';
+const cache = '.local/merger-rag/models';
+let model;
+try {
+  model = await openEmbedder(cache, {offline: true});
+} catch {
+  model = await openEmbedder(cache);
+}
+await model.dispose();
+"@
+    Invoke-DevCommand node @('--input-type=module','-e',$modelSetup)
+
+    $stages = [ordered]@{
+        'annual dividend' = {
+            $cache = '.local/annual-dividend-originals'
+            $corpus = '.local/dividend-search/corpus.json'
+            $manifest = Get-Content -Raw -Encoding utf8 -LiteralPath 'research/dividend-review-sources.json' | ConvertFrom-Json
+            $missing = $manifest.versions | Where-Object {
+                -not (Test-Path -LiteralPath (Join-Path $cache "$($_.receipt).html") -PathType Leaf)
+            }
+            $restoreArgs = @('-X','utf8','scripts/dividend_review_rows.py','--cache',$cache,
+                '--output','.local/dividend-search/verified-rows.json')
+            if ($missing) { $restoreArgs += '--refresh' }
+            Invoke-DevCommand $python $restoreArgs
+            Invoke-DevCommand $python @('-X','utf8','scripts/prepare_dividend_search.py',
+                '--manifest','research/dividend-review-sources.json','--cache',$cache,'--output',$corpus)
+            Invoke-DevCommand node @('scripts/merger-rag/dividend-index.mjs',$corpus)
+        }
+        'treasury stock' = {
+            $corpus = '.local/treasury-search/corpus.json'
+            $cache = '.local/treasury-search/official'
+            $manifest = Get-Content -Raw -Encoding utf8 -LiteralPath 'research/treasury-search-sources.json' | ConvertFrom-Json
+            $missing = $manifest.sources | Where-Object {
+                -not (Test-Path -LiteralPath (Join-Path $cache "$($_.receipt)-main.html") -PathType Leaf) -or
+                -not (Test-Path -LiteralPath (Join-Path $cache "$($_.receipt)-stock.html") -PathType Leaf)
+            }
+            $restoreArgs = @('-X','utf8','scripts/prepare_treasury_search.py','--cache',$cache,'--output',$corpus)
+            if ($missing) { $restoreArgs += '--refresh' }
+            Invoke-DevCommand $python $restoreArgs
+            Invoke-DevCommand node @('scripts/merger-rag/treasury-index.mjs',$corpus)
+        }
+        'filing revisions' = {
+            $snapshot = '.local/revision-review/snapshot.json'
+            $corpus = '.local/revision-search/corpus.json'
+            $cache = '.local/revision-search/official'
+            $candidate = '.local/revision-search/restore-snapshot.json'
+            $stored = $null
+            if (Test-Path -LiteralPath $snapshot -PathType Leaf) {
+                try {
+                    $stored = Get-Content -Raw -Encoding utf8 -LiteralPath $snapshot | ConvertFrom-Json
+                } catch {
+                    $stored = $null
+                }
+            }
+            $missing = @($stored.items | ForEach-Object {
+                foreach ($row in $_.evidence.changes) {
+                    $row.table
+                    $row.initialBody
+                    $row.correctedBody
+                }
+                $_.evidence.referenceDateMismatch.source
+                $_.evidence.investmentDeadline.source
+            } | Where-Object { $_.sha256 -and -not (Test-Path -LiteralPath (Join-Path $cache "$($_.sha256).html") -PathType Leaf) })
+            $start = '2025-06-12'
+            $through = '2026-12-11'
+            if ($stored.schemaVersion -eq 1) {
+                if ($stored.start -lt $start -and $stored.start -match '^\d{4}-\d{2}-\d{2}$') { $start = $stored.start }
+                if ($stored.through -gt $through -and $stored.through -match '^\d{4}-\d{2}-\d{2}$') { $through = $stored.through }
+            }
+            $restore = $stored.schemaVersion -ne 1 -or $stored.start -ne $start -or
+                $stored.through -ne $through -or $stored.failures.Count -gt 0 -or $missing.Count -gt 0
+            if ($restore) {
+                New-Item -ItemType Directory (Split-Path -Parent $candidate) -Force | Out-Null
+                if ($stored.schemaVersion -eq 1) {
+                    Copy-Item -LiteralPath $snapshot -Destination $candidate
+                }
+                Invoke-DevCommand $python @('-X','utf8','scripts/disclosure_revision_review.py',
+                    '--from',$start,'--through',$through,'--out',$candidate,'--raw-cache',$cache)
+            }
+            $inputSnapshot = if ($restore) { $candidate } else { $snapshot }
+            Invoke-DevCommand $python @('-X','utf8','scripts/prepare_revision_search.py',$inputSnapshot,
+                '--cache',$cache,'--output',$corpus)
+            Invoke-DevCommand node @('scripts/merger-rag/revision-index.mjs',$corpus)
+            if ($restore) {
+                New-Item -ItemType Directory (Split-Path -Parent $snapshot) -Force | Out-Null
+                Move-Item -LiteralPath $candidate -Destination $snapshot -Force
+            }
+        }
+    }
+    $failed = @()
+    foreach ($stage in $stages.Keys) {
+        Write-Output "Restoring public $stage evidence"
+        try {
+            & ($stages[$stage])
+        } catch {
+            Write-Warning "$stage evidence could not be restored. $($_.Exception.Message)"
+            $failed += $stage
+        }
+    }
+    if ($failed.Count -gt 0) {
+        throw "Review restoration incomplete for $($failed -join ', ')."
+    }
+    Write-Output 'Public review sources and three local search indexes are available.'
+}
+
 Push-Location -LiteralPath $root
 try {
     $branch = (Invoke-DevCommand git @('branch','--show-current')) -join ''
@@ -74,7 +183,7 @@ try {
         Invoke-DevCommand git @('pull','--ff-only','origin',$devBranch)
     }
 
-    if ($Action -in @('CheckDb','RestoreOriginals','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
         throw 'The local Python environment is missing. Run -Action Setup first.'
     }
 
@@ -115,6 +224,9 @@ try {
                 '--cache','.local/case-research/originals','--source','commercial-amendments','--source','commercial-decree-33')
             Invoke-DevCommand $python @('scripts/case_pack.py','--pack','research/priority-case-pack-v2.json',
                 '--cache','.local/case-research/originals','--anchor','commercial-decree-33:1')
+        }
+        'RestorePublicReview' {
+            Restore-PublicReview
         }
         'Pages' {
             Invoke-DevCommand npm.cmd @('run','build','--','--dev-preview')

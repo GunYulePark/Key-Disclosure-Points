@@ -60,7 +60,32 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
         def log_message(self, *_):
             pass
 
+        def read_post(self, size):
+            self.post_received = True
+            return self.rfile.read(size)
+
+        def discard_small_post(self):
+            if self.command != 'POST' or getattr(self, 'post_received', False) or 'Transfer-Encoding' in self.headers:
+                return
+            lengths = self.headers.get_all('Content-Length') or []
+            if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal() or len(lengths[0]) > 4:
+                return
+            size = int(lengths[0])
+            if not 0 < size < 8192:
+                return
+            # A short JSON body may still be in transit when a guard or logout returns.
+            # Discard it before the HTTP/1.0 close so Windows can deliver the response.
+            timeout = self.connection.gettimeout()
+            try:
+                self.connection.settimeout(.25)
+                self.read_post(size)
+            except OSError:
+                pass
+            finally:
+                self.connection.settimeout(timeout)
+
         def send(self, raw, mime, status=200, *, filename=None, cookie=None):
+            self.discard_small_post()
             self.send_response(status)
             self.send_header('Content-Type', mime)
             self.send_header('Content-Length', str(len(raw)))
@@ -146,13 +171,13 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                     payload = json.loads(unquote(metadata))
                     if not isinstance(payload, dict):
                         raise ValueError()
-                    raw = self.rfile.read(size)
+                    raw = self.read_post(size)
                     if len(raw) != size:
                         raise ValueError('invalid_intake_pdf')
                 else:
                     if mime != 'application/json' or not 0 < size <= 1600000:
                         raise ValueError()
-                    payload = json.loads(self.rfile.read(size))
+                    payload = json.loads(self.read_post(size))
                     if not isinstance(payload, dict):
                         raise ValueError()
                     raw = None
@@ -168,6 +193,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                 self.intake_error(error)
 
         def do_POST(self):
+            self.post_received = False
             if (not self.local_request() or self.headers.get('Origin') != origin
                     or sessions is None or not secrets.compare_digest(
                         self.headers.get('X-KDP-CSRF', '').encode('utf8'), sessions.csrf.encode('ascii'))):
@@ -192,7 +218,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                 size = int(self.headers.get('Content-Length', '0'))
                 if not 0 < size < 8192 or self.headers.get_content_type() != 'application/json':
                     raise ValueError()
-                payload = json.loads(self.rfile.read(size))
+                payload = json.loads(self.read_post(size))
                 identifier = payload.get('identifier', payload.get('email'))
                 password = payload['password']
                 if not isinstance(identifier, str) or not isinstance(password, str) or not identifier.strip() or not password:
@@ -229,7 +255,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                 if not 0 < size <= 4096 or self.headers.get_content_type() != 'application/json':
                     raise ValueError('invalid_chat_query')
                 self.connection.settimeout(10)
-                payload = json.loads(self.rfile.read(size))
+                payload = json.loads(self.read_post(size))
                 if self.path == '/api/chat/sources':
                     self.json({'sources': find_chat_sources(user, payload)})
                     return

@@ -1,13 +1,17 @@
 from datetime import date
+from hashlib import sha256
 from importlib.util import find_spec
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError, parse_filings
-from disclosure_revision_review import find_separate_note, investment_rows, note_signal, read_revision_table, scan, suspension_rows
+from disclosure_revision_review import (
+    archived_viewer, find_separate_note, investment_rows, note_signal, read_revision_table, scan, suspension_rows,
+)
 
 
 @unittest.skipUnless(find_spec("lxml"), "requires lxml for HTML position verification")
@@ -65,6 +69,22 @@ class RevisionEvidenceTests(unittest.TestCase):
 
 
 class SnapshotRetentionTests(unittest.TestCase):
+    def test_only_official_viewer_responses_are_archived_under_their_digest(self):
+        raw = b"official viewer body"
+        viewer = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116000002"
+        start = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000002"
+        with TemporaryDirectory() as temporary:
+            cache = Path(temporary)
+            read = archived_viewer(lambda url: raw if url == viewer else b"report overview", cache)
+            self.assertEqual(read(start), b"report overview")
+            self.assertEqual(list(cache.iterdir()), [])
+            self.assertEqual(read(viewer), raw)
+            path = cache / (sha256(raw).hexdigest() + ".html")
+            self.assertEqual(path.read_bytes(), raw)
+            path.write_bytes(b"incomplete copy")
+            self.assertEqual(read(viewer), raw)
+            self.assertEqual(path.read_bytes(), raw)
+
     def test_dart_empty_table_is_a_successful_zero_result_and_not_a_failed_page(self):
         table = """<table><caption>공시서류검색 목록</caption><tbody id="tbody"><tr>
           <td class="no_data end" colspan="6" align="center">조회 결과가 없습니다.</td>

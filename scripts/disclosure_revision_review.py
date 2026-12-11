@@ -10,6 +10,7 @@ import json
 import os
 import re
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
+from tempfile import NamedTemporaryFile
 
 from check_rag_parsing import local_path
 from collector import COMPANIES, KST, CollectionError, collect_filings, decode, fetch, merge_filings, write_json
@@ -595,11 +596,30 @@ def scan(start, through, *, previous, now, request=fetch, companies=COMPANIES):
             **({"retainedItems": earlier_items} if earlier_items else {})}
 
 
+def archived_viewer(request, cache):
+    cache.mkdir(parents=True, exist_ok=True)
+
+    def read(url):
+        raw = request(url)
+        parsed = urlsplit(url)
+        if parsed.scheme == "https" and parsed.netloc == "dart.fss.or.kr" and parsed.path == "/report/viewer.do":
+            digest = sha256(raw).hexdigest()
+            destination = cache / (digest + ".html")
+            if not destination.is_file() or sha256(destination.read_bytes()).hexdigest() != digest:
+                with NamedTemporaryFile(dir=cache, prefix=".viewer-", suffix=".tmp", delete=False) as output:
+                    temporary = output.name
+                    output.write(raw)
+                os.replace(temporary, destination)
+        return raw
+    return read
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from", dest="start", type=date.fromisoformat, required=True)
     parser.add_argument("--through", type=date.fromisoformat, default=datetime.now(KST).date())
     parser.add_argument("--out", type=local_path, required=True)
+    parser.add_argument("--raw-cache", type=local_path, help="Keep the verified DART viewer responses from this run")
     args = parser.parse_args()
     if args.start > args.through:
         parser.error("the start date must precede the end date")
@@ -607,7 +627,9 @@ def main():
         previous = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() else {}
         if previous.get("schemaVersion", 1) != 1:
             parser.error("unsupported existing revision review snapshot")
-        snapshot = scan(args.start, args.through, previous=previous, now=datetime.now(KST).isoformat(timespec="seconds"))
+        request = archived_viewer(fetch, args.raw_cache) if args.raw_cache else fetch
+        snapshot = scan(args.start, args.through, previous=previous, now=datetime.now(KST).isoformat(timespec="seconds"),
+                        request=request)
         write_json(args.out, snapshot)
     print(f"{snapshot['listedCorrections']} detected, "
           f"{sum(item['state'] == 'ready' for item in snapshot['items'])} verified, "
