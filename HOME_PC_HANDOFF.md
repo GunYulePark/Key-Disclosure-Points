@@ -41,6 +41,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 2026년 12월 12일 같은 PC의 새 GitHub 클론에서 원문·모델 캐시를 복사하지 않고 세 인덱스를 복원했다. 배당 83개, 자기주식 36개, 정정 71개 청크의 해시가 기존 검증과 같았고 각 검색에서 원문 인용을 확인했다. 집 PC 자체의 브라우저와 중앙 개발 DB 인증은 해당 환경에서 확인한다.
 
+이후 추가한 종근당 제14기 배당 안내와 주총 의결권 공시를 포함하면 결산배당은 원문 31건과 구조 청크 86개다. 같은 복원 절차에 포함되며, 제14기 2건을 포함한 31건의 원문을 빈 캐시에서 다시 검증했다.
+
 정정 공시를 한국시간 오늘까지 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRevisions`를 실행한다. `-Through 2026-12-12`를 붙여 최신 공개본 이후의 확인 기준일을 지정할 수 있다. 검증한 수집본과 검색 인덱스가 함께 열리며 이전 공개본은 `.local/revision-review/releases`에 남는다. 조회 실패가 표시되면 최근 확인 결과를 읽거나 추가 확인 메모를 남길 수 있다.
 
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.

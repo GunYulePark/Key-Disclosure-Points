@@ -5,6 +5,7 @@ import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided
   agmVoteProposal, agmVoteRule} from "./agm-vote";
 import {treasuryRatioOriginals} from "./treasury-ratio";
 import {compensationRules} from "./compensation-review";
+import {annualDividendRow, dividendRowUrl} from "./dividend-review";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
@@ -37,6 +38,27 @@ type DisclosureChange = {
 function evidence(label: string, location: string, excerpt: string, url: string): ChangeEvidence {
   return { label, location, excerpt, url };
 }
+
+function dividendEvidence(receipt: string, field: Parameters<typeof annualDividendRow>[1], location: string) {
+  const row = annualDividendRow(receipt, field);
+  return row?.excerpt ? [evidence(row.label, location, row.excerpt, row.url)] : [];
+}
+
+const ckdDividendChangeNotice = dividendEvidence("20261211801260", "priorNotice", "2. 주요내용 · 배당기준일 관련 유의사항");
+const ckdDividendConfirmationDate = dividendEvidence("20261211801260", "noticeConfirmationDate", "3. 결정(확인)일자");
+const ckdDividendPreviousDate = dividendEvidence("20251211800218", "recordDate", "2. 주주명부폐쇄(기준일)");
+const ckdDividendPreviousVote = dividendEvidence("20260326801137", "voteDate", "4. 의결권행사기준일");
+const ckdDividendCurrentVote = dividendEvidence("20261211800885", "voteDate", "1. 기준일")
+  .concat(dividendEvidence("20261211800885", "votePurpose", "3. 설정사유"));
+const ckdDividendPreviousAmount = dividendEvidence("20260326801137", "perShare", "2. 배당 · 기말배당금");
+const ckdDividendCharterVote = evidence("DART 종근당 제11기 정기주총 결과", "4. 기타 결의내용 · 제2호 의안",
+  "제2호 의안: 정관 일부 변경의 건 ▶ 원안대로 승인",
+  dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20240328801670&dcmNo=9775253&eleId=0&offset=0&length=0&dtd=HTML",
+    "제2호 의안: 정관 일부 변경의 건"));
+const ckdDividendCharterClause = evidence("DART 종근당 2026년 결산배당 안내", "2. 주요내용 · 정관 제42조 제2항",
+  "(변경 전) 매 결산기말(12월 31일) (변경 후) 이사회에서 정하는 날",
+  dividendRowUrl("https://dart.fss.or.kr/report/viewer.do?rcpNo=20261211801260&dcmNo=11701818&eleId=0&offset=0&length=0&dtd=HTML",
+    "(변경 후) 이사회에서 정하는 날"));
 
 function treasuryRatioEditionEvidence(receipt: string) {
   const rows = treasuryRatioOriginals(receipt);
@@ -330,6 +352,44 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "자기주식 대장과 교환사채 조건을 대조하고, 정정 필요성과 범위를 검토한다. 제출 시에는 정정표, 본문 총계와 주석, 첨부의 표기를 맞춘다.",
     detailHref: "#cases-treasury",
+  },
+  {
+    id: "ckd-dividend",
+    topic: "종근당 결산배당",
+    company: "종근당 · 제13기와 제14기 결산배당",
+    title: "연말 기준일 결정에서 별도 결정 안내로",
+    status: "2026.12.11 · 제14기 배당기준일 미정",
+    notices: [{
+      date: "2023-01-31",
+      title: "금융위·법무부 결산배당 절차 안내",
+      detail: "상법 제354조에 대한 유권해석으로 주총 의결권 기준일과 결산배당 기준일을 분리할 수 있다고 안내했다.",
+      evidence: [evidence("금융위원회 배당절차 개선방안", "2. 개선방안 · 1) 결산배당(상법)",
+        "주주총회일 이후로 배당기준일을 정할 수 있도록 상법 제354조에 대한 유권해석을 안내합니다",
+        dividendRowUrl("https://www.fsc.go.kr/no010101/79358", "결산배당(상법)"))],
+    }],
+    stepLabels: ["검토할 문제", "종근당 정관 적용", "2025년 결산", "2026년 결산"],
+    steps: [
+      {title: "연말일이 정하는 권리를 구분", detail: "종근당은 2025년 결산배당의 기준일을 연말로 정했다. 2026년 결산에서는 배당기준일을 추후 정한다고 안내했고, 주총 의결권 기준일을 별도 공시했다."},
+      {title: "2024.03.28 제11기 정기주총에서 정관 변경 승인",
+        detail: "정관 제42조 제2항의 배당기준일을 매 결산기말에서 이사회가 정하는 날로 변경했다.",
+        evidence: [ckdDividendCharterVote, ckdDividendCharterClause]},
+      {title: "2025.12.11 배당기준일 결정",
+        detail: "배당기준일을 2025.12.31로 정했다. 주당 배당금은 2026.03.26 정기주총 결과에서 확인한다.",
+        evidence: [...ckdDividendPreviousDate, ...ckdDividendPreviousAmount]},
+      {title: "2026.12.11 두 권리의 기준일을 따로 안내",
+        detail: "주총 의결권 기준일은 2026.12.31이다. 배당기준일은 2027년 이사회에서 결정해 기준일 2주 전까지 공시할 예정이라고 안내했다. 안내문에 적힌 확인일은 12월 10일이다.",
+        evidence: [...ckdDividendCurrentVote, ...ckdDividendChangeNotice, ...ckdDividendConfirmationDate]},
+    ],
+    comparison: {editions: ["2025년 결산 · 제13기", "2026년 결산 · 제14기"], rows: [
+      {label: "배당기준일", before: {text: "2025.12.31 결정", evidence: ckdDividendPreviousDate},
+        after: {text: "미확인 · 2027년 이사회에서 결정 예정", evidence: ckdDividendChangeNotice}},
+      {label: "주총 의결권 기준일", before: {text: "2025.12.31", evidence: ckdDividendPreviousVote},
+        after: {text: "2026.12.31", evidence: ckdDividendCurrentVote}},
+      {label: "보통주 1주당 배당금", before: {text: "500원 · 2026.03.26 정기주총 결과", evidence: ckdDividendPreviousAmount},
+        after: {text: "미확인 · 후속 배당 결정과 주총 결과 확인 필요", evidence: []}},
+    ]},
+    followUp: "12월 31일은 주총 의결권 기준일로 표기한다. 배당 안내에는 기준일 추후 결정과 공시 계획을 적는다. 후속 이사회·주총 원문에서 확정일, 주당 금액, 총액을 각각 확인한다.",
+    detailHref: "#chat",
   },
   {
     id: "dividend",

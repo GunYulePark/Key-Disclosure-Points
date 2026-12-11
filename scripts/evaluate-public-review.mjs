@@ -57,7 +57,7 @@ function dartRow(url, receipt) {
 }
 
 function verifiedPassageRow(passage, [receipt, field, role, xpath]) {
-  if (passage.receipt !== receipt || role && passage.role !== role) return false;
+  if (passage.receipt !== receipt || role && (passage.filingRole ?? passage.role) !== role) return false;
   const rows = Array.isArray(passage.verifiedRows) ? passage.verifiedRows.filter(row => row.field === field)
     : [passage.verifiedRows?.[field]].filter(Boolean).map(row => ({
       ...row, url: row.anchor && passage.url + '#:~:text=' + encodeURIComponent(row.anchor),

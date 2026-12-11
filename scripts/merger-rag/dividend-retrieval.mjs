@@ -12,6 +12,7 @@ function requestedFields(text) {
     meeting: /(?:승인|가결|주총|개최)\s*일/u.test(text),
     boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)/u.test(text),
     plannedMeeting: /(?:주총|주주총회)\s*예정\s*(?:일|날짜)/u.test(text),
+    noticeDate: /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일/u.test(text),
     payment: /실제\s*지급|지급\s*(?:된|확정|완료|일)|입금/u.test(text),
     finalAmount: /최종|확정(?:된)?\s*(?:액|금액|주당|배당금)|승인\s*(?:된\s*)?금액|주당\s*승인/u.test(text),
   };
@@ -48,13 +49,14 @@ function evidenceChoices(request, filings, comparative) {
   const record = request.recordDate ? recordChoices(filings) : [];
   const roles = [
     [request.recordDate && !record.length, [['priorNotice', 'notice']]],
-    [request.voteDate, [['voteDate', 'result'], ['voteDate', 'vote'], ['voteMonthDay', 'result']]],
+    [request.voteDate, [['voteDate', 'result'], ['voteDate', 'vote'], ['voteDate', 'notice'], ['voteMonthDay', 'result']]],
     [request.perShare, amountRoles.map(role => ['perShare', role])],
     [request.totalWon, amountRoles.map(role => ['totalWon', role])],
     [request.approval, approvalAlternatives],
     [request.meeting || request.approval && !comparative, [['meetingDate', 'result'], ['plannedMeeting', 'decision']]],
     [request.boardDate, [['decisionDate', 'decision']]],
     [request.plannedMeeting, [['plannedMeeting', 'decision']]],
+    [request.noticeDate, [['noticeConfirmationDate', 'notice']]],
     [request.payment, [['payment', 'result']]],
   ];
   const facts = roles.flatMap(([wanted, alternatives]) => {

@@ -1,10 +1,11 @@
 import snapshot from "./dividend-review-rows.json";
+import {dividendFiscalYears} from "./dividend-fiscal-years.mjs";
 import type {ChatCompany, ChatDetail, ChatEvidence, ChatSource} from "./disclosure-library";
 
 type Role = "record" | "decision" | "result" | "vote" | "notice";
 type Field = "recordDate" | "decisionDate" | "recordNotice" | "perShare" | "totalWon" |
   "plannedMeeting" | "pendingApproval" | "voteDate" | "voteMonthDay" | "votePurpose" | "meetingDate" |
-  "approval" | "priorNotice";
+  "approval" | "priorNotice" | "noticeConfirmationDate";
 type Row = {value: string | number; text: string; xpath: string; anchor?: string};
 export type AnnualDividendFiling = {
   companyId: ChatCompany; role: Role; receipt: string; url: string; publishedOn: string;
@@ -24,14 +25,13 @@ export type AnnualDividendLookup = {
   fiscalYears: string[]; cycle?: string;
   recordDate: boolean; voteDate: boolean; perShare: boolean; total: boolean;
   approval: boolean; payment: boolean; rights: boolean; proposedRecordDate: boolean;
-  boardDate: boolean; plannedMeeting: boolean;
+  boardDate: boolean; plannedMeeting: boolean; noticeDate: boolean;
 };
 
 export function annualDividendLookup(text: string): AnnualDividendLookup | undefined {
   if (!/배당/u.test(text) ||
       /(?:분기|중간|주식)\s*배당|기업\s*지배\s*구조|핵심지표|예측\s*가능성|6\s*주\s*전|정정|시행|요건|의무|절차|어떤.{0,6}공시|공시.{0,6}(?:해야|필요)|정관/u.test(text)) return;
-  const fiscalYears = [...new Set([...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?결산/gu)]
-    .map(match => match[1]))];
+  const fiscalYears = dividendFiscalYears(text);
   const cycle = /제\s*(\d+)\s*기/u.exec(text)?.[1];
   const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
   const voteDate = /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text);
@@ -46,9 +46,10 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
     rights: /배당.{0,16}권리|보유.{0,18}배당/u.test(text),
     boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)/u.test(text),
     plannedMeeting: /(?:주총|주주총회)\s*예정\s*(?:일|날짜)/u.test(text),
+    noticeDate: /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일/u.test(text),
   };
   if (!fiscalYears.length && !cycle && !asks.perShare && !asks.total && !asks.approval && !asks.payment &&
-      !asks.boardDate && !asks.plannedMeeting) return;
+      !asks.boardDate && !asks.plannedMeeting && !asks.noticeDate) return;
   if (!Object.values(asks).some(Boolean)) {
     return {fiscalYears, cycle, ...asks, proposedRecordDate, recordDate: true, perShare: true, approval: true};
   }
@@ -61,6 +62,12 @@ export function dividendRowUrl(url: string, anchor?: string) {
 function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
   return {label: `DART ${roleNames[filing.role]} · ${filing.receipt}`,
     url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text};
+}
+
+export function annualDividendRow(receipt: string, field: Field) {
+  const filing = filings.find(candidate => candidate.receipt === receipt);
+  const row = filing?.fields[field];
+  if (filing && row) return proof(filing, row);
 }
 
 function approvedAnnualDividend(company: ChatCompany, fiscalYear: string, cutoff: string) {
@@ -136,9 +143,12 @@ export function annualDividendDetails(
     const statedRecord = rowAt(versions, "record", "recordDate");
     const decisionRecord = rowAt(versions, "decision", "recordDate");
     const record = lookup.proposedRecordDate ? decisionRecord ?? statedRecord : statedRecord ?? decisionRecord;
-    const vote = rowAt(versions, "result", "voteDate") ?? rowAt(versions, "vote", "voteDate");
+    const vote = rowAt(versions, "result", "voteDate") ?? rowAt(versions, "vote", "voteDate") ??
+      rowAt(versions, "notice", "voteDate");
     const voteMonthDay = rowAt(versions, "result", "voteMonthDay");
     const prior = rowAt(versions, "notice", "priorNotice");
+    const scheduledBoard = /20\d{2}년\s*개최\s*예정인\s*이사회/u.exec(prior?.row.text ?? "")?.[0];
+    const noticeDecision = (scheduledBoard ?? "이사회") + "에서 배당기준일을 별도로 결정할 예정이라고 안내했습니다.";
     const recordOnly = rowAt(versions, "record", "recordNotice");
     const board = rowAt(versions, "decision", "decisionDate") ?? rowAt(versions, "record", "decisionDate");
     const stateNote = pending && planned && String(planned.row.value) > through
@@ -153,9 +163,8 @@ export function annualDividendDetails(
           asDetail(label("기준일 결정 원문"), statedRecord, missing),
           asDetail(label("배당 이사회안 원문"), decisionRecord, missing));
       } else details.push(prior && !record
-        ? asDetail(label("배당기준일"), prior, missing, lookup.rights
-          ? "미확인 · 연말 보유만으로 배당 권리가 확정되지 않으며, 이사회에서 기준일을 별도로 정할 예정이라고 안내했습니다."
-          : "미확인 · 이사회에서 별도로 결정할 예정이라고 안내했습니다.")
+        ? asDetail(label("배당기준일"), prior, missing, "미확인 · " +
+          (lookup.rights ? "연말 보유만으로 배당 권리가 확정되지 않습니다. " : "") + noticeDecision)
         : asDetail(label("배당기준일"), record, missing));
     }
     if (lookup.voteDate) details.push(vote || !voteMonthDay ? asDetail(label("의결권 행사 기준일"), vote, missing) :
@@ -178,6 +187,8 @@ export function annualDividendDetails(
       details.push(asDetail(label(selectedBoard?.filing.role === "record" ? "배당기준일 결정일" : "배당 이사회 결의일"), selectedBoard, missing));
     }
     if (lookup.plannedMeeting) details.push(asDetail(label("주총 예정일"), planned, missing));
+    if (lookup.noticeDate) details.push(asDetail(label("안내 공시 확인일"),
+      rowAt(versions, "notice", "noticeConfirmationDate"), missing));
     if (lookup.approval || lookup.payment || lookup.perShare || lookup.total) {
       if (approval && meeting) {
         const cycle = approval.filing.fiscalCycle;

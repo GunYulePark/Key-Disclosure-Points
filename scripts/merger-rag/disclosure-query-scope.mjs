@@ -1,3 +1,5 @@
+import {dividendFiscalYears} from '../../src/dividend-fiscal-years.mjs';
+
 const issuerAliases = [
   ['종근당홀딩스', /종근당\s*홀딩스|\bckdhd\b|\b001630\b/giu],
   ['경보제약', /경보\s*제약|\b(?:kbp|kb\s+pharma|kyongbo\s+(?:pharma|pharmaceutical))\b|\b214390\b/giu],
@@ -20,10 +22,13 @@ export function disclosureQueryScope(question) {
   const receipts = [...new Set(text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
   const periods = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도(?:의)?\s*)?(?:말\s*)?(반기|상반기|[1-4]\s*분기|사업보고서|연간|결산)/gu)]
     .map(match => ({periodEnd: match[1] + '-' + reportingPeriods[match[2].replace(/\s+/g, '')], index: match.index}));
-  const periodEnds = [...new Set(periods.map(period => period.periodEnd))];
+  const dividendPeriods = /배당/u.test(text) ? dividendFiscalYears(text).map(year => year + '-12-31') : [];
+  const periodEnds = [...new Set([...dividendPeriods, ...periods.map(period => period.periodEnd)])];
   const fiscalCycles = [...new Set([...text.matchAll(/제\s*(\d{1,4})\s*기/gu)].map(match => match[1]))];
   issuerMentions.sort((a, b) => a.index - b.index);
-  const pairs = issuerMentions.length === issuers.length && issuers.length === periods.length && periodEnds.length > 1
+  const everyPeriodAttached = dividendPeriods.every(end => periods.some(period => period.periodEnd === end));
+  const pairs = everyPeriodAttached && issuerMentions.length === issuers.length &&
+    issuers.length === periods.length && periodEnds.length > 1
     ? issuerMentions.flatMap(({issuer, index}, i) => {
       const period = periods[i];
       return period.index > index && period.index < (issuerMentions[i + 1]?.index ?? Infinity) ? [[issuer, period.periodEnd]] : [];

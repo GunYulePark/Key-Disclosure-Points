@@ -1,6 +1,24 @@
 {
-  "checkedThrough": "2026-11-30",
+  "checkedThrough": "2026-12-12",
   "versions": [
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2026",
+      "role": "notice",
+      "receipt": "20261211801260",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261211801260&dcmNo=11701818&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "c572a842b0371865f77abe5c94af3486288afd2b991c702c7900813e3abd85f2",
+      "fiscalCycle": "14"
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2026",
+      "role": "vote",
+      "receipt": "20261211800885",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261211800885&dcmNo=11701353&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "b1651ff87debc2dac250595dbca2099dbe2b087d45e3cfe3d9a35695ac069a39",
+      "fiscalCycle": "14"
+    },
     {
       "companyId": "kb",
       "fiscalYear": "2025",

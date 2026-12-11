@@ -1,6 +1,64 @@
 {
-  "checkedThrough": "2026-11-30",
+  "checkedThrough": "2026-12-12",
   "versions": [
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2026",
+      "role": "notice",
+      "receipt": "20261211801260",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261211801260&dcmNo=11701818&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "c572a842b0371865f77abe5c94af3486288afd2b991c702c7900813e3abd85f2",
+      "fiscalCycle": "14",
+      "publishedOn": "2026-12-11",
+      "fields": {
+        "priorNotice": {
+          "value": "record_planned",
+          "text": "당사는 2026년 사업연도(제14기) 결산 배당 기준일을 2027년 개최 예정인 이사회에서 결정 후 공시할 예정입니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[2]",
+          "anchor": "당사는 2026년 사업연도(제14기) 결산 배당 기준일을 2027년 개최 예정인 이사회에서 결정 후 공시할 예정입니다."
+        },
+        "noticeConfirmationDate": {
+          "value": "2026-12-10",
+          "text": "3. 결정(확인)일자 | 2026-12-10",
+          "xpath": "/html/body/div/div/table/tbody/tr[3]",
+          "anchor": "3. 결정(확인)일자"
+        },
+        "voteDate": {
+          "value": "2026-12-31",
+          "text": "주주총회 의결권 기준일은 정관에 따라 매 결산기말(2026년 12월 31일)입니다.",
+          "xpath": "/html/body/div/div/table/tbody/tr[5]",
+          "anchor": "주주총회 의결권 기준일은 정관에 따라 매 결산기말(2026년 12월 31일)입니다."
+        }
+      },
+      "relatedReceipts": [
+        "20240328801670"
+      ]
+    },
+    {
+      "companyId": "ckd",
+      "fiscalYear": "2026",
+      "role": "vote",
+      "receipt": "20261211800885",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261211800885&dcmNo=11701353&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "b1651ff87debc2dac250595dbca2099dbe2b087d45e3cfe3d9a35695ac069a39",
+      "fiscalCycle": "14",
+      "publishedOn": "2026-12-11",
+      "fields": {
+        "voteDate": {
+          "value": "2026-12-31",
+          "text": "1. 기준일 | 2026-12-31",
+          "xpath": "/html/body/div/div/table/tbody/tr[1]",
+          "anchor": "2026-12-31"
+        },
+        "votePurpose": {
+          "value": "제14기 정기주주총회 의결권 행사를 위한 권리주주의 확정",
+          "text": "3. 설정사유 | 제14기 정기주주총회 의결권 행사를 위한 권리주주의 확정",
+          "xpath": "/html/body/div/div/table/tbody/tr[4]",
+          "anchor": "3. 설정사유"
+        }
+      },
+      "relatedReceipts": []
+    },
     {
       "companyId": "kb",
       "fiscalYear": "2025",
@@ -280,6 +338,12 @@
           "text": "당사는 2025년 사업연도(제71기) 결산 배당 기준일을 2026년 개최 예정인 이사회에서 결정 후 공시할 예정입니다.",
           "xpath": "/html/body/div/div/table/tbody/tr[2]",
           "anchor": "당사는 2025년 사업연도(제71기) 결산 배당 기준일을 2026년 개최 예정인 이사회에서 결정 후 공시할 예정입니다."
+        },
+        "noticeConfirmationDate": {
+          "value": "2025-12-12",
+          "text": "3. 결정(확인)일자 | 2025-12-12",
+          "xpath": "/html/body/div/div/table/tbody/tr[3]",
+          "anchor": "3. 결정(확인)일자"
         }
       },
       "relatedReceipts": [

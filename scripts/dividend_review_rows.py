@@ -17,6 +17,9 @@ from treasury_holdings import DATE
 DART_HOSTS = {"dart.fss.or.kr"}
 ROW_XPATH = "//table/tbody/tr | //table/thead/tr | //table/tr"
 VOTE_MONTH_DAY_HEADERS = ("정기주주총회소집을위한권리주주확정기준일", "이익배당(결산배당)기준일")
+NOTICE_VOTE_DATE = re.compile(
+    r"주주총회\s*의결권\s*기준일은[^.]*?\((20\d{2})년\s*(\d{1,2})월\s*(\d{1,2})일\)\s*입니다\."
+)
 ROW_ROLES = {
     "record": "record",
     "decision": "dividend",
@@ -164,7 +167,14 @@ def ancillary_fields(rows, fiscal_year, fiscal_cycle, role):
     if not (title and note and fiscal_year + "년결산배당" in normalized(title[1][-1]) and
             "결정후공시할예정" in normalized(note[1][-1])):
         raise ValueError("not_dividend_record_date_notice")
-    return {"priorNotice": (note, lambda _: "record_planned")}
+    fields = {"priorNotice": (note, lambda _: "record_planned"),
+              "noticeConfirmationDate": (with_label(rows, "결정(확인)일자"), when)}
+    vote = unique(row for row in rows if NOTICE_VOTE_DATE.search(row[1][-1]))
+    if vote:
+        match = NOTICE_VOTE_DATE.search(vote[1][-1])
+        if match[1] == fiscal_year:
+            fields["voteDate"] = (vote, lambda _: when("-".join(part.zfill(2) for part in match.groups())))
+    return fields
 
 
 def anchor_for(rows, selected, key):
@@ -173,6 +183,8 @@ def anchor_for(rows, selected, key):
         candidates = [cells[2]]
     elif key in {"recordDate", "voteDate", "meetingDate"}:
         candidates = [cells[-1], cells[0]]
+        if key == "voteDate" and (match := NOTICE_VOTE_DATE.search(cells[-1])):
+            candidates.insert(0, match[0])
     elif key in {"recordNotice", "pendingApproval", "priorNotice"}:
         candidates = [excerpt_for(key, cells), cells[0], cells[-1]]
     else:
@@ -188,6 +200,7 @@ def excerpt_for(key, cells):
         "recordNotice": r"본 공시는 결산배당(?:\(현금배당\))? 결정 공시가 아니며",
         "pendingApproval": r"[^.\n]*주주총회 승인과정에서 변경될 수 있습니다\.",
         "priorNotice": r"당사는 20\d{2}년 사업연도\(제\d+기\) 결산 배당 기준일을[^.\n]*공시할 예정입니다\.",
+        "voteDate": NOTICE_VOTE_DATE,
     }
     if key in excerpts:
         match = re.search(excerpts[key], cells[-1])
