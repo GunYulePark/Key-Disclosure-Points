@@ -1,0 +1,198 @@
+{
+  "checkedThrough": "2026-12-11",
+  "filings": [
+    {
+      "company": "종근당",
+      "receipt": "20260814003547",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "rows": {}
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261022000303",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "rows": {
+        "eb_holding_end": {
+          "field": "eb_holding_end",
+          "xpath": "/html/body/p[12]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=9&offset=132324&length=59337&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%EC%9D%80%202025%EB%85%84%2011%EC%9B%94%2014%EC%9D%BC%EB%B6%80%ED%84%B0%202030%EB%85%84%209%EC%9B%94%2014%EC%9D%BC",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일"
+        },
+        "eb_plan_end": {
+          "field": "eb_plan_end",
+          "xpath": "/html/body/p[14]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=9&offset=132324&length=59337&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%20%EC%A2%85%EB%A3%8C%EC%9D%BC%282030.%209.%2014%29",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간 종료일(2030. 9. 14)"
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261022000477",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "rows": {
+        "eb_holding_end": {
+          "field": "eb_holding_end",
+          "xpath": "/html/body/p[12]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%EC%9D%80%202025%EB%85%84%2011%EC%9B%94%2014%EC%9D%BC%EB%B6%80%ED%84%B0%202030%EB%85%84%209%EC%9B%94%2014%EC%9D%BC",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일"
+        },
+        "eb_plan_end": {
+          "field": "eb_plan_end",
+          "xpath": "/html/body/p[14]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%20%EC%A2%85%EB%A3%8C%EC%9D%BC%282030.%209.%2014%29",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간 종료일(2030. 9. 14)"
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261022000500",
+      "publishedOn": "2026-10-22",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "rows": {
+        "eb_holding_end": {
+          "field": "eb_holding_end",
+          "xpath": "/html/body/p[12]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%EC%9D%80%202025%EB%85%84%2011%EC%9B%94%2014%EC%9D%BC%EB%B6%80%ED%84%B0%202030%EB%85%84%209%EC%9B%94%2014%EC%9D%BC",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일"
+        },
+        "eb_plan_end": {
+          "field": "eb_plan_end",
+          "xpath": "/html/body/p[14]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%20%EC%A2%85%EB%A3%8C%EC%9D%BC%282030.%209.%2014%29",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간 종료일(2030. 9. 14)"
+        }
+      }
+    },
+    {
+      "company": "종근당홀딩스",
+      "receipt": "20260814003989",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "rows": {}
+    },
+    {
+      "company": "종근당홀딩스",
+      "receipt": "20261012000414",
+      "publishedOn": "2026-10-12",
+      "periodEnd": "2026-06-30",
+      "version": "correction",
+      "rows": {
+        "eb_holding_end": {
+          "field": "eb_holding_end",
+          "xpath": "/html/body/p[10]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=9&offset=162209&length=63815&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%EC%9D%80%202025%EB%85%84%2010%EC%9B%94%2024%EB%B6%80%ED%84%B0%202030%EB%85%84%2009%EC%9B%94%2023%EC%9D%BC",
+          "date": "2030-09-23",
+          "excerpt": "권리행사 가능기간은 2025년 10월 24부터 2030년 09월 23일"
+        },
+        "eb_plan_end": {
+          "field": "eb_plan_end",
+          "xpath": "/html/body/p[12]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=9&offset=162209&length=63815&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%20%EC%A2%85%EB%A3%8C%EC%9D%BC%282030.%2009.%2030%29",
+          "date": "2030-09-30",
+          "excerpt": "권리행사 가능기간 종료일(2030. 09. 30)"
+        }
+      }
+    },
+    {
+      "company": "경보제약",
+      "receipt": "20260814003323",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "version": "initial",
+      "rows": {}
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261116001990",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "rows": {
+        "eb_holding_end": {
+          "field": "eb_holding_end",
+          "xpath": "/html/body/p[12]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=7&offset=59887&length=59577&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%EC%9D%80%202025%EB%85%84%2011%EC%9B%94%2014%EC%9D%BC%EB%B6%80%ED%84%B0%202030%EB%85%84%209%EC%9B%94%2014%EC%9D%BC",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일"
+        },
+        "eb_plan_end": {
+          "field": "eb_plan_end",
+          "xpath": "/html/body/p[14]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=7&offset=59887&length=59577&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%20%EC%A2%85%EB%A3%8C%EC%9D%BC%282030.%209.%2014%29",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간 종료일(2030. 9. 14)"
+        }
+      }
+    },
+    {
+      "company": "종근당",
+      "receipt": "20261116002243",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "correction",
+      "rows": {
+        "eb_holding_end": {
+          "field": "eb_holding_end",
+          "xpath": "/html/body/p[12]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%EC%9D%80%202025%EB%85%84%2011%EC%9B%94%2014%EC%9D%BC%EB%B6%80%ED%84%B0%202030%EB%85%84%209%EC%9B%94%2014%EC%9D%BC",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일"
+        },
+        "eb_plan_end": {
+          "field": "eb_plan_end",
+          "xpath": "/html/body/p[14]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%20%EC%A2%85%EB%A3%8C%EC%9D%BC%282030.%209.%2014%29",
+          "date": "2030-09-14",
+          "excerpt": "권리행사 가능기간 종료일(2030. 9. 14)"
+        }
+      }
+    },
+    {
+      "company": "종근당홀딩스",
+      "receipt": "20261116002123",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "rows": {
+        "eb_holding_end": {
+          "field": "eb_holding_end",
+          "xpath": "/html/body/p[10]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%EC%9D%80%202025%EB%85%84%2010%EC%9B%94%2024%EC%9D%BC%EB%B6%80%ED%84%B0%202030%EB%85%84%2009%EC%9B%94%2023%EC%9D%BC",
+          "date": "2030-09-23",
+          "excerpt": "권리행사 가능기간은 2025년 10월 24일부터 2030년 09월 23일"
+        },
+        "eb_plan_end": {
+          "field": "eb_plan_end",
+          "xpath": "/html/body/p[12]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd#:~:text=%EA%B6%8C%EB%A6%AC%ED%96%89%EC%82%AC%20%EA%B0%80%EB%8A%A5%EA%B8%B0%EA%B0%84%20%EC%A2%85%EB%A3%8C%EC%9D%BC%282030.%2009.%2023%29",
+          "date": "2030-09-23",
+          "excerpt": "권리행사 가능기간 종료일(2030. 09. 23)"
+        }
+      }
+    },
+    {
+      "company": "경보제약",
+      "receipt": "20261116001891",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "version": "initial",
+      "rows": {}
+    }
+  ]
+}

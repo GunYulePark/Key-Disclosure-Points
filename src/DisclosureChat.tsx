@@ -15,8 +15,8 @@ import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLa
 import "./disclosure-chat.css";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
-const DividendSearchTrace = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
-  ? lazy(() => import("./DividendSearchTrace")) : null;
+const DisclosureSearchTrace = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
+  ? lazy(() => import("./DisclosureSearchTrace")) : null;
 const RevisionChatAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
   ? lazy(() => import("./RevisionChatAnswer")) : null;
 
@@ -401,9 +401,12 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const supplemental = sources.filter(item => !main.includes(item) &&
     (!comparison || (item.id !== comparison.initial.receipt && item.id !== comparison.corrected?.receipt)));
   const dated = cutoff.state === "dated";
-  const publishedThrough = scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ?? knowledgeDate;
+  const publishedThrough = scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
+    scope.exerciseThrough ?? knowledgeDate;
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
   const treasuryGroup = scope.treasuryGroupPeriod && scope.treasuryGroupThrough && !dateError;
+  const treasuryTrace = !scope.externalCompanies.length && (scope.companies.length > 0 || scope.treasuryGroupLookup) &&
+    (scope.topics.has("treasury") || scope.topics.has("treasury-disposal") || /교환권|교환\s*사채/u.test(question));
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));
   const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : decision?.title ?? (first
@@ -428,7 +431,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
-            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter)}/>}
+            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise)}/>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
             onClick={() => onSelectFiscalYear(year)}>{year}년 결산</button>)}
@@ -452,11 +455,12 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.pairedKyongboEvent && sources.length > 0 && <section className="chat-answer-body" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough}/>
       </section>}
-      {DividendSearchTrace && scope.annualDividend && !dateError &&
+      {DisclosureSearchTrace && (scope.annualDividend || treasuryTrace) && !dateError &&
         <Suspense fallback={<p role="status">검색 후보 화면을 여는 중입니다.</p>}>
-          <DividendSearchTrace question={question} asOf={scope.annualDividendThrough}/>
+          <DisclosureSearchTrace question={question} asOf={scope.annualDividendThrough ?? (dated ? cutoff.date : undefined)}
+            treasury={!scope.annualDividend}/>
         </Suspense>}
-      {!scope.agmCharter && !scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
+      {!scope.treasuryExercise && !scope.agmCharter && !scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
           main.map(item => <LibrarySource key={item.id} item={item} publicBase={central?.publicBase ?? ""}/>)}
         {supplemental.length > 0 && <details className="chat-library-more" open>
@@ -483,7 +487,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
-    scope?.annualDividend || scope?.agmCharter);
+    scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

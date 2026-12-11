@@ -463,6 +463,18 @@ test("a copied AGM agenda heading preserves the literal source and separates the
   assert.deepEqual(searchDisclosureLibrary(wrongIssuer), []);
 });
 
+test("exercise dates in two body notes stay with their specific treasury receipt", () => {
+  const question = "종근당홀딩스 자기주식 보유현황과 단기 계획 주석의 교환사채 행사 종료일 비교";
+  const issue = decide("2026-10-12 기준 반기 20261012000414 " + question);
+  assert.deepEqual(issue.details.slice(0, 2).map(row => row.text), ["2030-09-23", "2030-09-30"]);
+  assert.match(issue.details[2].text, /확정값은 미확인/u);
+  assert.ok(issue.details.slice(0, 2).every(row => row.source.url.includes("20261012000414")));
+  const quarter = decide("2026-11-16 기준 2026년 3분기 " + question);
+  assert.deepEqual(quarter.details.slice(0, 2).map(row => row.text), ["2030-09-23", "2030-09-23"]);
+  assert.ok(quarter.details.slice(0, 2).every(row => row.source.url.includes("20261116002123")));
+  assert.deepEqual(searchDisclosureLibrary("2026-10-11 기준 20261012000414 " + question), []);
+});
+
 test("a requested CKD half-year comparison connects both receipts, body versions and the independently observed attachment", () => {
   const subject = "기준으로 종근당의 2026년 반기보고서에서 최초 제출 때와 정정 제출 때 자기주식보고서의 실제 첨부 상태가 어떻게 달라졌나요?";
   const initialReceipt = "20260814003547";

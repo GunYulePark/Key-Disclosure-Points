@@ -9,6 +9,7 @@ import indicators from "./governance-indicators.json";
 import dividendEvidence from "./dividend-evidence.json";
 import {annualDividendDetails} from "./dividend-review";
 import {agmCharterDetails, charterEvidence} from "./agm-charter";
+import {treasuryExerciseDetails} from "./treasury-exercise";
 import {groupAssetEvidence} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
 import {wonAmount} from "./milestone-review";
@@ -217,6 +218,11 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.treasuryExercise && query.exerciseThrough) {
+    const facts = sources.filter(item => item.topic === "treasury-exercise");
+    return {title: facts.length ? "교환사채 행사 종료일 · 보고서의 두 주석 대조" : "미확인 · 지정 범위의 종료일 원문 부족",
+      level: "review", evidenceIds: facts.map(item => item.id), details: treasuryExerciseDetails(facts)};
+  }
   if (query.agmCharter && query.agmCharterThrough) {
     const facts = sources.filter(item => item.topic === "agm-charter");
     return {title: facts.length ? charterEvidence.fiscalYear + "년 결산 정기주총 · 정관과 안건 대조"

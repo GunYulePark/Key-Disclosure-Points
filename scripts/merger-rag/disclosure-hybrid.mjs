@@ -39,10 +39,15 @@ export function keywordSearch(index, text, cutoff, scopedIds) {
   }).filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, candidateLimit);
 }
 
-export async function scopedRank(db, index, embedded, query, ids) {
-  if (!ids.length) return [];
+export async function scopedRanks(db, index, embedded, query, ids) {
+  if (!ids.length) return {dense: [], sparse: [], hybrid: []};
   const {rows} = await db.query(`select id, 1 - (embedding <=> $1::vector) as score
     from passage where published_on <= $2::date and id = any($4::text[])
     order by embedding <=> $1::vector, id limit $3`, [embedded, query.asOf, candidateLimit, ids]);
-  return rankFusion(rows, keywordSearch(index, query.text, query.asOf, new Set(ids))).slice(0, candidateLimit);
+  const sparse = keywordSearch(index, query.text, query.asOf, new Set(ids));
+  return {dense: rows, sparse, hybrid: rankFusion(rows, sparse).slice(0, candidateLimit)};
+}
+
+export async function scopedRank(db, index, embedded, query, ids) {
+  return (await scopedRanks(db, index, embedded, query, ids)).hybrid;
 }

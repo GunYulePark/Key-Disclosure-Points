@@ -20,6 +20,7 @@ import {treasuryCheckedThrough, treasuryCompanyReview, treasuryFilingAt, type Tr
 import {kyongboEventIn, kyongboEventPairs, kyongboKindRow} from "./kyongbo-filings";
 import {annualDividendEvidence, annualDividendLookup, dividendReviewedThrough, type AnnualDividendFiling} from "./dividend-review";
 import {agmCharterEvidence, agmCharterLookup, charterEvidence} from "./agm-charter";
+import {asksForExerciseDates, exerciseCheckedThrough, treasuryExerciseEvidence} from "./treasury-exercise";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -137,8 +138,9 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const companies: ChatCompany[] = [];
   let remaining = cutoff.text;
   for (const [company, pattern] of [
-    ["hold", /종근당\s*홀딩스|\bckdhd\b/g], ["kb", /경보\s*제약|\bkbp\b/g],
-    ["ckd", /종근당(?!\s*(?:바이오|건강))|\bckd\b(?![-\s]*\d)/g],
+    ["hold", /종근당\s*홀딩스|\b(?:ckdhd|001630)\b/g],
+    ["kb", /경보\s*제약|\b(?:kbp|kb\s+pharma|kyongbo\s+(?:pharma|pharmaceutical)|214390)\b/g],
+    ["ckd", /종근당(?!\s*(?:바이오|건강))|\bckd\b(?![-\s]*\d)|\b185750\b/g],
   ] as const) {
     const next = remaining.replace(pattern, " ");
     if (next !== remaining) companies.push(company);
@@ -221,6 +223,10 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     ? agmCharterLookup(cutoff.text) : undefined;
   const agmCharterThrough = agmCharter && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : charterEvidence.checkedThrough : undefined;
+  const treasuryExercise = !externalCompanies.length && scopedCompanies.length === 1 &&
+    !correctionConflictLookup && asksForExerciseDates(cutoff.text);
+  const exerciseThrough = treasuryExercise && (cutoff.state === "dated" || cutoff.state === "none")
+    ? cutoff.state === "dated" ? cutoff.date : exerciseCheckedThrough : undefined;
   return {companies: annualDividend || agmCharter ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
@@ -228,7 +234,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
-    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough,
+    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -434,6 +440,10 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);
+  if (query.treasuryExercise && query.exerciseThrough) {
+    return treasuryExerciseEvidence(query.companies[0], query.receipts, query.periods, query.year, query.exerciseThrough,
+      /최초\s*(?:본|제출|공개)/u.test(query.cutoff.text));
+  }
   if (query.treasuryGroupLookup) {
     if (!query.treasuryGroupPeriod || !query.treasuryGroupThrough) return [];
     return treasuryCompanyReview(query.treasuryGroupPeriod, query.treasuryGroupThrough, query.companies.map(company => chatCompanies[company]))

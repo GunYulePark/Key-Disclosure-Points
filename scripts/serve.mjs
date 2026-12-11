@@ -12,6 +12,7 @@ if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Use a local p
 const handlePilot=mergerRag?(await import('./merger-rag/http.mjs')).mergerRagHandler('http://127.0.0.1:'+port):null;
 const revisionSnapshot=fileURLToPath(new URL('../.local/revision-review/snapshot.json',import.meta.url));
 let dividendSearch;
+let treasurySearch;
 http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
  if(handlePilot&&await handlePilot(req,res,pathname))return;
@@ -24,6 +25,21 @@ http.createServer(async(req,res)=>{
   }catch{
    res.writeHead(503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
    res.end(JSON.stringify({error:'local_dividend_index_unavailable'}));
+  }
+  return;
+ }
+ if(devPreview&&pathname===base+'api/treasury-search'){
+  try{
+   if(!treasurySearch){
+    const [{localSearchHandler},{loadTreasurySearch,treasuryIndexFile}]=await Promise.all([
+     import('./merger-rag/local-search-http.mjs'),import('./merger-rag/treasury-index.mjs'),
+    ]);
+    treasurySearch??=localSearchHandler(port,{name:'treasury',indexFile:treasuryIndexFile,loadSearch:loadTreasurySearch});
+   }
+   await treasurySearch(req,res);
+  }catch{
+   res.writeHead(503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+   res.end(JSON.stringify({error:'local_treasury_index_unavailable'}));
   }
   return;
  }

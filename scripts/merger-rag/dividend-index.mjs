@@ -1,20 +1,12 @@
-import {createHash, randomUUID} from 'node:crypto';
-import {mkdir, open, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
-import {dirname, isAbsolute, relative, resolve, sep} from 'node:path';
+import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {PGlite} from '@electric-sql/pglite';
-import {vector} from '@electric-sql/pglite-pgvector';
-import {encode, model, openEmbedder, revision} from './local-retrieval.mjs';
-import {buildKeywordIndex, candidateLimit, scopedRank} from './disclosure-hybrid.mjs';
+import {candidateLimit} from './disclosure-hybrid.mjs';
+import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureQueryScope, matchesDisclosureScope} from './disclosure-query-scope.mjs';
 import {annualDividendPartitions, interleaveDividendCandidates, rankAnnualDividendEvidence} from './dividend-retrieval.mjs';
+import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 
-const local = fileURLToPath(new URL('../../.local/', import.meta.url));
-const indexPath = resolve(local, 'dividend-search', 'index.json');
-const modelCache = resolve(local, 'merger-rag', 'models');
 const indexTag = 'public-annual-dividend';
-const indexLimit = 16 * 1024 * 1024;
-const dimensions = 384;
 const issuerIds = {'종근당':'185750', '종근당홀딩스':'001630', '경보제약':'214390'};
 const roles = new Set(['record','decision','result','vote','notice']);
 const fields = new Set(['recordDate','decisionDate','recordNotice','perShare','totalWon','plannedMeeting','pendingApproval',
@@ -25,7 +17,6 @@ const object = value => Boolean(value && typeof value === 'object' && !Array.isA
 const text = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max;
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const sha = value => typeof value === 'string' && /^[a-f\d]{64}$/.test(value);
 
 function exactViewer(url, receipt) {
@@ -83,149 +74,60 @@ export function validateDividendCorpus(corpus) {
   return corpus;
 }
 
-function validVector(value) {
-  if (typeof value !== 'string') return false;
-  try {
-    const floats = JSON.parse(value);
-    return Array.isArray(floats) && floats.length === dimensions && floats.every(Number.isFinite);
-  } catch {
-    return false;
-  }
-}
+const dividendCorpusErrors = ['invalid_public_dividend_corpus', 'invalid_public_dividend_chunk', 'conflicting_public_dividend_receipt'];
+const store = localPublicIndex('dividend', validateDividendCorpus, dividendCorpusErrors);
+export const validateDividendIndex = store.validate;
+export const writeDividendIndex = store.write;
 
-async function readBounded(path) {
-  if ((await stat(path)).size > indexLimit) throw new Error('dividend_index_too_large');
-  return JSON.parse(await readFile(path, 'utf8'));
-}
-
-export function validateDividendIndex(value) {
-  if (!object(value) || value.model !== model || value.revision !== revision || value.dimensions !== dimensions ||
-      !sha(value.fingerprint) || !sha(value.vectorDigest) || !Array.isArray(value.vectors)) throw new Error('invalid_dividend_index');
-  const corpus = validateDividendCorpus(value.corpus);
-  if (hash(corpus) !== value.fingerprint || value.vectors.length !== corpus.chunks.length ||
-      hash(value.vectors) !== value.vectorDigest || !value.vectors.every(validVector)) throw new Error('invalid_dividend_index');
-  return value;
-}
-
-export async function writeDividendIndex(corpusFilename, destination = indexPath) {
-  await mkdir(dirname(destination), {recursive: true});
-  const lockPath = destination + '.lock';
-  const lock = await open(lockPath, 'wx');
-  try {
-    return await replaceIndex(corpusFilename, destination);
-  } finally {
-    await lock.close();
-    await rm(lockPath, {force: true});
-  }
-}
-
-async function replaceIndex(corpusFilename, destination) {
-  const corpus = validateDividendCorpus(await readBounded(corpusFilename));
-  const fingerprint = hash(corpus);
-  let current;
-  try {
-    current = validateDividendIndex(await readBounded(destination));
-  } catch (error) {
-    if (error.code !== 'ENOENT' && !(error instanceof SyntaxError) &&
-        !['invalid_dividend_index','invalid_public_dividend_chunk','invalid_public_dividend_corpus','conflicting_public_dividend_receipt'].includes(error.message)) throw error;
-  }
-  if (current?.fingerprint === fingerprint) return {fingerprint, chunkCount: corpus.chunks.length, reused: true};
-  if (current && corpus.checkedThrough < current.corpus.checkedThrough) throw new Error('outdated_public_dividend_corpus');
-  const cached = new Map(current?.corpus.chunks.map((chunk, i) => [chunk.title + '\n' + chunk.text, current.vectors[i]]) ?? []);
-  const missing = [...new Set(corpus.chunks.map(chunk => chunk.title + '\n' + chunk.text))].filter(value => !cached.has(value));
-  if (missing.length) {
-    const embedder = await openEmbedder(modelCache, {offline: true});
-    try {
-      for (let i = 0; i < missing.length; i += 8) {
-        const batch = missing.slice(i, i + 8);
-        const result = await encode(embedder, batch, 'passage');
-        batch.forEach((value, j) => cached.set(value, result[j]));
-      }
-    } finally {
-      await embedder.dispose();
+export async function loadDividendSearch(filename = store.path) {
+  const {corpus, fingerprint, close, forQuery} = await store.open(filename);
+  const byId = new Map(corpus.chunks.map(chunk => [chunk.id, chunk]));
+  return {checkedThrough: corpus.checkedThrough, fingerprint, close, async search(payload) {
+    if (!object(payload) || Object.keys(payload).some(key => !['question','asOf'].includes(key)) ||
+        typeof payload.question !== 'string' || !text(payload.question.trim(), 450) ||
+        (payload.asOf !== undefined && !date(payload.asOf))) {
+      throw new Error('invalid_dividend_query');
     }
-  }
-  const vectors = corpus.chunks.map(chunk => cached.get(chunk.title + '\n' + chunk.text));
-  const result = validateDividendIndex({model, revision, dimensions, fingerprint, corpus, vectors, vectorDigest: hash(vectors)});
-  const temporary = resolve(dirname(destination), '.index-' + randomUUID() + '.json');
-  try {
-    await writeFile(temporary, JSON.stringify(result) + '\n', {flag: 'wx'});
-    await rename(temporary, destination);
-  } finally {
-    await rm(temporary, {force: true});
-  }
-  return {fingerprint, chunkCount: corpus.chunks.length, embedded: missing.length, reused: false};
-}
-
-export async function loadDividendSearch(filename = indexPath) {
-  const index = validateDividendIndex(await readBounded(filename));
-  const {corpus, vectors, fingerprint} = index;
-  const db = new PGlite({extensions: {vector}});
-  let embedder;
-  try {
-    await db.exec('create extension vector; create table passage (id text primary key, published_on date not null, embedding vector(384) not null);');
-    await db.transaction(async tx => {
-      for (const [i, chunk] of corpus.chunks.entries()) {
-        await tx.query('insert into passage values ($1, $2::date, $3::vector)', [chunk.id, chunk.publishedOn, vectors[i]]);
-      }
+    const question = payload.question.trim();
+    const cutoff = disclosureCutoff(question.normalize('NFKC'));
+    if (cutoff.state === 'ambiguous' || cutoff.state === 'invalid' ||
+        (cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf)) throw new Error('invalid_dividend_query');
+    const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? corpus.checkedThrough;
+    const scope = disclosureQueryScope(question);
+    if (!scope.issuers.length && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(question)) {
+      scope.issuers = Object.keys(issuerIds);
+    }
+    const summary = {fingerprint, checkedThrough: corpus.checkedThrough, asOf, scope};
+    if (!scope.issuers.length || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
+      return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};
+    }
+    const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf && matchesDisclosureScope(chunk, scope));
+    if (!eligible.length) return {...summary, state: 'no_evidence', contextLimit: 5, passages: []};
+    if (!scope.periodEnds.length && !scope.fiscalCycles?.length && !scope.receipts.length &&
+        new Set(eligible.map(chunk => chunk.periodEnd)).size > 1) {
+      return {...summary, state: 'ambiguous_period', contextLimit: 5, passages: []};
+    }
+    const rank = await forQuery(question, asOf);
+    const partitions = annualDividendPartitions(eligible, question, scope);
+    const groups = [];
+    for (const ids of partitions) groups.push((await rank(ids)).hybrid);
+    const candidates = groups.length ? interleaveDividendCandidates(groups)
+      : (await rank(eligible.map(chunk => chunk.id))).hybrid;
+    const {ranking, status, contextLimit = status === 'no_published_rows' ? 0 : 5, unavailable = []} =
+      rankAnnualDividendEvidence(candidates, question, scope, eligible);
+    const passages = ranking.slice(0, candidateLimit).map(({id, score}, i) => {
+      const chunk = byId.get(id);
+      const {company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text, locations, annualValues, verifiedRows} = chunk;
+      return {id, rank: i + 1, score, company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text,
+        locations, annualValues, verifiedRows, selected: i < contextLimit};
     });
-    const keywords = buildKeywordIndex(corpus.chunks);
-    const byId = new Map(corpus.chunks.map(chunk => [chunk.id, chunk]));
-    embedder = await openEmbedder(modelCache, {offline: true});
-    return {checkedThrough: corpus.checkedThrough, fingerprint, close: async () => {
-      try { await db.close(); } finally { await embedder.dispose(); }
-    }, async search(payload) {
-      if (!object(payload) || Object.keys(payload).some(key => !['question','asOf'].includes(key)) ||
-          typeof payload.question !== 'string' || !text(payload.question.trim(), 450) ||
-          (payload.asOf !== undefined && !date(payload.asOf))) {
-        throw new Error('invalid_dividend_query');
-      }
-      const question = payload.question.trim();
-      const asOf = payload.asOf ?? corpus.checkedThrough;
-      const scope = disclosureQueryScope(question);
-      if (!scope.issuers.length && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(question)) {
-        scope.issuers = Object.keys(issuerIds);
-      }
-      const summary = {fingerprint, checkedThrough: corpus.checkedThrough, asOf, scope};
-      if (!scope.issuers.length || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
-        return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};
-      }
-      const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf && matchesDisclosureScope(chunk, scope));
-      if (!eligible.length) return {...summary, state: 'no_evidence', contextLimit: 5, passages: []};
-      if (!scope.periodEnds.length && !scope.fiscalCycles?.length && !scope.receipts.length &&
-          new Set(eligible.map(chunk => chunk.periodEnd)).size > 1) {
-        return {...summary, state: 'ambiguous_period', contextLimit: 5, passages: []};
-      }
-      const [embedding] = await encode(embedder, [question], 'query');
-      const input = {text: question, asOf};
-      const partitions = annualDividendPartitions(eligible, question, scope);
-      const groups = [];
-      for (const ids of partitions) groups.push(await scopedRank(db, keywords, embedding, input, ids));
-      const candidates = groups.length ? interleaveDividendCandidates(groups)
-        : await scopedRank(db, keywords, embedding, input, eligible.map(chunk => chunk.id));
-      const {ranking, status, contextLimit = status === 'no_published_rows' ? 0 : 5, unavailable = []} =
-        rankAnnualDividendEvidence(candidates, question, scope, eligible);
-      const passages = ranking.slice(0, candidateLimit).map(({id, score}, i) => {
-        const chunk = byId.get(id);
-        const {company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text, locations, annualValues, verifiedRows} = chunk;
-        return {id, rank: i + 1, score, company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text,
-          locations, annualValues, verifiedRows, selected: i < contextLimit};
-      });
-      const state = !passages.length ? 'no_evidence' : contextLimit ? 'evidence' : 'no_verified_fact';
-      return {...summary, state, contextLimit, eligibleCount: eligible.length,
-        candidateCount: candidates.length, rankingStatus: status, unavailable, passages};
-    }};
-  } catch (error) {
-    try { await db.close(); } finally { if (embedder) await embedder.dispose(); }
-    throw error;
-  }
+    const state = !passages.length ? 'no_evidence' : contextLimit ? 'evidence' : 'no_verified_fact';
+    return {...summary, state, contextLimit, eligibleCount: eligible.length,
+      candidateCount: candidates.length, rankingStatus: status, unavailable, passages};
+  }};
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 3) throw new Error('Usage: node scripts/merger-rag/dividend-index.mjs .local/<public-corpus>.json');
-  const input = await realpath(resolve(process.argv[2]));
-  const cachedRoot = await realpath(local);
-  const position = relative(cachedRoot, input);
-  if (position === '..' || position.startsWith('..' + sep) || isAbsolute(position)) throw new Error('use_a_local_public_corpus');
-  console.log(JSON.stringify(await writeDividendIndex(input)));
+  console.log(JSON.stringify(await writeDividendIndex(await localCorpusPath(process.argv[2]))));
 }

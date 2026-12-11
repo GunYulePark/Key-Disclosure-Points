@@ -797,6 +797,32 @@ Get-Content -Raw -Encoding utf8 "$evalRoot/core-search-prepared.json" | node scr
 
 `python -X utf8 scripts/check_treasury_kind_rows.py .local/correction-conflict-2026-12-11/kind-treasury-manifest.json --cache .local/correction-conflict-2026-12-11/pinned-html`로 해시 고정 원문의 본문 위치·표·수량을 검사한다. `node --test tests/disclosure-cutoff.test.mjs`는 최초 제출 이전, 최초일, 회사별 첨부일과 반기·분기의 전환을 검사한다. 현재 DART 첨부 메뉴는 먼저 공개된 접수 화면에도 추가자료를 보여 줄 수 있으므로 저장한 게시일이 조회일 이전인지 적용한다.
 
+## 검토실의 자기주식 원문 검색
+
+세 회사의 반기·3분기 DART 본문 I.4 11개 판본에서 36개 구조 청크를 만들었다. 자기주식 총수 표의 기준일·단위·열 제목과 보유현황의 직접보유·기타 취득을 각각 보존했다. 주석의 생략 사유, 미보유 기재와 교환사채 종료일은 각 판본의 별도 문단 위치로 연결했다. 종근당 같은 날 3건의 본문 일부는 같은 해시를 갖지만 각각의 접수와 원문 주소를 유지한다. 공시 메인과 DART 목차 및 뷰어 해시를 검증한 뒤 색인한다. 최초본과 최신 공개 판본, 지정 접수, 회사별 보고기간과 조회일을 선택에 적용한다.
+
+변경 전에 고정한 14문항의 실제 개발판 HTTP 실행에서 원문이 있는 10문항의 필수 근거 19개를 모두 선택했다. 공시 전 조회, 맞지 않는 제출회사, 확인 범위 밖 결산과 실제 소각 완료 증빙의 부재를 묻는 4문항은 선택 문맥 0개였다. 모든 필수 근거를 5개 안에 담았다. PGlite pgvector·E5와 BM25를 같은 후보 범위로 측정했다.
+
+| 방식 | Top 5 전체 필수 근거 | Top 5 Recall | Top 20 MRR |
+|---|---:|---:|---:|
+| E5 Dense | 10/10 | 100% | 1.000 |
+| BM25 | 9/10 | 94.74% | 0.825 |
+| Hybrid | 9/10 | 94.74% | 0.950 |
+| Hybrid 후 확인된 행 우선 배치 | 10/10 | 100% | 1.000 |
+
+모든 방식에서 Top 20 전체 필수 근거는 10/10이었다. 이 표본에서는 Dense만으로도 전체 필수 근거를 찾았다. Hybrid 뒤에 필요한 행을 배치하기 전에는 세 회사의 비교에서 일부 행의 순위가 밀렸다. 각 요청 항목에 대응하는 검증 행을 배치해 해결했다. 동일 질문은 검색과 답변 개선 검증에 사용한 개발 표본이다. 첫 HTTP 응답은 인덱스 로딩을 포함해 2.70초, 이후 13개는 최대 17ms이었다. 유료 API 비용은 0이었다.
+
+홀딩스 10월 12일 본문의 보유현황 주석은 2030년 9월 23일, 단기 계획 주석은 9월 30일로 표시한다. 지정 접수의 두 주석만으로 확정값은 미확인이라고 답한다. 3분기는 각 주석에 9월 23일로 일치한다는 사실을 별도 판본에서 확인했다. 10월 11일 조회에서 아직 공개되지 않은 반기 정정본은 인용하지 않는다. [홀딩스 반기 정정본](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=9&offset=162209&length=63815&dtd=dart4.xsd) · [홀딩스 3분기 본문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=7&offset=90874&length=64048&dtd=dart4.xsd)
+
+```powershell
+python -X utf8 scripts/prepare_treasury_search.py --cache .local/treasury-search/official --refresh --output .local/treasury-search/corpus.json --exercise-rows .local/treasury-search/exercise.json
+node scripts/merger-rag/treasury-index.mjs .local/treasury-search/corpus.json
+npm.cmd run build -- --dev-preview
+npm.cmd run preview -- --dev-preview --port=4181
+```
+
+로컬 모델은 결산배당과 같은 고정 E5 캐시를 사용한다. 두 인덱스는 독립이며 동일한 저장·조회 코드로 꺼낸다. 전후 실제 HTTP에서 기존 결산배당 34문항의 검색 상태·순서·선택 문맥이 같았다. 별도 캐시에 원문을 새로 받아 생성한 36개 청크도 기존과 해시가 같았다. 질문의 조회일과 API 조회일이 모순되면 검색하지 않는다. 브라우저에서 [공시 검토실](http://127.0.0.1:4181/Key-Disclosure-Points/#chat)의 답변 밑 검색 후보와 원문 위치를 연다. 검증 질문과 후보 기록은 `.local/treasury-search-2026-12-12/`에 둔다.
+
 ## 경보제약 시설투자와 영업정지의 정정 이력
 
 종근당·종근당홀딩스·경보제약을 새 업무 검토와 평가의 대상으로 삼는다. 경보제약에서 투자 수치가 바뀐 사례와 사건 진행으로 향후 대책이 바뀐 사례를 등록했다.
