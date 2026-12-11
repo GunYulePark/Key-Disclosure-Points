@@ -1,0 +1,145 @@
+{
+  "periodEnd": "2026-09-30",
+  "publishedOn": "2026-11-16",
+  "reviewedThrough": "2026-12-12",
+  "companies": {
+    "ckd": {
+      "receipt": "20261116002243",
+      "board": {
+        "total": 6,
+        "independent": 2,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=116&offset=5224828&length=36362&dtd=dart4.xsd#:~:text=%EB%8F%85%EB%A6%BD%28%EC%82%AC%EC%99%B8%29%EC%9D%B4%EC%82%AC%2A%20%EC%88%98",
+        "sha256": "9622d6ce0baff85b6d6cb73abc274e316a51782235367ae8fec95a391b15d09e",
+        "xpath": "/html/body/table[4]/tbody/tr",
+        "excerpt": "이사의 수 | 독립(사외)이사* 수\n6 | 2"
+      },
+      "executives": {
+        "inside": 4,
+        "other": 0,
+        "independent": 2,
+        "men": 5,
+        "women": 1,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=121&offset=5362707&length=69818&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EC%9E%84%EC%9B%90%EC%9D%98%20%ED%98%84%ED%99%A9",
+        "sha256": "0b4c1941fa1307c3386dfbc85b7b1f62d9879fbf8e876ca439982b28a0228506",
+        "xpath": "/html/body/table[2]",
+        "excerpt": "가. 임원의 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부"
+      },
+      "nomination": {
+        "committee": false,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=116&offset=5224828&length=36362&dtd=dart4.xsd#:~:text=%EC%9D%B4%EC%82%AC%ED%9A%8C%20%EB%82%B4%EC%97%90%20%EC%9C%84%EC%9B%90%ED%9A%8C%EB%8A%94%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%EB%90%98%EC%96%B4%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "sha256": "9622d6ce0baff85b6d6cb73abc274e316a51782235367ae8fec95a391b15d09e",
+        "xpath": "/html/body/p[4]",
+        "excerpt": "이사회 내에 위원회는 별도로 설치되어 있지 않습니다."
+      },
+      "audit": {
+        "committee": false,
+        "standingAuditors": 1,
+        "observedOn": "2026-11-16",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=117&offset=5261194&length=25910&dtd=dart4.xsd#:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0",
+        "sha256": "b90244fa0a12c27e5462316ad997ea6a8eec1b208632534d719d11dbc195eb7c",
+        "xpath": "/html/body/p[4]",
+        "excerpt": "가. 감사에 관한 사항당사는 본 보고서 제출일 현재 감사위원회를 별도로 설치하고 있지 아니하며, 주주총회 결의에 의하여 선임된 상근감사 1명이 감사업무를 수행하고 있습니다."
+      },
+      "voting": {
+        "cumulativeExcluded": true,
+        "electronicVote": true,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=118&offset=5287108&length=37771&dtd=dart4.xsd#:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80",
+        "sha256": "a7655d9eeb33d24ee70f3986b2a878ad362cdac4d85476e0f80381bc5d698689",
+        "xpath": "/html/body/table[2]/tbody/tr[1]",
+        "excerpt": "투표제도 종류 | 집중투표제 | 서면투표제 | 전자투표제\n도입여부 | 배제 | 미도입 | 도입"
+      }
+    },
+    "hold": {
+      "receipt": "20261116002123",
+      "board": {
+        "total": 4,
+        "independent": 2,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=122&offset=2330064&length=28958&dtd=dart4.xsd#:~:text=%EB%8F%85%EB%A6%BD%28%EC%82%AC%EC%99%B8%29%EC%9D%B4%EC%82%AC%2A%20%EC%88%98",
+        "sha256": "42d8d07a41efc0b181dcb96ef71250f445191456962bcfa472bbdf563d597909",
+        "xpath": "/html/body/table[4]/tbody/tr",
+        "excerpt": "이사의 수 | 독립(사외)이사* 수\n4 | 2"
+      },
+      "executives": {
+        "inside": 1,
+        "other": 1,
+        "independent": 2,
+        "men": 4,
+        "women": 0,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=127&offset=2441351&length=45129&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EC%9E%84%EC%9B%90%20%ED%98%84%ED%99%A9",
+        "sha256": "f9c73b3344ba15183dd57fd4aa7509ad463f0e117ab1d243bc599e2b9716ba6d",
+        "xpath": "/html/body/table[2]",
+        "excerpt": "가. 임원 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부"
+      },
+      "nomination": {
+        "committee": false,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=122&offset=2330064&length=28958&dtd=dart4.xsd#:~:text=%EB%8F%85%EB%A6%BD%EC%9D%B4%EC%82%AC%ED%9B%84%EB%B3%B4%EC%B6%94%EC%B2%9C%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "sha256": "42d8d07a41efc0b181dcb96ef71250f445191456962bcfa472bbdf563d597909",
+        "xpath": "/html/body/p[6]",
+        "excerpt": "독립이사후보추천위원회를 설치하고 있지 않습니다."
+      },
+      "audit": {
+        "committee": false,
+        "standingAuditors": 1,
+        "observedOn": "2026-09-30",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=123&offset=2359026&length=17492&dtd=dart4.xsd#:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0",
+        "sha256": "60ad21b5f1ef5919e45e65adce78ee5d87c8e05507321ad3f22c45a089cea4f6",
+        "xpath": "/html/body/p[4]",
+        "excerpt": "당사는 당분기말 현재 감사위원회를 별도로 설치하고 있지 아니하며, 주주총회 결의에 의하여 선임된 상근감사 1명이 감사업무를 수행하고 있습니다."
+      },
+      "voting": {
+        "cumulativeExcluded": true,
+        "electronicVote": true,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=124&offset=2376522&length=41033&dtd=dart4.xsd#:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80",
+        "sha256": "dfcc2038dfc69e4489b01ea9ba64d7f9364ebb0f496873eb828bab499ef59c02",
+        "xpath": "/html/body/table[2]/tbody/tr[1]",
+        "excerpt": "투표제도 종류 | 집중투표제 | 서면투표제 | 전자투표제\n도입여부 | 배제 | 미도입 | 도입"
+      }
+    },
+    "kb": {
+      "receipt": "20261116001891",
+      "board": {
+        "total": 5,
+        "independent": 2,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=68&offset=862801&length=27381&dtd=dart4.xsd#:~:text=%EB%8F%85%EB%A6%BD%28%EC%82%AC%EC%99%B8%29%EC%9D%B4%EC%82%AC%2A%20%EC%88%98",
+        "sha256": "f4e8bc51a068243b6c6d93fca6233d03d6c379e5052ca41337e4b8be794708cf",
+        "xpath": "/html/body/table[5]/tbody/tr",
+        "excerpt": "이사의 수 | 독립(사외)이사* 수\n5 | 2"
+      },
+      "executives": {
+        "inside": 3,
+        "other": 0,
+        "independent": 2,
+        "men": 5,
+        "women": 0,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=73&offset=966582&length=48065&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EC%9E%84%EC%9B%90%20%ED%98%84%ED%99%A9",
+        "sha256": "0c2462ce00a9052b6475b7e2a0130f4253e7eade2cc417146dcda1eae277b264",
+        "xpath": "/html/body/table[2]",
+        "excerpt": "가. 임원 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부"
+      },
+      "nomination": {
+        "committee": false,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=68&offset=862801&length=27381&dtd=dart4.xsd#:~:text=%EB%8F%85%EB%A6%BD%EC%9D%B4%EC%82%AC%ED%9B%84%EB%B3%B4%EC%B6%94%EC%B2%9C%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "sha256": "f4e8bc51a068243b6c6d93fca6233d03d6c379e5052ca41337e4b8be794708cf",
+        "xpath": "/html/body/p[7]",
+        "excerpt": "독립이사후보추천위원회를 설치하고 있지 않습니다."
+      },
+      "audit": {
+        "committee": false,
+        "standingAuditors": 1,
+        "observedOn": "2026-09-30",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=69&offset=890186&length=12265&dtd=dart4.xsd#:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0",
+        "sha256": "12004766e6bea31403db6077183324624ad0359bc719c4e9d91af0773e81c6b0",
+        "xpath": "/html/body/p[4]",
+        "excerpt": "가. 감사에 관한 사항보고서 작성기준일 현재 당사는 감사위원회를 별도로 설치하고 있지 아니하며, 주주총회 결의에 의하여 선임된 상근감사 1명이 감사업무를 수행하고 있습니다."
+      },
+      "voting": {
+        "cumulativeExcluded": true,
+        "electronicVote": true,
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=70&offset=902455&length=30912&dtd=dart4.xsd#:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80",
+        "sha256": "ab71ac366448476cd7d77e0f38c1f67a3f466c59f48d830e817efe0e8ad0c202",
+        "xpath": "/html/body/table[2]/tbody/tr[1]",
+        "excerpt": "투표제도 종류 | 집중투표제 | 서면투표제 | 전자투표제\n도입여부 | 배제 | 미도입 | 도입"
+      }
+    }
+  }
+}

@@ -81,6 +81,20 @@ test("a quarterly vote count follows its publication date and preserves unusual 
   assert.deepEqual(pinned.flatMap(detail => detail.source ? [detail.source.url] : []), [quarter.source.url]);
 });
 
+test("board preparation withholds a late filing or another issuer and uses its fixed-seat comparison", () => {
+  const lookup = prompt => reviewDisclosureDecision(chatQuery(prompt, "all"), searchDisclosureLibrary(prompt));
+  const actual = "  기준 종근당홀딩스 2026년 3분기 이사회 구성과 성별은?";
+  const before = lookup("2026-11-15" + actual);
+  assert.match(before.title, /미확인/);
+  assert.equal(before.details.some(detail => detail.source), false);
+  const published = lookup("2026-11-16" + actual);
+  assert.ok(published.details.some(detail => detail.text.includes("독립이사 2명")));
+  assert.ok(published.details.some(detail => detail.text.includes("남 4명·여 0명") && detail.source.url.includes("eleId=127")));
+  assert.equal(lookup("2026-11-16" + actual + " 접수번호 20261116002243").details.some(detail => detail.source), false);
+  const plan = lookup("종근당홀딩스 자산 2조원이 되면 이사회 준비는?");
+  assert.ok(plan.details.some(detail => /4석.*최소 3명.*1명 차이/.test(detail.text)));
+});
+
 test("the CKD rules panel pins opening receipt, source URL and hash to the same quarterly filing", () => {
   const snapshotProof = snapshot.treasuryReview.filing_evidence;
   const filing = attachmentRecords.cases.find(item => item.company === "종근당" && item.periodEnd === "2026-09-30");

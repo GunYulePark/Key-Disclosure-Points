@@ -2,6 +2,8 @@ import {useState} from "react";
 import KrxMarketThresholdReview from "./KrxMarketThresholdReview";
 import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeetingScenario} from "./ckd-asset-review";
 import {groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
+import {boardSeatScenario, governanceFiling, governanceFilingDetails, governanceFilingPublishedOn} from "./governance-preparation";
+import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import type {ChatCompany} from "./disclosure-library";
 
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
@@ -29,6 +31,43 @@ function MeetingScenario() {
     <p role="status">{measures[result.state]}</p>
     <a href={ckdAssetReview.guide} target="_blank" rel="noreferrer">법무부 가이드라인 적용 시점</a>
   </details>;
+}
+
+function GovernancePreparationReview({company, asOf}: {company: ChatCompany; asOf: string}) {
+  const filing = governanceFiling(company, asOf);
+  if (!filing) return <section className="change-governance-prep">
+    <h4>2조원 도달 시 주총·이사회 준비</h4><p>조회일까지 확인할 수 있는 3분기보고서의 이사회·감사기구·투표제도는 미확인입니다.</p>
+  </section>;
+  const {minimum, gap} = boardSeatScenario(filing.board.total, filing.board.independent);
+  const followUp: Record<string, string> = {
+    "이사회 구성": `현재 이사회 ${filing.board.total}석을 유지하면 독립이사 최소 ${minimum}명. 공개된 구성과 ${gap}명 차이. 다음 주총의 후보와 잔여 임기를 대조합니다.`,
+    "후보추천위원회": "독립이사 과반의 후보추천위원회를 구성하고 운영 규정과 추천 의결 절차를 정합니다.",
+    "이사회 성별": filing.executives.women && filing.executives.men
+      ? "현재 공개 명단에 남녀 이사가 있습니다. 임기 만료와 선임 후에도 두 성이 포함되는지 확인합니다."
+      : "공개 명단의 이사가 한 성으로 구성돼 있습니다. 선임 후 구성과 임원 현황 기재를 확인합니다.",
+    "투표제도": "배제 조항과 정관·소집공고를 대조합니다. 대상 이사 선임 안건의 집중투표 청구 요건과 6주 기한을 확인합니다.",
+    "감사기구": "감사위원회 규정을 만들고 위원 자격, 분리선임 인원, 최대주주 합산 의결권 제한을 주총 안건과 표결표에 반영합니다.",
+  };
+  return <section className="change-governance-prep" aria-labelledby="governance-prep-title">
+    <h4 id="governance-prep-title">2조원 도달 시 주총·이사회 준비</h4>
+    <p>{governanceFilingPublishedOn} 공개된 3분기보고서와 도달 시 준비를 대조합니다.</p>
+    <EvidencePreviewScope key={`${company}:${asOf}`}>
+      <div className="change-conflict-table change-asset-table" role="region" aria-label="이사회와 감사기구의 현재 공시 및 준비" tabIndex={0}>
+        <table><thead><tr><th scope="col">항목</th><th scope="col">확인한 공시와 원문</th><th scope="col">2조원 도달 가정</th></tr></thead>
+          <tbody>{governanceFilingDetails(filing).map(detail => <tr key={detail.label}>
+            <th scope="row">{detail.label}</th><td>{detail.text}
+              {detail.source && <EvidenceToggle label={`${detail.label} 원문 보기`} preview={{title: detail.source.label,
+                location: "DART 2026년 3분기보고서", verifiedDartRow: true,
+                note: {label: "원문 발췌", text: detail.source.excerpt ?? ""},
+                links: [{label: "DART 원문 열기", url: detail.source.url},
+                  ...(detail.alternative ? [{label: detail.alternative.label, url: detail.alternative.url}] : [])]}}/>}
+            </td><td>{followUp[detail.label]}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </EvidencePreviewScope>
+    <p>전자투표 도입 현황에 더해, 전자주총은 소집 안내·원격 출석·실시간 질의와 표결을 별도로 준비합니다.</p>
+  </section>;
 }
 
 export default function CkdAssetReview() {
@@ -76,6 +115,7 @@ export default function CkdAssetReview() {
     </div>
     <p className="change-asset-note">2026년 말 별도 자산총액과 그 결산의 승인일은 확인 범위에서 미확인입니다.</p>
     <MeetingScenario/>
+    <GovernancePreparationReview company={company} asOf={asOf}/>
     {asOf && <KrxMarketThresholdReview company={company} asOf={asOf}/>}
   </section>;
 }

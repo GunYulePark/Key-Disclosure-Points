@@ -31,6 +31,18 @@ python -X utf8 scripts/krx_threshold_evidence.py --cache .local/krx-threshold --
 python -X utf8 scripts/krx_threshold_evidence.py --cache .local/krx-threshold --output .local/krx-threshold/checked.json
 ```
 
+## 세 회사 이사회와 감사기구의 2조원 준비
+
+11월 16일 DART 3분기보고서에서 세 회사의 이사 수 표와 등기임원 현황을 대조했다. 독립이사 수는 종근당 6명 중 2명, 홀딩스 4명 중 2명, 경보제약 5명 중 2명이다. 같은 정원을 유지하고 과반과 3명 이상을 적용하면 최소 인원은 4명·3명·3명이다. 등기이사 행으로 집계한 남녀 구성은 각각 5·1명, 4·0명, 5·0명이다. 모두 분기보고서에서 집중투표 배제와 전자투표 도입을 기재했다. 종근당은 제출일 현재, 홀딩스와 경보제약은 분기 말 현재 감사위원회 미설치·상근감사 1명을 기재했다. [종근당 DART 투표제도 도입여부 행](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=118&offset=5287108&length=37771&dtd=dart4.xsd#:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80) · [홀딩스 DART 이사회 인원 표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=122&offset=2330064&length=28958&dtd=dart4.xsd#:~:text=%EB%8F%85%EB%A6%BD%28%EC%82%AC%EC%99%B8%29%EC%9D%B4%EC%82%AC%2A%20%EC%88%98) · [세 회사 원문 명세](research/governance-preparation-sources.json)
+
+일반 상장사의 독립이사 요건은 2026년 7월 23일 시행과 1년 경과조치를 적용한다. 2조원 도달의 검토에는 독립이사 3명 이상·과반, 후보추천위, 감사위원회의 구성·분리선임·합산 의결권 제한과 집중투표의 첫 이사 선임 주총 소집 적용례를 각각 사용한다. 전자주총은 법무부 가이드가 설명한 결산 승인 뒤 최초 주총 시점을 별도로 대조한다. 감사위원 선임의 3% 제한은 임원 현황의 상근감사 1명과 다른 선임 안건에 적용되는 요건이다. [법무부 순차 시행 안내](https://www.moj.go.kr/bbs/moj/182/608732/artclView.do) · [법률 제20991호·제21044호 개정문](https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010102&lsId=001702) · [감사위원 선임 조문](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974751) · [이사회 성별 조문](https://www.law.go.kr/법령/자본시장과금융투자업에관한법률/제165조의20)
+
+원문과 검증 항목을 구현 전에 고정한 15문항에서 0개에서 15개로 개선했다. 다룬 항목은 확인한 원문과 해당 조문 범위다. 정관·후보 요건과 차기 결산의 실제 적용 및 구성 충족 여부는 추가 원문으로 판단한다. 빈 폴더에 메인 3개와 절 12개를 다시 받아 데이터 해시가 일치했다. Python 가상환경에서 아래 명령으로 재확인한다.
+
+```powershell
+python -X utf8 scripts/governance_preparation_evidence.py --main-cache .local/governance-prep --cache .local/governance-prep --output .local/governance-prep/checked.json --refresh
+```
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.

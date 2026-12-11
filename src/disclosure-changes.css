@@ -127,6 +127,9 @@
 .change-filing-pairs td a { color: var(--change-deep); text-decoration: underline; }
 
 .change-asset-table table { min-width: 580px; }
+.change-governance-prep { margin-top: 16px; }
+.change-governance-prep h4 { margin: 0 0 5px; font-size: 15px; }
+.change-governance-prep > p { margin: 5px 0 9px; color: var(--change-muted); font-size: 13px; }
 .change-asset-fields { margin-inline: 0; }
 .change-asset-table small { display: block; margin-top: 3px; font-weight: 400; }
 .change-asset-note { font-size: 13px; color: var(--change-muted); margin: 10px 0; }

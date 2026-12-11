@@ -1,0 +1,40 @@
+{
+  "periodEnd": "2026-09-30",
+  "publishedOn": "2026-11-16",
+  "reviewedThrough": "2026-12-12",
+  "filings": [
+    {
+      "companyId": "ckd",
+      "receipt": "20261116002243",
+      "mainSha256": "f114e5148213e1efa15e72b53bde89b665a9b4c32d5847814ced512e85cf7a65",
+      "sections": {
+        "board": "9622d6ce0baff85b6d6cb73abc274e316a51782235367ae8fec95a391b15d09e",
+        "audit": "b90244fa0a12c27e5462316ad997ea6a8eec1b208632534d719d11dbc195eb7c",
+        "agm": "a7655d9eeb33d24ee70f3986b2a878ad362cdac4d85476e0f80381bc5d698689",
+        "executives": "0b4c1941fa1307c3386dfbc85b7b1f62d9879fbf8e876ca439982b28a0228506"
+      }
+    },
+    {
+      "companyId": "hold",
+      "receipt": "20261116002123",
+      "mainSha256": "7c6ae44a71b8afa241e9df0b88eb5d111005dfc53ce1d77b393fea09e0a1070c",
+      "sections": {
+        "board": "42d8d07a41efc0b181dcb96ef71250f445191456962bcfa472bbdf563d597909",
+        "audit": "60ad21b5f1ef5919e45e65adce78ee5d87c8e05507321ad3f22c45a089cea4f6",
+        "agm": "dfcc2038dfc69e4489b01ea9ba64d7f9364ebb0f496873eb828bab499ef59c02",
+        "executives": "f9c73b3344ba15183dd57fd4aa7509ad463f0e117ab1d243bc599e2b9716ba6d"
+      }
+    },
+    {
+      "companyId": "kb",
+      "receipt": "20261116001891",
+      "mainSha256": "360bf2aa4a3be0a1cafaac39e890b5c05d773fcfe1a34ef9d06bb997ca2d943d",
+      "sections": {
+        "board": "f4e8bc51a068243b6c6d93fca6233d03d6c379e5052ca41337e4b8be794708cf",
+        "audit": "12004766e6bea31403db6077183324624ad0359bc719c4e9d91af0773e81c6b0",
+        "agm": "ab71ac366448476cd7d77e0f38c1f67a3f466c59f48d830e817efe0e8ad0c202",
+        "executives": "0c2462ce00a9052b6475b7e2a0130f4253e7eade2cc417146dcda1eae277b264"
+      }
+    }
+  ]
+}

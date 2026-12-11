@@ -23,6 +23,7 @@ import {agmCharterEvidence, agmCharterLookup, charterEvidence} from "./agm-chart
 import {asksForExerciseDates, exerciseCheckedThrough, treasuryExerciseEvidence} from "./treasury-exercise";
 import {krxMarketTopic} from "./krx-market-threshold";
 import {asksForAgmVotes} from "./agm-vote";
+import {governancePreparationQuestion} from "./governance-preparation";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -232,6 +233,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     !correctionConflictLookup && asksForExerciseDates(cutoff.text);
   const exerciseThrough = treasuryExercise && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : exerciseCheckedThrough : undefined;
+  const governancePreparation = !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes
+    && governancePreparationQuestion(cutoff.text);
   return {companies: annualDividend || agmCharter || agmVotes ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
@@ -239,7 +242,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
-    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, krxMarketReview, agmVotes,
+    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, krxMarketReview, agmVotes, governancePreparation,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -443,7 +446,7 @@ export function correctionReceiptEvidence(query: ReturnType<typeof chatQuery>, r
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []): ChatEvidence[] {
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
-  if (query.krxMarketReview || query.agmVotes) return [];
+  if (query.krxMarketReview || query.agmVotes || query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);
   if (query.treasuryExercise && query.exerciseThrough) {

@@ -274,7 +274,8 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       {
         title: "이사회 구성과 후보추천",
         detail: "독립이사 3명 이상·이사회 과반과 후보추천위원회 설치를 확인한다. 이사회 성별 구성은 자본시장법의 대상 규정과 실제 선임 후 구성을 대조한다.",
-        evidence: [evidence("상법", "제542조의8 제1항·제4항 · 독립이사와 후보추천위원회",
+        evidence: [evidence("법무부 상법 개정 의결", "2025.07.15 안내 · 독립이사와 선임비율", "상장회사 사외이사 명칭 ‘독립이사’ 변경 및 의무선임 비율 확대",
+          "https://www.moj.go.kr/bbs/moj/182/597096/artclView.do"), evidence("상법", "제542조의8 제1항·제4항 · 독립이사와 후보추천위원회",
           "독립이사는 3명 이상으로 하되, 이사 총수의 과반수가 되도록 하여야 한다.",
           "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031757345"),
         evidence("상법 시행령", "제34조 제2항 · 독립이사 관련 자산 기준",

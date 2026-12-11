@@ -16,6 +16,7 @@ import {wonAmount} from "./milestone-review";
 import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines, krxEnglishProposal, krxEnglishStage, krxFacilityRule,
   krxFinalEnglishRule, krxMarketAsset, krxMarketThresholdThrough, krxMarketThresholdWon, krxReportedEnglish} from "./krx-market-threshold";
 import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteDetails, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
+import {governanceEvidenceThrough, governanceFiling, governanceFilingDetails, governancePreparationRules} from "./governance-preparation";
 
 export type DisclosureDecision = {
   title: string;
@@ -278,6 +279,28 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.krxMarketReview) return krxMarketDecision(query);
+  const governanceQuestion = query.governancePreparation;
+  if (governanceQuestion) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    const date = query.cutoff.state === "dated" ? query.cutoff.date : governanceEvidenceThrough;
+    const [company] = query.companies;
+    const result = (title: string, details: ChatDetail[], ruleSources: ChatSource[] = []): DisclosureDecision =>
+      ({title, details, evidenceIds: [], level: "review", ruleSources});
+    if (query.externalCompanies.length || query.companies.length !== 1) return result("미확인 · 제출회사 범위", [
+      {label: "조회 범위", text: "종근당·종근당홀딩스·경보제약 중 확인할 회사 한 곳을 지정해 주세요."},
+    ]);
+    const factualPeriod = governanceQuestion.releasedPeriod || governanceQuestion.plan;
+    const filing = factualPeriod ? governanceFiling(company, date, query.receipts) : undefined;
+    const actual = filing ? governanceFilingDetails(filing, governanceQuestion.topics) : [{label: "공시 근거",
+      text: "지정한 회사·기간·접수의 이사회와 감사기구 원문은 조회 기준일까지 미확인입니다."}];
+    const asset = governanceQuestion.completePlan && !query.receipts.length ? groupAssetEvidence(company, date) : undefined;
+    if (asset?.annual && asset.approval) actual.unshift({label: "전자주총의 승인 결산", source: asset.annual.separate.source,
+      alternative: asset.approval.evidence, text: `2025년 말 별도·개별 ${asset.annual.separate.display}원. ${asset.approval.date} 승인.`});
+    const checked = query.receipts.length ? {details: [], sources: []} : governancePreparationRules(governanceQuestion, date, filing);
+    const title = governanceQuestion.plan ? "자산 2조원 도달 가정 · 주총과 이사회 준비"
+      : filing ? "2026년 3분기 공개자료 · 이사회와 감사기구" : "미확인 · 지정 범위의 공시 근거";
+    return result(title, [...actual, ...checked.details], checked.sources);
+  }
   if (query.agmVotes) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
     const date = query.cutoff.state === "dated" ? query.cutoff.date : agmVoteCheckedThrough;
