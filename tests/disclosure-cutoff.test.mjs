@@ -22,6 +22,44 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("three-company half-year treasury review distinguishes the reporting date and each public attachment date", () => {
+  const compare = date => searchDisclosureLibrary(`${date} 기준 세 회사의 2026년 반기 자기주식보고서 첨부를 비교해줘`);
+  const names = ["종근당", "종근당홀딩스", "경보제약"];
+  const before = compare("2026-08-13");
+  assert.deepEqual(before.map(item => item.company), names);
+  assert.ok(before.every(item => !item.date && !item.links.length && item.text.endsWith("미확인")));
+
+  const first = compare("2026-08-14");
+  assert.deepEqual(first.map(item => item.id), ["20260814003547", "20260814003989", "20260814003323"]);
+  assert.ok(first.slice(0, 2).every(item => item.text.includes("당시 미첨부")));
+  assert.match(first[2].text, /자기주식 0주.*미보유/u);
+  assert.ok(first[2].links.some(source => source.excerpt?.includes("해당사항 없습니다")));
+  assert.ok(!links(first).some(url => url.includes("/90287.htm")));
+
+  const october12 = compare("2026-10-12");
+  assert.match(october12[0].text, /626,712주.*당시 미첨부/u);
+  assert.match(october12[1].text, /249,303주.*첨부 확인.*2026-10-12/u);
+  assert.ok(links(october12).some(url => url.includes("20261012001537/90287.htm")));
+  assert.ok(!links(october12).some(url => url.includes("20261022001095/90287.htm")));
+
+  const october22 = compare("2026-10-22");
+  assert.equal(october22[0].id, "20261022000500");
+  assert.match(october22[0].text, /626,712주.*첨부 확인.*2026-10-22/u);
+  assert.ok(links(october22).some(url => url.includes("20261022001095/90287.htm")));
+});
+
+test("three-company treasury comparison keeps quarterly reporting distinct and does not add an unrequested company", () => {
+  const question = "2026-11-16 기준 종근당홀딩스와 경보제약의 2026년 3분기 자기주식보고서를 비교해줘";
+  const scope = chatQuery(question, "all");
+  assert.equal(scope.treasuryGroupPeriod, "2026-09-30");
+  const results = searchDisclosureLibrary(question);
+  assert.deepEqual(results.map(item => item.id), ["20261116002123", "20261116001891"]);
+  assert.ok(results.every(item => item.text.includes("분기 첨부 예외") && !item.text.includes("첨부 확인")));
+  assert.ok(!links(results).some(url => url.includes("/90287.htm")));
+  assert.equal(reviewDisclosureDecision(scope, results).details.length, 2);
+  assert.deepEqual(searchDisclosureLibrary("세 회사의 2025년 반기 자기주식보고서 첨부 비교"), []);
+});
+
 test("Kyongbo filing history keeps four exact corrections and respects the public cutoff", () => {
   const title = "경보제약 주요사항보고서(영업정지) 정정 이력";
   const [original, june, july, august, september] = ["20250612000379", "20250618000387", "20250709000454", "20260831001253", "20260930000336"];

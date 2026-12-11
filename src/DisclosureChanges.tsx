@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
 import { disclosureChanges, type ChangeEvidence } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
+import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import "./disclosure-changes.css";
 
 const steps = [
@@ -72,12 +73,14 @@ function ChangeConflictSummary({receipt}: {receipt: string}) {
 
 export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
+  const companyReview = hash === "#changes-treasury-three";
   const selected = disclosureChanges.find(change => hash === `#changes-${change.id}`) ?? disclosureChanges[0];
   const topicLink = (change: typeof selected) => <a key={change.id} href={`#changes-${change.id}`}
-    aria-current={selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
+    aria-current={!companyReview && selected.id === change.id ? "page" : undefined}>{change.topic}</a>;
 
   return <div className="disclosure-changes">
     <nav className="change-topics" aria-label="공시 변경 사례 선택">
+      <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
       {disclosureChanges.filter(change => !change.reference).map(topicLink)}
     </nav>
     <details className="change-reference" open={selected.reference || undefined}>
@@ -87,7 +90,7 @@ export default function DisclosureChanges() {
       </nav>
     </details>
 
-    <article className="change-overview" key={selected.id} aria-labelledby="change-title">
+    {companyReview ? <TreasuryCompanyReview/> : <article className="change-overview" key={selected.id} aria-labelledby="change-title">
       <header className="change-header">
         <div>
           <p>{selected.company}</p>
@@ -138,6 +141,6 @@ export default function DisclosureChanges() {
         <div><h3>담당자 확인</h3><p>{selected.followUp}</p></div>
         <a href={selected.detailHref}>상세 검토 보기<ArrowRight size={16} aria-hidden="true" /></a>
       </footer>
-    </article>
+    </article>}
   </div>;
 }

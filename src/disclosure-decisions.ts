@@ -194,6 +194,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.treasuryGroupLookup && (query.cutoff.state === "dated" || query.cutoff.state === "none")) {
+    return query.treasuryGroupPeriod ? {title: "같은 보고기간의 회사별 자기주식보고서", level: "review",
+      evidenceIds: sources.map(item => item.id), details: sources.map(item => ({label: item.title, text: item.text, source: item.links[0]}))}
+      : {title: "비교할 보고기간 확인", level: "review", evidenceIds: [], details: [{label: "보고기간",
+        text: "2026년 반기 또는 2026년 3분기를 지정해 주세요."}]};
+  }
   if (query.correctionConflictLookup && !query.correctionHistoryLookup) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
     const filing = sources.find(item => item.correctionComparisons?.length);

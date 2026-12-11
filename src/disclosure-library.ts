@@ -16,6 +16,7 @@ import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dividendVersionEvidence, jwDividendCheckedOn, jwDividendOriginal, type DividendVersionEvidence } from "./dividend-version-comparison";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
+import {treasuryCheckedThrough, treasuryCompanyReview, treasuryFilingAt, type TreasuryHistory, type TreasuryReviewPeriod, type TreasuryVersion} from "./treasury-filing-versions";
 
 export const chatCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export type ChatCompany = keyof typeof chatCompanies;
@@ -191,11 +192,18 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
       : dividendComparisonAvailable && dividendComparisonRequested ? jwDividendCheckedOn : undefined;
   const correctionHistoryLookup = !receipts.length && (!!correctionHistory ||
     (referenceCompanies.length > 0 && /정정/u.test(cutoff.text) && !topics.has("treasury")));
+  const treasuryGroupLookup = topics.has("treasury") && !externalCompanies.length && !receipts.length && !correctionConflictLookup &&
+    (companies.length > 1 || (!companies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)));
+  const treasuryGroupPeriod: TreasuryReviewPeriod | undefined = treasuryGroupLookup && year === "2026" && periods.length === 1
+    ? periods[0] === "반기" ? "2026-06-30" : periods[0] === "3분기" ? "2026-09-30" : undefined : undefined;
+  const treasuryGroupThrough = treasuryGroupLookup && (cutoff.state === "dated" || cutoff.state === "none")
+    ? cutoff.state === "dated" ? cutoff.date : treasuryCheckedThrough : undefined;
   return {companies: companies.length || externalCompanies.length || requested === "all" ? companies : [requested],
     externalCompanies,
     topics, terms, periods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
+    treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -244,9 +252,6 @@ const treasuryStateLabels: Record<string, string> = {
   correction_candidate: "제출본에 자기주식보고서 미첨부", needs_evidence: "첨부 여부 판단 보류",
 };
 
-type TreasuryHistory = typeof treasury.cases[number];
-type TreasuryVersion = TreasuryHistory["initial" | "latest"];
-
 function treasuryBody(source?: {url: string; sha256: string} | null) {
   if (!source?.sha256) return undefined;
   return [ckdTreasuryBody.initial, ckdTreasuryBody.corrected].find(entry => entry.url === source.url && entry.sha256 === source.sha256);
@@ -283,21 +288,9 @@ function treasuryFiling(version: TreasuryVersion, stockSource?: TreasuryHistory[
 }
 
 function treasuryFact(item: TreasuryHistory, cutoff?: string, compare = false): ChatEvidence | undefined {
-  const selected = cutoff ? item.versions.filter(version => version.date <= cutoff)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.receipt.localeCompare(a.receipt))[0] : item.latest;
-  if (!selected) return undefined;
-  const latest = selected.receipt === item.latest.receipt;
-  const initial = selected.receipt === item.initial.receipt ? item.initialAsOf : undefined;
-  const original = latest ? item.latest : initial;
-  const attachment = original?.attachment;
-  const laterAttachment = cutoff && item.latest.attachment && item.latest.attachment.postedOn <= cutoff
-    ? item.latest.attachment : null;
-  const visibleAttachment = laterAttachment ?? (attachment && (!cutoff || attachment.postedOn <= cutoff) ? attachment : null);
-  const filingState = (attachment && !visibleAttachment ? undefined : original?.state) ?? "needs_evidence";
-  const state = visibleAttachment && (filingState === "correction_candidate" || filingState === "needs_evidence")
-    ? "attached" : filingState;
-  const shares = latest ? item.holdings.shares : initial?.shares;
-  const stockSource = latest ? item.holdings.stockSource : initial?.stockSource;
+  const filing = treasuryFilingAt(item, cutoff);
+  if (!filing) return;
+  const {selected, latest, state, shares, stockSource, visibleAttachment, kindNoHoldingSource} = filing;
   const verifiedBody = treasuryBody(stockSource);
   const notesSource = latest ? item.holdings.noteSource : undefined;
   const mismatch = latest ? item.holdings.classMismatch : undefined;
@@ -343,6 +336,7 @@ function treasuryFact(item: TreasuryHistory, cutoff?: string, compare = false): 
     ...(compare ? {treasuryComparison: treasuryComparisonFor(item, selected)} : {}),
     links: [
       ...(stockSource?.sha256 ? [link("주식의 총수 등 · 선택 판본", stockSource.url)] : []),
+      ...(kindNoHoldingSource ? [kindNoHoldingSource] : []),
       ...(latest && item.latestCorrectionUrl ? [link("정정신고 · 정정사항 표", item.latestCorrectionUrl)] : []),
       link("DART 선택 판본 · 첨부문서 목록", selected.url),
       ...(visibleAttachment ? [link("자기주식보고서 첨부 원문", visibleAttachment.url)] : []),
@@ -417,6 +411,14 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);
+  if (query.treasuryGroupLookup) {
+    if (!query.treasuryGroupPeriod || !query.treasuryGroupThrough) return [];
+    return treasuryCompanyReview(query.treasuryGroupPeriod, query.treasuryGroupThrough, query.companies.map(company => chatCompanies[company]))
+      .map(row => ({id: row.receipt ?? `treasury-unconfirmed-${row.company}`, title: row.company, kind: "fact", company: row.company,
+        topic: "treasury", text: (row.shares == null ? "기준일 보유 미확인" : `기준일 자기주식 ${row.shares.toLocaleString("ko-KR")}주`) +
+          ` · ${row.attachment}` + (row.published ? ` · 첨부 게시일 ${row.published}` : ""),
+        date: row.date, availableOn: row.date, links: row.sources, action: row.followUp}));
+  }
   if (query.correctionConflictLookup && !query.correctionHistoryLookup) {
     const evidence = correctionConflictEvidence(query) ?? compareRegisteredCorrectionBody(query);
     return evidence ? [evidence] : [];

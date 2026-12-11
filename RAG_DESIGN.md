@@ -740,6 +740,14 @@ API 입력은 Gemini가 정리할 검토 항목과 그 항목에 연결된 공�
 
 평가 명령은 `node scripts/merger-rag/evaluate.mjs .local/merger-rag/questions.json`이다. 파일은 평가 레코드 배열이며 `input`의 `question`, `eventDate`, `affiliated`, `whollyOwnedNoShares`와 예상 `status`를 지정한다. 정상 검색의 예상 판본 `era`와 근거 ID 목록 `evidence`도 기록한다. 승인 평가 정답 파일과 개별 결과는 Git에 추가하지 않는다.
 
+## 세 회사 자기주식의 같은 보고기간 비교
+
+공시 변경 사례 `#changes-treasury-three`와 검토실에서 보고서의 보유 기준일과 당시 공개된 접수·첨부를 함께 확인한다. 2026년 반기 말과 3분기 말의 KIND 본문 I.4를 대상으로 날짜·주 단위·발행수와 유통수의 차이를 검사했다. 최초·정정본을 포함한 11건에서 종근당 626,712주, 종근당홀딩스 249,303주와 경보제약 0주를 확인했다. 경보제약은 두 기간 모두 0을 나타내는 표의 대시와 본문의 자기주식 해당사항 없음 기재를 함께 확인했다. [경보제약 반기 본문](https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm#toc_7) · [경보제약 3분기 본문](https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_7)
+
+8월 14일 최초 제출일에는 종근당·종근당홀딩스 모두 당시 미첨부였다. 10월 12일에는 종근당홀딩스만, 10월 22일에는 두 회사 모두 해당 날인 첨부가 확인된다. 종근당의 같은 날 정정 3건 중 최초로 첨부된 접수는 미확인이다. 3분기 본문 보유현황과 별도 자기주식보고서 첨부 예외는 반기와 구분한다. [종근당 날인본](https://kind.krx.co.kr/external/2026/10/22/000445/20261022001095/90287.htm) · [종근당홀딩스 날인본](https://kind.krx.co.kr/external/2026/10/12/000643/20261012001537/90287.htm)
+
+`python -X utf8 scripts/check_treasury_kind_rows.py .local/correction-conflict-2026-12-11/kind-treasury-manifest.json --cache .local/correction-conflict-2026-12-11/pinned-html`로 해시 고정 원문의 본문 위치·표·수량을 검사한다. `node --test tests/disclosure-cutoff.test.mjs`는 최초 제출 이전, 최초일, 회사별 첨부일과 반기·분기의 전환을 검사한다. 현재 DART 첨부 메뉴는 먼저 공개된 접수 화면에도 추가자료를 보여 줄 수 있으므로 저장한 게시일이 조회일 이전인지 적용한다.
+
 ## 경보제약 시설투자와 영업정지의 정정 이력
 
 종근당·종근당홀딩스·경보제약을 새 업무 검토와 평가의 대상으로 삼는다. 경보제약에서 투자 수치가 바뀐 사례와 사건 진행으로 향후 대책이 바뀐 사례를 등록했다.
