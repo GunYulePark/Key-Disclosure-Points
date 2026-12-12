@@ -8,14 +8,15 @@ import snapshot from "../src/snapshot.json" with {type: "json"};
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {compareAnnualAmounts} from "../src/filing-financial-comparison"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {annualAuditCutoff, compareAnnualAmounts} from "../src/filing-financial-comparison"; export {default as KyongboAnnualAuditCase} from "../src/KyongboAnnualAuditCase"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
   buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody,
-  ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, compareAnnualAmounts, attachmentRecords} = await import(
+  ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, annualAuditCutoff, compareAnnualAmounts,
+  KyongboAnnualAuditCase, attachmentRecords} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -28,6 +29,28 @@ test("annual financial comparisons preserve sign and distinguish rounding from a
   assert.deepEqual(compareAnnualAmounts("(2)", "(1,500)"), {sameAtThousandWon:true, displayedDifferenceWon:500n});
   assert.deepEqual(compareAnnualAmounts("2", "1,499"), {sameAtThousandWon:false, displayedDifferenceWon:-501n});
   assert.equal(compareAnnualAmounts("미확인", "1,500"), undefined);
+});
+
+test("the shared audit date withholds amounts and source links until their filings are public", () => {
+  const checkedThrough = "2026-12-12";
+  const at = query => renderToStaticMarkup(createElement(KyongboAnnualAuditCase, {asOf:annualAuditCutoff(query, checkedThrough)}));
+  assert.equal(annualAuditCutoff(undefined, checkedThrough), checkedThrough);
+  const beforeAudit = at("asOf=2026-03-15");
+  assert.match(beforeAudit, /108,045천원/u);
+  assert.doesNotMatch(beforeAudit, /182,293,090|20260316800944|20260318001475/u);
+  const audit = at("asOf=2026-03-16");
+  assert.match(audit, /182,293,090원/u);
+  assert.match(audit, /74,248,090원/u);
+  assert.match(audit, /20260316800944/u);
+  assert.doesNotMatch(audit, /20260318001475|DART 재무제표 승인 행/u);
+  assert.match(at("asOf=2026-03-18"), /20260318001475/u);
+  assert.doesNotMatch(at("asOf=2026-03-25"), /DART 재무제표 승인 행/u);
+  assert.match(at("asOf=2026-03-26"), /DART 재무제표 승인 행/u);
+  for (const query of ["asOf=", "asOf=2026-02-30", "asOf=2026-12-13", "asOf=2026-03-15&asOf=2026-03-26"]) {
+    const invalid = at(query);
+    assert.match(invalid, /조회 기준일을 입력하세요/u);
+    assert.doesNotMatch(invalid, /108,045|182,293,090|dart\.fss/u);
+  }
 });
 
 test("an ambiguous provisional quarter asks for the report period without citing a different quarter", () => {

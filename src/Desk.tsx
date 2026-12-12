@@ -52,6 +52,7 @@ const evidenceRegionLabels: Record<string, string> = {
 };
 
 function tabFromHash(hash: string): Tab | undefined {
+  if (hash === "#history") return "archive";
   if (hash.startsWith("#rules")) return "rules";
   if (hash === "#cases" || hash.startsWith("#cases-")) return "cases";
   if (hash.startsWith("#changes-")) return "changes";

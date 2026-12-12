@@ -8,7 +8,8 @@ import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
 import AgmVoteReview from "./AgmVoteReview";
 import CompensationReview from "./CompensationReview";
-import KyongboAnnualAuditCase from "./KyongboAnnualAuditCase";
+import KyongboAnnualAuditCase, {annualAuditCheckedThrough, completeAnnualAuditDate} from "./KyongboAnnualAuditCase";
+import {annualAuditCutoff} from "./filing-financial-comparison";
 import {ckdTreasuryCorrectionVersions, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import {charterEvidence} from "./agm-charter";
@@ -171,6 +172,10 @@ export default function DisclosureChanges() {
   const companyReview = hash === "#changes-treasury-three";
   const revisionLocation = __KDP_CENTRAL_PREVIEW__ ? revisionReviewLocation(hash) : undefined;
   const selected = disclosureChanges.find(change => route === `#changes-${change.id}`) ?? disclosureChanges[0];
+  const annualAudit = selected.id === "kb-annual-audit";
+  const annualAuditAsOf = annualAudit ? annualAuditCutoff(
+    route === hash ? undefined : hash.slice(route.length + 1), annualAuditCheckedThrough) : null;
+  const showCompleteAudit = annualAuditAsOf && completeAnnualAuditDate && annualAuditAsOf >= completeAnnualAuditDate;
   const stepCards = <ol className="change-steps">
     {selected.steps.map((step, index) => {
       const {label: stepLabel, icon: Icon} = steps[index];
@@ -207,9 +212,9 @@ export default function DisclosureChanges() {
       <header className="change-header">
         <div>
           <p>{selected.company}</p>
-          <h2 id="change-title">{selected.title}</h2>
+          <h2 id="change-title">{annualAudit && !showCompleteAudit ? selected.topic : selected.title}</h2>
         </div>
-        <span className="change-status">{selected.status}</span>
+        {(!annualAudit || showCompleteAudit) && <span className="change-status">{selected.status}</span>}
       </header>
 
       {selected.comparison && <p className="change-issue">{selected.steps[0].detail}</p>}
@@ -226,9 +231,9 @@ export default function DisclosureChanges() {
         </ol>
       </section>}
 
-      {selected.id === "kb-annual-audit" ? <>
-        <KyongboAnnualAuditCase/>
-        <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>
+      {annualAudit ? <>
+        <KyongboAnnualAuditCase asOf={annualAuditAsOf}/>
+        {showCompleteAudit && <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>}
       </> : selected.comparison ? <>
         <FilingChangeTable comparison={selected.comparison}/>
         <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>

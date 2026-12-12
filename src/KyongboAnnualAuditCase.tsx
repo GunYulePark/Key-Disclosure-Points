@@ -1,4 +1,3 @@
-import {useState} from "react";
 import catalog from "./public-disclosure-events.json";
 import {compareAnnualAmounts, sameFiledWon} from "./filing-financial-comparison";
 import {verifiedAnnualApproval} from "./dividend-review";
@@ -13,19 +12,26 @@ const stages = [
   return {...stage,publishedOn:filing?.publishedOn,source:row?.source,amount:row?.value.split(" · ",1)[0]};
 });
 
-export default function KyongboAnnualAuditCase() {
-  const [asOf,setAsOf] = useState(catalog.checkedThrough);
-  const selected = stages.map(stage => stage.publishedOn && stage.publishedOn <= asOf ? stage : undefined);
+export const annualAuditCheckedThrough = catalog.checkedThrough;
+const annualAuditPath = "#changes-kb-annual-audit";
+export const completeAnnualAuditDate = stages.at(-1)?.publishedOn;
+
+export default function KyongboAnnualAuditCase({asOf}: {asOf: string | null}) {
+  const selected = stages.map(stage => asOf && stage.publishedOn && stage.publishedOn <= asOf ? stage : undefined);
   const [before,audit,business] = selected;
   const difference = before?.amount && audit?.amount ? compareAnnualAmounts(before.amount,audit.amount) : undefined;
   const businessMatches = audit?.amount && business?.amount && sameFiledWon(audit.amount,business.amount);
-  const approval = verifiedAnnualApproval("kb","2025",asOf);
+  const approval = asOf ? verifiedAnnualApproval("kb","2025",asOf) : undefined;
   return <section className="change-conflict" aria-labelledby="kb-annual-audit-heading">
     <div className="change-conflict-heading">
       <h3 id="kb-annual-audit-heading">2025년 결산 개별 당기순이익</h3>
-      <label>조회 기준일 <input type="date" value={asOf} onChange={event=>setAsOf(event.target.value)}/></label>
+      <label>조회 기준일 <input type="date" value={asOf ?? ""} max={annualAuditCheckedThrough} onChange={event => {
+        const date = event.target.value;
+        window.location.hash = date ? `${annualAuditPath}?asOf=${encodeURIComponent(date)}` : annualAuditPath;
+      }}/></label>
     </div>
-    <div className="change-conflict-table change-asset-table" role="region" aria-label="감사 전후와 사업보고서의 당기순이익" tabIndex={0}>
+    {!asOf && <p role="status">확인 범위 안의 조회 기준일을 입력하세요. <a href={annualAuditPath}>최근 확인 범위 보기</a></p>}
+    {asOf && <div className="change-conflict-table change-asset-table" role="region" aria-label="감사 전후와 사업보고서의 당기순이익" tabIndex={0}>
       <table>
         <thead><tr><th scope="col">공시 종류</th><th scope="col">공개일과 접수</th><th scope="col">공시의 당기순이익</th><th scope="col">공식 원문</th></tr></thead>
         <tbody>{stages.map(({receipt,label,unit},index) => {
@@ -42,7 +48,7 @@ export default function KyongboAnnualAuditCase() {
           </tr>;
         })}</tbody>
       </table>
-    </div>
+    </div>}
     <div className="change-asset-note" aria-live="polite">
       {difference && <p>{difference.sameAtThousandWon ? "두 공시의 수치는 천원 반올림 기준으로 일치합니다."
         : <>감사보고서 값에서 감사 전 공시 표시값을 원으로 환산해 빼면 <strong>{difference.displayedDifferenceWon.toLocaleString("ko-KR")}원</strong>입니다. 차이의 원인은 미확인입니다.</>}</p>}
