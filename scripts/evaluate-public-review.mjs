@@ -114,8 +114,8 @@ async function loadAnswerPath() {
     contents: `
       export {chatQuery, searchDisclosureLibrary} from "./src/disclosure-library";
       export {reviewDisclosureDecision} from "./src/disclosure-decisions";
-      export {collectedRevisionQuery, findRevisionEvidence, inquiryReviewMode, parseRevisionSnapshot} from "./src/revision-review";
-      export {revisionReviewReport} from "./src/revision-review-report";
+      export {collectedRevisionQuery, findInquiryFollowUpEvidence, findRevisionEvidence, inquiryReviewMode, parseRevisionSnapshot} from "./src/revision-review";
+      export {inquiryReceiptReport, revisionReviewReport} from "./src/revision-review-report";
     `,
     resolveDir: fileURLToPath(root),
   }, bundle: true, write: false, platform: 'node', format: 'esm'});
@@ -135,9 +135,11 @@ function revisionReportAnswer(engine, snapshot, {question, asOf, answer}) {
   const decision = engine.reviewDisclosureDecision(scope, engine.searchDisclosureLibrary(question));
   const query = engine.collectedRevisionQuery(scope, decision);
   const matches = query ? engine.findRevisionEvidence(snapshot, query) : [];
-  const state = !query ? 'different_answer_path' : matches.length === 1 ? 'evidence'
+  const reply = query?.inquiryReceipt ? engine.findInquiryFollowUpEvidence(snapshot, query) : undefined;
+  const state = !query ? 'different_answer_path' : reply || matches.length === 1 ? 'evidence'
     : matches.length > 1 ? 'choose_revision' : 'unconfirmed';
-  const report = state === 'evidence' ? engine.revisionReviewReport(matches[0], snapshot, {
+  const report = reply ? engine.inquiryReceiptReport(reply.item, reply.report, engine.inquiryReviewMode(question,true))
+    : matches.length === 1 ? engine.revisionReviewReport(matches[0], snapshot, {
     asOf:query.asOf, stale:false, inquiryMode:engine.inquiryReviewMode(question),
   }) : '';
   const unescape = text => text.replace(/\\([\\`*_{}[\]<>!~|&])/gu,'$1');
@@ -157,7 +159,7 @@ function revisionReportAnswer(engine, snapshot, {question, asOf, answer}) {
     const publishedOn = `${receipt.slice(0,4)}-${receipt.slice(4,6)}-${receipt.slice(6,8)}`;
     return (answer.forbiddenReceipts ?? []).includes(receipt) || asOf && publishedOn > asOf ? [receipt] : [];
   });
-  const choices = matches.map(item => item.receipt).sort();
+  const choices = reply ? [reply.report.receipt] : matches.map(item => item.receipt).sort();
   const failures = [];
   if (state !== answer.state || answer.choices && choices.join(',') !== [...answer.choices].sort().join(',')) failures.push('answer_revision_state');
   if (facts.includes(false)) failures.push('answer_fact');

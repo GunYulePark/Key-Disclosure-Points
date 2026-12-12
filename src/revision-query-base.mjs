@@ -1,4 +1,16 @@
 import {calendarDate, dateToken} from './disclosure-cutoff-base.mjs';
+import inquirySources from '../research/inquiry-followup-sources.json' with {type:'json'};
+
+const inquiryReceipts = new Map(inquirySources.cases.flatMap(item => item.reports.map(report => [report.receipt,report.company])));
+
+export function inquiryFollowUpIssuer(receipt) {
+  return inquiryReceipts.get(receipt);
+}
+
+export function acceptsInquiryFollowUpTopic(question) {
+  const topic = revisionFilingTopic(question);
+  return (!topic || topic === 'inquiry_reference') && !/배당\s*기준일|자기\s*주식\s*보고서/u.test(question);
+}
 
 const publishingAfter = /^\s*(?:(?:자|의)\s*)?(?:(?:가장\s*)?최근\s*|최신\s*|마지막\s*)?(?:정정(?:\s*(?:본|공시|접수))?|조회\s*공시|공시|접수|(?:영업\s*정지|신규\s*시설\s*투자(?:등)?)\s*(?:(?:향후\s*대책|영향|투자\s*(?:금액|기간))\s*)?(?:공시|정정))/u;
 const publishingBefore = /(?:정정|공시|접수)\s*일(?:자)?\s*(?:은|는|이|을|[:=])?\s*$/u;
@@ -44,8 +56,8 @@ export function revisionFilingTopic(question) {
   if (/보수\s*총액|임원(?:의)?\s*보수|1\s*인당\s*평균\s*보수/u.test(question)) return 'pay_total';
 }
 
-export function inquiryFollowUpIntent(question) {
-  if (revisionFilingTopic(question) !== 'inquiry_reference') return;
+export function inquiryFollowUpIntent(question, exactReceipt = false) {
+  if (!exactReceipt && revisionFilingTopic(question) !== 'inquiry_reference') return;
   const amount = /혐의\s*(?:발생\s*)?금액|공소(?:장)?\s*(?:기재\s*)?금액|공소장에\s*적힌.{0,12}금액/u.test(question);
   const report = amount || /실제\s*재\s*공시|후속\s*공시|확정\s*(?:공시|내용)|공소\s*제기|기소/u.test(question);
   const final = /최종\s*(?:심|결론|결과|판결)|법원.{0,10}판결|유죄|무죄|확정\s*(?:손실|피해)액|실제\s*(?:손실|피해)액/u.test(question);
@@ -64,7 +76,7 @@ export const revisionUnconfirmedLabels = {
   xbrl_metadata_values: 'XBRL의 세부 태그와 재무 수치 전후 값',
 };
 
-export function unsupportedRevisionClaims(question) {
+export function unsupportedRevisionClaims(question, exactInquiryReceipt = false) {
   const claims = [];
   if (/실제.{0,10}(?:준공|투자\s*완료)|(?:준공|투자\s*완료).{0,10}(?:완료일|실제)/u.test(question))
     claims.push('actual_investment_completion');
@@ -78,7 +90,7 @@ export function unsupportedRevisionClaims(question) {
     claims.push('business_actual_investment');
   if (revisionFilingTopic(question) === 'agm_vote_hours' && /공휴일|휴일/u.test(question))
     claims.push('agm_explicit_holidays');
-  const inquiry = inquiryFollowUpIntent(question);
+  const inquiry = inquiryFollowUpIntent(question, exactInquiryReceipt);
   if (inquiry?.report) claims.push('inquiry_actual_followup');
   if (inquiry?.final) claims.push('inquiry_final_result');
   if (revisionFilingTopic(question) === 'xbrl_metadata' && /태그|계정|재무\s*수치|금액|전후\s*값/u.test(question))

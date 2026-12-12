@@ -170,15 +170,13 @@ def build_corpus(snapshot, cache, refresh):
             result.append(chunk(item, "initial_date_notation", "initial_date_notation",
                                 source, revision, node, url, fragment))
         for report in item["evidence"].get("inquiryFollowUp", {}).get("reports", []):
-            if report["company"] != item["company"]:
-                continue
             receipt = report["receipt"]
             if not item["publishedOn"] < receipt_date(receipt) == report["publishedOn"] <= through:
                 raise ValueError("revision_search_followup_outside_coverage")
             for key, field in INQUIRY_FOLLOWUP_FIELDS.items():
                 source = report[key]
                 node, url, fragment = verify_source(source, receipt, cache, documents, refresh)
-                result.append(chunk({**item, "title": report["title"]}, field, "follow_up", source, receipt,
+                result.append(chunk({**item, "company": report["company"], "title": report["title"]}, field, "follow_up", source, receipt,
                                     node, url, fragment))
     if len({row["id"] for row in result}) != len(result):
         raise ValueError("duplicate_revision_search_chunk")

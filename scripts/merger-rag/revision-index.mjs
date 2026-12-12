@@ -6,8 +6,8 @@ import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, hasOutsideCorpusIssuer, kyongboReportingIssuer} from '../../src/disclosure-query-base.mjs';
-import {asksForLatestRevision, inquiryFollowUpIntent, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope,
-  unsupportedRevisionClaims} from '../../src/revision-query-base.mjs';
+import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer,
+  matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope, unsupportedRevisionClaims} from '../../src/revision-query-base.mjs';
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const followUpFields = new Set(['inquiry_followup','inquiry_followup_link','inquiry_followup_amount','inquiry_followup_amount_limit']);
@@ -29,6 +29,7 @@ const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(va
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 const receipt = value => typeof value === 'string' && /^\d{14}$/.test(value);
 const day = value => value.slice(0,8).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+const familyKey = row => [row.family,row.revisionOn,row.periodEnd,row.fiscalCycle].join('\0');
 
 function officialViewer(link, number) {
   try {
@@ -50,6 +51,7 @@ export function validateRevisionCorpus(corpus) {
       !Array.isArray(corpus.chunks) || !corpus.chunks.length || corpus.chunks.length > 1500) throw new Error(errors[0]);
   const ids = new Set();
   const lineage = new Map();
+  const replies = new Map();
   for (const row of corpus.chunks) {
     const issuer = object(row) && Object.hasOwn(issuers,row.company) && issuers[row.company];
     if (!issuer || Object.keys(row).some(key => !keys.has(key)) || !/^[a-f\d]{24}$/.test(row.id) || ids.has(row.id) ||
@@ -67,10 +69,23 @@ export function validateRevisionCorpus(corpus) {
         !text(row.title,230) || !text(row.text,1800) || typeof row.confirmedChange !== 'boolean' ||
         (row.rowUrl !== null && (!text(row.rowUrl,1300) || !row.rowUrl.startsWith(row.url + '#') ||
           !row.rowUrl.includes(':~:text=')))) throw new Error(errors[1]);
-    const family = [row.company,row.family,row.revisionOn,row.periodEnd,row.fiscalCycle].join('\0');
-    if (lineage.has(row.revision) && lineage.get(row.revision) !== family) throw new Error(errors[2]);
     ids.add(row.id);
-    lineage.set(row.revision,family);
+    if (row.role === 'follow_up') {
+      if (disclosureCompanyNames[inquiryFollowUpIssuer(row.receipt)] !== row.company) throw new Error(errors[1]);
+      const previous = replies.get(row.receipt);
+      if (previous && (previous.revision !== row.revision || previous.company !== row.company ||
+          previous.url !== row.url || previous.sha256 !== row.sha256 || familyKey(previous) !== familyKey(row))) throw new Error(errors[2]);
+      replies.set(row.receipt,row);
+    } else {
+      const previous = lineage.get(row.revision);
+      if (previous && (previous.company !== row.company || familyKey(previous) !== familyKey(row))) throw new Error(errors[2]);
+      lineage.set(row.revision,row);
+    }
+  }
+  for (const row of replies.values()) {
+    const anchor = lineage.get(row.revision);
+    if (!anchor || familyKey(anchor) !== familyKey(row) || row.company !== anchor.company &&
+        (row.company !== '종근당홀딩스' || anchor.company !== '경보제약')) throw new Error(errors[2]);
   }
   return corpus;
 }
@@ -78,15 +93,17 @@ export function validateRevisionCorpus(corpus) {
 const store = localPublicIndex('revision',validateRevisionCorpus,errors);
 export const revisionIndexFile = store.path;
 
-function requestFields(question, missingClaims) {
+function requestFields(question, missingClaims, inquiryReceipt) {
   const topic = revisionFilingTopic(question);
   if (topic === 'xbrl_metadata') return ['xbrl_metadata'];
-  if (topic === 'inquiry_reference') {
+  if (inquiryReceipt || topic === 'inquiry_reference') {
     const details = [];
-    if (/관련\s*공시(?:\s*(?:일자?|날짜|기재))?/u.test(question)) details.push('inquiry_reference');
-    if (/재\s*공시\s*예정일|예정된\s*재\s*공시일/u.test(question)) details.push('inquiry_schedule');
-    const followUp = inquiryFollowUpIntent(question);
-    if (followUp.report) details.push('inquiry_followup','inquiry_followup_link');
+    if (!inquiryReceipt) {
+      if (/관련\s*공시(?:\s*(?:일자?|날짜|기재))?/u.test(question)) details.push('inquiry_reference');
+      if (/재\s*공시\s*예정일|예정된\s*재\s*공시일/u.test(question)) details.push('inquiry_schedule');
+    }
+    const followUp = inquiryFollowUpIntent(question,Boolean(inquiryReceipt));
+    if (followUp.report || inquiryReceipt && !followUp.final) details.push('inquiry_followup','inquiry_followup_link');
     if (followUp.amount) details.push('inquiry_followup_amount','inquiry_followup_amount_limit');
     return details.length || missingClaims.length ? details : ['inquiry_reference'];
   }
@@ -145,13 +162,18 @@ function requestRoles(question, field) {
     ...(corrected ? ['corrected_body'] : [])];
 }
 
-function restrictRevisions(chunks, scope, question, asOf, requested) {
+function restrictRevisions(chunks, scope, question, asOf, requested, directIssuer, inquiryReceipt) {
   if (scope.invalidReportTitlePeriod) return [];
   const publication = revisionPublicationScope(question);
+  if (inquiryReceipt) {
+    if (scope.periodEnds.length || !acceptsInquiryFollowUpTopic(question)) return [];
+    return chunks.filter(row => row.role === 'follow_up' && row.receipt === inquiryReceipt && row.publishedOn <= asOf &&
+      (!scope.issuers.length || scope.issuers.includes(row.company)) && matchesRevisionPublication(row.publishedOn,publication));
+  }
   const topic = revisionFilingTopic(question);
   const followUp = requested.some(field => followUpFields.has(field));
   const eligible = chunks.filter(row => row.revisionOn <= asOf && row.publishedOn <= asOf &&
-    (row.role !== 'follow_up' || followUp) &&
+    (row.role !== 'follow_up' || followUp && directIssuer.get(row.revision) === row.company) &&
     (!scope.receipts.length || scope.receipts.includes(row.revision)) &&
     (!scope.issuers.length || scope.issuers.includes(row.company)) &&
     (!scope.periodEnds.length || row.periodEnd !== null &&
@@ -195,6 +217,7 @@ function chooseRows(ranking, rows, question, requested, byId) {
 export async function loadRevisionSearch(filename = revisionIndexFile) {
   const {corpus,fingerprint,close,forQuery} = await store.open(filename);
   const byId = new Map(corpus.chunks.map(chunk => [chunk.id,chunk]));
+  const directIssuer = new Map(corpus.chunks.filter(row => row.role !== 'follow_up').map(row => [row.revision,row.company]));
   return {close, fingerprint, async search(payload, {diagnostics = false} = {}) {
     if (!object(payload) || Object.keys(payload).some(key => !['question','asOf','issuer','snapshotFingerprint'].includes(key)) ||
         typeof payload.question !== 'string' || !text(payload.question.trim(),450) ||
@@ -219,9 +242,10 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
     if ((!scope.issuers.length && !scope.receipts.length) || hasOutsideCorpusIssuer(question)) {
       return {...summary,...empty,state:'out_of_scope'};
     }
-    const missingClaims = unsupportedRevisionClaims(question);
-    let requested = requestFields(question,missingClaims);
-    let matched = restrictRevisions(corpus.chunks,scope,question,asOf,requested);
+    const inquiryReceipt = scope.receipts.length === 1 && inquiryFollowUpIssuer(scope.receipts[0]) ? scope.receipts[0] : undefined;
+    const missingClaims = unsupportedRevisionClaims(question,Boolean(inquiryReceipt));
+    let requested = requestFields(question,missingClaims,inquiryReceipt);
+    let matched = restrictRevisions(corpus.chunks,scope,question,asOf,requested,directIssuer,inquiryReceipt);
     const versions = [...new Map(matched.map(row => [row.revision,
       {receipt:row.revision, publishedOn:row.revisionOn, company:row.company}])).values()];
     if (versions.length > 1) {
@@ -236,7 +260,7 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
         /정정\s*(?:표|사항|내용|내역|항목)|변경\s*(?:내용|내역|항목)|(?:무엇|어떤\s*항목).{0,8}바뀌/u.test(question)) {
       requested = [...new Set(matched.filter(row => row.role === 'correction_table').map(row => row.field))];
     }
-    const eligible = /정정\s*(?:표|사항).{0,12}만/u.test(question) && !/본문/u.test(question)
+    const eligible = !inquiryReceipt && /정정\s*(?:표|사항).{0,12}만/u.test(question) && !/본문/u.test(question)
       ? matched.filter(row => row.role === 'correction_table' && (!requested.length || requested.includes(row.field))) : matched;
     if (!eligible.length) return {...summary,...empty,state:'no_evidence'};
     const rank = await forQuery(question,asOf);

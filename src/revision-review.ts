@@ -1,6 +1,6 @@
 import type {chatQuery} from "./disclosure-library";
 import type {DisclosureDecision} from "./disclosure-decisions";
-import {asksForLatestRevision, inquiryFollowUpIntent, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
+import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
 import verifiedKindRows from "./revision-kind-rows.json";
 
 export type RevisionSource = {url: string; sha256: string; xpath: string; excerpt: string};
@@ -68,9 +68,9 @@ export function availableInquiryReports(item: FilingRevision, asOf?: string, inc
 
 export type InquiryReviewMode = "none" | "final" | "direct" | "amount" | "full";
 
-export function inquiryReviewMode(question: string): InquiryReviewMode {
-  const intent = inquiryFollowUpIntent(question);
-  return intent?.amount ? "amount" : intent?.report ? "direct" : intent?.final ? "final" : "none";
+export function inquiryReviewMode(question: string, exactReceipt = false): InquiryReviewMode {
+  const intent = inquiryFollowUpIntent(question, exactReceipt);
+  return intent?.amount ? "amount" : intent?.report ? "direct" : intent?.final ? "final" : exactReceipt ? "direct" : "none";
 }
 
 function inquiryReviewKey(item: FilingRevision) {
@@ -99,6 +99,7 @@ export type RevisionEvidenceQuery = RevisionReviewLocation & {
   agmVoteHours?: boolean; inquiryReference?: boolean; xbrlMetadata?: boolean; fiscalCycle?: string; companies?: FilingRevision["company"][];
   titlePeriodEnds?: string[]; invalidReportTitlePeriod?: boolean;
   publicationDates?: string[] | null; preferLatest?: boolean;
+  inquiryReceipt?: boolean; unrelatedInquiryTopic?: boolean;
 };
 
 const reportPeriods: Record<string, string> = {"사업": "12-31", "반기": "06-30", "1분기": "03-31", "3분기": "09-30"};
@@ -108,6 +109,13 @@ export function collectedRevisionQuery(scope: ReturnType<typeof chatQuery>, deci
   if (scope.correctionHistoryLookup || scope.externalCompanies.length || scope.receipts.length > 1 ||
       (cutoff.state !== "dated" && cutoff.state !== "none")) return;
   const filingTopic = revisionFilingTopic(cutoff.text);
+  const company = scope.correctionIssuer ?? (scope.companies.length === 1 ? scope.companies[0] : undefined);
+  const asOf = cutoff.state === "dated" ? cutoff.date : undefined;
+  if (inquiryFollowUpIssuer(scope.receipts[0])) {
+    return {receipt: scope.receipts[0], company, companies: company ? undefined : scope.companies,
+      publicationDates: revisionPublicationScope(cutoff.text), asOf, inquiryReceipt: true,
+      unrelatedInquiryTopic: Boolean(scope.titlePeriods.length || scope.periods.length || !acceptsInquiryFollowUpTopic(cutoff.text))};
+  }
   const payTotal = filingTopic === "pay_total";
   const businessPurpose = filingTopic === "business_purpose";
   const agmVoteHours = filingTopic === "agm_vote_hours";
@@ -121,7 +129,6 @@ export function collectedRevisionQuery(scope: ReturnType<typeof chatQuery>, deci
   if (!needsCollectedRevision || !(inquiryFollowUp || /정정표|정정본|정정\s*(?:공시|내역|이력|항목)|내용.{0,8}정정/u.test(cutoff.text) ||
       verifiedRevisionTopic && /정정/u.test(cutoff.text))) return;
 
-  const company = scope.correctionIssuer ?? (scope.companies.length === 1 ? scope.companies[0] : undefined);
   const reportPeriod = !scope.titlePeriods.length && scope.periods.length === 1 ? reportPeriods[scope.periods[0]] : undefined;
   const titlePeriodEnds = scope.titlePeriods.flatMap(period => period.periodEnd ? [period.periodEnd] : []);
   const invalidReportTitlePeriod = scope.titlePeriods.some(period => !period.periodEnd);
@@ -137,7 +144,7 @@ export function collectedRevisionQuery(scope: ReturnType<typeof chatQuery>, deci
       payTotal, businessPurpose, agmVoteHours, inquiryReference, xbrlMetadata, fiscalCycle,
       ...(agmVoteHours && !company && {companies: scope.companies}),
       publicationDates: revisionPublicationScope(cutoff.text), preferLatest: asksForLatestRevision(cutoff.text),
-      asOf: cutoff.state === "dated" ? cutoff.date : undefined};
+      asOf};
   }
 }
 
@@ -217,7 +224,7 @@ export function previousRevisionReviews(item: FilingRevision, family: FilingRevi
 }
 
 export function findRevisionEvidence(snapshot: RevisionSnapshot, query: RevisionEvidenceQuery) {
-  if (query.invalidReportTitlePeriod) return [];
+  if (query.inquiryReceipt || query.invalidReportTitlePeriod) return [];
   const matches = snapshot.items.filter(item => (!query.asOf || item.publishedOn <= query.asOf) &&
     (!query.company || item.company === query.company) && (!query.receipt || item.receipt === query.receipt) &&
     (!query.companies?.length || query.companies.includes(item.company)) &&
@@ -238,6 +245,18 @@ export function findRevisionEvidence(snapshot: RevisionSnapshot, query: Revision
     return matches.sort((a, b) => b.receipt.localeCompare(a.receipt)).slice(0, 1);
   }
   return matches;
+}
+
+export function findInquiryFollowUpEvidence(snapshot: RevisionSnapshot, query: RevisionEvidenceQuery) {
+  if (!query.inquiryReceipt || !query.receipt || query.unrelatedInquiryTopic) return;
+  const issuer = inquiryFollowUpIssuer(query.receipt);
+  if (!issuer) return;
+  const matches = snapshot.items.flatMap(item => availableInquiryReports(item, query.asOf ?? snapshot.through, true)
+    .filter(report => report.receipt === query.receipt && report.company === issuer && (!query.company || report.company === query.company) &&
+      (!query.companies?.length || query.companies.includes(report.company)) &&
+      (query.publicationDates === undefined || matchesRevisionPublication(report.publishedOn, query.publicationDates)))
+    .map(report => ({item, report})));
+  if (matches.length === 1) return matches[0];
 }
 
 export async function loadRevisionSnapshot(signal: AbortSignal) {

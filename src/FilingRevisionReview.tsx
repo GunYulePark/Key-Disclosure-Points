@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
-  type FilingRevision, type InquiryReviewMode, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
+  type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
 import KindReviewCandidates from "./KindReviewCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
@@ -125,6 +125,31 @@ function RevisionPublishedDate({item}: {item: FilingRevision}) {
     : <time dateTime={item.publishedOn}>{item.publishedOn}</time>;
 }
 
+function InquiryReportOriginals({report, showAmount}: {report: InquiryFollowUpReport; showAmount: boolean}) {
+  return <>
+    <p>공소 제기 사실 확인{showAmount && ` · 공소장 기재 혐의금액 ${report.amountWon.toLocaleString("ko-KR")}원`}</p>
+    <Original title="공소 제기 확인 원문" original={report.stage}/>
+    <Original title="같은 조회 요구에 답한 근거" original={report.confirmation}/>
+    <Original title="관련 공시의 접수 링크" original={report.related}/>
+    {showAmount && <>
+      <Original title="공소장 기재 혐의금액 원문" original={report.amount}/>
+      <Original title="금액 확정 여부에 관한 원문" original={report.amountNote}/>
+    </>}
+  </>;
+}
+
+export function InquiryReceiptEvidence({item, report, mode}: {item: FilingRevision; report: InquiryFollowUpReport; mode: InquiryReviewMode}) {
+  return <>
+    {mode !== "final" && <>
+      <p>{report.company === item.company ? "직접 제출" : "자회사 주요경영사항"} · <time dateTime={report.publishedOn}>{report.publishedOn}</time></p>
+      <p><a href={`https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${report.receipt}`} target="_blank" rel="noreferrer">
+        DART 접수 {report.receipt}</a></p>
+      <InquiryReportOriginals report={report} showAmount={mode === "amount"}/>
+    </>}
+    <p>법원 최종 판결·확정 손실액은 미확인입니다.</p>
+  </>;
+}
+
 export function RevisionEvidence({item, asOf, inquiryMode = "full"}: {item: FilingRevision; asOf?: string; inquiryMode?: InquiryReviewMode}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
@@ -221,15 +246,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full"}: {item: Fili
       {inquiryReports.length > 0 ? <ul className="change-tasks">{inquiryReports.map(report => <li key={report.receipt}>
         <h5>{revisionCompanyNames[report.company]} · {report.company === item.company ? "직접 제출" : "자회사 주요경영사항"}</h5>
         <p><time dateTime={report.publishedOn}>{report.publishedOn}</time> · {report.receipt} · {report.title}</p>
-        {report.company === item.company && <p>공소 제기 사실 확인{showAllegedAmount &&
-          ` · 공소장 기재 혐의금액 ${report.amountWon.toLocaleString("ko-KR")}원`}</p>}
-        <Original title="공소 제기 확인 원문" original={report.stage}/>
-        <Original title="같은 조회 요구에 답한 근거" original={report.confirmation}/>
-        <Original title="관련 공시의 접수 링크" original={report.related}/>
-        {report.company === item.company && showAllegedAmount && <>
-          <Original title="공소장 기재 혐의금액 원문" original={report.amount}/>
-          <Original title="금액 확정 여부에 관한 원문" original={report.amountNote}/>
-        </>}
+        <InquiryReportOriginals report={report} showAmount={report.company === item.company && showAllegedAmount}/>
       </li>)}</ul> : inquiryMode !== "final" && <p>조회 기준일까지 실제 후속 공시 접수는 미확인입니다.</p>}
       <p>법원 최종 판결·확정 손실액은 미확인입니다.</p>
     </section>}

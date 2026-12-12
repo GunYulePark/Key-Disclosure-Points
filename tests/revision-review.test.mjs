@@ -11,7 +11,7 @@ const {outputFiles} = await build({
 });
 const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection,
   revisionWorkState, saveRevisionNote, revisionReviewReport, matchingKindRevisionRow, previousRevisionReviews,
-  relatedRevisionVersions, revisionKindPublishedAt, availableInquiryReports} = await import(
+  relatedRevisionVersions, revisionKindPublishedAt, availableInquiryReports, findInquiryFollowUpEvidence, inquiryReceiptReport} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -162,6 +162,31 @@ test("a separately filed inquiry reply reopens the follow-up check without repla
   assert.equal(revisionNotes(storage,current).length,2);
   review.evidence.inquiryFollowUp.reports[0].stage.sha256 = "f".repeat(64);
   assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).inquiryPending,true);
+});
+
+test("an exact inquiry reply cites only its issuer's dated filing and withholds a merits outcome", () => {
+  const snapshot = report();
+  const item = snapshot.items[0];
+  Object.assign(item,{company:"kb",receipt:"20240729800789",publishedOn:"2024-07-29",periodEnd:null});
+  const kb = "20241227800787", hold = "20241227800836";
+  const reply = (company, receipt) => ({company,receipt,publishedOn:"2024-12-27",title:"후속 공시",amountWon:1000,
+    stage:proof(receipt),amount:proof(receipt),amountNote:proof(receipt),confirmation:proof(receipt),related:proof(receipt)});
+  item.evidence.inquiryFollowUp = {request:"20240327801542",reports:[reply("kb",kb),reply("hold",hold)]};
+  const query = {inquiryReceipt:true,receipt:hold,company:"hold",asOf:"2024-12-27",publicationDates:["--12-27"]};
+  const matched = findInquiryFollowUpEvidence(snapshot, query);
+  assert.equal(matched.report.receipt, hold);
+  assert.equal(findInquiryFollowUpEvidence(snapshot,{...query,company:"kb"}), undefined);
+  assert.equal(findInquiryFollowUpEvidence(snapshot,{...query,asOf:"2024-12-26"}), undefined);
+  assert.equal(findInquiryFollowUpEvidence(snapshot,{...query,publicationDates:["2024-07-29"]}), undefined);
+  const answer = inquiryReceiptReport(matched.item,matched.report,"amount");
+  assert.match(answer,/자회사 주요경영사항/u);
+  assert.match(answer,/1,000원/u);
+  assert.ok(answer.includes(proof(hold).url));
+  assert.ok(!answer.includes(proof(kb).url));
+  assert.ok(!answer.includes(item.receipt));
+  const final = inquiryReceiptReport(matched.item,matched.report,"final");
+  assert.match(final,/법원 최종 판결·확정 손실액 · 미확인/u);
+  assert.doesNotMatch(final,/1,000원|https:\/\//u);
 });
 
 test("a correction answer scopes the original evidence to the report period and visible receipt", () => {

@@ -1,5 +1,5 @@
 import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
-  type FilingRevision, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
+  type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
 
 function plain(value: string) {
@@ -25,6 +25,23 @@ function source(label: string, original?: RevisionSource | null) {
 function memoBlock(memo: string) {
   const fence = "~".repeat(Math.max(3, ...(memo.match(/~+/gu) ?? []).map(run => run.length + 1)));
   return [fence, memo, fence];
+}
+
+function inquiryReportLines(item: FilingRevision, report: InquiryFollowUpReport, includeAmount: boolean) {
+  return [
+    `- ${revisionCompanyNames[report.company]} · ${report.company === item.company ? "직접 제출" : "자회사 주요경영사항"} · ${report.publishedOn} · ${report.receipt}`,
+    ...source("공소 제기 확인 원문", report.stage), ...source("같은 조회 요구에 답한 근거", report.confirmation),
+    ...source("관련 공시의 접수 링크", report.related),
+    ...(includeAmount ? [`- 공소장 기재 혐의금액 · ${report.amountWon.toLocaleString("ko-KR")}원`,
+      ...source("혐의금액 원문", report.amount), ...source("금액 확정 여부에 관한 원문", report.amountNote)] : []),
+  ];
+}
+
+const unconfirmedInquiryResult = "- 법원 최종 판결·확정 손실액 · 미확인";
+
+export function inquiryReceiptReport(item: FilingRevision, report: InquiryFollowUpReport, mode: InquiryReviewMode) {
+  return [`# ${revisionCompanyNames[report.company]} ${plain(report.title)}`, "",
+    ...(mode === "final" ? [] : inquiryReportLines(item, report, mode === "amount")), unconfirmedInquiryResult, ""].join("\n");
 }
 
 export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSnapshot,
@@ -112,14 +129,10 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     if (followups.length) {
       if (inquiryMode === "full" && !historical) report.push(`- 후속 원문 검토 · ${work.inquiryPending ? "검토 필요" : "원문 대조 완료"}`);
       for (const next of followups) {
-        report.push(`- ${revisionCompanyNames[next.company]} · ${next.company === item.company ? "직접 제출" : "자회사 주요경영사항"} · ${next.publishedOn} · ${next.receipt}`,
-          ...source("공소 제기 확인 원문", next.stage), ...source("같은 조회 요구에 답한 근거", next.confirmation),
-          ...source("관련 공시의 접수 링크", next.related));
-        if (next.company === item.company && (inquiryMode === "full" || inquiryMode === "amount")) report.push(`- 공소장 기재 혐의금액 · ${next.amountWon.toLocaleString("ko-KR")}원`,
-          ...source("혐의금액 원문", next.amount), ...source("금액 확정 여부에 관한 원문", next.amountNote));
+        report.push(...inquiryReportLines(item, next, next.company === item.company && (inquiryMode === "full" || inquiryMode === "amount")));
       }
     } else if (inquiryMode !== "final") report.push("- 실제 후속 공시 접수 · 미확인");
-    report.push("- 법원 최종 판결·확정 손실액 · 미확인", "");
+    report.push(unconfirmedInquiryResult, "");
   }
   if (includeNote && note) {
     report.push("## 이 근거의 검토 기록", "", `- 저장 시각 · ${note.savedAt}`, `- 기록 상태 · ${reviewFilterNames[note.outcome]}`);
