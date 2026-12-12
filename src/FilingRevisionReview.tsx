@@ -10,6 +10,7 @@ import CorrectionConflictReview from "./CorrectionConflictReview";
 import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboInstitutionForRevision,
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
+import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
 import "./filing-revision-review.css";
 
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
@@ -172,6 +173,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
   const suspensionFollowUp = showLaterEvidence && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
   const courtStatus = showLaterEvidence ? kyongboCourtForRevision(item.receipt, asOf) : [];
   const courtNotices = showLaterEvidence ? kyongboInstitutionForRevision(item.receipt, asOf) : [];
+  const fundingFollowUp = showLaterEvidence ? kyongboFundingForRevision(item.receipt,asOf) : [];
   const trading = showLaterEvidence && item.company === "kb" ? kyongboTradingForRevision(item.receipt,asOf) : [];
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
@@ -297,6 +299,16 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
           note:{label:"원문 발췌",text:row.source.excerpt},links:[{label:"기관 안내 원문 열기",url:row.source.url}]}}/>
       </div>))}
       {courtStatus.length === 0 && <p>항소심 본안 결과는 미확인입니다.</p>}
+    </section>}
+    {fundingFollowUp.length > 0 && <section className="revision-unavailable" aria-label="시설투자와 정책자금 후속 근거">
+      <h4>시설투자와 정책자금 후속 근거</h4>
+      {fundingFollowUp.map(entry => <div key={entry.key}>
+        <time dateTime={entry.publishedOn}>{entry.publishedOn}</time>
+        {entry.rows.map(row => <div key={row.source.url}><p>{row.text}</p>
+          <EvidenceToggle label={row.label + " 원문"} preview={{title:row.label,location:row.source.xpath,
+            note:{label:"원문 발췌",text:row.source.excerpt},links:[{label:"원문 열기",url:row.source.url}]}}/>
+        </div>)}
+      </div>)}
     </section>}
     {inquiry && inquiryMode !== "none" && <section className="revision-unavailable" aria-label="조회공시의 별도 후속 접수">
       <h4>{inquiryMode === "final" ? "조회 사안의 최종 결과" : "조회공시의 별도 후속 접수"}</h4>

@@ -176,7 +176,8 @@ test("the sanction follow-up reopens a completed note after the later filing is 
   const prior = {...snapshot,through:"2026-11-15"};
   const storage = memoryStorage();
   const note = saveRevisionNote(storage,item,prior,"confirmed","기존 메모","2026-11-15T00:00:00Z");
-  assert.equal(revisionWorkState(item,prior,[note],false).followUpKey,undefined);
+  assert.match(revisionWorkState(item,prior,[note],false).followUpKey,/notice:kpa-2026-10-12:/u);
+  assert.equal(revisionWorkState(item,prior,[note],false).followUpPending,false);
   assert.equal(revisionWorkState(item,snapshot,[note],false).followUpPending,true);
   const updated = saveRevisionNote(storage,item,snapshot,"confirmed","후속 확인","2026-11-16T06:00:00Z");
   assert.match(updated.followUpKey,/^periodic:20261116001891:/u);
@@ -193,6 +194,43 @@ test("the sanction follow-up reopens a completed note after the later filing is 
   assert.equal(notes.length,2);
   assert.equal(notes[1].memo,"기존 메모");
   assert.equal(revisionWorkState(item,snapshot,notes,false).followUpPending,false);
+});
+
+test("each institution notice reopens an earlier review of the same correction", () => {
+  const snapshot = report();
+  const item = snapshot.items[0];
+  Object.assign(item,{company:"hold",receipt:"20260930800443",publishedOn:"2026-09-30",periodEnd:null});
+  const storage = memoryStorage();
+  const initial = {...snapshot,through:"2026-10-05"};
+  const courtNotice = {...snapshot,through:"2026-10-06"};
+  const docketNotice = {...snapshot,through:"2026-10-12"};
+  const first = saveRevisionNote(storage,item,initial,"confirmed","송달일 확인","2026-10-05T01:00:00Z");
+  assert.equal(first.followUpKey,undefined);
+  assert.equal(revisionWorkState(item,courtNotice,[first],false).followUpPending,true);
+  const checked = saveRevisionNote(storage,item,courtNotice,"confirmed","결정일 확인","2026-10-06T03:00:00Z");
+  assert.match(checked.followUpKey,/notice:kha-2026-10-06:/u);
+  assert.doesNotMatch(checked.followUpKey,/kpa/u);
+  assert.equal(revisionWorkState(item,docketNotice,[checked,first],false).followUpPending,true);
+  assert.doesNotMatch(revisionReviewReport(item,courtNotice,{stale:false}),/2026누331/u);
+  assert.match(revisionReviewReport(item,docketNotice,{stale:false}),/2026누331/u);
+});
+
+test("a facility review exports later funding evidence only within the checked period", () => {
+  const snapshot = report();
+  const item = snapshot.items[0];
+  Object.assign(item,{company:"kb",receipt:"20260202800827",publishedOn:"2026-02-02",periodEnd:null});
+  const before = {...snapshot,through:"2026-08-27"};
+  const after = {...snapshot,through:"2026-08-28"};
+  const storage = memoryStorage();
+  const first = saveRevisionNote(storage,item,before,"confirmed","반기 투자계획 확인","2026-08-27T00:00:00Z");
+  assert.match(first.followUpKey,/20260814003323/u);
+  assert.equal(revisionWorkState(item,before,[first],false).followUpPending,false);
+  assert.equal(revisionWorkState(item,after,[first],false).followUpPending,true);
+  assert.doesNotMatch(revisionReviewReport(item,before,{stale:false}),/406억원/u);
+  const current = revisionReviewReport(item,after,{stale:false});
+  assert.match(current,/406억원/u);
+  assert.match(current,/실제 대출 실행액은 미확인/u);
+  assert.doesNotMatch(current,/20261116001891/u);
 });
 
 test("partial Holdings evidence can close its follow-up without confirming the correction", () => {

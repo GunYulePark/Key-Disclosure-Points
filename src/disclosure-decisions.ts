@@ -27,6 +27,7 @@ import {kyongboCourtDetails, kyongboCourtTimeline, kyongboInstitutionDetails, ky
   kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
 import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
+import {kyongboFacilityFundingDetails} from "./kyongbo-facility-funding";
 import {publicEventCheckedThrough, publicEventDetails} from "./public-event-review";
 
 export type DisclosureDecision = {
@@ -290,6 +291,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.kyongboFunding) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+    const details = kyongboFacilityFundingDetails(query.cutoff.text,query.companies,query.receipts,query.knowledgeDate ?? publicEventCheckedThrough);
+    return {title:details.some(row => row.source) ? "경보제약 · 공장 투자계획과 정책자금" : "미확인 · 정책자금 근거",
+      level:"review",evidenceIds:[],details};
+  }
   if (query.meetingNotice) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     const result = meetingNoticeDetails(query.meetingNotice,query.externalCompanies.length ? [] : query.companies,

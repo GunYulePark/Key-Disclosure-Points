@@ -4,6 +4,18 @@
 
 2026년 12월 9일 기준으로 기존 사이트의 개발 챗봇에 일반 주권상장법인의 합병 검토를 추가했다. 12월 1~9일 이사회 결의를 대상으로 공정가액, 이사회 의견서, 외부평가와 완전자회사 예외, 계열 거래의 이해관계, 주식매수청구 자료를 찾는다. 조건은 사용자가 입력한다. 12월 8일과 9일에는 같은 질문으로 다른 규정 판본을 확인할 수 있다.
 
+## 경보제약의 시설투자와 금융위 정책자금
+
+금융위의 8월 28일 홈페이지 게시와 첨부 보도자료 1쪽의 8월 27일 배포 표기를 확인했다. PDF 12쪽과 HTML의 같은 회사 문단에는 정책자금 지원 승인, 200억원의 대출 신청, 406억원의 전체 공장 투자금액 표기가 나온다. 회사는 기존 설정의 85,460,000,000원을 2026년 2월 2일에 96,000,000,000원으로 바꿨고, 반기와 3분기보고서에 960억원 계획을 유지했다. 406억원이 960억원을 대체하는지와 두 금액이 각각 포함한 비용은 미확인이다. 실제 대출의 금리·실행액·실행일과 투자 집행·준공은 미확인이다. [금융위 보도자료](https://www.fsc.go.kr/no010101/87609) · [회사 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800827) · [3분기 공시](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001891)
+
+회사 공시 네 건의 접수·본문·해시와 공식 자료의 두 PDF 쪽을 검증했다. Brave에서 금융위와 반기보고서의 해당 문단으로 이동했다. 공개일을 앞뒤로 바꿔 근거의 최초 표시를 확인했다. 고정 12문항은 0/12에서 12/12였고, 사실 19/19, 주 인용 10/10, 외부 모델 호출 0건이다. 새 자료는 해당 정정 검토의 후속 근거와 확인 상태에 반영한다.
+
+```powershell
+python -X utf8 scripts/check_kyongbo_facility_funding.py --cache .local/kb-funding --refresh
+node scripts/evaluate-public-review.mjs .local/six-hour-qa-2026-12-13/kb-funding/frozen.json 4188
+node scripts/evaluate-public-review.mjs .local/six-hour-qa-2026-12-13/kb-funding/exact-frozen.json 4188
+```
+
 ## 경보제약의 기관 안내와 공시 날짜 대조
 
 건강보험심사평가원은 2025년 6월 20일 잠정 집행정지에 따른 급여중지 해제와 대전지방법원 `2025아1293`을 안내했다. 2026년 9월 30일 경보제약의 정정 공시는 항소심 결정문을 받은 날을 기재했다. 대한병원협회는 10월 6일 대전고등법원의 9월 29일 인용을, 대한약사회는 10월 12일 본안 사건번호 `2026누331`과 적용 22품목을 안내했다. 회사 공시가 보고한 허가취소 23개 품목과 범위를 구분한다. 본안 판결과 실제 효력정지 종료일은 미확인이다. [심사평가원 안내](https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&brdScnBltNo=4&brdBltNo=11569&pageIndex=1&pageIndex2=1) · [회사 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000336) · [병원협회 안내](https://www.kha.or.kr/kha_home/notice_list.do?articleNo=47617&mode=view) · [약사회 안내](https://kpanet.or.kr/board.cm?boardSeq=227171&menuCd=1002010000&tabYn=Y)

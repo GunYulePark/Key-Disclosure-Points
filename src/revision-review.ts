@@ -1,7 +1,8 @@
 import type {chatQuery} from "./disclosure-library";
 import type {DisclosureDecision} from "./disclosure-decisions";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboCourtForRevision, latestKyongboSuspension} from "./kyongbo-suspension-status";
+import {kyongboCourtForRevision, kyongboInstitutionForRevision, latestKyongboSuspension} from "./kyongbo-suspension-status";
+import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
 import verifiedKindRows from "./revision-kind-rows.json";
@@ -85,9 +86,13 @@ function followUpReviewKey(item: FilingRevision, through: string) {
   }
   const suspension = item.company === "kb" && latestKyongboSuspension(item.receipt, through);
   const court = kyongboCourtForRevision(item.receipt, through);
-  if (suspension || court.length) return "periodic:" + [
+  const notices = kyongboInstitutionForRevision(item.receipt,through);
+  const funding = kyongboFundingForRevision(item.receipt,through);
+  if (suspension || court.length || notices.length || funding.length) return "periodic:" + [
     ...(suspension ? [`${suspension.receipt}:${suspension.sha256}`] : []),
     ...court.map(row => `${row.receipt}:${row.source.sha256}`),
+    ...notices.map(notice => `notice:${notice.id}:${notice.contentSha256}`),
+    ...funding.map(entry => entry.key),
   ].join("|");
   const conflicts = revisionConflictEvidence(item, through);
   const periodSources = new Set(conflicts?.correctionComparisons?.flatMap(entry => entry.corroboration.flatMap(source =>

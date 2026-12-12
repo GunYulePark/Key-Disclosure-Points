@@ -4,6 +4,7 @@ import {revisionConflictEvidence} from "./correction-conflict";
 import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboInstitutionForRevision,
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
+import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
 
 function plain(value: string) {
   return value.replace(/\s+/gu, " ").replace(/[\\`*_{}[\]<>!~|&]/gu, char => `\\${char}`).trim();
@@ -159,6 +160,14 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       for (const row of notice.rows) report.push(`- ${row.text}`, ...source(row.source.label,row.source));
     }
     report.push("- 항소심 본안 결과와 실제 종료일 · 미확인", "");
+  }
+  const fundingFollowUp = inquiryMode === "full" ? kyongboFundingForRevision(item.receipt,cutoff) : [];
+  if (fundingFollowUp.length) {
+    report.push("## 시설투자와 정책자금 후속 근거", "", "- 금융위 근거의 SHA-256은 동일 내용으로 확인한 보도자료 PDF의 지문입니다.");
+    for (const entry of fundingFollowUp) {
+      for (const row of entry.rows) report.push(`- ${entry.publishedOn} 공개 · ${row.text}`, ...source(row.label,row.source));
+    }
+    report.push("");
   }
   if (evidence.changes.some(change => change.scope === "inquiry_reference") && inquiryMode !== "none") {
     report.push(inquiryMode === "final" ? "## 조회 사안의 최종 결과" : "## 조회공시의 별도 후속 접수", "");

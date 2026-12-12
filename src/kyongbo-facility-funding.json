@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "company": "kb",
+  "agency": {
+    "publishedOn": "2026-08-28",
+    "decidedOn": "2026-08-27",
+    "pdf": {
+      "url": "https://www.fsc.go.kr/comm/getFile?fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=87609",
+      "sha256": "f53e3f8394f34cd31bb9cafa7c792a9f02aae528e990954d7ccf948a20fcb1e9",
+      "distributionPage": 1,
+      "companyPage": 12
+    },
+    "proofs": {
+      "request": {
+        "label": "금융위 · 경보제약 대출 신청",
+        "url": "https://www.fsc.go.kr/no010101/87609#:~:text=200%EC%96%B5%EC%9B%90%EC%9D%98%20%EB%8C%80%EC%B6%9C%EC%9D%84%20%EC%8B%A0%EC%B2%AD%ED%95%98%EC%98%80%EB%8B%A4.",
+        "xpath": "/html/body/div/main/div/div[3]/div/div[2]/div[1]/p[153]",
+        "excerpt": "기금에 200억원의 대출을 신청하였다."
+      },
+      "scope": {
+        "label": "금융위 · 보도자료에 적힌 공장 투자금액",
+        "url": "https://www.fsc.go.kr/no010101/87609#:~:text=%EC%A0%84%EC%B2%B4%20%EA%B3%B5%EC%9E%A5%20%ED%88%AC%EC%9E%90%EA%B8%88%EC%95%A1%20406%EC%96%B5%EC%9B%90",
+        "xpath": "/html/body/div/main/div/div[3]/div/div[2]/div[1]/p[153]",
+        "excerpt": "전체 공장 투자금액 406억원"
+      },
+      "approval": {
+        "label": "금융위 · 경보제약 자금지원 승인",
+        "url": "https://www.fsc.go.kr/no010101/87609#:~:text=%EB%8C%80%ED%95%9C%20%EC%9E%90%EA%B8%88%EC%A7%80%EC%9B%90%EC%9D%84%20%EC%8A%B9%EC%9D%B8%ED%95%98%EC%98%80%EB%8B%A4.%20%EA%B2%BD%EB%B3%B4%EC%A0%9C%EC%95%BD%EC%9D%80",
+        "xpath": "/html/body/div/main/div/div[3]/div/div[2]/div[1]/p[153]",
+        "excerpt": "㈜경보제약에 대한 자금지원을 승인하였다."
+      },
+      "meeting": {
+        "label": "금융위 · 기금운용심의회 개최일",
+        "url": "https://www.fsc.go.kr/no010101/87609#:~:text=%6026.8.27%EC%9D%BC%20%EA%B0%9C%EC%B5%9C%EB%90%9C%20%EA%B5%AD%EB%AF%BC%EC%84%B1%EC%9E%A5%ED%8E%80%EB%93%9C",
+        "xpath": "/html/body/div/main/div/div[3]/div/div[2]/div[1]/p[6]",
+        "excerpt": "26.8.27일 개최된 국민성장펀드 기금운용심의회"
+      }
+    }
+  },
+  "plans": [
+    {
+      "receipt": "20260814003323",
+      "publishedOn": "2026-08-14",
+      "periodEnd": "2026-06-30",
+      "title": "반기보고서",
+      "source": {
+        "label": "DART 경보제약 반기보고서 · 투자 계획",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=12&offset=77538&length=36913&dtd=dart4.xsd#:~:text=960%EC%96%B5%EC%9B%90%20%ED%88%AC%EC%9E%90%EB%A5%BC%20%EA%B3%84%ED%9A%8D%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "xpath": "/html/body/p[18]",
+        "excerpt": "공장 건설을 위해 '26년까지 960억원 투자를 계획하고 있습니다.",
+        "sha256": "b475804bd40d5ecae9f691b4495746ba29df214d7fa1ee87b6443a766a4d6596"
+      }
+    },
+    {
+      "receipt": "20261116001891",
+      "publishedOn": "2026-11-16",
+      "periodEnd": "2026-09-30",
+      "title": "3분기보고서",
+      "source": {
+        "label": "DART 경보제약 3분기보고서 · 투자 계획",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=12&offset=71206&length=36632&dtd=dart4.xsd#:~:text=960%EC%96%B5%EC%9B%90%20%ED%88%AC%EC%9E%90%EB%A5%BC%20%EA%B3%84%ED%9A%8D%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "xpath": "/html/body/p[18]",
+        "excerpt": "공장 건설을 위해 '26년까지 960억원 투자를 계획하고 있습니다.",
+        "sha256": "b64a91b31be70657d40e7dd1ee73f042599945b9931cd02224391068d1888cab"
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "receipt": "20240814803549",
+      "publishedOn": "2024-08-14",
+      "title": "신규시설투자 최초본",
+      "amount": "854.6억원",
+      "source": {
+        "label": "DART 경보제약 신규시설투자 최초본 · 투자금액 본문",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240814803549&dcmNo=10075618&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EA%B8%88%EC%95%A1%28%EC%9B%90%29-,85%2C460%2C000%2C000",
+        "xpath": "/html/body/div/div/table/tbody/tr[3]",
+        "excerpt": "투자금액(원) 85,460,000,000",
+        "sha256": "243b45e159a1a7f22fb8bb1bc3cd87dbe0a9d8330a29aabadb527ec615318459"
+      }
+    },
+    {
+      "receipt": "20260202800827",
+      "publishedOn": "2026-02-02",
+      "title": "신규시설투자 정정본",
+      "amount": "960억원",
+      "source": {
+        "label": "DART 경보제약 신규시설투자 정정본 · 투자금액 본문",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202800827&dcmNo=10991189&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EA%B8%88%EC%95%A1%28%EC%9B%90%29-,96%2C000%2C000%2C000",
+        "xpath": "/html/body/div/div/table/tbody/tr[3]",
+        "excerpt": "투자금액(원) 96,000,000,000",
+        "sha256": "b0b122d80520178645c1c3eb63937a4df65fae61821a38670b3730637e5f4cc0"
+      }
+    }
+  ]
+}
