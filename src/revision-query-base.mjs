@@ -1,5 +1,6 @@
 import {calendarDate, dateToken} from './disclosure-cutoff-base.mjs';
 import inquirySources from '../research/inquiry-followup-sources.json' with {type:'json'};
+import kyongboSuspensionReport from './kyongbo-suspension-status.json' with {type:'json'};
 
 const inquiryReceipts = new Map(inquirySources.cases.flatMap(item => item.reports.map(report => [report.receipt,report.company])));
 
@@ -10,6 +11,21 @@ export function inquiryFollowUpIssuer(receipt) {
 export function acceptsInquiryFollowUpTopic(question) {
   const topic = revisionFilingTopic(question);
   return (!topic || topic === 'inquiry_reference') && !/배당\s*기준일|자기\s*주식\s*보고서/u.test(question);
+}
+
+export function kyongboSuspensionLookup(text) {
+  const exact = text.includes(kyongboSuspensionReport.receipt);
+  const event = /영업\s*정지|품목\s*허가\s*취소/u.test(text) || exact;
+  if (!event || !/항소|집행\s*정지/u.test(text) || !exact &&
+      !/3\s*분기|분기\s*보고서|후속\s*(?:공시|보고서|상태)|현재|진행\s*(?:중|상태)|계류/u.test(text)) return;
+  const order = /결정\s*(?:일|날짜)|받은\s*날|수령\s*(?:일|날짜)|언제\s*(?:받|결정)/u.test(text);
+  const progress = /진행|계류|현황|상태|어디까지|품목\s*(?:별|수)/u.test(text);
+  const final = /최종|확정\s*판결|종료\s*(?:일|날짜)|승소|패소/u.test(text);
+  const onlyFinal = final && /만\s*(?:보여|확인|알려)|결과만|판결만/u.test(text) && !order && !progress;
+  const service = /송달|결정문.{0,7}(?:확인|받은)/u.test(text);
+  const reportText = service ? text.replace(/(?:2026[-./]09[-./]30|(?:2026\s*년\s*)?9\s*월(?:\s*30\s*일)?)\s*(?:자\s*)?(?:영업\s*정지\s*)?정정(?=\s*(?:의\s*)?결정문)/gu, '정정') : text;
+  return {order:order || !progress && !onlyFinal, progress:progress || !order && !onlyFinal,
+    service, publicationDates:revisionPublicationScope(reportText)};
 }
 
 const publishingAfter = /^\s*(?:(?:자|의)\s*)?(?:(?:가장\s*)?최근\s*|최신\s*|마지막\s*)?(?:정정(?:\s*(?:본|공시|접수))?|조회\s*공시|공시|접수|(?:영업\s*정지|신규\s*시설\s*투자(?:등)?)\s*(?:(?:향후\s*대책|영향|투자\s*(?:금액|기간))\s*)?(?:공시|정정))/u;

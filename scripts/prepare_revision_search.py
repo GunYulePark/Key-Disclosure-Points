@@ -5,11 +5,14 @@ import argparse
 from datetime import date
 from hashlib import sha256
 import json
+import re
 from urllib.parse import parse_qs, urldefrag, urlsplit
 
 from check_rag_parsing import local_path
-from collector import COMPANIES, fetch, write_json
+from collector import COMPANIES, ROOT, decode, fetch, write_json
+from dart_sections import nodes, viewer_url
 from disclosure_revision_review import BUSINESS_PURPOSE_FIELD, PAY_TOTAL_FIELD, parse_html, row_cells, words
+from treasury_attachment_review import report_url
 from treasury_holdings import compact
 
 STOCK_CODES = {"ckd": "185750", "hold": "001630", "kb": "214390"}
@@ -28,9 +31,11 @@ FIELDS = {
 }
 ROLES = {"previous_body": "직전 공시 본문", "corrected_body": "정정 공시 본문", "correction_table": "정정사항",
          "related_date": "정정 관련 공시 제출일", "planned_end": "투자 종료 예정일", "initial_date_notation": "최초제출일 원문 표기",
-         "correction_note": "정정신고 설명", "follow_up": "별도 후속 공시"}
+         "correction_note": "정정신고 설명", "follow_up": "별도 후속 공시", "periodic_status": "후속 분기보고서 제재 현황"}
 INQUIRY_FOLLOWUP_FIELDS = {"stage": "inquiry_followup", "confirmation": "inquiry_followup_link",
                            "amount": "inquiry_followup_amount", "amountNote": "inquiry_followup_amount_limit"}
+SUSPENSION_FIELDS = {"order": "suspension_order", "groupThirteen": "suspension_group_13", "groupTen": "suspension_group_10"}
+SUSPENSION_SOURCE = ROOT / "src/kyongbo-suspension-status.json"
 
 
 def field_key(change):
@@ -71,6 +76,35 @@ def verify_source(source, expected_receipt, cache, documents, refresh):
     return rows[0], url, fragment
 
 
+def load_suspension_status():
+    filing = json.loads(SUSPENSION_SOURCE.read_text(encoding="utf-8"))
+    if (filing["company"] != "kb" or filing["publishedOn"] != receipt_date(filing["receipt"]) or
+            receipt_date(filing["anchorReceipt"]) >= filing["publishedOn"] or filing["periodEnd"] != "2026-09-30" or
+            not re.fullmatch(r"[a-f0-9]{64}", filing["sha256"]) or set(filing["rows"]) != SUSPENSION_FIELDS.keys() or
+            len({urldefrag(row["url"])[0] for row in filing["rows"].values()}) != 1):
+        raise ValueError("invalid_suspension_status_source")
+    return filing
+
+
+def restore_suspension_status(snapshot, request, cache):
+    filing = load_suspension_status()
+    if snapshot["through"] < filing["publishedOn"] or not any(
+            item["receipt"] == filing["anchorReceipt"] and item["company"] == filing["company"] for item in snapshot["items"]):
+        return
+    cached = cache / (filing["sha256"] + ".html")
+    if cached.is_file() and sha256(cached.read_bytes()).hexdigest() == filing["sha256"]:
+        return
+    main = request(report_url(filing["receipt"]))
+    title = parse_html(main).xpath("//title")
+    expected = f"{COMPANIES[filing['company']][0]}/분기보고서/{filing['publishedOn'].replace('-', '.')}"
+    official = [viewer_url(node) for node in nodes(decode(main)) if node["text"] == "3. 제재 등과 관련된 사항"]
+    target = urldefrag(filing["rows"]["order"]["url"])[0]
+    if len(title) != 1 or words(title[0]) != expected or official != [target]:
+        raise ValueError("suspension_status_section_unverified")
+    if sha256(request(target)).hexdigest() != filing["sha256"]:
+        raise ValueError("suspension_status_original_changed")
+
+
 def table_parts(node, change):
     cells = row_cells(node)
     if (len(cells) < 3 or compact(cells[0]) != compact(change["field"]) or
@@ -86,7 +120,7 @@ def chunk(item, field, role, source, receipt, node, url, fragment, change=None):
         if compact(source["excerpt"]) not in compact(words(node)):
             raise ValueError("revision_search_inquiry_excerpt_mismatch")
         lines = (source["excerpt"],)
-    elif role == "follow_up":
+    elif role in {"follow_up", "periodic_status"}:
         actual = compact(words(node))
         if any(compact(part) not in actual for part in source["excerpt"].split(" | ")):
             raise ValueError("revision_search_followup_excerpt_mismatch")
@@ -123,6 +157,7 @@ def build_corpus(snapshot, cache, refresh):
         cache.mkdir(parents=True, exist_ok=True)
     documents, result = {}, []
     through = date.fromisoformat(snapshot["through"]).isoformat()
+    suspension = load_suspension_status()
     for item in snapshot["items"]:
         revision = item["receipt"]
         if item["publishedOn"] != receipt_date(revision) or item["publishedOn"] > through:
@@ -178,6 +213,15 @@ def build_corpus(snapshot, cache, refresh):
                 node, url, fragment = verify_source(source, receipt, cache, documents, refresh)
                 result.append(chunk({**item, "company": report["company"], "title": report["title"]}, field, "follow_up", source, receipt,
                                     node, url, fragment))
+        if item["receipt"] == suspension["anchorReceipt"] and item["company"] == suspension["company"] and suspension["publishedOn"] <= through:
+            if not any(change.get("scope") == "business_suspension" for change in item["evidence"]["changes"]):
+                raise ValueError("suspension_status_anchor_unverified")
+            receipt = suspension["receipt"]
+            for key, field in SUSPENSION_FIELDS.items():
+                source = {**suspension["rows"][key], "sha256": suspension["sha256"]}
+                node, url, fragment = verify_source(source, receipt, cache, documents, refresh)
+                result.append(chunk({**item, "title": "2026년 3분기보고서", "periodEnd": suspension["periodEnd"]},
+                                    field, "periodic_status", source, receipt, node, url, fragment))
     if len({row["id"] for row in result}) != len(result):
         raise ValueError("duplicate_revision_search_chunk")
     return {"schemaVersion": 1, "kind": "public-revision-rows", "checkedThrough": through, "chunks": result}

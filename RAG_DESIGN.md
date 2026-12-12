@@ -167,6 +167,8 @@ node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.js
 
 후속 접수 직접 조회 10개를 추가로 고정했다. 직접 제출·자회사 공시, 공개일과 조회 기준일의 충돌, 다른 제출회사 및 인용 보류를 포함한다. 같은 질문으로 검색·답변 0/10에서 10/10으로 개선됐다. 평가 명령은 `node scripts/evaluate-public-review.mjs .local/two-hour-2026-12-12/exact-inquiry-suite.json 4188`이다.
 
+경보제약 영업정지 항소심의 3분기 원문은 공식 제재 절의 문단 하나와 두 품목군의 표 행을 `periodic_status`로 색인한다. 원문 접수, 공개일, 9월 말 보고기간과 세 행을 증명하는 위치를 보존한다. 날짜를 함께 묻는 질문의 9월 정정 송달일은 그 접수의 본문에서만 선택한다. 기준일 전과 다른 회사·접수·기간이 지정된 질문에서는 보류한다. 공개 원문을 고정한 검색·답변 검증은 `node scripts/evaluate-public-review.mjs .local/two-hour-2026-12-12/suspension-search-suite.json 4188`로 실행한다.
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.

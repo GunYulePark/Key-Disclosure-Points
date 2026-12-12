@@ -9,7 +9,6 @@ import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
 import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
-import {kyongboSuspensionLookup} from "./kyongbo-suspension-status";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
@@ -30,7 +29,7 @@ import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
 import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, kyongboReportingIssuer, reportTitlePeriods} from "./disclosure-query-base.mjs";
-import {revisionPublicationScope} from "./revision-query-base.mjs";
+import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-query-base.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;

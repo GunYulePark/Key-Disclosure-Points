@@ -40,7 +40,7 @@
 
 [종근당홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold)에서 정정표와 정오표 미기재 설명을 각각 연다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)의 `2023-12-01 기준 종근당홀딩스 2023년 3분기 XBRL 정정본의 정오표 기재 여부와 실제 변경 태그`에서 미확인 범위를 확인한다.
 
-새 PC에서 `./scripts/resume-dev.ps1 -Action RestorePublicReview`로 공개 원문과 인덱스를 복원한다. 현재 배당 88개, 자기주식 38개, 정정과 별도 후속 120개 청크를 확인한다. 실제 집 PC에서의 복원과 중앙 DB 인증은 별도로 확인한다. [복원 절차](HOME_PC_HANDOFF.md#공개-공시-검토실과-검색-인덱스-복원)
+새 PC에서 `./scripts/resume-dev.ps1 -Action RestorePublicReview`로 공개 원문과 인덱스를 복원한다. 현재 배당 88개, 자기주식 38개, 정정과 별도 후속 123개 청크를 확인한다. 실제 집 PC에서의 복원과 중앙 DB 인증은 별도로 확인한다. [복원 절차](HOME_PC_HANDOFF.md#공개-공시-검토실과-검색-인덱스-복원)
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-12-11 기준 CKD Pharm(185750) 2025년 결산과 CKD Holdings(001630) 2024년 결산의 주당 확정 배당금`을 재현한다. 회사마다 지정한 결산기의 주총 결정 행을 확인한다.
 

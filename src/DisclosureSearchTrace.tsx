@@ -40,6 +40,8 @@ const fieldLabel: Record<string, string> = {
   inquiry_reference: "조회공시 관련 날짜", inquiry_schedule: "재공시 예정일",
   inquiry_followup: "후속 공시의 공소 제기 확인", inquiry_followup_link: "같은 조회 요구에 답한 근거",
   inquiry_followup_amount: "공소장 기재 혐의금액", inquiry_followup_amount_limit: "혐의금액 확정 여부",
+  suspension_order: "3분기보고서의 집행정지 인용 일자", suspension_group_13: "13개 품목 처분의 항소 진행 상황",
+  suspension_group_10: "10개 품목 처분의 항소 진행 상황",
 };
 
 function safePassage(passage: Passage, rowLinks: boolean) {

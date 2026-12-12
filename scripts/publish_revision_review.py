@@ -14,7 +14,7 @@ from uuid import uuid4
 from collector import COMPANIES, CollectionError, KST, ROOT, fetch, write_json
 from disclosure_revision_review import archived_viewer, enrich_candidate, scan, snapshot_lock
 from inquiry_followup import attach_inquiry_followups
-from prepare_revision_search import build_corpus
+from prepare_revision_search import build_corpus, restore_suspension_status
 
 
 FIRST_REVIEW = date(2023, 2, 21)
@@ -188,6 +188,7 @@ def publish(publication, legacy_index, cache, *, through, restore):
                     print(f'{failure["company"]} {failure["stage"]} {failure.get("receipt", "")} {failure["code"]}'.strip())
                 raise ValueError("revision_sources_incomplete")
             attach_inquiry_followups(snapshot, request, cache)
+            restore_suspension_status(snapshot, request, cache)
             write_json(snapshot_path, snapshot)
 
             stage = "search_index"

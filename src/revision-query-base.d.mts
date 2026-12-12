@@ -5,6 +5,7 @@ export function revisionFilingTopic(question: string): "suspension" | "investmen
   "agm_vote_hours" | "inquiry_reference" | "xbrl_metadata" | undefined;
 export function inquiryFollowUpIssuer(receipt?: string): 'ckd' | 'hold' | 'kb' | undefined;
 export function acceptsInquiryFollowUpTopic(question: string): boolean;
+export function kyongboSuspensionLookup(question: string): {order: boolean; progress: boolean; service: boolean; publicationDates: string[] | null} | undefined;
 export function inquiryFollowUpIntent(question: string, exactReceipt?: boolean): {report: boolean; amount: boolean; final: boolean} | undefined;
 export const revisionUnconfirmedLabels: Record<"actual_investment_completion" | "merits_ruling" | "responsibility" |
   "actual_treasury_attachment" | "business_actual_investment" | "agm_explicit_holidays" | "inquiry_actual_followup" |

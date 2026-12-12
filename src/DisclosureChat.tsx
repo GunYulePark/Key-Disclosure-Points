@@ -410,7 +410,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const revisionTrace = !scope.externalCompanies.length && scope.receipts.length === 1 &&
     !scope.treasuryExercise && !scope.treasuryRatio && !scope.treasuryTransition && !scope.annualDividend && !scope.ckd510Filing &&
     /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);
-  const traceIssuer = scope.companies.length === 1 ? chatCompanies[scope.companies[0]] : undefined;
+  const traceIssuer = scope.kyongboSuspension && scope.suspensionIssuer ? chatCompanies[scope.suspensionIssuer]
+    : scope.companies.length === 1 ? chatCompanies[scope.companies[0]] : undefined;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));
   const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : decision?.title ?? (first
@@ -466,10 +467,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.pairedKyongboEvent && sources.length > 0 && <section className="chat-answer-body" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough} publications={scope.pairedKyongboPublications}/>
       </section>}
-      {DisclosureSearchTrace && (scope.annualDividend || treasuryTrace || revisionTrace) && !dateError &&
+      {DisclosureSearchTrace && (scope.annualDividend || treasuryTrace || revisionTrace || scope.kyongboSuspension) && !dateError &&
         <Suspense fallback={<p role="status">검색 후보 화면을 여는 중입니다.</p>}>
           <DisclosureSearchTrace question={question} asOf={scope.annualDividendThrough ?? (dated ? cutoff.date : undefined)}
-            issuer={traceIssuer} kind={scope.annualDividend ? "dividend" : revisionTrace ? "revision" : "treasury"}/>
+            issuer={traceIssuer} kind={revisionTrace || scope.kyongboSuspension ? "revision" : scope.annualDividend ? "dividend" : "treasury"}/>
         </Suspense>}
       {!scope.treasuryExercise && !scope.treasuryTransition && !scope.agmCharter && !scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :
