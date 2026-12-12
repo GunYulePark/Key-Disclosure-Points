@@ -6973,6 +6973,774 @@
           }
         }
       ]
+    },
+    {
+      "receipt": "20250123801015",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250318800646",
+      "publishedOn": "2025-01-23",
+      "rows": [
+        {
+          "key": "statementBasis",
+          "label": "재무제표의 종류",
+          "value": "개별",
+          "source": {
+            "label": "DART 경보제약 · 재무제표의 종류",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%EC%9D%98%20%EC%A2%85%EB%A5%98,%EA%B0%9C%EB%B3%84",
+            "excerpt": "1. 재무제표의 종류 | 개별",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "손익구조 표의 단위와 열",
+          "value": "2. 매출액 또는 손익구조 변동내용(단위:천원)",
+          "source": {
+            "label": "DART 경보제약 · 손익구조 표의 단위와 열",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%EB%82%B4%EC%9A%A9%28%EB%8B%A8%EC%9C%84%3A%EC%B2%9C%EC%9B%90%29",
+            "excerpt": "2. 매출액 또는 손익구조 변동내용(단위:천원) | 당해사업연도 | 직전사업연도 | 증감금액 | 증감비율(%)",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "외부감사 후 변경 가능성",
+          "value": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+          "source": {
+            "label": "DART 경보제약 · 외부감사 후 변경 가능성",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B0%90%EC%82%AC%EA%B2%B0%EA%B3%BC%20%EC%88%98%EC%B9%98%EA%B0%80%20%EB%B3%80%EA%B2%BD",
+            "excerpt": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "매출액 당해·직전과 공시상 증감",
+          "value": "238,556,126 · 216,357,482 · 22,198,644 · 10.3",
+          "source": {
+            "label": "DART 경보제약 · 매출액 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,238%2C556%2C126",
+            "excerpt": "- 매출액 | 238,556,126 | 216,357,482 | 22,198,644 | 10.3",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "영업이익 당해·직전과 공시상 증감",
+          "value": "10,453,728 · 5,544,772 · 4,908,956 · 88.5",
+          "source": {
+            "label": "DART 경보제약 · 영업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,10%2C453%2C728",
+            "excerpt": "- 영업이익 | 10,453,728 | 5,544,772 | 4,908,956 | 88.5",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "pretax",
+          "label": "법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+          "value": "4,903,040 · 2,171,924 · 2,731,116 · 125.7",
+          "source": {
+            "label": "DART 경보제약 · 법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,4%2C903%2C040",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 4,903,040 | 2,171,924 | 2,731,116 | 125.7",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당기순이익 당해·직전과 공시상 증감",
+          "value": "4,639,326 · 2,974,400 · 1,664,926 · 56.0",
+          "source": {
+            "label": "DART 경보제약 · 당기순이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,4%2C639%2C326",
+            "excerpt": "- 당기순이익 | 4,639,326 | 2,974,400 | 1,664,926 | 56.0",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "cause",
+          "label": "4. 매출액 또는 손익구조 변동 주요원인",
+          "value": "맥시제식 등 완제의약품 매출증가",
+          "source": {
+            "label": "DART 경보제약 · 4. 매출액 또는 손익구조 변동 주요원인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%20%EC%A3%BC%EC%9A%94%EC%9B%90%EC%9D%B8,%EB%A7%A5%EC%8B%9C%EC%A0%9C%EC%8B%9D%20%EB%93%B1%20%EC%99%84%EC%A0%9C%EC%9D%98%EC%95%BD%ED%92%88%20%EB%A7%A4%EC%B6%9C%EC%A6%9D%EA%B0%80",
+            "excerpt": "4. 매출액 또는 손익구조 변동 주요원인 | 맥시제식 등 완제의약품 매출증가",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "5. 이사회결의일(결정일)",
+          "value": "2025-01-23",
+          "source": {
+            "label": "DART 경보제약 · 5. 이사회결의일(결정일)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D01%2D23",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-01-23",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "totalAssets",
+          "label": "자산총계",
+          "value": "283,886,656 · 266,305,017",
+          "source": {
+            "label": "DART 경보제약 · 자산총계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,283%2C886%2C656",
+            "excerpt": "- 자산총계 | 283,886,656 | 266,305,017",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "largeIssuer",
+          "label": "대규모법인여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 경보제약 · 대규모법인여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%97%AC%EB%B6%80,%EB%AF%B8%ED%95%B4%EB%8B%B9",
+            "excerpt": "- 대규모법인여부 | 미해당",
+            "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250123801091",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250318800646",
+      "publishedOn": "2025-01-23",
+      "rows": [
+        {
+          "key": "statementBasis",
+          "label": "재무제표의 종류",
+          "value": "개별",
+          "source": {
+            "label": "DART 종근당홀딩스 · 재무제표의 종류",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%EC%9D%98%20%EC%A2%85%EB%A5%98,%EA%B0%9C%EB%B3%84",
+            "excerpt": "1. 재무제표의 종류 | 개별",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "손익구조 표의 단위와 열",
+          "value": "2. 매출액 또는 손익구조 변동내용(단위:천원)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 손익구조 표의 단위와 열",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%EB%82%B4%EC%9A%A9%28%EB%8B%A8%EC%9C%84%3A%EC%B2%9C%EC%9B%90%29",
+            "excerpt": "2. 매출액 또는 손익구조 변동내용(단위:천원) | 당해사업연도 | 직전사업연도 | 증감금액 | 증감비율(%)",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "외부감사 후 변경 가능성",
+          "value": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 외부감사 후 변경 가능성",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B0%90%EC%82%AC%EA%B2%B0%EA%B3%BC%20%EC%88%98%EC%B9%98%EA%B0%80%20%EB%B3%80%EA%B2%BD",
+            "excerpt": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "매출액 당해·직전과 공시상 증감",
+          "value": "238,556,126 · 216,357,482 · 22,198,644 · 10.3",
+          "source": {
+            "label": "DART 종근당홀딩스 · 매출액 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,238%2C556%2C126",
+            "excerpt": "- 매출액 | 238,556,126 | 216,357,482 | 22,198,644 | 10.3",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "영업이익 당해·직전과 공시상 증감",
+          "value": "10,453,728 · 5,544,772 · 4,908,956 · 88.5",
+          "source": {
+            "label": "DART 종근당홀딩스 · 영업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,10%2C453%2C728",
+            "excerpt": "- 영업이익 | 10,453,728 | 5,544,772 | 4,908,956 | 88.5",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "pretax",
+          "label": "법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+          "value": "4,903,040 · 2,171,924 · 2,731,116 · 125.7",
+          "source": {
+            "label": "DART 종근당홀딩스 · 법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,4%2C903%2C040",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 4,903,040 | 2,171,924 | 2,731,116 | 125.7",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당기순이익 당해·직전과 공시상 증감",
+          "value": "4,639,326 · 2,974,400 · 1,664,926 · 56.0",
+          "source": {
+            "label": "DART 종근당홀딩스 · 당기순이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,4%2C639%2C326",
+            "excerpt": "- 당기순이익 | 4,639,326 | 2,974,400 | 1,664,926 | 56.0",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "cause",
+          "label": "4. 매출액 또는 손익구조 변동 주요원인",
+          "value": "맥시제식 등 완제의약품 매출증가",
+          "source": {
+            "label": "DART 종근당홀딩스 · 4. 매출액 또는 손익구조 변동 주요원인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%20%EC%A3%BC%EC%9A%94%EC%9B%90%EC%9D%B8,%EB%A7%A5%EC%8B%9C%EC%A0%9C%EC%8B%9D%20%EB%93%B1%20%EC%99%84%EC%A0%9C%EC%9D%98%EC%95%BD%ED%92%88%20%EB%A7%A4%EC%B6%9C%EC%A6%9D%EA%B0%80",
+            "excerpt": "4. 매출액 또는 손익구조 변동 주요원인 | 맥시제식 등 완제의약품 매출증가",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "5. 이사회결의일(결정일)",
+          "value": "2025-01-23",
+          "source": {
+            "label": "DART 종근당홀딩스 · 5. 이사회결의일(결정일)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D01%2D23",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-01-23",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "totalAssets",
+          "label": "자산총계",
+          "value": "283,886,656 · 266,305,017",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자산총계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,283%2C886%2C656",
+            "excerpt": "- 자산총계 | 283,886,656 | 266,305,017",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "largeIssuer",
+          "label": "대규모법인여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 종근당홀딩스 · 대규모법인여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%97%AC%EB%B6%80,%EB%AF%B8%ED%95%B4%EB%8B%B9",
+            "excerpt": "- 대규모법인여부 | 미해당",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "reporter",
+          "label": "종속회사 신고의 대상 법인",
+          "value": "자회사인 | (주)경보제약 | 의 주요경영사항신고",
+          "source": {
+            "label": "DART 종근당홀딩스 · 종속회사 신고의 대상 법인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EA%B2%BD%EB%B3%B4%EC%A0%9C%EC%95%BD",
+            "excerpt": "자회사인 | (주)경보제약 | 의 주요경영사항신고",
+            "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250203800772",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250314801056",
+      "publishedOn": "2025-02-03",
+      "rows": [
+        {
+          "key": "statementBasis",
+          "label": "재무제표의 종류",
+          "value": "연결",
+          "source": {
+            "label": "DART 종근당 · 재무제표의 종류",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%EC%9D%98%20%EC%A2%85%EB%A5%98,%EC%97%B0%EA%B2%B0",
+            "excerpt": "1. 재무제표의 종류 | 연결",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "손익구조 표의 단위와 열",
+          "value": "2. 매출액 또는 손익구조 변동내용(단위:천원)",
+          "source": {
+            "label": "DART 종근당 · 손익구조 표의 단위와 열",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%EB%82%B4%EC%9A%A9%28%EB%8B%A8%EC%9C%84%3A%EC%B2%9C%EC%9B%90%29",
+            "excerpt": "2. 매출액 또는 손익구조 변동내용(단위:천원) | 당해사업연도 | 직전사업연도 | 증감금액 | 증감비율(%)",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "외부감사 후 변경 가능성",
+          "value": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+          "source": {
+            "label": "DART 종근당 · 외부감사 후 변경 가능성",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B0%90%EC%82%AC%EA%B2%B0%EA%B3%BC%20%EC%88%98%EC%B9%98%EA%B0%80%20%EB%B3%80%EA%B2%BD",
+            "excerpt": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "매출액 당해·직전과 공시상 증감",
+          "value": "1,586,430,796 · 1,669,404,439 · -82,973,643 · -5.0",
+          "source": {
+            "label": "DART 종근당 · 매출액 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,1%2C586%2C430%2C796",
+            "excerpt": "- 매출액 | 1,586,430,796 | 1,669,404,439 | -82,973,643 | -5.0",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "영업이익 당해·직전과 공시상 증감",
+          "value": "99,461,546 · 246,599,279 · -147,137,733 · -59.7",
+          "source": {
+            "label": "DART 종근당 · 영업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,99%2C461%2C546",
+            "excerpt": "- 영업이익 | 99,461,546 | 246,599,279 | -147,137,733 | -59.7",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "pretax",
+          "label": "법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+          "value": "101,201,576 · 241,597,848 · -140,396,272 · -58.1",
+          "source": {
+            "label": "DART 종근당 · 법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,101%2C201%2C576",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 101,201,576 | 241,597,848 | -140,396,272 | -58.1",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당기순이익 당해·직전과 공시상 증감",
+          "value": "110,811,755 · 213,602,187 · -102,790,432 · -48.1",
+          "source": {
+            "label": "DART 종근당 · 당기순이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,110%2C811%2C755",
+            "excerpt": "- 당기순이익 | 110,811,755 | 213,602,187 | -102,790,432 | -48.1",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "cause",
+          "label": "4. 매출액 또는 손익구조 변동 주요원인",
+          "value": "직전사업연도 기술수출 계약금의 회계인식에 따른 역기저효과로 당해사업연도 매출 및 이익감소",
+          "source": {
+            "label": "DART 종근당 · 4. 매출액 또는 손익구조 변동 주요원인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%20%EC%A3%BC%EC%9A%94%EC%9B%90%EC%9D%B8,%EC%A7%81%EC%A0%84%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%20%EA%B8%B0%EC%88%A0%EC%88%98%EC%B6%9C%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%9D%98%20%ED%9A%8C%EA%B3%84%EC%9D%B8%EC%8B%9D%EC%97%90%20%EB%94%B0%EB%A5%B8%20%EC%97%AD%EA%B8%B0%EC%A0%80%ED%9A%A8%EA%B3%BC%EB%A1%9C%20%EB%8B%B9%ED%95%B4%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%20%EB%A7%A4%EC%B6%9C%20%EB%B0%8F%20%EC%9D%B4%EC%9D%B5%EA%B0%90%EC%86%8C",
+            "excerpt": "4. 매출액 또는 손익구조 변동 주요원인 | 직전사업연도 기술수출 계약금의 회계인식에 따른 역기저효과로 당해사업연도 매출 및 이익감소",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "5. 이사회결의일(결정일)",
+          "value": "2025-02-03",
+          "source": {
+            "label": "DART 종근당 · 5. 이사회결의일(결정일)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D02%2D03",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-02-03",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "totalAssets",
+          "label": "자산총계",
+          "value": "1,458,795,508 · 1,402,428,436",
+          "source": {
+            "label": "DART 종근당 · 자산총계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C458%2C795%2C508",
+            "excerpt": "- 자산총계 | 1,458,795,508 | 1,402,428,436",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "largeIssuer",
+          "label": "대규모법인여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 종근당 · 대규모법인여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%97%AC%EB%B6%80,%EB%AF%B8%ED%95%B4%EB%8B%B9",
+            "excerpt": "- 대규모법인여부 | 미해당",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당해·직전",
+          "value": "1,559,344,113 · 1,649,640,907",
+          "source": {
+            "label": "DART 종근당 · 별도 매출액 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1%28%EB%8B%A8%EC%9C%84%3A%EC%B2%9C%EC%9B%90%29,1%2C559%2C344%2C113",
+            "excerpt": "매출액(단위:천원) | 별도 | 1,559,344,113 | 1,649,640,907",
+            "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[4]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250203800908",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250314801056",
+      "publishedOn": "2025-02-03",
+      "rows": [
+        {
+          "key": "statementBasis",
+          "label": "재무제표의 종류",
+          "value": "연결",
+          "source": {
+            "label": "DART 종근당홀딩스 · 재무제표의 종류",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%EC%9D%98%20%EC%A2%85%EB%A5%98,%EC%97%B0%EA%B2%B0",
+            "excerpt": "1. 재무제표의 종류 | 연결",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "손익구조 표의 단위와 열",
+          "value": "2. 매출액 또는 손익구조 변동내용(단위:천원)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 손익구조 표의 단위와 열",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%EB%82%B4%EC%9A%A9%28%EB%8B%A8%EC%9C%84%3A%EC%B2%9C%EC%9B%90%29",
+            "excerpt": "2. 매출액 또는 손익구조 변동내용(단위:천원) | 당해사업연도 | 직전사업연도 | 증감금액 | 증감비율(%)",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "외부감사 후 변경 가능성",
+          "value": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 외부감사 후 변경 가능성",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B0%90%EC%82%AC%EA%B2%B0%EA%B3%BC%20%EC%88%98%EC%B9%98%EA%B0%80%20%EB%B3%80%EA%B2%BD",
+            "excerpt": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "매출액 당해·직전과 공시상 증감",
+          "value": "1,586,430,796 · 1,669,404,439 · -82,973,643 · -5.0",
+          "source": {
+            "label": "DART 종근당홀딩스 · 매출액 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,1%2C586%2C430%2C796",
+            "excerpt": "- 매출액 | 1,586,430,796 | 1,669,404,439 | -82,973,643 | -5.0",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "영업이익 당해·직전과 공시상 증감",
+          "value": "99,461,546 · 246,599,279 · -147,137,733 · -59.7",
+          "source": {
+            "label": "DART 종근당홀딩스 · 영업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,99%2C461%2C546",
+            "excerpt": "- 영업이익 | 99,461,546 | 246,599,279 | -147,137,733 | -59.7",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "pretax",
+          "label": "법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+          "value": "101,201,576 · 241,597,848 · -140,396,272 · -58.1",
+          "source": {
+            "label": "DART 종근당홀딩스 · 법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,101%2C201%2C576",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 101,201,576 | 241,597,848 | -140,396,272 | -58.1",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당기순이익 당해·직전과 공시상 증감",
+          "value": "110,811,755 · 213,602,187 · -102,790,432 · -48.1",
+          "source": {
+            "label": "DART 종근당홀딩스 · 당기순이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,110%2C811%2C755",
+            "excerpt": "- 당기순이익 | 110,811,755 | 213,602,187 | -102,790,432 | -48.1",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "cause",
+          "label": "4. 매출액 또는 손익구조 변동 주요원인",
+          "value": "직전사업연도 기술수출 계약금의 회계인식에 따른 역기저효과로 당해사업연도 매출 및 이익감소",
+          "source": {
+            "label": "DART 종근당홀딩스 · 4. 매출액 또는 손익구조 변동 주요원인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%20%EC%A3%BC%EC%9A%94%EC%9B%90%EC%9D%B8,%EC%A7%81%EC%A0%84%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%20%EA%B8%B0%EC%88%A0%EC%88%98%EC%B6%9C%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%9D%98%20%ED%9A%8C%EA%B3%84%EC%9D%B8%EC%8B%9D%EC%97%90%20%EB%94%B0%EB%A5%B8%20%EC%97%AD%EA%B8%B0%EC%A0%80%ED%9A%A8%EA%B3%BC%EB%A1%9C%20%EB%8B%B9%ED%95%B4%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%20%EB%A7%A4%EC%B6%9C%20%EB%B0%8F%20%EC%9D%B4%EC%9D%B5%EA%B0%90%EC%86%8C",
+            "excerpt": "4. 매출액 또는 손익구조 변동 주요원인 | 직전사업연도 기술수출 계약금의 회계인식에 따른 역기저효과로 당해사업연도 매출 및 이익감소",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "5. 이사회결의일(결정일)",
+          "value": "2025-02-03",
+          "source": {
+            "label": "DART 종근당홀딩스 · 5. 이사회결의일(결정일)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D02%2D03",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-02-03",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "totalAssets",
+          "label": "자산총계",
+          "value": "1,458,795,508 · 1,402,428,436",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자산총계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C458%2C795%2C508",
+            "excerpt": "- 자산총계 | 1,458,795,508 | 1,402,428,436",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "largeIssuer",
+          "label": "대규모법인여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 종근당홀딩스 · 대규모법인여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%97%AC%EB%B6%80,%EB%AF%B8%ED%95%B4%EB%8B%B9",
+            "excerpt": "- 대규모법인여부 | 미해당",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당해·직전",
+          "value": "1,559,344,113 · 1,649,640,907",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 매출액 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1%28%EB%8B%A8%EC%9C%84%3A%EC%B2%9C%EC%9B%90%29,1%2C559%2C344%2C113",
+            "excerpt": "매출액(단위:천원) | 별도 | 1,559,344,113 | 1,649,640,907",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/div[3]/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "reporter",
+          "label": "종속회사 신고의 대상 법인",
+          "value": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+          "source": {
+            "label": "DART 종근당홀딩스 · 종속회사 신고의 대상 법인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EC%A2%85%EA%B7%BC%EB%8B%B9",
+            "excerpt": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+            "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250217801181",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250318800944",
+      "publishedOn": "2025-02-17",
+      "rows": [
+        {
+          "key": "statementBasis",
+          "label": "재무제표의 종류",
+          "value": "연결",
+          "source": {
+            "label": "DART 종근당홀딩스 · 재무제표의 종류",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%EC%9D%98%20%EC%A2%85%EB%A5%98,%EC%97%B0%EA%B2%B0",
+            "excerpt": "1. 재무제표의 종류 | 연결",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "손익구조 표의 단위와 열",
+          "value": "2. 매출액 또는 손익구조 변동내용(단위:천원)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 손익구조 표의 단위와 열",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%EB%82%B4%EC%9A%A9%28%EB%8B%A8%EC%9C%84%3A%EC%B2%9C%EC%9B%90%29",
+            "excerpt": "2. 매출액 또는 손익구조 변동내용(단위:천원) | 당해사업연도 | 직전사업연도 | 증감금액 | 증감비율(%)",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "외부감사 후 변경 가능성",
+          "value": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 외부감사 후 변경 가능성",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B0%90%EC%82%AC%EA%B2%B0%EA%B3%BC%20%EC%88%98%EC%B9%98%EA%B0%80%20%EB%B3%80%EA%B2%BD",
+            "excerpt": "※ 동 정보는 동사가 작성한 결산자료로서, 외부감사인의 감사결과 수치가 변경 될 수 있으므로 추후 「감사보고서 제출」공시를 반드시 확인하여 주시기 바랍니다.",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "매출액 당해·직전과 공시상 증감",
+          "value": "957,752,613 · 879,780,770 · 77,971,843 · 8.9",
+          "source": {
+            "label": "DART 종근당홀딩스 · 매출액 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,957%2C752%2C613",
+            "excerpt": "- 매출액 | 957,752,613 | 879,780,770 | 77,971,843 | 8.9",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "영업이익 당해·직전과 공시상 증감",
+          "value": "35,486,435 · 17,005,267 · 18,481,168 · 108.7",
+          "source": {
+            "label": "DART 종근당홀딩스 · 영업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,35%2C486%2C435",
+            "excerpt": "- 영업이익 | 35,486,435 | 17,005,267 | 18,481,168 | 108.7",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "pretax",
+          "label": "법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+          "value": "41,209,524 · 43,705,670 · -2,496,146 · -5.7",
+          "source": {
+            "label": "DART 종근당홀딩스 · 법인세비용차감전계속사업이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,41%2C209%2C524",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 41,209,524 | 43,705,670 | -2,496,146 | -5.7",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당기순이익 당해·직전과 공시상 증감",
+          "value": "40,981,022 · 40,575,422 · 405,600 · 1.0",
+          "source": {
+            "label": "DART 종근당홀딩스 · 당기순이익 당해·직전과 공시상 증감",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,40%2C981%2C022",
+            "excerpt": "- 당기순이익 | 40,981,022 | 40,575,422 | 405,600 | 1.0",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "cause",
+          "label": "4. 매출액 또는 손익구조 변동 주요원인",
+          "value": "자회사 실적개선에 따른 매출 및 영업이익 증가",
+          "source": {
+            "label": "DART 종근당홀딩스 · 4. 매출액 또는 손익구조 변동 주요원인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EB%A7%A4%EC%B6%9C%EC%95%A1%20%EB%98%90%EB%8A%94%20%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B0%20%EB%B3%80%EB%8F%99%20%EC%A3%BC%EC%9A%94%EC%9B%90%EC%9D%B8,%EC%9E%90%ED%9A%8C%EC%82%AC%20%EC%8B%A4%EC%A0%81%EA%B0%9C%EC%84%A0%EC%97%90%20%EB%94%B0%EB%A5%B8%20%EB%A7%A4%EC%B6%9C%20%EB%B0%8F%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5%20%EC%A6%9D%EA%B0%80",
+            "excerpt": "4. 매출액 또는 손익구조 변동 주요원인 | 자회사 실적개선에 따른 매출 및 영업이익 증가",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "5. 이사회결의일(결정일)",
+          "value": "2025-02-17",
+          "source": {
+            "label": "DART 종근당홀딩스 · 5. 이사회결의일(결정일)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D02%2D17",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-02-17",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "totalAssets",
+          "label": "자산총계",
+          "value": "1,496,555,937 · 1,456,003,651",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자산총계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C496%2C555%2C937",
+            "excerpt": "- 자산총계 | 1,496,555,937 | 1,456,003,651",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "largeIssuer",
+          "label": "대규모법인여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 종근당홀딩스 · 대규모법인여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%97%AC%EB%B6%80,%EB%AF%B8%ED%95%B4%EB%8B%B9",
+            "excerpt": "- 대규모법인여부 | 미해당",
+            "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        }
+      ]
     }
   ]
 }

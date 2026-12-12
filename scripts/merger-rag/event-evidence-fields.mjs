@@ -1,4 +1,4 @@
-import {annualComparisonBasis, asksForPreliminaryTax, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, asksOnlyForAnnualNoticePeriod, asksForPreliminaryTax, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
   investment_rumor: {
@@ -90,10 +90,17 @@ export function eventEvidencePlan(filings, lookup) {
     return {ids,count:ids.length,unavailable:[]};
   }
   if (topic === 'annual_result_change' && asksForPreliminaryTax(text)) return {ids:[],count:0,unavailable:['income_tax']};
+  if (topic === 'annual_result_change' && asksOnlyForAnnualNoticePeriod(text)) {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    return {ids,count:ids.length,unavailable:filings.some(filing => filing.periodReference) ? ['annual_notice_dates'] : []};
+  }
   const annualText = topic === 'annual_result_change' ? text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조') : text;
   const requested = topic === 'debt_offering' ? queryDebtFields(text) :
     Object.entries(fields[topic] ?? {}).filter(([,pattern]) => pattern.test(annualText)).map(([key]) => key);
-  if (topic === 'annual_result_change') requested.push('statementBasis','unit');
+  if (topic === 'annual_result_change') {
+    requested.push('statementBasis');
+    if (filings.length === 1 || /단위/u.test(text)) requested.push('unit');
+  }
   const unverified = unsupported[topic]?.test(text) ?? false;
   const candidates = filings.flatMap(filing => {
     const rows = requested.length && topic !== 'provisional_results' ? filing.rows : eventAnswerRows(filing,lookup);

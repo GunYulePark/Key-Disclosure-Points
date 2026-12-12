@@ -54,6 +54,10 @@ export function annualIncomeMeasures(text, fallback = true) {
   return specified.length ? specified : !fallback || /감사\s*의견/u.test(text) ? [] : ['sales','profit','netIncome'];
 }
 
+export const asksForAnnualNoticePeriod = text => /(?:사업\s*연도|결산)\s*(?:의\s*)?(?:기간|시작일|종료일)/u.test(text);
+export const asksOnlyForAnnualNoticePeriod = text => asksForAnnualNoticePeriod(text) && !annualIncomeMeasures(text,false).length &&
+  !/변동\s*(?:원인|사유)|이사회|결의일|자산\s*총계|대규모\s*법인|감사\s*(?:전후|의견)/u.test(text);
+
 export function asksForAnnualIncomeReconciliation(text) {
   const measures = annualIncomeMeasures(text,false);
   return measures.includes('netIncome') && measures.includes('pretax') && /차이|변동|변경|원인|이유|대조|왜/u.test(text);
@@ -223,6 +227,7 @@ export function eventAnswerRows(filing, {text, topic}, requestedBasis = requeste
       if (/승인|확정/u.test(text)) keys.add('approvalNotice');
       return filing.rows.filter(row => keys.has(row.key));
     }
+    if (asksOnlyForAnnualNoticePeriod(text)) return filing.rows.filter(row => row.key === 'annualStart' || row.key === 'annualEnd');
     for (const key of annualIncomeMeasures(text)) keys.add(key);
     if (/주요\s*원인|변동.{0,6}(?:원인|사유)|이유|왜/u.test(text)) keys.add('cause');
     if (/이사회|결의일/u.test(text)) keys.add('boardDate');

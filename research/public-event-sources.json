@@ -1843,6 +1843,101 @@
           "marketingApprovalTable": true
         }
       ]
+    },
+    {
+      "receipt": "20250123801015",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "titleIncludes": [
+        "매출액또는손익구조30%(대규모법인은15%)이상변경"
+      ],
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250318800646",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801015&dcmNo=10275801&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "607e71eca960e82d2d1cfbd0225380cdfee193f09b1aa98a09d72f244aea0507",
+          "annualResultTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250123801091",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "titleIncludes": [
+        "매출액또는손익구조30%(대규모법인은15%)이상변경"
+      ],
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250318800646",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123801091&dcmNo=10275876&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "9ae9d9ca6a3309c924c2b59ffe5f9a5d5866db4b8e92387ece675834a0d4a8f8",
+          "annualResultTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250203800772",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "titleIncludes": [
+        "매출액또는손익구조30%(대규모법인은15%)이상변경"
+      ],
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250314801056",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800772&dcmNo=10281542&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "ab2bf5c3a964cb70bd3138b6e3204070748a4ed317990f82ee172d9353af7e09",
+          "annualResultTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250203800908",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "titleIncludes": [
+        "매출액또는손익구조30%(대규모법인은15%)이상변경"
+      ],
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250314801056",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250203800908&dcmNo=10281597&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "32140462f208aa080fc0d68fa12f5a19e3e932b677c30e6c74f4bad083940b5a",
+          "annualResultTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250217801181",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "titleIncludes": [
+        "매출액또는손익구조30%(대규모법인은15%)이상변경"
+      ],
+      "periodEnd": "2024-12-31",
+      "periodReference": "20250318800944",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250217801181&dcmNo=10314681&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
+          "annualResultTable": true
+        }
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@ import {annualComparisonBasis, annualExpenseMeasures, annualIncomeMeasures, annu
 import {annualNetIncomeReconciliation, compareAnnualAmounts, filedEquityValues, filedNoteValue, financialNoteCaption,
   reconcileAnnualNetIncome, sameFiledWon} from "./filing-financial-comparison";
 import {verifiedAnnualApproval} from "./dividend-review";
+import {publicEventKindSource} from "./public-event-sources";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
 
 type Selection = ReturnType<typeof eventFilingScope>;
@@ -43,7 +44,7 @@ function formatAmount(issuer: string, filing: Filing, row: AmountRow, request?: 
     : row.key === "revisionScopeConsolidated" ? "연결 손익계산서, 연결 자본변동표와 연결재무제표 주석의 수정 범위를 기재했습니다."
     : undefined;
   return {label:`${companyName(issuer)} · ${edition} · ${row.label}`,source:row.source,
-    text:monetary ? `${amount}${unit} · 직전 ${prior}${unit}` : note ?? row.value};
+    alternative:publicEventKindSource(filing,row),text:monetary ? `${amount}${unit} · 직전 ${prior}${unit}` : note ?? row.value};
 }
 
 export function annualAuditDetails(lookup: Lookup, selection: Selection, companies: ChatCompany[], receipts: string[], asOf: string) {

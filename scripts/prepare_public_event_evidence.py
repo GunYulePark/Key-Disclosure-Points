@@ -140,16 +140,20 @@ def provisional_fields(root, period_end):
     return fields
 
 
-def annual_result_fields(root, filing):
+def annual_result_fields(root, filing, period_reference=None):
     """Read annual amounts under the original won unit and fiscal-year columns."""
     all_rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
     field = partial(field_spec, root.getroottree())
-    headline = "3. 매출액 또는 손익구조 변동내용(단위:천원)"
-    header = (headline, "당해사업연도", "직전사업연도", "증감금액", "증감비율(%)", "흑자적자전환여부")
-    tables = [node for node, cells in all_rows if cells == header]
+    current = "3. 매출액 또는 손익구조 변동내용(단위:천원)"
+    earlier = "2. 매출액 또는 손익구조 변동내용(단위:천원)"
+    columns = ("당해사업연도", "직전사업연도", "증감금액", "증감비율(%)")
+    headers = {(current, *columns, "흑자적자전환여부"), (earlier, *columns)}
+    tables = [(node, cells) for node, cells in all_rows if cells in headers]
     if len(tables) != 1:
         raise ValueError("annual_result_columns_unverified")
-    table = tables[0].xpath("ancestor::table[1]")[0]
+    header_node, header = tables[0]
+    headline, legacy = header[0], header[0] == earlier
+    table = header_node.xpath("ancestor::table[1]")[0]
     rows = [(node, row_cells(node)) for node in table.xpath(".//tr[not(.//tr)]")]
 
     def unique(label, size):
@@ -161,11 +165,8 @@ def annual_result_fields(root, filing):
     end = date.fromisoformat(filing["periodEnd"])
     if (end.month, end.day) != (12, 31):
         raise ValueError("annual_result_period_unverified")
-    start, start_cells = unique("- 시작일", 3)
-    finish, finish_cells = unique("- 종료일", 3)
-    if (start_cells[1:] != (f"{end.year}-01-01", f"{end.year - 1}-01-01") or
-            finish_cells[1:] != (end.isoformat(), f"{end.year - 1}-12-31")):
-        raise ValueError("annual_result_report_year_conflict")
+    if legacy != bool(period_reference):
+        raise ValueError("annual_result_period_source_unverified")
     basis, basis_cells = unique("1. 재무제표의 종류", 2)
     if basis_cells[1] not in {"연결", "별도", "개별"}:
         raise ValueError("annual_result_basis_unverified")
@@ -173,24 +174,33 @@ def annual_result_fields(root, filing):
                 "외부감사인의 감사결과 수치가 변경" in cells[0] and "감사보고서 제출" in cells[0]]
     if len(warnings) != 1:
         raise ValueError("annual_result_audit_status_unverified")
-    fields = {
-        "statementBasis": field(basis, "재무제표의 종류", list(basis_cells), [1]),
-        "annualStart": field(start, "당해·직전 사업연도 시작일", list(start_cells[:2]), [1, 2]),
-        "annualEnd": field(finish, "당해·직전 사업연도 종료일", list(finish_cells[:2]), [1, 2]),
-        "unit": field(tables[0], "손익구조 표의 단위와 열", [headline], [0]),
-        "warning": field(warnings[0][0], "외부감사 후 변경 가능성", ["외부감사인의 감사결과 수치가 변경"]),
-    }
+    fields = {"statementBasis": field(basis, "재무제표의 종류", list(basis_cells), [1])}
+    if not legacy:
+        start, start_cells = unique("- 시작일", 3)
+        finish, finish_cells = unique("- 종료일", 3)
+        if (start_cells[1:] != (f"{end.year}-01-01", f"{end.year - 1}-01-01") or
+                finish_cells[1:] != (end.isoformat(), f"{end.year - 1}-12-31")):
+            raise ValueError("annual_result_report_year_conflict")
+        fields["annualStart"] = field(start, "당해·직전 사업연도 시작일", list(start_cells[:2]), [1, 2])
+        fields["annualEnd"] = field(finish, "당해·직전 사업연도 종료일", list(finish_cells[:2]), [1, 2])
+    fields["unit"] = field(header_node, "손익구조 표의 단위와 열", [headline], [0])
+    fields["warning"] = field(warnings[0][0], "외부감사 후 변경 가능성", ["외부감사인의 감사결과 수치가 변경"])
     money = re.compile(r"-?(?:\d{1,3}(?:,\d{3})+|\d+)$")
     rate = re.compile(r"(?:-|[+-]?\d+(?:\.\d+)?)$")
     flags = {"-", "흑자전환", "적자전환", "흑자지속", "적자지속"}
+    financials = {}
     for key, metric in (("sales", "매출액"), ("profit", "영업이익"), ("pretax", "법인세비용차감전계속사업이익"),
                         ("netIncome", "당기순이익")):
-        node, cells = unique("- " + metric, 6)
-        if not all(money.fullmatch(value) for value in cells[1:4]) or not rate.fullmatch(cells[4]) or cells[5] not in flags:
+        node, cells = unique("- " + metric, len(header))
+        if not all(money.fullmatch(value) for value in cells[1:4]) or not rate.fullmatch(cells[4]) or not legacy and cells[5] not in flags:
             raise ValueError("annual_result_amount_unverified: " + metric)
-        fields[key] = field(node, metric + " 당해·직전과 공시상 증감", list(cells[:2]), [1, 2, 3, 4, 5])
-    for key, label, size in (("cause", "5. 매출액 또는 손익구조 변동 주요원인", 2),
-                             ("boardDate", "6. 이사회결의일(결정일)", 2), ("totalAssets", "- 자산총계", 3),
+        fields[key] = field(node, metric + " 당해·직전과 공시상 증감", list(cells[:2]), list(range(1, len(header))))
+        financials[key] = cells[1:3]
+    if legacy:
+        verify_annual_period_reference(filing, period_reference, financials, basis_cells[1])
+    cause, board = (4, 5) if legacy else (5, 6)
+    for key, label, size in (("cause", f"{cause}. 매출액 또는 손익구조 변동 주요원인", 2),
+                             ("boardDate", f"{board}. 이사회결의일(결정일)", 2), ("totalAssets", "- 자산총계", 3),
                              ("largeIssuer", "- 대규모법인여부", 2)):
         node, cells = unique(label, size)
         fields[key] = field(node, label.strip("- "), list(cells[:2]), list(range(1, size)))
@@ -213,6 +223,23 @@ def annual_result_fields(root, filing):
         node, cells = identity[0]
         fields["reporter"] = field(node, "종속회사 신고의 대상 법인", [cells[0], cells[1]])
     return fields
+
+
+def verify_annual_period_reference(filing, audit, financials, basis):
+    if (audit["role"] != "audit" or audit["issuer"] != filing["subject"] or audit["subject"] != filing["subject"] or
+            audit["periodEnd"] != filing["periodEnd"] or audit["receipt"] <= filing["receipt"]):
+        raise ValueError("annual_result_period_reference_mismatch")
+    scope = "consolidated" if basis == "연결" else "separate"
+    def integer(value):
+        return int(value.replace(",", ""))
+
+    for name in ("sales", "profit"):
+        proven, = (row["value"] for row in audit["rows"] if row["key"] == scope + name.capitalize())
+        values = [integer(value) for value in proven.split(" · ")]
+        reported = [integer(value) for value in financials[name]]
+        rounded = [((abs(amount) + 500) // 1000) * (-1 if amount < 0 else 1) for amount in values]
+        if rounded != reported:
+            raise ValueError("annual_result_period_values_mismatch: " + name)
 
 
 def event_reporter_field(root, rows, filing):
@@ -414,7 +441,11 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             if section.get("annualResultTable"):
                 if filing["topic"] != "annual_result_change" or declared:
                     raise ValueError("annual_result_auto_extract_scope_invalid")
-                declared = annual_result_fields(root, filing)
+                reference = filing.get("periodReference")
+                period_reference = next((item for item in results if item["receipt"] == reference), None) if reference else None
+                if reference and period_reference is None:
+                    raise ValueError("annual_result_period_reference_unavailable")
+                declared = annual_result_fields(root, filing, period_reference)
             if section.get("landAcquisitionTable"):
                 if filing["topic"] != "asset_acquisition" or declared or canonical("유형자산취득결정") not in canonical(title):
                     raise ValueError("land_acquisition_auto_extract_scope_invalid")

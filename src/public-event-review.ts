@@ -1,6 +1,6 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {asksForPreliminaryTax, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventLookup, publicEventTopics} from "./public-event-query.mjs";
+import {asksForAnnualNoticePeriod, asksForPreliminaryTax, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventLookup, publicEventTopics} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventKindSource} from "./public-event-sources";
 
@@ -116,6 +116,9 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
       (issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`)});
     for (const row of eventAnswerRows(filing,lookup)) details.push({label:filings.length > 1 ? `${issuer} · ${row.label}` : row.label,
       text:displayValue(filing,row),source:row.source,alternative:publicEventKindSource(filing,row)});
+    if (filing.periodReference && asksForAnnualNoticePeriod(lookup.text)) {
+      details.push({label:`${issuer} · 공시 본문의 사업연도`,text:"이 표에는 당해·직전 사업연도만 적혀 있습니다. 원문에서 사업연도 시작일과 종료일은 미확인입니다."});
+    }
     if (filing.topic === "provisional_results" && /누계.{0,15}기간|누적.{0,15}(?:시작일|종료일)/u.test(lookup.text) &&
         !filing.rows.some(row => row.key === "cumulativePeriod")) {
       details.push({label:`${issuer} · 누계 날짜`,text:"이 공시에서 누계 시작일과 종료일은 미확인입니다."});
