@@ -12,6 +12,7 @@ export function publicEventLookup(text:string, receipts:string[]): Lookup | unde
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
 export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
 export function annualExpenseMeasures(text:string): {key:string;label:string}[];
+export function asksForAnnualEquity(text:string): boolean;
 export function asksForFinancialRevisionNotes(text:string): boolean;
 export function comparesAnnualBusinessEditions(text:string): boolean;
 export function requestedStatementBasis(text:string): '별도' | '연결' | undefined;

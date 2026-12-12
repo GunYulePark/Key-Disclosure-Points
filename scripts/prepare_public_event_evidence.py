@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qs, quote, urlsplit
 
-from audited_financial_rows import audited_notice_fields, business_income_fields, field_spec
+from audited_financial_rows import audited_notice_fields, business_equity_fields, business_income_fields, field_spec
 from check_public_citation_targets import audit, canonical
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, decode, fetch, write_json
@@ -282,6 +282,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                     declared = audited_notice_fields(root, filing["periodEnd"])
                 elif filing.get("role") == "business" and {"separate": "4. 재무제표", "consolidated": "2. 연결재무제표"}.get(method) == lineage[url]:
                     declared = business_income_fields(root, filing["periodEnd"], method, with_costs=section.get("businessExpenseRows", False))
+                    if section.get("businessEquityRows"):
+                        declared.update(business_equity_fields(root, filing["periodEnd"], method))
                 else:
                     raise ValueError("audited_financial_division_unverified: " + receipt)
             for key, field in declared.items():
@@ -291,7 +293,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 value, excerpt = locate_row(root, field)
                 source = {"label": f"DART {company} · {field['label']}", "url": url + text_fragment(field), "excerpt": excerpt,
                           "sha256": digest, "xpath": field["xpath"]}
-                rows.append({"key": key, "label": field["label"], "value": value, "source": source})
+                rows.append({"key": key, "label": field["label"], "value": value, "source": source,
+                             **({"table": field["table"]} if "table" in field else {})})
                 source_specs.append(("public_event", receipt, key, source["url"], field["xpath"], (), digest, path))
         if not rows:
             raise ValueError(f"event_filing_rows_missing: {receipt}")

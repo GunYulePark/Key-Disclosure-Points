@@ -27,3 +27,20 @@ export function annualAuditCutoff(query: string | undefined, checkedThrough: str
   const [match] = value.matchAll(dateToken);
   return match && calendarDate(match) === value && value <= checkedThrough ? value : null;
 }
+
+export type EquityTableColumns = {unit: string; columns: Record<string,string | undefined>; summaryColumns: string[]};
+
+export function filedEquityValues(table: EquityTableColumns, request = "") {
+  const names = new Map(Object.keys(table.columns).sort((a,b) => b.length - a.length)
+    .map(name => [name.replace(/\s+/gu, ""),name]));
+  const field = `(?:${[...names.keys()].join("|")})`;
+  const list = new RegExp(`${field}(?:(?:과|와|및|[·/,])${field})*열`,"gu");
+  const column = new RegExp(field,"gu");
+  const requested = [...new Set((request.replace(/\s+/gu, "").match(list) ?? [])
+    .flatMap(group => (group.match(column) ?? []).map(name => names.get(name)!)))];
+  const shown = requested.length ? requested : table.summaryColumns;
+  return shown.map(name => {
+    const value = table.columns[name];
+    return `${name} 열 ${value === undefined ? "미확인" : value === "" ? "공란" : value + table.unit}`;
+  }).join(" · ");
+}

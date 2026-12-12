@@ -74,9 +74,9 @@ function FeaturedChanges() {
   </section>;
 }
 
-function FilingChangeTable({comparison}: {comparison: FilingComparison}) {
-  return <section className="change-conflict change-comparison" aria-labelledby="changed-items-title">
-    <div className="change-conflict-heading"><h3 id="changed-items-title">공시에서 달라진 항목</h3></div>
+function FilingChangeTable({comparison,id = "changed-items-title"}: {comparison: FilingComparison; id?: string}) {
+  return <section className="change-conflict change-comparison" aria-labelledby={id}>
+    <div className="change-conflict-heading"><h3 id={id}>{comparison.title ?? "공시에서 달라진 항목"}</h3></div>
     <div className="change-conflict-table" role="region" aria-label="최초 또는 직전 공시와 정정 공시" tabIndex={0}>
       <table>
         <thead><tr><th scope="col">항목</th>{comparison.editions.map(edition => <th scope="col" key={edition}>{edition}</th>)}</tr></thead>
@@ -236,6 +236,7 @@ export default function DisclosureChanges() {
         {showCompleteAudit && <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>}
       </> : selected.comparison ? <>
         <FilingChangeTable comparison={selected.comparison}/>
+        {selected.equityComparison && <FilingChangeTable comparison={selected.equityComparison} id="equity-changed-items-title"/>}
         <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>
       </> : stepCards}
 

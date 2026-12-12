@@ -36,6 +36,14 @@ export function annualExpenseMeasures(text) {
   return expensePatterns.filter(([, ,pattern]) => pattern.test(text)).map(([key,label]) => ({key,label}));
 }
 
+export const asksForAnnualEquity = text => /자본\s*변동표/u.test(text);
+const equityPatterns = [
+  ['Opening',/기초\s*자본|기초\s*잔액|연초/u],
+  ['BonusIssue',/무상\s*증자/u],
+  ['TreasuryAcquisition',/자기\s*주식(?:의)?\s*(?:취득|매입)|자사주\s*(?:취득|매입)/u],
+  ['Closing',/기말\s*자본|기말\s*잔액|연말|기말의/u],
+];
+
 export function annualIncomeMeasures(text, fallback = true) {
   const core = text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조');
   const specified = incomeMeasurePatterns.filter(([,pattern]) => pattern.test(core.replace(/매출\s*원가/gu,''))).map(([key]) => key);
@@ -54,6 +62,8 @@ export function comparesAnnualBusinessEditions(text) {
 function annualLookupMode(text, exact) {
   const compare = /감사\s*전\s*(?:[·/→-]\s*)?후|감사\s*전.{0,10}감사\s*후/u.test(text);
   const business = /사업\s*보고서/u.test(text);
+  if (asksForAnnualEquity(text) && (business || exact.some(filing => filing.role === 'business') ||
+      /결산|회계\s*연도|20\d{2}\s*년/u.test(text) && !/분기|반기/u.test(text))) return 'business';
   if (!/매출|영업\s*(?:이익|수익)|순이익|순익|순손익|손익계산서|감사\s*의견|실적/u.test(text) && !compare &&
       !annualExpenseMeasures(text).length && !asksForFinancialRevisionNotes(text)) return;
   if (exact.some(filing => filing?.role === 'audit' || filing?.role === 'business')) {
@@ -104,6 +114,11 @@ export function eventAnswerRows(filing, {text, topic}, requestedBasis = requeste
     if (cumulative) { keys.add('cumulativePeriod'); for (const measure of measures) keys.add(measure + 'Cumulative'); }
   }
   if (topic === 'annual_result_change') {
+    if (asksForAnnualEquity(text) && !asksForFinancialRevisionNotes(text)) {
+      const scopes = requestedBasis === '별도' ? ['separate'] : requestedBasis === '연결' ? ['consolidated'] : ['separate','consolidated'];
+      const measures = equityPatterns.filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
+      return filing.rows.filter(row => scopes.some(scope => measures.some(key => row.key === scope + 'Equity' + key)));
+    }
     if (filing.role === 'audit' || filing.role === 'business') {
       if (asksForFinancialRevisionNotes(text)) return filing.rows.filter(row => row.key.startsWith('revisionScope'));
       const scopes = requestedBasis === '별도' ? ['separate'] : requestedBasis === '연결' ? ['consolidated'] : ['separate','consolidated'];
@@ -137,7 +152,7 @@ export function eventStatementBasis(filing) {
 }
 
 export function requestedStatementBasis(text) {
-  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|실적|잠정|매출|영업\s*(?:이익|수익)|(?:당기\s*)?순(?:이익|손익|익)|판매비|판관비|경상연구개발비|법인세비용|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
+  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|자본\s*변동표|실적|잠정|매출|영업\s*(?:이익|수익)|(?:당기\s*)?순(?:이익|손익|익)|판매비|판관비|경상연구개발비|법인세비용|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
     .map(word => word === '개별' ? '별도' : word))];
   return basis.length === 1 && !/(?:별도|개별|연결)\s*(?:기준\s*)?(?:인지|여부|맞는지)/u.test(text) ? basis[0] : undefined;
 }

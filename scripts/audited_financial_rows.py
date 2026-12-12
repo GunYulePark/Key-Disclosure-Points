@@ -19,6 +19,9 @@ EXPENSES = {
     "IncomeTax": "법인세비용",
 }
 WON = re.compile(r"(?:-?(?:\d{1,3}(?:,\d{3})+|\d+)|\((?:\d{1,3}(?:,\d{3})+|\d+)\))$")
+EQUITY_COLUMNS = {"자본금", "주식발행초과금", "자기주식", "자기주식처분손익", "기타불입자본 합계",
+                  "기타자본", "이익잉여금", "자본 합계"}
+CONSOLIDATED_EQUITY_COLUMNS = {"지배기업의 소유주에게 귀속되는 지분 합계", "비지배지분"}
 
 
 def field_spec(tree, node, label, anchor, columns=None, quotes=None, prefix=None):
@@ -134,4 +137,93 @@ def business_income_fields(root, period_end, scope, with_costs=False):
             node, cells = one(rows, lambda values: len(values) == 4 and values[0] == metric and all(
                 WON.fullmatch(value) for value in values[1:]), "business_expense_row_unverified: " + key)
             fields[scope + key] = field(node, f"{label} {metric} 당기·전기", list(cells[:2]), [1, 2])
+    return fields
+
+
+def equity_column_labels(table, expected):
+    rows = table.xpath("./thead/tr")
+    width = len(expected) + 1
+    grid = [[None] * width for _ in rows]
+    if not 2 <= len(rows) <= 4:
+        raise ValueError("business_equity_header_missing")
+    for row_index, row in enumerate(rows):
+        position = 0
+        for cell in row.xpath("./th|./td"):
+            while position < width and grid[row_index][position] is not None:
+                position += 1
+            columns, lines = (int(cell.get(attr, "1")) for attr in ("colspan", "rowspan"))
+            if not 0 < columns <= width - position or not 0 < lines <= len(rows) - row_index:
+                raise ValueError("business_equity_header_invalid_span")
+            for line in grid[row_index:row_index + lines]:
+                section = slice(position, position + columns)
+                if any(part is not None for part in line[section]):
+                    raise ValueError("business_equity_header_overlap")
+                line[section] = [" ".join(cell.text_content().split())] * columns
+            position += columns
+        if None in grid[row_index]:
+            raise ValueError("business_equity_header_incomplete")
+    label, *headings = grid[-1]
+    if label or set(headings) != expected:
+        raise ValueError("business_equity_columns_unverified")
+    return headings
+
+
+def business_equity_fields(root, period_end, scope):
+    end = date.fromisoformat(period_end)
+    if (end.month, end.day) != (12, 31) or scope not in {"separate", "consolidated"}:
+        raise ValueError("business_equity_scope_invalid")
+    connected = scope == "consolidated"
+    field = partial(field_spec, root.getroottree())
+    heading = "연결 자본변동표" if connected else "자본변동표"
+    title, _ = one(table_rows(root), lambda cells: cells == (heading,), "business_equity_table_title_unverified")
+    cover = title.xpath("ancestor::table[1]")[0]
+    cover_rows = table_rows(cover)
+    if len(cover_rows) != 5 or cover_rows[-1][1] != ("(단위 : 원)",):
+        raise ValueError("business_equity_cover_invalid")
+    for index, (_, cells) in enumerate(cover_rows[1:4]):
+        year = end.year - index
+        if len(cells) != 1 or not re.fullmatch(rf"제\s*\d+\s*기\s+{year}\.01\.01\s+부터\s+{year}\.12\.31\s+까지", cells[0]):
+            raise ValueError("business_equity_year_unverified")
+    table, = cover.xpath("following-sibling::table[1]")
+    headings = equity_column_labels(table, EQUITY_COLUMNS | (CONSOLIDATED_EQUITY_COLUMNS if connected else set()))
+    all_rows = table_rows(table, "./tbody/tr")
+    opening = f"{end.year}.01.01 (기초자본)"
+    closing = f"{end.year}.12.31 (기말자본)"
+    start = all_rows.index(one(all_rows, lambda cells: bool(cells) and cells[0] == opening, "business_equity_opening_unverified"))
+    finish = all_rows.index(one(all_rows, lambda cells: bool(cells) and cells[0] == closing, "business_equity_closing_unverified"))
+    if not start < finish:
+        raise ValueError("business_equity_year_rows_unordered")
+    year_rows = all_rows[start:finish + 1]
+    scope_label = "연결" if connected else "별도"
+    specs = {
+        "Opening": (opening, ["자기주식", "비지배지분", "자본 합계"]),
+        "BonusIssue": ("무상증자", ["자본금", "주식발행초과금", "자본 합계"]),
+        "TreasuryAcquisition": ("자기주식의 취득", ["자기주식", "자기주식처분손익", "기타불입자본 합계", "자본 합계"]),
+        "Closing": (closing, ["자기주식", "자본 합계"]),
+    }
+    fields = {}
+    for key, (label, selected) in specs.items():
+        node, cells = one(year_rows, lambda values: bool(values) and values[0] == label, "business_equity_row_unverified: " + key)
+        if len(cells) != len(headings) + 1 or any(cell.get("colspan", "1") != "1" or cell.get("rowspan", "1") != "1" for cell in node.xpath("./th|./td")) or any(
+                value and not WON.fullmatch(value) for value in cells[1:]):
+            raise ValueError("business_equity_cells_unverified: " + key)
+        values = dict(zip(headings, cells[1:]))
+        anchor = [label, values["자본금"]]
+        placement = {}
+        if key == "BonusIssue":
+            anchor = [values["자본금"]]
+            placement["prefix"] = label
+        elif key == "TreasuryAcquisition":
+            # The transaction wording and amount also appear in the cash flow statement.
+            bonus = node.getprevious()
+            bonus_cells = row_cells(bonus)
+            if bonus_cells[0] != "무상증자":
+                raise ValueError("business_equity_treasury_anchor_unverified")
+            span_end = next(value for value in cells[1:] if value and value != "0")
+            anchor = [bonus_cells[headings.index("자본금") + 1], span_end]
+        table_metadata = {"unit": "원", "year": end.year, "columns": values,
+                          "summaryColumns": [name for name in selected if name in values]}
+        fields[scope + "Equity" + key] = {
+            **field(node, f"{scope_label} 자본변동표 · {label}", anchor, **placement), "table": table_metadata,
+        }
     return fields

@@ -51,7 +51,7 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 정정 공시를 한국시간 오늘까지 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRevisions`를 실행한다. `-Through 2026-12-12`를 붙여 최신 공개본 이후의 확인 기준일을 지정할 수 있다. 검증한 수집본과 검색 인덱스가 함께 열리며 이전 공개본은 `.local/revision-review/releases`에 남는다. 조회 실패가 표시되면 최근 확인 결과를 읽거나 추가 확인 메모를 남길 수 있다.
 
-투자·계약·실적 등 업무 공시는 2024·2025년 감사와 사업보고서, 종근당 연결 손익 정정 행을 포함해 전체 42건의 원문 행 409개를 확인했다. 같은 PC의 빈 GitHub 클론에서 배당·자기주식·정정과 함께 업무 공시 409행의 인덱스와 기존 검색 지문을 복원했다. 답변 하단의 **검색 후보와 원문 위치**에서 각 접수의 해당 행을 연다. [업무 공시 접수 목록](research/public-event-sources.json)
+투자·계약·실적 등 업무 공시는 2024·2025년 감사와 사업보고서, 종근당 연결 손익 및 자본변동표 정정 행을 포함해 전체 42건의 원문 행 425개를 확인했다. 같은 PC의 빈 GitHub 클론에서 배당·자기주식·정정과 함께 자본변동표 확장 전 업무 공시 409행의 인덱스와 검색 지문을 복원했다. 답변 하단의 **검색 후보와 원문 위치**에서 각 접수의 해당 행을 연다. [업무 공시 접수 목록](research/public-event-sources.json)
 
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 

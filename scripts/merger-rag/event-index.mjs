@@ -20,6 +20,7 @@ const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(va
 
 function filingContext(filing, row) {
   const labels = [row.label];
+  if (row.table) labels.push("단위 " + row.table.unit + " · " + row.table.summaryColumns.join(" · "));
   if (filing.periodEnd) {
     const period = periodLabels[filing.periodEnd.slice(4)];
     labels.push(period ? filing.periodEnd.slice(0,4) + '년 ' + period : filing.periodEnd);
@@ -42,6 +43,7 @@ function indexCorpus() {
       title:filing.title, report:row.label, field:row.key, filingRole:filing.role ?? filing.topic,
       periodEnd:filing.periodEnd ?? null, publishedOn:filing.publishedOn, url:source.href,
       text:row.source.excerpt, retrievalContext:filingContext(filing,row), sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
+      ...(row.table && {table:row.table}),
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url}]};
   }))};
 }

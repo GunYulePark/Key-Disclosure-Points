@@ -1451,12 +1451,14 @@
           "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=19&offset=395021&length=256047&dtd=dart4.xsd",
           "sha256": "2fa1d3737e77c9eca256ede330d8e2b52b907bd872b53eeb6e4d063e246816f1",
           "auditedFinancialTable": "consolidated",
-          "businessExpenseRows": true
+          "businessExpenseRows": true,
+          "businessEquityRows": true
         },
         {
           "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=61&offset=1703916&length=222820&dtd=dart4.xsd",
           "sha256": "70f6e665e529b6a024b3b7bdfa2f3bd806cff3037bd96b96c14902c739da1275",
-          "auditedFinancialTable": "separate"
+          "auditedFinancialTable": "separate",
+          "businessEquityRows": true
         }
       ]
     },
@@ -1478,12 +1480,14 @@
           "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=21&offset=400740&length=258202&dtd=dart4.xsd",
           "sha256": "212ff516282faa8f5a81b56dfcf8fe58db956624c8b41ffd0d18702f4176df34",
           "auditedFinancialTable": "consolidated",
-          "businessExpenseRows": true
+          "businessExpenseRows": true,
+          "businessEquityRows": true
         },
         {
           "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=62&offset=1714765&length=228525&dtd=dart4.xsd",
           "sha256": "8ca59283922f87971705beaa8b10a5a96ca16ff5dfc4666c0d4008365b76acde",
-          "auditedFinancialTable": "separate"
+          "auditedFinancialTable": "separate",
+          "businessEquityRows": true
         },
         {
           "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=1&offset=1015&length=5162&dtd=dart4.xsd",
