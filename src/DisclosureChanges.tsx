@@ -23,6 +23,7 @@ import "./disclosure-changes.css";
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
 const FilingRevisionReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./FilingRevisionReview")) : null;
 const PublicCaseReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicCaseReview")) : null;
+const PublicCaseReviewQueue = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicCaseReviewQueue")) : null;
 
 const steps = [
   { label: "이슈", icon: CircleAlert },
@@ -153,6 +154,7 @@ export function ChangeCaseLinks({issuer, onIssuer, current, companyReview, revis
         aria-pressed={issuer === company} onClick={() => onIssuer(company)}>{chatCompanies[company]}</button>)}
     </div>
     <nav className="change-topics" aria-label="선택한 회사의 공시 사례">
+      {PublicCaseReviewQueue && <a href="#changes-review-queue">사례 검토 목록</a>}
       <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
       {disclosureChanges.filter(change => !change.reference && (!issuer || change.companies.includes(issuer))).map(topicLink)}
       {__KDP_CENTRAL_PREVIEW__ && (!issuer || issuer === "kb") && <a
@@ -174,6 +176,7 @@ export default function DisclosureChanges() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const [issuer, setIssuer] = useState<ChatCompany>();
   const [route, query] = hash.split("?");
+  const queue = route === "#changes-review-queue";
   const featured = route === "#changes" || route === "#changes-overview";
   const companyReview = hash === "#changes-treasury-three";
   const revisionLocation = __KDP_CENTRAL_PREVIEW__ ? revisionReviewLocation(hash) : undefined;
@@ -207,6 +210,11 @@ export default function DisclosureChanges() {
     <section className="change-case-browser" aria-labelledby="change-case-browser-title">
       <h2 id="change-case-browser-title">회사별 공시 사례</h2>{topics}
     </section>
+  </div>;
+
+  if (queue && PublicCaseReviewQueue) return <div className="disclosure-changes">
+    <div className="change-case-return"><a href="#changes">대표 사례</a><a href={revisionReviewHref({company:issuer})}>최근 정정 검토</a></div>
+    <Suspense fallback={<p role="status">검토 목록을 여는 중입니다.</p>}><PublicCaseReviewQueue initialIssuer={issuer}/></Suspense>
   </div>;
 
   return <div className="disclosure-changes">

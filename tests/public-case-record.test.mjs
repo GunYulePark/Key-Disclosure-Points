@@ -6,7 +6,7 @@ const {outputFiles} = await build({
   stdin:{contents:'export * from "./src/public-case-record";',resolveDir:process.cwd()},
   bundle:true,write:false,platform:"node",format:"esm",
 });
-const {earlierPublicCaseRecords, publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
+const {earlierPublicCaseRecords, publicCaseQueueStatus, publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
   readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport} =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
 
@@ -95,4 +95,20 @@ test("older cutoff notes are readable without carrying their state or text into 
   const review = publicCaseRecordReport(company,current,true,note);
   assert.ok(review.includes("검토 대기"));
   assert.ok(!review.includes(exampleMemo));
+});
+
+test("the queue shows only the dated status and distinguishes altered evidence", async () => {
+  const [parent,company] = publicCaseRecordFilings([direct,subsidiary],published);
+  const later = "2026-04-11";
+  const storage = memoryStorage();
+  const scope = await publicCaseRecordScope(company,published);
+  const fresh = await savePublicCaseRecord(storage,scope,"follow_up",exampleMemo,now);
+  assert.deepEqual(await publicCaseQueueStatus(storage,company,published),{state:"follow_up",recordedAsOf:published});
+  assert.deepEqual(await publicCaseQueueStatus(storage,company,later),{state:"earlier_review",recordedAsOf:published});
+  assert.deepEqual(await publicCaseQueueStatus(storage,parent,later),{state:"waiting"});
+  await savePublicCaseRecord(storage,await publicCaseRecordScope(company,"2026-04-12"),"confirmed",exampleMemo,now);
+  const changed = {...fresh,fingerprint:"0".repeat(64),savedAt:"2026-12-13T04:01:00.000Z"};
+  storage.setItem(`kdp.public-case-review.v1.${direct}.${published}.${changed.fingerprint}.${changed.id}`,JSON.stringify(changed));
+  assert.deepEqual(await publicCaseQueueStatus(storage,company,later),{state:"evidence_updated",recordedAsOf:published});
+  assert.deepEqual(await publicCaseQueueStatus(storage,company,published),{state:"follow_up",recordedAsOf:published});
 });

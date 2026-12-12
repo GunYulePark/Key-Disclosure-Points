@@ -112,6 +112,16 @@ export function earlierPublicCaseRecords(storage: RecordReader, scope: CaseRevie
   return [...new Map(prior.reverse().map(note => [note.asOf,note])).values()].sort((a,b) => b.asOf.localeCompare(a.asOf));
 }
 
+export async function publicCaseQueueStatus(storage: RecordReader, filing: EventFiling, asOf: string) {
+  const scope = await publicCaseRecordScope(filing,asOf);
+  const visible = readFilingRecords(storage,filing.receipt).filter(note => note.asOf <= asOf);
+  const current = visible.find(note => note.asOf === asOf && note.fingerprint === scope.fingerprint);
+  if (current) return {state:current.outcome,recordedAsOf:current.asOf} as const;
+  const [previous] = visible;
+  if (!previous) return {state:"waiting"} as const;
+  return {state:previous.fingerprint === scope.fingerprint ? "earlier_review" : "evidence_updated",recordedAsOf:previous.asOf} as const;
+}
+
 export async function savePublicCaseRecord(storage: Pick<Storage,"setItem">, scope: CaseReviewScope, outcome: Outcome, memo: string, savedAt: string) {
   const filing = byReceipt.get(scope.receipt);
   if (!filing || !publicCaseRecordFilings([scope.receipt],scope.asOf).includes(filing) || !digestPattern.test(scope.fingerprint) ||
