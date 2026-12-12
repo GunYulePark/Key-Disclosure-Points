@@ -68,6 +68,18 @@ test("the depositary's listing record is distinct from the reported plan and vis
   }
 });
 
+test("a requested KIND edition provides only the fields verified for that edition", () => {
+  const answer = (authority, receipt) => {
+    const request = `2025-03-18 기준 종근당홀딩스 2024년 결산 감사보고서 제출 ${authority} ${receipt}의 별도 당기순이익을 알려줘.`;
+    return reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
+  };
+  const filing = answer("DART","20250318800944");
+  assert.ok(filing.details.some(row => /11,798,248,796원/u.test(row.text) && row.source?.url.includes("20250318800944")));
+  const requested = answer("KIND","20250318000944");
+  assert.ok(requested.details.some(row => /지정 접수 20250318000944의 해당 원문 위치는 미확인/u.test(row.text)));
+  assert.ok(requested.details.every(row => !row.text.includes("11,798,248,796") && !row.source));
+});
+
 test("annual financial comparisons preserve sign and distinguish rounding from a difference in filed values", () => {
   assert.deepEqual(compareAnnualAmounts("(2)", "(1,500)"), {sameAtThousandWon:true, displayedDifferenceWon:500n});
   assert.deepEqual(compareAnnualAmounts("2", "1,499"), {sameAtThousandWon:false, displayedDifferenceWon:-501n});

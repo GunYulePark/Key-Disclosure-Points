@@ -1,13 +1,13 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForAnnualNoticePeriod, asksForPreliminaryTax, bondSeries, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
-  publicEventLookup, publicEventTopics, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
+  publicEventLookup, publicEventRowForReceipt, publicEventTopics, requestedEventKindReceipt, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {asksForBondRegistry, holdBondRegistryEvidence} from "./hold-bond-registry.mjs";
 
 export {publicEventLookup} from "./public-event-query.mjs";
-import type {ChatCompany, ChatDetail} from "./disclosure-library";
+import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 
 type Filing = (typeof catalog.filings)[number];
 type Lookup = NonNullable<ReturnType<typeof publicEventLookup>>;
@@ -109,7 +109,25 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
 }
 
 export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], receipts: string[], asOf: string) {
-  const selection = eventFilingScope(lookup, companies, receipts, asOf);
+  const scoped = eventFilingScope(lookup, companies, receipts, asOf);
+  const exactSources = new Map<string,ChatSource>();
+  const requestedMissing: ChatDetail[] = [];
+  const positionKey = (source: ChatSource) => source.url + "\n" + (source.xpath ?? "");
+  function originalRows<T extends Filing>(filing: T): T {
+    const target = requestedEventKindReceipt(filing,receipts)?.kindReceipt ?? (usesPairedDartReceipt(filing,receipts) ? filing.dartReceipt : undefined);
+    if (!target) return filing;
+    const asked = new Set(eventAnswerRows(filing,lookup).map(row => row.key));
+    const rows = filing.rows.filter(row => {
+      const source = publicEventRowForReceipt(filing,row,receipts);
+      if (source) exactSources.set(positionKey(row.source),source);
+      else if (asked.has(row.key)) requestedMissing.push({label:row.label,text:`지정 접수 ${target}의 해당 원문 위치는 미확인입니다.`});
+      return Boolean(source);
+    });
+    return {...filing,rows};
+  }
+  const selection = {...scoped,filings:scoped.filings.map(originalRows),
+    basisMismatches:scoped.basisMismatches?.map(originalRows),
+    supplementary:scoped.supplementary?.filter(({filing,row}) => publicEventRowForReceipt(filing,row,receipts))};
   const {state, filings, requestedBasis, basisMismatches = [], supplementary = []} = selection;
   if (state === "no_evidence") return {title:"미확인 · 지정 범위의 원문",details:[{label:"제출회사·접수·조회일",
     text:"이 범위에서 요청한 항목을 확인할 수 있는 공시 원문 행이 없습니다."}]};
@@ -127,10 +145,11 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   }));
   if (lookup.annualMode) {
     const result = annualAuditDetails(lookup,selection,companies,resolvePublicEventReceipts(receipts),asOf);
-    const selectedKind = new Set(aliases.map(mirror => mirror.dartReceipt));
-    const details = result.details.map(detail => detail.source && detail.alternative && selectedKind.has(
-      new URL(detail.source.url).searchParams.get("rcpNo") ?? "") ? {...detail,source:detail.alternative,alternative:detail.source} : detail);
-    return {...result,details:[...filings.flatMap(aliasDetails),...details]};
+    const details = result.details.map(detail => {
+      const exact = detail.source && exactSources.get(positionKey(detail.source));
+      return exact ? {...detail,source:exact,alternative:detail.source} : detail;
+    });
+    return {...result,details:[...filings.flatMap(aliasDetails),...details,...requestedMissing]};
   }
   if (lookup.topic === "annual_result_change" && asksForPreliminaryTax(lookup.text)) return {
     title:"감사 전 공시 · 법인세비용",details:[{label:"법인세비용 원문",text:"감사 전 법인세비용의 별도 기재액은 미확인입니다."}],
@@ -161,7 +180,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     for (const row of eventAnswerRows(filing,lookup)) {
       const kind = publicEventKindSource(filing,row);
       const dart = publicEventDartSource(row);
-      const useKind = kind && aliases.some(mirror => mirror.dartReceipt === filing.receipt);
+      const useKind = kind && requestedEventKindReceipt(filing,receipts);
       details.push({label:filings.length > 1 ? `${issuer} · ${row.label}` : row.label,text:displayValue(filing,row),
         source:useKind ? kind : showDart ? dart : row.source,
         alternative:useKind || showDart ? row.source : dart ?? kind});
@@ -183,5 +202,6 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     details.push({label:`접수 ${receipt}의 원문`,text:"지정 범위에서 해당 접수의 근거는 미확인입니다."});
   }
   if (filings.length) details.push(...followUp(lookup,filings,receipts,asOf));
-  return {title:state === "no_verified_fact" ? "미확인 · 요청한 재무제표 범위" : publicEventTopics[lookup.topic].title, details};
+  return {title:state === "no_verified_fact" ? "미확인 · 요청한 재무제표 범위" : publicEventTopics[lookup.topic].title,
+    details:[...details,...requestedMissing]};
 }

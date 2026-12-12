@@ -5,12 +5,15 @@ import {revisionUnconfirmedLabels} from "./revision-query-base.mjs";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import "./dividend-search.css";
 
-type Passage = {
-  id: string; rank: number; company: string; filingRole?: string; report?: string; title: string; receipt: string;
-  periodEnd: string | null; publishedOn: string; url: string; text: string; selected: boolean; revision?: string;
+type PassageSource = {
+  receipt: string; publishedOn: string; url: string; text: string;
   authority?: "DART" | "KIND"; publishedAt?: string;
   locations: {xpath: string}[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | {field: string; url: string; xpath: string; label?: string}[];
+};
+type Passage = PassageSource & {
+  id: string; rank: number; company: string; filingRole?: string; report?: string; title: string;
+  periodEnd: string | null; selected: boolean; revision?: string; requestedSource?: PassageSource;
 };
 type SearchTrace = {
   checkedThrough: string; asOf: string;
@@ -48,7 +51,7 @@ const fieldLabel: Record<string, string> = {
   suspension_group_10: "10개 품목 처분의 항소 진행 상황",
 };
 
-function safePassage(passage: Passage, kind: TraceKind) {
+function safePassage(passage: PassageSource, kind: TraceKind) {
   if (!passage || typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
   if (kind !== "dividend") {
@@ -73,7 +76,7 @@ function safePassage(passage: Passage, kind: TraceKind) {
   }
 }
 
-function rowLinks(passage: Passage) {
+function rowLinks(passage: PassageSource) {
   const sources = Array.isArray(passage.verifiedRows)
     ? passage.verifiedRows
     : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor), label: undefined}));
@@ -108,7 +111,9 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       if (!response.ok) throw new Error("disclosure_search_unavailable");
       const result: SearchTrace = await response.json();
       if (!Array.isArray(result.passages) || result.passages.length > 20 ||
-          !result.passages.every(passage => safePassage(passage, kind)) || !safeRegistry(result,kind)) {
+          !result.passages.every(passage => safePassage(passage,kind) && (!passage.requestedSource ||
+            (kind === "event" && passage.requestedSource.authority === "KIND" &&
+             passage.requestedSource.publishedOn === passage.publishedOn && safePassage(passage.requestedSource,kind)))) || !safeRegistry(result,kind)) {
         throw new Error("disclosure_search_bad_result");
       }
       if (!controller.signal.aborted) {
@@ -126,6 +131,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
     const [receipt, field] = slot.split(":");
     return field === "stock_deemed_ratio" ? [`${receipt} ${fieldLabel[field]}`] : [];
   }) : [];
+  const originalMissing = kind === "event" && trace?.unavailable?.includes("requested_original_missing");
   return <details className="chat-library-more dividend-search-trace">
     <summary>검색 후보와 원문 위치</summary>
     <button type="button" className="secondary" disabled={status === "running"} onClick={() => setAttempt(value => value + 1)}>
@@ -140,7 +146,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       {trace.state === "stale_snapshot" && <p>정정 수집본이 갱신됐습니다. 같은 질문을 다시 제출해 근거를 확인하세요.</p>}
       {trace.state === "out_of_scope" && <p>세 회사의 {kindLabel[kind]} 질문에서 원문 후보를 표시합니다.</p>}
       {trace.state === "no_evidence" && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
-      {trace.state === "no_verified_fact" && !missing.length && <p>{kind === "revision"
+      {trace.state === "no_verified_fact" && !missing.length && !originalMissing && <p>{kind === "revision"
         ? "검색 인덱스에서 질문에 답할 정정 원문 행은 미확인입니다."
         : "관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다."}</p>}
       {trace.state === "choose_revision" && <>
@@ -156,6 +162,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
       {missingTreasury.length > 0 && <p>처분간주 근거 미확인 · {missingTreasury.join(", ")}</p>}
       {missing.length > 0 && <p>검색 근거 미확인 · {missing.join(", ")}</p>}
+      {originalMissing && <p>지정한 접수에서 요청한 항목의 원문 위치는 미확인입니다.</p>}
       {trace.registry && trace.registry.length > 0 && <div aria-label="예탁결제원 종목 대조">
         <p>예탁결제원 종목 대조</p>
         <ul>{trace.registry.map(row => <li key={row.isin}>제{row.series}회 · {row.isin} · {row.excerpt} <a href={row.url}
@@ -167,20 +174,21 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
           <table>
             <thead><tr><th scope="col">순위</th><th scope="col">제출회사와 공시</th><th scope="col">공개일과 접수번호</th><th scope="col">원문 근거</th></tr></thead>
             <tbody>{trace.passages.map(passage => {
-              const links = rowLinks(passage);
-              const authority = passage.authority ?? "DART";
+              const shown = passage.requestedSource ?? passage;
+              const links = rowLinks(shown);
+              const authority = shown.authority ?? "DART";
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
               <td>{passage.company}<small>{kind === "dividend"
                 ? `${passage.periodEnd?.slice(0, 4)}년 결산 · ${roleLabel[passage.filingRole ?? ""]}`
                 : [passage.periodEnd, passage.report].filter(Boolean).join(" · ")}</small></td>
-              <td><time dateTime={passage.publishedOn}>{passage.publishedOn}</time><small>{passage.receipt}</small>
+              <td><time dateTime={shown.publishedOn}>{shown.publishedOn}{shown.publishedAt && ` ${shown.publishedAt}`}</time><small>{shown.receipt}</small>
                 {passage.revision && passage.revision !== passage.receipt && <small>대조 접수 {passage.revision}</small>}</td>
               <td><EvidenceToggle label="원문 근거 보기" preview={{
-                title: passage.title, location: `원문 행 ${passage.locations.length}개`,
-                note: {label: "원문 발췌", text: passage.text}, verifiedDartRow: authority === "DART" && links.size > 0,
+                title: passage.title, location: `원문 행 ${shown.locations.length}개`,
+                note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
                 verifiedKindRow: authority === "KIND" && links.size > 0,
-                links: [...links.values(), {label: `선택 판본의 ${authority} 원문`, url: passage.url}],
+                links: [...links.values(), {label: `선택 판본의 ${authority} 원문`, url: shown.url}],
               }}/></td>
             </tr>;
             })}</tbody>

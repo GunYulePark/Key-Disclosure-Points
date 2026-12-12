@@ -1,11 +1,10 @@
 import catalog from "./public-disclosure-events.json";
 import kindMirrors from "./public-event-kind-rows.json";
-import {publicEventKindReceipt, publicEventPairedDart} from "./public-event-query.mjs";
+import {publicEventKindReceipt, publicEventKindRow, publicEventPairedDart} from "./public-event-query.mjs";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 type Filing = (typeof catalog.filings)[number];
 type Row = Filing["rows"][number] & {dartSource?: ChatSource};
-type KindLink = string | {xpath:string;dartSha256:string;kindFragment?:string;navigationXPath?:string};
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
 const verifiedLinks = new Map(kindMirrors.filings.map(row => [row.dartReceipt,row]));
@@ -32,18 +31,7 @@ const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boole
   debt_offering:{href:"#changes-hold-bond-offering",label:"회사채 모집금액과 실제 발행 비교",timeline:true},
 };
 
-export function publicEventKindSource(filing: Filing, row: Row): ChatSource | undefined {
-  const mirror = verifiedLinks.get(filing.receipt);
-  if (!mirror || mirror.company !== filing.issuer || mirror.publishedOn !== filing.publishedOn) return;
-  const link = (mirror.fields as Partial<Record<string,KindLink>>)[row.key];
-  if (!link || (typeof link === "string" ? mirror.dartSha256 : link.dartSha256) !== row.source.sha256) return;
-  const fragment = (typeof link === "string" ? undefined : link.kindFragment) ?? new URL(row.source.url).hash;
-  if (!fragment.startsWith("#:~:text=")) return;
-  const xpath = typeof link === "string" ? link : link.xpath;
-  return {label:`KIND ${row.label} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
-    url:mirror.kindUrl + fragment, xpath, sha256:mirror.kindSha256, excerpt:row.source.excerpt,
-    navigationXPath:typeof link === "string" ? undefined : link.navigationXPath};
-}
+export const publicEventKindSource = publicEventKindRow;
 
 export function publicEventDartSource(row: Row): ChatSource | undefined {
   return row.dartSource;

@@ -35,13 +35,24 @@ export const publicEventTopics = {
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
 const pairedDart = new Map(catalog.filings.filter(filing => filing.dartReceipt).map(filing => [filing.dartReceipt,filing]));
+const kindByDartReceipt = new Map(kindSources.filings.map(mirror => [mirror.dartReceipt,mirror]));
+
+export function publicEventKindRow(filing,row) {
+  const mirror = kindByDartReceipt.get(filing.receipt);
+  if (!mirror || mirror.company !== filing.issuer || mirror.publishedOn !== filing.publishedOn) return;
+  const link = mirror.fields[row.key];
+  if (!link || (typeof link === 'string' ? mirror.dartSha256 : link.dartSha256) !== row.source.sha256) return;
+  const fragment = (typeof link === 'string' ? undefined : link.kindFragment) ?? new URL(row.source.url).hash;
+  if (!fragment.startsWith('#:~:text=')) return;
+  return {label:`KIND ${row.label} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
+    url:mirror.kindUrl + fragment, xpath:typeof link === 'string' ? link : link.xpath,
+    sha256:mirror.kindSha256,excerpt:row.source.excerpt,
+    ...(typeof link !== 'string' && link.navigationXPath && {navigationXPath:link.navigationXPath})};
+}
+
 const kindByReceipt = new Map(kindSources.filings.flatMap(mirror => {
   const filing = byReceipt.get(mirror.dartReceipt);
-  return filing?.issuer === mirror.company && filing.publishedOn === mirror.publishedOn &&
-    filing.rows.some(row => {
-      const link = mirror.fields[row.key];
-      return Boolean(link && row.source.sha256 === (typeof link === 'string' ? mirror.dartSha256 : link.dartSha256));
-    })
+  return kindByDartReceipt.get(mirror.dartReceipt) === mirror && filing?.rows.some(row => publicEventKindRow(filing,row))
     ? [[mirror.kindReceipt,mirror]] : [];
 }));
 export const publicEventKindReceipt = receipt => byReceipt.has(receipt) ? undefined : kindByReceipt.get(receipt);
@@ -50,6 +61,18 @@ export const resolvePublicEventReceipts = receipts => [...new Set(receipts.map(r
   publicEventKindReceipt(receipt)?.dartReceipt ?? publicEventPairedDart(receipt)?.receipt ?? receipt))];
 export const usesPairedDartReceipt = (filing, receipts) => Boolean(filing.dartReceipt &&
   receipts.find(receipt => receipt === filing.receipt || receipt === filing.dartReceipt) === filing.dartReceipt);
+
+export function requestedEventKindReceipt(filing,receipts) {
+  const candidate = receipts.find(receipt => receipt === filing.receipt || publicEventKindReceipt(receipt)?.dartReceipt === filing.receipt);
+  return candidate && candidate !== filing.receipt ? publicEventKindReceipt(candidate) : undefined;
+}
+
+export function publicEventRowForReceipt(filing,row,receipts) {
+  if (requestedEventKindReceipt(filing,receipts)) return publicEventKindRow(filing,row);
+  if (usesPairedDartReceipt(filing,receipts)) return row.dartSource;
+  return row.source;
+}
+
 export const isPublicEventAmendment = receipt => byReceipt.get(receipt)?.edition === 'amended';
 const quarterEnds = {'1분기':'03-31','2분기':'06-30','3분기':'09-30','4분기':'12-31',
   '반기':'06-30','상반기':'06-30','사업보고서':'12-31','연간':'12-31','결산':'12-31'};

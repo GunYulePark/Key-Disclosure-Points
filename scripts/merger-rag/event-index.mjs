@@ -6,7 +6,8 @@ import catalog from '../../src/public-disclosure-events.json' with {type:'json'}
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
-import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, publicEventRowForReceipt,
+  requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
@@ -58,8 +59,16 @@ function indexCorpus() {
   }))};
 }
 
-function passageForReceipt(chunk, receipts) {
+function passageForReceipt(chunk, receipts, kindProof) {
   const {dartAlternative, dartReceipt, ...passage} = chunk;
+  if (kindProof) {
+    const {receipt, publishedAt, source} = kindProof;
+    const location = new URL(source.url);
+    location.hash = '';
+    return {...passage, requestedSource:{receipt,authority:'KIND',publishedOn:chunk.publishedOn,publishedAt,
+      url:location.href,text:source.excerpt,locations:[{xpath:source.xpath}],
+      verifiedRows:[{field:chunk.field,label:chunk.report,xpath:source.xpath,url:source.url}]}};
+  }
   if (!dartAlternative || !usesPairedDartReceipt({receipt:chunk.receipt,dartReceipt},receipts)) return passage;
   const {publishedAt, ...common} = passage;
   return {...common,...dartAlternative};
@@ -101,18 +110,32 @@ export async function loadEventSearch(filename = eventIndexFile) {
     if (state === 'no_verified_fact') return {...summary,state,unavailable:['statement_basis']};
     if (state === 'ambiguous_period' || state === 'choose_revision') return {...summary,state,
       choices:filings.map(filing => ({receipt:filing.receipt,publishedOn:filing.publishedOn,company:disclosureCompanyNames[filing.issuer]}))};
-    const additional = supplementary.map(({filing,row}) => filing.receipt + ':' + row.key);
+    const kindProofs = new Map();
+    const originalMissing = new Set();
+    function evidenceId(filing,row) {
+      const id = filing.receipt + ':' + row.key;
+      const source = publicEventRowForReceipt(filing,row,scope.receipts);
+      if (!source) {
+        originalMissing.add(id);
+        return [];
+      }
+      const requested = requestedEventKindReceipt(filing,scope.receipts);
+      if (requested) kindProofs.set(id,{receipt:requested.kindReceipt,publishedAt:requested.kindPublishedAt,source});
+      return [id];
+    }
+    const additional = supplementary.flatMap(({filing,row}) => evidenceId(filing,row));
     const eligible = [...filings.flatMap(filing => {
       const basis = lookup.annualMode ? annualComparisonBasis(lookup,filing.issuer,filings.filter(row => row.periodEnd === filing.periodEnd)) : undefined;
       const disallowed = basis === '연결' ? 'separate' : basis === '별도' ? 'consolidated' : '';
-      return filing.rows.filter(row => !disallowed || !row.key.startsWith(disallowed)).map(row => filing.receipt + ':' + row.key);
+      return filing.rows.filter(row => !disallowed || !row.key.startsWith(disallowed)).flatMap(row => evidenceId(filing,row));
     }),...additional];
     const cleaned = disclosureIssuerMentions(text).remaining.replace(/(?<!\d)\d{14}(?!\d)/gu,' ').replace(/\s+/gu,' ').trim();
     const rank = await forQuery(cleaned || lookup.text,asOf);
     const methods = await rank(eligible);
     const plan = eventEvidencePlan(filings,lookup);
-    const evidenceIds = [...plan.ids,...additional];
-    const requiredCount = plan.count + additional.length;
+    const available = new Set(eligible);
+    const evidenceIds = [...plan.ids.filter(id => available.has(id)),...additional];
+    const requiredCount = Math.min(plan.count + additional.length,evidenceIds.length);
     const wanted = new Set(evidenceIds);
     const found = methods.hybrid.filter(candidate => wanted.has(candidate.id));
     const planned = found.length < Math.min(requiredCount,candidateLimit) && wanted.size
@@ -120,11 +143,12 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const chosen = planned.slice(0,Math.min(requiredCount,candidateLimit));
     const selected = new Set(chosen.map(candidate => candidate.id));
     const ordered = [...chosen,...methods.hybrid.filter(candidate => !selected.has(candidate.id))].slice(0,candidateLimit);
-    const passages = ordered.map(({id,score},index) => ({...passageForReceipt(byId.get(id),scope.receipts),score,rank:index+1,selected:selected.has(id)}));
+    const passages = ordered.map(({id,score},index) => ({...passageForReceipt(byId.get(id),scope.receipts,kindProofs.get(id)),score,rank:index+1,selected:selected.has(id)}));
     const registry = holdBondRegistryEvidence(lookup,filings,scope.receipts,asOf,bondSeries(lookup.text))
       .map(({isin, series, listedOn, listing}) => ({isin,series,listedOn,...listing}));
     const unavailable = [...plan.unavailable.filter(field => !registry.length || field !== 'exchange_listing'),
       ...(requiredCount > candidateLimit ? ['too_many_fields'] : []),
+      ...(plan.ids.some(id => originalMissing.has(id)) ? ['requested_original_missing'] : []),
       ...(basisMismatches.length ? ['statement_basis'] : [])];
     return {...summary,state:selected.size ? 'evidence' : 'no_verified_fact',eligibleCount:eligible.length,
       contextLimit:selected.size,passages,unavailable,...(registry.length && {registry}),...(diagnostics && {methods})};

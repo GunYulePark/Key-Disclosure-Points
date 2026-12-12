@@ -1,5 +1,6 @@
 import type catalog from './public-disclosure-events.json';
 import type kindSources from './public-event-kind-rows.json';
+import type {ChatSource} from './disclosure-library';
 
 type Filing = (typeof catalog.filings)[number];
 type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'land_progress' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' | 'contract_signing' |
@@ -9,6 +10,9 @@ type Lookup = {topic:Topic; text:string; contractLifecycle?:boolean; annualRepla
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
 export function publicEventKindReceipt(receipt:string): (typeof kindSources.filings)[number] | undefined;
+export function publicEventKindRow(filing:Filing,row:Filing['rows'][number]): ChatSource | undefined;
+export function requestedEventKindReceipt(filing:Filing,receipts:string[]): (typeof kindSources.filings)[number] | undefined;
+export function publicEventRowForReceipt(filing:Filing,row:Filing['rows'][number],receipts:string[]): ChatSource | undefined;
 export function publicEventPairedDart(receipt:string): Filing | undefined;
 export function usesPairedDartReceipt(filing:{receipt:string;dartReceipt?:string}, receipts:string[]): boolean;
 export function resolvePublicEventReceipts(receipts:string[]): string[];
