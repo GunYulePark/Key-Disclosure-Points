@@ -1460,6 +1460,96 @@
           "sha256": "70f6e665e529b6a024b3b7bdfa2f3bd806cff3037bd96b96c14902c739da1275",
           "auditedFinancialTable": "separate",
           "businessEquityRows": true
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=25&offset=651072&length=1052840&dtd=dart4.xsd",
+          "sha256": "209151f4528260958d3b9344bb2a49c549580feb06f20cbb24add466509becba",
+          "businessNoteScope": "consolidated",
+          "businessNoteTables": [
+            {
+              "table": 460,
+              "heading": "27. 법인세비용 (연결)",
+              "caption": "전기 (단위 : 천원)",
+              "period": "전기",
+              "column": "공시금액",
+              "topic": "법인세비용",
+              "items": {
+                "TaxBurden": {
+                  "row": "법인세부담액"
+                },
+                "TaxTotal": {
+                  "row": "법인세비용(수익) 합계"
+                }
+              }
+            },
+            {
+              "table": 379,
+              "heading": "21. 기타자본 (연결)",
+              "caption": "(1) 기타자본 구성내역 당기 (단위 : 천원)",
+              "period": "당기",
+              "column": "공시금액",
+              "topic": "기타자본",
+              "items": {
+                "Translation": {
+                  "row": "해외사업환산손익",
+                  "prefix": "(8,309,273)"
+                },
+                "OtherCapitalTotal": {
+                  "row": "기타자본구성요소 합계"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=67&offset=1926740&length=1045616&dtd=dart4.xsd",
+          "sha256": "1ccc8dd7f7ccc30dffc350d37af6fb5da3359a61cc0304857ccbd70cc3cb8e38",
+          "businessNoteScope": "separate",
+          "businessNoteTables": [
+            {
+              "table": 379,
+              "heading": "21. 기타자본",
+              "caption": "(1) 기타자본 구성내역 당기 (단위 : 천원)",
+              "period": "당기",
+              "column": "공시금액",
+              "topic": "기타자본",
+              "items": {
+                "FairValueReserve": {
+                  "row": "기타포괄손익-공정가치 측정 금융자산 평가손실 적립금",
+                  "label": "공정가치 측정 금융자산 평가손실 적립금",
+                  "anchor": [
+                    "(1) 기타자본 구성내역",
+                    "기타포괄손익-공정가치 측정 금융자산 평가손실 적립금"
+                  ]
+                },
+                "EquityChange": {
+                  "row": "지분법자본변동",
+                  "anchor": [
+                    "(1) 기타자본 구성내역",
+                    "지분법자본변동"
+                  ]
+                },
+                "OtherCapitalTotal": {
+                  "row": "기타자본구성요소 합계"
+                }
+              }
+            },
+            {
+              "table": 697,
+              "heading": "35. 우발부채 및 약정사항",
+              "caption": "제공받은 지급보증 (단위 : 천원)",
+              "period": "결산 주석",
+              "column": "제공받은 지급보증",
+              "topic": "우발부채 및 약정사항",
+              "guarantor": "서울보증보험",
+              "items": {
+                "Guarantee": {
+                  "row": "기업의(으로의) 보증금액 (비 PF)",
+                  "label": "서울보증보험 제공 지급보증 금액"
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -1517,6 +1607,89 @@
               ]
             }
           }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=27&offset=658946&length=1055815&dtd=dart4.xsd",
+          "sha256": "9157581baf425086154842341dfbb1def4a4a9c92b499bd709f0ac47357be5d7",
+          "businessNoteScope": "consolidated",
+          "businessNoteTables": [
+            {
+              "table": 465,
+              "heading": "26. 법인세비용 (연결)",
+              "caption": "전기 (단위 : 천원)",
+              "period": "전기",
+              "column": "공시금액",
+              "topic": "법인세비용",
+              "items": {
+                "TaxBurden": {
+                  "row": "법인세부담액"
+                },
+                "TaxTotal": {
+                  "row": "법인세비용(수익) 합계"
+                }
+              }
+            },
+            {
+              "table": 377,
+              "heading": "20. 기타자본 (연결)",
+              "caption": "(1) 기타자본 구성내역 당기 (단위 : 천원)",
+              "period": "당기",
+              "column": "공시금액",
+              "topic": "기타자본",
+              "items": {
+                "Translation": {
+                  "row": "해외사업환산손익",
+                  "prefix": "(8,309,273)"
+                },
+                "OtherCapitalTotal": {
+                  "row": "기타자본구성요소 합계"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=68&offset=1943294&length=1052563&dtd=dart4.xsd",
+          "sha256": "ebb49cfc83ad434d1ebb92a7b9ff0b9f2868d6c896175ee2f20302ae7ef999eb",
+          "businessNoteScope": "separate",
+          "businessNoteTables": [
+            {
+              "table": 379,
+              "heading": "21. 기타자본",
+              "caption": "(1) 기타자본 구성내역 당기 (단위 : 천원)",
+              "period": "당기",
+              "column": "공시금액",
+              "topic": "기타자본",
+              "items": {
+                "FairValueReserve": {
+                  "row": "기타포괄손익-공정가치 측정 금융자산 평가손실 적립금",
+                  "label": "공정가치 측정 금융자산 평가손실 적립금"
+                },
+                "EquityChange": {
+                  "row": "지분법자본변동",
+                  "prefix": "(8,309,273)"
+                },
+                "OtherCapitalTotal": {
+                  "row": "기타자본구성요소 합계"
+                }
+              }
+            },
+            {
+              "table": 693,
+              "heading": "35. 우발부채 및 약정사항",
+              "caption": "제공받은 지급보증 (단위 : 천원)",
+              "period": "결산 주석",
+              "column": "제공받은 지급보증",
+              "topic": "우발부채 및 약정사항",
+              "guarantor": "서울보증보험",
+              "items": {
+                "Guarantee": {
+                  "row": "기업의(으로의) 보증금액 (비 PF)",
+                  "label": "서울보증보험 제공 지급보증 금액"
+                }
+              }
+            }
+          ]
         }
       ]
     },

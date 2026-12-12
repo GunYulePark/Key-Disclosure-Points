@@ -5297,6 +5297,142 @@
               "자본 합계"
             ]
           }
+        },
+        {
+          "key": "consolidatedNoteTaxBurden",
+          "label": "연결 주석 · 법인세비용 · 법인세부담액",
+          "value": "35,736,451",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 법인세비용 · 법인세부담액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=25&offset=651072&length=1052840&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B6%80%EB%8B%B4%EC%95%A1,35%2C736%2C451",
+            "excerpt": "법인세부담액 | 35,736,451",
+            "sha256": "209151f4528260958d3b9344bb2a49c549580feb06f20cbb24add466509becba",
+            "xpath": "/html/body/table[460]/tbody/tr[1]"
+          },
+          "note": {
+            "year": 2023,
+            "period": "전기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "consolidatedNoteTaxTotal",
+          "label": "연결 주석 · 법인세비용 · 법인세비용(수익) 합계",
+          "value": "27,995,661",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 법인세비용 · 법인세비용(수익) 합계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=25&offset=651072&length=1052840&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%28%EC%88%98%EC%9D%B5%29%20%ED%95%A9%EA%B3%84,27%2C995%2C661",
+            "excerpt": "법인세비용(수익) 합계 | 27,995,661",
+            "sha256": "209151f4528260958d3b9344bb2a49c549580feb06f20cbb24add466509becba",
+            "xpath": "/html/body/table[460]/tbody/tr[6]"
+          },
+          "note": {
+            "year": 2023,
+            "period": "전기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "consolidatedNoteTranslation",
+          "label": "연결 주석 · 기타자본 · 해외사업환산손익",
+          "value": "310,535",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 기타자본 · 해외사업환산손익",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=25&offset=651072&length=1052840&dtd=dart4.xsd#:~:text=%288%2C309%2C273%29-,%ED%95%B4%EC%99%B8%EC%82%AC%EC%97%85%ED%99%98%EC%82%B0%EC%86%90%EC%9D%B5,310%2C535",
+            "excerpt": "해외사업환산손익 | 310,535",
+            "sha256": "209151f4528260958d3b9344bb2a49c549580feb06f20cbb24add466509becba",
+            "xpath": "/html/body/table[379]/tbody/tr[2]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "consolidatedNoteOtherCapitalTotal",
+          "label": "연결 주석 · 기타자본 · 기타자본구성요소 합계",
+          "value": "(8,222,339)",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 기타자본 · 기타자본구성요소 합계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=25&offset=651072&length=1052840&dtd=dart4.xsd#:~:text=%EA%B8%B0%ED%83%80%EC%9E%90%EB%B3%B8%EA%B5%AC%EC%84%B1%EC%9A%94%EC%86%8C%20%ED%95%A9%EA%B3%84,%288%2C222%2C339%29",
+            "excerpt": "기타자본구성요소 합계 | (8,222,339)",
+            "sha256": "209151f4528260958d3b9344bb2a49c549580feb06f20cbb24add466509becba",
+            "xpath": "/html/body/table[379]/tbody/tr[3]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteFairValueReserve",
+          "label": "별도 주석 · 기타자본 · 공정가치 측정 금융자산 평가손실 적립금",
+          "value": "",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 기타자본 · 공정가치 측정 금융자산 평가손실 적립금",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=67&offset=1926740&length=1045616&dtd=dart4.xsd#:~:text=%281%29%20%EA%B8%B0%ED%83%80%EC%9E%90%EB%B3%B8%20%EA%B5%AC%EC%84%B1%EB%82%B4%EC%97%AD,%EA%B8%B0%ED%83%80%ED%8F%AC%EA%B4%84%EC%86%90%EC%9D%B5%2D%EA%B3%B5%EC%A0%95%EA%B0%80%EC%B9%98%20%EC%B8%A1%EC%A0%95%20%EA%B8%88%EC%9C%B5%EC%9E%90%EC%82%B0%20%ED%8F%89%EA%B0%80%EC%86%90%EC%8B%A4%20%EC%A0%81%EB%A6%BD%EA%B8%88",
+            "excerpt": "기타포괄손익-공정가치 측정 금융자산 평가손실 적립금 |",
+            "sha256": "1ccc8dd7f7ccc30dffc350d37af6fb5da3359a61cc0304857ccbd70cc3cb8e38",
+            "xpath": "/html/body/table[379]/tbody/tr[1]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteEquityChange",
+          "label": "별도 주석 · 기타자본 · 지분법자본변동",
+          "value": "",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 기타자본 · 지분법자본변동",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=67&offset=1926740&length=1045616&dtd=dart4.xsd#:~:text=%281%29%20%EA%B8%B0%ED%83%80%EC%9E%90%EB%B3%B8%20%EA%B5%AC%EC%84%B1%EB%82%B4%EC%97%AD,%EC%A7%80%EB%B6%84%EB%B2%95%EC%9E%90%EB%B3%B8%EB%B3%80%EB%8F%99",
+            "excerpt": "지분법자본변동 |",
+            "sha256": "1ccc8dd7f7ccc30dffc350d37af6fb5da3359a61cc0304857ccbd70cc3cb8e38",
+            "xpath": "/html/body/table[379]/tbody/tr[2]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteOtherCapitalTotal",
+          "label": "별도 주석 · 기타자본 · 기타자본구성요소 합계",
+          "value": "(8,231,555)",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 기타자본 · 기타자본구성요소 합계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=67&offset=1926740&length=1045616&dtd=dart4.xsd#:~:text=%EA%B8%B0%ED%83%80%EC%9E%90%EB%B3%B8%EA%B5%AC%EC%84%B1%EC%9A%94%EC%86%8C%20%ED%95%A9%EA%B3%84,%288%2C231%2C555%29",
+            "excerpt": "기타자본구성요소 합계 | (8,231,555)",
+            "sha256": "1ccc8dd7f7ccc30dffc350d37af6fb5da3359a61cc0304857ccbd70cc3cb8e38",
+            "xpath": "/html/body/table[379]/tbody/tr[3]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteGuarantee",
+          "label": "별도 주석 · 우발부채 및 약정사항 · 서울보증보험 제공 지급보증 금액",
+          "value": "1,499,795",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 우발부채 및 약정사항 · 서울보증보험 제공 지급보증 금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=67&offset=1926740&length=1045616&dtd=dart4.xsd#:~:text=%EA%B8%B0%EC%97%85%EC%9D%98%28%EC%9C%BC%EB%A1%9C%EC%9D%98%29%20%EB%B3%B4%EC%A6%9D%EA%B8%88%EC%95%A1%20%28%EB%B9%84%20PF%29,1%2C499%2C795",
+            "excerpt": "기업의(으로의) 보증금액 (비 PF) | 1,499,795",
+            "sha256": "1ccc8dd7f7ccc30dffc350d37af6fb5da3359a61cc0304857ccbd70cc3cb8e38",
+            "xpath": "/html/body/table[697]/tbody/tr[2]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "결산 주석",
+            "unit": "천원"
+          }
         }
       ]
     },
@@ -5732,6 +5868,142 @@
             "excerpt": "주2) 재무제표 본문 및 주석 정정 리스트 · 4-4 자본변동표",
             "sha256": "c5b228943402b2433199f0af24e5cfc2f1576b293985058b109f6428cd88b2de",
             "xpath": "/html/body/p[7]"
+          }
+        },
+        {
+          "key": "consolidatedNoteTaxBurden",
+          "label": "연결 주석 · 법인세비용 · 법인세부담액",
+          "value": "55,166,033",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 법인세비용 · 법인세부담액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=27&offset=658946&length=1055815&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B6%80%EB%8B%B4%EC%95%A1,55%2C166%2C033",
+            "excerpt": "법인세부담액 | 55,166,033",
+            "sha256": "9157581baf425086154842341dfbb1def4a4a9c92b499bd709f0ac47357be5d7",
+            "xpath": "/html/body/table[465]/tbody/tr[1]"
+          },
+          "note": {
+            "year": 2023,
+            "period": "전기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "consolidatedNoteTaxTotal",
+          "label": "연결 주석 · 법인세비용 · 법인세비용(수익) 합계",
+          "value": "27,995,661",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 법인세비용 · 법인세비용(수익) 합계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=27&offset=658946&length=1055815&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%28%EC%88%98%EC%9D%B5%29%20%ED%95%A9%EA%B3%84,27%2C995%2C661",
+            "excerpt": "법인세비용(수익) 합계 | 27,995,661",
+            "sha256": "9157581baf425086154842341dfbb1def4a4a9c92b499bd709f0ac47357be5d7",
+            "xpath": "/html/body/table[465]/tbody/tr[6]"
+          },
+          "note": {
+            "year": 2023,
+            "period": "전기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "consolidatedNoteTranslation",
+          "label": "연결 주석 · 기타자본 · 해외사업환산손익",
+          "value": "86,934",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 기타자본 · 해외사업환산손익",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=27&offset=658946&length=1055815&dtd=dart4.xsd#:~:text=%288%2C309%2C273%29-,%ED%95%B4%EC%99%B8%EC%82%AC%EC%97%85%ED%99%98%EC%82%B0%EC%86%90%EC%9D%B5,86%2C934",
+            "excerpt": "해외사업환산손익 | 86,934",
+            "sha256": "9157581baf425086154842341dfbb1def4a4a9c92b499bd709f0ac47357be5d7",
+            "xpath": "/html/body/table[377]/tbody/tr[2]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "consolidatedNoteOtherCapitalTotal",
+          "label": "연결 주석 · 기타자본 · 기타자본구성요소 합계",
+          "value": "(8,222,339)",
+          "source": {
+            "label": "DART 종근당 · 연결 주석 · 기타자본 · 기타자본구성요소 합계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=27&offset=658946&length=1055815&dtd=dart4.xsd#:~:text=%EA%B8%B0%ED%83%80%EC%9E%90%EB%B3%B8%EA%B5%AC%EC%84%B1%EC%9A%94%EC%86%8C%20%ED%95%A9%EA%B3%84,%288%2C222%2C339%29",
+            "excerpt": "기타자본구성요소 합계 | (8,222,339)",
+            "sha256": "9157581baf425086154842341dfbb1def4a4a9c92b499bd709f0ac47357be5d7",
+            "xpath": "/html/body/table[377]/tbody/tr[3]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteFairValueReserve",
+          "label": "별도 주석 · 기타자본 · 공정가치 측정 금융자산 평가손실 적립금",
+          "value": "(8,309,273)",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 기타자본 · 공정가치 측정 금융자산 평가손실 적립금",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=68&offset=1943294&length=1052563&dtd=dart4.xsd#:~:text=%EA%B8%B0%ED%83%80%ED%8F%AC%EA%B4%84%EC%86%90%EC%9D%B5%2D%EA%B3%B5%EC%A0%95%EA%B0%80%EC%B9%98%20%EC%B8%A1%EC%A0%95%20%EA%B8%88%EC%9C%B5%EC%9E%90%EC%82%B0%20%ED%8F%89%EA%B0%80%EC%86%90%EC%8B%A4%20%EC%A0%81%EB%A6%BD%EA%B8%88,%288%2C309%2C273%29",
+            "excerpt": "기타포괄손익-공정가치 측정 금융자산 평가손실 적립금 | (8,309,273)",
+            "sha256": "ebb49cfc83ad434d1ebb92a7b9ff0b9f2868d6c896175ee2f20302ae7ef999eb",
+            "xpath": "/html/body/table[379]/tbody/tr[1]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteEquityChange",
+          "label": "별도 주석 · 기타자본 · 지분법자본변동",
+          "value": "77,718",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 기타자본 · 지분법자본변동",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=68&offset=1943294&length=1052563&dtd=dart4.xsd#:~:text=%288%2C309%2C273%29-,%EC%A7%80%EB%B6%84%EB%B2%95%EC%9E%90%EB%B3%B8%EB%B3%80%EB%8F%99,77%2C718",
+            "excerpt": "지분법자본변동 | 77,718",
+            "sha256": "ebb49cfc83ad434d1ebb92a7b9ff0b9f2868d6c896175ee2f20302ae7ef999eb",
+            "xpath": "/html/body/table[379]/tbody/tr[2]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteOtherCapitalTotal",
+          "label": "별도 주석 · 기타자본 · 기타자본구성요소 합계",
+          "value": "(8,231,555)",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 기타자본 · 기타자본구성요소 합계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=68&offset=1943294&length=1052563&dtd=dart4.xsd#:~:text=%EA%B8%B0%ED%83%80%EC%9E%90%EB%B3%B8%EA%B5%AC%EC%84%B1%EC%9A%94%EC%86%8C%20%ED%95%A9%EA%B3%84,%288%2C231%2C555%29",
+            "excerpt": "기타자본구성요소 합계 | (8,231,555)",
+            "sha256": "ebb49cfc83ad434d1ebb92a7b9ff0b9f2868d6c896175ee2f20302ae7ef999eb",
+            "xpath": "/html/body/table[379]/tbody/tr[3]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "당기",
+            "unit": "천원"
+          }
+        },
+        {
+          "key": "separateNoteGuarantee",
+          "label": "별도 주석 · 우발부채 및 약정사항 · 서울보증보험 제공 지급보증 금액",
+          "value": "1,310,579",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 · 우발부채 및 약정사항 · 서울보증보험 제공 지급보증 금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=68&offset=1943294&length=1052563&dtd=dart4.xsd#:~:text=%EA%B8%B0%EC%97%85%EC%9D%98%28%EC%9C%BC%EB%A1%9C%EC%9D%98%29%20%EB%B3%B4%EC%A6%9D%EA%B8%88%EC%95%A1%20%28%EB%B9%84%20PF%29,1%2C310%2C579",
+            "excerpt": "기업의(으로의) 보증금액 (비 PF) | 1,310,579",
+            "sha256": "ebb49cfc83ad434d1ebb92a7b9ff0b9f2868d6c896175ee2f20302ae7ef999eb",
+            "xpath": "/html/body/table[693]/tbody/tr[2]"
+          },
+          "note": {
+            "year": 2024,
+            "period": "결산 주석",
+            "unit": "천원"
           }
         }
       ]

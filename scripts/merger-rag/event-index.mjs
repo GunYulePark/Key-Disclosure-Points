@@ -21,6 +21,7 @@ const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(va
 function filingContext(filing, row) {
   const labels = [row.label];
   if (row.table) labels.push("단위 " + row.table.unit + " · " + row.table.summaryColumns.join(" · "));
+  if (row.note) labels.push(`${row.note.year}년 ${row.note.period} · 단위 ${row.note.unit}`);
   if (filing.periodEnd) {
     const period = periodLabels[filing.periodEnd.slice(4)];
     labels.push(period ? filing.periodEnd.slice(0,4) + '년 ' + period : filing.periodEnd);

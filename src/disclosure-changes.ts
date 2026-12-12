@@ -6,7 +6,7 @@ import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided
 import {treasuryRatioOriginals} from "./treasury-ratio";
 import {compensationRules} from "./compensation-review";
 import {annualDividendKindRow, annualDividendRow, dividendRowUrl} from "./dividend-review";
-import {filedEquityValues, type EquityTableColumns} from "./filing-financial-comparison";
+import {filedEquityValues, filedNoteValue, type EquityTableColumns} from "./filing-financial-comparison";
 import publicEvents from "./public-disclosure-events.json";
 import type {ChatCompany} from "./disclosure-library";
 
@@ -32,6 +32,7 @@ type DisclosureChange = {
   stepLabels?: [string, string, string, string];
   comparison?: FilingComparison;
   equityComparison?: FilingComparison;
+  noteComparison?: FilingComparison;
   tasks?: ChangeStep[];
   conflictReceipt?: string;
   reviewReceipt?: string;
@@ -52,10 +53,11 @@ function dividendEvidence(receipt: string, field: Parameters<typeof annualDivide
 
 function annualAmendmentRow(receipt: string, field: string) {
   const filing = publicEvents.filings.find(item => item.receipt === receipt);
-  const rows: readonly {key: string; label: string; value: string; source: Omit<ChangeEvidence,"location">; table?: EquityTableColumns}[] = filing?.rows ?? [];
+  const rows: readonly {key: string; label: string; value: string; source: Omit<ChangeEvidence,"location">; table?: EquityTableColumns;
+    note?: Parameters<typeof filedNoteValue>[1]}[] = filing?.rows ?? [];
   const row = rows.find(item => item.key === field);
   const amount = row?.value.split(" · ",1)[0];
-  return {text:row?.table ? filedEquityValues(row.table) : amount ? amount + "원" : "미확인",
+  return {text:row?.table ? filedEquityValues(row.table) : row?.note ? filedNoteValue(row.value,row.note) : amount ? amount + "원" : "미확인",
     evidence:row ? [{...row.source,location:`접수 ${receipt} · ${row.label}`}] : []};
 }
 
@@ -82,6 +84,20 @@ const ckdAnnualEquityAmendment: FilingComparison = {
     ["별도 · 기초자본","separateEquityOpening"],
     ["별도 · 무상증자","separateEquityBonusIssue"],
     ["별도 · 기말자본","separateEquityClosing"]].map(compareAnnualRow),
+};
+const ckdAnnualNoteAmendment: FilingComparison = {
+  title:"재무제표 주석의 최초·정정 값",
+  editions:ckdAnnualAmendment.editions,
+  rows:[
+    ["연결 · 2023년 전기 법인세부담액","consolidatedNoteTaxBurden"],
+    ["연결 · 2023년 전기 법인세비용 합계","consolidatedNoteTaxTotal"],
+    ["연결 · 2024년 해외사업환산손익","consolidatedNoteTranslation"],
+    ["연결 · 2024년 기타자본구성요소 합계","consolidatedNoteOtherCapitalTotal"],
+    ["별도 · 2024년 공정가치 측정 금융자산 평가손실 적립금","separateNoteFairValueReserve"],
+    ["별도 · 2024년 지분법자본변동","separateNoteEquityChange"],
+    ["별도 · 2024년 기타자본구성요소 합계","separateNoteOtherCapitalTotal"],
+    ["별도 · 2024년 서울보증보험 제공 지급보증 금액","separateNoteGuarantee"],
+  ].map(compareAnnualRow),
 };
 
 const ckdDividendChangeNotice = dividendEvidence("20261211801260", "priorNotice", "2. 주요내용 · 배당기준일 관련 유의사항");
@@ -720,12 +736,13 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     companies:["ckd"],
     topic:"종근당 2024년 사업보고서 정정",
     company:"종근당 · 2024년 결산",
-    title:"연결 손익계산서와 자본변동표의 정정",
+    title:"손익계산서·자본변동표·주석의 정정",
     status:"최초·정정 원문 대조",
     event:true,
     reviewReceipt:annualAmendmentCorrected,
     comparison:ckdAnnualAmendment,
     equityComparison:ckdAnnualEquityAmendment,
+    noteComparison:ckdAnnualNoteAmendment,
     stepLabels:["확인 계기","정정신고","최초 본문","정정 본문"],
     steps:[
       {title:"2024년 결산의 당기 열 대조",detail:"연결 손익계산서 비용 네 행의 괄호 표기가 달랐다. 연결·별도 자본변동표에서는 2024년의 네 행을 각 열 이름에 맞춰 비교하고, 원문의 공란과 0을 구분했다."},

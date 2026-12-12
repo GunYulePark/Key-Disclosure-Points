@@ -16,6 +16,8 @@ export function asksForPreliminaryTax(text:string): boolean;
 export function annualExpenseMeasures(text:string): {key:string;label:string}[];
 export function asksForAnnualEquity(text:string): boolean;
 export function asksForFinancialRevisionNotes(text:string): boolean;
+export function asksForAnnualFinancialNotes(text:string): boolean;
+export function annualNoteMeasures(text:string): {key:string;label:string}[];
 export function comparesAnnualBusinessEditions(text:string): boolean;
 export function requestedStatementBasis(text:string): '별도' | '연결' | undefined;
 export function requestedStatementBases(text:string): ('별도' | '연결')[];

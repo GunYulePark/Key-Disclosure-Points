@@ -76,6 +76,24 @@ test("the closing question naming all three filing stages keeps each source and 
   assert.ok(check.details.some(row => row.label.includes("주주총회 승인") && !row.source && row.text.includes("미확인")));
 });
 
+test("annual footnotes distinguish source edition, fiscal column and a blank amount", () => {
+  const bare = "종근당 2024년 사업보고서 ";
+  const changed = decide("2025-03-25 기준 " + bare +
+    "별도 기타자본 주석의 지분법자본변동을 최초본과 정정본에서 비교해줘.");
+  const rows = changed.details.filter(row => row.source);
+  assert.deepEqual(rows.map(row => row.text), ["2024년 당기 · 원문 공란", "2024년 당기 · 77,718천원"]);
+  assert.deepEqual(rows.map(row => new URL(row.source.url).searchParams.get("rcpNo")), ["20250318001450","20250325000403"]);
+  assert.ok(rows.every(row => row.source.xpath === "/html/body/table[379]/tbody/tr[2]"));
+  const wrongPeriod = decide("2025-03-25 기준 " + bare +
+    "20250325000403 정정본 연결 법인세비용 주석의 당기 법인세부담액을 확인해줘.");
+  assert.ok(wrongPeriod.details.every(row => !row.source));
+  assert.ok(wrongPeriod.details.some(row => row.text.includes("주석 행은 미확인")));
+  const partial = decide("2025-03-25 기준 " + bare +
+    "20250325000403 정정본 별도 기타자본 주석의 지분법자본변동과 해외사업환산손익을 확인해줘.");
+  assert.equal(partial.details.filter(row => row.source).length, 1);
+  assert.ok(partial.details.some(row => !row.source && row.label === "해외사업환산손익" && row.text.includes("미확인")));
+});
+
 test("a September suspension correction separates the service date from the unknown court date", () => {
   const subject = " 경보제약 23개 품목 허가취소 9월 30일 영업정지 정정에서 결정문 송달일과 재판부 결정일 및 본안 판결 결과를 확인해줘.";
   const current = decide("2026-09-30 기준" + subject);

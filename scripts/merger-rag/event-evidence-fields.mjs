@@ -72,7 +72,7 @@ function annualComparisonPlan(filings, lookup) {
   const ids = filings.flatMap(filing => {
     const basis = annualComparisonBasis(lookup,filing.issuer,filings.filter(row => row.periodEnd === filing.periodEnd));
     if (preAudit && (filing.role === 'audit' || filing.role === 'business') && !basis) return [];
-    return eventAnswerRows(filing,lookup,basis).filter(row => row.table || /(?:sales|profit|income|pretax|opinion|sellingandadmin|researchexpenses|incometax)$/iu.test(row.key) ||
+    return eventAnswerRows(filing,lookup,basis).filter(row => row.table || row.note || /(?:sales|profit|income|pretax|opinion|sellingandadmin|researchexpenses|incometax)$/iu.test(row.key) ||
       row.key.startsWith('revisionScope') || row.key === 'auditReceived' || row.key === 'approvalNotice' ||
       /단위/u.test(lookup.text) && /unit$/iu.test(row.key))
       .map(row => filing.receipt + ':' + row.key);

@@ -19,6 +19,16 @@ export function sameFiledWon(left: string, right: string) {
   return amount !== undefined && amount === filedInteger(right);
 }
 
+type NotePeriod = {year: number; period: string; unit: string};
+
+export function financialNoteCaption(note: NotePeriod) {
+  return `${note.year}년 ${note.period}`;
+}
+
+export function filedNoteValue(value: string, note: NotePeriod) {
+  return value ? value + note.unit : "원문 공란";
+}
+
 export function reconcileAnnualNetIncome(beforePretax: string, beforeNet: string, afterPretax: string, afterNet: string) {
   const before = filedInteger(beforePretax);
   const initial = filedInteger(beforeNet);

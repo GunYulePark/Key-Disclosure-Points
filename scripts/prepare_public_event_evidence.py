@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qs, quote, urlsplit
 
-from audited_financial_rows import audited_notice_fields, business_equity_fields, business_income_fields, field_spec
+from audited_financial_rows import audited_notice_fields, business_equity_fields, business_income_fields, business_note_fields, field_spec
 from check_public_citation_targets import audit, canonical
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, decode, fetch, write_json
@@ -287,6 +287,12 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                         declared.update(business_equity_fields(root, filing["periodEnd"], method))
                 else:
                     raise ValueError("audited_financial_division_unverified: " + receipt)
+            if note_scope := section.get("businessNoteScope"):
+                filing_note = {"consolidated": "3. 연결재무제표 주석", "separate": "5. 재무제표 주석"}
+                if filing["topic"] != "annual_result_change" or filing.get("role") != "business" or declared or (
+                        issuer != subject or filing_note.get(note_scope) != lineage[url]):
+                    raise ValueError("business_note_division_unverified: " + receipt)
+                declared = business_note_fields(root, filing["periodEnd"], note_scope, section["businessNoteTables"])
             for key, field in declared.items():
                 if key in seen_fields:
                     raise ValueError(f"event_duplicate_field: {receipt} {key}")
@@ -295,7 +301,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 source = {"label": f"DART {company} · {field['label']}", "url": url + text_fragment(field), "excerpt": excerpt,
                           "sha256": digest, "xpath": field["xpath"]}
                 rows.append({"key": key, "label": field["label"], "value": value, "source": source,
-                             **({"table": field["table"]} if "table" in field else {})})
+                             **{metadata: field[metadata] for metadata in ("table", "note") if metadata in field}})
                 source_specs.append(("public_event", receipt, key, source["url"], field["xpath"], (), digest, path))
         if not rows:
             raise ValueError(f"event_filing_rows_missing: {receipt}")

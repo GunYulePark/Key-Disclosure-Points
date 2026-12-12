@@ -3,7 +3,7 @@ from datetime import date
 from functools import partial
 import re
 
-from disclosure_revision_review import row_cells
+from disclosure_revision_review import row_cells, words
 
 
 METRICS = {
@@ -40,6 +40,49 @@ def one(rows, condition, error):
     if len(matches) != 1:
         raise ValueError(error)
     return matches[0]
+
+
+def business_note_fields(root, period_end, scope, tables):
+    end = date.fromisoformat(period_end)
+    if (end.month, end.day) != (12, 31) or scope not in {"consolidated", "separate"}:
+        raise ValueError("business_note_scope_invalid")
+    section = "연결" if scope == "consolidated" else "별도"
+    field = partial(field_spec, root.getroottree())
+    fields = {}
+    for spec in tables:
+        index = spec["table"]
+        period = spec["period"]
+        if type(index) is not int or index < 1 or period not in {"당기", "전기", "결산 주석"}:
+            raise ValueError("business_note_period_invalid")
+        matching = root.xpath(f"/html/body/table[{index}]")
+        if len(matching) != 1:
+            raise ValueError("business_note_table_not_found")
+        table = matching[0]
+        titles = table.xpath("preceding-sibling::p[normalize-space(.)][1]")
+        header = table_rows(table, "./thead/tr")
+        caption = spec["caption"]
+        context = table.getprevious()
+        if (len(titles) != 1 or words(titles[0]) != spec["heading"] or context is None or
+                words(context) != caption or not caption.endswith("(단위 : 천원)") or
+                period in {"당기", "전기"} and not caption.endswith(period + " (단위 : 천원)") or
+                len(header) != 1 or header[0][1] != ("", spec["column"])):
+            raise ValueError("business_note_table_context_unverified")
+        year = end.year - int(period == "전기")
+        rows = table_rows(table, "./tbody/tr")
+        if "guarantor" in spec:
+            one(rows, lambda cells: cells == ("보증처", spec["guarantor"]), "business_note_guarantor_invalid")
+        for key, item in spec["items"].items():
+            row, cells = one(rows, lambda cells: len(cells) == 2 and cells[0] == item["row"],
+                             "business_note_row_unverified: " + key)
+            if cells[1] and not WON.fullmatch(cells[1]) or not cells[1] and not item.get("anchor"):
+                raise ValueError("business_note_value_unverified: " + key)
+            anchor = item.get("anchor") or list(cells)
+            label = f"{section} 주석 · {spec['topic']} · {item.get('label', cells[0])}"
+            fields[scope + "Note" + key] = {
+                **field(row, label, anchor, [1], prefix=item.get("prefix")),
+                "note": {"year": year, "period": period, "unit": "천원"},
+            }
+    return fields
 
 
 def audited_notice_fields(root, period_end):

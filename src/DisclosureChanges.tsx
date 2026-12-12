@@ -240,6 +240,10 @@ export default function DisclosureChanges() {
       </> : selected.comparison ? <>
         <FilingChangeTable comparison={selected.comparison}/>
         {selected.equityComparison && <FilingChangeTable comparison={selected.equityComparison} id="equity-changed-items-title"/>}
+        {selected.noteComparison && <details className="change-case-details">
+          <summary>재무제표 주석 비교 · {selected.noteComparison.rows.length}개 항목</summary>
+          <FilingChangeTable comparison={selected.noteComparison} id="note-changed-items-title"/>
+        </details>}
         <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>
       </> : stepCards}
 
