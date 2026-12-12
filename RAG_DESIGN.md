@@ -1361,6 +1361,21 @@ node --test tests/disclosure-cutoff.test.mjs
 
 15개 뷰어 원문과 12개 접수 메인에 대해 접수·제출회사·본문 목차·뷰어 해시를 검증했다. 네트워크를 사용한 생성과 저장 원문의 오프라인 재생성은 동일한 출력 해시를 만들었다. 고정 평가 질문과 전후 결과는 `.local/agm-agendas-2026-12-12/`에 보관했다.
 
+## 종근당 배곧 부지 취득의 원문
+
+2025년 6월 12일 DART와 KIND 목록에서 종근당 직접 제출 `20250612800223`, `20250612000223`(14:54)과 종근당홀딩스 자회사 제출 `20250612800224`, `20250612000224`(15:01)를 각각 확인했다. 94,884,666,000원은 부지 계약금액이고, 6.50%는 종근당의 2024년 말 연결자산 1,458,764,796,383원 대비 비율이다. 잔금 지급 예정일은 2025년 8월 18일이다. 실제 지급과 이전을 입증하는 별도 원문은 확보하지 못했다. 2026년 시설투자의 투자금액과 분모는 시설투자 접수에서 따로 확인한다. [종근당 DART](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250612800223) · [홀딩스 DART](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250612800224)
+
+두 공시의 KIND 접수 목록·공개 시각·뷰어가 가리키는 본문 문서와 DART 행 25개를 대조했다. 검증 스크립트는 같은 발췌가 두 공식 본문의 고정 표 위치에 있는지 확인한다. 기존 운용 목록을 보존하려면 2025년 목록을 별도의 로컬 경로에 저장한다.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/scan_dart_review_candidates.py --from 2025-06-12 --through 2025-06-12 --output .local/bay-review/dart.json
+.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py --from 2025-06-12 --through 2025-06-12 --output .local/bay-review/kind.json
+.\.venv\Scripts\python.exe -X utf8 scripts/check_event_kind_rows.py --cache .local/bay-review/kind-originals --refresh
+.\scripts\resume-dev.ps1 -Action RestorePublicReview
+```
+
+변경 전 고정한 질문 10개의 SHA-256은 `b3b89fd00d39f58588038608eb8500e05543ec890d1567f4f4036761fa579c1b`다. 공개 전날, 별도 자체 취득 근거, 타사, 실제 거래 종결을 함께 점검했다. 0/10에서 10/10으로 늘었다. 사실과 인용·보류는 각각 23/23이며, 근거가 있는 일곱 질문은 상위 5개에 필수 행이 모두 있었다. 답변은 로컬 검색과 원문 발췌로 작성했고 모델 API를 호출하지 않았다. 평가 원본과 결과는 `.local/six-hour-qa-2026-12-13/`에 보관한다.
+
 ## 실제 합병 공시 원문 대조
 
 4176번 개발판의 **실제 합병 공시와 정정 사례**에서 본문 항목, 첨부 선택 목록, 정정표, 감독당국의 명령을 확인한다. 사례는 관찰 자료이며 승인 점수에 합산하지 않는다. 화면에는 관련 사실의 요약과 DART 원문 위치만 포함하고, 원본 HTML이나 PDF를 Git에 복제하지 않는다.

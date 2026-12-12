@@ -8,6 +8,7 @@ import {compensationRules} from "./compensation-review";
 import {annualDividendKindRow, annualDividendRow, dividendRowUrl} from "./dividend-review";
 import {filedEquityValues, filedNoteValue, type EquityTableColumns} from "./filing-financial-comparison";
 import publicEvents from "./public-disclosure-events.json";
+import {publicEventRow} from "./public-event-sources";
 import type {ChatCompany} from "./disclosure-library";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
@@ -50,6 +51,28 @@ function dividendEvidence(receipt: string, field: Parameters<typeof annualDivide
   const row = annualDividendRow(receipt, field);
   return row?.excerpt ? [{...evidence(row.label, location, row.excerpt, row.url), alternative:annualDividendKindRow(receipt,field)}] : [];
 }
+
+function publicCaseEvidence(receipt: string, field: string, suffix = "") {
+  const row = publicEventRow(receipt,field);
+  return {text:row ? row.value + suffix : "미확인", evidence:row ? [{
+    ...row.source, location:`접수 ${receipt} · ${row.label}`, alternative:row.alternative,
+  }] : []};
+}
+
+const ckdLandReceipt = "20250612800223";
+const holdLandReceipt = "20250612800224";
+const ckdFacilityReceipt = "20260611800406";
+const ckdLandFacility: FilingComparison = {
+  title: "토지 취득과 시설투자 원문 대조",
+  editions: ["2025.06.12 유형자산 취득결정", "2026.06.11 신규시설투자"],
+  rows: [
+    {label:"대상",before:publicCaseEvidence(ckdLandReceipt,"property"),after:publicCaseEvidence(ckdFacilityReceipt,"project")},
+    {label:"공시 금액",before:publicCaseEvidence(ckdLandReceipt,"amount","원"),after:publicCaseEvidence(ckdFacilityReceipt,"amount","원")},
+    {label:"공시 비율과 분모",before:publicCaseEvidence(ckdLandReceipt,"assetRatio","% · 자산총액"),
+      after:publicCaseEvidence(ckdFacilityReceipt,"equityRatio","% · 자기자본")},
+    {label:"이사회 결정일",before:publicCaseEvidence(ckdLandReceipt,"decision"),after:publicCaseEvidence(ckdFacilityReceipt,"boardDate")},
+  ],
+};
 
 function annualAmendmentRow(receipt: string, field: string) {
   const filing = publicEvents.filings.find(item => item.receipt === receipt);
@@ -361,6 +384,29 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "다음 사업·반기보고서 작성 전 미교환 수량과 행사 가능기간을 대장과 대사하고, 보고서의 이사회 승인과 첨부를 확인한다.",
     detailHref: "#cases-treasury",
+  },
+  {
+    id: "ckd-bay-investment",
+    companies:["ckd","hold"],
+    topic:"종근당 배곧 토지·시설투자",
+    company:"종근당·종근당홀딩스",
+    title:"배곧 부지 계약과 시설투자 공시",
+    status:"계약금액·시설투자·실제 지급 구분",
+    event:true,
+    comparison:ckdLandFacility,
+    stepLabels:["확인 계기","부지 취득 원문","시설투자 원문","담당자 확인"],
+    steps:[
+      {title:"투자양해각서의 전체 사업비",detail:"공개한 총투자 규모에는 토지, 시설투자와 연구개발비·인건비를 포함한 운영비가 들어 있다.",
+        evidence:publicCaseEvidence("20260610800422","scale").evidence},
+      {title:"2025년 부지 취득 계약",detail:"공시된 취득가액은 제세공과금과 부대비용을 제외한 계약금액이다. 홀딩스 공시는 자회사 종근당의 같은 거래를 기재했다.",
+        evidence:[...publicCaseEvidence(ckdLandReceipt,"costs").evidence,...publicCaseEvidence(holdLandReceipt,"reporter").evidence]},
+      {title:"2026년 건물 시설투자",detail:"시설투자 공시는 건물에 관한 투자이며, 토지 취득은 2025년에 별도 공시했다.",
+        evidence:publicCaseEvidence(ckdFacilityReceipt,"landScope").evidence},
+      {title:"예정일과 실제 취득 완료",detail:"취득 예정일은 잔금 지급 예정일이다. 실제 잔금 지급과 소유권 이전은 미확인이다.",
+        evidence:publicCaseEvidence(ckdLandReceipt,"expected").evidence},
+    ],
+    followUp:"공시를 대조할 때 부지 계약금액과 시설투자액을 별도 행으로 둔다. 실거래 완료가 필요하면 잔금 지급과 소유권 이전 자료를 확인한다.",
+    detailHref:"#chat",
   },
   {
     id: "assets",

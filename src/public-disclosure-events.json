@@ -6177,6 +6177,326 @@
           }
         }
       ]
+    },
+    {
+      "receipt": "20250612800223",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "asset_acquisition",
+      "title": "유형자산취득결정",
+      "publishedOn": "2025-06-12",
+      "rows": [
+        {
+          "key": "property",
+          "label": "취득물건",
+          "value": "시흥 배곧 연구 용지3-1(시흥시 배곧동 302번지)",
+          "source": {
+            "label": "DART 종근당 · 취득물건",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%B7%A8%EB%93%9D%EB%AC%BC%EA%B1%B4%EB%AA%85,%EC%8B%9C%ED%9D%A5%20%EB%B0%B0%EA%B3%A7%20%EC%97%B0%EA%B5%AC%20%EC%9A%A9%EC%A7%803%2D1%28%EC%8B%9C%ED%9D%A5%EC%8B%9C%20%EB%B0%B0%EA%B3%A7%EB%8F%99%20302%EB%B2%88%EC%A7%80%29",
+            "excerpt": "- 취득물건명 | 시흥 배곧 연구 용지3-1(시흥시 배곧동 302번지)",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "amount",
+          "label": "유형자산 취득가액(원)",
+          "value": "94,884,666,000",
+          "source": {
+            "label": "DART 종근당 · 유형자산 취득가액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B7%A8%EB%93%9D%EA%B0%80%EC%95%A1%28%EC%9B%90%29,94%2C884%2C666%2C000",
+            "excerpt": "2. 취득내역 | 취득가액(원) | 94,884,666,000",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "assets",
+          "label": "자산총액(원)",
+          "value": "1,458,764,796,383",
+          "source": {
+            "label": "DART 종근당 · 자산총액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%28%EC%9B%90%29,1%2C458%2C764%2C796%2C383",
+            "excerpt": "자산총액(원) | 1,458,764,796,383",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "assetRatio",
+          "label": "자산총액 대비(%)",
+          "value": "6.50",
+          "source": {
+            "label": "DART 종근당 · 자산총액 대비(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%EB%8C%80%EB%B9%84%28%25%29,6.50",
+            "excerpt": "자산총액대비(%) | 6.50",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "largeIssuer",
+          "label": "대규모법인 여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 종근당 · 대규모법인 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%97%AC%EB%B6%80,%EB%AF%B8%ED%95%B4%EB%8B%B9",
+            "excerpt": "대규모법인여부 | 미해당",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "counterparty",
+          "label": "거래상대",
+          "value": "시흥시",
+          "source": {
+            "label": "DART 종근당 · 거래상대",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B1%B0%EB%9E%98%EC%83%81%EB%8C%80,%EC%8B%9C%ED%9D%A5%EC%8B%9C",
+            "excerpt": "3. 거래상대 | 시흥시",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "purpose",
+          "label": "취득목적",
+          "value": "바이오 복합연구개발단지 조성을 위한 부지 확보",
+          "source": {
+            "label": "DART 종근당 · 취득목적",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%B7%A8%EB%93%9D%EB%AA%A9%EC%A0%81,%EB%B0%94%EC%9D%B4%EC%98%A4%20%EB%B3%B5%ED%95%A9%EC%97%B0%EA%B5%AC%EA%B0%9C%EB%B0%9C%EB%8B%A8%EC%A7%80%20%EC%A1%B0%EC%84%B1%EC%9D%84%20%EC%9C%84%ED%95%9C%20%EB%B6%80%EC%A7%80%20%ED%99%95%EB%B3%B4",
+            "excerpt": "4. 취득목적 | 바이오 복합연구개발단지 조성을 위한 부지 확보",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "scheduled",
+          "label": "취득예정일자",
+          "value": "2025-08-18",
+          "source": {
+            "label": "DART 종근당 · 취득예정일자",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%B7%A8%EB%93%9D%EC%98%88%EC%A0%95%EC%9D%BC%EC%9E%90,2025%2D08%2D18",
+            "excerpt": "5. 취득예정일자 | 2025-08-18",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "decision",
+          "label": "이사회결의일(결정일)",
+          "value": "2025-06-12",
+          "source": {
+            "label": "DART 종근당 · 이사회결의일(결정일)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=6.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D06%2D12",
+            "excerpt": "6. 이사회결의일(결정일) | 2025-06-12",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "basis",
+          "label": "분모의 결산일·연결 범위",
+          "value": "상기 자산총액은 최근 사업연도말(2024년 12월 31일) 현재 한국채택국제회계기준(K-IFRS)에 따라 작성한 연결재무제표 기준입니다.",
+          "source": {
+            "label": "DART 종근당 · 분모의 결산일·연결 범위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%83%81%EA%B8%B0%20%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%EC%9D%80%20%EC%B5%9C%EA%B7%BC%20%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%EB%A7%90%282024%EB%85%84%2012%EC%9B%94%2031%EC%9D%BC%29%20%ED%98%84%EC%9E%AC%20%ED%95%9C%EA%B5%AD%EC%B1%84%ED%83%9D%EA%B5%AD%EC%A0%9C%ED%9A%8C%EA%B3%84%EA%B8%B0%EC%A4%80%28K%2DIFRS%29%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EC%9E%91%EC%84%B1%ED%95%9C%20%EC%97%B0%EA%B2%B0%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EA%B8%B0%EC%A4%80%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "상기 자산총액은 최근 사업연도말(2024년 12월 31일) 현재 한국채택국제회계기준(K-IFRS)에 따라 작성한 연결재무제표 기준입니다.",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "costs",
+          "label": "계약금액에 포함하는 범위",
+          "value": "상기 취득금액은 제세공과금 및 부대비용을 제외한 매매계약서상의 계약금액입니다.",
+          "source": {
+            "label": "DART 종근당 · 계약금액에 포함하는 범위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%83%81%EA%B8%B0%20%EC%B7%A8%EB%93%9D%EA%B8%88%EC%95%A1%EC%9D%80%20%EC%A0%9C%EC%84%B8%EA%B3%B5%EA%B3%BC%EA%B8%88%20%EB%B0%8F%20%EB%B6%80%EB%8C%80%EB%B9%84%EC%9A%A9%EC%9D%84%20%EC%A0%9C%EC%99%B8%ED%95%9C%20%EB%A7%A4%EB%A7%A4%EA%B3%84%EC%95%BD%EC%84%9C%EC%83%81%EC%9D%98%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "상기 취득금액은 제세공과금 및 부대비용을 제외한 매매계약서상의 계약금액입니다.",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "expected",
+          "label": "취득예정일의 의미",
+          "value": "상기 취득 예정일자는 잔금 지급 예정일입니다.",
+          "source": {
+            "label": "DART 종근당 · 취득예정일의 의미",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%83%81%EA%B8%B0%20%EC%B7%A8%EB%93%9D%20%EC%98%88%EC%A0%95%EC%9D%BC%EC%9E%90%EB%8A%94%20%EC%9E%94%EA%B8%88%20%EC%A7%80%EA%B8%89%20%EC%98%88%EC%A0%95%EC%9D%BC%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "상기 취득 예정일자는 잔금 지급 예정일입니다.",
+            "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250612800224",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "asset_acquisition",
+      "title": "유형자산취득결정 (자회사의 주요경영사항)",
+      "publishedOn": "2025-06-12",
+      "rows": [
+        {
+          "key": "property",
+          "label": "취득물건",
+          "value": "시흥 배곧 연구 용지3-1(시흥시 배곧동 302번지)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 취득물건",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%B7%A8%EB%93%9D%EB%AC%BC%EA%B1%B4%EB%AA%85,%EC%8B%9C%ED%9D%A5%20%EB%B0%B0%EA%B3%A7%20%EC%97%B0%EA%B5%AC%20%EC%9A%A9%EC%A7%803%2D1%28%EC%8B%9C%ED%9D%A5%EC%8B%9C%20%EB%B0%B0%EA%B3%A7%EB%8F%99%20302%EB%B2%88%EC%A7%80%29",
+            "excerpt": "- 취득물건명 | 시흥 배곧 연구 용지3-1(시흥시 배곧동 302번지)",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "amount",
+          "label": "유형자산 취득가액(원)",
+          "value": "94,884,666,000",
+          "source": {
+            "label": "DART 종근당홀딩스 · 유형자산 취득가액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B7%A8%EB%93%9D%EA%B0%80%EC%95%A1%28%EC%9B%90%29,94%2C884%2C666%2C000",
+            "excerpt": "2. 취득내역 | 취득가액(원) | 94,884,666,000",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "assets",
+          "label": "자산총액(원)",
+          "value": "1,458,764,796,383",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자산총액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%28%EC%9B%90%29,1%2C458%2C764%2C796%2C383",
+            "excerpt": "자산총액(원) | 1,458,764,796,383",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "assetRatio",
+          "label": "자산총액 대비(%)",
+          "value": "6.50",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자산총액 대비(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%EB%8C%80%EB%B9%84%28%25%29,6.50",
+            "excerpt": "자산총액대비(%) | 6.50",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "largeIssuer",
+          "label": "대규모법인 여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 종근당홀딩스 · 대규모법인 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%97%AC%EB%B6%80,%EB%AF%B8%ED%95%B4%EB%8B%B9",
+            "excerpt": "대규모법인여부 | 미해당",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "counterparty",
+          "label": "거래상대",
+          "value": "시흥시",
+          "source": {
+            "label": "DART 종근당홀딩스 · 거래상대",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B1%B0%EB%9E%98%EC%83%81%EB%8C%80,%EC%8B%9C%ED%9D%A5%EC%8B%9C",
+            "excerpt": "3. 거래상대 | 시흥시",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "purpose",
+          "label": "취득목적",
+          "value": "바이오 복합연구개발단지 조성을 위한 부지 확보",
+          "source": {
+            "label": "DART 종근당홀딩스 · 취득목적",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%B7%A8%EB%93%9D%EB%AA%A9%EC%A0%81,%EB%B0%94%EC%9D%B4%EC%98%A4%20%EB%B3%B5%ED%95%A9%EC%97%B0%EA%B5%AC%EA%B0%9C%EB%B0%9C%EB%8B%A8%EC%A7%80%20%EC%A1%B0%EC%84%B1%EC%9D%84%20%EC%9C%84%ED%95%9C%20%EB%B6%80%EC%A7%80%20%ED%99%95%EB%B3%B4",
+            "excerpt": "4. 취득목적 | 바이오 복합연구개발단지 조성을 위한 부지 확보",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "scheduled",
+          "label": "취득예정일자",
+          "value": "2025-08-18",
+          "source": {
+            "label": "DART 종근당홀딩스 · 취득예정일자",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%B7%A8%EB%93%9D%EC%98%88%EC%A0%95%EC%9D%BC%EC%9E%90,2025%2D08%2D18",
+            "excerpt": "5. 취득예정일자 | 2025-08-18",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "decision",
+          "label": "이사회결의일(결정일)",
+          "value": "2025-06-12",
+          "source": {
+            "label": "DART 종근당홀딩스 · 이사회결의일(결정일)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=6.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D06%2D12",
+            "excerpt": "6. 이사회결의일(결정일) | 2025-06-12",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "basis",
+          "label": "분모의 결산일·연결 범위",
+          "value": "상기 자산총액은 최근 사업연도말(2024년 12월 31일) 현재 한국채택국제회계기준(K-IFRS)에 따라 작성한 연결재무제표 기준입니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 분모의 결산일·연결 범위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%83%81%EA%B8%B0%20%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%EC%9D%80%20%EC%B5%9C%EA%B7%BC%20%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%EB%A7%90%282024%EB%85%84%2012%EC%9B%94%2031%EC%9D%BC%29%20%ED%98%84%EC%9E%AC%20%ED%95%9C%EA%B5%AD%EC%B1%84%ED%83%9D%EA%B5%AD%EC%A0%9C%ED%9A%8C%EA%B3%84%EA%B8%B0%EC%A4%80%28K%2DIFRS%29%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EC%9E%91%EC%84%B1%ED%95%9C%20%EC%97%B0%EA%B2%B0%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EA%B8%B0%EC%A4%80%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "상기 자산총액은 최근 사업연도말(2024년 12월 31일) 현재 한국채택국제회계기준(K-IFRS)에 따라 작성한 연결재무제표 기준입니다.",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "costs",
+          "label": "계약금액에 포함하는 범위",
+          "value": "상기 취득금액은 제세공과금 및 부대비용을 제외한 매매계약서상의 계약금액입니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 계약금액에 포함하는 범위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%83%81%EA%B8%B0%20%EC%B7%A8%EB%93%9D%EA%B8%88%EC%95%A1%EC%9D%80%20%EC%A0%9C%EC%84%B8%EA%B3%B5%EA%B3%BC%EA%B8%88%20%EB%B0%8F%20%EB%B6%80%EB%8C%80%EB%B9%84%EC%9A%A9%EC%9D%84%20%EC%A0%9C%EC%99%B8%ED%95%9C%20%EB%A7%A4%EB%A7%A4%EA%B3%84%EC%95%BD%EC%84%9C%EC%83%81%EC%9D%98%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "상기 취득금액은 제세공과금 및 부대비용을 제외한 매매계약서상의 계약금액입니다.",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "expected",
+          "label": "취득예정일의 의미",
+          "value": "상기 취득 예정일자는 잔금 지급 예정일입니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 취득예정일의 의미",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%83%81%EA%B8%B0%20%EC%B7%A8%EB%93%9D%20%EC%98%88%EC%A0%95%EC%9D%BC%EC%9E%90%EB%8A%94%20%EC%9E%94%EA%B8%88%20%EC%A7%80%EA%B8%89%20%EC%98%88%EC%A0%95%EC%9D%BC%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "상기 취득 예정일자는 잔금 지급 예정일입니다.",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "reporter",
+          "label": "자회사 신고의 실제 대상",
+          "value": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자회사 신고의 실제 대상",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EC%A2%85%EA%B7%BC%EB%8B%B9",
+            "excerpt": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+            "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          }
+        }
+      ]
     }
   ]
 }

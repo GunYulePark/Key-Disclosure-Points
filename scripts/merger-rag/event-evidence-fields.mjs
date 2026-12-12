@@ -85,6 +85,10 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
+  if (topic === 'asset_acquisition') {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    return {ids,count:ids.length,unavailable:[]};
+  }
   if (topic === 'annual_result_change' && asksForPreliminaryTax(text)) return {ids:[],count:0,unavailable:['income_tax']};
   const annualText = topic === 'annual_result_change' ? text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조') : text;
   const requested = topic === 'debt_offering' ? queryDebtFields(text) :

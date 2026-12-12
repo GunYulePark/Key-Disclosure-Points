@@ -1737,6 +1737,40 @@
           "auditedFinancialTable": "separate"
         }
       ]
+    },
+    {
+      "receipt": "20250612800223",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "asset_acquisition",
+      "title": "유형자산취득결정",
+      "titleIncludes": [
+        "유형자산취득결정"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800223&dcmNo=10683143&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+          "landAcquisitionTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250612800224",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "asset_acquisition",
+      "title": "유형자산취득결정 (자회사의 주요경영사항)",
+      "titleIncludes": [
+        "유형자산취득결정"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800224&dcmNo=10683161&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+          "landAcquisitionTable": true
+        }
+      ]
     }
   ]
 }

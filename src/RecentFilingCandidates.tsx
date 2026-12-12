@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {EvidenceToggle} from "./EvidencePreview";
 import {annualDividendCandidateSource, annualDividendKindCandidateSource} from "./dividend-review";
+import {publicEventCandidateSource, publicEventKindCandidateSource} from "./public-event-sources";
 import {matchingKindRevisionRow, revisionCompanyNames, revisionReviewHref, type FilingRevision, type RevisionReviewLocation} from "./revision-review";
 
 type Company = FilingRevision["company"];
@@ -117,7 +118,10 @@ export function FilingCandidateList({list, location, revisions = []}: {
         item.publishedOn === row.publishedOn) : match?.item;
       const annual = dart ? annualDividendCandidateSource(row.receipt, row.company, row.publishedOn) :
         annualDividendKindCandidateSource(row.receipt,row.company,row.publishedOn,row.publishedAt);
-      const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : (match?.original.kindUrl ?? annual?.alternative?.url ??
+      const event = dart ? publicEventCandidateSource(row.receipt,row.company,row.publishedOn) :
+        publicEventKindCandidateSource(row.receipt,row.company,row.publishedOn,row.publishedAt);
+      const evidence = annual ?? event;
+      const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : (match?.original.kindUrl ?? evidence?.alternative?.url ??
         `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`);
       return <li key={row.receipt}>
         <a href={url} target="_blank" rel="noreferrer">{row.title}</a>
@@ -125,10 +129,11 @@ export function FilingCandidateList({list, location, revisions = []}: {
           {row.publishedOn}{row.publishedAt && ` ${row.publishedAt}`}</time> · {list.source} 접수 {row.receipt}</span>
         {reviewed && <a href={revisionReviewHref({receipt: reviewed.receipt, company: row.company, asOf: location.asOf})}>
           DART 정정 검토 {reviewed.receipt} 열기</a>}
-        {annual && <EvidenceToggle label={annual.label} preview={{title:annual.label, location:annual.location, verifiedDartRow:true,
-          note:{label:"원문 발췌",text:annual.excerpt},links:[{label:"DART 원문 행 열기",url:annual.url},
-            ...(annual.alternative ? [{label:"KIND 같은 공시의 원문 행 열기",url:annual.alternative.url}] : [])]}}/>}
-        {!reviewed && !annual && <span>{row.category === "correction" ? "DART 정정 검토 연결 대기" : "원문 행 대조 대기"}</span>}
+        {evidence && <EvidenceToggle label={evidence.label} preview={{title:evidence.label, location:evidence.location, verifiedDartRow:true,
+          note:{label:"원문 발췌",text:evidence.excerpt},links:[{label:"DART 원문 행 열기",url:evidence.url},
+            ...(evidence.alternative ? [{label:"KIND 같은 공시의 원문 행 열기",url:evidence.alternative.url}] : [])]}}/>}
+        {event?.caseHref && <a href={event.caseHref}>토지 취득과 시설투자 비교</a>}
+        {!reviewed && !evidence && <span>{row.category === "correction" ? "DART 정정 검토 연결 대기" : "원문 행 대조 대기"}</span>}
       </li>;
     })}</ul> : <p>{failedCompanies.length || missingScope || afterCoverage ? "선택 범위의 후보 건수는 미확인입니다."
       : "확인한 범위에서 찾은 검토 후보가 없습니다."}</p>}

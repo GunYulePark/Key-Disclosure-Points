@@ -21,7 +21,7 @@ from dividend_candidates import content_sources
 
 MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
-TOPICS = {"investment_rumor", "facility_investment", "regulatory_milestone", "contract_termination", "debt_offering",
+TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
           "value_plan", "director_change", "provisional_results", "annual_result_change"}
 
 
@@ -212,6 +212,67 @@ def annual_result_fields(root, filing):
     return fields
 
 
+def land_acquisition_fields(root, filing):
+    field = partial(field_spec, root.getroottree())
+    rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
+
+    def exact(header):
+        matches = [(node, cells) for node, cells in rows if cells[:-1] == header]
+        if len(matches) != 1 or not matches[0][1][-1]:
+            raise ValueError("land_acquisition_row_unverified: " + header[-1])
+        return matches[0]
+
+    def amount(cells):
+        return re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+", cells[-1])
+
+    descriptors = {
+        "property": ("취득물건", ("- 취득물건명",)),
+        "amount": ("유형자산 취득가액(원)", ("2. 취득내역", "취득가액(원)")),
+        "assets": ("자산총액(원)", ("자산총액(원)",)),
+        "assetRatio": ("자산총액 대비(%)", ("자산총액대비(%)",)),
+        "largeIssuer": ("대규모법인 여부", ("대규모법인여부",)),
+        "counterparty": ("거래상대", ("3. 거래상대",)),
+        "purpose": ("취득목적", ("4. 취득목적",)),
+        "scheduled": ("취득예정일자", ("5. 취득예정일자",)),
+        "decision": ("이사회결의일(결정일)", ("6. 이사회결의일(결정일)",)),
+    }
+    fields = {}
+    for key, (label, header) in descriptors.items():
+        node, cells = exact(header)
+        if key in {"amount", "assets"} and not amount(cells) or key == "assetRatio" and not re.fullmatch(r"\d+\.\d{2}", cells[-1]):
+            raise ValueError("land_acquisition_amount_unverified: " + key)
+        if key in {"decision", "scheduled"}:
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[-1]):
+                raise ValueError("land_acquisition_date_unverified")
+            date.fromisoformat(cells[-1])
+        fields[key] = field(node, label, list(cells[-2:]), [len(cells) - 1])
+
+    notes = {
+        "basis": ("분모의 결산일·연결 범위", r"상기 자산총액은 최근 사업연도말\(20\d{2}년 12월 31일\) 현재 한국채택국제회계기준\(K-IFRS\)에 따라 작성한 연결재무제표 기준입니다\."),
+        "costs": ("계약금액에 포함하는 범위", r"상기 취득금액은 제세공과금 및 부대비용을 제외한 매매계약서상의 계약금액입니다\."),
+        "expected": ("취득예정일의 의미", r"상기 취득 예정일자는 잔금 지급 예정일입니다\."),
+    }
+    for key, (label, pattern) in notes.items():
+        matches = [(node, match) for node, cells in rows for cell in cells if (match := re.search(pattern, cell))]
+        if len(matches) != 1:
+            raise ValueError("land_acquisition_note_unverified: " + key)
+        node, match = matches[0]
+        fields[key] = field(node, label, [match[0]], quotes=[match[0]])
+
+    subject = COMPANIES[filing["subject"]][0]
+    company_rows = [(node, cells) for node, cells in rows if cells[:1] == ("자회사인",)]
+    if filing["issuer"] != filing["subject"]:
+        if len(company_rows) != 1:
+            raise ValueError("land_acquisition_reporter_unverified")
+        node, cells = company_rows[0]
+        if len(cells) != 3 or cells[2] != "의 주요경영사항신고" or canonical(cells[1]).removeprefix("(주)") != canonical(subject):
+            raise ValueError("land_acquisition_subject_unverified")
+        fields["reporter"] = field(node, "자회사 신고의 실제 대상", list(cells[:2]))
+    elif company_rows:
+        raise ValueError("land_acquisition_unexpected_subsidiary")
+    return fields
+
+
 def build_snapshot(spec, cache, refresh=False, restore=False):
     checked = date.fromisoformat(spec["checkedThrough"]).isoformat()
     if spec["schemaVersion"] != 1:
@@ -275,6 +336,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 if filing["topic"] != "annual_result_change" or declared:
                     raise ValueError("annual_result_auto_extract_scope_invalid")
                 declared = annual_result_fields(root, filing)
+            if section.get("landAcquisitionTable"):
+                if filing["topic"] != "asset_acquisition" or declared or canonical("유형자산취득결정") not in canonical(title):
+                    raise ValueError("land_acquisition_auto_extract_scope_invalid")
+                declared = land_acquisition_fields(root, filing)
             if method := section.get("auditedFinancialTable"):
                 if filing["topic"] != "annual_result_change" or declared or issuer != subject:
                     raise ValueError("audited_financial_auto_extract_scope_invalid")

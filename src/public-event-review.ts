@@ -2,6 +2,7 @@ import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForPreliminaryTax, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventLookup, publicEventTopics} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
+import {publicEventKindSource} from "./public-event-sources";
 
 export {publicEventLookup} from "./public-event-query.mjs";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
@@ -47,6 +48,9 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
       return [{label:"시설 투자 확정 여부",text:"이 해명 공시에서는 구체적인 시설 투자계획이 미확정입니다."}];
     case "facility_investment":
       return /준공|완공|실제\s*(?:종료|착공)/u.test(text) ? [{label:"실제 준공일",text:"공시의 투자 종료일은 예정일입니다. 실제 준공일은 미확인입니다."}] : [];
+    case "asset_acquisition":
+      return /소유권|등기|지급했|취득\s*(?:완료|했)|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text)
+        ? [{label:"실제 취득 완료",text:"실제 잔금 지급과 소유권 이전은 미확인입니다."}] : [];
     case "regulatory_milestone":
       return [...(filings.some(row => row.role === "approval") ? [{label:"승인 판본의 사실확인일",text:"승인 제목과 완료일을 확인했습니다. 사실확인일 설명에는 신청을 확인한 날짜라고 기재돼 있어 날짜 설명의 정정 여부는 미확인입니다."}]
         : /승인|완료/u.test(text) ? [{label:"임상시험계획 승인 완료",text:"조회 범위에서 확인한 자료는 신청 단계입니다. 승인 완료는 미확인입니다."}] : []),
@@ -103,7 +107,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     details.push({label:`${issuer} · ${filing.title}`, text:`${filing.publishedOn} 공개 · 접수번호 ${filing.receipt} · ` +
       (issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`)});
     for (const row of eventAnswerRows(filing,lookup)) details.push({label:filings.length > 1 ? `${issuer} · ${row.label}` : row.label,
-      text:displayValue(filing,row),source:row.source});
+      text:displayValue(filing,row),source:row.source,alternative:publicEventKindSource(filing,row)});
     if (filing.topic === "provisional_results" && /누계.{0,15}기간|누적.{0,15}(?:시작일|종료일)/u.test(lookup.text) &&
         !filing.rows.some(row => row.key === "cumulativePeriod")) {
       details.push({label:`${issuer} · 누계 날짜`,text:"이 공시에서 누계 시작일과 종료일은 미확인입니다."});

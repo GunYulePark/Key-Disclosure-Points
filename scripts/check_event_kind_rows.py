@@ -1,0 +1,47 @@
+"""Verify the exchange copies of registered public event rows."""
+import argparse
+import json
+from urllib.parse import urlsplit
+
+from check_public_citation_targets import source_tree
+from check_rag_parsing import local_path
+from collector import ROOT
+from public_kind_mirrors import verify_mirrored_row, verified_kind_body
+
+
+def verify(cache, dart_cache, refresh):
+    manifest = json.loads((ROOT / 'src/public-event-kind-rows.json').read_text(encoding='utf-8'))
+    snapshot = json.loads((ROOT / 'src/public-disclosure-events.json').read_text(encoding='utf-8'))
+    filings = {filing['receipt']: filing for filing in snapshot['filings']}
+    if manifest['schemaVersion'] != 1:
+        raise ValueError('event_mirror_schema_invalid')
+    cache.mkdir(parents=True, exist_ok=True)
+    loaded, listing, total = {}, {}, 0
+    for mirror in manifest['filings']:
+        filing = filings[mirror['dartReceipt']]
+        if filing['issuer'] != mirror['company'] or filing['publishedOn'] != mirror['publishedOn']:
+            raise ValueError('event_mirror_wrong_filing')
+        dart = {row['key']: row['source'] for row in filing['rows']}
+        body = verified_kind_body(mirror, cache, listing, refresh)
+        original, _ = source_tree(dart_cache / (mirror['dartSha256'] + '.html'), mirror['dartSha256'], loaded)
+        kind, blocks = source_tree(body, mirror['kindSha256'], loaded)
+        for field, xpath in mirror['fields'].items():
+            proof = dart[field]
+            if proof['sha256'] != mirror['dartSha256']:
+                raise ValueError('event_mirror_dart_document_changed')
+            verify_mirrored_row(original, kind, blocks, proof['xpath'], xpath, urlsplit(proof['url']).fragment, field)
+            total += 1
+    return total
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cache', type=local_path, required=True)
+    parser.add_argument('--dart-cache', type=local_path, default=ROOT / '.local/event-search/official')
+    parser.add_argument('--refresh', action='store_true')
+    args = parser.parse_args()
+    print(f"Verified {verify(args.cache, args.dart_cache, args.refresh)} DART and KIND event row locations")
+
+
+if __name__ == '__main__':
+    main()

@@ -72,3 +72,21 @@ test("a failed first scan and an unchecked company cannot be displayed as zero c
   assert.match(scoped, /후보 건수는 미확인/);
   assert.doesNotMatch(scoped, /공시 후보 \(0\)|조회 실패/);
 });
+
+test("historical land acquisition candidates attach evidence only to the verified issuer and posting", () => {
+  const kind = {...successful,start:"2025-06-12",through:"2025-06-12",candidates:[{
+    company:"ckd",kindReceipt:"20250612000223",publishedOn:"2025-06-12",publishedAt:"14:54",title:"유형자산취득결정",
+  },{
+    company:"hold",kindReceipt:"20250612000224",publishedOn:"2025-06-12",publishedAt:"15:01",title:"유형자산취득결정(자회사의 주요경영사항)",
+  }]};
+  const ckd = render(parseKindCandidates(kind),{company:"ckd",asOf:"2025-06-12"});
+  assert.match(ckd,/000223\/20250416000085\/91379\.htm.*94%2C884%2C666%2C000/);
+  assert.match(ckd,/유형자산 취득가액\(원\)/);
+  assert.doesNotMatch(ckd,/20250612000224|원문 행 대조 대기/);
+  const hold = render(parseKindCandidates(kind),{company:"hold",asOf:"2025-06-12"});
+  assert.match(hold,/000224\/20250612000723\/91379\.htm.*94%2C884%2C666%2C000/);
+  assert.doesNotMatch(hold,/20250612000223|원문 행 대조 대기/);
+  const wrongTime = render(parseKindCandidates({...kind,candidates:[{...kind.candidates[0],publishedAt:"14:55"}]}),{company:"ckd"});
+  assert.match(wrongTime,/원문 행 대조 대기/);
+  assert.doesNotMatch(wrongTime,/20250416000085|94%2C884%2C666%2C000/);
+});

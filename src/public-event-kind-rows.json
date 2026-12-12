@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "filings": [
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2025-06-12",
+      "kindPublishedAt": "14:54",
+      "kindReceipt": "20250612000223",
+      "kindTitle": "유형자산 취득결정",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/06/12/000223/20250416000085/91379.htm",
+      "kindSha256": "bf3fe905a53eaec05e92b7f0a9231dc428de3d1b5a976614eff8a6733947bfc7",
+      "dartReceipt": "20250612800223",
+      "dartSha256": "b479d763e56b21e3d35c5697ded580aa4496eaf0298e500f541d85dd75abe420",
+      "fields": {
+        "property": "/html/body/div/div/table/tbody/tr[2]",
+        "amount": "/html/body/div/div/table/tbody/tr[3]",
+        "assets": "/html/body/div/div/table/tbody/tr[4]",
+        "assetRatio": "/html/body/div/div/table/tbody/tr[5]",
+        "largeIssuer": "/html/body/div/div/table/tbody/tr[6]",
+        "counterparty": "/html/body/div/div/table/tbody/tr[7]",
+        "purpose": "/html/body/div/div/table/tbody/tr[8]",
+        "scheduled": "/html/body/div/div/table/tbody/tr[9]",
+        "decision": "/html/body/div/div/table/tbody/tr[10]",
+        "basis": "/html/body/div/div/table/tbody/tr[15]",
+        "costs": "/html/body/div/div/table/tbody/tr[15]",
+        "expected": "/html/body/div/div/table/tbody/tr[15]"
+      }
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "publishedOn": "2025-06-12",
+      "kindPublishedAt": "15:01",
+      "kindReceipt": "20250612000224",
+      "kindTitle": "유형자산 취득결정(자회사의 주요경영사항)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/06/12/000224/20250612000723/91379.htm",
+      "kindSha256": "77d52f9b63b0394c86c2877afebf4bcf3b7df1289e81bbf83ff2db49036831cf",
+      "dartReceipt": "20250612800224",
+      "dartSha256": "e5de27106cd3dcc8dee1e11cce7e7f1dcad37779d68abace13269ae2f3efff86",
+      "fields": {
+        "property": "/html/body/div/div/table/tbody/tr[2]",
+        "amount": "/html/body/div/div/table/tbody/tr[3]",
+        "assets": "/html/body/div/div/table/tbody/tr[4]",
+        "assetRatio": "/html/body/div/div/table/tbody/tr[5]",
+        "largeIssuer": "/html/body/div/div/table/tbody/tr[6]",
+        "counterparty": "/html/body/div/div/table/tbody/tr[7]",
+        "purpose": "/html/body/div/div/table/tbody/tr[8]",
+        "scheduled": "/html/body/div/div/table/tbody/tr[9]",
+        "decision": "/html/body/div/div/table/tbody/tr[10]",
+        "basis": "/html/body/div/div/table/tbody/tr[15]",
+        "costs": "/html/body/div/div/table/tbody/tr[15]",
+        "expected": "/html/body/div/div/table/tbody/tr[15]",
+        "reporter": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+      }
+    }
+  ]
+}
