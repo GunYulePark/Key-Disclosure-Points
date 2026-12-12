@@ -8,7 +8,8 @@ import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody, ckdTreasuryBodySources } from "./disclosure-changes";
-import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, ckdTreasuryInitialQuestion, ckdTreasuryInitialReceipt, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
+import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, ckdTreasuryInitialQuestion, ckdTreasuryInitialReceipt,
+  ckdTreasuryKindReceipt, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
 import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-status";
 import {kyongboCourtLookup} from "./kyongbo-suspension-status";
 import {publicEventLookup} from "./public-event-review";
@@ -237,9 +238,11 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const treasuryGroupThrough = treasuryGroupLookup && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : treasuryCheckedThrough : undefined;
   const exactCompanies = companies.length || externalCompanies.length || requested === "all" ? companies : [requested];
-  const ckdTreasuryAttachment = !receipts.length && !externalCompanies.length && exactCompanies.length === 1 &&
-    exactCompanies[0] === "ckd" && (!periods.length || periods.length === 1 && periods[0] === "반기") &&
-    (!year || year === "2026") ? ckdTreasuryAttachmentLookup(cutoff.text) : undefined;
+  const kindAttachmentOnly = receipts.length === 1 && receipts[0] === ckdTreasuryKindReceipt;
+  const ckdTreasuryAttachment = !externalCompanies.length && (!periods.length || periods.length === 1 && periods[0] === "반기") &&
+    (!year || year === "2026") && (kindAttachmentOnly ? exactCompanies.every(item => item === "ckd")
+      : !receipts.length && exactCompanies.length === 1 && exactCompanies[0] === "ckd")
+    ? ckdTreasuryAttachmentLookup(cutoff.text,kindAttachmentOnly) : undefined;
   const scopedCompanies = !exactCompanies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)
     ? Object.keys(chatCompanies) as ChatCompany[] : exactCompanies;
   const annualDividend = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup

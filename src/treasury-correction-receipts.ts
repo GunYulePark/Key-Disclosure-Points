@@ -1,6 +1,7 @@
 import {ckdTreasuryBody, ckdTreasuryBodySources} from "./disclosure-changes";
 import type {ChatDetail, ChatSource} from "./disclosure-library";
 import treasury from "./treasury-attachment-results.json";
+import signedAttachment from "./treasury-kind-attachment.json";
 
 // The three original I.4 sections have the same verified content. Their
 // document IDs and section positions still belong to different receipts.
@@ -12,10 +13,17 @@ const sectionsByReceipt = new Map([
 
 export const ckdTreasuryCorrectionDate = "2026-10-22";
 export const ckdTreasuryInitialReceipt = "20260814003547";
-export const ckdTreasuryPostedDocument = {
-  label:"DART 10월 22일 별도 게시 문서", excerpt:"이미지: 자기주식보고서(26년상반기)_날인본",
-  url:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11623928&eleId=1&offset=604&length=339&dtd=dart4.xsd",
+export const ckdTreasuryKindReceipt = signedAttachment.kindReceipt;
+export const ckdTreasuryKindDocument = {
+  label: "KIND 별도 첨부 날인본",
+  url: signedAttachment.kindBodyUrl + "#toc_1",
+  excerpt: signedAttachment.caption,
 } satisfies ChatSource;
+export const ckdTreasuryPostedDocument = {
+  label:"DART 10월 22일 별도 게시 문서", excerpt:"이미지: " + signedAttachment.caption,
+  url:signedAttachment.dartBodyUrl,
+} satisfies ChatSource;
+const kindDocumentDescription = `KIND 별도 첨부 접수 ${signedAttachment.kindReceipt} · 문서번호 ${signedAttachment.kindDocument}`;
 
 export function hasTreasuryCorrectionReceipt(receipt: string) {
   return sectionsByReceipt.has(receipt);
@@ -77,12 +85,16 @@ export function treasuryCorrectionFields(receipt: string): ChatDetail[] | undefi
   ];
 }
 
-export function ckdTreasuryAttachmentLookup(question: string) {
-  if (!/자기\s*주식\s*보고서/u.test(question) || !/첨부/u.test(question) ||
-      !/2026\s*년(?:도)?\s*(?:반기|상반기)|2026[-./]10[-./]22|10\s*월\s*22\s*일/u.test(question) ||
-      !/가장\s*(?:이른|먼저)|처음|최초(?!\s*(?:본|제출))|첫\s*(?:번(?:째)?\s*)?(?:첨부|정정|접수)/u.test(question)) return;
+type AttachmentLookup = {statement: boolean; posted: boolean; actual: boolean; kindOnly?: boolean};
+
+export function ckdTreasuryAttachmentLookup(question: string, kindOnly = false): AttachmentLookup | undefined {
+  if (kindOnly) return {statement:false,posted:true,actual:true,kindOnly};
+  if (!/자기\s*주식\s*보고서/u.test(question) ||
+      !/2026\s*년(?:도)?\s*(?:반기|상반기)|2026[-./]10[-./]22|10\s*월\s*22\s*일/u.test(question)) return;
   const statement = /정정\s*표|첨부\s*(?:라고|로)?\s*(?:기재|표기|적)|첨부했다고\s*(?:적|기재|표기)/u.test(question);
-  const posted = /게시\s*(?:일|시간|시각)|날인본/u.test(question);
+  const posted = /별도\s*(?:첨부|게시)|게시\s*(?:일|시간|시각)|날인본|문서\s*번호/u.test(question);
+  if (!posted && (!/첨부/u.test(question) ||
+      !/가장\s*(?:이른|먼저)|처음|최초(?!\s*(?:본|제출))|첫\s*(?:번(?:째)?\s*)?(?:첨부|정정|접수)/u.test(question))) return;
   return {statement, posted, actual: !statement || posted || /실제|파일/u.test(question)};
 }
 
@@ -112,8 +124,13 @@ export function ckdTreasuryInitialDetails(asOf?: string): ChatDetail[] {
   ];
 }
 
-export function ckdTreasuryAttachmentDetails(lookup: NonNullable<ReturnType<typeof ckdTreasuryAttachmentLookup>>, asOf?: string) {
-  const available = !asOf || asOf >= ckdTreasuryCorrectionDate;
+export function ckdTreasuryAttachmentDetails(lookup: AttachmentLookup, asOf?: string) {
+  const available = !asOf || asOf >= signedAttachment.postedOn;
+  if (lookup.kindOnly) return [
+    available ? {label:"KIND 별도 첨부",text:kindDocumentDescription,source:ckdTreasuryKindDocument}
+      : {label:"KIND 별도 첨부",text:"미확인"},
+    {label:"공개 시각과 최초 첨부 판본",text:"미확인"},
+  ];
   const [first] = ckdTreasuryCorrectionVersions();
   const details: ChatDetail[] = [];
   if (lookup.statement) details.push(available ? {label:"가장 이른 정정표 표기",
@@ -122,7 +139,9 @@ export function ckdTreasuryAttachmentDetails(lookup: NonNullable<ReturnType<type
   if (lookup.posted) {
     details.push(available ? {label:"DART 첨부 게시일",text:`${ckdTreasuryCorrectionDate} · 누적 첨부선택 목록`,source:first.menu} :
       {label:"DART 첨부 게시일",text:"미확인"});
-    if (available) details.push({label:"별도 게시 문서",text:"자기주식보고서 날인본",source:ckdTreasuryPostedDocument});
+    if (available) details.push({label:"별도 게시 문서",
+      text:`${kindDocumentDescription} · DART와 KIND의 날인본 이미지가 일치합니다.`,
+      source:ckdTreasuryPostedDocument,alternative:ckdTreasuryKindDocument});
   }
   if (lookup.actual) details.push({label:"실제 최초 첨부 접수와 시각",text:"미확인"});
   return details;

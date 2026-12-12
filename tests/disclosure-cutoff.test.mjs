@@ -757,6 +757,18 @@ test("the first verified CKD correction-table statement leaves the actual first 
   assert.deepEqual(onlyActual.details,[{label:"실제 최초 첨부 접수와 시각",text:"미확인"}]);
 });
 
+test("the separate KIND attachment receipt preserves the posting date and company scope", () => {
+  const exact = "종근당 KIND 접수 20261022000445 원문과 공개 시각은?";
+  const current = decide("2026-10-22 기준 " + exact);
+  assert.match(current.details[0].text,/20261022000445.*20261022001095/u);
+  assert.match(current.details[0].source.url,/kind\.krx\.co\.kr\/external\/2026\/10\/22\/000445\/20261022001095\//u);
+  assert.deepEqual(current.details[1],{label:"공개 시각과 최초 첨부 판본",text:"미확인"});
+  assert.ok(decide("2026-10-21 기준 " + exact).details.every(detail => detail.text === "미확인" && !detail.source));
+  const wrongCompany = decide("2026-10-22 기준 " + exact.replace("종근당","종근당홀딩스"));
+  assert.ok(!wrongCompany?.details.some(detail => detail.source?.url.includes("20261022001095")));
+  assert.ok(!wrongCompany?.details.some(detail => detail.text.includes("문서번호 20261022001095")));
+});
+
 test("Kyongbo exchange notices separate the effective date from later confirmation of resumption", () => {
   const expected = "경보제약 2024년 12월 주권 매매거래 재개를 실제로 확인할 수 있나";
   const before = decide("2024-12-26 기준 " + expected);

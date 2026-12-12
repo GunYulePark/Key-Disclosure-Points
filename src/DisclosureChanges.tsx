@@ -10,7 +10,8 @@ import AgmVoteReview from "./AgmVoteReview";
 import CompensationReview from "./CompensationReview";
 import KyongboAnnualAuditCase, {annualAuditCheckedThrough, completeAnnualAuditDate} from "./KyongboAnnualAuditCase";
 import {annualAuditCutoff} from "./filing-financial-comparison";
-import {ckdTreasuryCorrectionVersions, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
+import {ckdTreasuryCorrectionVersions, ckdTreasuryKindDocument, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
+import signedTreasuryAttachment from "./treasury-kind-attachment.json";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import {charterEvidence} from "./agm-charter";
 import {chatCompanies, type ChatCompany} from "./disclosure-library";
@@ -130,7 +131,9 @@ function CkdTreasuryCorrectionList() {
     </div>
     <p className="change-asset-note">DART 누적 첨부 목록에는 10월 22일 별도 게시가 표시됩니다.</p>
     <ChangeEvidenceDetails context="자기주식보고서 별도 게시" sources={[
-      {...first.menu,location:"DART 첨부선택 목록"}, {...ckdTreasuryPostedDocument,location:"날인본 문서번호 11623928"},
+      {...first.menu,location:"DART 첨부선택 목록"},
+      {...ckdTreasuryPostedDocument,location:`DART 문서 ${signedTreasuryAttachment.dartDocument} · KIND 별도 첨부 접수 ${signedTreasuryAttachment.kindReceipt}`,
+        alternative:ckdTreasuryKindDocument},
     ]}/>
   </section>;
 }
