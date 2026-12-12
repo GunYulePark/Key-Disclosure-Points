@@ -230,6 +230,206 @@
       }
     },
     {
+      "receipt": "20260619000945",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "[연결포함]증권신고서(채무증권)",
+      "role": "offer",
+      "series": "4",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:04",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/06/19/000945/20260619001885/10002.htm",
+        "kindSha256": "3ac9a681d9e239f7a75e201943d9296fdebfec7a88ff66a83bcec2c74fa65037",
+        "kindFamilyDocuments": [
+          "20260619001885",
+          "20260625001881",
+          "20260625001945",
+          "20260630002716"
+        ],
+        "fields": {
+          "offerTotal": {
+            "label": "최초 모집총액(원)",
+            "xpath": "/html/body/table[3]/tbody/tr[2]",
+            "anchor": [
+              "60,000,000,000"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "amount41": {
+            "label": "제4-1회 최초 모집금액(원)",
+            "xpath": "/html/body/table[8]/tbody/tr[2]",
+            "anchor": [
+              "2. 모집 또는 매출에 관한"
+            ],
+            "columns": [
+              3
+            ],
+            "navigationXPath": "/html/body/p[13]"
+          },
+          "pendingCoupon41": {
+            "label": "제4-1회 최초 신고의 이자율",
+            "xpath": "/html/body/table[8]/tbody/tr[3]",
+            "anchor": [
+              "2. 모집 또는 매출에 관한"
+            ],
+            "columns": [
+              3
+            ],
+            "navigationXPath": "/html/body/p[13]"
+          },
+          "amount42": {
+            "label": "제4-2회 최초 모집금액(원)",
+            "xpath": "/html/body/table[21]/tbody/tr[2]",
+            "anchor": [
+              "나이스피앤아이(주), (주)에프앤자산평가)에서 최종으로 제공하는 a+등급 2년 만기 무보증"
+            ],
+            "columns": [
+              3
+            ],
+            "navigationXPath": "/html/body/table[19]/tbody/tr[3]"
+          },
+          "pendingCoupon42": {
+            "label": "제4-2회 최초 신고의 이자율",
+            "xpath": "/html/body/table[21]/tbody/tr[3]",
+            "anchor": [
+              "나이스피앤아이(주), (주)에프앤자산평가)에서 최종으로 제공하는 a+등급 2년 만기 무보증"
+            ],
+            "columns": [
+              3
+            ],
+            "navigationXPath": "/html/body/table[19]/tbody/tr[3]"
+          }
+        }
+      }
+    },
+    {
+      "receipt": "20260625000783",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "[정정][연결포함]증권신고서(채무증권)",
+      "role": "offer_revision",
+      "series": "4",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:12",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/06/25/000783/20260625001881/10002.htm",
+        "kindSha256": "429b42cad668be8dd9208ac72feb8aea2df4ad76a5597c0ffff58a8bf7b20d11",
+        "kindFamilyDocuments": [
+          "20260619001885",
+          "20260625001881",
+          "20260625001945",
+          "20260630002716"
+        ],
+        "fields": {
+          "revisedTotal": {
+            "label": "모집총액의 정정 전과 정정 후",
+            "xpath": "/html/body/table[7]/tbody/tr[2]",
+            "anchor": [
+              "모집 또는 매출총액60,000,000,000원",
+              "모집 또는 매출총액77,000,000,000원"
+            ],
+            "quotes": [
+              "60,000,000,000원",
+              "77,000,000,000원"
+            ]
+          },
+          "offerRevisionReason": {
+            "label": "모집총액의 정정 사유",
+            "xpath": "/html/body/table[7]/tbody/tr[2]",
+            "anchor": [
+              "모집 또는 매출총액60,000,000,000원",
+              "모집 또는 매출총액77,000,000,000원"
+            ],
+            "columns": [
+              2
+            ]
+          }
+        }
+      }
+    },
+    {
+      "receipt": "20260625000797",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "[정정][연결포함]증권신고서(채무증권)",
+      "role": "spread_terms",
+      "series": "4",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:16",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/06/25/000797/20260625001945/10002.htm",
+        "kindSha256": "ad95f631d95d0f3a54878460163dffb8019002a5ae73a053ae138794efaf88c1",
+        "kindFamilyDocuments": [
+          "20260619001885",
+          "20260625001881",
+          "20260625001945",
+          "20260630002716"
+        ],
+        "fields": {
+          "stageReason": {
+            "label": "수요예측 이후 발행조건 정정 사유",
+            "xpath": "/html/body/p[11]",
+            "anchor": [
+              "4. 정정사유 : 수요예측 결과에 따른 발행조건 확정"
+            ],
+            "quotes": [
+              "수요예측 결과에 따른 발행조건 확정"
+            ]
+          },
+          "amount41": {
+            "label": "제4-1회 모집금액",
+            "xpath": "/html/body/p[10]",
+            "anchor": [
+              "제4-1회 금 삼백이십억원 (\\32,000,000,000)"
+            ],
+            "quotes": [
+              "제4-1회 금 삼백이십억원 (\\32,000,000,000)"
+            ]
+          },
+          "pendingCoupon41": {
+            "label": "제4-1회 발행조건 정정의 이자율",
+            "xpath": "/html/body/table[32]/tbody/tr[3]",
+            "anchor": [
+              "32,000,000,000",
+              "이자율"
+            ],
+            "prefix": "발행가액",
+            "columns": [
+              3
+            ]
+          },
+          "amount42": {
+            "label": "제4-2회 모집금액",
+            "xpath": "/html/body/p[10]",
+            "anchor": [
+              "제4-2회 금 사백오십억원 (\\45,000,000,000)"
+            ],
+            "quotes": [
+              "제4-2회 금 사백오십억원 (\\45,000,000,000)"
+            ]
+          },
+          "pendingCoupon42": {
+            "label": "제4-2회 발행조건 정정의 이자율",
+            "xpath": "/html/body/table[45]/tbody/tr[3]",
+            "anchor": [
+              "45,000,000,000",
+              "이자율"
+            ],
+            "prefix": "발행가액",
+            "columns": [
+              3
+            ]
+          }
+        }
+      }
+    },
+    {
       "receipt": "20260610800422",
       "issuer": "ckd",
       "subject": "ckd",
@@ -992,12 +1192,27 @@
               "quotes": [
                 "제4-2회 무보증사채 이자율 : 4.754%"
               ]
+            },
+            "couponReason": {
+              "label": "기준금리 확정에 따른 정정 사유",
+              "xpath": "/html/body/p[11]",
+              "anchor": [
+                "4. 정정사유 : 기준금리 확정에 따른 발행금리 확정"
+              ],
+              "quotes": [
+                "기준금리 확정에 따른 발행금리 확정"
+              ]
             }
           }
         }
       ],
       "role": "terms",
-      "series": "4"
+      "series": "4",
+      "dartDebtFamily": [
+        "20260619000632",
+        "20260625000581",
+        "20260625000593"
+      ]
     },
     {
       "receipt": "20260701000582",

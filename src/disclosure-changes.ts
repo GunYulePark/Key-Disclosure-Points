@@ -13,7 +13,7 @@ import type {ChatCompany} from "./disclosure-library";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
-type ChangeNotice = { date: string; title: string; detail: string; evidence: ChangeEvidence[] };
+type ChangeNotice = { date: string; publishedAt?: string; title: string; detail: string; evidence: ChangeEvidence[] };
 export type FilingComparison = {
   title?: string;
   editions: [string, string];
@@ -141,6 +141,35 @@ const holdAuditComparison: FilingComparison = {
     {label:"원문이 밝힌 상태",before:{text:"외부감사에 따라 변동 가능",evidence:publicCaseEvidence(holdPreliminaryNotice,"warning").evidence},
       after:{text:"2월 17일 공시의 정정을 갈음한다고 기재",
         evidence:[...publicCaseEvidence(holdFiledAudit,"replacementNotice").evidence,...publicCaseEvidence(holdFiledAudit,"replacementLink").evidence]}},
+  ],
+};
+
+const holdDebtOffer = "20260619000945";
+const holdDebtRevision = "20260625000783";
+const holdDebtFirstTerms = "20260625000797";
+const holdDebtFinalTerms = "20260630001061";
+const holdDebtIssued = "20260701000582";
+const holdDebtTimeline: ChangeNotice[] = [
+  {date:"2026-06-19",publishedAt:"17:04",title:"증권신고서 최초 제출",detail:"제4-1회와 4-2회를 각 300억원으로 공모할 계획을 발표했다. 이자율은 공란 표기였다.",
+    evidence:[...publicCaseEvidence(holdDebtOffer,"offerTotal").evidence,...publicCaseEvidence(holdDebtOffer,"pendingCoupon41").evidence]},
+  {date:"2026-06-25",publishedAt:"17:12",title:"수요예측 후 모집총액 증액 정정",detail:"정정표는 모집총액을 600억원에서 770억원으로 바꿨다.",
+    evidence:publicCaseEvidence(holdDebtRevision,"revisedTotal").evidence},
+  {date:"2026-06-25",publishedAt:"17:16",title:"증액된 회차별 조건 공시",detail:"제4-1회 320억원, 4-2회 450억원을 기재했다. 두 회차의 이자율은 공란 표기였다.",
+    evidence:[...publicCaseEvidence(holdDebtFirstTerms,"amount41").evidence,...publicCaseEvidence(holdDebtFirstTerms,"amount42").evidence,
+      ...publicCaseEvidence(holdDebtFirstTerms,"pendingCoupon41").evidence,...publicCaseEvidence(holdDebtFirstTerms,"pendingCoupon42").evidence]},
+  {date:"2026-06-30",publishedAt:"17:24",title:"회차별 이자율 확정",detail:"기준금리 확정에 따라 제4-1회 4.590%, 4-2회 4.754%로 기재했다.",
+    evidence:[...publicCaseEvidence(holdDebtFinalTerms,"couponReason").evidence,...publicCaseEvidence(holdDebtFinalTerms,"coupon41").evidence,
+      ...publicCaseEvidence(holdDebtFinalTerms,"coupon42").evidence]},
+  {date:"2026-07-01",publishedAt:"16:32",title:"증권발행실적보고서 제출",detail:"두 회차를 320억원과 450억원으로 발행했고, 납입기일을 7월 1일로 기재했다.",
+    evidence:[...publicCaseEvidence(holdDebtIssued,"issued41").evidence,...publicCaseEvidence(holdDebtIssued,"issued42").evidence,
+      ...publicCaseEvidence(holdDebtIssued,"payment41").evidence,...publicCaseEvidence(holdDebtIssued,"payment42").evidence]},
+];
+const holdDebtComparison: FilingComparison = {
+  title:"최초 모집금액과 실제 발행금액",
+  editions:["2026.06.19 모집 예정","2026.07.01 발행실적보고서"],
+  rows:[
+    {label:"제4-1회",before:publicCaseEvidence(holdDebtOffer,"amount41","원"),after:publicCaseEvidence(holdDebtIssued,"issued41","원")},
+    {label:"제4-2회",before:publicCaseEvidence(holdDebtOffer,"amount42","원"),after:publicCaseEvidence(holdDebtIssued,"issued42","원")},
   ],
 };
 
@@ -933,6 +962,32 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       {title:"동일 값의 후속 사업보고서",detail:"2026년 3월 18일 사업보고서의 개별 포괄손익계산서에서 해당 값을 다시 확인했다."},
     ],
     followUp:"같은 결산기와 재무제표 범위를 확인하고 단위를 맞춘 뒤 차이를 기록한다. 수치가 달라진 원인은 확인 가능한 근거가 확보되면 검토한다.",
+    detailHref:"#chat",
+  },
+  {
+    id:"hold-bond-offering",
+    companies:["hold"],
+    topic:"홀딩스 회사채 발행조건과 발행실적",
+    company:"종근당홀딩스",
+    title:"제4회 회사채의 모집금액 정정과 발행",
+    status:"모집·금리확정·발행실적을 구분",
+    event:true,
+    timeline:holdDebtTimeline,
+    comparison:holdDebtComparison,
+    comparisonAvailableOn:"2026-07-01",
+    comparisonPendingText:"조회 기준일까지 증권발행실적보고서의 실제 발행금액과 납입기일은 미확인입니다.",
+    stepLabels:["공시가 나온 계기","모집총액 정정","발행금리 확정","담당자 확인"],
+    steps:[
+      {title:"공모를 위한 증권신고서",detail:"회차별 모집금액과 이자율 공란을 확인한다.",
+        evidence:publicCaseEvidence(holdDebtOffer,"pendingCoupon42").evidence},
+      {title:"수요예측 결과에 따른 증액",detail:"정정표 표지의 전후 모집총액과 증액 뒤 두 회차 금액을 대조한다.",
+        evidence:publicCaseEvidence(holdDebtRevision,"revisedTotal").evidence},
+      {title:"발행금리 최초 수치 기재",detail:"각각의 약정 이자율과 기준금리 확정에 따른 정정 사유를 확인한다.",
+        evidence:[...publicCaseEvidence(holdDebtFinalTerms,"coupon41").evidence,...publicCaseEvidence(holdDebtFinalTerms,"coupon42").evidence]},
+      {title:"납입과 거래소 상장 확인",detail:"발행실적보고서에 적힌 상장일은 7월 2일이다. 거래소의 실제 상장 확인은 미확인이다.",
+        evidence:publicCaseEvidence(holdDebtIssued,"listed").evidence},
+    ],
+    followUp:"검토표에서 회차별 모집금액·확정이자율·실제 발행금액과 납입·상장 관련 날짜를 각각 대조한다.",
     detailHref:"#chat",
   },
   {

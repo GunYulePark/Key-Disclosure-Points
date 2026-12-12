@@ -13,13 +13,13 @@ from time import monotonic, sleep
 from urllib.parse import parse_qs, quote, urlsplit
 
 from audited_financial_rows import audited_notice_fields, business_equity_fields, business_income_fields, business_note_fields, field_spec
-from check_public_citation_targets import audit, canonical, locator_state, source_tree
+from check_public_citation_targets import audit, canonical, source_tree
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, CollectionError, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
 from disclosure_revision_review import parse_html, related_filing_statement, row_cells, words
 from dividend_candidates import content_sources
-from public_kind_mirrors import verified_kind_body
+from public_kind_mirrors import verified_kind_body, verifies_kind_location
 from treasury_attachment_review import FilingMenus, option_values, read_listing
 from treasury_holdings import compact
 
@@ -432,7 +432,9 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore):
     company = COMPANIES[issuer][0]
     kind = filing["kind"]
     fields = kind["fields"]
-    if filing["topic"] not in {"land_progress", "contract_signing"} or not fields or filing.get("documents"):
+    allowed = filing["topic"] in {"land_progress", "contract_signing"} or (
+        filing["topic"] == "debt_offering" and filing.get("role") in {"offer", "offer_revision", "spread_terms"})
+    if not allowed or not fields or filing.get("documents"):
         raise ValueError("event_kind_scope_invalid")
     proof = {**kind, "kindReceipt": receipt, "company": issuer, "publishedOn": published,
              "kindTitle": filing["title"]}
@@ -445,10 +447,13 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore):
     for key, field in fields.items():
         value, excerpt = locate_row(root, field)
         fragment = text_fragment(field)
-        if locator_state(root, blocks, (field["xpath"],), fragment[1:])["state"] != "matched":
+        navigation = field.get("navigationXPath")
+        if not verifies_kind_location(root, blocks, field["xpath"], fragment[1:], navigation):
             raise ValueError(f"event_kind_anchor_unverified: {receipt}:{key}")
         source = {"label": f"KIND {company} · {field['label']}", "url": kind["kindUrl"] + fragment,
                   "excerpt": excerpt, "sha256": digest, "xpath": field["xpath"]}
+        if navigation:
+            source["navigationXPath"] = navigation
         rows.append({"key": key, "label": field["label"], "value": value, "source": source})
     verify_event_subject(rows, issuer, subject, receipt)
     return {key: value for key, value in filing.items() if key != "kind"} | {
@@ -549,6 +554,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         if (not title.startswith(company + "/") or not filing["titleIncludes"] or
                 not all(canonical(term) in canonical(title) for term in filing["titleIncludes"])):
             raise ValueError(f"event_filing_title_mismatch: {receipt}")
+        if family := filing.get("dartDebtFamily"):
+            observed = set(parse_html(main).xpath('//select[@id="family"]/option/@value'))
+            if filing["topic"] != "debt_offering" or not all(f"rcpNo={number}" in observed for number in family):
+                raise ValueError("event_debt_family_unverified")
         filing_nodes = [node for node in nodes(decode(main)) if node["rcpNo"] == receipt]
         if filing.get("edition") and filing["topic"] != "marketing_approval":
             amended = any(re.sub(r"\s+", "", node.get("text", "")) == "정정신고(보고)" for node in filing_nodes)

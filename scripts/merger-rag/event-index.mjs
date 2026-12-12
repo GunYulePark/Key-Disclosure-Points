@@ -46,7 +46,8 @@ function indexCorpus() {
       text:row.source.excerpt, retrievalContext:filingContext(filing,row), sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
       ...(filing.primaryAuthority && {authority:filing.primaryAuthority,publishedAt:filing.publishedAt}),
       ...(row.table && {table:row.table}),
-      verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url}]};
+      verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url,
+        ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }))};
 }
 

@@ -49,9 +49,14 @@ def verified_kind_body(mirror, cache, listing, refresh, *, verify_listing=False)
         contents = contents_file.read_bytes() if verify_listing else None
     if (refresh or verify_listing) and mirror["kindUrl"] not in decode(contents):
         raise ValueError("kind_mirror_body_not_linked")
-    selected = parse_html(viewer).xpath('//select[@id="mainDoc"]/option[@selected]')
+    root = parse_html(viewer)
+    selected = root.xpath('//select[@id="mainDoc"]/option[@selected]')
     if len(selected) != 1 or selected[0].get("value", "").split("|", 1)[0] != document[1]:
         raise ValueError("kind_mirror_body_not_selected")
+    if family := mirror.get("kindFamilyDocuments"):
+        observed = {option.get("value").split("|", 1)[0] for option in root.xpath('//select[@id="mainDoc"]/option[@value!=""]')}
+        if not set(family).issubset(observed):
+            raise ValueError("kind_document_family_unverified")
     if refresh:
         viewer_file.write_bytes(viewer)
         body_file.write_bytes(body)
@@ -60,8 +65,17 @@ def verified_kind_body(mirror, cache, listing, refresh, *, verify_listing=False)
     return body_file
 
 
-def verify_mirrored_row(original, kind, blocks, dart_path, kind_path, fragment, field):
+def verifies_kind_location(root, blocks, xpath, fragment, navigation_xpath=None):
+    if navigation_xpath is not None:
+        positions = {position: index for index, (position, _) in enumerate(blocks)}
+        if xpath not in positions or navigation_xpath not in positions or abs(positions[xpath] - positions[navigation_xpath]) > 8:
+            return False
+    target = navigation_xpath or xpath
+    return locator_state(root, blocks, (target,), fragment)["state"] == "matched"
+
+
+def verify_mirrored_row(original, kind, blocks, dart_path, kind_path, fragment, field, navigation_xpath=None):
     before, alternate = original.xpath(dart_path), kind.xpath(kind_path)
     if (len(before) != 1 or len(alternate) != 1 or canonical(words(before[0])) != canonical(words(alternate[0])) or
-            locator_state(kind, blocks, (kind_path,), fragment)["state"] != "matched"):
+            not verifies_kind_location(kind, blocks, kind_path, fragment, navigation_xpath)):
         raise ValueError("kind_mirror_row_not_verified: " + field)

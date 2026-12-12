@@ -455,6 +455,69 @@
         "replacementLink": "/html/body/div/div/table/tbody/tr[26]"
       },
       "relatedKindReceipt": "20250217001181"
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "publishedOn": "2026-06-30",
+      "kindPublishedAt": "17:24",
+      "kindReceipt": "20260630001440",
+      "kindTitle": "[정정][연결포함]증권신고서(채무증권)",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/06/30/001440/20260630002716/10002.htm",
+      "kindSha256": "6848b36cd53aad868c95af282d3b6894c38c220684110e1c35df561127ec5b7b",
+      "dartReceipt": "20260630001061",
+      "dartSha256": "8ab225a3ee1cdbc0d1708b98a96265bf57a1a9459e1f6f45c1cb6850edc581ba",
+      "fields": {
+        "amount41": "/html/body/p[10]",
+        "coupon41": "/html/body/table[4]/tbody/tr[9]",
+        "amount42": "/html/body/p[10]",
+        "coupon42": "/html/body/table[4]/tbody/tr[9]",
+        "couponReason": "/html/body/p[11]"
+      },
+      "kindFamilyDocuments": [
+        "20260619001885",
+        "20260625001881",
+        "20260625001945",
+        "20260630002716"
+      ]
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "publishedOn": "2026-07-01",
+      "kindPublishedAt": "16:32",
+      "kindReceipt": "20260701000798",
+      "kindTitle": "증권발행실적보고서",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/07/01/000798/20260701002081/10800.htm",
+      "kindSha256": "318b6ef23172c648ae43beed03ffb0a85f2aca84a42f9b85d0320b9b825e3727",
+      "dartReceipt": "20260701000582",
+      "fields": {
+        "issued41": {
+          "xpath": "/html/body/table[6]/tbody/tr",
+          "dartSha256": "eedb6b0dfe7ca2684e963c34ae51f8a43d9fc85d48b50b6798c1691a42222264",
+          "kindFragment": "#:~:text=%EC%9D%BC%EB%B0%98%EC%82%AC%EC%B1%84,2028%EB%85%84%2006%EC%9B%94%2030%EC%9D%BC"
+        },
+        "issued42": {
+          "xpath": "/html/body/table[9]/tbody/tr",
+          "dartSha256": "eedb6b0dfe7ca2684e963c34ae51f8a43d9fc85d48b50b6798c1691a42222264"
+        },
+        "payment41": {
+          "xpath": "/html/body/table[12]/tbody/tr",
+          "dartSha256": "68d671ec37b8bbd9090b342cbe679900c4bb983365f069cbb3cdf8f444d4c030",
+          "kindFragment": "#:~:text=%E2%85%B1.%20%EC%B2%AD%EC%95%BD%20%EB%B0%8F%20%EB%B0%B0%EC%A0%95%EC%97%90%20%EA%B4%80%ED%95%9C",
+          "navigationXPath": "/html/body/p[12]"
+        },
+        "payment42": {
+          "xpath": "/html/body/table[16]/tbody/tr",
+          "dartSha256": "68d671ec37b8bbd9090b342cbe679900c4bb983365f069cbb3cdf8f444d4c030",
+          "kindFragment": "#:~:text=%EC%82%BC%EC%84%B1%EC%A6%9D%EA%B6%8C-,4%2C500%2C000,100.00,-%2D",
+          "navigationXPath": "/html/body/table[17]/tbody/tr[1]"
+        },
+        "listed": {
+          "xpath": "/html/body/p[16]",
+          "dartSha256": "3ac447a9af8f60556e3b9b38d6415d0878078001eaf082e429de5d6b6e084fb7"
+        }
+      }
     }
   ]
 }

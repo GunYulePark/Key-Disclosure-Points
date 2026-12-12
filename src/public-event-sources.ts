@@ -5,6 +5,7 @@ import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 type Filing = (typeof catalog.filings)[number];
 type Row = Filing["rows"][number];
+type KindLink = string | {xpath:string;dartSha256:string;kindFragment?:string;navigationXPath?:string};
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
 const verifiedLinks = new Map(kindMirrors.filings.map(row => [row.dartReceipt,row]));
@@ -28,17 +29,20 @@ const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boole
   marketing_approval:{href:"#changes-ckd-marketing-approval",label:"품목허가 최초·정정 비교"},
   contract_signing:{href:"#changes-kb-supply-contract",label:"공급계약 체결·해지 비교",timeline:true},
   contract_termination:{href:"#changes-kb-supply-contract",label:"공급계약 체결·해지 비교",timeline:true},
+  debt_offering:{href:"#changes-hold-bond-offering",label:"회사채 모집금액과 실제 발행 비교",timeline:true},
 };
 
 export function publicEventKindSource(filing: Filing, row: Row): ChatSource | undefined {
   const mirror = verifiedLinks.get(filing.receipt);
-  if (!mirror || mirror.company !== filing.issuer || mirror.publishedOn !== filing.publishedOn ||
-      mirror.dartSha256 !== row.source.sha256) return;
-  const xpath = (mirror.fields as Partial<Record<string,string>>)[row.key];
-  const fragment = new URL(row.source.url).hash;
-  if (!xpath || !fragment.startsWith("#:~:text=")) return;
+  if (!mirror || mirror.company !== filing.issuer || mirror.publishedOn !== filing.publishedOn) return;
+  const link = (mirror.fields as Partial<Record<string,KindLink>>)[row.key];
+  if (!link || (typeof link === "string" ? mirror.dartSha256 : link.dartSha256) !== row.source.sha256) return;
+  const fragment = (typeof link === "string" ? undefined : link.kindFragment) ?? new URL(row.source.url).hash;
+  if (!fragment.startsWith("#:~:text=")) return;
+  const xpath = typeof link === "string" ? link : link.xpath;
   return {label:`KIND ${row.label} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
-    url:mirror.kindUrl + fragment, xpath, sha256:mirror.kindSha256, excerpt:row.source.excerpt};
+    url:mirror.kindUrl + fragment, xpath, sha256:mirror.kindSha256, excerpt:row.source.excerpt,
+    navigationXPath:typeof link === "string" ? undefined : link.navigationXPath};
 }
 
 export function publicEventRow(receipt: string, field: string) {
@@ -52,7 +56,10 @@ function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: stri
   const filing = byReceipt.get(receipt);
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
   const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
-  const field = filing.replacesNotice ? "replacementNotice" : amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
+  const debtFields: Record<string,string> = {offer:"offerTotal",offer_revision:"revisedTotal",spread_terms:"stageReason",
+    terms:"coupon41",issued:"issued41"};
+  const field = filing.replacesNotice ? "replacementNotice" : filing.topic === "debt_offering" ? debtFields[filing.role ?? ""]
+    : amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
     ? "uncertain" : primaryFields[filing.topic];
   const row = field && publicEventRow(receipt,field);
   if (!row) return;

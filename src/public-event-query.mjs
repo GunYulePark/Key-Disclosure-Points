@@ -21,7 +21,7 @@ export const publicEventTopics = {
   contract_signing: {title:'판매·공급계약 체결', match:/공급\s*계약|판매.{0,6}계약/u,
     context:/체결|수주|최초\s*계약|당초\s*계약/u, fields:['signedAmount','signedOn','party']},
   debt_offering: {title:'회사채 발행조건과 발행실적', match:/회사채|채무증권|증권발행실적|무보증\s*사채/u,
-    context:/이자율|금리|발행|납입|상장/u, fields:['amount41','amount42','coupon41','coupon42','issued41','issued42','payment41','payment42','listed']},
+    context:/이자율|금리|발행|납입|상장|모집|공모|수요\s*예측|정정/u, fields:['amount41','amount42','coupon41','coupon42','issued41','issued42','payment41','payment42','listed']},
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
   director_change: {title:'독립·사외이사 선임 신고', match:/사외이사|독립이사/u,
@@ -36,7 +36,10 @@ const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]
 const kindByReceipt = new Map(kindSources.filings.flatMap(mirror => {
   const filing = byReceipt.get(mirror.dartReceipt);
   return filing?.issuer === mirror.company && filing.publishedOn === mirror.publishedOn &&
-    filing.rows.some(row => row.source.sha256 === mirror.dartSha256 && Object.hasOwn(mirror.fields,row.key))
+    filing.rows.some(row => {
+      const link = mirror.fields[row.key];
+      return Boolean(link && row.source.sha256 === (typeof link === 'string' ? mirror.dartSha256 : link.dartSha256));
+    })
     ? [[mirror.kindReceipt,mirror]] : [];
 }));
 export const publicEventKindReceipt = receipt => byReceipt.has(receipt) ? undefined : kindByReceipt.get(receipt);
@@ -255,6 +258,46 @@ export function bondSeries(text) {
     .map(([,major,minor]) => [major,minor]);
 }
 
+function debtFields(text) {
+  const tranches = bondSeries(text).map(parts => parts.join(''));
+  const named = tranches.length ? tranches : ['41','42'];
+  const fields = [
+    ['amount',/모집\s*(?:금액|액)|공모\s*금액|발행\s*(?:조건|예정\s*금액)/u],
+    ['coupon',/이자율|금리|쿠폰/u],
+    ['pendingCoupon',/이자율|금리|쿠폰/u],
+    ['issued',/발행\s*(?:실적|금액|액|량)|실제\s*발행/u],
+    ['payment',/납입/u],
+  ].flatMap(([key,pattern]) => pattern.test(text) ? named.map(number => key + number) : []);
+  if (/상장/u.test(text)) fields.push('listed');
+  if (/모집\s*총액|공모\s*총액|정정\s*(?:전후|전\s*[·와과]?\s*후)/u.test(text)) fields.push('offerTotal','revisedTotal');
+  if (/정정\s*(?:사유|이유)|수요\s*예측|기준금리.{0,10}확정/u.test(text)) fields.push('offerRevisionReason','stageReason','couponReason');
+  return fields;
+}
+
+function debtVersions(filings, text, hasReceipt) {
+  const stage = filing => filing.role;
+  const sort = (a,b) => a.publishedOn.localeCompare(b.publishedOn) ||
+    (a.publishedAt ?? '').localeCompare(b.publishedAt ?? '') || a.receipt.localeCompare(b.receipt);
+  const ordered = [...filings].sort(sort);
+  if (hasReceipt) return ordered;
+  const times = [...text.matchAll(/\b([01]\d|2[0-3]):([0-5]\d)(?=\s*(?:접수|판본|공개|공시))/gu)]
+    .map(match => match[1] + ':' + match[2]);
+  if (times.length) return ordered.filter(filing => times.includes(filing.publishedAt ??
+    kindSources.filings.find(mirror => mirror.dartReceipt === filing.receipt)?.kindPublishedAt));
+  if (/정정\s*이력|공개\s*순서|진행\s*이력|시간\s*순/u.test(text)) return ordered;
+  const terms = ordered.filter(filing => ['offer','spread_terms','terms'].includes(stage(filing)));
+  const issuance = ordered.filter(filing => stage(filing) === 'issued');
+  if (/최초\s*(?:신고|공시|제출)|처음\s*(?:신고|공시)/u.test(text)) return terms.filter(filing => stage(filing) === 'offer');
+  if (/기재\s*정정|정정\s*전후|모집\s*총액.{0,10}(?:조정|증액|바뀌)/u.test(text)) {
+    return ordered.filter(filing => stage(filing) === 'offer_revision');
+  }
+  const fields = debtFields(text);
+  const asksIssuance = fields.some(key => /^(?:issued|payment|listed)/u.test(key));
+  const asksTerms = fields.some(key => !/^(?:issued|payment|listed)/u.test(key));
+  if (asksIssuance && !asksTerms && issuance.length) return issuance;
+  return [...terms.slice(-1), ...(!fields.length || asksIssuance ? issuance : [])];
+}
+
 export function eventAnswerRows(filing, {text, topic, contractLifecycle}, requestedBasis = requestedStatementBasis(text)) {
   if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
@@ -314,6 +357,10 @@ export function eventAnswerRows(filing, {text, topic, contractLifecycle}, reques
     if (/이사회|결의/u.test(text)) keys.add('boardDate');
     if (/토지/u.test(text)) keys.add('landScope');
   }
+  if (topic === 'debt_offering') {
+    const requested = debtFields(text);
+    return requested.length ? filing.rows.filter(row => requested.includes(row.key)) : filing.rows;
+  }
   if (topic === 'provisional_results') {
     const measures = [...(/매출/u.test(text) ? ['sales'] : []), ...(/순이익|순손익|순익|당기손익/u.test(text) ? ['netIncome'] : [])];
     if (!measures.length || /영업\s*이익/u.test(text)) measures.push('profit');
@@ -350,9 +397,7 @@ export function eventAnswerRows(filing, {text, topic, contractLifecycle}, reques
     if (/대규모\s*법인/u.test(text)) keys.add('largeIssuer');
     if (filing.issuer !== filing.subject) keys.add('reporter');
   }
-  const series = topic === 'debt_offering' ? bondSeries(text).map(([major,minor]) => major + minor) : [];
-  return filing.rows.filter(row => keys.has(row.key) &&
-    (!series.length || !/\d$/u.test(row.key) || series.some(number => row.key.endsWith(number))));
+  return filing.rows.filter(row => keys.has(row.key));
 }
 
 export function eventStatementBasis(filing) {
@@ -452,8 +497,11 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const contract = topic === 'contract_termination' || topic === 'contract_signing';
   const submittingCompany = contract && !/두\s*(?:회사|제출회사)|양사|각\s*회사/u.test(text) ? kyongboReportingIssuer(text) : undefined;
   const directOnly = /직접\s*(?:공시|제출)/u.test(text) && !comparison && submittingCompany !== 'hold';
-  const series = topic === 'debt_offering' ? bondSeries(text).map(([major]) => major) : [];
-  const termsOnly = topic === 'debt_offering' && /발행\s*조건\s*확정/u.test(text) && !/실적|납입|상장/u.test(text);
+  const debt = topic === 'debt_offering';
+  const namedBonds = debt ? bondSeries(text) : [];
+  const series = namedBonds.map(([major]) => major);
+  if (namedBonds.length && !namedBonds.some(parts => catalog.filings.some(filing => filing.topic === 'debt_offering' &&
+      filing.rows.some(row => row.key === 'amount' + parts.join(''))))) return {state:'no_evidence',filings:[]};
   const quarterly = topic === 'provisional_results';
   const annual = topic === 'annual_result_change';
   const acquisition = topic === 'asset_acquisition';
@@ -468,9 +516,9 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const years = [...new Set([...text.matchAll(/\b(20\d{2})\s*년(?!\s*\d{1,2}\s*월)/gu)].map(([,year]) => year))];
   const candidates = catalog.filings.filter(filing => {
     if ((contractLifecycle ? !filing.contractReference : filing.topic !== topic) || filing.publishedOn > asOf ||
-        !((marketingApproval || rumor || contract) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
+        !((marketingApproval || rumor || contract || debt) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
-        series.length && !series.includes(filing.series) || termsOnly && filing.role !== 'terms') return false;
+        series.length && !series.includes(filing.series)) return false;
     const issuerMatches = acquisition && receipts.length ? companies.every(company => company === filing.issuer || company === filing.subject) :
       annual ? annualFilingIssuer(filing,text,companies,Boolean(receipts.length)) :
       submittingCompany ? filing.issuer === submittingCompany : !companies.length || companies.includes(filing.issuer);
@@ -486,6 +534,10 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       !periods.length || periods.includes(date.slice(5));
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
+  if (debt) {
+    const filings = debtVersions(candidates,text,receipts.length > 0);
+    return {state:filings.length ? 'evidence' : 'no_evidence',filings};
+  }
   if (contractLifecycle) return {state:'evidence',filings:[...candidates].sort((a,b) =>
     a.publishedOn.localeCompare(b.publishedOn) || a.receipt.localeCompare(b.receipt))};
   if (annual) return annualVersions(candidates,lookup,receipts,years,scope.periodEnds);

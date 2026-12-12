@@ -1,5 +1,5 @@
 import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksOnlyForAnnualNoticePeriod,
-  asksForPreliminaryTax, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
+  asksForPreliminaryTax, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
   facility_investment: {
@@ -41,19 +41,6 @@ const unsupported = {
   provisional_results:/확정\s*실적|감사\s*확정/u,
 };
 
-function queryDebtFields(text) {
-  const series = bondSeries(text).map(parts => parts.join(''));
-  const named = series.length ? series : ['41','42'];
-  const kinds = [
-    ['amount',/발행\s*(?:조건|예정\s*금액)|모집\s*금액/u],
-    ['coupon',/이자율|금리|쿠폰/u],
-    ['issued',/발행\s*실적|실제\s*발행|발행\s*금액/u],
-    ['payment',/납입/u],
-  ];
-  return [...kinds.filter(([,pattern]) => pattern.test(text)).flatMap(([key]) => named.map(number => key + number)),
-    ...(/상장/u.test(text) ? ['listed'] : [])];
-}
-
 function annualComparisonPlan(filings, lookup) {
   const replacementRows = lookup.annualReplacement ? filings.flatMap(filing => annualAuditReplacementRows(filing,filings)
     .map(row => ({id:filing.receipt + ':' + row.key, field:row.key}))) : [];
@@ -81,6 +68,14 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
+  if (topic === 'debt_offering') {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    const unavailable = [
+      ...(/실제\s*상장/u.test(text) ? ['exchange_listing'] : []),
+      ...(/실제\s*발행|발행\s*실적|납입|상장/u.test(text) && !filings.some(filing => filing.role === 'issued') ? ['issued_report'] : []),
+    ];
+    return {ids,count:ids.length,unavailable};
+  }
   if (topic === 'contract_signing' || lookup.contractLifecycle) {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     const presentTopics = new Set(filings.map(filing => filing.topic));
@@ -100,8 +95,7 @@ export function eventEvidencePlan(filings, lookup) {
     return {ids,count:ids.length,unavailable:filings.some(filing => filing.periodReference) ? ['annual_notice_dates'] : []};
   }
   const annualText = topic === 'annual_result_change' ? text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조') : text;
-  const requested = topic === 'debt_offering' ? queryDebtFields(text) :
-    Object.entries(fields[topic] ?? {}).filter(([,pattern]) => pattern.test(annualText)).map(([key]) => key);
+  const requested = Object.entries(fields[topic] ?? {}).filter(([,pattern]) => pattern.test(annualText)).map(([key]) => key);
   if (topic === 'annual_result_change') {
     requested.push('statementBasis');
     if (filings.length === 1 || /단위/u.test(text)) requested.push('unit');

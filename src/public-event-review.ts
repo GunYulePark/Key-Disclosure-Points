@@ -19,6 +19,8 @@ function reportedChange(rate: string, flag = "-") {
 }
 
 function displayValue(filing: Filing, row: Filing["rows"][number]) {
+  if (filing.topic === "debt_offering" && row.key.startsWith("pendingCoupon")) return "이자율은 원문에 ‘-’로 표시됐습니다.";
+  if (row.key === "revisedTotal") return row.value.replace(" · "," → ");
   if (filing.topic === "provisional_results" && /^(sales|profit|netIncome)(Cumulative)?$/u.test(row.key)) {
     const [amount, yearOverYear, change] = row.value.split(" · ");
     return `${amount}백만원 · 전년 동기 대비 ${reportedChange(yearOverYear,change)}`;
@@ -82,8 +84,11 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
         ...(/수금|(?:최종|실제)\s*이행/u.test(text) ? [{label:"실제 수금과 이행",text:"실제 수금액과 최종 이행액은 미확인입니다."}] : []),
       ];
     case "debt_offering":
-      return /납입|상장|발행실적/u.test(text) && !filings.some(row => row.role === "issued") ?
-        [{label:"실제 발행과 상장",text:"조회 범위에서 증권발행실적보고서 원문은 미확인입니다."}] : [];
+      return [
+        ...(/납입|상장|발행\s*실적|실제\s*발행/u.test(text) && !filings.some(row => row.role === "issued")
+          ? [{label:"실제 발행과 납입",text:"조회 범위에서 증권발행실적보고서 원문은 미확인입니다. 실제 발행금액과 납입기일은 미확인입니다."}] : []),
+        ...(/실제\s*상장/u.test(text) ? [{label:"거래소 상장 여부",text:"거래소의 실제 상장 확인은 미확인입니다."}] : []),
+      ];
     case "value_plan":
       return /완공|완료|확정/u.test(text) ? [{label:"실제 완공 여부",text:"공시는 완공 목표를 기재했습니다. 실제 완공은 미확인입니다."}] : [];
     case "provisional_results":

@@ -234,8 +234,9 @@ export default function DisclosureChanges() {
         }}/></label></p>
         {!caseAsOf && <p role="status">확인 범위 안의 조회 기준일을 입력하세요. <a href={route}>최근 확인 범위 보기</a></p>}
         {caseAsOf && (timeline.length ? <ol className="change-notices">
-          {timeline.map(entry => <li key={entry.date}>
-            <time dateTime={entry.date}>{entry.date.replaceAll("-", ".")}</time>
+          {timeline.map(entry => <li key={entry.date + ":" + entry.title}>
+            <time dateTime={entry.publishedAt ? `${entry.date}T${entry.publishedAt}+09:00` : entry.date}>
+              {entry.date.replaceAll("-", ".")}{entry.publishedAt && " " + entry.publishedAt}</time>
             <h4>{entry.title}</h4><p>{entry.detail}</p>
             <ChangeEvidenceDetails context={entry.title} sources={entry.evidence}/>
           </li>)}

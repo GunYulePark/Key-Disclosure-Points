@@ -26,7 +26,6 @@ def verify(cache, dart_cache, refresh):
             raise ValueError('event_mirror_wrong_filing')
         dart = {row['key']: row['source'] for row in filing['rows']}
         body = verified_kind_body(mirror, cache, listing, refresh)
-        original, _ = source_tree(dart_cache / (mirror['dartSha256'] + '.html'), mirror['dartSha256'], loaded)
         kind, blocks = source_tree(body, mirror['kindSha256'], loaded)
         if reference := mirror.get('relatedKindReceipt'):
             related = filings.get(mirror_by_kind.get(reference, {}).get('dartReceipt', reference))
@@ -37,11 +36,16 @@ def verify(cache, dart_cache, refresh):
             if (not related or related['issuer'] != filing['subject'] or related['receipt'] != expected or
                     related['publishedOn'] >= filing['publishedOn'] or len(matches) != 1):
                 raise ValueError('event_mirror_related_original_unverified')
-        for field, xpath in mirror['fields'].items():
+        for field, link in mirror['fields'].items():
             proof = dart[field]
-            if proof['sha256'] != mirror['dartSha256']:
+            if isinstance(link,str):
+                link = {'xpath':link, 'dartSha256':mirror['dartSha256']}
+            digest = link['dartSha256']
+            if proof['sha256'] != digest:
                 raise ValueError('event_mirror_dart_document_changed')
-            verify_mirrored_row(original, kind, blocks, proof['xpath'], xpath, urlsplit(proof['url']).fragment, field)
+            original, _ = source_tree(dart_cache / (digest + '.html'), digest, loaded)
+            fragment = link.get('kindFragment', urlsplit(proof['url']).fragment)
+            verify_mirrored_row(original, kind, blocks, proof['xpath'], link['xpath'], fragment, field, link.get('navigationXPath'))
             total += 1
     return total
 
