@@ -22,7 +22,8 @@ import {compensationCheckedThrough, compensationDetails, compensationRuleDetails
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
 import {ckdTreasuryAttachmentDetails, ckdTreasuryInitialDetails} from "./treasury-correction-receipts";
-import {kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
+import {kyongboCourtDetails, kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
+import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
 
 export type DisclosureDecision = {
@@ -286,6 +287,16 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.kyongboCourt) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
+    const {publishedOn} = kyongboSuspensionReport;
+    const available = (!query.knowledgeDate || publishedOn <= query.knowledgeDate) && (!query.year || query.year === "2026") &&
+      query.periods.every(period => period === "3분기") && query.companies.every(company => company === "kb" || company === "hold") &&
+      (query.kyongboCourt === "both" || !query.companies.length || query.companies.includes("hold")) &&
+      matchesRevisionPublication(publishedOn, revisionPublicationScope(query.cutoff.text));
+    return {title:available ? "23개 품목 허가취소 소송 · 3분기보고서" : "미확인 · 지정 범위의 3분기보고서",
+      level:"review", evidenceIds:[], details:kyongboCourtDetails(query.kyongboCourt, available)};
+  }
   if (query.kyongboTrading) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     const details = kyongboTradingDetails(query.kyongboTrading, query.suspensionIssuer, query.receipts, query.knowledgeDate);

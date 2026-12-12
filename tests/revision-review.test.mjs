@@ -179,6 +179,13 @@ test("the sanction follow-up reopens a completed note after the later filing is 
   assert.equal(revisionWorkState(item,snapshot,[note],false).followUpPending,true);
   const updated = saveRevisionNote(storage,item,snapshot,"confirmed","후속 확인","2026-11-16T06:00:00Z");
   assert.match(updated.followUpKey,/^periodic:20261116001891:/u);
+  assert.match(updated.followUpKey,/20261116002123:/u);
+  const beforeCrossCheck = {...updated,followUpKey:updated.followUpKey.split("|")[0]};
+  assert.equal(revisionWorkState(item,snapshot,[beforeCrossCheck],false).followUpPending,true);
+  const exported = revisionReviewReport(item,snapshot,{stale:false});
+  assert.match(exported,/경보제약 · 20261116001891 · 집행정지 결정 및 2심 진행중/u);
+  assert.match(exported,/종근당홀딩스 · 20261116002123 · 집행정지 결정 및 1심 진행중/u);
+  assert.doesNotMatch(revisionReviewReport(item,snapshot,{asOf:"2026-11-15",stale:false}), /소송의 3분기보고서 표기 비교/u);
   const notes = revisionNotes(storage,item.receipt);
   assert.equal(notes.length,2);
   assert.equal(notes[1].memo,"기존 메모");

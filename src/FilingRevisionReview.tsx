@@ -7,7 +7,7 @@ import {revisionReviewReport} from "./revision-review-report";
 import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
-import {kyongboSuspensionFields, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import "./filing-revision-review.css";
 
@@ -161,6 +161,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
   const suspensionFollowUp = showLaterEvidence && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
+  const courtStatus = showLaterEvidence ? kyongboCourtForRevision(item.receipt, asOf) : [];
   const trading = showLaterEvidence && item.company === "kb" ? kyongboTradingForRevision(item.receipt,asOf) : [];
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
@@ -259,6 +260,16 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
         <Original title={kyongboSuspensionFields[field].label + " DART 원문"} original={kyongboSuspensionSource(field)}/>
       </li>)}</ul>
       <p>9월 30일 정정에서 확인한 날짜는 결정문 송달일입니다. 항소심 본안 결과와 실제 집행정지 종료일은 미확인입니다.</p>
+    </section>}
+    {courtStatus.length > 0 && <section className="revision-unavailable" aria-label="23개 품목 허가취소 소송의 두 공시 비교">
+      <h4>같은 날 공개된 3분기보고서의 소송 진행상황 비교</h4>
+      <p>엘도코프캡슐 등 23개 품목 · {kyongboSuspensionReport.periodEnd} 기준 · {kyongboSuspensionReport.publishedOn} 공개</p>
+      <div className="change-conflict-table" role="region" aria-label="제출회사별 소송 진행상황" tabIndex={0}>
+        <table><thead><tr>{courtStatus.map(row => <th scope="col" key={row.receipt}>{row.company} · {row.receipt}</th>)}</tr></thead>
+          <tbody><tr>{courtStatus.map(row => <td key={row.receipt}><p>{row.text}</p>
+            <Original title={`${row.company} 3분기보고서 우발부채 원문 행`} original={row.source}/></td>)}</tr></tbody></table>
+      </div>
+      <p>{kyongboCourtUnconfirmed}</p>
     </section>}
     {inquiry && inquiryMode !== "none" && <section className="revision-unavailable" aria-label="조회공시의 별도 후속 접수">
       <h4>{inquiryMode === "final" ? "조회 사안의 최종 결과" : "조회공시의 별도 후속 접수"}</h4>

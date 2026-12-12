@@ -169,6 +169,8 @@ node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.js
 
 경보제약 영업정지 항소심의 3분기 원문은 공식 제재 절의 문단 하나와 두 품목군의 표 행을 `periodic_status`로 색인한다. 원문 접수, 공개일, 9월 말 보고기간과 세 행을 증명하는 위치를 보존한다. 날짜를 함께 묻는 질문의 9월 정정 송달일은 그 접수의 본문에서만 선택한다. 기준일 전과 다른 회사·접수·기간이 지정된 질문에서는 보류한다. 공개 원문을 고정한 검색·답변 검증은 `node scripts/evaluate-public-review.mjs .local/two-hour-2026-12-12/suspension-search-suite.json 4188`로 실행한다.
 
+동일 보고기간의 우발부채 소송 표에는 경보제약 2심, 종근당홀딩스 1심으로 기재됐다. 두 양식의 같은 23개 품목 행을 직접 찾고 원본 해시·XPath·텍스트 위치를 검증했다. 비교 질문에서만 두 제출회사 원문을 한 답변에 사용한다. 홀딩스 접수만 지정하면 해당 보고서 인용만 표시한다. 실제 법원 심급과 본안 결과는 보류한다. 이 원문 두 건은 판본을 지정한 검토 화면, 내려받는 검토표와 구조화 답변에서 연결한다. `node scripts/evaluate-public-review.mjs .local/two-hour-2026-12-12/court-stage-suite.json 4188`로 8문항을 재현한다.
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.

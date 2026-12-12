@@ -718,6 +718,21 @@ test("Kyongbo exchange notices separate the effective date from later confirmati
   assert.ok(conflicting.details.every(row => row.text === "미확인" && !row.source));
 });
 
+test("same-period holdings and Kyongbo reports show the opposing court stages without selecting a winner", () => {
+  const prompt = "기준 종근당홀딩스와 경보제약의 2026년 3분기보고서에서 23개 품목 허가취소 소송의 진행상황을 비교해줘";
+  const answer = decide("2026-11-16 " + prompt);
+  assert.match(answer.details[0].text, /2심 진행중.*20261116001891/u);
+  assert.match(answer.details[1].text, /1심 진행중.*20261116002123/u);
+  assert.match(answer.details[1].source.url, /rcpNo=20261116002123.*eleId=133.*#:~:text=/u);
+  assert.deepEqual(answer.details[2], {label:"실제 심급과 본안 결과",text:"두 공시의 표기가 다릅니다. 실제 심급과 본안 결과는 미확인입니다."});
+  assert.ok(decide("2026-11-15 " + prompt).details.every(row => !row.source));
+  const exact = decide("2026-11-16 기준 종근당홀딩스 20261116002123 경보제약 23개 품목 허가취소 소송 상태");
+  assert.equal(exact.details.filter(row => row.source).length, 1);
+  assert.match(exact.details[0].source.url, /rcpNo=20261116002123/u);
+  const mismatch = decide("2026-11-16 기준 경보제약 20261116002123 23개 품목 허가취소 소송 상태");
+  assert.equal(mismatch.details[0].text, "미확인");
+});
+
 test("each of the three same-day CKD corrections uses only its own table, body and menu", () => {
   const versions = [
     ["20261022000303", "11623761", "132324", "000386", "20261022000986"],

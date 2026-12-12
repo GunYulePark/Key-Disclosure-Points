@@ -1,7 +1,7 @@
 import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboSuspensionFields, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 
 function plain(value: string) {
@@ -140,6 +140,13 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       report.push(`- ${label} · ${text}`, ...source(label + " DART 원문", kyongboSuspensionSource(field)));
     }
     report.push("- 정정의 결정문 송달일 · 2026-09-30", "- 항소심 본안 결과와 실제 집행정지 종료일 · 미확인", "");
+  }
+  const courtStatus = inquiryMode === "full" ? kyongboCourtForRevision(item.receipt, cutoff) : [];
+  if (courtStatus.length) {
+    report.push("## 23개 품목 허가취소 소송의 3분기보고서 표기 비교", "",
+      `- 보고기간 말 · ${kyongboSuspensionReport.periodEnd} · 두 공시 모두 ${kyongboSuspensionReport.publishedOn} 공개`);
+    for (const row of courtStatus) report.push(`- ${row.company} · ${row.receipt} · ${row.text}`, ...source(`${row.company} DART 원문`, row.source));
+    report.push(`- ${kyongboCourtUnconfirmed}`, "");
   }
   if (evidence.changes.some(change => change.scope === "inquiry_reference") && inquiryMode !== "none") {
     report.push(inquiryMode === "final" ? "## 조회 사안의 최종 결과" : "## 조회공시의 별도 후속 접수", "");

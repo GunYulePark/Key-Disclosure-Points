@@ -5,6 +5,42 @@ import {kyongboSuspensionLookup, matchesRevisionPublication} from "./revision-qu
 import {kbSuspension} from "./kyongbo-filings";
 
 export const kyongboSuspensionReport = {receipt:status.receipt, publishedOn:status.publishedOn, periodEnd:status.periodEnd, sha256:status.sha256};
+export const kyongboCourtStatus = [
+  {issuer:"kb", company:"경보제약", receipt:status.receipt, text:"집행정지 결정 및 2심 진행중",
+    source:{url:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=79&offset=1122706&length=4924&dtd=dart4.xsd#:~:text=%EC%97%98%EB%8F%84%EC%BD%94%ED%94%84%EC%BA%A1%EC%8A%90,2%EC%8B%AC%20%EC%A7%84%ED%96%89%EC%A4%91",
+      xpath:"/html/body/table[1]/tbody/tr[3]",sha256:"a2248aad0b159706d640d8c7f73144f6a7ee86d1d875a74ae03847f9ce227dd2",
+      excerpt:"대전청 행정처분에 대한 취소 소송(엘도코프캡슐 등 23개 품목) | 집행정지 결정 및 2심 진행중"}},
+  {issuer:"hold", company:"종근당홀딩스", receipt:"20261116002123", text:"집행정지 결정 및 1심 진행중",
+    source:{url:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=133&offset=2625547&length=13917&dtd=dart4.xsd#:~:text=%EC%97%98%EB%8F%84%EC%BD%94%ED%94%84%EC%BA%A1%EC%8A%90,1%EC%8B%AC%20%EC%A7%84%ED%96%89%EC%A4%91",
+      xpath:"/html/body/table[3]/tbody/tr[3]",sha256:"924f24a11ffc81e7dff36ff225863eabd6288607726e6facea3472ada7bc67f3",
+      excerpt:"대전청 행정처분에 대한 취소 소송(엘도코프캡슐 등 23개 품목) | 집행정지 결정 및 1심 진행중"}},
+] as const;
+
+export const kyongboCourtUnconfirmed = "두 공시의 표기가 다릅니다. 실제 심급과 본안 결과는 미확인입니다.";
+
+export function kyongboCourtForRevision(receipt: string, asOf?: string) {
+  return (receipt === status.anchorReceipt || receipt === "20260930800443") && (!asOf || asOf >= status.publishedOn) ? kyongboCourtStatus : [];
+}
+
+export function kyongboCourtLookup(text: string, companies: string[], receipts: string[]): "both" | "hold" | undefined {
+  if (!/영업\s*정지|품목.{0,30}(?:허가\s*취소|행정처분)|행정\s*처분.{0,30}소송/u.test(text) ||
+      !/항소|소송|[12]\s*심|집행\s*정지/u.test(text)) return;
+  const [direct, parent] = kyongboCourtStatus;
+  const pair = receipts.length === 2 && receipts.includes(direct.receipt) && receipts.includes(parent.receipt);
+  if ((pair || !receipts.length && companies.length === 2 && companies.includes("kb") && companies.includes("hold") &&
+      /3\s*분기|분기\s*보고서/u.test(text) && /비교|나란히|각각|차이|다르|어느/u.test(text))) return "both";
+  if (receipts.length === 1 && receipts[0] === parent.receipt) return "hold";
+}
+
+export function kyongboCourtDetails(mode: "both" | "hold", available: boolean): ChatDetail[] {
+  if (!available) return [{label:"3분기보고서 근거",text:"미확인"}];
+  const rows = kyongboCourtStatus.filter(row => mode === "both" || row.issuer === mode);
+  return [...rows.map(row => ({label:row.company + " 3분기보고서 · 소송 진행상황",text:`${row.text} · 접수 ${row.receipt}`,
+    source:{...row.source,label:`DART ${row.company} · 23개 품목 행`}})),
+    {label:"실제 심급과 본안 결과",text:mode === "both" ? kyongboCourtUnconfirmed
+      : "법원의 실제 심급과 본안 결과는 미확인입니다."}];
+}
+
 export const kyongboSuspensionFields = {
   order: {label:"3분기보고서에 적힌 집행정지 인용 일자", text:"2026-09-29"},
   groupThirteen: {label:"13개 품목 허가취소 처분", text:"집행정지 인용 · 항소심 진행 중"},
