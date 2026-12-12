@@ -35,6 +35,21 @@ const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/�
   ['pretax',/법인세\s*비용\s*차감\s*전|세전/u],['netIncome',/순이익|순손익|순익/u]];
 const expensePatterns = [['CostOfSales','매출원가',/매출\s*원가/u],['SellingAndAdmin','판매비와관리비',/판매비\s*(?:와|및)\s*관리비|판관비/u],
   ['ResearchExpenses','경상연구개발비',/경상\s*연구\s*개발비/u],['IncomeTax','법인세비용',/법인세\s*비용(?!\s*차감\s*전)/u]];
+const eventRequestedFields = {
+  regulatory_milestone: {
+    reporter:/자회사\s*(?:명|이름|인지)|공시\s*대상\s*(?:회사|법인)/u,
+    milestone:/신청\s*단계|승인\s*단계|제목|완료\s*여부/u,
+    applicationDate:/신청\s*일|신청.{0,10}(?:날짜|언제)/u,
+    approvalDate:/(?:승인|완료)\s*일|승인.{0,8}(?:날짜|언제)|승인\s*완료/u,
+    confirmDate:/사실\s*확인\s*(?:일|날짜)|확인\s*일이/u,
+    confirmationWording:/사실\s*확인.{0,12}(?:표현|문구|설명|문장)|신청을\s*확인/u,
+  },
+  value_plan: {
+    objectives:/목표|핵심\s*(?:내용|과제)|계획\s*본문/u,
+    attachment:/첨부|별첨/u,
+    forward:/실제.{0,12}(?:완공|준공|완료|실현)|(?:완공|준공|완료|실현).{0,12}실제|실현\s*(?:여부|됐|되었)|예정|장래|전망/u,
+  },
+};
 
 export function annualExpenseMeasures(text) {
   return expensePatterns.filter(([, ,pattern]) => pattern.test(text)).map(([key,label]) => ({key,label}));
@@ -158,6 +173,12 @@ export function bondSeries(text) {
 
 export function eventAnswerRows(filing, {text, topic}, requestedBasis = requestedStatementBasis(text)) {
   const keys = new Set(publicEventTopics[topic].fields);
+  const requestedFields = eventRequestedFields[topic];
+  if (requestedFields) {
+    const requested = Object.entries(requestedFields).filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
+    if (!requested.length && topic === 'regulatory_milestone' && /품목허가|임상\s*결과/u.test(text)) return [];
+    return filing.rows.filter(row => requested.length ? requested.includes(row.key) : keys.has(row.key));
+  }
   if (topic === 'marketing_approval') {
     const comparisonScope = /주요\s*내용|기재\s*범위|(?:어떻게|무엇이).{0,8}(?:변경|바뀌)|정정.{0,8}(?:전후|사항|항목)|정정표|임상.{0,8}결과/u.test(text);
     const requested = [

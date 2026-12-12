@@ -14,20 +14,10 @@ const fields = {
     boardDate:/이사회|결의일/u, caveat:/변동\s*가능|변경\s*가능|실제\s*(?:완공|준공)/u,
     landScope:/토지|용지/u,
   },
-  regulatory_milestone: {
-    milestone:/신청\s*단계|승인\s*단계|제목|완료\s*여부/u, applicationDate:/신청\s*일|신청.{0,8}(?:날짜|언제)/u,
-    approvalDate:/승인\s*일|승인.{0,8}(?:날짜|언제)|승인\s*완료/u,
-    confirmDate:/사실\s*확인.{0,10}(?:일자|날짜)|확인\s*일이/u,
-    confirmationWording:/사실\s*확인.{0,10}(?:표현|문구|설명|문장)/u,
-  },
   contract_termination: {
     amount:/(?:해지\s*(?:액|금액)|잔여\s*계약액|미이행\s*잔액)(?!\s*(?:산정|계산))/u, party:/상대|계약처|거래처/u,
     reason:/이유|사유|원인/u, noticeDate:/해지\s*일|통지\s*일|통보\s*일|공문\s*접수/u,
     calculation:/산정|계산|환율|미이행\s*잔액/u,
-  },
-  value_plan: {
-    objectives:/목표|핵심\s*(?:내용|과제)|계획\s*본문/u, attachment:/첨부|별첨/u,
-    forward:/실제\s*완공|실현\s*여부|예정|장래|전망/u,
   },
   director_change: {
     appointment:/임기|시작|종료|신규|재선임/u,
@@ -85,9 +75,9 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
-  if (topic === 'asset_acquisition' || topic === 'marketing_approval') {
+  if (['asset_acquisition','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
-    return {ids,count:ids.length,unavailable:[]};
+    return {ids,count:ids.length,unavailable:unsupported[topic]?.test(text) ? ['unverified_claim'] : []};
   }
   if (topic === 'annual_result_change' && asksForPreliminaryTax(text)) return {ids:[],count:0,unavailable:['income_tax']};
   if (topic === 'annual_result_change' && asksOnlyForAnnualNoticePeriod(text)) {

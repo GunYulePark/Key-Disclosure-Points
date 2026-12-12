@@ -1,8 +1,9 @@
 import {contextSize} from './disclosure-candidates.mjs';
 import {allocateEvidence} from './disclosure-version-rows.mjs';
+import {asksForDividendApproval} from '../../src/disclosure-query-base.mjs';
 
 function requestedFields(text) {
-  const asksApproval = /승인|가결|부결/u.test(text);
+  const asksApproval = asksForDividendApproval(text);
   const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
   const rights = /배당.{0,16}권리|보유.{0,18}배당/u.test(text);
   const request = {

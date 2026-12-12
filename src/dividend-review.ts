@@ -1,7 +1,7 @@
 import snapshot from "./dividend-review-rows.json";
 import kindMirrors from "./dividend-kind-rows.json";
 import {dividendFiscalYears} from "./dividend-fiscal-years.mjs";
-import {disclosureQueryScope} from "./disclosure-query-base.mjs";
+import {asksForDividendApproval, disclosureQueryScope} from "./disclosure-query-base.mjs";
 import type {ChatCompany, ChatDetail, ChatEvidence, ChatSource} from "./disclosure-library";
 
 type Role = "record" | "decision" | "result" | "vote" | "notice";
@@ -46,7 +46,7 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
     votePurpose: /설정\s*사유|의결권[^.?!]{0,18}(?:설정\s*)?목적/u.test(text),
     perShare: /주\s*당|배당액|확정액|최종액|배당금|금액|얼마/u.test(text),
     total: /총액|총\s*배당금/u.test(text),
-    approval: /승인|가결|부결|확정|최종|주총일/u.test(text),
+    approval: asksForDividendApproval(text),
     payment: /실제\s*지급|지급\s*(?:확정|완료|일)|입금/u.test(text),
     rights,
     boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)|배당(?:을|를)?\s*(?:결의|결정)한\s*이사회(?:의)?\s*(?:일|날짜)/u.test(text),

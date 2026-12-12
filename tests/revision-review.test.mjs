@@ -11,7 +11,8 @@ const {outputFiles} = await build({
 });
 const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection,
   revisionWorkState, saveRevisionNote, revisionReviewReport, matchingKindRevisionRow, previousRevisionReviews,
-  relatedRevisionVersions, revisionKindPublishedAt, availableInquiryReports, findInquiryFollowUpEvidence, inquiryReceiptReport} = await import(
+  relatedRevisionVersions, revisionKindPublishedAt, availableInquiryReports, findInquiryFollowUpEvidence, inquiryReceiptReport,
+  inquiryReviewMode} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -237,6 +238,11 @@ test("an exact inquiry reply cites only its issuer's dated filing and withholds 
   const final = inquiryReceiptReport(matched.item,matched.report,"final");
   assert.match(final,/법원 최종 판결·확정 손실액 · 미확인/u);
   assert.doesNotMatch(final,/1,000원|https:\/\//u);
+  const mode = inquiryReviewMode("검찰 단계와 법원 최종 판결을 각각 확인",true);
+  const combined = inquiryReceiptReport(matched.item,matched.report,mode);
+  assert.match(combined,/공소 제기 확인 원문/u);
+  assert.match(combined,/법원 최종 판결·확정 손실액 · 미확인/u);
+  assert.ok(!combined.includes(proof(kb).url));
 });
 
 test("a correction answer scopes the original evidence to the report period and visible receipt", () => {

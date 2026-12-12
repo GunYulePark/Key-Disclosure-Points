@@ -122,3 +122,16 @@ test('joint dividend ranking expands only for an additional distinct verified ro
   assert.equal(packed.contextLimit ?? 5, 5);
   assert.equal(packed.ranking.length, 5);
 });
+
+test('a finalized dividend amount includes the approval even when the question also asks about payment', () => {
+  const question = '종근당 2025년 결산 배당금이 주총에서 확정됐는지, 실제 지급됐는지 알려줘.';
+  const scope = disclosureQueryScope(question);
+  const chunk = (field, filingRole, receipt) => ({id:field, company:'종근당', periodEnd:'2025-12-31',
+    receipt, filingRole, annualValues:{[field]: 'value'}});
+  const chunks = [chunk('perShare','result','20260326000001'),chunk('decisionDate','decision','20260311000001'),
+    chunk('recordDate','record','20251211000001'),chunk('priorNotice','notice','20251210000001'),
+    chunk('voteDate','vote','20251211000002'),chunk('approval','result','20260326000001')];
+  const plan = rankAnnualDividendEvidence(chunks.map(({id}) => ({id,score:1})), question, scope, chunks);
+  assert.ok(plan.ranking.slice(0,5).some(({id}) => id === 'approval'));
+  assert.ok(plan.unavailable.some(({field,status}) => field === 'payment' && status === 'no_published_row'));
+});

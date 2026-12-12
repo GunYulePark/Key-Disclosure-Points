@@ -82,7 +82,7 @@ export function revisionFilingTopic(question) {
 export function inquiryFollowUpIntent(question, exactReceipt = false) {
   if (!exactReceipt && revisionFilingTopic(question) !== 'inquiry_reference') return;
   const amount = /혐의\s*(?:발생\s*)?금액|공소(?:장)?\s*(?:기재\s*)?금액|공소장에\s*적힌.{0,12}금액/u.test(question);
-  const report = amount || /실제\s*재\s*공시|후속\s*공시|확정\s*(?:공시|내용)|공소\s*제기|기소/u.test(question);
+  const report = amount || /실제\s*재\s*공시|후속\s*공시|확정\s*(?:공시|내용)|공소\s*제기|기소|검찰\s*(?:의\s*)?(?:절차|단계|처분)/u.test(question);
   const final = /최종\s*(?:심|결론|결과|판결)|법원.{0,10}판결|유죄|무죄|확정\s*(?:손실|피해)액|실제\s*(?:손실|피해)액/u.test(question);
   return {report, amount, final};
 }
