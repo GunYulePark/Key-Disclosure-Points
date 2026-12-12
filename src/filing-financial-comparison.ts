@@ -19,6 +19,30 @@ export function sameFiledWon(left: string, right: string) {
   return amount !== undefined && amount === filedInteger(right);
 }
 
+export function reconcileAnnualNetIncome(beforePretax: string, beforeNet: string, afterPretax: string, afterNet: string) {
+  const before = filedInteger(beforePretax);
+  const initial = filedInteger(beforeNet);
+  const after = filedInteger(afterPretax);
+  const final = filedInteger(afterNet);
+  if (before === undefined || initial === undefined || after === undefined || final === undefined) return;
+  const beforeGap = (before - initial) * 1000n;
+  const afterGap = after - final;
+  return {beforeGap, afterGap, pretaxChange:after - before * 1000n,
+    gapReduction:beforeGap - afterGap, netChange:final - initial * 1000n};
+}
+
+export function annualNetIncomeReconciliation(bridge: NonNullable<ReturnType<typeof reconcileAnnualNetIncome>>) {
+  const won = (amount: bigint) => amount.toLocaleString("ko-KR") + "원";
+  const delta = (amount: bigint) => `${won(amount < 0n ? -amount : amount)} ${amount > 0n ? "증가" : "감소"}`;
+  const gap = bridge.gapReduction === 0n ? "같고" : delta(-bridge.gapReduction) + "하고";
+  const pretax = bridge.pretaxChange === 0n ? "변화가 없습니다" : delta(bridge.pretaxChange) + "했습니다";
+  return {
+    gaps: `세전이익에서 순이익을 뺀 표시값은 감사 전 ${won(bridge.beforeGap)} · 감사 후 ${won(bridge.afterGap)}입니다.`,
+    combined: `세전이익과 순이익의 차이는 ${gap} 세전이익 표시값은 ${pretax}. 순이익 표시값 차이는 ${won(bridge.netChange)}입니다.`,
+    unconfirmed: "감사 전 법인세비용의 별도 기재액과 구체적 조정 사유는 미확인입니다.",
+  };
+}
+
 export function annualAuditCutoff(query: string | undefined, checkedThrough: string) {
   if (query === undefined) return checkedThrough;
   const entries = [...new URLSearchParams(query)];

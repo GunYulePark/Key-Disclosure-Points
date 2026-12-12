@@ -1,6 +1,6 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventLookup, publicEventTopics} from "./public-event-query.mjs";
+import {asksForPreliminaryTax, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventLookup, publicEventTopics} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 
 export {publicEventLookup} from "./public-event-query.mjs";
@@ -81,6 +81,9 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     ...filings.map(filing => ({label:`${disclosureCompanyNames[filing.issuer as ChatCompany]} · ${filing.periodEnd}`,
       text:`${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`}))]};
   if (lookup.annualMode) return annualAuditDetails(lookup, selection, companies, receipts, asOf);
+  if (lookup.topic === "annual_result_change" && asksForPreliminaryTax(lookup.text)) return {
+    title:"감사 전 공시 · 법인세비용",details:[{label:"법인세비용 원문",text:"감사 전 법인세비용의 별도 기재액은 미확인입니다."}],
+  };
 
   const details: ChatDetail[] = basisMismatches.flatMap(filing => {
     const company = disclosureCompanyNames[filing.issuer as ChatCompany];

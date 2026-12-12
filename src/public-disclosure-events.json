@@ -4299,6 +4299,18 @@
           }
         },
         {
+          "key": "separateIncomeTax",
+          "label": "별도 법인세비용 당기·전기",
+          "value": "267,199,128 · 263,714,516",
+          "source": {
+            "label": "DART 경보제약 · 별도 법인세비용 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=21&offset=322482&length=153302&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%28%EC%88%98%EC%9D%B5%29%20%28%EC%A3%BC28%29,267%2C199%2C128",
+            "excerpt": "법인세비용(수익) (주28) | 267,199,128 | 263,714,516 | (802,476,139)",
+            "sha256": "126607afa731703c94a6cfc73f2ccfec3d9316ae89f8efd5950a28036681efe3",
+            "xpath": "/html/body/table[4]/tbody/tr[13]"
+          }
+        },
+        {
           "key": "separateNetIncome",
           "label": "별도 당기순이익 당기·전기",
           "value": "182,293,090 · 4,639,325,809",

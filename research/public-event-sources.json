@@ -1373,7 +1373,8 @@
         {
           "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=21&offset=322482&length=153302&dtd=dart4.xsd",
           "sha256": "126607afa731703c94a6cfc73f2ccfec3d9316ae89f8efd5950a28036681efe3",
-          "auditedFinancialTable": "separate"
+          "auditedFinancialTable": "separate",
+          "businessIncomeTaxRow": true
         }
       ]
     },

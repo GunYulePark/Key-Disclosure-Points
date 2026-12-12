@@ -1,4 +1,4 @@
-import {annualComparisonBasis, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, asksForPreliminaryTax, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
   investment_rumor: {
@@ -85,6 +85,7 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
+  if (topic === 'annual_result_change' && asksForPreliminaryTax(text)) return {ids:[],count:0,unavailable:['income_tax']};
   const annualText = topic === 'annual_result_change' ? text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조') : text;
   const requested = topic === 'debt_offering' ? queryDebtFields(text) :
     Object.entries(fields[topic] ?? {}).filter(([,pattern]) => pattern.test(annualText)).map(([key]) => key);

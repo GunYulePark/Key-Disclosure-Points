@@ -43,7 +43,9 @@ test("the shared audit date withholds amounts and source links until their filin
   assert.match(audit, /74,248,090원/u);
   assert.match(audit, /20260316800944/u);
   assert.doesNotMatch(audit, /20260318001475|DART 재무제표 승인 행/u);
-  assert.match(at("asOf=2026-03-18"), /20260318001475/u);
+  assert.match(audit, /341,447,000원.*267,199,128원/u);
+  assert.doesNotMatch(audit, /DART 법인세비용 행/u);
+  assert.match(at("asOf=2026-03-18"), /20260318001475.*DART 법인세비용 행/u);
   assert.doesNotMatch(at("asOf=2026-03-25"), /DART 재무제표 승인 행/u);
   assert.match(at("asOf=2026-03-26"), /DART 재무제표 승인 행/u);
   for (const query of ["asOf=", "asOf=2026-02-30", "asOf=2026-12-13", "asOf=2026-03-15&asOf=2026-03-26"]) {

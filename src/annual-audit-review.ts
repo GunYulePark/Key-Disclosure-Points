@@ -1,8 +1,8 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {annualComparisonBasis, annualExpenseMeasures, annualIncomeMeasures, asksForAnnualEquity, asksForFinancialRevisionNotes,
+import {annualComparisonBasis, annualExpenseMeasures, annualIncomeMeasures, asksForAnnualEquity, asksForAnnualIncomeReconciliation, asksForFinancialRevisionNotes,
   comparesAnnualBusinessEditions, eventAnswerRows, publicEventLookup, requestedStatementBases,
   type eventFilingScope} from "./public-event-query.mjs";
-import {compareAnnualAmounts, filedEquityValues, sameFiledWon} from "./filing-financial-comparison";
+import {annualNetIncomeReconciliation, compareAnnualAmounts, filedEquityValues, reconcileAnnualNetIncome, sameFiledWon} from "./filing-financial-comparison";
 import {verifiedAnnualApproval} from "./dividend-review";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
 
@@ -117,6 +117,11 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
     const audited = found.find(filing => filing.role === "audit");
     const notice = found.find(filing => !filing.role);
     const supplemental = supplementary.find(match => match.filing.issuer === issuer && match.filing.periodEnd === period);
+    const reconcile = preAudit && asksForAnnualIncomeReconciliation(lookup.text);
+    if (reconcile && !found.length && requestedBasis) {
+      rows.push({label:"재무제표 범위",text:`요청한 ${requestedBasis} 수치는 미확인입니다.`});
+      continue;
+    }
     const requestedBases = requestedStatementBases(lookup.text);
     const filedBases = requestedBases.length ? requestedBases : bothBases.filter(item =>
       found.some(filing => sourceRow(filing,basisKey(item) + "Sales")));
@@ -143,6 +148,22 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
       if (post && published) rows.push({label,text:sameFiledWon(current(post),current(published))
         ? "사업보고서와 감사보고서 제출 공시의 원 단위 값이 일치합니다."
         : "사업보고서와 감사보고서 제출 공시의 원 단위 값이 다릅니다. 차이가 생긴 원인은 미확인입니다."});
+    }
+    if (reconcile && basis) {
+      const beforePretax = sourceRow(notice,"pretax");
+      const beforeNet = sourceRow(notice,"netIncome");
+      const afterPretax = sourceRow(audited,financialScope + "Pretax");
+      const afterNet = sourceRow(audited,financialScope + "NetIncome");
+      const bridge = beforePretax && beforeNet && afterPretax && afterNet && reconcileAnnualNetIncome(
+        current(beforePretax),current(beforeNet),current(afterPretax),current(afterNet));
+      if (bridge) {
+        const description = annualNetIncomeReconciliation(bridge);
+        rows.push({label:"세전이익과 순이익의 차이",text:description.gaps},
+          {label:"순이익 차액의 산식",text:description.combined},
+          {label:"감사 전 법인세비용과 조정 사유",text:description.unconfirmed});
+      }
+      const tax = expenses.length ? sourceRow(business,financialScope + "IncomeTax") : undefined;
+      if (business && tax) rows.push(formatAmount(issuer,business,tax));
     }
   }
   if (/주주\s*총회|주총|승인|확정/u.test(lookup.text)) {

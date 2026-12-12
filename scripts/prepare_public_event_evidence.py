@@ -281,7 +281,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 if method == "notice" and filing.get("role") == "audit":
                     declared = audited_notice_fields(root, filing["periodEnd"])
                 elif filing.get("role") == "business" and {"separate": "4. 재무제표", "consolidated": "2. 연결재무제표"}.get(method) == lineage[url]:
-                    declared = business_income_fields(root, filing["periodEnd"], method, with_costs=section.get("businessExpenseRows", False))
+                    declared = business_income_fields(root, filing["periodEnd"], method,
+                        with_costs=section.get("businessExpenseRows", False), with_income_tax=section.get("businessIncomeTaxRow", False))
                     if section.get("businessEquityRows"):
                         declared.update(business_equity_fields(root, filing["periodEnd"], method))
                 else:

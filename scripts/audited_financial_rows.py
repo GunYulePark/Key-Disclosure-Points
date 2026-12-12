@@ -87,7 +87,7 @@ def audited_notice_fields(root, period_end):
     return fields
 
 
-def business_income_fields(root, period_end, scope, with_costs=False):
+def business_income_fields(root, period_end, scope, with_costs=False, with_income_tax=False):
     end = date.fromisoformat(period_end)
     if (end.month, end.day) != (12, 31) or scope not in {"separate", "consolidated"}:
         raise ValueError("business_income_scope_invalid")
@@ -129,6 +129,13 @@ def business_income_fields(root, period_end, scope, with_costs=False):
             if not previous_cells or not previous_cells[0].startswith("법인세비용"):
                 raise ValueError("business_net_income_preceding_row_unverified")
             anchor[0] = previous_cells[0]
+            if with_income_tax:
+                if (with_costs or len(previous_cells) != 4 or
+                        not re.fullmatch(r"법인세비용(?:\(수익\))?(?:\s*\(주[\d,\s]+\))?", previous_cells[0]) or
+                        not all(WON.fullmatch(value) for value in previous_cells[1:])):
+                    raise ValueError("business_income_tax_row_unverified")
+                fields[scope + "IncomeTax"] = field(previous,f"{label} 법인세비용 당기·전기",
+                                                     list(previous_cells[:2]),[1, 2])
         fields[scope + key] = field(node, f"{label} {metric} 당기·전기", anchor, [1, 2])
     if with_costs:
         if scope != "consolidated":

@@ -50,6 +50,17 @@ export function annualIncomeMeasures(text, fallback = true) {
   return specified.length ? specified : !fallback || /감사\s*의견/u.test(text) ? [] : ['sales','profit','netIncome'];
 }
 
+export function asksForAnnualIncomeReconciliation(text) {
+  const measures = annualIncomeMeasures(text,false);
+  return measures.includes('netIncome') && measures.includes('pretax') && /차이|변동|변경|원인|이유|대조|왜/u.test(text);
+}
+
+export function asksForPreliminaryTax(text) {
+  return /감사\s*전.{0,16}(?:손익\s*구조|결산\s*공시|잠정)|감사\s*전\s*공시/u.test(text) &&
+    /법인세\s*비용(?!\s*차감\s*전)/u.test(text) && !annualIncomeMeasures(text,false).length &&
+    !/사업\s*보고서|감사\s*후|감사\s*전\s*후/u.test(text);
+}
+
 export function asksForFinancialRevisionNotes(text) {
   return /정정\s*(?:표|신고).{0,25}(?:주\s*[12]|변경\s*범위)|주\s*[12](?:[·,ㆍ ]+주\s*[12])?.{0,14}(?:변경\s*범위|정정\s*항목)/u.test(text);
 }
@@ -95,6 +106,9 @@ export function publicEventLookup(text, receipts) {
     return {topic:'annual_result_change', text, annualMode, publicationDates:revisionPublicationScope(text)};
   }
   if (!annualMode && !named && exactFilings.some(filing => filing.role === 'audit' || filing.role === 'business')) return;
+  if (asksForPreliminaryTax(text) && /결산|회계\s*연도|20\d{2}\s*년/u.test(text)) {
+    return {topic:'annual_result_change', text, publicationDates:revisionPublicationScope(text)};
+  }
   if (!named && (!exact.length || /배당\s*기준일|자기\s*주식|교환\s*사채|영문\s*공시|2\s*조/u.test(text))) return;
   if (named === 'facility_investment' && /공시\s*(?:기준|의무)|대규모\s*법인/u.test(text) && !exact.length) return;
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};

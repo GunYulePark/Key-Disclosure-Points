@@ -11,6 +11,8 @@ export function isPublicEventAmendment(receipt:string): boolean;
 export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
 export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
+export function asksForAnnualIncomeReconciliation(text:string): boolean;
+export function asksForPreliminaryTax(text:string): boolean;
 export function annualExpenseMeasures(text:string): {key:string;label:string}[];
 export function asksForAnnualEquity(text:string): boolean;
 export function asksForFinancialRevisionNotes(text:string): boolean;
