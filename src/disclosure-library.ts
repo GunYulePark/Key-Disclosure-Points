@@ -11,13 +11,14 @@ import { ckdTreasuryBody, ckdTreasuryBodySources } from "./disclosure-changes";
 import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, ckdTreasuryInitialQuestion, ckdTreasuryInitialReceipt, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
 import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-status";
 import {kyongboCourtLookup} from "./kyongbo-suspension-status";
+import {publicEventLookup} from "./public-event-review";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dividendVersionEvidence, jwDividendCheckedOn, jwDividendOriginal, type DividendVersionEvidence } from "./dividend-version-comparison";
 import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
 import { datedAssetEvidence, datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
-import {groupAssetCheckedThrough} from "./group-assets";
+import {assetStatementLookup, groupAssetCheckedThrough} from "./group-assets";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryFilingAt, type TreasuryHistory, type TreasuryReviewPeriod, type TreasuryVersion} from "./treasury-filing-versions";
 import {kyongboEventIn, kyongboEventPairs, kyongboFilingRows, kyongboKindRow} from "./kyongbo-filings";
 import {annualDividendEvidence, annualDividendLookup, dividendReviewedThrough, type AnnualDividendFiling} from "./dividend-review";
@@ -255,6 +256,13 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     ? cutoff.state === "dated" ? cutoff.date : exerciseCheckedThrough : undefined;
   const governancePreparation = !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes
     && governancePreparationQuestion(cutoff.text);
+  const assetStatement = !externalCompanies.length && exactCompanies.length === 1 && !meetingLookup && !krxMarketReview &&
+    !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !governancePreparation && !annualDividend && !agmCharter
+    ? assetStatementLookup(cutoff.text, titlePeriods.flatMap(({periodEnd}) => periodEnd ?? []), receipts) : undefined;
+  const publicEvent = !externalCompanies.length && (exactCompanies.length > 0 || receipts.length > 0) &&
+    !krxMarketReview && !agmVotes && !governancePreparation && !annualDividend && !agmCharter &&
+    !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup
+    ? publicEventLookup(cutoff.text, receipts) : undefined;
   const treasuryRatio = !referenceCorrectionLookup && !treasuryExercise && asksForDeemedRatio(cutoff.text);
   const compensation = !referenceCorrectionLookup && compensationQuestion(cutoff.text);
   const treasuryTransition = !referenceCorrectionLookup && !correctionConflictLookup && asksForTreasuryTransition(cutoff.text);
@@ -272,7 +280,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     kyongboSuspension, kyongboTrading, kyongboCourt, suspensionIssuer: directIssuer,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition,
-    krxMarketReview, agmVotes, governancePreparation, compensation, ckd510Filing,
+    krxMarketReview, agmVotes, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -490,7 +498,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
     const original = treasuryFact(history, history.initial.date);
     return original ? [original] : [];
   }
-  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment || query.kyongboSuspension || query.kyongboTrading || query.kyongboCourt ||
+  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment || query.kyongboSuspension || query.kyongboTrading || query.kyongboCourt || query.assetStatement || query.publicEvent ||
       query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);

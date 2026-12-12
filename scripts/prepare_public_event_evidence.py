@@ -1,0 +1,210 @@
+"""Reproduce selected event disclosure rows from their official DART originals."""
+from __future__ import annotations
+
+import argparse
+from datetime import date
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from urllib.parse import parse_qs, quote, urlsplit
+
+from check_public_citation_targets import audit, canonical
+from check_rag_parsing import local_path
+from collector import COMPANIES, ROOT, decode, fetch, write_json
+from dart_sections import nodes, viewer_url
+from disclosure_revision_review import parse_html, row_cells, words
+from dividend_candidates import content_sources
+
+
+MANIFEST = ROOT / "research" / "public-event-sources.json"
+DART = "https://dart.fss.or.kr"
+TOPICS = {"investment_rumor", "facility_investment", "regulatory_milestone", "contract_termination", "debt_offering",
+          "value_plan", "director_change", "provisional_results"}
+
+
+def read_original(cache, name, url, refresh):
+    file = cache / name
+    return (fetch(url, allowed={"dart.fss.or.kr"}) if refresh else file.read_bytes()), file
+
+
+def locate_row(root, field):
+    xpath = field["xpath"]
+    if not xpath.startswith("/html/body/"):
+        raise ValueError("event_row_path_invalid")
+    originals = root.xpath(xpath)
+    if len(originals) != 1:
+        raise ValueError("event_row_path_not_unique")
+    node = originals[0]
+    cells = row_cells(node) if node.tag == "tr" else [words(node)]
+    full = " | ".join(cells).strip()
+    if not full:
+        raise ValueError("event_row_empty")
+    quotes = field.get("quotes")
+    excerpt = " · ".join(quotes) if quotes else full
+    if len(excerpt) > 550 or quotes and not all(canonical(part) in canonical(full) for part in quotes):
+        raise ValueError("event_quote_not_proven")
+    chosen = field.get("columns")
+    if chosen is not None and (not chosen or any(type(n) is not int or n < 0 or n >= len(cells) for n in chosen)):
+        raise ValueError("event_column_outside_row")
+    value = " · ".join(cells[i] for i in chosen) if chosen is not None else excerpt
+    return value, excerpt
+
+
+def text_fragment(field):
+    encode = lambda value: quote(value, safe="").replace("-", "%2D")
+    terms = field["anchor"]
+    if not 1 <= len(terms) <= 2 or any(not isinstance(value, str) or not value.strip() for value in terms):
+        raise ValueError("event_anchor_invalid")
+    parts = [encode(value) for value in terms]
+    if prefix := field.get("prefix"):
+        parts.insert(0, encode(prefix) + "-")
+    if suffix := field.get("suffix"):
+        parts.append("-" + encode(suffix))
+    return "#:~:text=" + ",".join(parts)
+
+
+def provisional_fields(root, period_end):
+    """Pair each metric's current and cumulative rows under the verified table headings."""
+    rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
+    tree = root.getroottree()
+    fields = {}
+
+    def field(node, label, anchor, columns=None, quotes=None, prefix=None):
+        return {"label": label, "xpath": tree.getpath(node), "anchor": anchor,
+                **({"columns": columns} if columns is not None else {}),
+                **({"quotes": quotes} if quotes is not None else {}),
+                **({"prefix": prefix} if prefix is not None else {})}
+
+    end = date.fromisoformat(period_end)
+    if (end.month, end.day) not in {(3, 31), (6, 30), (9, 30), (12, 31)}:
+        raise ValueError("provisional_period_end_invalid")
+    for key, heading, month in (("period", "당기실적", end.month - 2), ("cumulativePeriod", "당기누계실적", 1)):
+        start = date(end.year, month, 1).isoformat()
+        match = [(node, cells) for node, cells in rows if cells == (heading, start, "~", period_end)]
+        if len(match) != 1:
+            raise ValueError("provisional_period_row_invalid")
+        fields[key] = field(match[0][0], heading + " 기간", [heading, period_end], [1, 3])
+
+    units = [node for node, cells in rows if cells == ("1. 실적내용", "단위 : 백만원, %")]
+    if len(units) != 1:
+        raise ValueError("provisional_unit_not_verified")
+    fields["unit"] = field(units[0], "실적 단위", ["단위 : 백만원, %"], quotes=["단위 : 백만원, %"])
+    table = units[0].xpath("ancestor::table[1]")[0]
+    performance = [(node, row_cells(node)) for node in table.xpath(".//tr[not(.//tr)]")]
+    expected_header = ("구분", "당기실적", "전기실적", "전기대비", "전년동기실적", "전년동기대비")
+    if sum(cells == expected_header for _, cells in performance) != 1:
+        raise ValueError("provisional_header_not_verified")
+    amount = re.compile(r"-?(?:\d{1,3}(?:,\d{3})+|\d+)$")
+    rate = re.compile(r"(?:-|[+-]?\d+(?:\.\d+)?)$")
+    flags = {"-", "흑자전환", "적자전환", "흑자지속", "적자지속"}
+    for key, metric in (("sales", "매출액"), ("profit", "영업이익"), ("netIncome", "당기순이익")):
+        matches = [i for i, (_, cells) in enumerate(performance) if cells[:2] == (metric, "당해실적")]
+        if len(matches) != 1 or matches[0] == len(performance) - 1:
+            raise ValueError("provisional_metric_missing: " + metric)
+        index = matches[0]
+        current, actual = performance[index]
+        cumulative, totaled = performance[index + 1]
+        if (len(actual) != 9 or len(totaled) != 8 or totaled[0] != "누계실적" or
+                not all(amount.fullmatch(value) for value in (actual[2], actual[6], totaled[1], totaled[5])) or
+                not all(rate.fullmatch(value) for value in (actual[7], totaled[6])) or actual[8] not in flags or totaled[7] not in flags):
+            raise ValueError("provisional_metric_columns_changed: " + metric)
+        fields[key] = field(current, "당해 " + metric + "과 전년 동기 대비", [metric, actual[2]], [2, 7, 8])
+        fields[key + "Cumulative"] = field(cumulative, "누계 " + metric + "과 전년 동기 대비",
+                                             ["누계실적", totaled[1]], [1, 6, 7], prefix=" ".join(actual[-3:]))
+    qualifiers = [node for node, cells in performance if any("외부감사인의 검토를 받지 않은 자료" in cell and "잠정" in cell for cell in cells)]
+    if len(qualifiers) != 1:
+        raise ValueError("provisional_review_status_unverified")
+    fields["warning"] = field(qualifiers[0], "잠정실적·외부감사인 검토 여부", ["외부감사인의 검토를 받지 않은 자료"])
+    return fields
+
+
+def build_snapshot(spec, cache, refresh=False):
+    checked = date.fromisoformat(spec["checkedThrough"]).isoformat()
+    if spec["schemaVersion"] != 1:
+        raise ValueError("event_manifest_version")
+    cache.mkdir(parents=True, exist_ok=True)
+    results = []
+    seen_receipts = set()
+    source_specs = []
+    latest_sources = {}
+    for filing in spec["filings"]:
+        receipt = filing["receipt"]
+        if not re.fullmatch(r"[0-9]{14}", receipt) or receipt in seen_receipts or filing["topic"] not in TOPICS:
+            raise ValueError("event_manifest_filing_invalid")
+        seen_receipts.add(receipt)
+        published = date(int(receipt[:4]), int(receipt[4:6]), int(receipt[6:8])).isoformat()
+        issuer, subject = filing["issuer"], filing["subject"]
+        company = COMPANIES[issuer][0]
+        parent_name = COMPANIES[subject][0]
+        if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:
+            raise ValueError("event_filing_scope_invalid")
+        main_url = DART + "/dsaf001/main.do?rcpNo=" + receipt
+        main, main_path = read_original(cache, receipt + "-main.html", main_url, refresh)
+        title = parse_html(main).xpath("normalize-space(//title)")
+        if (not title.startswith(company + "/") or not filing["titleIncludes"] or
+                not all(canonical(term) in canonical(title) for term in filing["titleIncludes"])):
+            raise ValueError(f"event_filing_title_mismatch: {receipt}")
+        lineage = {viewer_url(node) for node in nodes(decode(main)) if node["rcpNo"] == receipt}
+        lineage.update(content_sources(decode(main), receipt, ""))
+        if refresh:
+            latest_sources[main_path] = main
+        rows = []
+        seen_fields = set()
+        for section in filing["documents"]:
+            url, digest = section["url"], section["sha256"]
+            parsed = urlsplit(url)
+            if ((parsed.scheme, parsed.netloc, parsed.path) != ("https", "dart.fss.or.kr", "/report/viewer.do") or url not in lineage
+                    or parsed.fragment or parse_qs(parsed.query).get("rcpNo") != [receipt] or not re.fullmatch(r"[a-f0-9]{64}", digest)):
+                raise ValueError(f"event_section_wrong_filing: {receipt}")
+            raw, path = read_original(cache, digest + ".html", url, refresh)
+            if sha256(raw).hexdigest() != digest:
+                raise ValueError(f"event_original_changed: {receipt}")
+            if refresh:
+                latest_sources[path] = raw
+            root = parse_html(raw)
+            declared = section.get("fields", {})
+            if section.get("provisionalTable"):
+                if filing["topic"] != "provisional_results" or declared:
+                    raise ValueError("provisional_auto_extract_scope_invalid")
+                declared = provisional_fields(root, filing["periodEnd"])
+            for key, field in declared.items():
+                if key in seen_fields:
+                    raise ValueError(f"event_duplicate_field: {receipt} {key}")
+                seen_fields.add(key)
+                value, excerpt = locate_row(root, field)
+                source = {"label": f"DART {company} · {field['label']}", "url": url + text_fragment(field), "excerpt": excerpt,
+                          "sha256": digest, "xpath": field["xpath"]}
+                rows.append({"key": key, "label": field["label"], "value": value, "source": source})
+                source_specs.append(("public_event", receipt, key, source["url"], field["xpath"], (), digest, path))
+        if not rows:
+            raise ValueError(f"event_filing_rows_missing: {receipt}")
+        if issuer != subject and not any(row["key"] == "reporter" and "자회사" in row["value"] and parent_name in row["value"] for row in rows):
+            raise ValueError(f"event_subsidiary_identity_unverified: {receipt}")
+        results.append({key: value for key, value in filing.items() if key not in ("documents", "titleIncludes")} | {"publishedOn": published, "rows": rows})
+    if refresh:
+        for path, raw in latest_sources.items():
+            path.write_bytes(raw)
+    failures = [row for row in audit(source_specs) if row["state"] != "matched"]
+    if failures:
+        raise ValueError("event_row_anchor_unverified: " + ", ".join(f"{row['receipt']}:{row['field']}:{row['state']}" for row in failures))
+    return {"schemaVersion": 1, "checkedThrough": checked, "filings": results}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", required=True, type=local_path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--expected", type=Path, help="Verify the reproduced rows against the committed snapshot.")
+    parser.add_argument("--refresh", action="store_true")
+    options = parser.parse_args()
+    spec = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    snapshot = build_snapshot(spec, options.cache, options.refresh)
+    if options.expected and snapshot != json.loads(options.expected.read_text(encoding="utf-8")):
+        raise ValueError("public_event_snapshot_mismatch")
+    write_json(options.output, snapshot)
+    print(f"Verified {len(snapshot['filings'])} filings and {sum(len(row['rows']) for row in snapshot['filings'])} exact event rows")
+
+
+if __name__ == "__main__":
+    main()

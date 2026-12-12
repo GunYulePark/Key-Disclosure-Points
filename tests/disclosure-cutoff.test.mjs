@@ -733,6 +733,29 @@ test("same-period holdings and Kyongbo reports show the opposing court stages wi
   assert.equal(mismatch.details[0].text, "미확인");
 });
 
+test("the two issuers' litigation timeline is limited to visible half-year and quarter filings", () => {
+  const topic = "기준 경보제약 23개 품목 허가취소 소송의 경보제약과 종근당홀딩스 2026년 반기와 3분기 보고서 심급을 비교해줘";
+  const cited = answer => answer.details.flatMap(row => row.source ? [new URL(row.source.url).searchParams.get("rcpNo")] : []);
+  assert.deepEqual(cited(decide("2026-08-13 " + topic)), []);
+  assert.deepEqual(cited(decide("2026-08-14 " + topic)), ["20260814003323", "20260814003989"]);
+  assert.deepEqual(cited(decide("2026-11-15 " + topic)), ["20260814003323", "20260814003989", "20261012000414"]);
+  assert.deepEqual(cited(decide("2026-11-16 " + topic)), ["20260814003323", "20260814003989", "20261012000414", "20261116001891", "20261116002123"]);
+  assert.deepEqual(cited(decide("2026-12-12 " + topic.replace("반기", "3분기와 2025년 반기"))), []);
+});
+
+test("standalone asset totals and annual approval use separate publication cutoffs", () => {
+  const lookup = "기준 종근당홀딩스 2025년 말 별도 자산총계와 주주총회 승인 여부를 확인해줘";
+  assert.match(decide("2026-03-17 " + lookup).title, /미확인/u);
+  const pre = decide("2026-03-25 " + lookup);
+  assert.match(pre.details[0].text, /444,745,023,793원/u);
+  assert.match(pre.details[0].source.url, /rcpNo=20260318001530.*#:~:text=/u);
+  assert.match(pre.details[1].text, /승인 여부는 미확인/u);
+  assert.equal(pre.details[1].source, undefined);
+  const post = decide("2026-03-26 " + lookup);
+  assert.match(post.details[1].source.url, /rcpNo=20260326803185/u);
+  assert.match(decide("2026-03-26 " + lookup.replace("2025년", "2024년")).title, /미확인/u);
+});
+
 test("each of the three same-day CKD corrections uses only its own table, body and menu", () => {
   const versions = [
     ["20261022000303", "11623761", "132324", "000386", "20261022000986"],

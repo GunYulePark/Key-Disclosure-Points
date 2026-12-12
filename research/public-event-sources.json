@@ -1,0 +1,1095 @@
+{
+  "schemaVersion": 1,
+  "checkedThrough": "2026-12-12",
+  "filings": [
+    {
+      "receipt": "20260610800422",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "풍문또는보도에대한해명",
+      "titleIncludes": [
+        "풍문또는보도에대한해명"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+          "fields": {
+            "scale": {
+              "label": "투자양해각서의 전체 사업 규모",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "총투자 규모 2조 2천억원"
+              ],
+              "quotes": [
+                "총투자 규모 2조 2천억원",
+                "토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체"
+              ]
+            },
+            "land": {
+              "label": "토지매입 이사회 결의",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "토지매입 이사회 결의"
+              ],
+              "quotes": [
+                "2025년 6월 12일, 토지매입 이사회 결의",
+                "취득가액 : 94,885백만"
+              ]
+            },
+            "redisclosure": {
+              "label": "재공시 예정일",
+              "xpath": "/html/body/div/div/table/tbody/tr[6]",
+              "anchor": [
+                "5. 재공시예정일",
+                "2026-12-09"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "uncertain": {
+              "label": "구체적 시설계획 확인 상태",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "구체적인 투자계획이 확정되면 공시할 계획입니다."
+              ],
+              "quotes": [
+                "시설투자 등과 관련하여 구체적인 투자계획이 확정되면 공시할 계획입니다."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260611800406",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "facility_investment",
+      "title": "신규시설투자등",
+      "titleIncludes": [
+        "신규시설투자등"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+          "fields": {
+            "project": {
+              "label": "신규시설 투자대상",
+              "xpath": "/html/body/div/div/table/tbody/tr[2]",
+              "anchor": [
+                "투자대상",
+                "시흥 배곧 바이오복합연구단지 구축"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "amount": {
+              "label": "시설 투자금액(원)",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "투자금액(원)",
+                "392,500,000,000"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "equity": {
+              "label": "자기자본(원)",
+              "xpath": "/html/body/div/div/table/tbody/tr[4]",
+              "anchor": [
+                "자기자본(원)",
+                "1,006,355,957,106"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "equityRatio": {
+              "label": "자기자본 대비(%)",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "자기자본대비(%)",
+                "39.00"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "start": {
+              "label": "투자기간 시작일",
+              "xpath": "/html/body/div/div/table/tbody/tr[8]",
+              "anchor": [
+                "4. 투자기간",
+                "2026-06-11"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "end": {
+              "label": "투자기간 종료일",
+              "xpath": "/html/body/div/div/table/tbody/tr[9]",
+              "anchor": [
+                "종료일",
+                "2028-08-31"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "boardDate": {
+              "label": "이사회 결의일",
+              "xpath": "/html/body/div/div/table/tbody/tr[10]",
+              "anchor": [
+                "5. 이사회결의일(결정일)",
+                "2026-06-11"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "caveat": {
+              "label": "기간의 의미",
+              "xpath": "/html/body/div/div/table/tbody/tr[16]",
+              "anchor": [
+                "종료일은 준공완료 예상 시점"
+              ],
+              "quotes": [
+                "시작일은 이사회 결의일 기준이며, 종료일은 준공완료 예상 시점"
+              ]
+            },
+            "landScope": {
+              "label": "시설공시의 범위",
+              "xpath": "/html/body/div/div/table/tbody/tr[16]",
+              "anchor": [
+                "본 공시는 시설 투자(건물)에 관한 내용"
+              ],
+              "quotes": [
+                "본 공시는 시설 투자(건물)에 관한 내용으로 토지 취득 관련은 유형자산 취득 결정 공시"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260611800425",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "facility_investment",
+      "title": "신규시설투자등",
+      "titleIncludes": [
+        "신규시설투자등"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+          "fields": {
+            "reporter": {
+              "label": "자회사의 주요경영사항",
+              "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+              "anchor": [
+                "자회사인",
+                "(주)종근당"
+              ]
+            },
+            "project": {
+              "label": "신규시설 투자대상",
+              "xpath": "/html/body/div/div/table/tbody/tr[2]",
+              "anchor": [
+                "투자대상",
+                "시흥 배곧 바이오복합연구단지 구축"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "amount": {
+              "label": "시설 투자금액(원)",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "투자금액(원)",
+                "392,500,000,000"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "equity": {
+              "label": "자기자본(원)",
+              "xpath": "/html/body/div/div/table/tbody/tr[4]",
+              "anchor": [
+                "자기자본(원)",
+                "1,006,355,957,106"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "equityRatio": {
+              "label": "자기자본 대비(%)",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "자기자본대비(%)",
+                "39.00"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "start": {
+              "label": "투자기간 시작일",
+              "xpath": "/html/body/div/div/table/tbody/tr[8]",
+              "anchor": [
+                "4. 투자기간",
+                "2026-06-11"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "end": {
+              "label": "투자기간 종료일",
+              "xpath": "/html/body/div/div/table/tbody/tr[9]",
+              "anchor": [
+                "종료일",
+                "2028-08-31"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "boardDate": {
+              "label": "이사회 결의일",
+              "xpath": "/html/body/div/div/table/tbody/tr[10]",
+              "anchor": [
+                "5. 이사회결의일(결정일)",
+                "2026-06-11"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "caveat": {
+              "label": "기간의 의미",
+              "xpath": "/html/body/div/div/table/tbody/tr[16]",
+              "anchor": [
+                "종료일은 준공완료 예상 시점"
+              ],
+              "quotes": [
+                "시작일은 이사회 결의일 기준이며, 종료일은 준공완료 예상 시점"
+              ]
+            },
+            "landScope": {
+              "label": "시설공시의 범위",
+              "xpath": "/html/body/div/div/table/tbody/tr[16]",
+              "anchor": [
+                "본 공시는 시설 투자(건물)에 관한 내용"
+              ],
+              "quotes": [
+                "본 공시는 시설 투자(건물)에 관한 내용으로 토지 취득 관련은 유형자산 취득 결정 공시"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260514800849",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단관련주요경영사항",
+      "titleIncludes": [
+        "투자판단관련주요경영사항"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260514800849&dcmNo=11379083&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "be8577c0f9f698ee0c34aa92b37668545f273c3ee0a5278d6d8e9007bd1c6ca9",
+          "fields": {
+            "confirmDate": {
+              "label": "이사회결의일 또는 사실확인일",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "3. 이사회결의일(결정일) 또는 사실확인일",
+                "2026-05-14"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "confirmationWording": {
+              "label": "사실확인일의 공시 설명",
+              "xpath": "/html/body/div/div/table/tbody/tr[8]",
+              "anchor": [
+                "임상시험계획(IND) 신청을 확인한 날짜입니다."
+              ],
+              "quotes": [
+                "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다."
+              ]
+            },
+            "milestone": {
+              "label": "제3상 임상시험계획 승인 신청",
+              "xpath": "/html/body/div/div/table/tbody/tr[1]",
+              "anchor": [
+                "1. 제목",
+                "제3상 임상시험 계획 승인 신청"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "applicationDate": {
+              "label": "식품의약품안전처 신청일",
+              "xpath": "/html/body/div/div/table/tbody/tr[2]",
+              "anchor": [
+                "신청일 : 2026년 05월 14일"
+              ],
+              "quotes": [
+                "신청일 : 2026년 05월 14일",
+                "임상시험 승인기관 : 식품의약품안전처(MFDS)"
+              ]
+            }
+          }
+        }
+      ],
+      "role": "application"
+    },
+    {
+      "receipt": "20260727800806",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단관련주요경영사항",
+      "titleIncludes": [
+        "투자판단관련주요경영사항"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800806&dcmNo=11496610&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "3a373390c4d64381cea3fcb83bd5c1fc209a9528b78258aa988f95788af3bd62",
+          "fields": {
+            "confirmDate": {
+              "label": "이사회결의일 또는 사실확인일",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "3. 이사회결의일(결정일) 또는 사실확인일",
+                "2026-07-27"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "confirmationWording": {
+              "label": "사실확인일의 공시 설명",
+              "xpath": "/html/body/div/div/table/tbody/tr[8]",
+              "anchor": [
+                "임상시험계획(IND) 신청을 확인한 날짜입니다."
+              ],
+              "quotes": [
+                "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다."
+              ]
+            },
+            "milestone": {
+              "label": "제3상 임상시험계획 승인",
+              "xpath": "/html/body/div/div/table/tbody/tr[1]",
+              "anchor": [
+                "1. 제목",
+                "제3상 임상시험 계획 승인"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "approvalDate": {
+              "label": "본문에 기재된 완료일",
+              "xpath": "/html/body/div/div/table/tbody/tr[2]",
+              "anchor": [
+                "완료일 : 2026년 07월 27일"
+              ],
+              "quotes": [
+                "완료일 : 2026년 07월 27일",
+                "임상시험 승인기관 : 식품의약품안전처(MFDS)"
+              ]
+            }
+          }
+        }
+      ],
+      "role": "approval"
+    },
+    {
+      "receipt": "20260727800807",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단관련주요경영사항",
+      "titleIncludes": [
+        "투자판단관련주요경영사항"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800807&dcmNo=11496551&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "c9a89b1f34c3397adfabdf385343b1d5018bc3aca9b1f067ac3444f2855c524f",
+          "fields": {
+            "reporter": {
+              "label": "자회사의 주요경영사항",
+              "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+              "anchor": [
+                "자회사인",
+                "(주)종근당"
+              ]
+            },
+            "confirmDate": {
+              "label": "이사회결의일 또는 사실확인일",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "3. 이사회결의일(결정일) 또는 사실확인일",
+                "2026-07-27"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "confirmationWording": {
+              "label": "사실확인일의 공시 설명",
+              "xpath": "/html/body/div/div/table/tbody/tr[8]",
+              "anchor": [
+                "임상시험계획(IND) 신청을 확인한 날짜입니다."
+              ],
+              "quotes": [
+                "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다."
+              ]
+            },
+            "milestone": {
+              "label": "제3상 임상시험계획 승인",
+              "xpath": "/html/body/div/div/table/tbody/tr[1]",
+              "anchor": [
+                "1. 제목",
+                "제3상 임상시험 계획 승인"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "approvalDate": {
+              "label": "본문에 기재된 완료일",
+              "xpath": "/html/body/div/div/table/tbody/tr[2]",
+              "anchor": [
+                "완료일 : 2026년 07월 27일"
+              ],
+              "quotes": [
+                "완료일 : 2026년 07월 27일",
+                "임상시험 승인기관 : 식품의약품안전처(MFDS)"
+              ]
+            }
+          }
+        }
+      ],
+      "role": "approval"
+    },
+    {
+      "receipt": "20260410800707",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "contract_termination",
+      "title": "단일판매ㆍ공급계약해지",
+      "titleIncludes": [
+        "단일판매ㆍ공급계약해지"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800707&dcmNo=11308486&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+          "fields": {
+            "amount": {
+              "label": "해지금액(원)",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "해지금액(원)",
+                "8,870,081,266"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "party": {
+              "label": "계약상대",
+              "xpath": "/html/body/div/div/table/tbody/tr[7]",
+              "anchor": [
+                "3. 계약상대",
+                "Guangdong Landu Pharmaceutical"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "reason": {
+              "label": "해지 주요 사유",
+              "xpath": "/html/body/div/div/table/tbody/tr[11]",
+              "anchor": [
+                "5. 해지 주요사유",
+                "계약상대방의 계약 해지 통보"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "noticeDate": {
+              "label": "공시상 해지일",
+              "xpath": "/html/body/div/div/table/tbody/tr[12]",
+              "anchor": [
+                "6. 해지일자",
+                "2026-04-10"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "calculation": {
+              "label": "해지금액의 산정 방식",
+              "xpath": "/html/body/div/div/table/tbody/tr[15]",
+              "anchor": [
+                "계약금액 $7,525,000에서 이행금액을 제외한 잔여분"
+              ],
+              "quotes": [
+                "계약금액 $7,525,000에서 이행금액을 제외한 잔여분",
+                "2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260410800731",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "contract_termination",
+      "title": "단일판매ㆍ공급계약해지",
+      "titleIncludes": [
+        "단일판매ㆍ공급계약해지"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+          "fields": {
+            "reporter": {
+              "label": "자회사의 주요경영사항",
+              "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+              "anchor": [
+                "자회사인",
+                "(주)경보제약"
+              ]
+            },
+            "amount": {
+              "label": "해지금액(원)",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "해지금액(원)",
+                "8,870,081,266"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "party": {
+              "label": "계약상대",
+              "xpath": "/html/body/div/div/table/tbody/tr[7]",
+              "anchor": [
+                "3. 계약상대",
+                "Guangdong Landu Pharmaceutical"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "reason": {
+              "label": "해지 주요 사유",
+              "xpath": "/html/body/div/div/table/tbody/tr[11]",
+              "anchor": [
+                "5. 해지 주요사유",
+                "계약상대방의 계약 해지 통보"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "noticeDate": {
+              "label": "공시상 해지일",
+              "xpath": "/html/body/div/div/table/tbody/tr[12]",
+              "anchor": [
+                "6. 해지일자",
+                "2026-04-10"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "calculation": {
+              "label": "해지금액의 산정 방식",
+              "xpath": "/html/body/div/div/table/tbody/tr[15]",
+              "anchor": [
+                "계약금액 $7,525,000에서 이행금액을 제외한 잔여분"
+              ],
+              "quotes": [
+                "계약금액 $7,525,000에서 이행금액을 제외한 잔여분",
+                "2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260630001061",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "증권신고서",
+      "titleIncludes": [
+        "증권신고서"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260630001061&dcmNo=11456495&eleId=1&offset=861&length=10852&dtd=dart4.xsd",
+          "sha256": "8ab225a3ee1cdbc0d1708b98a96265bf57a1a9459e1f6f45c1cb6850edc581ba",
+          "fields": {
+            "amount41": {
+              "label": "제4-1회 모집금액",
+              "xpath": "/html/body/p[10]",
+              "anchor": [
+                "제4-1회 금 삼백이십억원 (\\32,000,000,000)"
+              ],
+              "quotes": [
+                "제4-1회 금 삼백이십억원 (\\32,000,000,000)"
+              ]
+            },
+            "coupon41": {
+              "label": "제4-1회 확정 이자율",
+              "xpath": "/html/body/table[4]/tbody/tr[9]",
+              "anchor": [
+                "제4-1회 무보증사채 이자율 : 4.590%"
+              ],
+              "quotes": [
+                "제4-1회 무보증사채 이자율 : 4.590%"
+              ]
+            },
+            "amount42": {
+              "label": "제4-2회 모집금액",
+              "xpath": "/html/body/p[10]",
+              "anchor": [
+                "제4-2회 금 사백오십억원 (\\45,000,000,000)"
+              ],
+              "quotes": [
+                "제4-2회 금 사백오십억원 (\\45,000,000,000)"
+              ]
+            },
+            "coupon42": {
+              "label": "제4-2회 확정 이자율",
+              "xpath": "/html/body/table[4]/tbody/tr[9]",
+              "anchor": [
+                "제4-2회 무보증사채 이자율 : 4.754%"
+              ],
+              "quotes": [
+                "제4-2회 무보증사채 이자율 : 4.754%"
+              ]
+            }
+          }
+        }
+      ],
+      "role": "terms",
+      "series": "4"
+    },
+    {
+      "receipt": "20260701000582",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "증권발행실적보고서",
+      "titleIncludes": [
+        "증권발행실적보고서"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=2&offset=3168&length=8779&dtd=dart4.xsd",
+          "sha256": "eedb6b0dfe7ca2684e963c34ae51f8a43d9fc85d48b50b6798c1691a42222264",
+          "fields": {
+            "issued41": {
+              "label": "제4-1회 실제 발행금액(원)",
+              "xpath": "/html/body/table[5]/tbody/tr",
+              "anchor": [
+                "일반사채",
+                "32,000,000,000"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "issued42": {
+              "label": "제4-2회 실제 발행금액(원)",
+              "xpath": "/html/body/table[8]/tbody/tr",
+              "anchor": [
+                "일반사채",
+                "45,000,000,000"
+              ],
+              "columns": [
+                2
+              ]
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=5&offset=11951&length=18020&dtd=dart4.xsd",
+          "sha256": "68d671ec37b8bbd9090b342cbe679900c4bb983365f069cbb3cdf8f444d4c030",
+          "fields": {
+            "payment41": {
+              "label": "제4-1회 납입기일",
+              "xpath": "/html/body/table[2]/tbody/tr",
+              "anchor": [
+                "4-1",
+                "2026년 07월 01일"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "payment42": {
+              "label": "제4-2회 납입기일",
+              "xpath": "/html/body/table[6]/tbody/tr",
+              "anchor": [
+                "4-2",
+                "2026년 07월 01일"
+              ],
+              "columns": [
+                2
+              ]
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=6&offset=29975&length=569&dtd=dart4.xsd",
+          "sha256": "3ac447a9af8f60556e3b9b38d6415d0878078001eaf082e429de5d6b6e084fb7",
+          "fields": {
+            "listed": {
+              "label": "보고서의 증권상장일",
+              "xpath": "/html/body/p[3]",
+              "anchor": [
+                "1. 증권상장일",
+                "2026년 07월 02일"
+              ],
+              "quotes": [
+                "2026년 07월 02일"
+              ]
+            }
+          }
+        }
+      ],
+      "role": "issued",
+      "series": "4"
+    },
+    {
+      "receipt": "20260326802483",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "value_plan",
+      "title": "기업가치제고계획",
+      "titleIncludes": [
+        "기업가치제고계획"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802483&dcmNo=11183894&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "c0f2d3629b1727a51267d447201252f5a1bf32ae5674794fc9a4532252724523",
+          "fields": {
+            "objectives": {
+              "label": "공시에 적힌 목표",
+              "xpath": "/html/body/div/div/table/tbody/tr[3]",
+              "anchor": [
+                "ADC 공장 완공",
+                "글로벌 ESG규제대응 프로젝트 추진"
+              ],
+              "quotes": [
+                "ADC 공장 완공",
+                "AI 기반 Workflow 확대",
+                "글로벌 ESG규제대응 프로젝트 추진"
+              ]
+            },
+            "attachment": {
+              "label": "별도 계획서 첨부",
+              "xpath": "/html/body/div/div/table/tbody/tr[13]",
+              "anchor": [
+                "별도의 기업가치 제고 계획 첨부 없이"
+              ],
+              "quotes": [
+                "별도의 기업가치 제고 계획 첨부 없이 주요 내용을 기재하였습니다."
+              ]
+            },
+            "forward": {
+              "label": "향후 계획의 확인 범위",
+              "xpath": "/html/body/div/div/table/tbody/tr[1]",
+              "anchor": [
+                "장래 계획사항, 예측정보"
+              ],
+              "quotes": [
+                "향후 계획사항이 변경되거나 실제 결과가 예측정보와 다를 수 있음"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260326001153",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "director_change",
+      "title": "독립이사의선임",
+      "titleIncludes": [
+        "독립이사의선임"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd",
+          "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+          "fields": {
+            "appointment": {
+              "label": "사외이사 신규선임·임기",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": [
+                "정상택",
+                "2026년 03월 26일"
+              ],
+              "columns": [
+                0,
+                3,
+                4,
+                5
+              ]
+            },
+            "totalBefore": {
+              "label": "변경 전 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[4]",
+              "anchor": [
+                "3. 사외이사 변경 전 현황",
+                "4"
+              ],
+              "quotes": [
+                "4"
+              ]
+            },
+            "outsideBefore": {
+              "label": "변경 전 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[5]",
+              "anchor": [
+                "사외이사총수(명)",
+                "1"
+              ],
+              "quotes": [
+                "1"
+              ],
+              "prefix": "등기이사총수(명) 4"
+            },
+            "ratioBefore": {
+              "label": "변경 전 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[6]",
+              "anchor": [
+                "사외이사비율(%)",
+                "25"
+              ],
+              "quotes": [
+                "25"
+              ]
+            },
+            "totalAfter": {
+              "label": "변경 후 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[7]",
+              "anchor": [
+                "4. 사외이사 변경 후 현황",
+                "5"
+              ],
+              "quotes": [
+                "5"
+              ]
+            },
+            "outsideAfter": {
+              "label": "변경 후 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[8]",
+              "anchor": [
+                "사외이사총수(명)",
+                "2"
+              ],
+              "quotes": [
+                "2"
+              ],
+              "prefix": "등기이사총수(명) 5"
+            },
+            "ratioAfter": {
+              "label": "변경 후 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[9]",
+              "anchor": [
+                "사외이사비율(%)",
+                "40"
+              ],
+              "quotes": [
+                "40"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20261030800726",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+          "provisionalTable": true
+        }
+      ],
+      "periodEnd": "2026-09-30"
+    },
+    {
+      "receipt": "20261030800523",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+          "provisionalTable": true
+        }
+      ],
+      "periodEnd": "2026-09-30"
+    },
+    {
+      "receipt": "20251103800227",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "periodEnd": "2025-09-30",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20251031800726",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "periodEnd": "2025-09-30",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20260429800623",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "periodEnd": "2026-03-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20260429800652",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "periodEnd": "2026-03-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20260731800724",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "periodEnd": "2026-06-30",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20260731800820",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "titleIncludes": [
+        "영업(잠정)실적"
+      ],
+      "periodEnd": "2026-06-30",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+          "provisionalTable": true
+        }
+      ]
+    }
+  ]
+}

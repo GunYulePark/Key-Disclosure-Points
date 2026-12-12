@@ -1,0 +1,1973 @@
+{
+  "schemaVersion": 1,
+  "checkedThrough": "2026-12-12",
+  "filings": [
+    {
+      "receipt": "20260610800422",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "풍문또는보도에대한해명",
+      "publishedOn": "2026-06-10",
+      "rows": [
+        {
+          "key": "scale",
+          "label": "투자양해각서의 전체 사업 규모",
+          "value": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서의 전체 사업 규모",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B4%9D%ED%88%AC%EC%9E%90%20%EA%B7%9C%EB%AA%A8%202%EC%A1%B0%202%EC%B2%9C%EC%96%B5%EC%9B%90",
+            "excerpt": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+            "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "land",
+          "label": "토지매입 이사회 결의",
+          "value": "2025년 6월 12일, 토지매입 이사회 결의 · 취득가액 : 94,885백만",
+          "source": {
+            "label": "DART 종근당 · 토지매입 이사회 결의",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%86%A0%EC%A7%80%EB%A7%A4%EC%9E%85%20%EC%9D%B4%EC%82%AC%ED%9A%8C%20%EA%B2%B0%EC%9D%98",
+            "excerpt": "2025년 6월 12일, 토지매입 이사회 결의 · 취득가액 : 94,885백만",
+            "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "redisclosure",
+          "label": "재공시 예정일",
+          "value": "2026-12-09",
+          "source": {
+            "label": "DART 종근당 · 재공시 예정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9E%AC%EA%B3%B5%EC%8B%9C%EC%98%88%EC%A0%95%EC%9D%BC,2026%2D12%2D09",
+            "excerpt": "5. 재공시예정일 | 2026-12-09",
+            "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "uncertain",
+          "label": "구체적 시설계획 확인 상태",
+          "value": "시설투자 등과 관련하여 구체적인 투자계획이 확정되면 공시할 계획입니다.",
+          "source": {
+            "label": "DART 종근당 · 구체적 시설계획 확인 상태",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B5%AC%EC%B2%B4%EC%A0%81%EC%9D%B8%20%ED%88%AC%EC%9E%90%EA%B3%84%ED%9A%8D%EC%9D%B4%20%ED%99%95%EC%A0%95%EB%90%98%EB%A9%B4%20%EA%B3%B5%EC%8B%9C%ED%95%A0%20%EA%B3%84%ED%9A%8D%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "시설투자 등과 관련하여 구체적인 투자계획이 확정되면 공시할 계획입니다.",
+            "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260611800406",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "facility_investment",
+      "title": "신규시설투자등",
+      "publishedOn": "2026-06-11",
+      "rows": [
+        {
+          "key": "project",
+          "label": "신규시설 투자대상",
+          "value": "시흥 배곧 바이오복합연구단지 구축",
+          "source": {
+            "label": "DART 종근당 · 신규시설 투자대상",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EB%8C%80%EC%83%81,%EC%8B%9C%ED%9D%A5%20%EB%B0%B0%EA%B3%A7%20%EB%B0%94%EC%9D%B4%EC%98%A4%EB%B3%B5%ED%95%A9%EC%97%B0%EA%B5%AC%EB%8B%A8%EC%A7%80%20%EA%B5%AC%EC%B6%95",
+            "excerpt": "- 투자대상 | 시흥 배곧 바이오복합연구단지 구축",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "amount",
+          "label": "시설 투자금액(원)",
+          "value": "392,500,000,000",
+          "source": {
+            "label": "DART 종근당 · 시설 투자금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EA%B8%88%EC%95%A1%28%EC%9B%90%29,392%2C500%2C000%2C000",
+            "excerpt": "2. 투자내역 | 투자금액(원) | 392,500,000,000",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "equity",
+          "label": "자기자본(원)",
+          "value": "1,006,355,957,106",
+          "source": {
+            "label": "DART 종근당 · 자기자본(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EA%B8%B0%EC%9E%90%EB%B3%B8%28%EC%9B%90%29,1%2C006%2C355%2C957%2C106",
+            "excerpt": "자기자본(원) | 1,006,355,957,106",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "equityRatio",
+          "label": "자기자본 대비(%)",
+          "value": "39.00",
+          "source": {
+            "label": "DART 종근당 · 자기자본 대비(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EA%B8%B0%EC%9E%90%EB%B3%B8%EB%8C%80%EB%B9%84%28%25%29,39.00",
+            "excerpt": "자기자본대비(%) | 39.00",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "start",
+          "label": "투자기간 시작일",
+          "value": "2026-06-11",
+          "source": {
+            "label": "DART 종근당 · 투자기간 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%ED%88%AC%EC%9E%90%EA%B8%B0%EA%B0%84,2026%2D06%2D11",
+            "excerpt": "4. 투자기간 | 시작일 | 2026-06-11",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "end",
+          "label": "투자기간 종료일",
+          "value": "2028-08-31",
+          "source": {
+            "label": "DART 종근당 · 투자기간 종료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A2%85%EB%A3%8C%EC%9D%BC,2028%2D08%2D31",
+            "excerpt": "종료일 | 2028-08-31",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "이사회 결의일",
+          "value": "2026-06-11",
+          "source": {
+            "label": "DART 종근당 · 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2026%2D06%2D11",
+            "excerpt": "5. 이사회결의일(결정일) | 2026-06-11",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "caveat",
+          "label": "기간의 의미",
+          "value": "시작일은 이사회 결의일 기준이며, 종료일은 준공완료 예상 시점",
+          "source": {
+            "label": "DART 종근당 · 기간의 의미",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A2%85%EB%A3%8C%EC%9D%BC%EC%9D%80%20%EC%A4%80%EA%B3%B5%EC%99%84%EB%A3%8C%20%EC%98%88%EC%83%81%20%EC%8B%9C%EC%A0%90",
+            "excerpt": "시작일은 이사회 결의일 기준이며, 종료일은 준공완료 예상 시점",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "landScope",
+          "label": "시설공시의 범위",
+          "value": "본 공시는 시설 투자(건물)에 관한 내용으로 토지 취득 관련은 유형자산 취득 결정 공시",
+          "source": {
+            "label": "DART 종근당 · 시설공시의 범위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%B3%B8%20%EA%B3%B5%EC%8B%9C%EB%8A%94%20%EC%8B%9C%EC%84%A4%20%ED%88%AC%EC%9E%90%28%EA%B1%B4%EB%AC%BC%29%EC%97%90%20%EA%B4%80%ED%95%9C%20%EB%82%B4%EC%9A%A9",
+            "excerpt": "본 공시는 시설 투자(건물)에 관한 내용으로 토지 취득 관련은 유형자산 취득 결정 공시",
+            "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260611800425",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "facility_investment",
+      "title": "신규시설투자등",
+      "publishedOn": "2026-06-11",
+      "rows": [
+        {
+          "key": "reporter",
+          "label": "자회사의 주요경영사항",
+          "value": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자회사의 주요경영사항",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EC%A2%85%EA%B7%BC%EB%8B%B9",
+            "excerpt": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          }
+        },
+        {
+          "key": "project",
+          "label": "신규시설 투자대상",
+          "value": "시흥 배곧 바이오복합연구단지 구축",
+          "source": {
+            "label": "DART 종근당홀딩스 · 신규시설 투자대상",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EB%8C%80%EC%83%81,%EC%8B%9C%ED%9D%A5%20%EB%B0%B0%EA%B3%A7%20%EB%B0%94%EC%9D%B4%EC%98%A4%EB%B3%B5%ED%95%A9%EC%97%B0%EA%B5%AC%EB%8B%A8%EC%A7%80%20%EA%B5%AC%EC%B6%95",
+            "excerpt": "- 투자대상 | 시흥 배곧 바이오복합연구단지 구축",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "amount",
+          "label": "시설 투자금액(원)",
+          "value": "392,500,000,000",
+          "source": {
+            "label": "DART 종근당홀딩스 · 시설 투자금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EA%B8%88%EC%95%A1%28%EC%9B%90%29,392%2C500%2C000%2C000",
+            "excerpt": "2. 투자내역 | 투자금액(원) | 392,500,000,000",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "equity",
+          "label": "자기자본(원)",
+          "value": "1,006,355,957,106",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자기자본(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EA%B8%B0%EC%9E%90%EB%B3%B8%28%EC%9B%90%29,1%2C006%2C355%2C957%2C106",
+            "excerpt": "자기자본(원) | 1,006,355,957,106",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "equityRatio",
+          "label": "자기자본 대비(%)",
+          "value": "39.00",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자기자본 대비(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%EA%B8%B0%EC%9E%90%EB%B3%B8%EB%8C%80%EB%B9%84%28%25%29,39.00",
+            "excerpt": "자기자본대비(%) | 39.00",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "start",
+          "label": "투자기간 시작일",
+          "value": "2026-06-11",
+          "source": {
+            "label": "DART 종근당홀딩스 · 투자기간 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%ED%88%AC%EC%9E%90%EA%B8%B0%EA%B0%84,2026%2D06%2D11",
+            "excerpt": "4. 투자기간 | 시작일 | 2026-06-11",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "end",
+          "label": "투자기간 종료일",
+          "value": "2028-08-31",
+          "source": {
+            "label": "DART 종근당홀딩스 · 투자기간 종료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A2%85%EB%A3%8C%EC%9D%BC,2028%2D08%2D31",
+            "excerpt": "종료일 | 2028-08-31",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "이사회 결의일",
+          "value": "2026-06-11",
+          "source": {
+            "label": "DART 종근당홀딩스 · 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2026%2D06%2D11",
+            "excerpt": "5. 이사회결의일(결정일) | 2026-06-11",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "caveat",
+          "label": "기간의 의미",
+          "value": "시작일은 이사회 결의일 기준이며, 종료일은 준공완료 예상 시점",
+          "source": {
+            "label": "DART 종근당홀딩스 · 기간의 의미",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A2%85%EB%A3%8C%EC%9D%BC%EC%9D%80%20%EC%A4%80%EA%B3%B5%EC%99%84%EB%A3%8C%20%EC%98%88%EC%83%81%20%EC%8B%9C%EC%A0%90",
+            "excerpt": "시작일은 이사회 결의일 기준이며, 종료일은 준공완료 예상 시점",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "landScope",
+          "label": "시설공시의 범위",
+          "value": "본 공시는 시설 투자(건물)에 관한 내용으로 토지 취득 관련은 유형자산 취득 결정 공시",
+          "source": {
+            "label": "DART 종근당홀딩스 · 시설공시의 범위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%B3%B8%20%EA%B3%B5%EC%8B%9C%EB%8A%94%20%EC%8B%9C%EC%84%A4%20%ED%88%AC%EC%9E%90%28%EA%B1%B4%EB%AC%BC%29%EC%97%90%20%EA%B4%80%ED%95%9C%20%EB%82%B4%EC%9A%A9",
+            "excerpt": "본 공시는 시설 투자(건물)에 관한 내용으로 토지 취득 관련은 유형자산 취득 결정 공시",
+            "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+            "xpath": "/html/body/div/div/table/tbody/tr[16]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260514800849",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단관련주요경영사항",
+      "role": "application",
+      "publishedOn": "2026-05-14",
+      "rows": [
+        {
+          "key": "confirmDate",
+          "label": "이사회결의일 또는 사실확인일",
+          "value": "2026-05-14",
+          "source": {
+            "label": "DART 종근당 · 이사회결의일 또는 사실확인일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260514800849&dcmNo=11379083&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29%20%EB%98%90%EB%8A%94%20%EC%82%AC%EC%8B%A4%ED%99%95%EC%9D%B8%EC%9D%BC,2026%2D05%2D14",
+            "excerpt": "3. 이사회결의일(결정일) 또는 사실확인일 | 2026-05-14",
+            "sha256": "be8577c0f9f698ee0c34aa92b37668545f273c3ee0a5278d6d8e9007bd1c6ca9",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "confirmationWording",
+          "label": "사실확인일의 공시 설명",
+          "value": "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다.",
+          "source": {
+            "label": "DART 종근당 · 사실확인일의 공시 설명",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260514800849&dcmNo=11379083&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%84%EC%83%81%EC%8B%9C%ED%97%98%EA%B3%84%ED%9A%8D%28IND%29%20%EC%8B%A0%EC%B2%AD%EC%9D%84%20%ED%99%95%EC%9D%B8%ED%95%9C%20%EB%82%A0%EC%A7%9C%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다.",
+            "sha256": "be8577c0f9f698ee0c34aa92b37668545f273c3ee0a5278d6d8e9007bd1c6ca9",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "milestone",
+          "label": "제3상 임상시험계획 승인 신청",
+          "value": "고혈압 치료제로 개발중인 CKD-339의 식약처(MFDS) 제3상 임상시험 계획 승인 신청",
+          "source": {
+            "label": "DART 종근당 · 제3상 임상시험계획 승인 신청",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260514800849&dcmNo=11379083&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%A0%9C%EB%AA%A9,%EC%A0%9C3%EC%83%81%20%EC%9E%84%EC%83%81%EC%8B%9C%ED%97%98%20%EA%B3%84%ED%9A%8D%20%EC%8A%B9%EC%9D%B8%20%EC%8B%A0%EC%B2%AD",
+            "excerpt": "1. 제목 | 고혈압 치료제로 개발중인 CKD-339의 식약처(MFDS) 제3상 임상시험 계획 승인 신청",
+            "sha256": "be8577c0f9f698ee0c34aa92b37668545f273c3ee0a5278d6d8e9007bd1c6ca9",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "applicationDate",
+          "label": "식품의약품안전처 신청일",
+          "value": "신청일 : 2026년 05월 14일 · 임상시험 승인기관 : 식품의약품안전처(MFDS)",
+          "source": {
+            "label": "DART 종근당 · 식품의약품안전처 신청일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260514800849&dcmNo=11379083&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%8B%A0%EC%B2%AD%EC%9D%BC%20%3A%202026%EB%85%84%2005%EC%9B%94%2014%EC%9D%BC",
+            "excerpt": "신청일 : 2026년 05월 14일 · 임상시험 승인기관 : 식품의약품안전처(MFDS)",
+            "sha256": "be8577c0f9f698ee0c34aa92b37668545f273c3ee0a5278d6d8e9007bd1c6ca9",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260727800806",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단관련주요경영사항",
+      "role": "approval",
+      "publishedOn": "2026-07-27",
+      "rows": [
+        {
+          "key": "confirmDate",
+          "label": "이사회결의일 또는 사실확인일",
+          "value": "2026-07-27",
+          "source": {
+            "label": "DART 종근당 · 이사회결의일 또는 사실확인일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800806&dcmNo=11496610&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29%20%EB%98%90%EB%8A%94%20%EC%82%AC%EC%8B%A4%ED%99%95%EC%9D%B8%EC%9D%BC,2026%2D07%2D27",
+            "excerpt": "3. 이사회결의일(결정일) 또는 사실확인일 | 2026-07-27",
+            "sha256": "3a373390c4d64381cea3fcb83bd5c1fc209a9528b78258aa988f95788af3bd62",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "confirmationWording",
+          "label": "사실확인일의 공시 설명",
+          "value": "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다.",
+          "source": {
+            "label": "DART 종근당 · 사실확인일의 공시 설명",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800806&dcmNo=11496610&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%84%EC%83%81%EC%8B%9C%ED%97%98%EA%B3%84%ED%9A%8D%28IND%29%20%EC%8B%A0%EC%B2%AD%EC%9D%84%20%ED%99%95%EC%9D%B8%ED%95%9C%20%EB%82%A0%EC%A7%9C%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다.",
+            "sha256": "3a373390c4d64381cea3fcb83bd5c1fc209a9528b78258aa988f95788af3bd62",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "milestone",
+          "label": "제3상 임상시험계획 승인",
+          "value": "고혈압 치료제로 개발중인 CKD-339의 식약처(MFDS) 제3상 임상시험 계획 승인",
+          "source": {
+            "label": "DART 종근당 · 제3상 임상시험계획 승인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800806&dcmNo=11496610&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%A0%9C%EB%AA%A9,%EC%A0%9C3%EC%83%81%20%EC%9E%84%EC%83%81%EC%8B%9C%ED%97%98%20%EA%B3%84%ED%9A%8D%20%EC%8A%B9%EC%9D%B8",
+            "excerpt": "1. 제목 | 고혈압 치료제로 개발중인 CKD-339의 식약처(MFDS) 제3상 임상시험 계획 승인",
+            "sha256": "3a373390c4d64381cea3fcb83bd5c1fc209a9528b78258aa988f95788af3bd62",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "approvalDate",
+          "label": "본문에 기재된 완료일",
+          "value": "완료일 : 2026년 07월 27일 · 임상시험 승인기관 : 식품의약품안전처(MFDS)",
+          "source": {
+            "label": "DART 종근당 · 본문에 기재된 완료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800806&dcmNo=11496610&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%84%EB%A3%8C%EC%9D%BC%20%3A%202026%EB%85%84%2007%EC%9B%94%2027%EC%9D%BC",
+            "excerpt": "완료일 : 2026년 07월 27일 · 임상시험 승인기관 : 식품의약품안전처(MFDS)",
+            "sha256": "3a373390c4d64381cea3fcb83bd5c1fc209a9528b78258aa988f95788af3bd62",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260727800807",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단관련주요경영사항",
+      "role": "approval",
+      "publishedOn": "2026-07-27",
+      "rows": [
+        {
+          "key": "reporter",
+          "label": "자회사의 주요경영사항",
+          "value": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자회사의 주요경영사항",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800807&dcmNo=11496551&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EC%A2%85%EA%B7%BC%EB%8B%B9",
+            "excerpt": "자회사인 | (주)종근당 | 의 주요경영사항신고",
+            "sha256": "c9a89b1f34c3397adfabdf385343b1d5018bc3aca9b1f067ac3444f2855c524f",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          }
+        },
+        {
+          "key": "confirmDate",
+          "label": "이사회결의일 또는 사실확인일",
+          "value": "2026-07-27",
+          "source": {
+            "label": "DART 종근당홀딩스 · 이사회결의일 또는 사실확인일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800807&dcmNo=11496551&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29%20%EB%98%90%EB%8A%94%20%EC%82%AC%EC%8B%A4%ED%99%95%EC%9D%B8%EC%9D%BC,2026%2D07%2D27",
+            "excerpt": "3. 이사회결의일(결정일) 또는 사실확인일 | 2026-07-27",
+            "sha256": "c9a89b1f34c3397adfabdf385343b1d5018bc3aca9b1f067ac3444f2855c524f",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "confirmationWording",
+          "label": "사실확인일의 공시 설명",
+          "value": "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 사실확인일의 공시 설명",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800807&dcmNo=11496551&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%84%EC%83%81%EC%8B%9C%ED%97%98%EA%B3%84%ED%9A%8D%28IND%29%20%EC%8B%A0%EC%B2%AD%EC%9D%84%20%ED%99%95%EC%9D%B8%ED%95%9C%20%EB%82%A0%EC%A7%9C%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다.",
+            "sha256": "c9a89b1f34c3397adfabdf385343b1d5018bc3aca9b1f067ac3444f2855c524f",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "milestone",
+          "label": "제3상 임상시험계획 승인",
+          "value": "고혈압 치료제로 개발중인 CKD-339의 식약처(MFDS) 제3상 임상시험 계획 승인",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제3상 임상시험계획 승인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800807&dcmNo=11496551&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EC%A0%9C%EB%AA%A9,%EC%A0%9C3%EC%83%81%20%EC%9E%84%EC%83%81%EC%8B%9C%ED%97%98%20%EA%B3%84%ED%9A%8D%20%EC%8A%B9%EC%9D%B8",
+            "excerpt": "1. 제목 | 고혈압 치료제로 개발중인 CKD-339의 식약처(MFDS) 제3상 임상시험 계획 승인",
+            "sha256": "c9a89b1f34c3397adfabdf385343b1d5018bc3aca9b1f067ac3444f2855c524f",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "approvalDate",
+          "label": "본문에 기재된 완료일",
+          "value": "완료일 : 2026년 07월 27일 · 임상시험 승인기관 : 식품의약품안전처(MFDS)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 본문에 기재된 완료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800807&dcmNo=11496551&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%84%EB%A3%8C%EC%9D%BC%20%3A%202026%EB%85%84%2007%EC%9B%94%2027%EC%9D%BC",
+            "excerpt": "완료일 : 2026년 07월 27일 · 임상시험 승인기관 : 식품의약품안전처(MFDS)",
+            "sha256": "c9a89b1f34c3397adfabdf385343b1d5018bc3aca9b1f067ac3444f2855c524f",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260410800707",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "contract_termination",
+      "title": "단일판매ㆍ공급계약해지",
+      "publishedOn": "2026-04-10",
+      "rows": [
+        {
+          "key": "amount",
+          "label": "해지금액(원)",
+          "value": "8,870,081,266",
+          "source": {
+            "label": "DART 경보제약 · 해지금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800707&dcmNo=11308486&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%95%B4%EC%A7%80%EA%B8%88%EC%95%A1%28%EC%9B%90%29,8%2C870%2C081%2C266",
+            "excerpt": "2. 해지내역 | 해지금액(원) | 8,870,081,266",
+            "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "party",
+          "label": "계약상대",
+          "value": "Guangdong Landu Pharmaceutical Co., LTD.",
+          "source": {
+            "label": "DART 경보제약 · 계약상대",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800707&dcmNo=11308486&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80,Guangdong%20Landu%20Pharmaceutical",
+            "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD.",
+            "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "reason",
+          "label": "해지 주요 사유",
+          "value": "계약상대방의 계약 해지 통보",
+          "source": {
+            "label": "DART 경보제약 · 해지 주요 사유",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800707&dcmNo=11308486&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%ED%95%B4%EC%A7%80%20%EC%A3%BC%EC%9A%94%EC%82%AC%EC%9C%A0,%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80%EB%B0%A9%EC%9D%98%20%EA%B3%84%EC%95%BD%20%ED%95%B4%EC%A7%80%20%ED%86%B5%EB%B3%B4",
+            "excerpt": "5. 해지 주요사유 | 계약상대방의 계약 해지 통보",
+            "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "noticeDate",
+          "label": "공시상 해지일",
+          "value": "2026-04-10",
+          "source": {
+            "label": "DART 경보제약 · 공시상 해지일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800707&dcmNo=11308486&eleId=0&offset=0&length=0&dtd=HTML#:~:text=6.%20%ED%95%B4%EC%A7%80%EC%9D%BC%EC%9E%90,2026%2D04%2D10",
+            "excerpt": "6. 해지일자 | 2026-04-10",
+            "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+            "xpath": "/html/body/div/div/table/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "calculation",
+          "label": "해지금액의 산정 방식",
+          "value": "계약금액 $7,525,000에서 이행금액을 제외한 잔여분 · 2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임.",
+          "source": {
+            "label": "DART 경보제약 · 해지금액의 산정 방식",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800707&dcmNo=11308486&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%20%247%2C525%2C000%EC%97%90%EC%84%9C%20%EC%9D%B4%ED%96%89%EA%B8%88%EC%95%A1%EC%9D%84%20%EC%A0%9C%EC%99%B8%ED%95%9C%20%EC%9E%94%EC%97%AC%EB%B6%84",
+            "excerpt": "계약금액 $7,525,000에서 이행금액을 제외한 잔여분 · 2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임.",
+            "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260410800731",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "contract_termination",
+      "title": "단일판매ㆍ공급계약해지",
+      "publishedOn": "2026-04-10",
+      "rows": [
+        {
+          "key": "reporter",
+          "label": "자회사의 주요경영사항",
+          "value": "자회사인 | (주)경보제약 | 의 주요경영사항신고",
+          "source": {
+            "label": "DART 종근당홀딩스 · 자회사의 주요경영사항",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EA%B2%BD%EB%B3%B4%EC%A0%9C%EC%95%BD",
+            "excerpt": "자회사인 | (주)경보제약 | 의 주요경영사항신고",
+            "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          }
+        },
+        {
+          "key": "amount",
+          "label": "해지금액(원)",
+          "value": "8,870,081,266",
+          "source": {
+            "label": "DART 종근당홀딩스 · 해지금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%95%B4%EC%A7%80%EA%B8%88%EC%95%A1%28%EC%9B%90%29,8%2C870%2C081%2C266",
+            "excerpt": "2. 해지내역 | 해지금액(원) | 8,870,081,266",
+            "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "party",
+          "label": "계약상대",
+          "value": "Guangdong Landu Pharmaceutical Co., LTD.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 계약상대",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80,Guangdong%20Landu%20Pharmaceutical",
+            "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD.",
+            "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "reason",
+          "label": "해지 주요 사유",
+          "value": "계약상대방의 계약 해지 통보",
+          "source": {
+            "label": "DART 종근당홀딩스 · 해지 주요 사유",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%ED%95%B4%EC%A7%80%20%EC%A3%BC%EC%9A%94%EC%82%AC%EC%9C%A0,%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80%EB%B0%A9%EC%9D%98%20%EA%B3%84%EC%95%BD%20%ED%95%B4%EC%A7%80%20%ED%86%B5%EB%B3%B4",
+            "excerpt": "5. 해지 주요사유 | 계약상대방의 계약 해지 통보",
+            "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "noticeDate",
+          "label": "공시상 해지일",
+          "value": "2026-04-10",
+          "source": {
+            "label": "DART 종근당홀딩스 · 공시상 해지일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=6.%20%ED%95%B4%EC%A7%80%EC%9D%BC%EC%9E%90,2026%2D04%2D10",
+            "excerpt": "6. 해지일자 | 2026-04-10",
+            "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+            "xpath": "/html/body/div/div/table/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "calculation",
+          "label": "해지금액의 산정 방식",
+          "value": "계약금액 $7,525,000에서 이행금액을 제외한 잔여분 · 2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 해지금액의 산정 방식",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%20%247%2C525%2C000%EC%97%90%EC%84%9C%20%EC%9D%B4%ED%96%89%EA%B8%88%EC%95%A1%EC%9D%84%20%EC%A0%9C%EC%99%B8%ED%95%9C%20%EC%9E%94%EC%97%AC%EB%B6%84",
+            "excerpt": "계약금액 $7,525,000에서 이행금액을 제외한 잔여분 · 2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임.",
+            "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260630001061",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "증권신고서",
+      "role": "terms",
+      "series": "4",
+      "publishedOn": "2026-06-30",
+      "rows": [
+        {
+          "key": "amount41",
+          "label": "제4-1회 모집금액",
+          "value": "제4-1회 금 삼백이십억원 (\\32,000,000,000)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 모집금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260630001061&dcmNo=11456495&eleId=1&offset=861&length=10852&dtd=dart4.xsd#:~:text=%EC%A0%9C4%2D1%ED%9A%8C%20%EA%B8%88%20%EC%82%BC%EB%B0%B1%EC%9D%B4%EC%8B%AD%EC%96%B5%EC%9B%90%20%28%5C32%2C000%2C000%2C000%29",
+            "excerpt": "제4-1회 금 삼백이십억원 (\\32,000,000,000)",
+            "sha256": "8ab225a3ee1cdbc0d1708b98a96265bf57a1a9459e1f6f45c1cb6850edc581ba",
+            "xpath": "/html/body/p[10]"
+          }
+        },
+        {
+          "key": "coupon41",
+          "label": "제4-1회 확정 이자율",
+          "value": "제4-1회 무보증사채 이자율 : 4.590%",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 확정 이자율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260630001061&dcmNo=11456495&eleId=1&offset=861&length=10852&dtd=dart4.xsd#:~:text=%EC%A0%9C4%2D1%ED%9A%8C%20%EB%AC%B4%EB%B3%B4%EC%A6%9D%EC%82%AC%EC%B1%84%20%EC%9D%B4%EC%9E%90%EC%9C%A8%20%3A%204.590%25",
+            "excerpt": "제4-1회 무보증사채 이자율 : 4.590%",
+            "sha256": "8ab225a3ee1cdbc0d1708b98a96265bf57a1a9459e1f6f45c1cb6850edc581ba",
+            "xpath": "/html/body/table[4]/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "amount42",
+          "label": "제4-2회 모집금액",
+          "value": "제4-2회 금 사백오십억원 (\\45,000,000,000)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 모집금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260630001061&dcmNo=11456495&eleId=1&offset=861&length=10852&dtd=dart4.xsd#:~:text=%EC%A0%9C4%2D2%ED%9A%8C%20%EA%B8%88%20%EC%82%AC%EB%B0%B1%EC%98%A4%EC%8B%AD%EC%96%B5%EC%9B%90%20%28%5C45%2C000%2C000%2C000%29",
+            "excerpt": "제4-2회 금 사백오십억원 (\\45,000,000,000)",
+            "sha256": "8ab225a3ee1cdbc0d1708b98a96265bf57a1a9459e1f6f45c1cb6850edc581ba",
+            "xpath": "/html/body/p[10]"
+          }
+        },
+        {
+          "key": "coupon42",
+          "label": "제4-2회 확정 이자율",
+          "value": "제4-2회 무보증사채 이자율 : 4.754%",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 확정 이자율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260630001061&dcmNo=11456495&eleId=1&offset=861&length=10852&dtd=dart4.xsd#:~:text=%EC%A0%9C4%2D2%ED%9A%8C%20%EB%AC%B4%EB%B3%B4%EC%A6%9D%EC%82%AC%EC%B1%84%20%EC%9D%B4%EC%9E%90%EC%9C%A8%20%3A%204.754%25",
+            "excerpt": "제4-2회 무보증사채 이자율 : 4.754%",
+            "sha256": "8ab225a3ee1cdbc0d1708b98a96265bf57a1a9459e1f6f45c1cb6850edc581ba",
+            "xpath": "/html/body/table[4]/tbody/tr[9]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260701000582",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "증권발행실적보고서",
+      "role": "issued",
+      "series": "4",
+      "publishedOn": "2026-07-01",
+      "rows": [
+        {
+          "key": "issued41",
+          "label": "제4-1회 실제 발행금액(원)",
+          "value": "32,000,000,000",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 실제 발행금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=2&offset=3168&length=8779&dtd=dart4.xsd#:~:text=%EC%9D%BC%EB%B0%98%EC%82%AC%EC%B1%84,32%2C000%2C000%2C000",
+            "excerpt": "무보증 | 일반사채 | 32,000,000,000 | 2028년 06월 30일",
+            "sha256": "eedb6b0dfe7ca2684e963c34ae51f8a43d9fc85d48b50b6798c1691a42222264",
+            "xpath": "/html/body/table[5]/tbody/tr"
+          }
+        },
+        {
+          "key": "issued42",
+          "label": "제4-2회 실제 발행금액(원)",
+          "value": "45,000,000,000",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 실제 발행금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=2&offset=3168&length=8779&dtd=dart4.xsd#:~:text=%EC%9D%BC%EB%B0%98%EC%82%AC%EC%B1%84,45%2C000%2C000%2C000",
+            "excerpt": "무보증 | 일반사채 | 45,000,000,000 | 2029년 06월 29일",
+            "sha256": "eedb6b0dfe7ca2684e963c34ae51f8a43d9fc85d48b50b6798c1691a42222264",
+            "xpath": "/html/body/table[8]/tbody/tr"
+          }
+        },
+        {
+          "key": "payment41",
+          "label": "제4-1회 납입기일",
+          "value": "2026년 07월 01일",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 납입기일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=5&offset=11951&length=18020&dtd=dart4.xsd#:~:text=4%2D1,2026%EB%85%84%2007%EC%9B%94%2001%EC%9D%BC",
+            "excerpt": "2026년 07월 01일 | 2026년 07월 01일 | 2026년 07월 01일 | -",
+            "sha256": "68d671ec37b8bbd9090b342cbe679900c4bb983365f069cbb3cdf8f444d4c030",
+            "xpath": "/html/body/table[2]/tbody/tr"
+          }
+        },
+        {
+          "key": "payment42",
+          "label": "제4-2회 납입기일",
+          "value": "2026년 07월 01일",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 납입기일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=5&offset=11951&length=18020&dtd=dart4.xsd#:~:text=4%2D2,2026%EB%85%84%2007%EC%9B%94%2001%EC%9D%BC",
+            "excerpt": "2026년 07월 01일 | 2026년 07월 01일 | 2026년 07월 01일 | -",
+            "sha256": "68d671ec37b8bbd9090b342cbe679900c4bb983365f069cbb3cdf8f444d4c030",
+            "xpath": "/html/body/table[6]/tbody/tr"
+          }
+        },
+        {
+          "key": "listed",
+          "label": "보고서의 증권상장일",
+          "value": "2026년 07월 02일",
+          "source": {
+            "label": "DART 종근당홀딩스 · 보고서의 증권상장일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=6&offset=29975&length=569&dtd=dart4.xsd#:~:text=1.%20%EC%A6%9D%EA%B6%8C%EC%83%81%EC%9E%A5%EC%9D%BC,2026%EB%85%84%2007%EC%9B%94%2002%EC%9D%BC",
+            "excerpt": "2026년 07월 02일",
+            "sha256": "3ac447a9af8f60556e3b9b38d6415d0878078001eaf082e429de5d6b6e084fb7",
+            "xpath": "/html/body/p[3]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260326802483",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "value_plan",
+      "title": "기업가치제고계획",
+      "publishedOn": "2026-03-26",
+      "rows": [
+        {
+          "key": "objectives",
+          "label": "공시에 적힌 목표",
+          "value": "ADC 공장 완공 · AI 기반 Workflow 확대 · 글로벌 ESG규제대응 프로젝트 추진",
+          "source": {
+            "label": "DART 경보제약 · 공시에 적힌 목표",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802483&dcmNo=11183894&eleId=0&offset=0&length=0&dtd=HTML#:~:text=ADC%20%EA%B3%B5%EC%9E%A5%20%EC%99%84%EA%B3%B5,%EA%B8%80%EB%A1%9C%EB%B2%8C%20ESG%EA%B7%9C%EC%A0%9C%EB%8C%80%EC%9D%91%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%B6%94%EC%A7%84",
+            "excerpt": "ADC 공장 완공 · AI 기반 Workflow 확대 · 글로벌 ESG규제대응 프로젝트 추진",
+            "sha256": "c0f2d3629b1727a51267d447201252f5a1bf32ae5674794fc9a4532252724523",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "attachment",
+          "label": "별도 계획서 첨부",
+          "value": "별도의 기업가치 제고 계획 첨부 없이 주요 내용을 기재하였습니다.",
+          "source": {
+            "label": "DART 경보제약 · 별도 계획서 첨부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802483&dcmNo=11183894&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%B3%84%EB%8F%84%EC%9D%98%20%EA%B8%B0%EC%97%85%EA%B0%80%EC%B9%98%20%EC%A0%9C%EA%B3%A0%20%EA%B3%84%ED%9A%8D%20%EC%B2%A8%EB%B6%80%20%EC%97%86%EC%9D%B4",
+            "excerpt": "별도의 기업가치 제고 계획 첨부 없이 주요 내용을 기재하였습니다.",
+            "sha256": "c0f2d3629b1727a51267d447201252f5a1bf32ae5674794fc9a4532252724523",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]"
+          }
+        },
+        {
+          "key": "forward",
+          "label": "향후 계획의 확인 범위",
+          "value": "향후 계획사항이 변경되거나 실제 결과가 예측정보와 다를 수 있음",
+          "source": {
+            "label": "DART 경보제약 · 향후 계획의 확인 범위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802483&dcmNo=11183894&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%A5%EB%9E%98%20%EA%B3%84%ED%9A%8D%EC%82%AC%ED%95%AD%2C%20%EC%98%88%EC%B8%A1%EC%A0%95%EB%B3%B4",
+            "excerpt": "향후 계획사항이 변경되거나 실제 결과가 예측정보와 다를 수 있음",
+            "sha256": "c0f2d3629b1727a51267d447201252f5a1bf32ae5674794fc9a4532252724523",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260326001153",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "director_change",
+      "title": "독립이사의선임",
+      "publishedOn": "2026-03-26",
+      "rows": [
+        {
+          "key": "appointment",
+          "label": "사외이사 신규선임·임기",
+          "value": "정상택 · 신규 · 2026년 03월 26일 · 2년",
+          "source": {
+            "label": "DART 경보제약 · 사외이사 신규선임·임기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EC%A0%95%EC%83%81%ED%83%9D,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "정상택 | 1974년 06월 | 남 | 신규 | 2026년 03월 26일 | 2년 | 2년 | 서울대학교 공과대학 공업화학과 공학사서울대학교 공과대학 공업화학과 공학석사University of Texas at Austin 화학공학과 공학박사前) 고려대학교 의과대학 대학원 의과학과 교수現) 서울대학교 공과대학 화학생물공학부 부교수",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[3]/tbody/tr"
+          }
+        },
+        {
+          "key": "totalBefore",
+          "label": "변경 전 등기이사(명)",
+          "value": "4",
+          "source": {
+            "label": "DART 경보제약 · 변경 전 등기이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=3.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%EC%A0%84%20%ED%98%84%ED%99%A9,4",
+            "excerpt": "4",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[1]/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "outsideBefore",
+          "label": "변경 전 사외이사(명)",
+          "value": "1",
+          "source": {
+            "label": "DART 경보제약 · 변경 전 사외이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%204-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29,1",
+            "excerpt": "1",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "ratioBefore",
+          "label": "변경 전 사외이사 비율(%)",
+          "value": "25",
+          "source": {
+            "label": "DART 경보제약 · 변경 전 사외이사 비율(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EB%B9%84%EC%9C%A8%28%25%29,25",
+            "excerpt": "25",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[1]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "totalAfter",
+          "label": "변경 후 등기이사(명)",
+          "value": "5",
+          "source": {
+            "label": "DART 경보제약 · 변경 후 등기이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=4.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%ED%9B%84%20%ED%98%84%ED%99%A9,5",
+            "excerpt": "5",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[1]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "outsideAfter",
+          "label": "변경 후 사외이사(명)",
+          "value": "2",
+          "source": {
+            "label": "DART 경보제약 · 변경 후 사외이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%205-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29,2",
+            "excerpt": "2",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[1]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "ratioAfter",
+          "label": "변경 후 사외이사 비율(%)",
+          "value": "40",
+          "source": {
+            "label": "DART 경보제약 · 변경 후 사외이사 비율(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EB%B9%84%EC%9C%A8%28%25%29,40",
+            "excerpt": "40",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[1]/tbody/tr[9]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20261030800726",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2026-09-30",
+      "publishedOn": "2026-10-30",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2026-07-01 · 2026-09-30",
+          "source": {
+            "label": "DART 종근당 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2026%2D09%2D30",
+            "excerpt": "당기실적 | 2026-07-01 | ~ | 2026-09-30",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2026-01-01 · 2026-09-30",
+          "source": {
+            "label": "DART 종근당 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2026%2D09%2D30",
+            "excerpt": "당기누계실적 | 2026-01-01 | ~ | 2026-09-30",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 종근당 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "430,729 · 0.8 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,430%2C729",
+            "excerpt": "매출액 | 당해실적 | 430,729 | 475,424 | -9.4 | - | 427,423 | 0.8 | -",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "1,353,847 · 7.8 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=427%2C423%200.8%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,1%2C353%2C847",
+            "excerpt": "누계실적 | 1,353,847 | - | - | - | 1,256,090 | 7.8 | -",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "23,670 · 15.4 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,23%2C670",
+            "excerpt": "영업이익 | 당해실적 | 23,670 | 19,919 | 18.8 | - | 20,515 | 15.4 | -",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "61,163 · 10.2 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=20%2C515%2015.4%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,61%2C163",
+            "excerpt": "누계실적 | 61,163 | - | - | - | 55,523 | 10.2 | -",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "18,770 · -6.5 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,18%2C770",
+            "excerpt": "당기순이익 | 당해실적 | 18,770 | 17,981 | 4.4 | - | 20,073 | -6.5 | -",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "51,640 · -3.6 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=20%2C073%20%2D6.5%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,51%2C640",
+            "excerpt": "누계실적 | 51,640 | - | - | - | 53,542 | -3.6 | -",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 종근당 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20261030800523",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2026-09-30",
+      "publishedOn": "2026-10-30",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2026-07-01 · 2026-09-30",
+          "source": {
+            "label": "DART 경보제약 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2026%2D09%2D30",
+            "excerpt": "당기실적 | 2026-07-01 | ~ | 2026-09-30",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2026-01-01 · 2026-09-30",
+          "source": {
+            "label": "DART 경보제약 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2026%2D09%2D30",
+            "excerpt": "당기누계실적 | 2026-01-01 | ~ | 2026-09-30",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 경보제약 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "66,155 · -1.2 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,66%2C155",
+            "excerpt": "매출액 | 당해실적 | 66,155 | 75,222 | -12.1 | - | 66,987 | -1.2 | -",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "207,503 · 7.6 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=66%2C987%20%2D1.2%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,207%2C503",
+            "excerpt": "누계실적 | 207,503 | - | - | - | 192,888 | 7.6 | -",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "100 · -78.9 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,100",
+            "excerpt": "영업이익 | 당해실적 | 100 | 930 | -89.2 | - | 474 | -78.9 | -",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "1,743 · -42.0 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=474%20%2D78.9%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,1%2C743",
+            "excerpt": "누계실적 | 1,743 | - | - | - | 3,003 | -42.0 | -",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "-867 · - · 적자전환",
+          "source": {
+            "label": "DART 경보제약 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,%2D867",
+            "excerpt": "당기순이익 | 당해실적 | -867 | 2,974 | - | 적자전환 | 3,032 | - | 적자전환",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "1,577 · 156.4 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3%2C032%20%2D%20%EC%A0%81%EC%9E%90%EC%A0%84%ED%99%98-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,1%2C577",
+            "excerpt": "누계실적 | 1,577 | - | - | - | 615 | 156.4 | -",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 경보제약 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20251103800227",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2025-09-30",
+      "publishedOn": "2025-11-03",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2025-07-01 · 2025-09-30",
+          "source": {
+            "label": "DART 종근당 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2025%2D09%2D30",
+            "excerpt": "당기실적 | 2025-07-01 | ~ | 2025-09-30",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2025-01-01 · 2025-09-30",
+          "source": {
+            "label": "DART 종근당 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2025%2D09%2D30",
+            "excerpt": "당기누계실적 | 2025-01-01 | ~ | 2025-09-30",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 종근당 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "427,423 · 4.6 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,427%2C423",
+            "excerpt": "매출액 | 당해실적 | 427,423 | 429,595 | -0.5 | - | 408,477 | 4.6 | -",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "1,256,090 · 9.5 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=408%2C477%204.6%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,1%2C256%2C090",
+            "excerpt": "누계실적 | 1,256,090 | - | - | - | 1,146,926 | 9.5 | -",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "20,515 · -18.7 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,20%2C515",
+            "excerpt": "영업이익 | 당해실적 | 20,515 | 22,169 | -7.5 | - | 25,232 | -18.7 | -",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "55,523 · -30.9 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=25%2C232%20%2D18.7%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,55%2C523",
+            "excerpt": "누계실적 | 55,523 | - | - | - | 80,356 | -30.9 | -",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "20,073 · -6.6 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,20%2C073",
+            "excerpt": "당기순이익 | 당해실적 | 20,073 | 19,458 | 3.2 | - | 21,495 | -6.6 | -",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "53,542 · -46.4 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=21%2C495%20%2D6.6%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,53%2C542",
+            "excerpt": "누계실적 | 53,542 | - | - | - | 99,822 | -46.4 | -",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 종근당 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251103800227&dcmNo=10862375&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "f8309daadfb1db7822f4086fa1a307daa2d7ac4ebf5ee582675121dd1f690866",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20251031800726",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2025-09-30",
+      "publishedOn": "2025-10-31",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2025-07-01 · 2025-09-30",
+          "source": {
+            "label": "DART 경보제약 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2025%2D09%2D30",
+            "excerpt": "당기실적 | 2025-07-01 | ~ | 2025-09-30",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2025-01-01 · 2025-09-30",
+          "source": {
+            "label": "DART 경보제약 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2025%2D09%2D30",
+            "excerpt": "당기누계실적 | 2025-01-01 | ~ | 2025-09-30",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 경보제약 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "66,987 · 15.0 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,66%2C987",
+            "excerpt": "매출액 | 당해실적 | 66,987 | 65,313 | 2.6 | - | 58,231 | 15.0 | -",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "192,888 · 7.6 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=58%2C231%2015.0%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,192%2C888",
+            "excerpt": "누계실적 | 192,888 | - | - | - | 179,242 | 7.6 | -",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "474 · -85.0 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,474",
+            "excerpt": "영업이익 | 당해실적 | 474 | 2,407 | -80.3 | - | 3,158 | -85.0 | -",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "3,003 · -59.9 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3%2C158%20%2D85.0%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,3%2C003",
+            "excerpt": "누계실적 | 3,003 | - | - | - | 7,482 | -59.9 | -",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "3,032 · 180.5 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,3%2C032",
+            "excerpt": "당기순이익 | 당해실적 | 3,032 | -1,734 | - | 흑자전환 | 1,081 | 180.5 | -",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "615 · -78.7 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1%2C081%20180.5%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,615",
+            "excerpt": "누계실적 | 615 | - | - | - | 2,888 | -78.7 | -",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 경보제약 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251031800726&dcmNo=10861579&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "333cebc08236dec44649e08c7e08217f5e8f636ee969c37b32d8289b4cd14e1f",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260429800623",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2026-03-31",
+      "publishedOn": "2026-04-29",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2026-01-01 · 2026-03-31",
+          "source": {
+            "label": "DART 종근당 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2026%2D03%2D31",
+            "excerpt": "당기실적 | 2026-01-01 | ~ | 2026-03-31",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2026-01-01 · 2026-03-31",
+          "source": {
+            "label": "DART 종근당 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2026%2D03%2D31",
+            "excerpt": "당기누계실적 | 2026-01-01 | ~ | 2026-03-31",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 종근당 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "447,695 · 12.2 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,447%2C695",
+            "excerpt": "매출액 | 당해실적 | 447,695 | 425,102 | 5.3 | - | 399,072 | 12.2 | -",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "447,695 · 12.2 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=399%2C072%2012.2%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,447%2C695",
+            "excerpt": "누계실적 | 447,695 | - | - | - | 399,072 | 12.2 | -",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "17,573 · 36.9 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,17%2C573",
+            "excerpt": "영업이익 | 당해실적 | 17,573 | 24,585 | -28.5 | - | 12,839 | 36.9 | -",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "17,573 · 36.9 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=12%2C839%2036.9%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,17%2C573",
+            "excerpt": "누계실적 | 17,573 | - | - | - | 12,839 | 36.9 | -",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "14,888 · 6.3 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,14%2C888",
+            "excerpt": "당기순이익 | 당해실적 | 14,888 | 33,265 | -55.2 | - | 14,011 | 6.3 | -",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "14,888 · 6.3 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=14%2C011%206.3%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,14%2C888",
+            "excerpt": "누계실적 | 14,888 | - | - | - | 14,011 | 6.3 | -",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 종근당 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260429800652",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2026-03-31",
+      "publishedOn": "2026-04-29",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2026-01-01 · 2026-03-31",
+          "source": {
+            "label": "DART 경보제약 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2026%2D03%2D31",
+            "excerpt": "당기실적 | 2026-01-01 | ~ | 2026-03-31",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2026-01-01 · 2026-03-31",
+          "source": {
+            "label": "DART 경보제약 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2026%2D03%2D31",
+            "excerpt": "당기누계실적 | 2026-01-01 | ~ | 2026-03-31",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 경보제약 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "66,127 · 9.1 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,66%2C127",
+            "excerpt": "매출액 | 당해실적 | 66,127 | 71,216 | -7.1 | - | 60,588 | 9.1 | -",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "66,127 · 9.1 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=60%2C588%209.1%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,66%2C127",
+            "excerpt": "누계실적 | 66,127 | - | - | - | 60,588 | 9.1 | -",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "713 · 489.3 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,713",
+            "excerpt": "영업이익 | 당해실적 | 713 | 516 | 38.2 | - | 121 | 489.3 | -",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "713 · 489.3 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=121%20489.3%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,713",
+            "excerpt": "누계실적 | 713 | - | - | - | 121 | 489.3 | -",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "-530 · 23.7 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,%2D530",
+            "excerpt": "당기순이익 | 당해실적 | -530 | -433 | -22.4 | - | -695 | 23.7 | -",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "-530 · 23.7 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D695%2023.7%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,%2D530",
+            "excerpt": "누계실적 | -530 | - | - | - | -695 | 23.7 | -",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 경보제약 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260731800724",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2026-06-30",
+      "publishedOn": "2026-07-31",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2026-04-01 · 2026-06-30",
+          "source": {
+            "label": "DART 종근당 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2026%2D06%2D30",
+            "excerpt": "당기실적 | 2026-04-01 | ~ | 2026-06-30",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2026-01-01 · 2026-06-30",
+          "source": {
+            "label": "DART 종근당 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2026%2D06%2D30",
+            "excerpt": "당기누계실적 | 2026-01-01 | ~ | 2026-06-30",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 종근당 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "475,424 · 10.7 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,475%2C424",
+            "excerpt": "매출액 | 당해실적 | 475,424 | 447,695 | 6.2 | - | 429,595 | 10.7 | -",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "923,118 · 11.4 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=429%2C595%2010.7%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,923%2C118",
+            "excerpt": "누계실적 | 923,118 | - | - | - | 828,667 | 11.4 | -",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "19,919 · -10.1 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,19%2C919",
+            "excerpt": "영업이익 | 당해실적 | 19,919 | 17,573 | 13.4 | - | 22,169 | -10.1 | -",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "37,492 · 7.1 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=22%2C169%20%2D10.1%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,37%2C492",
+            "excerpt": "누계실적 | 37,492 | - | - | - | 35,008 | 7.1 | -",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "17,981 · -7.6 · -",
+          "source": {
+            "label": "DART 종근당 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,17%2C981",
+            "excerpt": "당기순이익 | 당해실적 | 17,981 | 14,888 | 20.8 | - | 19,458 | -7.6 | -",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "32,870 · -1.8 · -",
+          "source": {
+            "label": "DART 종근당 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=19%2C458%20%2D7.6%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,32%2C870",
+            "excerpt": "누계실적 | 32,870 | - | - | - | 33,469 | -1.8 | -",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 종근당 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 별도 영업실적입니다. - 상기자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260731800820",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적",
+      "periodEnd": "2026-06-30",
+      "publishedOn": "2026-07-31",
+      "rows": [
+        {
+          "key": "period",
+          "label": "당기실적 기간",
+          "value": "2026-04-01 · 2026-06-30",
+          "source": {
+            "label": "DART 경보제약 · 당기실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%8B%A4%EC%A0%81,2026%2D06%2D30",
+            "excerpt": "당기실적 | 2026-04-01 | ~ | 2026-06-30",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "cumulativePeriod",
+          "label": "당기누계실적 기간",
+          "value": "2026-01-01 · 2026-06-30",
+          "source": {
+            "label": "DART 경보제약 · 당기누계실적 기간",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2026%2D06%2D30",
+            "excerpt": "당기누계실적 | 2026-01-01 | ~ | 2026-06-30",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "실적 단위",
+          "value": "단위 : 백만원, %",
+          "source": {
+            "label": "DART 경보제약 · 실적 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%2C%20%25",
+            "excerpt": "단위 : 백만원, %",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "sales",
+          "label": "당해 매출액과 전년 동기 대비",
+          "value": "75,222 · 15.2 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,75%2C222",
+            "excerpt": "매출액 | 당해실적 | 75,222 | 66,127 | 13.8 | - | 65,313 | 15.2 | -",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "salesCumulative",
+          "label": "누계 매출액과 전년 동기 대비",
+          "value": "141,348 · 12.3 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 매출액과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=65%2C313%2015.2%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,141%2C348",
+            "excerpt": "누계실적 | 141,348 | - | - | - | 125,901 | 12.3 | -",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "profit",
+          "label": "당해 영업이익과 전년 동기 대비",
+          "value": "930 · -61.4 · -",
+          "source": {
+            "label": "DART 경보제약 · 당해 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,930",
+            "excerpt": "영업이익 | 당해실적 | 930 | 713 | 30.4 | - | 2,407 | -61.4 | -",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "profitCumulative",
+          "label": "누계 영업이익과 전년 동기 대비",
+          "value": "1,643 · -35.0 · -",
+          "source": {
+            "label": "DART 경보제약 · 누계 영업이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2%2C407%20%2D61.4%20%2D-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,1%2C643",
+            "excerpt": "누계실적 | 1,643 | - | - | - | 2,529 | -35.0 | -",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "netIncome",
+          "label": "당해 당기순이익과 전년 동기 대비",
+          "value": "2,974 · - · 흑자전환",
+          "source": {
+            "label": "DART 경보제약 · 당해 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,2%2C974",
+            "excerpt": "당기순이익 | 당해실적 | 2,974 | -530 | - | 흑자전환 | -1,734 | - | 흑자전환",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "netIncomeCumulative",
+          "label": "누계 당기순이익과 전년 동기 대비",
+          "value": "2,444 · - · 흑자전환",
+          "source": {
+            "label": "DART 경보제약 · 누계 당기순이익과 전년 동기 대비",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D1%2C734%20%2D%20%ED%9D%91%EC%9E%90%EC%A0%84%ED%99%98-,%EB%88%84%EA%B3%84%EC%8B%A4%EC%A0%81,2%2C444",
+            "excerpt": "누계실적 | 2,444 | - | - | - | -2,419 | - | 흑자전환",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "warning",
+          "label": "잠정실적·외부감사인 검토 여부",
+          "value": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+          "source": {
+            "label": "DART 경보제약 · 잠정실적·외부감사인 검토 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%99%B8%EB%B6%80%EA%B0%90%EC%82%AC%EC%9D%B8%EC%9D%98%20%EA%B2%80%ED%86%A0%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EC%9E%90%EB%A3%8C",
+            "excerpt": "- 상기 자료는 한국채택국제회계기준(K-IFRS)에 따라 작성된 잠정 영업실적입니다. - 상기 자료는 외부감사인의 검토를 받지 않은 자료이므로, 향후 검토결과 변경될 수 있습니다.",
+            "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[22]"
+          }
+        }
+      ]
+    }
+  ]
+}

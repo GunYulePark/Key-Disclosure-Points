@@ -1,7 +1,7 @@
 import status from "./kyongbo-suspension-status.json";
 import type {ChatDetail} from "./disclosure-library";
 import type {RevisionSource} from "./revision-review";
-import {kyongboSuspensionLookup, matchesRevisionPublication} from "./revision-query-base.mjs";
+import {kyongboSuspensionLookup, matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kbSuspension} from "./kyongbo-filings";
 
 export const kyongboSuspensionReport = {receipt:status.receipt, publishedOn:status.publishedOn, periodEnd:status.periodEnd, sha256:status.sha256};
@@ -36,13 +36,15 @@ export function kyongboCourtForRevision(receipt: string, asOf?: string) {
   return (receipt === status.anchorReceipt || receipt === "20260930800443") && (!asOf || asOf >= status.publishedOn) ? kyongboCourtStatus : [];
 }
 
-export function kyongboCourtLookup(text: string, companies: string[], receipts: string[]): "both" | "hold" | undefined {
+export function kyongboCourtLookup(text: string, companies: string[], receipts: string[]): "timeline" | "both" | "hold" | undefined {
   if (!/영업\s*정지|품목.{0,30}(?:허가\s*취소|행정처분)|행정\s*처분.{0,30}소송/u.test(text) ||
       !/항소|소송|[12]\s*심|집행\s*정지/u.test(text)) return;
   const [direct, parent] = kyongboCourtStatus;
   const pair = receipts.length === 2 && receipts.includes(direct.receipt) && receipts.includes(parent.receipt);
-  if ((pair || !receipts.length && companies.length === 2 && companies.includes("kb") && companies.includes("hold") &&
-      /3\s*분기|분기\s*보고서/u.test(text) && /비교|나란히|각각|차이|다르|어느/u.test(text))) return "both";
+  const namedPair = !receipts.length && companies.length === 2 && companies.includes("kb") && companies.includes("hold") &&
+    /3\s*분기|분기\s*보고서/u.test(text) && /비교|나란히|각각|차이|다르|어느|추적/u.test(text);
+  if (namedPair && /반기/u.test(text)) return "timeline";
+  if (pair || namedPair) return "both";
   if (receipts.length === 1 && receipts[0] === parent.receipt) return "hold";
 }
 
@@ -53,6 +55,16 @@ export function kyongboCourtDetails(mode: "both" | "hold", available: boolean): 
     source:{...row.source,label:`DART ${row.company} · 23개 품목 행`}})),
     {label:"실제 심급과 본안 결과",text:mode === "both" ? kyongboCourtUnconfirmed
       : "법원의 실제 심급과 본안 결과는 미확인입니다."}];
+}
+
+export function kyongboCourtTimeline(asOf: string | undefined, publicationDates: ReturnType<typeof revisionPublicationScope>): ChatDetail[] {
+  const visible = (date: string) => (!asOf || date <= asOf) && matchesRevisionPublication(date, publicationDates);
+  const earlier = kyongboCourtBaseline.filter(row => visible(row.publishedOn)).map(row => ({label:row.label,
+    text:`${row.publishedOn} 공개 · 집행정지 결정 및 1심 진행중`, source:{...row.source,label:`DART ${row.label} · 23개 품목 행`}}));
+  if (!visible(status.publishedOn)) return [...earlier,{label:"3분기보고서 근거",text:"미확인"},
+    {label:"실제 심급과 본안 결과",text:"미확인"}];
+  return [...earlier,{label:"공시 표기가 달라진 공개일",text:`${status.publishedOn} · 두 회사의 3분기보고서`},
+    ...kyongboCourtDetails("both", true)];
 }
 
 export const kyongboSuspensionFields = {

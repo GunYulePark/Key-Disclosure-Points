@@ -10,7 +10,7 @@ import dividendEvidence from "./dividend-evidence.json";
 import {annualDividendDetails} from "./dividend-review";
 import {agmCharterDetails, charterEvidence} from "./agm-charter";
 import {treasuryExerciseDetails} from "./treasury-exercise";
-import {groupAssetCompanies, groupAssetEvidence} from "./group-assets";
+import {assetStatementDetails, groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
 import {wonAmount} from "./milestone-review";
 import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines, krxEnglishProposal, krxEnglishStage, krxFacilityRule,
@@ -22,9 +22,10 @@ import {compensationCheckedThrough, compensationDetails, compensationRuleDetails
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
 import {ckdTreasuryAttachmentDetails, ckdTreasuryInitialDetails} from "./treasury-correction-receipts";
-import {kyongboCourtDetails, kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
+import {kyongboCourtDetails, kyongboCourtTimeline, kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
 import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
+import {publicEventCheckedThrough, publicEventDetails} from "./public-event-review";
 
 export type DisclosureDecision = {
   title: string;
@@ -287,13 +288,35 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.publicEvent) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
+    const result = publicEventDetails(query.publicEvent, query.companies, query.receipts, query.knowledgeDate ?? publicEventCheckedThrough,
+      query.year, query.periods, query.titlePeriods.flatMap(({periodEnd}) => periodEnd ?? []));
+    return {...result,level:"review",evidenceIds:[]};
+  }
+  if (query.assetStatement) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
+    const details = assetStatementDetails(query.companies[0], query.assetStatement, query.knowledgeDate ?? groupAssetCheckedThrough, query.receipts);
+    return {title:details.some(row => row.source) ? "자산총계 · 보고기간과 주주총회 승인" : "미확인 · 지정 범위의 자산총계",
+      level:"review", evidenceIds:[], details};
+  }
   if (query.kyongboCourt) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
     const {publishedOn} = kyongboSuspensionReport;
+    const publicationDates = revisionPublicationScope(query.cutoff.text);
+    if (query.kyongboCourt === "timeline") {
+      const periodYears = [...query.cutoff.text.matchAll(/\b(20\d{2})\s*년\s*(?:반기|상반기|[1-4]\s*분기)/gu)];
+      const timelineAvailable = (!query.year || query.year === "2026") && !/하반기/u.test(query.cutoff.text) && periodYears.every(([,year]) => year === "2026") &&
+        query.periods.every(period => period === "반기" || period === "3분기") &&
+        query.titlePeriods.every(({periodEnd}) => periodEnd === "2026-06-30" || periodEnd === "2026-09-30");
+      const details = timelineAvailable ? kyongboCourtTimeline(query.knowledgeDate,publicationDates) : kyongboCourtDetails("both",false);
+      return {title:details.some(row => row.source) ? "23개 품목 허가취소 소송 · 반기에서 3분기까지" : "미확인 · 지정 범위의 소송 공시",
+        level:"review", evidenceIds:[], details};
+    }
     const available = (!query.knowledgeDate || publishedOn <= query.knowledgeDate) && (!query.year || query.year === "2026") &&
       query.periods.every(period => period === "3분기") && query.companies.every(company => company === "kb" || company === "hold") &&
       (query.kyongboCourt === "both" || !query.companies.length || query.companies.includes("hold")) &&
-      matchesRevisionPublication(publishedOn, revisionPublicationScope(query.cutoff.text));
+      matchesRevisionPublication(publishedOn, publicationDates);
     return {title:available ? "23개 품목 허가취소 소송 · 3분기보고서" : "미확인 · 지정 범위의 3분기보고서",
       level:"review", evidenceIds:[], details:kyongboCourtDetails(query.kyongboCourt, available)};
   }
