@@ -62,7 +62,16 @@ function Import-DevelopmentConnection {
 
 function Restore-PublicReview {
     Invoke-DevCommand $python @('-m','pip','install','-r','requirements-review.txt')
-    Invoke-DevCommand npm.cmd @('ci','--prefix','scripts/merger-rag')
+    try {
+        Invoke-DevCommand node @('scripts/merger-rag/check-install.mjs')
+    } catch {
+        try {
+            Invoke-DevCommand npm.cmd @('ci','--prefix','scripts/merger-rag')
+        } catch {
+            throw "Could not install the local search dependencies. If a preview in this checkout holds the native modules open, stop it and retry. $($_.Exception.Message)"
+        }
+        Invoke-DevCommand node @('scripts/merger-rag/check-install.mjs')
+    }
     $modelSetup = @"
 import {openEmbedder} from './scripts/merger-rag/local-retrieval.mjs';
 const cache = '.local/merger-rag/models';

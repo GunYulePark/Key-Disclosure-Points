@@ -39,6 +39,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 개발판의 [공시 질문](http://127.0.0.1:4175/Key-Disclosure-Points/#chat)과 [정정 검토](http://127.0.0.1:4175/Key-Disclosure-Points/#changes-revision-review)를 연다. 브라우저의 담당자 메모는 별도 로컬 기록이다. 복원이 실패한 단계는 터미널에 표시되며 다른 단계도 계속 시도한다. 원문 서버가 응답하면 같은 복원 명령을 다시 실행할 수 있다.
 
+같은 PC에서 복원을 다시 실행하면 설치된 검색 의존성의 버전·잠금 파일과 실제 로드를 검사한다. 검사에 통과한 설치를 재사용한다. 잠금 파일이 바뀌어 재설치가 필요한 경우 기존 미리보기가 윈도우에서 파일을 사용 중이면 종료하고 다시 실행한다. [npm 잠금 파일](https://docs.npmjs.com/files/package-lock.json.html/) · [npm ci](https://docs.npmjs.com/cli/commands/npm-ci/)
+
 최근 공시 후보를 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRecentFilings`를 실행하고 정정 검토에서 **새로 고침**을 선택한다. DART와 KIND는 각각의 조회 기간·성공·실패를 화면에 표시한다. 목록에서 찾은 접수에서 본문과 검증된 원문 행을 확인할 수 있다.
 
 개발판 주소가 4188인 기존 링크를 사용할 때는 `.\scripts\resume-dev.ps1 -Action Pages -Port 4188`로 실행한다. `127.0.0.1` 주소는 개발판을 실행 중인 PC에서 연다.
@@ -51,7 +53,7 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 정정 공시를 한국시간 오늘까지 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRevisions`를 실행한다. `-Through 2026-12-12`를 붙여 최신 공개본 이후의 확인 기준일을 지정할 수 있다. 검증한 수집본과 검색 인덱스가 함께 열리며 이전 공개본은 `.local/revision-review/releases`에 남는다. 조회 실패가 표시되면 최근 확인 결과를 읽거나 추가 확인 메모를 남길 수 있다.
 
-투자·계약·실적 등 업무 공시의 목록은 배곧 부지 취득 두 제출본과 엠파맥스에스정 품목허가 최초·정정 네 제출본을 포함해 48건, 503개 근거다. 같은 PC의 별도 GitHub 클론에서 부지 취득을 포함한 467행의 검색 지문과 배당 88청크·자기주식 38청크·정정 123행을 복원했다. 답변 하단의 **검색 후보와 원문 위치**에서 각 접수의 해당 행을 연다. [업무 공시 접수 목록](research/public-event-sources.json)
+투자·계약·실적 등 업무 공시는 배곧 부지 취득과 품목허가 최초·정정, 2024년 결산의 감사 전 공시 다섯 건을 포함해 53건, 원문 근거 562개다. 같은 PC의 별도 GitHub 클론에서 562행의 지문과 배당 88청크·자기주식 38청크·정정 123행을 복원했다. 답변 하단의 **검색 후보와 원문 위치**에서 각 접수의 해당 행을 연다. [업무 공시 접수 목록](research/public-event-sources.json)
 
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 
