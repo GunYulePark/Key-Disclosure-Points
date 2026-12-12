@@ -1,0 +1,105 @@
+import {useEffect, useId, useState} from "react";
+import {caseRecordLabel, caseRecordSources, caseReviewOutcomes, publicCaseRecordFilings, publicCaseRecordReport,
+  publicCaseRecordScope, readPublicCaseRecords, savePublicCaseRecord,
+  type CaseReviewNote, type CaseReviewScope, type EventFiling} from "./public-case-record";
+import "./filing-revision-review.css";
+
+const koreanTime = new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"});
+const shownTime = (time:string) => koreanTime.format(new Date(time));
+
+function SelectedFilingReview({filing,asOf}: {filing:EventFiling;asOf:string}) {
+  const labelId = useId();
+  const [scope,setScope] = useState<CaseReviewScope>();
+  const [notes,setNotes] = useState<CaseReviewNote[]>([]);
+  const [memo,setMemo] = useState("");
+  const [status,setStatus] = useState("");
+  const [includeMemo,setIncludeMemo] = useState(false);
+  const [working,setWorking] = useState(false);
+  const [download,setDownload] = useState<{url:string;report:string}>();
+  const current = notes.find(note => note.fingerprint === scope?.fingerprint);
+  const report = scope && publicCaseRecordReport(filing,scope,includeMemo,current);
+
+  useEffect(() => {
+    let active = true;
+    void publicCaseRecordScope(filing,asOf).then(scoped => {
+      if (!active) return;
+      const found = readPublicCaseRecords(localStorage,scoped);
+      setNotes(found);
+      setMemo(found.find(note => note.fingerprint === scoped.fingerprint)?.memo ?? "");
+      setScope(scoped);
+    }).catch(() => { if (active) setStatus("이 브라우저에서 검토 기록을 불러오지 못했습니다."); });
+    return () => { active = false; };
+  }, [filing,asOf]);
+
+  useEffect(() => {
+    if (!report) return;
+    const url = URL.createObjectURL(new Blob([report],{type:"text/markdown;charset=utf-8"}));
+    setDownload({url,report});
+    return () => URL.revokeObjectURL(url);
+  }, [report]);
+
+  async function save(outcome: CaseReviewNote["outcome"]) {
+    if (!scope || working) return;
+    setWorking(true);
+    try {
+      const note = await savePublicCaseRecord(localStorage,scope,outcome,memo,new Date().toISOString());
+      setNotes(readPublicCaseRecords(localStorage,scope));
+      setMemo(note.memo);
+      setStatus("이 브라우저에 검토를 기록했습니다.");
+    } catch {
+      setStatus("검토를 기록하지 못했습니다. 브라우저 저장 설정을 확인하세요.");
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  return <>
+    <details className="revision-report-preview">
+      <summary>선택한 접수의 원문</summary>
+      <ul>{filing.rows.map(row => <li key={row.key}><strong>{row.label}</strong><p>{row.source.excerpt}</p>
+        <div className="revision-filing-links">{caseRecordSources(filing,row).map(proof =>
+          <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>)}</div>
+      </li>)}</ul>
+    </details>
+    <div className="revision-record">
+      <label htmlFor={labelId}>검토 메모</label>
+      <textarea id={labelId} maxLength={1000} rows={3} value={memo} disabled={!scope || working} onChange={event => setMemo(event.target.value)}/>
+      <div className="revision-actions">
+        <button type="button" disabled={!scope || working} onClick={() => void save("confirmed")}>원문 대조 완료 기록</button>
+        <button type="button" className="secondary" disabled={!scope || working} onClick={() => void save("follow_up")}>추가 확인으로 기록</button>
+        {current && <span>{caseReviewOutcomes[current.outcome]} · {shownTime(current.savedAt)}</span>}
+      </div>
+      {status && <p role="status">{status}</p>}
+      {notes.some(note => note.id !== current?.id) && <details>
+        <summary>이전 검토 기록</summary>
+        <ul>{notes.filter(note => note.id !== current?.id).map(note => <li key={note.id}>{shownTime(note.savedAt)} ·
+          {note.fingerprint !== scope?.fingerprint && " 이전 근거 · "}{caseReviewOutcomes[note.outcome]}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
+      </details>}
+      {!!report && <details className="revision-report-preview">
+        <summary>공시 검토표 미리보기</summary>
+        {current?.memo && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 접수의 저장 메모 포함</label>}
+        {download?.report === report && <a className="secondary" href={download.url} download={`공시검토_${filing.receipt}_${asOf}.md`}
+          onClick={() => setStatus("검토표 다운로드를 요청했습니다.")}>공시 검토표 다운로드</a>}
+        <pre aria-label="공시 검토표 원문" tabIndex={0}>{report}</pre>
+      </details>}
+    </div>
+  </>;
+}
+
+export default function PublicCaseReview({receipts,asOf}: {receipts:string[];asOf:string}) {
+  const inputId = useId();
+  const [selected,setSelected] = useState("");
+  const choices = publicCaseRecordFilings(receipts,asOf);
+  const filing = choices.find(item => item.receipt === selected) ?? choices[0];
+  if (!filing) return null;
+  return <section className="change-notice-section" aria-label="담당자 공시 검토 기록">
+    <h3>공시 검토 기록</h3>
+    <label className="revision-select" htmlFor={inputId}>검토할 접수
+      <select id={inputId} value={filing.receipt} onChange={event => setSelected(event.target.value)}>
+        {choices.map(item => <option key={item.receipt} value={item.receipt}>{caseRecordLabel(item)}</option>)}
+      </select>
+    </label>
+    <p>조회 기준일 <time dateTime={asOf}>{asOf}</time> · 이 브라우저에 저장</p>
+    <SelectedFilingReview key={filing.receipt + ":" + asOf} filing={filing} asOf={asOf}/>
+  </section>;
+}

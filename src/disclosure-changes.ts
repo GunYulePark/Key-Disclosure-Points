@@ -11,7 +11,8 @@ import publicEvents from "./public-disclosure-events.json";
 import {publicEventRow} from "./public-event-sources";
 import type {ChatCompany} from "./disclosure-library";
 
-export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
+export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string;
+  alternative?: {label: string; url: string}; receipt?: string };
 type ChangeStep = { title: string; detail: string; evidence?: ChangeEvidence[] };
 type ChangeNotice = { date: string; publishedAt?: string; title: string; detail: string; evidence: ChangeEvidence[] };
 export type FilingComparison = {
@@ -58,7 +59,7 @@ function dividendEvidence(receipt: string, field: Parameters<typeof annualDivide
 function publicCaseEvidence(receipt: string, field: string, suffix = "") {
   const row = publicEventRow(receipt,field);
   return {text:row ? row.value + suffix : "미확인", evidence:row ? [{
-    ...row.source, location:`접수 ${receipt} · ${row.label}`, alternative:row.alternative,
+    ...row.source, receipt, location:`접수 ${receipt} · ${row.label}`, alternative:row.alternative,
   }] : []};
 }
 

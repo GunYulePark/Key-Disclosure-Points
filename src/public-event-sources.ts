@@ -49,6 +49,13 @@ export function publicEventDartSource(row: Row): ChatSource | undefined {
   return row.dartSource;
 }
 
+export function publicEventKindTime(filing: Filing) {
+  if (filing.primaryAuthority === "KIND") return filing.publishedAt;
+  const mirror = verifiedLinks.get(filing.receipt);
+  if (mirror?.company === filing.issuer && mirror.publishedOn === filing.publishedOn &&
+      filing.rows.some(row => publicEventKindSource(filing,row))) return mirror.kindPublishedAt;
+}
+
 export function publicEventRow(receipt: string, field: string) {
   const filing = byReceipt.get(receipt);
   const row = filing?.rows.find(item => item.key === field);

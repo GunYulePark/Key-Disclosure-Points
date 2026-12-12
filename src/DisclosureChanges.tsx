@@ -21,6 +21,7 @@ import "./disclosure-changes.css";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
 const FilingRevisionReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./FilingRevisionReview")) : null;
+const PublicCaseReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicCaseReview")) : null;
 
 const steps = [
   { label: "이슈", icon: CircleAlert },
@@ -301,6 +302,11 @@ export default function DisclosureChanges() {
           </li>)}
         </ul>
       </section>}
+
+      {PublicCaseReview && caseAsOf && timeline && timeline.length > 0 && <Suspense fallback={<p role="status">검토 기록을 여는 중입니다.</p>}>
+        <PublicCaseReview key={selected.id + caseAsOf} asOf={caseAsOf}
+          receipts={timeline.flatMap(entry => entry.evidence.flatMap(source => source.receipt ?? []))}/>
+      </Suspense>}
 
       {(comparisonVisible || !timeline) && <footer className="change-follow-up">
         <div><h3>담당자 확인</h3><p>{selected.followUp}</p></div>
