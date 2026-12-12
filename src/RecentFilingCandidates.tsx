@@ -8,7 +8,8 @@ type Source = "DART" | "KIND";
 type FilingCandidate = {company: Company; receipt: string; publishedOn: string; publishedAt?: string; title: string; category?: string};
 type CollectionRange = {start: string; through: string; checkedAt: string};
 type FilingCandidates = CollectionRange & {source: Source; candidates: FilingCandidate[]; checkedCompanies: Company[];
-  failures: Company[]; refreshFailure?: CollectionRange & {companies: Company[]}};
+  failures: Company[]; serviceNoticeCompanies: Company[];
+  refreshFailure?: CollectionRange & {companies: Company[]; serviceNoticeCompanies: Company[]}};
 const sourceConfig = {DART:{kind:"dart-review-candidates", receipt:"dartReceipt"}, KIND:{kind:"kind-review-candidates", receipt:"kindReceipt"}};
 
 const date = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -37,6 +38,7 @@ export function parseFilingCandidates(value: unknown, source: Source): FilingCan
   const {start, through} = range;
   const checkedCompanies = value.stats.map(row => row?.company);
   const failures = value.failures.map(row => row?.company);
+  const serviceNoticeCompanies = source === "KIND" ? value.failures.filter(row => row?.error === "kind_service_notice").map(row => row.company) : [];
   const statuses = [...checkedCompanies, ...failures];
   if (!statuses.length || !statuses.every(company) || new Set(statuses).size !== statuses.length) {
     throw new Error("invalid_filing_candidate_scope");
@@ -63,9 +65,14 @@ export function parseFilingCandidates(value: unknown, source: Source): FilingCan
     const attemptedRange = collectionRange(attempt);
     if (attemptedRange.checkedAt < range.checkedAt || attemptedRange.through < through ||
       attemptedRange.through === through && attemptedRange.start > start) throw new Error("invalid_filing_refresh_failure_scope");
-    refreshFailure = {...attemptedRange, companies: attempt.companies};
+    const noticeCompanies = attempt.serviceNoticeCompanies ?? [];
+    const failed = attempt.companies;
+    if (!Array.isArray(noticeCompanies) || noticeCompanies.length && source !== "KIND" ||
+        !noticeCompanies.every(issuer => failed.includes(issuer)) ||
+        new Set(noticeCompanies).size !== noticeCompanies.length) throw new Error("invalid_filing_service_notice_scope");
+    refreshFailure = {...attemptedRange, companies:failed, serviceNoticeCompanies:noticeCompanies};
   }
-  return {...range, source, candidates, checkedCompanies, failures, refreshFailure};
+  return {...range, source, candidates, checkedCompanies, failures, serviceNoticeCompanies, refreshFailure};
 }
 
 export function FilingCandidateList({list, location, revisions = []}: {
@@ -78,6 +85,7 @@ export function FilingCandidateList({list, location, revisions = []}: {
   const refresh = list.refreshFailure && (!location.asOf || list.refreshFailure.through <= location.asOf)
     ? list.refreshFailure : undefined;
   const failedCompanies = (refresh?.companies ?? list.failures).filter(inCompany);
+  const noticeCompanies = (refresh?.serviceNoticeCompanies ?? list.serviceNoticeCompanies).filter(inCompany);
   const coveredThrough = location.asOf && location.asOf < list.through ? location.asOf : list.through;
   const hasCoverage = list.checkedCompanies.some(inCompany);
   const missingScope = (Object.keys(revisionCompanyNames) as Company[]).some(issuer =>
@@ -97,6 +105,7 @@ export function FilingCandidateList({list, location, revisions = []}: {
       <time dateTime={refresh?.through ?? list.through}>{refresh?.through ?? list.through}</time>
       {" · 확인 시도 "}<time dateTime={refresh?.checkedAt ?? list.checkedAt}>{checkedTime.format(new Date(refresh?.checkedAt ?? list.checkedAt))}</time>
       {refresh && hasCoverage ? ". 마지막으로 확인한 목록을 표시합니다." : "."}</p>}
+    {noticeCompanies.length > 0 && <p>{noticeCompanies.map(issuer => revisionCompanyNames[issuer]).join("·")}의 조회가 거래소 서비스 안내 주소로 연결됐습니다.</p>}
     {missingScope && <p>선택한 회사 중 이 조회에서 확인하지 않은 회사가 있습니다.</p>}
     {afterCoverage && <p>마지막으로 확인한 목록이 조회 기준일까지의 공시를 포함하지 않습니다.</p>}
     {rows.length > 0 ? <ul>{rows.map(row => {
@@ -128,15 +137,31 @@ export default function RecentFilingCandidates({source, location, refresh, revis
   source: Source; location: RevisionReviewLocation; refresh: number; revisions?: readonly FilingRevision[];
 }) {
   const [list, setList] = useState<FilingCandidates>();
+  const [unavailable, setUnavailable] = useState<"missing" | "failed">();
   useEffect(() => {
     const control = new AbortController();
     const url = new URL(`./data/${sourceConfig[source].kind}.json`, document.baseURI);
     fetch(url, {signal: control.signal, cache: "no-store"}).then(async response => {
-      if (!response.ok) return;
+      if (!response.ok) {
+        if (!control.signal.aborted) setUnavailable(response.status === 404 ? "missing" : "failed");
+        return;
+      }
       const data = parseFilingCandidates(await response.json(), source);
-      if (!control.signal.aborted) setList(data);
-    }).catch(() => {});
+      if (!control.signal.aborted) {
+        setList(data);
+        setUnavailable(undefined);
+      }
+    }).catch(() => {
+      if (!control.signal.aborted) setUnavailable("failed");
+    });
     return () => control.abort();
   }, [refresh, source]);
-  return list ? <FilingCandidateList list={list} location={location} revisions={revisions}/> : null;
+  if (list) return <>
+    {unavailable && <p role="status">{source}의 새 저장 목록을 읽지 못했습니다. 앞서 읽은 목록을 표시합니다.</p>}
+    <FilingCandidateList list={list} location={location} revisions={revisions}/>
+  </>;
+  return unavailable ? <details className="revision-filing-candidates">
+    <summary>{source} 공시 후보 · {unavailable === "missing" ? "저장 목록 없음" : "목록 읽기 실패"}</summary>
+    <p><code>./scripts/resume-dev.ps1 -Action RefreshRecentFilings</code>로 공식 목록을 확인한 뒤 새로 고침을 누릅니다.</p>
+  </details> : null;
 }

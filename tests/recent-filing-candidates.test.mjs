@@ -28,16 +28,17 @@ const successful = {
 const refreshFailure = {start: "2026-12-06", through: "2026-12-12", checkedAt: "2026-12-12T09:23:50+09:00", companies: ["ckd"]};
 
 test("a scoped KIND outage retains the audited rows and marks their separate refresh attempt", () => {
-  const list = parseKindCandidates({...successful, refreshFailure});
+  const list = parseKindCandidates({...successful, refreshFailure:{...refreshFailure, serviceNoticeCompanies:["ckd"]}});
   const ckd = render(list, {company: "ckd"});
   assert.match(ckd, /공시 후보 \(1\) · 조회 실패/);
   assert.match(ckd, /20261211000885/);
   assert.match(ckd, /2026-12-12T06:41:06\+09:00/);
   assert.match(ckd, /2026-12-12T09:23:50\+09:00/);
   assert.match(ckd, /마지막으로 확인한 목록을 표시합니다/);
+  assert.match(ckd, /종근당의 조회가 거래소 서비스 안내 주소로 연결됐습니다/);
   const holdings = render(list, {company: "hold"});
   assert.match(holdings, /확인한 범위에서 찾은 검토 후보가 없습니다/);
-  assert.doesNotMatch(holdings, /조회 실패|20261211000885/);
+  assert.doesNotMatch(holdings, /조회 실패|20261211000885|서비스 안내/);
   assert.doesNotMatch(render(list, {company: "ckd", asOf: "2026-12-11"}), /조회 실패|09:23:50/);
   assert.doesNotMatch(render(parseKindCandidates(successful), {company: "ckd"}), /조회 실패/);
   assert.throws(() => parseKindCandidates({...successful, refreshFailure: {...refreshFailure, through: "2026-12-10"}}),

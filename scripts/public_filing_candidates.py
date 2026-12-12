@@ -40,6 +40,9 @@ def save_candidates(path, snapshot):
                              snapshot["through"] == current["through"] and snapshot["start"] <= current["start"])):
                     failure = {key: snapshot[key] for key in ("start", "through", "checkedAt")}
                     failure["companies"] = [row["company"] for row in snapshot["failures"]]
+                    notices = [row["company"] for row in snapshot["failures"] if row.get("error") == "kind_service_notice"]
+                    if snapshot["kind"] == "kind-review-candidates" and notices:
+                        failure["serviceNoticeCompanies"] = notices
                     write_json(path, {**current, "refreshFailure": failure})
                 return False
         write_json(path, snapshot)

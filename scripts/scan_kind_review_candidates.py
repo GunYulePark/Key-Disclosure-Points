@@ -7,7 +7,7 @@ from hashlib import sha256
 from math import ceil
 import re
 from urllib.error import URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
 
 from check_rag_parsing import local_path
@@ -26,6 +26,15 @@ COMPANY_LINK = re.compile(r"companysummary_open\('([0-9]{5})'\)")
 COUNT = re.compile(r"전체\s+([0-9,]+)\s*건")
 
 
+class KindRedirect(Redirect):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlsplit(newurl)
+        if (target.scheme == "https" and target.netloc == "upgrade-notice.krx.co.kr" and
+                target.path == "/failover/index.html"):
+            raise CollectionError("kind_service_notice")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def kind_page(company, first, last, page):
     name, _ = COMPANIES[company]
     form = {"method": "searchDetailsSub", "forward": "details_sub", "currentPageSize": PAGE_SIZE,
@@ -36,7 +45,7 @@ def kind_page(company, first, last, page):
                                "Referer": SEARCH + "?method=searchDetailsMain",
                                "X-Requested-With": "XMLHttpRequest"})
     try:
-        with build_opener(Redirect(HOST)).open(request, timeout=25) as response:
+        with build_opener(KindRedirect(HOST)).open(request, timeout=25) as response:
             validate_url(response.url, HOST)
             raw = response.read(2 * 1024 * 1024 + 1)
     except (URLError, OSError) as error:

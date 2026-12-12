@@ -9,10 +9,20 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError
 from scan_dart_review_candidates import scan as scan_dart
-from scan_kind_review_candidates import result_page, save_candidates
+from scan_kind_review_candidates import HOST, KindRedirect, result_page, save_candidates
 
 
 class KindCandidateTests(unittest.TestCase):
+    def test_recognizes_the_exchange_notice_without_following_that_redirect(self):
+        redirect = KindRedirect(HOST)
+        arguments = (None, None, 302, "", {})
+        with self.assertRaisesRegex(CollectionError, "kind_service_notice"):
+            redirect.redirect_request(*arguments, "https://upgrade-notice.krx.co.kr/failover/index.html")
+        with self.assertRaisesRegex(CollectionError, "official_url_rejected"):
+            redirect.redirect_request(*arguments, "https://upgrade-notice.krx.co.kr/another-path")
+        with self.assertRaisesRegex(CollectionError, "official_url_rejected"):
+            redirect.redirect_request(*arguments, "https://upgrade-notice.krx.co.kr.example/failover/index.html")
+
     @unittest.skipUnless(find_spec("lxml"), "requires lxml for exact list-row parsing")
     def test_list_row_requires_issuer_code_and_the_receipt_publication_day(self):
         raw = """<section class="scrarea type-00"><table><tbody><tr>
@@ -35,9 +45,11 @@ class KindCandidateTests(unittest.TestCase):
                     "checkedAt": "2026-12-12T08:00:00+09:00", "candidates": ["previous"],
                     "stats": [{"company": "ckd"}, {"company": "hold"}], "failures": []}
         incomplete = {**complete, "start": "2026-12-06", "checkedAt": "2026-12-12T09:00:00+09:00",
-                      "candidates": [], "stats": [{"company": "hold"}], "failures": [{"company": "ckd"}]}
+                      "candidates": [], "stats": [{"company": "hold"}],
+                      "failures": [{"company": "ckd", "error": "kind_service_notice"}]}
         failure = {key: incomplete[key] for key in ("start", "through", "checkedAt")}
         failure["companies"] = ["ckd"]
+        failure["serviceNoticeCompanies"] = ["ckd"]
         with TemporaryDirectory() as folder:
             path = Path(folder) / "snapshot.json"
             self.assertTrue(save_candidates(path, complete))

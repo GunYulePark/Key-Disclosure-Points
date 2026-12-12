@@ -4,7 +4,9 @@ param(
     [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','Pages','Intake')]
     [string]$Action = 'Status',
     [switch]$Sync,
-    [string]$Through
+    [string]$Through,
+    [ValidateRange(1024,65535)]
+    [int]$Port = 4175
 )
 
 $ErrorActionPreference = 'Stop'
@@ -146,6 +148,9 @@ try {
     if ($Through -and ($Action -notin @('RefreshRecentFilings','RefreshRevisions','RefreshFormReview') -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
         throw '-Through takes an ISO calendar date on -Action RefreshRecentFilings, RefreshRevisions or RefreshFormReview.'
     }
+    if ($PSBoundParameters.ContainsKey('Port') -and $Action -ne 'Pages') {
+        throw '-Port selects a loopback preview port on -Action Pages.'
+    }
 
     switch ($Action) {
         'Status' {
@@ -216,7 +221,7 @@ try {
         }
         'Pages' {
             Invoke-DevCommand npm.cmd @('run','build','--','--dev-preview')
-            Invoke-DevCommand npm.cmd @('run','preview','--','--dev-preview')
+            Invoke-DevCommand npm.cmd @('run','preview','--','--dev-preview',"--port=$Port")
         }
         'Intake' {
             Import-DevelopmentConnection

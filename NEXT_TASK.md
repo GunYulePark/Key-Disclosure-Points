@@ -34,6 +34,8 @@
 
 `./scripts/resume-dev.ps1 -Action RefreshRecentFilings`로 세 회사의 최근 7일 DART·KIND 후보를 각각 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)에서 **새로 고침**을 누른다. 둘 중 하나가 실패하면 그 기관 이름이 출력된다. 화면에서 마지막 성공 목록과 최근 실패를 구분한다. 12월 11일 종근당 DART 후보를 열어 결산배당 사전 안내와 주총 의결권 기준일의 원문 행을 각각 확인한다. 특정 확인일을 재현하려면 `-Through 2026-12-12`를 붙인다.
 
+이 문서의 개발판 링크를 같은 주소에서 확인하려면 `./scripts/resume-dev.ps1 -Action Pages -Port 4188`로 실행한다. Windows 브라우저에서 실제 메모 저장을 확인할 때는 개발판 서버를 실행 중인 이 PC에서 해당 주소를 연다.
+
 [경보제약 조회공시 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20240729800789?company=kb), [홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold), [종근당 전자투표 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20230221002580?company=ckd)에서 검증된 행의 DART와 KIND 두 원문을 열 수 있다. [회귀 평가 입력](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 회사 필터를 종근당으로 두고 `2026-12-11 기준 CKD Bio 2025년 결산 배당기준일`을 입력하면 해당 계열사의 원문 근거를 미확인으로 답한다. 같은 조건의 `CKD Pharm 2025년 결산 배당기준일`에서는 종근당의 실제 공시가 열린다.
