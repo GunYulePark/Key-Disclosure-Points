@@ -12,6 +12,12 @@ METRICS = {
     "Pretax": ("법인세차감전순이익", r"법인세비용차감전(?:계속사업이익|순이익)(?:\(손실\))?"),
     "NetIncome": ("당기순이익", r"당기순이익(?:\(손실\))?"),
 }
+EXPENSES = {
+    "CostOfSales": "매출원가",
+    "SellingAndAdmin": "판매비와관리비",
+    "ResearchExpenses": "경상연구개발비",
+    "IncomeTax": "법인세비용",
+}
 WON = re.compile(r"(?:-?(?:\d{1,3}(?:,\d{3})+|\d+)|\((?:\d{1,3}(?:,\d{3})+|\d+)\))$")
 
 
@@ -78,7 +84,7 @@ def audited_notice_fields(root, period_end):
     return fields
 
 
-def business_income_fields(root, period_end, scope):
+def business_income_fields(root, period_end, scope, with_costs=False):
     end = date.fromisoformat(period_end)
     if (end.month, end.day) != (12, 31) or scope not in {"separate", "consolidated"}:
         raise ValueError("business_income_scope_invalid")
@@ -121,4 +127,11 @@ def business_income_fields(root, period_end, scope):
                 raise ValueError("business_net_income_preceding_row_unverified")
             anchor[0] = previous_cells[0]
         fields[scope + key] = field(node, f"{label} {metric} 당기·전기", anchor, [1, 2])
+    if with_costs:
+        if scope != "consolidated":
+            raise ValueError("business_expense_scope_invalid")
+        for key, metric in EXPENSES.items():
+            node, cells = one(rows, lambda values: len(values) == 4 and values[0] == metric and all(
+                WON.fullmatch(value) for value in values[1:]), "business_expense_row_unverified: " + key)
+            fields[scope + key] = field(node, f"{label} {metric} 당기·전기", list(cells[:2]), [1, 2])
     return fields

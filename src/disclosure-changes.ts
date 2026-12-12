@@ -6,6 +6,7 @@ import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided
 import {treasuryRatioOriginals} from "./treasury-ratio";
 import {compensationRules} from "./compensation-review";
 import {annualDividendRow, dividendRowUrl} from "./dividend-review";
+import publicEvents from "./public-disclosure-events.json";
 import type {ChatCompany} from "./disclosure-library";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string; alternative?: {label: string; url: string} };
@@ -45,6 +46,25 @@ function dividendEvidence(receipt: string, field: Parameters<typeof annualDivide
   const row = annualDividendRow(receipt, field);
   return row?.excerpt ? [evidence(row.label, location, row.excerpt, row.url)] : [];
 }
+
+function annualAmendmentRow(receipt: string, field: string) {
+  const row = publicEvents.filings.find(filing => filing.receipt === receipt)?.rows.find(item => item.key === field);
+  return {amount:row?.value.split(" · ",1)[0], evidence:row ? [{...row.source,location:`접수 ${receipt} · ${row.label}`}] : []};
+}
+
+const annualAmendmentInitial = "20250318001450";
+const annualAmendmentCorrected = "20250325000403";
+const ckdAnnualAmendment: FilingComparison = {
+  editions:["3월 18일 최초본", "3월 25일 기재정정"],
+  rows:[["매출원가","consolidatedCostOfSales"],["판매비와관리비","consolidatedSellingAndAdmin"],
+    ["경상연구개발비","consolidatedResearchExpenses"],["법인세비용","consolidatedIncomeTax"],
+    ["당기순이익","consolidatedNetIncome"]].map(([label,field]) => {
+    const before = annualAmendmentRow(annualAmendmentInitial,field);
+    const after = annualAmendmentRow(annualAmendmentCorrected,field);
+    return {label,before:{text:before.amount ? before.amount + "원" : "미확인",evidence:before.evidence},
+      after:{text:after.amount ? after.amount + "원" : "미확인",evidence:after.evidence}};
+  }),
+};
 
 const ckdDividendChangeNotice = dividendEvidence("20261211801260", "priorNotice", "2. 주요내용 · 배당기준일 관련 유의사항");
 const ckdDividendConfirmationDate = dividendEvidence("20261211801260", "noticeConfirmationDate", "3. 결정(확인)일자");
@@ -672,6 +692,28 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "소집공고와 주총 결과의 안건 번호와 제목을 먼저 맞춘다. 표기가 다르면 의사록과 제출 이력을 대조해 정정 필요 여부를 판단한다.",
     detailHref: "#chat",
+  },
+  {
+    id: "ckd-annual-amendment",
+    companies:["ckd"],
+    topic:"종근당 연결 손익계산서 정정",
+    company:"종근당 · 2024년 결산",
+    title:"연결 손익계산서의 금액 부호와 괄호가 달라진 정정",
+    status:"최초·정정 원문 대조",
+    event:true,
+    reviewReceipt:annualAmendmentCorrected,
+    comparison:ckdAnnualAmendment,
+    stepLabels:["확인 계기","정정신고","최초 본문","정정 본문"],
+    steps:[
+      {title:"2024년 결산의 당기 열 대조",detail:"같은 연결 손익계산서의 당기 금액을 두 판본에서 대조했다. 매출원가·판매비와관리비·경상연구개발비·법인세비용의 괄호 표기가 달랐다. 당기순이익 행의 금액은 같았다."},
+      {title:"정정신고에 적힌 연결·별도 수정 범위",detail:"주1은 연결 손익계산서·자본변동표·주석, 주2는 별도 자본변동표·주석의 범위를 기재했다.",
+        evidence:[...annualAmendmentRow(annualAmendmentCorrected,"revisionScopeConsolidated").evidence,
+          ...annualAmendmentRow(annualAmendmentCorrected,"revisionScopeSeparate").evidence]},
+      {title:"3월 18일 최초 제출",detail:"DART 최초본 연결 손익계산서의 매출원가·판관비·경상연구개발비는 당기 열에 괄호 없이 표시됐다."},
+      {title:"3월 25일 기재정정",detail:"같은 행의 금액에 괄호가 붙었다. 법인세비용의 당기 금액에서는 괄호가 빠졌다."},
+    ],
+    followUp:"공시를 작성할 때 결산기·연결 범위·당기 열의 부호를 함께 대조한다. 표기가 달라진 구체적 원인은 확인되는 근거가 확보되면 기록한다.",
+    detailHref:"#chat",
   },
   {
     id: "kb-annual-audit",

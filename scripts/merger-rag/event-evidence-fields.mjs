@@ -71,8 +71,9 @@ function annualComparisonPlan(filings, lookup) {
   const ids = filings.flatMap(filing => {
     const basis = annualComparisonBasis(lookup,filing.issuer,filings.filter(row => row.periodEnd === filing.periodEnd));
     if (compare && (filing.role === 'audit' || filing.role === 'business') && !basis) return [];
-    return eventAnswerRows(filing,lookup,basis).filter(row => /(?:sales|profit|income|pretax|opinion)$/iu.test(row.key) ||
-      row.key === 'auditReceived' || row.key === 'approvalNotice' || /단위/u.test(lookup.text) && /unit$/iu.test(row.key))
+    return eventAnswerRows(filing,lookup,basis).filter(row => /(?:sales|profit|income|pretax|opinion|sellingandadmin|researchexpenses|incometax)$/iu.test(row.key) ||
+      row.key.startsWith('revisionScope') || row.key === 'auditReceived' || row.key === 'approvalNotice' ||
+      /단위/u.test(lookup.text) && /unit$/iu.test(row.key))
       .map(row => filing.receipt + ':' + row.key);
   });
   const unavailable = [...(compare && !filings.some(filing => filing.role === 'audit') ? ['audit_notice'] : []),

@@ -304,6 +304,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
       </li>)}</ul>
     </details>}
     {conflicts && <p><a href="#changes-treasury-holdings">이 정정본의 자기주식 공시서식과 작성 배경</a></p>}
+    {item.receipt === "20250325000403" && <p><a href="#changes-ckd-annual-amendment">연결 손익계산서의 최초·정정 원문과 달라진 부호 보기</a></p>}
   </>;
 }
 

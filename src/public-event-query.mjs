@@ -28,18 +28,34 @@ export const isPublicEventAmendment = receipt => byReceipt.get(receipt)?.edition
 const quarterEnds = {'1분기':'03-31','2분기':'06-30','3분기':'09-30','4분기':'12-31',
   '반기':'06-30','상반기':'06-30','사업보고서':'12-31','연간':'12-31','결산':'12-31'};
 const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/영업\s*이익/u],
-  ['pretax',/법인세|세전/u],['netIncome',/순이익|순손익|순익/u]];
+  ['pretax',/법인세\s*비용\s*차감\s*전|세전/u],['netIncome',/순이익|순손익|순익/u]];
+const expensePatterns = [['CostOfSales','매출원가',/매출\s*원가/u],['SellingAndAdmin','판매비와관리비',/판매비\s*(?:와|및)\s*관리비|판관비/u],
+  ['ResearchExpenses','경상연구개발비',/경상\s*연구\s*개발비/u],['IncomeTax','법인세비용',/법인세\s*비용(?!\s*차감\s*전)/u]];
 
-export function annualIncomeMeasures(text) {
+export function annualExpenseMeasures(text) {
+  return expensePatterns.filter(([, ,pattern]) => pattern.test(text)).map(([key,label]) => ({key,label}));
+}
+
+export function annualIncomeMeasures(text, fallback = true) {
   const core = text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조');
-  const specified = incomeMeasurePatterns.filter(([,pattern]) => pattern.test(core)).map(([key]) => key);
-  return specified.length ? specified : /감사\s*의견/u.test(text) ? [] : ['sales','profit','netIncome'];
+  const specified = incomeMeasurePatterns.filter(([,pattern]) => pattern.test(core.replace(/매출\s*원가/gu,''))).map(([key]) => key);
+  return specified.length ? specified : !fallback || /감사\s*의견/u.test(text) ? [] : ['sales','profit','netIncome'];
+}
+
+export function asksForFinancialRevisionNotes(text) {
+  return /정정\s*(?:표|신고).{0,25}(?:주\s*[12]|변경\s*범위)|주\s*[12](?:[·,ㆍ ]+주\s*[12])?.{0,14}(?:변경\s*범위|정정\s*항목)/u.test(text);
+}
+
+export function comparesAnnualBusinessEditions(text) {
+  return /정정\s*전\s*(?:[·/→-]|과|및)?\s*후/u.test(text) ||
+    /최초(?:\s*본|\s*사업\s*보고서|\s*제출)?.{0,18}정정/u.test(text) && /비교|각각|나란히|바뀌/u.test(text);
 }
 
 function annualLookupMode(text, exact) {
   const compare = /감사\s*전\s*(?:[·/→-]\s*)?후|감사\s*전.{0,10}감사\s*후/u.test(text);
   const business = /사업\s*보고서/u.test(text);
-  if (!/매출|영업\s*(?:이익|수익)|순이익|순익|순손익|손익계산서|감사\s*의견|실적/u.test(text) && !compare) return;
+  if (!/매출|영업\s*(?:이익|수익)|순이익|순익|순손익|손익계산서|감사\s*의견|실적/u.test(text) && !compare &&
+      !annualExpenseMeasures(text).length && !asksForFinancialRevisionNotes(text)) return;
   if (exact.some(filing => filing?.role === 'audit' || filing?.role === 'business')) {
     return business && exact.every(filing => filing?.role !== 'audit') ? 'business' : 'audit';
   }
@@ -89,9 +105,12 @@ export function eventAnswerRows(filing, {text, topic}, requestedBasis = requeste
   }
   if (topic === 'annual_result_change') {
     if (filing.role === 'audit' || filing.role === 'business') {
+      if (asksForFinancialRevisionNotes(text)) return filing.rows.filter(row => row.key.startsWith('revisionScope'));
       const scopes = requestedBasis === '별도' ? ['separate'] : requestedBasis === '연결' ? ['consolidated'] : ['separate','consolidated'];
+      const expenses = annualExpenseMeasures(text);
       for (const scope of scopes) {
-        for (const key of annualIncomeMeasures(text)) keys.add(scope + key[0].toUpperCase() + key.slice(1));
+        for (const key of annualIncomeMeasures(text,!expenses.length)) keys.add(scope + key[0].toUpperCase() + key.slice(1));
+        for (const {key} of expenses) keys.add(scope + key);
         if (/감사\s*의견/u.test(text)) keys.add(scope + 'Opinion');
         if (/단위/u.test(text)) keys.add(scope + 'Unit');
       }
@@ -118,7 +137,7 @@ export function eventStatementBasis(filing) {
 }
 
 export function requestedStatementBasis(text) {
-  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|실적|잠정|매출|영업\s*(?:이익|수익)|(?:당기\s*)?순(?:이익|손익|익)|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
+  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|실적|잠정|매출|영업\s*(?:이익|수익)|(?:당기\s*)?순(?:이익|손익|익)|판매비|판관비|경상연구개발비|법인세비용|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
     .map(word => word === '개별' ? '별도' : word))];
   return basis.length === 1 && !/(?:별도|개별|연결)\s*(?:기준\s*)?(?:인지|여부|맞는지)/u.test(text) ? basis[0] : undefined;
 }
@@ -165,12 +184,13 @@ function annualVersions(candidates, lookup, receipts, years, periods) {
     filings = filings.filter(filing => !candidates.some(other => other.issuer === filing.issuer &&
       other.subject === filing.subject && other.periodEnd > filing.periodEnd));
   }
-  const initial = /최초\s*본|최초\s*(?:제출|공시)|정정\s*전/u.test(text);
-  const amended = /정정\s*본|정정된\s*사업\s*보고서|기재\s*정정/u.test(text);
-  if (initial !== amended) filings = filings.filter(filing => filing.role !== 'business' ||
+  const compareVersions = comparesAnnualBusinessEditions(text);
+  const initial = /최초\s*본|최초\s*(?:제출|공시|사업\s*보고서)|정정\s*전/u.test(text);
+  const amended = /정정\s*본|정정된\s*사업\s*보고서|기재\s*정정|정정\s*(?:표|신고)/u.test(text);
+  if (!compareVersions && initial !== amended) filings = filings.filter(filing => filing.role !== 'business' ||
     (initial ? filing.edition !== 'amended' : filing.edition === 'amended'));
   if (!filings.length) return {state:'no_evidence',filings};
-  if (!(initial && amended && /비교|각각|나란히/u.test(text))) {
+  if (!compareVersions) {
     const businesses = filings.filter(filing => filing.role === 'business');
     const sameReport = (a,b) => a.issuer === b.issuer && a.periodEnd === b.periodEnd;
     if (latest) filings = filings.filter(filing => filing.role !== 'business' || !businesses.some(other =>

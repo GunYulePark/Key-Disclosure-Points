@@ -282,7 +282,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 if method == "notice" and filing.get("role") == "audit":
                     declared = audited_notice_fields(root, filing["periodEnd"])
                 elif filing.get("role") == "business" and {"separate": "4. 재무제표", "consolidated": "2. 연결재무제표"}.get(method) == lineage[url]:
-                    declared = business_income_fields(root, filing["periodEnd"], method)
+                    declared = business_income_fields(root, filing["periodEnd"], method, with_costs=section.get("businessExpenseRows", False))
                 else:
                     raise ValueError("audited_financial_division_unverified: " + receipt)
             for key, field in declared.items():

@@ -10,7 +10,10 @@ export const publicEventTopics: Record<Topic, {title:string; match:RegExp; conte
 export function isPublicEventAmendment(receipt:string): boolean;
 export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
-export function annualIncomeMeasures(text:string): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
+export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
+export function annualExpenseMeasures(text:string): {key:string;label:string}[];
+export function asksForFinancialRevisionNotes(text:string): boolean;
+export function comparesAnnualBusinessEditions(text:string): boolean;
 export function requestedStatementBasis(text:string): '별도' | '연결' | undefined;
 export function eventStatementBasis(filing?:Filing): '별도' | '연결' | undefined;
 export function annualComparisonBasis(lookup:Lookup, issuer:string, filings:Filing[]): '별도' | '연결' | undefined;

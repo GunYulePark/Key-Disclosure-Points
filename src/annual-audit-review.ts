@@ -1,5 +1,6 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {annualComparisonBasis, annualIncomeMeasures, eventAnswerRows, publicEventLookup,
+import {annualComparisonBasis, annualExpenseMeasures, annualIncomeMeasures, asksForFinancialRevisionNotes,
+  comparesAnnualBusinessEditions, eventAnswerRows, publicEventLookup,
   type eventFilingScope} from "./public-event-query.mjs";
 import {compareAnnualAmounts, sameFiledWon} from "./filing-financial-comparison";
 import {verifiedAnnualApproval} from "./dividend-review";
@@ -20,18 +21,25 @@ const companyName = (issuer: string) => disclosureCompanyNames[issuer as ChatCom
 
 function formatAmount(issuer: string, filing: Filing, row: AmountRow): ChatDetail {
   const role = filing.role === "audit" || filing.role === "business" ? filing.role : "notice";
-  const monetary = /^(?:separate|consolidated)?(?:[Ss]ales|[Pp]rofit|[Pp]retax|[Nn]etIncome)$/u.test(row.key);
+  const monetary = /^(?:separate|consolidated)?(?:[Ss]ales|[Pp]rofit|[Pp]retax|[Nn]etIncome|CostOfSales|SellingAndAdmin|ResearchExpenses|IncomeTax)$/u.test(row.key);
   const [amount,prior] = row.value.split(" · ");
   const unit = role === "notice" ? "천원" : "원";
-  return {label:`${companyName(issuer)} · ${editions[role]} · ${row.label}`,source:row.source,
-    text:monetary ? `${amount}${unit} · 직전 ${prior}${unit}` : row.value};
+  const edition = filing.edition === "amended" ? "정정본" : filing.edition === "original" ? "최초본" : editions[role];
+  const note = row.key === "revisionScopeSeparate" ? "별도 자본변동표와 재무제표 주석의 수정 범위를 기재했습니다."
+    : row.key === "revisionScopeConsolidated" ? "연결 손익계산서, 연결 자본변동표와 연결재무제표 주석의 수정 범위를 기재했습니다."
+    : undefined;
+  return {label:`${companyName(issuer)} · ${edition} · ${row.label}`,source:row.source,
+    text:monetary ? `${amount}${unit} · 직전 ${prior}${unit}` : note ?? row.value};
 }
 
 export function annualAuditDetails(lookup: Lookup, selection: Selection, companies: ChatCompany[], receipts: string[], asOf: string) {
   const {filings, basisMismatches = [], supplementary = [], requestedBasis} = selection;
   const compare = lookup.annualMode === "compare" || lookup.annualMode === "compare_business";
+  const editComparison = lookup.annualMode === "business" && !receipts.length && comparesAnnualBusinessEditions(lookup.text);
+  const revisionNotes = asksForFinancialRevisionNotes(lookup.text);
   const rows: ChatDetail[] = [];
-  const measures = annualIncomeMeasures(lookup.text);
+  const expenses = annualExpenseMeasures(lookup.text);
+  const measures = annualIncomeMeasures(lookup.text,!expenses.length);
   const checked = [...filings,...basisMismatches];
   const selectedIssuers = [...new Set([...companies,...checked.map(filing => filing.issuer)])];
   const scopes = selectedIssuers.flatMap(issuer => {
@@ -48,13 +56,41 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
     const basis = annualComparisonBasis(lookup,issuer,found);
     const financialScope = basisKey(basis);
     if (!compare) {
+      const verifiedRows: AmountRow[] = [];
       for (const filing of found) {
         const role = filing.role === "business" ? "business" : "audit";
         rows.push({label:`${companyName(issuer)} · ${editions[role]}`,text:`${filing.periodEnd?.slice(0,4)}년 결산 · ${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}` +
           (filing.edition === "amended" ? " · 기재정정" : filing.edition === "original" ? " · 최초 제출" : "")});
-        rows.push(...eventAnswerRows(filing,lookup).map(row => formatAmount(issuer,filing,row)));
+        const evidence = eventAnswerRows(filing,lookup);
+        verifiedRows.push(...evidence);
+        rows.push(...evidence.map(row => formatAmount(issuer,filing,row)));
       }
       if (excluded.length) rows.push({label:`${companyName(issuer)} · 재무제표 범위`,text:`요청한 ${requestedBasis} 수치는 미확인입니다.`});
+      for (const {label} of expenses.filter(({key}) => !verifiedRows.some(row => row.key.endsWith(key)))) {
+        rows.push({label,text:`${basis ? basis + " " : ""}${label}의 원문 행은 미확인입니다.`});
+      }
+      if (revisionNotes && !verifiedRows.some(row => row.key.startsWith("revisionScope"))) {
+        rows.push({label:"정정신고 변경 범위",text:"조회 범위에서 정정신고의 변경 범위 원문은 미확인입니다."});
+      }
+      if (editComparison) {
+        const prior = found.find(filing => filing.edition === "original");
+        const amended = found.find(filing => filing.edition === "amended");
+        const label = `${companyName(issuer)} ${period?.slice(0,4)}년 결산 · 사업보고서 대조`;
+        if (!amended) rows.push({label,text:"조회 범위에서 정정본의 원문은 미확인입니다."});
+        if (prior && amended) {
+          const earlier = eventAnswerRows(prior,lookup);
+          const later = eventAnswerRows(amended,lookup);
+          for (const afterRow of later) {
+            const beforeRow = earlier.find(row => row.key === afterRow.key);
+            if (beforeRow && sameFiledWon(current(beforeRow),current(afterRow))) {
+              rows.push({label:afterRow.label,text:"최초본과 정정본의 원문 당기 금액이 일치합니다."});
+            }
+          }
+          if (expenses.length && /왜|이유|원인/u.test(lookup.text)) {
+            rows.push({label,text:"두 공시의 표기는 확인했습니다. 표기가 달라진 구체적 원인은 미확인입니다."});
+          }
+        }
+      }
       continue;
     }
     const business = found.find(filing => filing.role === "business");
