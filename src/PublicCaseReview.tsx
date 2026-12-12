@@ -1,16 +1,17 @@
 import {useEffect, useId, useState} from "react";
-import {caseRecordLabel, caseRecordSources, caseReviewOutcomes, publicCaseRecordFilings, publicCaseRecordReport,
-  publicCaseRecordScope, readPublicCaseRecords, savePublicCaseRecord,
+import {caseRecordLabel, caseRecordSources, caseReviewOutcomes, earlierPublicCaseRecords, publicCaseRecordFilings, publicCaseRecordReport,
+  publicCaseRecordScope, publicCaseReviewHref, readPublicCaseRecords, savePublicCaseRecord,
   type CaseReviewNote, type CaseReviewScope, type EventFiling} from "./public-case-record";
 import "./filing-revision-review.css";
 
 const koreanTime = new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"});
 const shownTime = (time:string) => koreanTime.format(new Date(time));
 
-function SelectedFilingReview({filing,asOf}: {filing:EventFiling;asOf:string}) {
+function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:string;route:string}) {
   const labelId = useId();
   const [scope,setScope] = useState<CaseReviewScope>();
   const [notes,setNotes] = useState<CaseReviewNote[]>([]);
+  const [earlier,setEarlier] = useState<CaseReviewNote[]>([]);
   const [memo,setMemo] = useState("");
   const [status,setStatus] = useState("");
   const [includeMemo,setIncludeMemo] = useState(false);
@@ -25,11 +26,23 @@ function SelectedFilingReview({filing,asOf}: {filing:EventFiling;asOf:string}) {
       if (!active) return;
       const found = readPublicCaseRecords(localStorage,scoped);
       setNotes(found);
+      setEarlier(earlierPublicCaseRecords(localStorage,scoped));
       setMemo(found.find(note => note.fingerprint === scoped.fingerprint)?.memo ?? "");
       setScope(scoped);
     }).catch(() => { if (active) setStatus("이 브라우저에서 검토 기록을 불러오지 못했습니다."); });
     return () => { active = false; };
   }, [filing,asOf]);
+
+  useEffect(() => {
+    if (!scope) return;
+    function sync(event: StorageEvent) {
+      if (!scope || event.storageArea !== localStorage) return;
+      setNotes(readPublicCaseRecords(localStorage,scope));
+      setEarlier(earlierPublicCaseRecords(localStorage,scope));
+    }
+    window.addEventListener("storage",sync);
+    return () => window.removeEventListener("storage",sync);
+  }, [scope]);
 
   useEffect(() => {
     if (!report) return;
@@ -75,6 +88,13 @@ function SelectedFilingReview({filing,asOf}: {filing:EventFiling;asOf:string}) {
         <ul>{notes.filter(note => note.id !== current?.id).map(note => <li key={note.id}>{shownTime(note.savedAt)} ·
           {note.fingerprint !== scope?.fingerprint && " 이전 근거 · "}{caseReviewOutcomes[note.outcome]}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
       </details>}
+      {earlier.length > 0 && <details>
+        <summary>같은 접수의 이전 조회일 기록</summary>
+        <ul>{earlier.map(note => <li key={note.asOf}>
+          <a href={publicCaseReviewHref(route,note.asOf,filing.receipt)}><time dateTime={note.asOf}>{note.asOf}</time> 검토 열기</a>
+          {` · ${caseReviewOutcomes[note.outcome]}`}{note.fingerprint !== scope?.fingerprint && " · 이전 원문 근거"}
+        </li>)}</ul>
+      </details>}
       {!!report && <details className="revision-report-preview">
         <summary>공시 검토표 미리보기</summary>
         {current?.memo && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 접수의 저장 메모 포함</label>}
@@ -86,20 +106,23 @@ function SelectedFilingReview({filing,asOf}: {filing:EventFiling;asOf:string}) {
   </>;
 }
 
-export default function PublicCaseReview({receipts,asOf}: {receipts:string[];asOf:string}) {
+export default function PublicCaseReview({receipts,asOf,route,receipt}: {receipts:string[];asOf:string;route:string;receipt?:string}) {
   const inputId = useId();
-  const [selected,setSelected] = useState("");
   const choices = publicCaseRecordFilings(receipts,asOf);
-  const filing = choices.find(item => item.receipt === selected) ?? choices[0];
-  if (!filing) return null;
+  const filing = receipt ? choices.find(item => item.receipt === receipt) : choices[0];
+  if (!filing && !receipt) return null;
   return <section className="change-notice-section" aria-label="담당자 공시 검토 기록">
     <h3>공시 검토 기록</h3>
-    <label className="revision-select" htmlFor={inputId}>검토할 접수
-      <select id={inputId} value={filing.receipt} onChange={event => setSelected(event.target.value)}>
+    {choices.length > 0 && <label className="revision-select" htmlFor={inputId}>검토할 접수
+      <select id={inputId} value={filing?.receipt ?? ""} onChange={event => {
+        window.location.hash = publicCaseReviewHref(route,asOf,event.target.value);
+      }}>
+        {!filing && <option value="" disabled>공개된 접수를 선택하세요</option>}
         {choices.map(item => <option key={item.receipt} value={item.receipt}>{caseRecordLabel(item)}</option>)}
       </select>
-    </label>
+    </label>}
     <p>조회 기준일 <time dateTime={asOf}>{asOf}</time> · 이 브라우저에 저장</p>
-    <SelectedFilingReview key={filing.receipt + ":" + asOf} filing={filing} asOf={asOf}/>
+    {filing ? <SelectedFilingReview key={filing.receipt + ":" + asOf} filing={filing} asOf={asOf} route={route}/>
+      : <p role="status">조회 범위에서 지정 접수 {receipt}의 원문은 미확인입니다.</p>}
   </section>;
 }

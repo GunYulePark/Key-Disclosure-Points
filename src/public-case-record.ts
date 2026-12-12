@@ -8,6 +8,7 @@ export type EventFiling = (typeof manifest.filings)[number];
 const byReceipt = new Map(manifest.filings.map(filing => [filing.receipt,filing]));
 const recordPrefix = "kdp.public-case-review.v1.";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
+const receiptPattern = /^\d{14}$/u;
 const digestPattern = /^[a-f0-9]{64}$/u;
 const idPattern = /^[a-f0-9-]{36}$/u;
 
@@ -22,6 +23,22 @@ function validTime(value: unknown): value is string {
 
 function validDate(value: string) {
   return datePattern.test(value) && validTime(value + "T00:00:00.000Z");
+}
+
+export function publicCaseReviewLocation(query: string | undefined) {
+  const params = new URLSearchParams(query);
+  const asOf = params.get("asOf") ?? manifest.checkedThrough;
+  const receipt = params.get("receipt") ?? undefined;
+  if ([...params.keys()].some(key => key !== "asOf" && key !== "receipt") || params.getAll("asOf").length > 1 ||
+      params.getAll("receipt").length > 1 || !validDate(asOf) || asOf > manifest.checkedThrough ||
+      receipt !== undefined && !receiptPattern.test(receipt)) return null;
+  return {asOf,receipt};
+}
+
+export function publicCaseReviewHref(route: string, asOf: string, receipt?: string) {
+  const params = new URLSearchParams({asOf});
+  if (receipt) params.set("receipt",receipt);
+  return `${route}?${params}`;
 }
 
 export function publicCaseRecordFilings(receipts: string[], asOf: string) {
@@ -64,16 +81,18 @@ function scopePrefix(scope: CaseReviewScope) {
   return recordPrefix + scope.receipt + "." + scope.asOf + ".";
 }
 
-export function readPublicCaseRecords(storage: Pick<Storage,"length" | "key" | "getItem">, scope: CaseReviewScope) {
-  const prefix = scopePrefix(scope);
+type RecordReader = Pick<Storage,"length" | "key" | "getItem">;
+function readFilingRecords(storage: RecordReader, receipt: string) {
+  const prefix = recordPrefix + receipt + ".";
   const notes: CaseReviewNote[] = [];
   for (let index = 0; index < storage.length; index++) {
     const key = storage.key(index);
     if (!key?.startsWith(prefix)) continue;
     try {
       const note = JSON.parse(storage.getItem(key) ?? "null") as Partial<CaseReviewNote> | null;
-      if (note?.receipt !== scope.receipt || note.asOf !== scope.asOf || typeof note.id !== "string" || !idPattern.test(note.id) ||
-          typeof note.fingerprint !== "string" || !digestPattern.test(note.fingerprint) || key !== prefix + note.fingerprint + "." + note.id ||
+      if (note?.receipt !== receipt || typeof note.asOf !== "string" || !publicCaseRecordFilings([receipt],note.asOf).length ||
+          typeof note.id !== "string" || !idPattern.test(note.id) || typeof note.fingerprint !== "string" ||
+          !digestPattern.test(note.fingerprint) || key !== prefix + note.asOf + "." + note.fingerprint + "." + note.id ||
           typeof note.outcome !== "string" || !Object.hasOwn(caseReviewOutcomes,note.outcome) ||
           typeof note.memo !== "string" || note.memo.length > 1000 || !validTime(note.savedAt)) continue;
       notes.push(note as CaseReviewNote);
@@ -82,6 +101,15 @@ export function readPublicCaseRecords(storage: Pick<Storage,"length" | "key" | "
     }
   }
   return notes.sort((a,b) => b.savedAt.localeCompare(a.savedAt));
+}
+
+export function readPublicCaseRecords(storage: RecordReader, scope: CaseReviewScope) {
+  return readFilingRecords(storage,scope.receipt).filter(note => note.asOf === scope.asOf);
+}
+
+export function earlierPublicCaseRecords(storage: RecordReader, scope: CaseReviewScope) {
+  const prior = readFilingRecords(storage,scope.receipt).filter(note => note.asOf < scope.asOf);
+  return [...new Map(prior.reverse().map(note => [note.asOf,note])).values()].sort((a,b) => b.asOf.localeCompare(a.asOf));
 }
 
 export async function savePublicCaseRecord(storage: Pick<Storage,"setItem">, scope: CaseReviewScope, outcome: Outcome, memo: string, savedAt: string) {

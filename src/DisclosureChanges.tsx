@@ -11,6 +11,7 @@ import CompensationReview from "./CompensationReview";
 import KyongboAnnualAuditCase, {annualAuditCheckedThrough, completeAnnualAuditDate} from "./KyongboAnnualAuditCase";
 import {annualAuditCutoff} from "./filing-financial-comparison";
 import {publicEventCheckedThrough} from "./public-event-review";
+import {publicCaseReviewHref, publicCaseReviewLocation} from "./public-case-record";
 import {ckdTreasuryCorrectionVersions, ckdTreasuryKindDocument, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
 import signedTreasuryAttachment from "./treasury-kind-attachment.json";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
@@ -181,7 +182,8 @@ export default function DisclosureChanges() {
   const annualAuditAsOf = annualAudit ? annualAuditCutoff(
     route === hash ? undefined : hash.slice(route.length + 1), annualAuditCheckedThrough) : null;
   const showCompleteAudit = annualAuditAsOf && completeAnnualAuditDate && annualAuditAsOf >= completeAnnualAuditDate;
-  const caseAsOf = selected.timeline ? annualAuditCutoff(query,publicEventCheckedThrough) : null;
+  const publicCaseLocation = selected.timeline ? publicCaseReviewLocation(query) : null;
+  const caseAsOf = publicCaseLocation?.asOf ?? null;
   const timeline = selected.timeline?.filter(entry => caseAsOf && entry.date <= caseAsOf);
   const comparisonVisible = !timeline || Boolean(caseAsOf && selected.comparisonAvailableOn && caseAsOf >= selected.comparisonAvailableOn);
   const stepCards = <ol className="change-steps">
@@ -231,9 +233,9 @@ export default function DisclosureChanges() {
         <h3 id="public-filing-history-title">공시 진행 이력</h3>
         <p><label>조회 기준일 <input type="date" value={caseAsOf ?? ""} max={publicEventCheckedThrough} onChange={event => {
           const date = event.currentTarget.value;
-          window.location.hash = date ? `${route}?asOf=${encodeURIComponent(date)}` : route;
+          window.location.hash = date ? publicCaseReviewHref(route,date,publicCaseLocation?.receipt) : route;
         }}/></label></p>
-        {!caseAsOf && <p role="status">확인 범위 안의 조회 기준일을 입력하세요. <a href={route}>최근 확인 범위 보기</a></p>}
+        {!caseAsOf && <p role="status">조회 기준일과 접수번호를 확인하세요. <a href={route}>최근 확인 범위 보기</a></p>}
         {caseAsOf && (timeline.length ? <ol className="change-notices">
           {timeline.map(entry => <li key={entry.date + ":" + entry.title}>
             <time dateTime={entry.publishedAt ? `${entry.date}T${entry.publishedAt}+09:00` : entry.date}>
@@ -303,8 +305,8 @@ export default function DisclosureChanges() {
         </ul>
       </section>}
 
-      {PublicCaseReview && caseAsOf && timeline && timeline.length > 0 && <Suspense fallback={<p role="status">검토 기록을 여는 중입니다.</p>}>
-        <PublicCaseReview key={selected.id + caseAsOf} asOf={caseAsOf}
+      {PublicCaseReview && caseAsOf && timeline && <Suspense fallback={<p role="status">검토 기록을 여는 중입니다.</p>}>
+        <PublicCaseReview key={selected.id + caseAsOf} asOf={caseAsOf} route={route} receipt={publicCaseLocation?.receipt}
           receipts={timeline.flatMap(entry => entry.evidence.flatMap(source => source.receipt ?? []))}/>
       </Suspense>}
 

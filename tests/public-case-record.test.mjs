@@ -6,7 +6,8 @@ const {outputFiles} = await build({
   stdin:{contents:'export * from "./src/public-case-record";',resolveDir:process.cwd()},
   bundle:true,write:false,platform:"node",format:"esm",
 });
-const {publicCaseRecordFilings, publicCaseRecordScope, readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport} =
+const {earlierPublicCaseRecords, publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
+  readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport} =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
 
 const direct = "20260410800707";
@@ -32,6 +33,16 @@ test("review choices include only registered receipts published by the chosen da
   assert.deepEqual(publicCaseRecordFilings(receipts,published).map(filing => filing.receipt),[subsidiary,direct,prior]);
   assert.deepEqual(publicCaseRecordFilings(receipts,"2026-02-30"),[]);
   await assert.rejects(publicCaseRecordScope(publicCaseRecordFilings(receipts,published)[0],"2026-04-09"),/invalid_public_case_scope/u);
+});
+
+test("a prior review reopens its original receipt and cutoff", () => {
+  const route = "#changes-kb-supply-contract";
+  const href = publicCaseReviewHref(route,published,direct);
+  assert.equal(href,`${route}?asOf=${published}&receipt=${direct}`);
+  assert.deepEqual(publicCaseReviewLocation(href.split("?")[1]),{asOf:published,receipt:direct});
+  assert.equal(publicCaseReviewLocation(`asOf=${published}&receipt=${direct}&receipt=${subsidiary}`),null);
+  assert.equal(publicCaseReviewLocation(`asOf=2026-02-30&receipt=${direct}`),null);
+  assert.equal(publicCaseReviewLocation(`asOf=${published}&receipt=invalid`),null);
 });
 
 test("a memo belongs to the selected receipt, cutoff and evidence", async () => {
@@ -65,4 +76,23 @@ test("a review export includes only the selected receipt and adds its memo only 
   assert.ok(included.startsWith(plain) && included.includes("\n~~~~\n" + exampleMemo + "\n~~~~\n"));
   assert.ok(!publicCaseRecordReport(company,current,true,parentNote).includes("다른 회사의 메모"));
   assert.throws(() => publicCaseRecordReport(parent,current,true,note),/invalid_public_case_report_scope/u);
+});
+
+test("older cutoff notes are readable without carrying their state or text into the current review", async () => {
+  const [parent,company] = publicCaseRecordFilings([direct,subsidiary],published);
+  const previous = await publicCaseRecordScope(company,published);
+  const current = await publicCaseRecordScope(company,"2026-04-11");
+  const future = await publicCaseRecordScope(company,"2026-04-12");
+  const other = await publicCaseRecordScope(parent,published);
+  const storage = memoryStorage();
+  await savePublicCaseRecord(storage,previous,"confirmed","지난 상태",now);
+  const note = await savePublicCaseRecord(storage,previous,"follow_up",exampleMemo,"2026-12-13T04:01:00.000Z");
+  await savePublicCaseRecord(storage,future,"confirmed","이후 조회일",now);
+  await savePublicCaseRecord(storage,other,"confirmed","다른 제출회사",now);
+  assert.deepEqual(earlierPublicCaseRecords(storage,current),[note]);
+  assert.deepEqual(earlierPublicCaseRecords(storage,previous),[]);
+  assert.deepEqual(readPublicCaseRecords(storage,current),[]);
+  const review = publicCaseRecordReport(company,current,true,note);
+  assert.ok(review.includes("검토 대기"));
+  assert.ok(!review.includes(exampleMemo));
 });
