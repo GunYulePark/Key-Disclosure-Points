@@ -23,6 +23,9 @@ export const publicEventTopics = {
     context:/체결|수주|최초\s*계약|당초\s*계약/u, fields:['signedAmount','signedOn','party']},
   debt_offering: {title:'회사채 발행조건과 발행실적', match:/회사채|채무증권|증권발행실적|무보증\s*사채|\bkr[a-z0-9]{10}\b/iu,
     context:/이자율|금리|발행|납입|상장|모집|공모|수요\s*예측|정정/u, fields:['amount41','amount42','coupon41','coupon42','issued41','issued42','payment41','payment42','listed']},
+  treasury_trust: {title:'자기주식 신탁계약 체결·취득·해지', match:/자기\s*주식|자사주|신탁\s*계약\s*(?:에\s*의한|해지\s*결과)\s*/u,
+    context:/신탁.{0,15}(?:체결|해지|취득|매수|만기)|신탁\s*계약\s*(?:금액|내역|이력)/u,
+    fields:['trustPlan','trustStart','trustEnd','trustProgress','trustScheduledDate','trustScheduledShares','trustTerminated','trustResult','trustAmounts']},
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
   director_change: {title:'독립·사외이사 선임 신고', match:/사외이사|독립이사/u,
@@ -247,6 +250,7 @@ export function publicEventLookup(text, receipts) {
   const named = Object.keys(publicEventTopics).find(topic => {
     const {match, context} = publicEventTopics[topic];
     if (topic === 'asset_acquisition' && /신규\s*시설\s*투자/u.test(text) && !/유형\s*자산\s*취득/u.test(text)) return false;
+    if (topic === 'treasury_trust' && /(?:반기|분기|사업)\s*보고서|첨부\s*(?:목록|누락)|일반\s*(?:규정|요건)/u.test(text)) return false;
     return match.test(text) && context.test(text);
   });
   const registered = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
@@ -372,9 +376,46 @@ function debtUseRows(filing,text) {
   return filing.rows.filter(row => keys.includes(row.key));
 }
 
+function trustVersions(filings,text,receipts) {
+  const ordered = [...filings].sort((a,b) => a.publishedOn.localeCompare(b.publishedOn));
+  if (receipts.length || /이력|공개\s*순서|각\s*단계|전\s*과정|(?:체결|중간).{0,24}(?:해지|결과).{0,10}(?:비교|대조)/u.test(text)) return ordered;
+  const result = /결과|최종|차액|집행|보유\s*상황.{0,8}(?:a|합계)/iu.test(text);
+  const byRole = (role) => ordered.filter(filing => filing.role === role);
+  if (result) {
+    const reports = byRole('trust_result');
+    return reports.length ? reports : byRole('trust_decision');
+  }
+  if (/취득\s*상황|중간|3\s*개월/u.test(text)) return byRole('trust_progress');
+  if (/해지\s*예정|보유\s*예상|입고|해지\s*(?:결정|목적|사유|계획)/u.test(text)) return byRole('trust_decision');
+  if (/체결|계약\s*(?:금액|기간)|최초/u.test(text)) return byRole('trust_signed');
+  return ordered;
+}
+
+function trustRows(filing,text,keys) {
+  const fields = [
+    ['trustPlan',/계약\s*(?:금액|액)|얼마|계획/u],
+    ['trustStart',/기간|시작일/u], ['trustEnd',/기간|종료일/u],
+    ['trustPurpose',/계약\s*목적|체결\s*이유/u], ['trustBroker',/체결\s*기관|수탁|증권사/u],
+    ['trustProgress',/취득\s*상황|중간|3\s*개월/u],
+    ['trustReason',/만기|해지\s*(?:이유|사유|목적)/u], ['trustScheduledDate',/해지\s*(?:일|예정일)|언제/u],
+    ['trustScheduledShares',/해지\s*예정\s*주식|반환\s*(?:주식|수량)|입고/u],
+    ['trustReturnMethod',/반환\s*방법|현금|실물/u], ['trustHoldingPlan',/보유\s*예상|소각\s*기한/u],
+    ['trustTerminated',/해지(?:했|일)|언제/u],
+    ['trustResult',/실제.{0,12}(?:취득|매수)|수량|총\s*취득|149,997|100[.]00/u],
+    ['trustAmounts',/차액|대비|미달|달성률|계획과.{0,12}(?:실제|취득)|계획\s*금액/u],
+    ['trustHolding',/531,021|보유\s*상황|해지\s*후.{0,12}보유/u],
+    ['trustHoldingNote',/531,021|보유\s*상황|입고/u],
+  ];
+  const requested = new Set(fields.filter(([,pattern]) => pattern.test(text)).map(([field]) => field));
+  const matches = filing.rows.filter(row => requested.has(row.key));
+  if (matches.length || requested.size && filing.role === 'trust_decision' && /결과|최종/u.test(text)) return matches;
+  return filing.rows.filter(row => keys.has(row.key));
+}
+
 export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse}, requestedBasis = requestedStatementBasis(text)) {
   if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
+  if (topic === 'treasury_trust') return trustRows(filing,text,keys);
   const requestedFields = eventRequestedFields[topic];
   if (requestedFields) {
     const requested = Object.entries(requestedFields).filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
@@ -573,6 +614,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const submittingCompany = contract && !/두\s*(?:회사|제출회사)|양사|각\s*회사/u.test(text) ? kyongboReportingIssuer(text) : undefined;
   const directOnly = /직접\s*(?:공시|제출)/u.test(text) && !comparison && submittingCompany !== 'hold';
   const debt = topic === 'debt_offering';
+  const trust = topic === 'treasury_trust';
   const namedBonds = debt ? bondSeries(text) : [];
   const series = namedBonds.map(([major]) => major);
   const bondCodes = debt ? holdBondCodes(text) : [];
@@ -593,7 +635,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const years = [...new Set([...text.matchAll(/\b(20\d{2})\s*년(?!\s*\d{1,2}\s*월)/gu)].map(([,year]) => year))];
   const candidates = catalog.filings.filter(filing => {
     if ((contractLifecycle ? !filing.contractReference : filing.topic !== topic) || filing.publishedOn > asOf ||
-        !((marketingApproval || rumor || contract || debt) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
+        !((marketingApproval || rumor || contract || debt || trust) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series)) return false;
     const issuerMatches = acquisition && receipts.length ? companies.every(company => company === filing.issuer || company === filing.subject) :
@@ -603,7 +645,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     if (debt && (debtUse ? !['issued','funds_usage'].includes(filing.role) : filing.role === 'funds_usage')) return false;
     if (annual && !receipts.length && !(annualRoles[lookup.annualMode] ?? ['notice']).includes(filing.role ?? 'notice')) return false;
     const date = filing.periodEnd ?? filing.publishedOn;
-    if (years.length && !contractLifecycle && !years.some(year => date.startsWith(year + '-'))) return false;
+    if (years.length && !contractLifecycle && !years.some(year => date.startsWith(year + '-') || trust && filing.contractStart?.startsWith(year + '-'))) return false;
     if (acquisition) return !/(?:사업|반기|분기)\s*보고서/u.test(text);
     if (debtUse) return !scope.periodEnds.length || (filing.role === 'issued' ? coversBondUsePeriod(filing,scope.periodEnds) : scope.periodEnds.includes(date));
     if (topic === 'land_progress') return !scope.periodEnds.length || scope.periodEnds.includes(date);
@@ -615,6 +657,10 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
   if (debt) {
     const filings = debtVersions(candidates,text,receipts.length > 0,debtUse);
+    return {state:filings.length ? 'evidence' : 'no_evidence',filings};
+  }
+  if (trust) {
+    const filings = trustVersions(candidates,text,receipts);
     return {state:filings.length ? 'evidence' : 'no_evidence',filings};
   }
   if (contractLifecycle) return {state:'evidence',filings:[...candidates].sort((a,b) =>

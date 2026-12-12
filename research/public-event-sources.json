@@ -3222,6 +3222,284 @@
           }
         }
       ]
+    },
+    {
+      "receipt": "20240123000240",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "treasury_trust",
+      "role": "trust_signed",
+      "title": "자기주식취득 신탁계약 체결 결정",
+      "titleIncludes": [
+        "주요사항보고서(자기주식취득신탁계약체결결정)"
+      ],
+      "publishedAt": "15:47",
+      "contractStart": "2024-01-23",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd",
+          "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+          "fields": {
+            "trustPlan": {
+              "label": "신탁계약금액(원)",
+              "xpath": "/html/body/table[1]/tbody/tr[1]",
+              "anchor": [
+                "15,000,000,000"
+              ],
+              "columns": [
+                1
+              ],
+              "prefix": "1. 계약금액(원)"
+            },
+            "trustStart": {
+              "label": "계약 시작일",
+              "xpath": "/html/body/table[1]/tbody/tr[2]",
+              "anchor": [
+                "2024년 01월 23일"
+              ],
+              "columns": [
+                2
+              ],
+              "prefix": "시작일"
+            },
+            "trustEnd": {
+              "label": "계약 종료일",
+              "xpath": "/html/body/table[1]/tbody/tr[3]",
+              "anchor": [
+                "2025년 01월 22일"
+              ],
+              "columns": [
+                1
+              ],
+              "prefix": "종료일"
+            },
+            "trustPurpose": {
+              "label": "계약 목적",
+              "xpath": "/html/body/table[1]/tbody/tr[4]",
+              "anchor": [
+                "주가안정 및 주주가치 제고"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "trustBroker": {
+              "label": "계약 체결기관",
+              "xpath": "/html/body/table[1]/tbody/tr[5]",
+              "anchor": [
+                "KB증권(KB Securities co.Ltd.)"
+              ],
+              "columns": [
+                1
+              ],
+              "prefix": "4. 계약체결기관"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20240425000457",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "treasury_trust",
+      "role": "trust_progress",
+      "title": "신탁계약에의한 취득상황보고서",
+      "titleIncludes": [
+        "신탁계약에의한취득상황보고서"
+      ],
+      "publishedAt": "15:34",
+      "contractStart": "2024-01-23",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240425000457&dcmNo=9916673&eleId=8&offset=4198&length=12222&dtd=dart4.xsd",
+          "sha256": "aa1f86bf92566871614d3fdf0827470ec4fec3abc2c8bbb6541f4e3a4fcb4ffb",
+          "fields": {
+            "trustProgress": {
+              "label": "4월 보고의 누적 취득",
+              "xpath": "/html/body/table[2]/tbody/tr[15]",
+              "anchor": [
+                "5,272,343,800"
+              ],
+              "columns": [
+                2,
+                5
+              ],
+              "prefix": "104,824"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250122000377",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "treasury_trust",
+      "role": "trust_decision",
+      "title": "자기주식취득 신탁계약 해지 결정",
+      "titleIncludes": [
+        "주요사항보고서(자기주식취득신탁계약해지결정)"
+      ],
+      "publishedAt": "16:19",
+      "contractStart": "2024-01-23",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250122000377&dcmNo=10273144&eleId=2&offset=3306&length=23144&dtd=dart4.xsd",
+          "sha256": "f0df51f04a77145396bfa9b3cc206147e104e883e9093678abc055d53305721d",
+          "fields": {
+            "trustReason": {
+              "label": "해지 사유",
+              "xpath": "/html/body/table[1]/tbody/tr[5]",
+              "anchor": [
+                "신탁계약 기간 만료"
+              ],
+              "columns": [
+                1
+              ],
+              "prefix": "3. 해지목적"
+            },
+            "trustScheduledDate": {
+              "label": "해지 예정일",
+              "xpath": "/html/body/table[1]/tbody/tr[7]",
+              "anchor": [
+                "2025년 01월 22일"
+              ],
+              "columns": [
+                1
+              ],
+              "prefix": "5. 해지예정일자"
+            },
+            "trustReturnMethod": {
+              "label": "해지 후 반환방법",
+              "xpath": "/html/body/table[1]/tbody/tr[8]",
+              "anchor": [
+                "현금 및 실물(자사주) 반환"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "trustScheduledShares": {
+              "label": "해지예정 보통주(주)",
+              "xpath": "/html/body/table[1]/tbody/tr[17]",
+              "anchor": [
+                "149,997"
+              ],
+              "columns": [
+                2
+              ],
+              "prefix": "9. 해지예정주식(주) 보통주식"
+            },
+            "trustHoldingPlan": {
+              "label": "해지 후 보유예상기간",
+              "xpath": "/html/body/table[1]/tbody/tr[19]",
+              "anchor": [
+                "해지 후 10년"
+              ],
+              "columns": [
+                2
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250124000375",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "treasury_trust",
+      "role": "trust_result",
+      "title": "신탁계약해지 결과보고서",
+      "titleIncludes": [
+        "신탁계약해지결과보고서"
+      ],
+      "publishedAt": "13:29",
+      "contractStart": "2024-01-23",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250124000375&dcmNo=10277052&eleId=8&offset=4357&length=1514&dtd=dart4.xsd",
+          "sha256": "c566450020890e0b07f39ba47b0b97bf108baf06ef25de4c353f5b58a010d816",
+          "fields": {
+            "trustTerminated": {
+              "label": "결과보고에 적힌 해지일",
+              "xpath": "/html/body/table[2]/tbody/tr",
+              "anchor": [
+                "자사주 특정금전신탁"
+              ],
+              "columns": [
+                0
+              ]
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250124000375&dcmNo=10277052&eleId=9&offset=5875&length=13089&dtd=dart4.xsd",
+          "sha256": "578ee0f55c7c450d1c583cf5728d77a7770506f137b911deb1299197567f47ce",
+          "fields": {
+            "trustResult": {
+              "label": "신탁의 실제 취득 합계",
+              "xpath": "/html/body/table[2]/tbody/tr[14]",
+              "anchor": [
+                "14,999,884,200"
+              ],
+              "columns": [
+                2,
+                3,
+                4
+              ],
+              "prefix": "149,997"
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250124000375&dcmNo=10277052&eleId=10&offset=18968&length=2184&dtd=dart4.xsd",
+          "sha256": "ad1cca91b96b3c02541f72df1528465c166af77c62fef26885b047c2fb56ca36",
+          "fields": {
+            "trustAmounts": {
+              "label": "예정금액과 취득가액 총액",
+              "xpath": "/html/body/table/tbody/tr",
+              "anchor": [
+                "14,999,884,200"
+              ],
+              "columns": [
+                0,
+                2,
+                4
+              ],
+              "prefix": "15,000,000,000 -"
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250124000375&dcmNo=10277052&eleId=11&offset=21156&length=4532&dtd=dart4.xsd",
+          "sha256": "ff114d8ee636c2d58dd30003d6568367027a24f59384c5ce49089aeafc1a5410",
+          "fields": {
+            "trustHolding": {
+              "label": "해지 뒤 법 제165조의3 보유상황 A(주)",
+              "xpath": "/html/body/table[2]/tbody/tr[1]",
+              "anchor": [
+                "531,021"
+              ],
+              "columns": [
+                1
+              ],
+              "prefix": "보통주식"
+            },
+            "trustHoldingNote": {
+              "label": "보유상황 A의 대상 주식",
+              "xpath": "/html/body/p[3]",
+              "anchor": [
+                "기존 보유주식 381,024주"
+              ],
+              "quotes": [
+                "기존 보유주식 381,024주 및 신탁계약 해지후 당사 증권계좌로 입고되는 149,997주를 합산한 주식수입니다."
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

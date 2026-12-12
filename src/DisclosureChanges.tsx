@@ -284,7 +284,12 @@ export default function DisclosureChanges() {
 
       {selected.conflictReceipt && <CorrectionConflictReview filing={registeredCorrectionConflict(selected.conflictReceipt)}/>}
 
-      {selected.id === "treasury" && <CkdTreasuryCorrectionList/>}
+      {selected.id === "treasury" && <>
+        <CkdTreasuryCorrectionList/>
+        <p className="change-asset-note"><a href="#changes-ckd-treasury-trust?asOf=2025-01-24">
+          반기보고서에 인용된 자기주식 신탁의 체결·해지 원문 보기
+        </a></p>
+      </>}
 
       {selected.id === "assets" && <CkdAssetReview/>}
 

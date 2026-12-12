@@ -601,6 +601,124 @@
         "useKodex": "/html/body/table[549]/tbody/tr[3]",
         "useRP": "/html/body/table[549]/tbody/tr[4]"
       }
+    },
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2024-01-23",
+      "kindPublishedAt": "15:47",
+      "kindReceipt": "20240123000302",
+      "kindTitle": "자기주식취득 신탁계약 체결 결정",
+      "kindUrl": "https://kind.krx.co.kr/external/2024/01/23/000302/20240123000980/11334.htm",
+      "kindSha256": "a2f89d2d6409808081561524082675b99e2a653a9da0b02e13c643504a5a7d89",
+      "dartReceipt": "20240123000240",
+      "fields": {
+        "trustPlan": {
+          "xpath": "/html/body/table[2]/tbody/tr[1]",
+          "dartSha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641"
+        },
+        "trustStart": {
+          "xpath": "/html/body/table[2]/tbody/tr[2]",
+          "dartSha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641"
+        },
+        "trustEnd": {
+          "xpath": "/html/body/table[2]/tbody/tr[3]",
+          "dartSha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641"
+        },
+        "trustPurpose": {
+          "xpath": "/html/body/table[2]/tbody/tr[4]",
+          "dartSha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641"
+        },
+        "trustBroker": {
+          "xpath": "/html/body/table[2]/tbody/tr[5]",
+          "dartSha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641"
+        }
+      }
+    },
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2024-04-25",
+      "kindPublishedAt": "15:34",
+      "kindReceipt": "20240425000434",
+      "kindTitle": "신탁계약에의한 취득 상황보고서",
+      "kindUrl": "https://kind.krx.co.kr/external/2024/04/25/000434/20240425001079/00691.htm",
+      "kindSha256": "d3879bc582162b1680cb30f681ade0a73514ca4c17bcd8215927456056a845c6",
+      "dartReceipt": "20240425000457",
+      "fields": {
+        "trustProgress": {
+          "xpath": "/html/body/table[4]/tbody/tr[15]",
+          "dartSha256": "aa1f86bf92566871614d3fdf0827470ec4fec3abc2c8bbb6541f4e3a4fcb4ffb"
+        }
+      }
+    },
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2025-01-22",
+      "kindPublishedAt": "16:19",
+      "kindReceipt": "20250122000483",
+      "kindTitle": "자기주식취득 신탁계약 해지 결정",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/01/22/000483/20250122001570/11335.htm",
+      "kindSha256": "96894fc305111e4aa8c46ce2d842bd11e69142dc3be90a25f72b75cb77859901",
+      "dartReceipt": "20250122000377",
+      "fields": {
+        "trustReason": {
+          "xpath": "/html/body/table[2]/tbody/tr[5]",
+          "dartSha256": "f0df51f04a77145396bfa9b3cc206147e104e883e9093678abc055d53305721d"
+        },
+        "trustScheduledDate": {
+          "xpath": "/html/body/table[2]/tbody/tr[7]",
+          "dartSha256": "f0df51f04a77145396bfa9b3cc206147e104e883e9093678abc055d53305721d"
+        },
+        "trustReturnMethod": {
+          "xpath": "/html/body/table[2]/tbody/tr[8]",
+          "dartSha256": "f0df51f04a77145396bfa9b3cc206147e104e883e9093678abc055d53305721d"
+        },
+        "trustScheduledShares": {
+          "xpath": "/html/body/table[2]/tbody/tr[17]",
+          "dartSha256": "f0df51f04a77145396bfa9b3cc206147e104e883e9093678abc055d53305721d"
+        },
+        "trustHoldingPlan": {
+          "xpath": "/html/body/table[2]/tbody/tr[19]",
+          "dartSha256": "f0df51f04a77145396bfa9b3cc206147e104e883e9093678abc055d53305721d"
+        }
+      }
+    },
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2025-01-24",
+      "kindPublishedAt": "13:29",
+      "kindReceipt": "20250124000306",
+      "kindTitle": "신탁계약해지결과보고서",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/01/24/000306/20250124000975/00693.htm",
+      "kindSha256": "47e29d7df1929598fd4402a184338a91f949cef258c6d4a761a68ebe92914517",
+      "dartReceipt": "20250124000375",
+      "fields": {
+        "trustTerminated": {
+          "xpath": "/html/body/table[4]/tbody/tr",
+          "dartSha256": "c566450020890e0b07f39ba47b0b97bf108baf06ef25de4c353f5b58a010d816"
+        },
+        "trustResult": {
+          "xpath": "/html/body/table[6]/tbody/tr[14]",
+          "dartSha256": "578ee0f55c7c450d1c583cf5728d77a7770506f137b911deb1299197567f47ce"
+        },
+        "trustAmounts": {
+          "xpath": "/html/body/table[7]/tbody/tr",
+          "dartSha256": "ad1cca91b96b3c02541f72df1528465c166af77c62fef26885b047c2fb56ca36",
+          "kindFragment": "#:~:text=5.%20%EC%8B%A0%ED%83%81%EA%B3%84%EC%95%BD%EC%9D%84%20%ED%86%B5%ED%95%9C%20%EC%B7%A8%EB%93%9D%20%EC%98%88%EC%A0%95%20%EB%82%B4%EC%9A%A9%EA%B3%BC%20%EC%8B%A4%EC%A0%9C%20%EC%B7%A8%EB%93%9D%20%EB%82%B4%EC%9A%A9%EC%9D%98%20%EC%9D%BC%EC%B9%98%20%EC%97%AC%EB%B6%80",
+          "navigationXPath": "/html/body/p[20]"
+        },
+        "trustHolding": {
+          "xpath": "/html/body/table[9]/tbody/tr[1]",
+          "dartSha256": "ff114d8ee636c2d58dd30003d6568367027a24f59384c5ce49089aeafc1a5410"
+        },
+        "trustHoldingNote": {
+          "xpath": "/html/body/p[23]",
+          "dartSha256": "ff114d8ee636c2d58dd30003d6568367027a24f59384c5ce49089aeafc1a5410"
+        }
+      }
     }
   ]
 }

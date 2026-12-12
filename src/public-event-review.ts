@@ -20,6 +20,16 @@ function reportedChange(rate: string, flag = "-") {
 }
 
 function displayValue(filing: Filing, row: Filing["rows"][number]) {
+  if (filing.topic === "treasury_trust") {
+    const [first,second,third] = row.value.split(" · ");
+    if (row.key === "trustProgress") return `보고 시점 누적 취득 ${first}주 · ${second}원`;
+    if (row.key === "trustResult") return `실제 취득 ${first}주 · ${second}원 · 원문 비율 ${third}%`;
+    if (row.label.endsWith("(주)")) return `${row.value}주`;
+    if (row.key === "trustAmounts") {
+      const difference = BigInt(first.replaceAll(",","")) - BigInt(second.replaceAll(",",""));
+      return `취득예정 ${first}원 · 실제 취득 ${second}원 · 산술 차액 ${difference.toLocaleString("ko-KR")}원 · 원문 미달여부 칸은 ‘${third}’입니다.`;
+    }
+  }
   if (filing.topic === "debt_offering") {
     const [first, second, note] = row.value.split(" · ");
     if (row.key.startsWith("pendingCoupon")) return "이자율은 원문에 ‘-’로 표시됐습니다.";
@@ -92,6 +102,13 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
           text:(filings.some(filing => filing.topic === "contract_termination") ? "해지금액은 공시상 계약 미이행 잔액입니다. " : "") +
             "손해배상과 실제 확정 손실은 미확인입니다."}] : []),
         ...(/수금|(?:최종|실제)\s*이행/u.test(text) ? [{label:"실제 수금과 이행",text:"실제 수금액과 최종 이행액은 미확인입니다."}] : []),
+      ];
+    case "treasury_trust":
+      return [
+        ...(!filings.some(filing => filing.rows.some(row => row.key === "trustResult")) && /결과|최종/u.test(text)
+          ? [{label:"해지 결과보고",text:"이 조회 범위에서 해지 결과보고서의 최종 실제 취득액은 미확인입니다."}] : []),
+        ...(/입고|실제\s*반환/u.test(text) ? [{label:"계좌 입고",text:"실제 계좌 입고일은 미확인입니다."}] : []),
+        ...(/소각\s*기한/u.test(text) ? [{label:"법정 소각기한",text:"법정 소각기한은 이 공시에서 미확인입니다."}] : []),
       ];
     case "debt_offering": {
       if (lookup.debtUse) return [

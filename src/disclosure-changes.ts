@@ -65,6 +65,38 @@ function publicCaseEvidence(receipt: string, field: string, suffix = "") {
   }] : []};
 }
 
+const ckdTrustSigned = "20240123000240";
+const ckdTrustProgress = "20240425000457";
+const ckdTrustDecision = "20250122000377";
+const ckdTrustResult = "20250124000375";
+const ckdTrustTimeline: [ChangeNotice, ChangeNotice, ChangeNotice, ChangeNotice] = [
+  {date:"2024-01-23",publishedAt:"15:47",title:"자기주식 취득 신탁계약 체결 결정",
+    detail:"KB증권과 계약금액 150억원, 기간은 2024년 1월 23일부터 2025년 1월 22일까지로 공시했다.",
+    evidence:[...publicCaseEvidence(ckdTrustSigned,"trustPlan").evidence,...publicCaseEvidence(ckdTrustSigned,"trustEnd").evidence]},
+  {date:"2024-04-25",publishedAt:"15:34",title:"중간 취득상황보고",
+    detail:"이 보고서의 누적 취득 합계는 50,297주, 5,272,343,800원이다.",
+    evidence:publicCaseEvidence(ckdTrustProgress,"trustProgress").evidence},
+  {date:"2025-01-22",publishedAt:"16:19",title:"만기 해지와 반환 예정 공시",
+    detail:"계약 만료로 해지하며 보통주 149,997주를 포함해 현금과 실물로 반환할 예정이라고 기재했다.",
+    evidence:[...publicCaseEvidence(ckdTrustDecision,"trustScheduledShares").evidence,...publicCaseEvidence(ckdTrustDecision,"trustReturnMethod").evidence]},
+  {date:"2025-01-24",publishedAt:"13:29",title:"해지 결과와 실제 취득액 공개",
+    detail:"1월 22일 해지, 실제 취득 149,997주와 14,999,884,200원을 기재했다. 별도 계좌 입고일은 미확인이다.",
+    evidence:[...publicCaseEvidence(ckdTrustResult,"trustTerminated").evidence,...publicCaseEvidence(ckdTrustResult,"trustResult").evidence,
+      ...publicCaseEvidence(ckdTrustResult,"trustHolding").evidence,...publicCaseEvidence(ckdTrustResult,"trustHoldingNote").evidence]},
+];
+const ckdTrustComparison: FilingComparison = {
+  title:"신탁계약 계획과 결과보고의 실제 취득",
+  editions:["2024.01.23 체결 / 2025.01.22 해지 결정","2025.01.24 해지 결과보고"],
+  rows:[
+    {label:"계약금액과 실제 취득액",before:publicCaseEvidence(ckdTrustSigned,"trustPlan","원"),after:{
+      text:"14,999,884,200원 · 계획과 산술 차액 115,800원",
+      evidence:publicCaseEvidence(ckdTrustResult,"trustAmounts").evidence}},
+    {label:"해지와 신탁 취득분",before:publicCaseEvidence(ckdTrustDecision,"trustScheduledShares","주 · 해지 예정"),after:{
+      text:"149,997주 · 신탁계약을 통한 실제 취득",
+      evidence:publicCaseEvidence(ckdTrustResult,"trustResult").evidence}},
+  ],
+};
+
 const ckdLandReceipt = "20250612800223";
 const holdLandReceipt = "20250612800224";
 const ckdFacilityReceipt = "20260611800406";
@@ -994,6 +1026,23 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       {title:"동일 값의 후속 사업보고서",detail:"2026년 3월 18일 사업보고서의 개별 포괄손익계산서에서 해당 값을 다시 확인했다."},
     ],
     followUp:"같은 결산기와 재무제표 범위를 확인하고 단위를 맞춘 뒤 차이를 기록한다. 수치가 달라진 원인은 확인 가능한 근거가 확보되면 검토한다.",
+    detailHref:"#chat",
+  },
+  {
+    id:"ckd-treasury-trust",
+    companies:["ckd"],
+    topic:"종근당 자기주식 신탁계약",
+    company:"종근당",
+    title:"자기주식 신탁의 계약금액과 실제 취득 대조",
+    status:"체결·중간 매수·만기 해지·결과보고 확인",
+    event:true,
+    timeline:ckdTrustTimeline,
+    comparison:ckdTrustComparison,
+    comparisonAvailableOn:"2025-01-24",
+    comparisonPendingText:"조회 기준일까지 해지 결과보고서의 최종 실제 취득액은 미확인입니다.",
+    stepLabels:["체결 공시","중간 매수","만기 해지","담당자 확인"],
+    steps:ckdTrustTimeline,
+    followUp:"신탁으로 취득한 149,997주와 기존 주식을 합산한 531,021주를 구분한다. 실제 입고일은 계좌 증빙을 확인한다.",
     detailHref:"#chat",
   },
   {

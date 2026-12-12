@@ -85,6 +85,15 @@ export function eventEvidencePlan(filings, lookup) {
     if (lookup.contractLifecycle && unsupported[topic]?.test(text)) unavailable.push('unverified_claim');
     return {ids,count:ids.length,unavailable};
   }
+  if (topic === 'treasury_trust') {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    const unavailable = [
+      ...(/결과|최종/u.test(text) && !filings.some(filing => filing.role === 'trust_result') ? ['trust_result'] : []),
+      ...(/입고|실제\s*반환/u.test(text) ? ['trust_account_receipt'] : []),
+      ...(/소각\s*기한/u.test(text) ? ['trust_legal_deadline'] : []),
+    ];
+    return {ids,count:ids.length,unavailable};
+  }
   if (['asset_acquisition','land_progress','investment_rumor','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:unsupported[topic]?.test(text) ? ['unverified_claim'] : []};

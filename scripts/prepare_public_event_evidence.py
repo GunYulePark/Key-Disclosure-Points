@@ -27,7 +27,8 @@ from treasury_holdings import compact
 MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
-          "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing"}
+          "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing",
+          "treasury_trust"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
@@ -65,6 +66,28 @@ def text_fragment(field):
     if suffix := field.get("suffix"):
         parts.append("-" + encode(suffix))
     return "#:~:text=" + ",".join(parts)
+
+
+def verify_trust_amounts(root, section, fields):
+    def text(path):
+        return canonical(" ".join(words(node) for node in root.xpath(path))).replace(" ", "")
+
+    checks = {
+        "trustProgress": ("3. 신탁계약을 통한 해당법인 발행주식 취득내용", "table[2]", ("취득수량", "총가액"), "(단위:원,주)", [2, 5]),
+        "trustResult": ("4. 신탁계약을 통한 해당법인 발행주식 취득ㆍ처분 현황", "table[2]", ("취득", "금액(a)", "비율(a/b)"),
+                        "(단위:원,주,%)", [2, 3, 4]),
+        "trustAmounts": ("5. 신탁계약을 통한 취득 예정 내용과 실제 취득 내용의 일치 여부", "table", ("취득예정금액(원)", "취득가액총액(원)", "취득예정금액미달여부"),
+                         None, [0, 2, 4]),
+        "trustHolding": ("6. 신탁계약등 해지후 자기주식등 보유현황", "table[2]", ("법제165조의3의규정에의한보유상황(a)", "수량"),
+                         "(단위:백만원,주,%)", [1]),
+    }
+    for key in fields.keys() & checks.keys():
+        expected, table, headers, unit, columns = checks[key]
+        field = fields[key]
+        if (section != expected or not field["xpath"].startswith(f"/html/body/{table}/tbody/") or
+                field.get("columns") != columns or not all(header in text(f"/html/body/{table}/thead") for header in headers) or
+                unit and unit not in text("/html/body/table[1]")):
+            raise ValueError(f"event_trust_amount_columns_unverified: {key}")
 
 
 def verify_debt_fund_use(root, period_end, fields):
@@ -657,6 +680,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             if filing.get("linkedDartReceipt"):
                 verify_contract_reference(root, filing)
             declared = section.get("fields", {})
+            if filing["topic"] == "treasury_trust":
+                verify_trust_amounts(root, lineage[url], declared)
             if filing["topic"] == "debt_offering" and filing.get("role") == "funds_usage":
                 if issuer != subject or lineage[url] != "7. 증권의 발행을 통한 자금조달에 관한 사항":
                     raise ValueError("event_debt_use_section_unverified")
