@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
+from functools import partial
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -20,7 +21,7 @@ from dividend_candidates import content_sources
 MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "regulatory_milestone", "contract_termination", "debt_offering",
-          "value_plan", "director_change", "provisional_results"}
+          "value_plan", "director_change", "provisional_results", "annual_result_change"}
 
 
 def locate_row(root, field):
@@ -59,17 +60,18 @@ def text_fragment(field):
     return "#:~:text=" + ",".join(parts)
 
 
+def field_spec(tree, node, label, anchor, columns=None, quotes=None, prefix=None):
+    return {"label": label, "xpath": tree.getpath(node), "anchor": anchor,
+            **({"columns": columns} if columns is not None else {}),
+            **({"quotes": quotes} if quotes is not None else {}),
+            **({"prefix": prefix} if prefix is not None else {})}
+
+
 def provisional_fields(root, period_end):
     """Pair each metric's current and cumulative rows under the verified table headings."""
     rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
-    tree = root.getroottree()
+    field = partial(field_spec, root.getroottree())
     fields = {}
-
-    def field(node, label, anchor, columns=None, quotes=None, prefix=None):
-        return {"label": label, "xpath": tree.getpath(node), "anchor": anchor,
-                **({"columns": columns} if columns is not None else {}),
-                **({"quotes": quotes} if quotes is not None else {}),
-                **({"prefix": prefix} if prefix is not None else {})}
 
     end = date.fromisoformat(period_end)
     if (end.month, end.day) not in {(3, 31), (6, 30), (9, 30), (12, 31)}:
@@ -142,6 +144,81 @@ def provisional_fields(root, period_end):
     return fields
 
 
+def annual_result_fields(root, filing):
+    """Read annual amounts under the original won unit and fiscal-year columns."""
+    all_rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
+    field = partial(field_spec, root.getroottree())
+    headline = "3. 매출액 또는 손익구조 변동내용(단위:천원)"
+    header = (headline, "당해사업연도", "직전사업연도", "증감금액", "증감비율(%)", "흑자적자전환여부")
+    tables = [node for node, cells in all_rows if cells == header]
+    if len(tables) != 1:
+        raise ValueError("annual_result_columns_unverified")
+    table = tables[0].xpath("ancestor::table[1]")[0]
+    rows = [(node, row_cells(node)) for node in table.xpath(".//tr[not(.//tr)]")]
+
+    def unique(label, size):
+        candidates = [(node, cells) for node, cells in rows if len(cells) == size and cells[0] == label]
+        if len(candidates) != 1:
+            raise ValueError("annual_result_row_unverified: " + label)
+        return candidates[0]
+
+    end = date.fromisoformat(filing["periodEnd"])
+    if (end.month, end.day) != (12, 31):
+        raise ValueError("annual_result_period_unverified")
+    start, start_cells = unique("- 시작일", 3)
+    finish, finish_cells = unique("- 종료일", 3)
+    if (start_cells[1:] != (f"{end.year}-01-01", f"{end.year - 1}-01-01") or
+            finish_cells[1:] != (end.isoformat(), f"{end.year - 1}-12-31")):
+        raise ValueError("annual_result_report_year_conflict")
+    basis, basis_cells = unique("1. 재무제표의 종류", 2)
+    if basis_cells[1] not in {"연결", "별도", "개별"}:
+        raise ValueError("annual_result_basis_unverified")
+    warnings = [(node, cells[0]) for node, cells in rows if len(cells) == 1 and
+                "외부감사인의 감사결과 수치가 변경" in cells[0] and "감사보고서 제출" in cells[0]]
+    if len(warnings) != 1:
+        raise ValueError("annual_result_audit_status_unverified")
+    fields = {
+        "statementBasis": field(basis, "재무제표의 종류", list(basis_cells), [1]),
+        "annualStart": field(start, "당해·직전 사업연도 시작일", list(start_cells[:2]), [1, 2]),
+        "annualEnd": field(finish, "당해·직전 사업연도 종료일", list(finish_cells[:2]), [1, 2]),
+        "unit": field(tables[0], "손익구조 표의 단위와 열", [headline], [0]),
+        "warning": field(warnings[0][0], "외부감사 후 변경 가능성", ["외부감사인의 감사결과 수치가 변경"]),
+    }
+    money = re.compile(r"-?(?:\d{1,3}(?:,\d{3})+|\d+)$")
+    rate = re.compile(r"(?:-|[+-]?\d+(?:\.\d+)?)$")
+    flags = {"-", "흑자전환", "적자전환", "흑자지속", "적자지속"}
+    for key, metric in (("sales", "매출액"), ("profit", "영업이익"), ("pretax", "법인세비용차감전계속사업이익"),
+                        ("netIncome", "당기순이익")):
+        node, cells = unique("- " + metric, 6)
+        if not all(money.fullmatch(value) for value in cells[1:4]) or not rate.fullmatch(cells[4]) or cells[5] not in flags:
+            raise ValueError("annual_result_amount_unverified: " + metric)
+        fields[key] = field(node, metric + " 당해·직전과 공시상 증감", list(cells[:2]), [1, 2, 3, 4, 5])
+    for key, label, size in (("cause", "5. 매출액 또는 손익구조 변동 주요원인", 2),
+                             ("boardDate", "6. 이사회결의일(결정일)", 2), ("totalAssets", "- 자산총계", 3),
+                             ("largeIssuer", "- 대규모법인여부", 2)):
+        node, cells = unique(label, size)
+        fields[key] = field(node, label.strip("- "), list(cells[:2]), list(range(1, size)))
+    supplementary = [(node, cells) for node, cells in all_rows if len(cells) == 4 and cells[:2] == ("매출액(단위:천원)", "별도")]
+    if supplementary:
+        if len(supplementary) != 1 or not all(money.fullmatch(value) for value in supplementary[0][1][2:]):
+            raise ValueError("annual_separate_sales_row_invalid")
+        node, cells = supplementary[0]
+        supplement_table = node.xpath("ancestor::table[1]")[0]
+        if not any(row_cells(row) == ("구분", "재무제표", "당해 사업연도", "직전 사업연도")
+                   for row in supplement_table.xpath(".//tr[not(.//tr)]")):
+            raise ValueError("annual_separate_sales_columns_unverified")
+        fields["separateSales"] = field(node, "별도 매출액 당해·직전", [cells[0], cells[2]], [2, 3])
+    if filing["issuer"] != filing["subject"]:
+        company = COMPANIES[filing["subject"]][0]
+        identity = [(node, cells) for node, cells in all_rows if len(cells) == 3 and cells[0] == "자회사인" and
+                    canonical(cells[1]).endswith(canonical(company)) and cells[2] == "의 주요경영사항신고"]
+        if len(identity) != 1:
+            raise ValueError("annual_result_subject_unverified")
+        node, cells = identity[0]
+        fields["reporter"] = field(node, "종속회사 신고의 대상 법인", [cells[0], cells[1]])
+    return fields
+
+
 def build_snapshot(spec, cache, refresh=False, restore=False):
     checked = date.fromisoformat(spec["checkedThrough"]).isoformat()
     if spec["schemaVersion"] != 1:
@@ -196,6 +273,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 if filing["topic"] != "provisional_results" or declared:
                     raise ValueError("provisional_auto_extract_scope_invalid")
                 declared = provisional_fields(root, filing["periodEnd"])
+            if section.get("annualResultTable"):
+                if filing["topic"] != "annual_result_change" or declared:
+                    raise ValueError("annual_result_auto_extract_scope_invalid")
+                declared = annual_result_fields(root, filing)
             for key, field in declared.items():
                 if key in seen_fields:
                     raise ValueError(f"event_duplicate_field: {receipt} {key}")

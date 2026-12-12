@@ -10,13 +10,24 @@ type Lookup = NonNullable<ReturnType<typeof publicEventLookup>>;
 
 export const publicEventCheckedThrough = catalog.checkedThrough;
 
+function reportedChange(rate: string, flag = "-") {
+  return /^[+-]?\d+(?:\.\d+)?$/u.test(rate) ? `${/^[+-]/u.test(rate) ? rate : "+" + rate}%` :
+    rate !== "-" ? rate : flag === "-" ? "증감률 미기재" : flag;
+}
+
 function displayValue(filing: Filing, row: Filing["rows"][number]) {
   if (filing.topic === "provisional_results" && /^(sales|profit|netIncome)(Cumulative)?$/u.test(row.key)) {
-    const [amount, yearOverYear, change = "-"] = row.value.split(" · ");
-    const comparison = /^[+-]?\d+(?:\.\d+)?$/u.test(yearOverYear)
-      ? `${/^[+-]/u.test(yearOverYear) ? yearOverYear : "+" + yearOverYear}%`
-      : yearOverYear !== "-" ? yearOverYear : change === "-" ? "증감률 미기재" : change;
-    return `${amount}백만원 · 전년 동기 대비 ${comparison}`;
+    const [amount, yearOverYear, change] = row.value.split(" · ");
+    return `${amount}백만원 · 전년 동기 대비 ${reportedChange(yearOverYear,change)}`;
+  }
+  if (filing.topic === "annual_result_change") {
+    const [current,prior,difference,rate,flag] = row.value.split(" · ");
+    if (["sales","profit","pretax","netIncome"].includes(row.key)) {
+      return `${current}천원 · 직전 ${prior}천원 · 공시 증감액 ${difference}천원 · 전년 대비 ${reportedChange(rate,flag)}`;
+    }
+    if (row.key === "separateSales" || row.key === "totalAssets") return `${current}천원 · 직전 ${prior}천원`;
+    if (row.key === "unit") return `단위 천원 · ${row.value}`;
+    if (row.key === "statementBasis") return `공시 표기 ${row.value}`;
   }
   if (row.key === "statementBasis") {
     const basis = eventStatementBasis(filing);
@@ -48,13 +59,15 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
       return /완공|완료|확정/u.test(text) ? [{label:"실제 완공 여부",text:"공시는 완공 목표를 기재했습니다. 실제 완공은 미확인입니다."}] : [];
     case "provisional_results":
       return [{label:"확정 실적",text:"공정공시의 당해실적은 외부감사인의 검토를 받기 전 잠정치입니다. 확정 실적은 이 공시에서 미확인입니다."}];
+    case "annual_result_change":
+      return [{label:"감사 후 수치",text:"공시는 회사가 작성한 결산자료입니다. 감사 후 확정 수치는 이 공시에서 미확인입니다."}];
     case "director_change":
       return [];
   }
 }
 
 export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], receipts: string[], asOf: string) {
-  const {state, filings, requestedBasis, basisMismatches = []} = eventFilingScope(lookup, companies, receipts, asOf);
+  const {state, filings, requestedBasis, basisMismatches = [], supplementary = []} = eventFilingScope(lookup, companies, receipts, asOf);
   if (state === "no_evidence") return {title:"미확인 · 지정 범위의 원문",details:[{label:"제출회사·접수·조회일",
     text:"이 범위에서 요청한 항목을 확인할 수 있는 공시 원문 행이 없습니다."}]};
   if (state === "ambiguous_period") return {title:"보고기간 확인 · 분기 영업 잠정실적",details:[
@@ -65,7 +78,13 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   const details: ChatDetail[] = basisMismatches.flatMap(filing => {
     const company = disclosureCompanyNames[filing.issuer as ChatCompany];
     const originalBasis = filing.rows.find(row => row.key === "statementBasis");
-    return [{label:`${company} · 조회한 재무제표 범위`,text:`요청한 ${requestedBasis} 수치는 미확인입니다.`},
+    const separatelyStated = supplementary.find(match => match.filing === filing);
+    const otherMissing = separatelyStated ? [["영업이익",/영업\s*이익/u],["순이익",/순이익|순손익|순익/u],
+      ["자산총계",/자산\s*총계/u],["세전이익",/법인세|세전/u]] as const : [];
+    return [...(separatelyStated ? [{label:`${company} · ${separatelyStated.row.label}`,
+      text:displayValue(filing,separatelyStated.row),source:separatelyStated.row.source},
+      ...otherMissing.flatMap(([label,pattern]) => pattern.test(lookup.text) ? [{label,text:`별도 ${label}은 미확인입니다.`}] : [])]
+      : [{label:`${company} · 조회한 재무제표 범위`,text:`요청한 ${requestedBasis} 수치는 미확인입니다.`}]),
       ...(originalBasis ? [{label:`${company} · 원문에 적힌 범위`,text:displayValue(filing,originalBasis),source:originalBasis.source}] : [])];
   });
   for (const filing of filings) {
@@ -81,7 +100,8 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     }
   }
   const checked = [...filings,...basisMismatches];
-  for (const company of companies.filter(company => !checked.some(filing => filing.issuer === company))) {
+  const includesSubject = lookup.topic === "annual_result_change" && (receipts.length > 0 || /자회사|종속회사/u.test(lookup.text));
+  for (const company of companies.filter(company => !checked.some(filing => filing.issuer === company || includesSubject && filing.subject === company))) {
     details.push({label:`${disclosureCompanyNames[company]}의 원문`,text:"지정 범위에서 제출본의 근거는 미확인입니다."});
   }
   for (const receipt of receipts.filter(receipt => !checked.some(filing => filing.receipt === receipt))) {

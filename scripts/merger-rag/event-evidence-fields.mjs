@@ -37,6 +37,12 @@ const fields = {
     outsideAfter:/사외\s*이사\s*수.{0,10}후|후.{0,10}사외\s*이사\s*수/u,
     ratioBefore:/비중|비율/u, ratioAfter:/비중|비율/u,
   },
+  annual_result_change: {
+    sales:/매출/u, profit:/영업\s*이익/u, pretax:/법인세|세전/u, netIncome:/순이익|순손익|순익/u,
+    cause:/원인|사유|왜/u, boardDate:/이사회|결의일/u, totalAssets:/자산\s*총계|자산\s*규모/u,
+    largeIssuer:/대규모\s*법인/u, annualStart:/시작|개시|결산\s*기간/u, annualEnd:/종료|결산\s*기간/u,
+    warning:/감사|확정/u, reporter:/자회사|종속회사/u,
+  },
 };
 
 const unsupported = {
@@ -62,8 +68,10 @@ function queryDebtFields(text) {
 
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
+  const annualText = topic === 'annual_result_change' ? text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조') : text;
   const requested = topic === 'debt_offering' ? queryDebtFields(text) :
-    Object.entries(fields[topic] ?? {}).filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
+    Object.entries(fields[topic] ?? {}).filter(([,pattern]) => pattern.test(annualText)).map(([key]) => key);
+  if (topic === 'annual_result_change') requested.push('statementBasis','unit');
   const unverified = unsupported[topic]?.test(text) ?? false;
   const candidates = filings.flatMap(filing => {
     const rows = requested.length && topic !== 'provisional_results' ? filing.rows : eventAnswerRows(filing,lookup);
