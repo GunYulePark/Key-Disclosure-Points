@@ -90,3 +90,18 @@ test("historical land acquisition candidates attach evidence only to the verifie
   assert.match(wrongTime,/원문 행 대조 대기/);
   assert.doesNotMatch(wrongTime,/20250416000085|94%2C884%2C666%2C000/);
 });
+
+test("the publication cutoff keeps the marketing approval correction out of the original candidate view", () => {
+  const kind = parseKindCandidates({...successful,start:"2025-04-08",through:"2025-04-09",candidates:[{
+    company:"ckd",kindReceipt:"20250408000987",publishedOn:"2025-04-08",publishedAt:"17:53",title:"투자판단 관련 주요경영사항",
+  },{
+    company:"ckd",kindReceipt:"20250409000753",publishedOn:"2025-04-09",publishedAt:"19:46",title:"[정정]투자판단 관련 주요경영사항",
+  }]});
+  const original = render(kind,{company:"ckd",asOf:"2025-04-08"});
+  assert.match(original,/20250408000494\/92008\.htm/);
+  assert.doesNotMatch(original,/20250409000753|품목허가 최초·정정 비교|공시 정정 사유/);
+  const corrected = render(kind,{company:"ckd",asOf:"2025-04-09"});
+  assert.match(corrected,/20250409001902\/92008\.htm/);
+  assert.match(corrected,/공시 정정 사유/);
+  assert.match(corrected,/품목허가 최초·정정 비교/);
+});

@@ -53,6 +53,98 @@
         "expected": "/html/body/div/div/table/tbody/tr[15]",
         "reporter": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
       }
+    },
+    {
+      "dartReceipt": "20250408800987",
+      "company": "ckd",
+      "dartSha256": "97a049b802f681a02a9c79d86f25ed186d6c4d7a3157b253d355b264dc6bc424",
+      "kindReceipt": "20250408000987",
+      "stockCode": "185750",
+      "publishedOn": "2025-04-08",
+      "kindPublishedAt": "17:53",
+      "kindTitle": "투자판단 관련 주요경영사항(엠파맥스에스정(CKD371) 식품의약품안전처 국내 품목허가 승인)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/04/08/000987/20250408000494/92008.htm",
+      "kindSha256": "1e984e4e10d1214216f569cd5f4a65f8293841c32e90e8c162e6d50cdad198cc",
+      "fields": {
+        "milestone": "/html/body/div/div/table/tbody/tr[1]",
+        "applicationDate": "/html/body/div/div/table/tbody/tr[2]",
+        "approvalDate": "/html/body/div/div/table/tbody/tr[2]",
+        "confirmDate": "/html/body/div/div/table/tbody/tr[3]",
+        "confirmationWording": "/html/body/div/div/table/tbody/tr[8]",
+        "plan": "/html/body/div/div/table/tbody/tr[2]",
+        "initialScope": "/html/body/div/div/table/tbody/tr[2]"
+      }
+    },
+    {
+      "dartReceipt": "20250409800753",
+      "company": "ckd",
+      "dartSha256": "c83ec3c98c3b93d6396224d68b057c057059af0ad8efd7ffa8bbe0190c71874b",
+      "kindReceipt": "20250409000753",
+      "stockCode": "185750",
+      "publishedOn": "2025-04-09",
+      "kindPublishedAt": "19:46",
+      "kindTitle": "[정정]투자판단 관련 주요경영사항(엠파맥스에스정(CKD371) 식품의약품안전처 국내 품목허가 승인)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/04/09/000753/20250409001902/92008.htm",
+      "kindSha256": "0cd187f4371e29a6d4ec863dd01651e5d96374264a7f23c3fdb2d86a297d7ca8",
+      "fields": {
+        "milestone": "/html/body/div/div/table/tbody/tr[1]",
+        "applicationDate": "/html/body/div/div/table/tbody/tr[2]",
+        "approvalDate": "/html/body/div/div/table/tbody/tr[2]",
+        "confirmDate": "/html/body/div/div/table/tbody/tr[3]",
+        "confirmationWording": "/html/body/div/div/table/tbody/tr[8]",
+        "plan": "/html/body/div/div/table/tbody/tr[2]",
+        "correctionReason": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[3]",
+        "amendmentScope": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+        "trialResults": "/html/body/div/div/table/tbody/tr[2]",
+        "replacesApplication": "/html/body/div/div/table/tbody/tr[8]"
+      }
+    },
+    {
+      "dartReceipt": "20250408801001",
+      "company": "hold",
+      "dartSha256": "ad0dd060bfa2a0eb6cec25bc0349aff2c9417bcd4b88f2bf2f5fbd47b271c889",
+      "kindReceipt": "20250408001001",
+      "stockCode": "001630",
+      "publishedOn": "2025-04-08",
+      "kindPublishedAt": "17:58",
+      "kindTitle": "투자판단 관련 주요경영사항(엠파맥스에스정(CKD371) 식품의약품안전처 국내 품목허가 승인)(자회사의 주요경영사항)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/04/08/001001/20250408002210/92008.htm",
+      "kindSha256": "4d32a578e368912405a5ecaf787fb3365713f34c5170621c06be7dbd08ade54f",
+      "fields": {
+        "milestone": "/html/body/div/div/table/tbody/tr[1]",
+        "applicationDate": "/html/body/div/div/table/tbody/tr[2]",
+        "approvalDate": "/html/body/div/div/table/tbody/tr[2]",
+        "confirmDate": "/html/body/div/div/table/tbody/tr[3]",
+        "confirmationWording": "/html/body/div/div/table/tbody/tr[8]",
+        "plan": "/html/body/div/div/table/tbody/tr[2]",
+        "reporter": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+        "initialScope": "/html/body/div/div/table/tbody/tr[2]"
+      }
+    },
+    {
+      "dartReceipt": "20250409800754",
+      "company": "hold",
+      "dartSha256": "8f7d0fe2183496563e594038ea53cc445946a75738a10afa1ec2f6b0995356cc",
+      "kindReceipt": "20250409000754",
+      "stockCode": "001630",
+      "publishedOn": "2025-04-09",
+      "kindPublishedAt": "19:47",
+      "kindTitle": "[정정]투자판단 관련 주요경영사항(엠파맥스에스정(CKD371) 식품의약품안전처 국내 품목허가 승인)(자회사의 주요경영사항)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/04/09/000754/20250409001905/92008.htm",
+      "kindSha256": "2faa1008e627abdbd805b5bbbc05224d05b8d7bb0d525ae1a03d1d419744d4ed",
+      "fields": {
+        "milestone": "/html/body/div/div/table/tbody/tr[1]",
+        "applicationDate": "/html/body/div/div/table/tbody/tr[2]",
+        "approvalDate": "/html/body/div/div/table/tbody/tr[2]",
+        "confirmDate": "/html/body/div/div/table/tbody/tr[3]",
+        "confirmationWording": "/html/body/div/div/table/tbody/tr[8]",
+        "plan": "/html/body/div/div/table/tbody/tr[2]",
+        "reporter": "/html/body/div/div/div[3]/div/div/table/tbody/tr",
+        "correctionReason": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[3]",
+        "amendmentScope": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+        "trialResults": "/html/body/div/div/table/tbody/tr[2]",
+        "replacesApplication": "/html/body/div/div/table/tbody/tr[8]"
+      }
     }
   ]
 }

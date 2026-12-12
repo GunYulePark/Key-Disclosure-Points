@@ -11,6 +11,8 @@ export const publicEventTopics = {
     context:/시흥|배곧/u, fields:['reporter','project','amount','start','end','caveat']},
   regulatory_milestone: {title:'CKD-339 공시의 신청·승인 단계', match:/ckd\s*-?\s*339/iu,
     context:/신청|승인|품목허가|사실확인/u, fields:['reporter','milestone','applicationDate','approvalDate','confirmDate','confirmationWording']},
+  marketing_approval: {title:'엠파맥스에스정 품목허가 공시', match:/\bckd\s*[-–]?\s*371\b|엠파맥스\s*에스\s*정/iu,
+    context:/허가|승인|정정|사실\s*확인|공시|임상|출시/u, fields:['milestone','applicationDate','approvalDate','confirmDate','plan']},
   contract_termination: {title:'판매·공급계약 해지', match:/계약.{0,14}해지|해지.{0,12}계약/u,
     context:/판매|공급|원료|해지금액|해지액|계약액|상대방/u, fields:['reporter','party','amount','reason','noticeDate','calculation']},
   debt_offering: {title:'회사채 발행조건과 발행실적', match:/회사채|채무증권|증권발행실적|무보증\s*사채/u,
@@ -152,6 +154,23 @@ export function bondSeries(text) {
 
 export function eventAnswerRows(filing, {text, topic}, requestedBasis = requestedStatementBasis(text)) {
   const keys = new Set(publicEventTopics[topic].fields);
+  if (topic === 'marketing_approval') {
+    const comparisonScope = /주요\s*내용|기재\s*범위|(?:어떻게|무엇이).{0,8}(?:변경|바뀌)|정정.{0,8}(?:전후|사항|항목)|정정표|임상.{0,8}결과/u.test(text);
+    const requested = [
+      ['milestone',/제목|어떤\s*품목/u.test(text)],
+      ['applicationDate',/신청\s*일|신청.{0,8}(?:언제|날짜)/u.test(text)],
+      ['approvalDate',/허가\s*일|승인\s*일|승인.{0,8}(?:언제|날짜)/u.test(text)],
+      ['confirmDate',/사실\s*확인/u.test(text)],
+      ['confirmationWording',/사실\s*확인.{0,12}(?:표현|문구|의미|설명|차이)/u.test(text)],
+      ['plan',/진출|출시|판매\s*개시/u.test(text)],
+      ['initialScope',comparisonScope],['amendmentScope',comparisonScope],['trialResults',comparisonScope && !/갈음/u.test(text)],
+      ['correctionReason',/정정.{0,7}(?:사유|이유)|임상.{0,8}추가/u.test(text)],
+      ['replacesApplication',/갈음|대체|이전\s*신청/u.test(text)],
+    ].filter(([,match]) => match).map(([key]) => key);
+    const fields = requested.length ? new Set(requested) : keys;
+    if (filing.issuer !== filing.subject) fields.add('reporter');
+    return filing.rows.filter(row => fields.has(row.key));
+  }
   if (topic === 'asset_acquisition') {
     const requested = [
       ['property',/취득\s*(?:물건|대상)|소재지|주소/u],
@@ -294,6 +313,16 @@ function annualVersions(candidates, lookup, receipts, years, periods) {
   return applyStatementBasis(filings,lookup);
 }
 
+function marketingApprovalVersions(candidates, text, receipts) {
+  if (receipts.length) return candidates;
+  if (/정정\s*(?:이력|전\s*(?:[·와과/]\s*)?후)|두\s*판본|(?:최초|원본).{0,12}(?:와|과|·|및)\s*정정/u.test(text)) return candidates;
+  const initial = /최초|원본|정정\s*전/u.test(text);
+  const amended = /정정\s*(?:본|판|공시|사유|후)|변경\s*판본/u.test(text);
+  if (initial && amended) return candidates;
+  if (initial || amended) return candidates.filter(filing => filing.edition === (initial ? 'original' : 'amended'));
+  return candidates.filter(filing => !candidates.some(other => other.issuer === filing.issuer && other.publishedOn > filing.publishedOn));
+}
+
 export function eventFilingScope(lookup, companies, receipts, asOf) {
   const {text, topic, publicationDates} = lookup;
   const scope = disclosureQueryScope(text);
@@ -306,7 +335,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const quarterly = topic === 'provisional_results';
   const annual = topic === 'annual_result_change';
   const acquisition = topic === 'asset_acquisition';
-  const issuerOnly = acquisition && /자체|자사(?:의)?|본사(?:의)?/u.test(text);
+  const marketingApproval = topic === 'marketing_approval';
+  const issuerOnly = (acquisition || marketingApproval) && /자체|자사(?:의)?|본사(?:의)?/u.test(text);
   const annualRoles = {audit:['audit'],business:['business'],compare:['notice','audit'],compare_business:['notice','audit','business'],
     compare_filed:['audit','business']};
   if (quarterly && /하반기/u.test(text) && !/[34]\s*분기/u.test(text)) return {state:'no_evidence',filings:[]};
@@ -314,7 +344,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     .map(([term]) => quarterEnds[term.replace(/\s+/gu, '')]) : [];
   const years = [...new Set([...text.matchAll(/\b(20\d{2})\s*년(?!\s*\d{1,2}\s*월)/gu)].map(([,year]) => year))];
   const candidates = catalog.filings.filter(filing => {
-    if (filing.topic !== topic || filing.publishedOn > asOf || !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
+    if (filing.topic !== topic || filing.publishedOn > asOf ||
+        !(marketingApproval && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series) || termsOnly && filing.role !== 'terms') return false;
     const issuerMatches = acquisition && receipts.length ? companies.every(company => company === filing.issuer || company === filing.subject) :
@@ -332,6 +363,10 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
   if (annual) return annualVersions(candidates,lookup,receipts,years,scope.periodEnds);
+  if (marketingApproval) {
+    const filings = marketingApprovalVersions(candidates,text,receipts);
+    return {state:filings.length ? 'evidence' : 'no_evidence',filings};
+  }
   if (!quarterly) return {state:'evidence',filings:candidates};
   if (receipts.length) return applyStatementBasis(candidates,lookup);
   if (/최신|가장\s*최근/u.test(text) && !scope.periodEnds.length && !periods.length) {

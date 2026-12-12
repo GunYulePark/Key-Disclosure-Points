@@ -11,9 +11,15 @@ const primaryFields: Partial<Record<string,string>> = {
   asset_acquisition: "amount",
   facility_investment: "amount",
   investment_rumor: "scale",
+  marketing_approval: "milestone",
   contract_termination: "amount",
   provisional_results: "sales",
   annual_result_change: "sales",
+};
+
+const caseLinks: Partial<Record<string,{href:string;label:string}>> = {
+  asset_acquisition:{href:"#changes-ckd-bay-investment",label:"토지 취득과 시설투자 비교"},
+  marketing_approval:{href:"#changes-ckd-marketing-approval",label:"품목허가 최초·정정 비교"},
 };
 
 export function publicEventKindSource(filing: Filing, row: Row): ChatSource | undefined {
@@ -37,11 +43,12 @@ export function publicEventRow(receipt: string, field: string) {
 export function publicEventCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string) {
   const filing = byReceipt.get(receipt);
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
-  const field = primaryFields[filing.topic];
+  const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
+  const field = amendedApproval ? "correctionReason" : primaryFields[filing.topic];
   const row = field && publicEventRow(receipt,field);
   if (!row) return;
   return {label:row.label, url:row.source.url, location:row.source.xpath, excerpt:row.source.excerpt,
-    alternative:row.alternative, caseHref:filing.topic === "asset_acquisition" ? "#changes-ckd-bay-investment" : undefined};
+    alternative:row.alternative, caseLink:filing.topic !== "marketing_approval" || amendedApproval ? caseLinks[filing.topic] : undefined};
 }
 
 export function publicEventKindCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string, publishedAt?: string) {

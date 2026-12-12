@@ -55,6 +55,14 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
       return [...(filings.some(row => row.role === "approval") ? [{label:"승인 판본의 사실확인일",text:"승인 제목과 완료일을 확인했습니다. 사실확인일 설명에는 신청을 확인한 날짜라고 기재돼 있어 날짜 설명의 정정 여부는 미확인입니다."}]
         : /승인|완료/u.test(text) ? [{label:"임상시험계획 승인 완료",text:"조회 범위에서 확인한 자료는 신청 단계입니다. 승인 완료는 미확인입니다."}] : []),
       ...(/품목허가/u.test(text) ? [{label:"국내 품목허가",text:"공시의 임상시험계획과 구분합니다. 국내 품목허가 승인 여부는 미확인입니다."}] : [])];
+    case "marketing_approval":
+      return [
+        ...(/실제\s*(?:출시|판매|진출)/u.test(text) ? [{label:"실제 출시 확인",text:"실제 출시일은 미확인입니다."}] : []),
+        ...(/임상.{0,8}결과/u.test(text) && !filings.some(filing => filing.edition === "amended")
+          ? [{label:"임상 결과 기재",text:"이 판본에서 임상 3상 결과 기재는 미확인입니다."}] : []),
+        ...(/신청\s*공시.{0,7}(?:원문|접수|번호)/u.test(text)
+          ? [{label:"신청 당시의 별도 제출본",text:"2024년 신청 공시의 별도 접수 원문은 미확인입니다."}] : []),
+      ];
     case "contract_termination":
       return /손실|배상|위약|확정/u.test(text) ? [{label:"손해배상과 실제 회계 손실",text:"해지금액은 공시상 계약 미이행 잔액입니다. 손해배상과 실제 확정 손실은 미확인입니다."}] : [];
     case "debt_offering":

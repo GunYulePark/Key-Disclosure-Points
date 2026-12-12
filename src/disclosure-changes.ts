@@ -74,6 +74,26 @@ const ckdLandFacility: FilingComparison = {
   ],
 };
 
+const ckdApprovalInitial = "20250408800987";
+const ckdApprovalCorrection = "20250409800753";
+const holdApprovalInitial = "20250408801001";
+const holdApprovalCorrection = "20250409800754";
+const ckdApprovalComparison: FilingComparison = {
+  title:"종근당이 직접 제출한 최초·정정 공시",
+  editions:[`2025.04.08 최초 · ${ckdApprovalInitial}`,`2025.04.09 정정 · ${ckdApprovalCorrection}`],
+  rows:[
+    {label:"식약처 품목허가일",before:publicCaseEvidence(ckdApprovalInitial,"approvalDate"),
+      after:publicCaseEvidence(ckdApprovalCorrection,"approvalDate")},
+    {label:"종근당의 승인 확인일",before:publicCaseEvidence(ckdApprovalInitial,"confirmDate"),
+      after:publicCaseEvidence(ckdApprovalCorrection,"confirmDate")},
+    {label:"주요내용의 기재",before:publicCaseEvidence(ckdApprovalInitial,"initialScope"),
+      after:{text:"임상 3상 결과 추가",evidence:[...publicCaseEvidence(ckdApprovalCorrection,"correctionReason").evidence,
+        ...publicCaseEvidence(ckdApprovalCorrection,"amendmentScope").evidence,...publicCaseEvidence(ckdApprovalCorrection,"trialResults").evidence]}},
+    {label:"4. 기타 중요사항",before:publicCaseEvidence(ckdApprovalInitial,"confirmationWording"),
+      after:publicCaseEvidence(ckdApprovalCorrection,"replacesApplication")},
+  ],
+};
+
 function annualAmendmentRow(receipt: string, field: string) {
   const filing = publicEvents.filings.find(item => item.receipt === receipt);
   const rows: readonly {key: string; label: string; value: string; source: Omit<ChangeEvidence,"location">; table?: EquityTableColumns;
@@ -406,6 +426,29 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
         evidence:publicCaseEvidence(ckdLandReceipt,"expected").evidence},
     ],
     followUp:"공시를 대조할 때 부지 계약금액과 시설투자액을 별도 행으로 둔다. 실거래 완료가 필요하면 잔금 지급과 소유권 이전 자료를 확인한다.",
+    detailHref:"#chat",
+  },
+  {
+    id:"ckd-marketing-approval",
+    companies:["ckd","hold"],
+    topic:"종근당 품목허가 최초·정정",
+    company:"종근당·종근당홀딩스",
+    title:"엠파맥스에스정 품목허가 공시의 정정",
+    status:"임상 3상 결과 추가",
+    event:true,
+    comparison:ckdApprovalComparison,
+    stepLabels:["승인 확인","최초 공시","정정표와 본문","홀딩스 제출본"],
+    steps:[
+      {title:"신청일과 허가일을 각각 확인",detail:"신청일은 2024년 5월 14일, 식약처 허가일은 2025년 4월 7일이다. 회사는 4월 8일에 승인을 확인했다.",
+        evidence:[...publicCaseEvidence(ckdApprovalInitial,"applicationDate").evidence,...publicCaseEvidence(ckdApprovalInitial,"approvalDate").evidence]},
+      {title:"2025년 4월 8일 최초 공시",detail:"최초본의 주요내용에는 품목, 적응증, 신청·허가, 기대효과와 향후 계획이 기재됐다.",
+        evidence:publicCaseEvidence(ckdApprovalInitial,"initialScope").evidence},
+      {title:"2025년 4월 9일의 정정표와 본문",detail:"정정표는 2. 주요내용에 임상 3상 결과를 추가했다고 기재했다. 앞선 신청 공시를 갈음한다는 문장은 4. 기타 중요사항에서 확인한다.",
+        evidence:[...publicCaseEvidence(ckdApprovalCorrection,"correctionReason").evidence,...publicCaseEvidence(ckdApprovalCorrection,"replacesApplication").evidence]},
+      {title:"홀딩스는 자회사 종근당 내용을 별도로 공시",detail:`홀딩스 최초 접수는 ${holdApprovalInitial}, 정정 접수는 ${holdApprovalCorrection}이다. 두 판본에서 자회사와 본문을 확인한다.`,
+        evidence:[...publicCaseEvidence(holdApprovalInitial,"reporter").evidence,...publicCaseEvidence(holdApprovalCorrection,"reporter").evidence]},
+    ],
+    followUp:"시장 진출 예정은 공시의 계획이다. 실제 출시일과 2024년 신청 당시의 별도 접수 원문은 미확인이다.",
     detailHref:"#chat",
   },
   {

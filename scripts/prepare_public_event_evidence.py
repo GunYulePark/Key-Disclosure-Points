@@ -15,14 +15,17 @@ from check_public_citation_targets import audit, canonical
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
-from disclosure_revision_review import parse_html, row_cells, words
+from disclosure_revision_review import parse_html, related_filing_statement, row_cells, words
 from dividend_candidates import content_sources
+from treasury_attachment_review import FilingMenus, option_values, read_listing
+from treasury_holdings import compact
 
 
 MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
-          "value_plan", "director_change", "provisional_results", "annual_result_change"}
+          "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval"}
+APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
 def locate_row(root, field):
@@ -212,6 +215,21 @@ def annual_result_fields(root, filing):
     return fields
 
 
+def event_reporter_field(root, rows, filing):
+    subject = COMPANIES[filing["subject"]][0]
+    matches = [(node, cells) for node, cells in rows if cells[:1] == ("자회사인",)]
+    if filing["issuer"] == filing["subject"]:
+        if matches:
+            raise ValueError("event_unexpected_subsidiary")
+        return {}
+    if len(matches) != 1:
+        raise ValueError("event_reporter_unverified")
+    node, cells = matches[0]
+    if len(cells) != 3 or cells[2] != "의 주요경영사항신고" or canonical(cells[1]).removeprefix("(주)") != canonical(subject):
+        raise ValueError("event_subject_unverified")
+    return {"reporter": field_spec(root.getroottree(), node, "자회사 신고의 실제 대상", list(cells[:2]))}
+
+
 def land_acquisition_fields(root, filing):
     field = partial(field_spec, root.getroottree())
     rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
@@ -259,17 +277,77 @@ def land_acquisition_fields(root, filing):
         node, match = matches[0]
         fields[key] = field(node, label, [match[0]], quotes=[match[0]])
 
-    subject = COMPANIES[filing["subject"]][0]
-    company_rows = [(node, cells) for node, cells in rows if cells[:1] == ("자회사인",)]
-    if filing["issuer"] != filing["subject"]:
-        if len(company_rows) != 1:
-            raise ValueError("land_acquisition_reporter_unverified")
-        node, cells = company_rows[0]
-        if len(cells) != 3 or cells[2] != "의 주요경영사항신고" or canonical(cells[1]).removeprefix("(주)") != canonical(subject):
-            raise ValueError("land_acquisition_subject_unverified")
-        fields["reporter"] = field(node, "자회사 신고의 실제 대상", list(cells[:2]))
-    elif company_rows:
-        raise ValueError("land_acquisition_unexpected_subsidiary")
+    fields.update(event_reporter_field(root, rows, filing))
+    return fields
+
+
+def marketing_approval_fields(root, filing, main, url, raw, family_bodies):
+    field = partial(field_spec, root.getroottree())
+    rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
+    receipt = filing["receipt"]
+    company = COMPANIES[filing["issuer"]][0]
+    family, _, _ = read_listing(main, receipt, company, APPROVAL_REPORT)
+    menu = [option_values(attrs, label) for attrs, label in FilingMenus(decode(main)).menus["family"]]
+    original = [params["rcpNo"][0] for params, _, marker, _ in menu if marker is None]
+    if len(original) != 1 or (filing.get("edition") == "original") != (original[0] == receipt):
+        raise ValueError("marketing_approval_edition_unverified")
+
+    def row(label):
+        matches = [(node, cells) for node, cells in rows if len(cells) == 2 and cells[0] == label]
+        if len(matches) != 1:
+            raise ValueError("marketing_approval_row_unverified: " + label)
+        return matches[0]
+
+    title, heading = row("1. 제목")
+    if not re.fullmatch(r"엠파맥스에스정\(CKD-?371\) 식품의약품안전처 국내 품목허가 승인", heading[1]):
+        raise ValueError("marketing_approval_title_unverified")
+    body, content = row("2. 주요내용")
+    timing = re.search(r"신청일\s*:\s*(20\d{2}년 \d{2}월 \d{2}일)\s*-\s*허가일\s*:\s*(20\d{2}년 \d{2}월 \d{2}일)", content[1])
+    plan = re.search(r"향후 계획\s*:\s*-\s*(\d{2}년 \d{2}월 국내 시장 진출)", content[1])
+    confirmation, confirmed = row("3. 이사회결의일(결정일) 또는 사실확인일")
+    explanation = "식품의약품안전처의 품목허가 승인을 확인한 일자입니다."
+    notes = [(node, cells[0]) for node, cells in rows if len(cells) == 1 and cells[0].startswith("- 상기 3.") and explanation in cells[0]]
+    if (not timing or not plan or len(notes) != 1 or
+            date.fromisoformat(confirmed[1]) != family[original[0]]):
+        raise ValueError("marketing_approval_dates_unverified")
+    application, approval = (date.fromisoformat(re.sub(r"[년월]\s*", "-", match).removesuffix("일")) for match in timing.groups())
+    if not application <= approval < family[original[0]]:
+        raise ValueError("marketing_approval_date_order_unverified")
+
+    def body_field(label, text):
+        return field(body, label, [content[0], text], quotes=[text], prefix=heading[1])
+
+    fields = {"milestone": field(title, "국내 품목허가 공시 제목", list(heading), [1]),
+              "applicationDate": body_field("품목허가 신청일", timing[1]),
+              "approvalDate": body_field("품목허가일", timing[2]),
+              "confirmDate": field(confirmation, "품목허가 사실확인일", list(confirmed), [1]),
+              "confirmationWording": field(notes[0][0], "사실확인일의 의미", [explanation], quotes=[explanation]),
+              "plan": body_field("국내 시장 진출 계획", plan[1])}
+    fields.update(event_reporter_field(root, rows, filing))
+    if filing["edition"] == "original":
+        if "임상3상시험결과" in compact(content[1]) or any(cells[0:1] == ("정정일자",) for _, cells in rows):
+            raise ValueError("marketing_approval_original_contains_correction")
+        quotes = ["품목허가 신청일 및 허가기관", "기대효과", "향후 계획"]
+        fields["initialScope"] = field(body, "최초본 주요내용의 기재 범위", ["4) 기대효과"], quotes=quotes)
+        family_bodies[receipt] = (filing["issuer"], heading[1], family, content[1])
+        return fields
+
+    changes, reference = related_filing_statement((url, raw), APPROVAL_REPORT + "(" + compact(heading[1]) + ")", family[receipt])
+    original_info = family_bodies.get(original[0])
+    if (len(changes) != 1 or changes[0]["field"] != "2. 주요내용" or reference["date"] != confirmed[1] or
+            original_info != (filing["issuer"], heading[1], family, changes[0]["before"]) or changes[0]["after"] != content[1]):
+        raise ValueError("marketing_approval_comparison_unverified")
+    reason, reason_cells = row("3. 정정사유")
+    comparison, = root.xpath(changes[0]["table"]["xpath"])
+    trial = "임상 3상 시험 결과:"
+    replacement = re.search(r"본 정정공시로 상기 품목\(CKD-?371\)의 식품의약품안전처 국내 품목허가 신청\((20\d{2}\.\d{2}\.\d{2})\) 공시를 갈음합니다\.", notes[0][1])
+    if (not replacement or replacement[1].replace(".", "-") != application.isoformat() or trial not in content[1] or
+            reason_cells[1] != "임상3상 결과 관련 내용 추가"):
+        raise ValueError("marketing_approval_amendment_text_unverified")
+    fields.update({"correctionReason": field(reason, "공시 정정 사유", list(reason_cells), [1]),
+                   "amendmentScope": field(comparison, "정정표의 항목", ["2. 주요내용"], quotes=["2. 주요내용"], prefix="정정후"),
+                   "trialResults": body_field("정정 본문의 임상 3상 결과 기재", trial),
+                   "replacesApplication": field(notes[0][0], "정정 본문이 가리키는 신청 공시", [replacement[0]], quotes=[replacement[0]])})
     return fields
 
 
@@ -282,6 +360,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
     seen_receipts = set()
     source_specs = []
     latest_sources = {}
+    approval_bodies = {}
 
     def read_original(name, url):
         path = cache / name
@@ -309,7 +388,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 not all(canonical(term) in canonical(title) for term in filing["titleIncludes"])):
             raise ValueError(f"event_filing_title_mismatch: {receipt}")
         filing_nodes = [node for node in nodes(decode(main)) if node["rcpNo"] == receipt]
-        if filing.get("edition"):
+        if filing.get("edition") and filing["topic"] != "marketing_approval":
             amended = any(re.sub(r"\s+", "", node.get("text", "")) == "정정신고(보고)" for node in filing_nodes)
             if filing["edition"] != ("amended" if amended else "original"):
                 raise ValueError(f"event_filing_edition_mismatch: {receipt}")
@@ -340,6 +419,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 if filing["topic"] != "asset_acquisition" or declared or canonical("유형자산취득결정") not in canonical(title):
                     raise ValueError("land_acquisition_auto_extract_scope_invalid")
                 declared = land_acquisition_fields(root, filing)
+            if section.get("marketingApprovalTable"):
+                if filing["topic"] != "marketing_approval" or declared or filing.get("edition") not in {"original", "amended"}:
+                    raise ValueError("marketing_approval_extract_scope_invalid")
+                declared = marketing_approval_fields(root, filing, main, url, raw, approval_bodies)
             if method := section.get("auditedFinancialTable"):
                 if filing["topic"] != "annual_result_change" or declared or issuer != subject:
                     raise ValueError("audited_financial_auto_extract_scope_invalid")

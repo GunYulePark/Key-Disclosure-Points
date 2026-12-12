@@ -85,7 +85,7 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
-  if (topic === 'asset_acquisition') {
+  if (topic === 'asset_acquisition' || topic === 'marketing_approval') {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:[]};
   }

@@ -22,7 +22,7 @@ def category(title):
         return "treasury"
     if "조회공시" in plain or re.match(r"^횡령[ㆍ·･]?배임혐의발생", plain):
         return "inquiry"
-    if plain.startswith(("유형자산취득결정", "유형자산처분결정", "신규시설투자", "풍문또는보도에대한해명",
+    if plain.startswith(("유형자산취득결정", "유형자산처분결정", "신규시설투자", "풍문또는보도에대한해명", "투자판단관련주요경영사항",
                          "단일판매", "매출액또는손익구조", "영업(잠정)실적", "연결재무제표기준영업(잠정)실적")):
         return "event"
 

@@ -132,7 +132,7 @@ export function FilingCandidateList({list, location, revisions = []}: {
         {evidence && <EvidenceToggle label={evidence.label} preview={{title:evidence.label, location:evidence.location, verifiedDartRow:true,
           note:{label:"원문 발췌",text:evidence.excerpt},links:[{label:"DART 원문 행 열기",url:evidence.url},
             ...(evidence.alternative ? [{label:"KIND 같은 공시의 원문 행 열기",url:evidence.alternative.url}] : [])]}}/>}
-        {event?.caseHref && <a href={event.caseHref}>토지 취득과 시설투자 비교</a>}
+        {event?.caseLink && <a href={event.caseLink.href}>{event.caseLink.label}</a>}
         {!reviewed && !evidence && <span>{row.category === "correction" ? "DART 정정 검토 연결 대기" : "원문 행 대조 대기"}</span>}
       </li>;
     })}</ul> : <p>{failedCompanies.length || missingScope || afterCoverage ? "선택 범위의 후보 건수는 미확인입니다."

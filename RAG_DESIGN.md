@@ -1376,6 +1376,19 @@ node --test tests/disclosure-cutoff.test.mjs
 
 변경 전 고정한 질문 10개의 SHA-256은 `b3b89fd00d39f58588038608eb8500e05543ec890d1567f4f4036761fa579c1b`다. 공개 전날, 별도 자체 취득 근거, 타사, 실제 거래 종결을 함께 점검했다. 0/10에서 10/10으로 늘었다. 사실과 인용·보류는 각각 23/23이며, 근거가 있는 일곱 질문은 상위 5개에 필수 행이 모두 있었다. 답변은 로컬 검색과 원문 발췌로 작성했고 모델 API를 호출하지 않았다. 평가 원본과 결과는 `.local/six-hour-qa-2026-12-13/`에 보관한다.
 
+## 엠파맥스에스정 품목허가의 정정 범위
+
+종근당 직접 제출과 종근당홀딩스의 자회사 제출을 각각 최초·정정으로 묶었다. DART의 판본 목록, 제출회사와 선택 접수, 정정일·참조 제출일을 확인한다. 최초 본문의 `2. 주요내용`과 정정표의 정정 전 열, 정정 본문과 정정 후 열을 각각 대조했다. 2024년 5월 14일 신청, 2025년 4월 7일 식약처 허가, 4월 8일 회사 확인·최초 공개, 4월 9일 내용 정정을 구분한다. `4. 기타 중요사항`의 갈음 문장과 별도 신청 접수 확인도 구분한다. [종근당 최초](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250408800987) · [종근당 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250409800753)
+
+KIND의 종근당 최초 접수는 17:53, 정정은 19:46, 홀딩스는 각각 17:58, 19:47이다. 네 접수의 원문 위치 36개를 대조하고, 비교표에서 열린 DART와 KIND 링크 각 6개의 해당 행이 Brave 화면에 들어오는 것을 확인했다. 고정 질문 11개는 변경 전 0개에서 11개로 늘었다. 질문 두 개는 평가기에서 요구하는 조회일 표기를 추가한 후 같은 질문과 채점 항목을 변경 전후에 다시 실행했다. 최종 질문의 SHA-256은 `56a65da0e466d3ef5dc0c8040f4c0f49a12c95079737364470eec53434a8ad65`다. 사실과 인용·보류는 각각 23/23이며 모델 API를 호출하지 않았다.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/scan_dart_review_candidates.py --from 2025-04-08 --through 2025-04-09 --output .local/approval-review/dart.json
+.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py --from 2025-04-08 --through 2025-04-09 --output .local/approval-review/kind.json
+.\scripts\resume-dev.ps1 -Action RestorePublicReview
+.\.venv\Scripts\python.exe -X utf8 scripts/check_event_kind_rows.py --cache .local/approval-review/kind-originals --refresh
+```
+
 ## 실제 합병 공시 원문 대조
 
 4176번 개발판의 **실제 합병 공시와 정정 사례**에서 본문 항목, 첨부 선택 목록, 정정표, 감독당국의 명령을 확인한다. 사례는 관찰 자료이며 승인 점수에 합산하지 않는다. 화면에는 관련 사실의 요약과 DART 원문 위치만 포함하고, 원본 HTML이나 PDF를 Git에 복제하지 않는다.
