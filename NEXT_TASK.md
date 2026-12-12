@@ -26,7 +26,7 @@
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-12-12 기준 종근당홀딩스 [정정]분기보고서(일반법인)(2026.09)의 XBRL 정오표 기재 여부`를 입력한다. 2026년 3분기의 원문은 미확인이다. 제목의 기간을 `(2023.09)`로 바꾸면 확인된 정정표와 정오표 미기재 설명을 볼 수 있다.
 
-`./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py`로 세 회사의 최근 KIND 공시 후보를 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 후보 목록을 연다. **조회 실패**가 표시되면 마지막으로 확인한 목록의 기간과 실패한 조회의 기간·회사·시각을 대조한다. 각 후보의 DART 접수와 본문 행을 확인한 뒤 정정 검토에 연결한다.
+`./scripts/resume-dev.ps1 -Action RefreshRecentFilings`로 세 회사의 최근 7일 DART·KIND 후보를 각각 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)에서 **새로 고침**을 누른다. 둘 중 하나가 실패하면 그 기관 이름이 출력된다. 화면에서 마지막 성공 목록과 최근 실패를 구분한다. 12월 11일 종근당 DART 후보를 열어 결산배당 사전 안내와 주총 의결권 기준일의 원문 행을 각각 확인한다. 특정 확인일을 재현하려면 `-Through 2026-12-12`를 붙인다.
 
 [경보제약 조회공시 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20240729800789?company=kb), [홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold), [종근당 전자투표 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20230221002580?company=ckd)에서 검증된 행의 DART와 KIND 두 원문을 열 수 있다. [회귀 평가 입력](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
 

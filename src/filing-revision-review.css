@@ -59,15 +59,15 @@
 .revision-family { padding-inline: 24px; }
 .revision-family summary { cursor: pointer; font-weight: 650; }
 .revision-family ul { margin-block: 8px 0; }
-.revision-review .revision-kind-candidates {
+.revision-review .revision-filing-candidates {
   margin: 0 24px 14px;
   padding: 10px 12px;
   border: 1px solid var(--change-border);
   border-radius: 7px;
 }
-.revision-kind-candidates summary { color: var(--change-deep); font-size: 14px; font-weight: 650; cursor: pointer; }
-.revision-kind-candidates p, .revision-kind-candidates li span { font-size: 12px; color: var(--change-muted); }
-.revision-kind-candidates p { margin: 6px 0; }
-.revision-kind-candidates ul { display: grid; gap: 7px; margin: 8px 0 2px; padding-left: 18px; }
-.revision-kind-candidates li span { display: block; margin-top: 2px; }
-.revision-kind-candidates a { color: var(--change-deep); text-decoration: underline; }
+.revision-filing-candidates summary { color: var(--change-deep); font-size: 14px; font-weight: 650; cursor: pointer; }
+.revision-filing-candidates p, .revision-filing-candidates li span { font-size: 12px; color: var(--change-muted); }
+.revision-filing-candidates p { margin: 6px 0; }
+.revision-filing-candidates ul { display: grid; gap: 7px; margin: 8px 0 2px; padding-left: 18px; }
+.revision-filing-candidates li span { display: block; margin-top: 2px; }
+.revision-filing-candidates a { color: var(--change-deep); text-decoration: underline; }

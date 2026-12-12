@@ -7,15 +7,18 @@ const {outputFiles} = await build({
   stdin: {contents: `
     import {createElement} from 'react';
     import {renderToStaticMarkup} from 'react-dom/server';
-    import {KindCandidateList, parseKindCandidates} from './src/KindReviewCandidates';
-    export {parseKindCandidates};
-    export const render = (list, location) => renderToStaticMarkup(createElement(KindCandidateList, {list, location}));
+    import {FilingCandidateList, parseFilingCandidates} from './src/RecentFilingCandidates';
+    import {EvidencePreviewScope} from './src/EvidencePreview';
+    export {parseFilingCandidates};
+    export const render = (list, location, revisions) => renderToStaticMarkup(createElement(EvidencePreviewScope, null,
+      createElement(FilingCandidateList, {list, location, revisions})));
   `, resolveDir: process.cwd()},
-  bundle: true, write: false, platform: "node", format: "cjs", packages: "external",
+  bundle: true, write: false, platform: "node", format: "cjs", packages: "external", loader:{".css":"empty"},
 });
 const compiled = {exports: {}};
 new Function("module", "exports", "require", outputFiles[0].text)(compiled, compiled.exports, createRequire(import.meta.url));
-const {parseKindCandidates, render} = compiled.exports;
+const {parseFilingCandidates, render} = compiled.exports;
+const parseKindCandidates = value => parseFilingCandidates(value, "KIND");
 
 const successful = {
   schemaVersion: 1, kind: "kind-review-candidates", start: "2026-12-11", through: "2026-12-12",
@@ -38,7 +41,24 @@ test("a scoped KIND outage retains the audited rows and marks their separate ref
   assert.doesNotMatch(render(list, {company: "ckd", asOf: "2026-12-11"}), /조회 실패|09:23:50/);
   assert.doesNotMatch(render(parseKindCandidates(successful), {company: "ckd"}), /조회 실패/);
   assert.throws(() => parseKindCandidates({...successful, refreshFailure: {...refreshFailure, through: "2026-12-10"}}),
-    /invalid_kind_refresh_failure_scope/);
+    /invalid_filing_refresh_failure_scope/);
+});
+
+test("DART candidates keep registered dividend and voting evidence scoped to the exact receipt and posting day", () => {
+  const notice = {company:"ckd",dartReceipt:"20261211801260",publishedOn:"2026-12-11",title:"기타경영사항(자율공시)",category:"notice"};
+  const vote = {...notice,dartReceipt:"20261211800885",title:"주주명부폐쇄기간또는기준일설정",category:"shareholders"};
+  const dart = {...successful,kind:"dart-review-candidates",candidates:[notice,vote]};
+  const html = render(parseFilingCandidates(dart,"DART"), {company:"ckd"});
+  assert.match(html,/DART에서 찾은 공시 후보 \(2\)/);
+  assert.match(html,/배당기준일 사전 안내 원문/);
+  assert.match(html,/주총 의결권 기준일 설정 원문/);
+  assert.doesNotMatch(html,/2026-12-11T|원문 행 대조 대기/);
+  assert.doesNotMatch(render(parseFilingCandidates(dart,"DART"),{asOf:"2026-12-10"}),/DART에서 찾은 공시 후보|20261211801260/);
+  const wrong = render(parseFilingCandidates({...dart,candidates:[{...notice,company:"hold"}]},"DART"),{company:"hold"});
+  assert.match(wrong,/원문 행 대조 대기/);
+  assert.doesNotMatch(wrong,/배당기준일 사전 안내 원문/);
+  assert.throws(() => parseFilingCandidates({...dart,candidates:[{...notice,publishedAt:"16:25"}]},"DART"),/invalid_filing_candidate_scope/);
+  assert.throws(() => parseFilingCandidates(dart,"KIND"),/invalid_filing_candidates/);
 });
 
 test("a failed first scan and an unchecked company cannot be displayed as zero confirmed rows", () => {

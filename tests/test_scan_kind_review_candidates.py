@@ -8,6 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError
+from scan_dart_review_candidates import scan as scan_dart
 from scan_kind_review_candidates import result_page, save_candidates
 
 
@@ -64,3 +65,20 @@ class KindCandidateTests(unittest.TestCase):
             path = Path(folder) / "snapshot.json"
             self.assertTrue(save_candidates(path, partial))
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), partial)
+
+    def test_dart_list_keeps_receipt_days_and_independent_company_failures(self):
+        day = date(2026, 12, 11)
+        def collect(company, start, through):
+            if company == "hold":
+                return [], {"total": 0, "response_hashes": ["c" * 64]}
+            candidates = [{"receipt_no": "20261211801260", "received_date": "2026-12-11", "title": "기타경영사항(자율공시)"},
+                          {"receipt_no": "20261211801261", "received_date": "2026-12-11", "title": "대량보유보고서"}]
+            if company == "kb":
+                candidates[0]["receipt_no"] = "20261212801260"
+            return candidates, {"total": 2, "response_hashes": ["d" * 64]}
+        result = scan_dart(day, day, ("ckd", "hold", "kb"), collect)
+        self.assertEqual(result["kind"], "dart-review-candidates")
+        self.assertEqual([row["company"] for row in result["stats"]], ["ckd", "hold"])
+        self.assertEqual(result["failures"], [{"company": "kb", "error": "filing_receipt_day_mismatch"}])
+        self.assertEqual(result["candidates"], [{"company": "ckd", "dartReceipt": "20261211801260", "publishedOn": "2026-12-11",
+                                                "title": "기타경영사항(자율공시)", "category": "notice"}])

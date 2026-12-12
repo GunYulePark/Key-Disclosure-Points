@@ -4,7 +4,7 @@ import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, 
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
-import KindReviewCandidates from "./KindReviewCandidates";
+import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
 import "./filing-revision-review.css";
@@ -319,7 +319,10 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
         <button type="button" className="secondary" onClick={() => setRefresh(value => value + 1)}>새로 고침</button>
       </header>
       {message && <p role="status">{message}</p>}
-      {valid && !requested && <KindReviewCandidates location={location} refresh={refresh} revisions={items}/>}
+      {valid && !requested && <>
+        <RecentFilingCandidates source="DART" location={location} refresh={refresh} revisions={items}/>
+        <RecentFilingCandidates source="KIND" location={location} refresh={refresh} revisions={items}/>
+      </>}
       {!snapshot && !message && <p role="status">정정 검토 내역을 불러오는 중입니다.</p>}
       {!valid && <p role="status">접수번호와 조회 기준일의 형식을 확인하세요. <a href={revisionReviewHref()}>최근 정정 검토 전체 보기</a></p>}
       {snapshot && valid && <>

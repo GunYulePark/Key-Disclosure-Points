@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 from datetime import date, datetime, timedelta
 from hashlib import sha256
-import json
 from math import ceil
 import re
 from urllib.error import URLError
@@ -12,8 +11,9 @@ from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 
 from check_rag_parsing import local_path
-from collector import COMPANIES, KST, ROOT, CollectionError, Redirect, validate_url, write_json
-from disclosure_revision_review import parse_html, snapshot_lock, words
+from collector import COMPANIES, KST, ROOT, CollectionError, Redirect, validate_url
+from disclosure_revision_review import parse_html, words
+from public_filing_candidates import category, save_candidates
 
 HOST = {"kind.krx.co.kr"}
 SEARCH = "https://kind.krx.co.kr/disclosure/details.do"
@@ -44,18 +44,6 @@ def kind_page(company, first, last, page):
     if len(raw) > 2 * 1024 * 1024:
         raise CollectionError("kind_response_too_large")
     return raw
-
-
-def category(title):
-    if re.match(r"^\[(?:기재|첨부)?정정\]", title):
-        return "correction"
-    plain = re.sub(r"\s+", "", title)
-    if "배당" in plain:
-        return "dividend"
-    if plain.startswith(("주주명부폐쇄", "주주총회소집공고", "주주총회소집결의", "정기주주총회결과")):
-        return "shareholders"
-    if plain.startswith("기타경영사항(자율공시)"):
-        return "notice"
 
 
 def result_page(raw, company, first, last):
@@ -126,39 +114,18 @@ def scan(first, last, companies, request=kind_page):
                 rows, key=lambda row: (row["publishedOn"], row["publishedAt"], row["kindReceipt"]), reverse=True)}
 
 
-def save_candidates(path, snapshot):
-    with snapshot_lock(path):
-        if path.is_file():
-            current = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(current, dict) or current.get("kind") != SNAPSHOT_KIND:
-                raise ValueError("kind_candidate_output_contains_other_data")
-            if snapshot["failures"] and not current.get("failures"):
-                checked = {row["company"] for row in current["stats"]}
-                attempted = {row["company"] for row in snapshot["stats"] + snapshot["failures"]}
-                last_failure = current.get("refreshFailure", {}).get("checkedAt", "")
-                # A failed probe for a narrower or older scope cannot replace the active list status.
-                if (checked <= attempted and snapshot["checkedAt"] >= max(current["checkedAt"], last_failure)
-                        and (snapshot["through"] > current["through"] or
-                             snapshot["through"] == current["through"] and snapshot["start"] <= current["start"])):
-                    failure = {key: snapshot[key] for key in ("start", "through", "checkedAt")}
-                    failure["companies"] = [row["company"] for row in snapshot["failures"]]
-                    write_json(path, {**current, "refreshFailure": failure})
-                return False
-        write_json(path, snapshot)
-        return True
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     today = datetime.now(KST).date()
-    parser.add_argument("--from", dest="first", type=date.fromisoformat, default=today - timedelta(days=6))
+    parser.add_argument("--from", dest="first", type=date.fromisoformat)
     parser.add_argument("--through", type=date.fromisoformat, default=today)
     parser.add_argument("--company", action="append", choices=COMPANIES)
     parser.add_argument("--output", type=local_path, default=ROOT / ".local/kind-review-candidates/snapshot.json")
     args = parser.parse_args()
-    if args.first > args.through or args.through > today:
+    first = args.first or args.through - timedelta(days=6)
+    if first > args.through or args.through > today:
         parser.error("Receive dates must form a valid published interval.")
-    snapshot = scan(args.first, args.through, tuple(dict.fromkeys(args.company or COMPANIES)))
+    snapshot = scan(first, args.through, tuple(dict.fromkeys(args.company or COMPANIES)))
     try:
         saved = save_candidates(args.output, snapshot)
     except (OSError, ValueError) as error:

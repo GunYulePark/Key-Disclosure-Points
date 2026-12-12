@@ -63,9 +63,10 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- if(devPreview&&pathname===base+'data/kind-review-candidates.json'){
+ const filingList=devPreview&&/^data\/(dart|kind)-review-candidates\.json$/.exec(pathname.slice(base.length));
+ if(filingList){
   try{
-   const body=await readFile(new URL('../.local/kind-review-candidates/snapshot.json',import.meta.url));
+   const body=await readFile(new URL(`../.local/${filingList[1]}-review-candidates/snapshot.json`,import.meta.url));
    res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
    res.end(body);
   }catch{res.writeHead(404);res.end();}

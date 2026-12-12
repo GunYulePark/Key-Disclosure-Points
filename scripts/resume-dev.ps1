@@ -1,7 +1,7 @@
 # Run from a clone of the development branch. All previews bind to loopback.
 [CmdletBinding()]
 param(
-    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','RefreshFormReview','Pages','Intake')]
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','Pages','Intake')]
     [string]$Action = 'Status',
     [switch]$Sync,
     [string]$Through
@@ -140,11 +140,11 @@ try {
         Invoke-DevCommand git @('pull','--ff-only','origin',$devBranch)
     }
 
-    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRevisions','RefreshFormReview','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
         throw 'The local Python environment is missing. Run -Action Setup first.'
     }
-    if ($Through -and ($Action -notin @('RefreshRevisions','RefreshFormReview') -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
-        throw '-Through takes an ISO calendar date on -Action RefreshRevisions or RefreshFormReview.'
+    if ($Through -and ($Action -notin @('RefreshRecentFilings','RefreshRevisions','RefreshFormReview') -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
+        throw '-Through takes an ISO calendar date on -Action RefreshRecentFilings, RefreshRevisions or RefreshFormReview.'
     }
 
     switch ($Action) {
@@ -187,6 +187,21 @@ try {
         }
         'RestorePublicReview' {
             Restore-PublicReview
+        }
+        'RefreshRecentFilings' {
+            $failedSources = @()
+            foreach ($agency in @('dart','kind')) {
+                $scanArgs = @('-X','utf8',"scripts/scan_${agency}_review_candidates.py")
+                if ($Through) { $scanArgs += @('--through',$Through) }
+                try {
+                    Invoke-DevCommand $python $scanArgs
+                } catch {
+                    $failedSources += $agency.ToUpperInvariant()
+                }
+            }
+            if ($failedSources.Count) {
+                throw "Incomplete recent list refresh for $($failedSources -join ', '). See each source result above."
+            }
         }
         'RefreshRevisions' {
             $refreshArgs = @('-X','utf8','scripts/publish_revision_review.py')

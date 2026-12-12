@@ -82,6 +82,15 @@ export function annualDividendRow(receipt: string, field: Field) {
   if (filing && row) return proof(filing, row);
 }
 
+export function annualDividendCandidateSource(receipt: string, company: ChatCompany, publishedOn: string) {
+  const filing = filings.find(candidate => candidate.receipt === receipt && candidate.companyId === company &&
+    candidate.publishedOn === publishedOn);
+  if (!filing) return;
+  const row = filing.role === "notice" ? filing.fields.priorNotice : filing.role === "vote" ? filing.fields.voteDate :
+    filing.role === "record" ? filing.fields.recordDate : filing.role === "decision" ? filing.fields.perShare : filing.fields.approval;
+  if (row?.anchor) return {label: roleNames[filing.role] + " 원문", url: dividendRowUrl(filing.url, row.anchor), excerpt:row.text, location:row.xpath};
+}
+
 function approvedAnnualDividend(company: ChatCompany, fiscalYear: string, cutoff: string) {
   const matched = filings.filter(filing => filing.companyId === company && filing.fiscalYear === fiscalYear &&
     filing.role === "result" && filing.publishedOn <= cutoff && filing.fields.approval?.value === "가결" &&
