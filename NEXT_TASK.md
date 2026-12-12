@@ -16,6 +16,8 @@
 
 ## 로컬 재현 순서
 
+[경보제약의 4월 11일 추가 확인 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue?company=kb&asOf=2026-04-11&review=follow_up)에서 이전에 해당 날짜로 기록한 접수를 연다. 뒤로 가면 조건이 복원된다. 브라우저에 기록이 없으면 실제 기록이 있는 날짜와 상태를 지정하거나 전체 상태에서 확인한다.
+
 [경보제약 시설투자와 정책자금](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-28)에서 금융위 406억원과 회사 960억원의 원문을 연다. 8월 27일에는 금융위 홈페이지 게시가 미확인이고, 정정 검토표의 조회일을 8월 28일로 두면 11월 3분기보고서는 들어오지 않는다. [검증과 재현](RAG_DESIGN.md#경보제약의-시설투자와-금융위-정책자금)
 
 [종근당 최근 후보](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-12)에서 12월 11일 배당 안내의 KIND 원문과 대응 DART를 연다. 업무 공시의 사례 링크에는 확인된 접수와 조회일이 남는다.

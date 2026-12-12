@@ -13,6 +13,9 @@ const digestPattern = /^[a-f0-9]{64}$/u;
 const idPattern = /^[a-f0-9-]{36}$/u;
 
 export const caseReviewOutcomes = {confirmed:"원문 대조 완료", follow_up:"추가 확인 필요"};
+export const caseQueueFilters = {all:"전체 상태", pending:"검토할 접수", follow_up:"추가 확인 필요", confirmed:"현재 조회일 확인 완료"};
+type QueueFilter = keyof typeof caseQueueFilters;
+type QueueLocation = {asOf: string; company: ChatCompany | "all"; filter: QueueFilter};
 type Outcome = keyof typeof caseReviewOutcomes;
 export type CaseReviewNote = {id:string;receipt:string;asOf:string;fingerprint:string;outcome:Outcome;memo:string;savedAt:string};
 export type CaseReviewScope = Pick<CaseReviewNote,"receipt" | "asOf" | "fingerprint">;
@@ -39,6 +42,26 @@ export function publicCaseReviewHref(route: string, asOf: string, receipt?: stri
   const params = new URLSearchParams({asOf});
   if (receipt) params.set("receipt",receipt);
   return `${route}?${params}`;
+}
+
+export function publicCaseQueueLocation(query?:string, initialIssuer?:ChatCompany): QueueLocation | null {
+  const params = new URLSearchParams(query);
+  const company = params.get("company") ?? initialIssuer ?? "all";
+  const asOf = params.get("asOf") ?? manifest.checkedThrough;
+  const filter = params.get("review") ?? "all";
+  const keys = [...params.keys()];
+  if (keys.some(key => !["company","asOf","review"].includes(key)) || new Set(keys).size !== keys.length ||
+      company !== "all" && !Object.hasOwn(disclosureCompanyNames,company) || !Object.hasOwn(caseQueueFilters,filter) ||
+      !validDate(asOf) || asOf > manifest.checkedThrough) return null;
+  return {company:company as QueueLocation["company"],asOf,filter:filter as QueueFilter};
+}
+
+export function publicCaseQueueHref(location: Partial<QueueLocation> = {}) {
+  const params = new URLSearchParams();
+  if (location.company) params.set("company",location.company);
+  if (location.asOf) params.set("asOf",location.asOf);
+  if (location.filter && location.filter !== "all") params.set("review",location.filter);
+  return `#changes-review-queue${params.size ? `?${params}` : ""}`;
 }
 
 export function publicCaseRecordFilings(receipts: string[], asOf: string) {

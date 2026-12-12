@@ -11,7 +11,7 @@ import CompensationReview from "./CompensationReview";
 import KyongboAnnualAuditCase, {annualAuditCheckedThrough, completeAnnualAuditDate} from "./KyongboAnnualAuditCase";
 import {annualAuditCutoff} from "./filing-financial-comparison";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {publicCaseReviewHref, publicCaseReviewLocation} from "./public-case-record";
+import {publicCaseQueueHref, publicCaseReviewHref, publicCaseReviewLocation} from "./public-case-record";
 import {ckdTreasuryCorrectionVersions, ckdTreasuryKindDocument, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
 import signedTreasuryAttachment from "./treasury-kind-attachment.json";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
@@ -154,7 +154,7 @@ export function ChangeCaseLinks({issuer, onIssuer, current, companyReview, revis
         aria-pressed={issuer === company} onClick={() => onIssuer(company)}>{chatCompanies[company]}</button>)}
     </div>
     <nav className="change-topics" aria-label="선택한 회사의 공시 사례">
-      {PublicCaseReviewQueue && <a href="#changes-review-queue">사례 검토 목록</a>}
+      {PublicCaseReviewQueue && <a href={publicCaseQueueHref({company:issuer})}>사례 검토 목록</a>}
       <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
       {disclosureChanges.filter(change => !change.reference && (!issuer || change.companies.includes(issuer))).map(topicLink)}
       {__KDP_CENTRAL_PREVIEW__ && (!issuer || issuer === "kb") && <a
@@ -214,7 +214,7 @@ export default function DisclosureChanges() {
 
   if (queue && PublicCaseReviewQueue) return <div className="disclosure-changes">
     <div className="change-case-return"><a href="#changes">대표 사례</a><a href={revisionReviewHref({company:issuer})}>최근 정정 검토</a></div>
-    <Suspense fallback={<p role="status">검토 목록을 여는 중입니다.</p>}><PublicCaseReviewQueue initialIssuer={issuer}/></Suspense>
+    <Suspense fallback={<p role="status">검토 목록을 여는 중입니다.</p>}><PublicCaseReviewQueue initialIssuer={issuer} query={query}/></Suspense>
   </div>;
 
   return <div className="disclosure-changes">

@@ -6,7 +6,8 @@ const {outputFiles} = await build({
   stdin:{contents:'export * from "./src/public-case-record";',resolveDir:process.cwd()},
   bundle:true,write:false,platform:"node",format:"esm",
 });
-const {earlierPublicCaseRecords, publicCaseQueueStatus, publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
+const {earlierPublicCaseRecords, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
+  publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
   readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport} =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
 
@@ -43,6 +44,17 @@ test("a prior review reopens its original receipt and cutoff", () => {
   assert.equal(publicCaseReviewLocation(`asOf=${published}&receipt=${direct}&receipt=${subsidiary}`),null);
   assert.equal(publicCaseReviewLocation(`asOf=2026-02-30&receipt=${direct}`),null);
   assert.equal(publicCaseReviewLocation(`asOf=${published}&receipt=invalid`),null);
+});
+
+test("a queue link preserves the selected issuer, date and review filter", () => {
+  const selected = {company:"kb",asOf:"2026-04-11",filter:"follow_up"};
+  const hash = publicCaseQueueHref(selected);
+  assert.equal(hash,"#changes-review-queue?company=kb&asOf=2026-04-11&review=follow_up");
+  assert.deepEqual(publicCaseQueueLocation(hash.split("?")[1]),selected);
+  assert.equal(publicCaseQueueLocation("company=all","kb").company,"all");
+  assert.equal(publicCaseQueueLocation("asOf=2027-01-01"),null);
+  assert.equal(publicCaseQueueLocation("company=kb&company=hold"),null);
+  assert.equal(publicCaseQueueLocation("review=invalid"),null);
 });
 
 test("a memo belongs to the selected receipt, cutoff and evidence", async () => {
