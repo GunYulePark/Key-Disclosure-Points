@@ -3,7 +3,7 @@ import {EvidencePreviewScope} from "./EvidencePreview";
 import {RevisionEvidence} from "./FilingRevisionReview";
 import DisclosureSearchTrace from "./DisclosureSearchTrace";
 import {revisionUnconfirmedLabels, unsupportedRevisionClaims} from "./revision-query-base.mjs";
-import {findRevisionEvidence, loadRevisionSnapshot, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref,
+import {findRevisionEvidence, inquiryReviewMode, loadRevisionSnapshot, revisionAttemptMessage, revisionCompanyNames, revisionReviewHref,
   type RevisionEvidenceQuery, type RevisionSnapshot} from "./revision-review";
 
 export default function RevisionChatAnswer({question, query}: {question: string; query: RevisionEvidenceQuery}) {
@@ -21,13 +21,16 @@ export default function RevisionChatAnswer({question, query}: {question: string;
 
   const matches = snapshot ? findRevisionEvidence(snapshot, query) : [];
   const selected = matches.length === 1 ? matches[0] : matches.find(item => item.receipt === choice);
+  const inquiryMode = inquiryReviewMode(question);
   const attachmentConfirmed = selected?.evidence.changes.some(change =>
     change.state === "verified_attachment" && change.attachment?.viewer && !change.attachment.sameDayAmbiguous);
   const explicitHoliday = selected?.evidence.changes.some(change => change.scope === "agm_vote_hours" &&
     change.state === "verified_update" && /공휴일도\s*행사\s*가능/u.test(change.correctedBody?.excerpt ?? ""));
   const unconfirmed = selected ? unsupportedRevisionClaims(question).filter(claim =>
     (claim !== "actual_treasury_attachment" || !attachmentConfirmed) &&
-    (claim !== "agm_explicit_holidays" || !explicitHoliday)) : [];
+    (claim !== "agm_explicit_holidays" || !explicitHoliday) &&
+    (claim !== "inquiry_actual_followup" || inquiryMode === "none") &&
+    (claim !== "inquiry_final_result" || inquiryMode === "none")) : [];
   const heading = selected ? "지정한 정정 공시의 변경 항목" : matches.length > 1 ? "검토할 정정 접수 선택"
     : snapshot === undefined ? "정정 원문 확인 중" : "미확인 · 지정 범위의 정정 원문";
   return <div className="chat-turn">
@@ -60,7 +63,7 @@ export default function RevisionChatAnswer({question, query}: {question: string;
         <h3>{revisionCompanyNames[selected.company]} · {selected.title}</h3>
         {selected.periodEnd && <p>보고기간 말 <time dateTime={selected.periodEnd}>{selected.periodEnd}</time></p>}
         {unconfirmed.length > 0 && <p className="chat-note">미확인 · {unconfirmed.map(claim => revisionUnconfirmedLabels[claim]).join(", ")}</p>}
-        <RevisionEvidence item={selected} asOf={query.asOf}/>
+        <RevisionEvidence item={selected} asOf={query.asOf} inquiryMode={inquiryMode}/>
         <a href={revisionReviewHref({receipt: selected.receipt, company: selected.company, asOf: query.asOf})}>이 정정 접수의 검토 기록 열기</a>
         <DisclosureSearchTrace question={query.receipt ? question : question + " " + selected.receipt}
           asOf={query.asOf} issuer={revisionCompanyNames[selected.company]} kind="revision" snapshotFingerprint={snapshot?.searchFingerprint}/>

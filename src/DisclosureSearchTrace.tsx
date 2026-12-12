@@ -37,6 +37,9 @@ const fieldLabel: Record<string, string> = {
   business_relation: "기존 사업과의 연관성", business_risk: "주요 위험",
   business_outlook: "향후 추진계획", business_staff: "조직 및 인력 확보 계획",
   agm_vote_hours: "전자투표 접속 시간", agm_vote_dates: "전자투표 행사 기간", agm_voting_provider: "전자투표 관리기관",
+  inquiry_reference: "조회공시 관련 날짜", inquiry_schedule: "재공시 예정일",
+  inquiry_followup: "후속 공시의 공소 제기 확인", inquiry_followup_link: "같은 조회 요구에 답한 근거",
+  inquiry_followup_amount: "공소장 기재 혐의금액", inquiry_followup_amount_limit: "혐의금액 확정 여부",
 };
 
 function safePassage(passage: Passage, rowLinks: boolean) {

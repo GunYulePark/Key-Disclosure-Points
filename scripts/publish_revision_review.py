@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from collector import COMPANIES, CollectionError, KST, ROOT, fetch, write_json
 from disclosure_revision_review import archived_viewer, enrich_candidate, scan, snapshot_lock
+from inquiry_followup import attach_inquiry_followups
 from prepare_revision_search import build_corpus
 
 
@@ -173,19 +174,21 @@ def publish(publication, legacy_index, cache, *, through, restore):
         write_json(attempt_file, {**attempt, "state": "refreshing"})
         stage = "official_sources"
         try:
+            request = archived_viewer(revision_requests(), cache)
             if reuse and previous_through == requested:
                 snapshot = previous
             else:
-                request = archived_viewer(revision_requests(), cache)
                 snapshot = restore_known_receipts(pinned, previous, now, request) if pinned else scan(
                     start, requested, previous=previous, now=now, request=request)
             snapshot_path = candidate / "snapshot.json"
-            write_json(snapshot_path, snapshot)
             if failures := snapshot["failures"]:
+                write_json(snapshot_path, snapshot)
                 attempt["sourceFailures"] = len(failures)
                 for failure in failures:
                     print(f'{failure["company"]} {failure["stage"]} {failure.get("receipt", "")} {failure["code"]}'.strip())
                 raise ValueError("revision_sources_incomplete")
+            attach_inquiry_followups(snapshot, request, cache)
+            write_json(snapshot_path, snapshot)
 
             stage = "search_index"
             corpus_path = candidate / "corpus.json"

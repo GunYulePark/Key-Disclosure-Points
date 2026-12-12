@@ -11,7 +11,7 @@ const {outputFiles} = await build({
 });
 const {findRevisionEvidence, parseRevisionSnapshot, revisionNotes, revisionReviewHref, revisionReviewLocation, revisionSelection,
   revisionWorkState, saveRevisionNote, revisionReviewReport, matchingKindRevisionRow, previousRevisionReviews,
-  relatedRevisionVersions, revisionKindPublishedAt} = await import(
+  relatedRevisionVersions, revisionKindPublishedAt, availableInquiryReports} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"),
 );
 
@@ -127,6 +127,41 @@ test("a portable review keeps its cutoff, exact original links, fingerprint and 
   assert.doesNotMatch(revisionReviewReport(item, snapshot, {stale: false, note, includeMemo: true, asOf: "2026-11-16"}), /example\.invalid|저장 시각/);
   assert.doesNotMatch(revisionReviewReport(item, snapshot, {stale: false, note: {...note, fingerprint: "c".repeat(64)}, includeMemo: true}), /example\.invalid/);
   assert.throws(() => revisionReviewReport(item, snapshot, {stale: false, asOf: "2026-11-15"}), /scope_invalid/);
+});
+
+test("a separately filed inquiry reply reopens the follow-up check without replacing the correction note", () => {
+  const old = report();
+  const [item] = old.items;
+  item.company = "kb";
+  item.periodEnd = null;
+  Object.assign(item.evidence.changes[0], {scope:"inquiry_reference", state:"verified_update",
+    initialBody:{...proof(first),hasBody:true,tableRows:1}});
+  const storage = memoryStorage();
+  const existing = saveRevisionNote(storage, item, old, "confirmed", "정정표 원문 확인", "2026-12-11T12:00:00Z");
+  const newer = structuredClone(old);
+  const receipt = "20261117000001";
+  const parentReceipt = "20261117000002";
+  const followup = (company, number) => ({company,receipt:number,publishedOn:"2026-11-17",title:"별도 공시",amountWon:1000,
+    stage:proof(number),amount:proof(number),amountNote:proof(number),confirmation:proof(number),related:proof(number)});
+  newer.items[0].evidence.inquiryFollowUp = {request:"20261115000001",reports:[followup("kb",receipt),followup("hold",parentReceipt)]};
+  const parsed = parseRevisionSnapshot(newer);
+  const [review] = parsed.items;
+  const prior = revisionWorkState(review, parsed, revisionNotes(storage,current), false);
+  assert.equal(prior.current.id, existing.id);
+  assert.equal(prior.status, "confirmed");
+  assert.equal(prior.inquiryPending, true);
+  assert.deepEqual(availableInquiryReports(review,"2026-11-16",true), []);
+  assert.deepEqual(availableInquiryReports(review,"2026-11-17").map(value => value.receipt), [receipt]);
+  const portable = revisionReviewReport(review,parsed,{asOf:"2026-11-17",stale:false,inquiryMode:"direct"});
+  assert.match(portable,new RegExp(receipt));
+  assert.doesNotMatch(portable,new RegExp(parentReceipt));
+  assert.match(portable,/확정 손실액 · 미확인/u);
+  const checked = saveRevisionNote(storage,review,parsed,"confirmed","후속 원문 확인","2026-12-11T12:01:00Z");
+  assert.ok(checked.inquiryKey);
+  assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).inquiryPending,false);
+  assert.equal(revisionNotes(storage,current).length,2);
+  review.evidence.inquiryFollowUp.reports[0].stage.sha256 = "f".repeat(64);
+  assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).inquiryPending,true);
 });
 
 test("a correction answer scopes the original evidence to the report period and visible receipt", () => {

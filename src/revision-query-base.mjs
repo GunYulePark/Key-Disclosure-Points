@@ -44,6 +44,14 @@ export function revisionFilingTopic(question) {
   if (/보수\s*총액|임원(?:의)?\s*보수|1\s*인당\s*평균\s*보수/u.test(question)) return 'pay_total';
 }
 
+export function inquiryFollowUpIntent(question) {
+  if (revisionFilingTopic(question) !== 'inquiry_reference') return;
+  const amount = /혐의\s*(?:발생\s*)?금액|공소(?:장)?\s*(?:기재\s*)?금액|공소장에\s*적힌.{0,12}금액/u.test(question);
+  const report = amount || /실제\s*재\s*공시|후속\s*공시|확정\s*(?:공시|내용)|공소\s*제기|기소/u.test(question);
+  const final = /최종\s*(?:심|결론|결과|판결)|법원.{0,10}판결|유죄|무죄|확정\s*(?:손실|피해)액|실제\s*(?:손실|피해)액/u.test(question);
+  return {report, amount, final};
+}
+
 export const revisionUnconfirmedLabels = {
   actual_investment_completion: '실제 준공·투자 완료일',
   merits_ruling: '본안 판결·효력정지 최종 종료일',
@@ -51,7 +59,8 @@ export const revisionUnconfirmedLabels = {
   actual_treasury_attachment: '지정 접수의 첨부 원본',
   business_actual_investment: '실제 투자금액·예상 자금소요액',
   agm_explicit_holidays: '공휴일 행사 가능 여부의 별도 명시',
-  inquiry_actual_followup: '실제 후속 공시 접수와 최종 결론',
+  inquiry_actual_followup: '실제 후속 공시 접수',
+  inquiry_final_result: '법원 최종 판결·확정 손실액',
   xbrl_metadata_values: 'XBRL의 세부 태그와 재무 수치 전후 값',
 };
 
@@ -69,9 +78,9 @@ export function unsupportedRevisionClaims(question) {
     claims.push('business_actual_investment');
   if (revisionFilingTopic(question) === 'agm_vote_hours' && /공휴일|휴일/u.test(question))
     claims.push('agm_explicit_holidays');
-  if (revisionFilingTopic(question) === 'inquiry_reference' &&
-      /실제\s*재\s*공시|후속\s*공시|최종\s*(?:결론|결과)|확정된\s*결과/u.test(question))
-    claims.push('inquiry_actual_followup');
+  const inquiry = inquiryFollowUpIntent(question);
+  if (inquiry?.report) claims.push('inquiry_actual_followup');
+  if (inquiry?.final) claims.push('inquiry_final_result');
   if (revisionFilingTopic(question) === 'xbrl_metadata' && /태그|계정|재무\s*수치|금액|전후\s*값/u.test(question))
     claims.push('xbrl_metadata_values');
   return claims;

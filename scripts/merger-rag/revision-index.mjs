@@ -6,18 +6,19 @@ import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, hasOutsideCorpusIssuer, kyongboReportingIssuer} from '../../src/disclosure-query-base.mjs';
-import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope,
+import {asksForLatestRevision, inquiryFollowUpIntent, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope,
   unsupportedRevisionClaims} from '../../src/revision-query-base.mjs';
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
+const followUpFields = new Set(['inquiry_followup','inquiry_followup_link','inquiry_followup_amount','inquiry_followup_amount_limit']);
 const fields = new Set(['response','impact','investment_amount','equity_ratio','investment_note','treasury_attachment',
   'treasury_body','separate_note','related_date','planned_end','pay_total','initial_date_notation',
   'business_purpose','business_funding','business_relation','business_risk','business_outlook','business_staff',
-  'agm_vote_hours','agm_vote_dates','agm_voting_provider','inquiry_reference','inquiry_schedule','xbrl_metadata']);
+  'agm_vote_hours','agm_vote_dates','agm_voting_provider','inquiry_reference','inquiry_schedule','xbrl_metadata',...followUpFields]);
 const roles = {
   correction_table:'정정사항', previous_body:'직전 공시 본문', corrected_body:'정정 공시 본문',
   related_date:'관련 공시 제출일', planned_end:'투자 종료 예정일',
-  initial_date_notation:'최초제출일 원문 표기', correction_note:'정정신고 설명',
+  initial_date_notation:'최초제출일 원문 표기', correction_note:'정정신고 설명', follow_up:'별도 후속 공시',
 };
 const keys = new Set(['id','company','stockCode','corporationCode','revision','revisionOn','family','receipt','publishedOn',
   'periodEnd','fiscalCycle','title','field','role','url','sha256','text','xpath','rowUrl','confirmedChange']);
@@ -55,11 +56,13 @@ export function validateRevisionCorpus(corpus) {
         row.stockCode !== issuer[0] || row.corporationCode !== issuer[1] ||
         ![row.revision,row.family,row.receipt].every(receipt) || row.family === row.revision ||
         !date(row.revisionOn) || row.revisionOn !== day(row.revision) || row.revisionOn > corpus.checkedThrough ||
-        !date(row.publishedOn) || row.publishedOn !== day(row.receipt) || row.publishedOn > row.revisionOn ||
+        !date(row.publishedOn) || row.publishedOn !== day(row.receipt) || row.publishedOn > corpus.checkedThrough ||
+        (row.role === 'follow_up' ? row.publishedOn <= row.revisionOn : row.publishedOn > row.revisionOn) ||
         day(row.family) > row.publishedOn || (row.periodEnd !== null && (!date(row.periodEnd) || row.periodEnd >= row.publishedOn)) ||
         (row.fiscalCycle !== undefined && (typeof row.fiscalCycle !== 'string' || !/^\d{1,4}$/.test(row.fiscalCycle))) ||
         !fields.has(row.field) || !Object.hasOwn(roles,row.role) || !officialViewer(row.url,row.receipt) ||
-        (row.role === 'previous_body' ? row.receipt === row.revision : row.receipt !== row.revision) ||
+        (followUpFields.has(row.field) !== (row.role === 'follow_up')) ||
+        (row.role === 'previous_body' || row.role === 'follow_up' ? row.receipt === row.revision : row.receipt !== row.revision) ||
         !/^[a-f\d]{64}$/.test(row.sha256) || !text(row.xpath,300) || !row.xpath.startsWith('/html/body/') ||
         !text(row.title,230) || !text(row.text,1800) || typeof row.confirmedChange !== 'boolean' ||
         (row.rowUrl !== null && (!text(row.rowUrl,1300) || !row.rowUrl.startsWith(row.url + '#') ||
@@ -82,6 +85,9 @@ function requestFields(question, missingClaims) {
     const details = [];
     if (/관련\s*공시(?:\s*(?:일자?|날짜|기재))?/u.test(question)) details.push('inquiry_reference');
     if (/재\s*공시\s*예정일|예정된\s*재\s*공시일/u.test(question)) details.push('inquiry_schedule');
+    const followUp = inquiryFollowUpIntent(question);
+    if (followUp.report) details.push('inquiry_followup','inquiry_followup_link');
+    if (followUp.amount) details.push('inquiry_followup_amount','inquiry_followup_amount_limit');
     return details.length || missingClaims.length ? details : ['inquiry_reference'];
   }
   if (topic === 'agm_vote_hours') {
@@ -119,6 +125,7 @@ function requestFields(question, missingClaims) {
 }
 
 function requestRoles(question, field) {
+  if (followUpFields.has(field)) return ['follow_up'];
   if (field === 'related_date' || field === 'planned_end' || field === 'initial_date_notation') return [field];
   const correction = /정정\s*(?:표|사항)/u.test(question);
   if (field === 'xbrl_metadata') {
@@ -142,7 +149,9 @@ function restrictRevisions(chunks, scope, question, asOf, requested) {
   if (scope.invalidReportTitlePeriod) return [];
   const publication = revisionPublicationScope(question);
   const topic = revisionFilingTopic(question);
+  const followUp = requested.some(field => followUpFields.has(field));
   const eligible = chunks.filter(row => row.revisionOn <= asOf && row.publishedOn <= asOf &&
+    (row.role !== 'follow_up' || followUp) &&
     (!scope.receipts.length || scope.receipts.includes(row.revision)) &&
     (!scope.issuers.length || scope.issuers.includes(row.company)) &&
     (!scope.periodEnds.length || row.periodEnd !== null &&
@@ -238,9 +247,12 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
       return {...row, score, rank:i+1, selected:selected.has(id), report:roles[row.role],
         locations:[{xpath:row.xpath}], verifiedRows:row.rowUrl ? [{field:row.field, xpath:row.xpath, url:row.rowUrl}] : []};
     });
-    const unresolvedClaims = missingClaims.filter(claim => claim !== 'agm_explicit_holidays' || !matched.some(row =>
-      row.field === 'agm_vote_hours' && row.role === 'corrected_body' && row.confirmedChange &&
-      /공휴일도\s*행사\s*가능/u.test(row.text)));
+    const unresolvedClaims = missingClaims.filter(claim => {
+      if (claim === 'inquiry_actual_followup') return !eligible.some(row => row.field === 'inquiry_followup');
+      if (claim === 'agm_explicit_holidays') return !matched.some(row => row.field === 'agm_vote_hours' &&
+        row.role === 'corrected_body' && row.confirmedChange && /공휴일도\s*행사\s*가능/u.test(row.text));
+      return true;
+    });
     return {...summary, state:selected.size ? 'evidence' : 'no_verified_fact', contextLimit:selected.size,
       eligibleCount:eligible.length, unavailable:[...unavailable,...unresolvedClaims], passages, ...(diagnostics && {methods})};
   }};

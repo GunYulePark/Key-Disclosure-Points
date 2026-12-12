@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "revision": "20240729800789",
+      "request": "20240327801542",
+      "reports": [
+        {"company": "kb", "receipt": "20241227800787", "document": "10246479", "sha256": "93ce17427d3679d131a8d5f03f3758e8638431f9f1dfd2af1c6a466e45364d39"},
+        {"company": "hold", "receipt": "20241227800836", "document": "10246598", "sha256": "4d7cb8b8faad339933980546c17732f57818292a26f50d55af84db60e2439ef7"}
+      ]
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 import type {chatQuery} from "./disclosure-library";
 import type {DisclosureDecision} from "./disclosure-decisions";
-import {asksForLatestRevision, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
+import {asksForLatestRevision, inquiryFollowUpIntent, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
 import verifiedKindRows from "./revision-kind-rows.json";
 
 export type RevisionSource = {url: string; sha256: string; xpath: string; excerpt: string};
+export type InquiryFollowUpReport = {
+  company: FilingRevision["company"]; receipt: string; title: string; publishedOn: string; amountWon: number;
+  stage: RevisionSource; amount: RevisionSource; amountNote: RevisionSource; confirmation: RevisionSource; related: RevisionSource;
+};
 const kindRowKey = (receipt: string, digest: string, xpath: string) => [receipt, digest, xpath].join("\0");
 const kindRows = new Map(verifiedKindRows.map(row => [kindRowKey(row.dartReceipt, row.dartSha256, row.dartXPath), row]));
 
@@ -53,8 +57,27 @@ export type FilingRevision = {
   evidence: {initialReceipt: string; initial: {url: string}; updated: {url: string};
     prior?: {receipt: string; url: string}; subsidiary?: "kb"; changes: RevisionChange[];
     referenceDateMismatch?: DatedRevisionSource; investmentDeadline?: DatedRevisionSource;
-    initialDateNotation?: {reported: string; source: RevisionSource}};
+    initialDateNotation?: {reported: string; source: RevisionSource};
+    inquiryFollowUp?: {request: string; reports: InquiryFollowUpReport[]}};
 };
+
+export function availableInquiryReports(item: FilingRevision, asOf?: string, includeOtherIssuers = false) {
+  return (item.evidence.inquiryFollowUp?.reports ?? []).filter(report =>
+    (!asOf || report.publishedOn <= asOf) && (includeOtherIssuers || report.company === item.company));
+}
+
+export type InquiryReviewMode = "none" | "final" | "direct" | "amount" | "full";
+
+export function inquiryReviewMode(question: string): InquiryReviewMode {
+  const intent = inquiryFollowUpIntent(question);
+  return intent?.amount ? "amount" : intent?.report ? "direct" : intent?.final ? "final" : "none";
+}
+
+function inquiryReviewKey(item: FilingRevision) {
+  const followup = item.evidence.inquiryFollowUp;
+  if (followup) return [followup.request, ...followup.reports.map(report =>
+    `${report.company}:${report.receipt}:${report.stage.sha256}`).sort()].join("|");
+}
 export type RevisionSnapshot = {
   schemaVersion: 1; start: string; through: string; lastAttemptAt: string; lastCompleteAt: string | null;
   listedCorrections: number; failures: {company: string; receipt?: string; stage: string; code: string}[];
@@ -62,10 +85,12 @@ export type RevisionSnapshot = {
   searchFingerprint?: string;
   collectionAttempt?: {state: "refreshing" | "failed"; through: string; startedAt: string; sourceFailures?: number};
 };
-export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string};
+export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string;
+  inquiryKey?: string};
 export const reviewFilterNames = {
   pending: "검토 대기", needs_source: "원문 확인 필요", follow_up: "추가 확인 기록",
   confirmed: "원문 대조 완료", earlier: "이전 근거의 기록", related: "이전 검토의 후속 정정",
+  inquiry: "별도 후속 공시 검토 필요",
 };
 type ReviewFilter = keyof typeof reviewFilterNames;
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
@@ -87,11 +112,13 @@ export function collectedRevisionQuery(scope: ReturnType<typeof chatQuery>, deci
   const businessPurpose = filingTopic === "business_purpose";
   const agmVoteHours = filingTopic === "agm_vote_hours";
   const inquiryReference = filingTopic === "inquiry_reference";
+  const inquiryIntent = inquiryFollowUpIntent(cutoff.text);
+  const inquiryFollowUp = Boolean(inquiryIntent?.report || inquiryIntent?.final);
   const xbrlMetadata = filingTopic === "xbrl_metadata";
   const verifiedRevisionTopic = payTotal || businessPurpose || agmVoteHours || inquiryReference || xbrlMetadata;
-  const needsCollectedRevision = !decision || (scope.correctionConflictLookup && !decision.evidenceIds.length) ||
+  const needsCollectedRevision = inquiryFollowUp || !decision || (scope.correctionConflictLookup && !decision.evidenceIds.length) ||
     (verifiedRevisionTopic && !decision.details.some(detail => detail.source));
-  if (!needsCollectedRevision || !(/정정표|정정본|정정\s*(?:공시|내역|이력|항목)|내용.{0,8}정정/u.test(cutoff.text) ||
+  if (!needsCollectedRevision || !(inquiryFollowUp || /정정표|정정본|정정\s*(?:공시|내역|이력|항목)|내용.{0,8}정정/u.test(cutoff.text) ||
       verifiedRevisionTopic && /정정/u.test(cutoff.text))) return;
 
   const company = scope.correctionIssuer ?? (scope.companies.length === 1 ? scope.companies[0] : undefined);
@@ -163,8 +190,10 @@ export function revisionWorkState(item: FilingRevision, snapshot: RevisionSnapsh
   const needsSource = snapshot.failures.some(problem => problem.company === item.company &&
     (!problem.receipt || problem.receipt === item.receipt));
   const mayConfirm = item.state === "ready" && !needsSource && !stale && !snapshot.collectionAttempt;
-  const status: Exclude<ReviewFilter, "earlier" | "related"> = current?.outcome ?? (mayConfirm ? "pending" : "needs_source");
-  return {current, earlier, mayConfirm, status};
+  const key = inquiryReviewKey(item);
+  const inquiryPending = Boolean(key && (current?.outcome !== "confirmed" || current.inquiryKey !== key));
+  const status: Exclude<ReviewFilter, "earlier" | "related" | "inquiry"> = current?.outcome ?? (mayConfirm ? "pending" : "needs_source");
+  return {current, earlier, mayConfirm, status, inquiryPending};
 }
 
 export function relatedRevisionVersions(item: FilingRevision, visible: FilingRevision[]) {
@@ -241,6 +270,26 @@ function source(value: unknown, receipt: string, pathname = "/report/viewer.do")
   return object(value) && officialUrl(value.url, receipt, pathname) &&
     string(value.sha256) && digestPattern.test(value.sha256) && string(value.xpath) &&
     value.xpath.startsWith("/html/body/") && string(value.excerpt) && value.excerpt.length > 0;
+}
+
+function inquiryFollowUp(value: unknown, company: string, correction: string, through: string) {
+  if (!object(value) || !string(value.request) || !receiptPattern.test(value.request) ||
+      value.request.slice(0, 8) >= correction.replaceAll("-", "") || !Array.isArray(value.reports) || !value.reports.length ||
+      value.reports.length > Object.keys(revisionCompanyNames).length) return false;
+  const reports = value.reports;
+  return reports.every(report => {
+    if (!object(report) || !string(report.company) || !Object.hasOwn(revisionCompanyNames, report.company) ||
+        !string(report.receipt) || !receiptPattern.test(report.receipt) || !string(report.title) || !report.title.trim() ||
+        !date(report.publishedOn) || report.publishedOn <= correction || report.publishedOn > through ||
+        report.receipt.slice(0, 8) !== report.publishedOn.replaceAll("-", "") || typeof report.amountWon !== "number" ||
+        !Number.isSafeInteger(report.amountWon) || report.amountWon <= 0) return false;
+    const receipt = report.receipt;
+    return [report.stage, report.amount, report.amountNote, report.confirmation, report.related]
+      .every(original => source(original, receipt));
+  }) &&
+    reports.filter(report => report.company === company).length === 1 &&
+    new Set(reports.map(report => report.company)).size === reports.length &&
+    new Set(reports.map(report => report.receipt)).size === reports.length;
 }
 
 function note(value: unknown, receipt: string) {
@@ -324,6 +373,9 @@ function filing(value: unknown, through: string): value is FilingRevision {
       !officialUrl(updated.url, value.receipt, "/dsaf001/main.do") || !Array.isArray(changes) || !changes.length) return false;
   const receipt = value.receipt;
   const notation = value.evidence.initialDateNotation;
+  const followUp = value.evidence.inquiryFollowUp;
+  if (followUp !== undefined && (!changes.some(item => object(item) && item.scope === "inquiry_reference") ||
+      !inquiryFollowUp(followUp, value.company, value.publishedOn, through))) return false;
   if (notation !== undefined && (!value.periodEnd || !object(notation) || !string(notation.reported) ||
       !notation.reported.trim() || !source(notation.source, receipt))) return false;
   if (prior !== undefined && (!object(prior) || !string(prior.receipt) || !receiptPattern.test(prior.receipt) ||
@@ -377,6 +429,7 @@ export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key
       if (object(value) && value.receipt === receipt && string(value.fingerprint) && digestPattern.test(value.fingerprint) &&
           string(value.id) && reviewIdPattern.test(value.id) && key === recordPrefix + receipt + "." + value.fingerprint + "." + value.id &&
           (value.outcome === "confirmed" || value.outcome === "follow_up") &&
+          (value.inquiryKey === undefined || value.outcome === "confirmed" && string(value.inquiryKey) && value.inquiryKey.length <= 300) &&
           string(value.memo) && datetime(value.savedAt)) notes.push(value as ReviewNote);
     } catch {
       continue;
@@ -393,7 +446,9 @@ export function saveRevisionNote(storage: Pick<Storage, "setItem">, item: Filing
         snapshot.failures.some(p => p.company === item.company && (!p.receipt || p.receipt === item.receipt))))) {
     throw new Error("review_not_ready");
   }
-  const note = {id: crypto.randomUUID(), receipt: item.receipt, fingerprint: item.fingerprint, outcome, memo: memo.trim(), savedAt: now};
+  const inquiryKey = outcome === "confirmed" ? inquiryReviewKey(item) : undefined;
+  const note = {id: crypto.randomUUID(), receipt: item.receipt, fingerprint: item.fingerprint, outcome, memo: memo.trim(), savedAt: now,
+    ...(inquiryKey && {inquiryKey})};
   storage.setItem(recordPrefix + item.receipt + "." + item.fingerprint + "." + note.id, JSON.stringify(note));
   return note;
 }

@@ -114,7 +114,7 @@ async function loadAnswerPath() {
     contents: `
       export {chatQuery, searchDisclosureLibrary} from "./src/disclosure-library";
       export {reviewDisclosureDecision} from "./src/disclosure-decisions";
-      export {collectedRevisionQuery, findRevisionEvidence, parseRevisionSnapshot} from "./src/revision-review";
+      export {collectedRevisionQuery, findRevisionEvidence, inquiryReviewMode, parseRevisionSnapshot} from "./src/revision-review";
       export {revisionReviewReport} from "./src/revision-review-report";
     `,
     resolveDir: fileURLToPath(root),
@@ -137,7 +137,9 @@ function revisionReportAnswer(engine, snapshot, {question, asOf, answer}) {
   const matches = query ? engine.findRevisionEvidence(snapshot, query) : [];
   const state = !query ? 'different_answer_path' : matches.length === 1 ? 'evidence'
     : matches.length > 1 ? 'choose_revision' : 'unconfirmed';
-  const report = state === 'evidence' ? engine.revisionReviewReport(matches[0], snapshot, {asOf:query.asOf, stale:false}) : '';
+  const report = state === 'evidence' ? engine.revisionReviewReport(matches[0], snapshot, {
+    asOf:query.asOf, stale:false, inquiryMode:engine.inquiryReviewMode(question),
+  }) : '';
   const unescape = text => text.replace(/\\([\\`*_{}[\]<>!~|&])/gu,'$1');
   const proofBlocks = [...report.matchAll(/^- \[[^\n]+\]\(<([^<>\n]+)>\)\n  - 발췌 · ([^\n]+)\n  - 위치 · ([^\n]+)/gmu)]
     .map(([,url,excerpt,xpath]) => ({url, excerpt:unescape(excerpt), xpath:unescape(xpath)}));

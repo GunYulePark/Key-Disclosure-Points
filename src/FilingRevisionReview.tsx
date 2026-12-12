@@ -1,8 +1,8 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
+import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
-  type FilingRevision, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
+  type FilingRevision, type InquiryReviewMode, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
 import KindReviewCandidates from "./KindReviewCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
@@ -29,7 +29,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   item: FilingRevision; snapshot: RevisionSnapshot; stale: boolean; historical: boolean; asOf?: string; notes: ReviewNote[];
   family: FilingRevision[]; previousReviews: ReturnType<typeof previousRevisionReviews>; onSaved: () => void;
 }) {
-  const {current, earlier, mayConfirm, status} = revisionWorkState(item, snapshot, notes, stale);
+  const {current, earlier, mayConfirm, status, inquiryPending} = revisionWorkState(item, snapshot, notes, stale);
   const [memo, setMemo] = useState(current?.memo ?? "");
   const [includeMemo, setIncludeMemo] = useState(false);
   const [message, setMessage] = useState("");
@@ -84,7 +84,10 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
         {" · "}{reviewFilterNames[note.outcome]} · {reviewTimes.format(new Date(note.savedAt))}
       </li>)}</ul>
     </section>}
-      <RevisionEvidence item={item} asOf={asOf}/>
+    {!historical && inquiryPending && <p className="chat-note" role="status">
+      별도 후속 공시가 연결됐습니다. 아래 원문을 확인한 뒤 검토 기록을 남기세요.
+    </p>}
+    <RevisionEvidence item={item} asOf={asOf}/>
     <div className="revision-actions revision-export">
       <button type="button" className="secondary" onClick={exportReport}>정정 검토표 다운로드</button>
       {!historical && current && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 근거의 저장 메모 포함</label>}
@@ -96,7 +99,9 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
       <textarea id={currentId + "-memo"} value={memo} maxLength={1000} rows={3}
         onChange={event => setMemo(event.target.value)}/>
       <div className="revision-actions">
-        <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>원문 대조 완료 기록</button>
+        <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>
+          {item.evidence.inquiryFollowUp ? "정정·후속 공시 원문 대조 완료 기록" : "원문 대조 완료 기록"}
+        </button>
         <button type="button" className="secondary" onClick={() => store("follow_up")}>추가 확인으로 기록</button>
         {current && <span>최근 기록 {reviewTimes.format(new Date(current.savedAt))}</span>}
       </div>
@@ -120,7 +125,7 @@ function RevisionPublishedDate({item}: {item: FilingRevision}) {
     : <time dateTime={item.publishedOn}>{item.publishedOn}</time>;
 }
 
-export function RevisionEvidence({item, asOf}: {item: FilingRevision; asOf?: string}) {
+export function RevisionEvidence({item, asOf, inquiryMode = "full"}: {item: FilingRevision; asOf?: string; inquiryMode?: InquiryReviewMode}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
@@ -130,6 +135,9 @@ export function RevisionEvidence({item, asOf}: {item: FilingRevision; asOf?: str
     change.scope === "business_purpose" || change.scope === "agm_vote_hours" || change.scope === "inquiry_reference";
   const supportingRows = item.evidence.changes.flatMap(change => change.supportingRows ?? []);
   const conflicts = revisionConflictEvidence(item, asOf);
+  const inquiryReports = inquiryMode === "full" || inquiryMode === "direct" || inquiryMode === "amount"
+    ? availableInquiryReports(item, asOf, inquiryMode === "full") : [];
+  const showAllegedAmount = inquiryMode === "full" || inquiryMode === "amount";
   return <>
     <div className="revision-filing-links">
       <a href={item.evidence.initial.url} target="_blank" rel="noreferrer">최초 접수 {item.evidence.initialReceipt}</a>
@@ -208,7 +216,23 @@ export function RevisionEvidence({item, asOf}: {item: FilingRevision; asOf?: str
       <Original title="투자기간 종료일 원문" original={investmentDeadline.source}/>
     </div>}
     {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
-    {inquiry && <p className="chat-note">이 판본에서 실제 후속 공시 접수와 조회 사안의 최종 결론은 미확인입니다.</p>}
+    {inquiry && inquiryMode !== "none" && <section className="revision-unavailable" aria-label="조회공시의 별도 후속 접수">
+      <h4>{inquiryMode === "final" ? "조회 사안의 최종 결과" : "조회공시의 별도 후속 접수"}</h4>
+      {inquiryReports.length > 0 ? <ul className="change-tasks">{inquiryReports.map(report => <li key={report.receipt}>
+        <h5>{revisionCompanyNames[report.company]} · {report.company === item.company ? "직접 제출" : "자회사 주요경영사항"}</h5>
+        <p><time dateTime={report.publishedOn}>{report.publishedOn}</time> · {report.receipt} · {report.title}</p>
+        {report.company === item.company && <p>공소 제기 사실 확인{showAllegedAmount &&
+          ` · 공소장 기재 혐의금액 ${report.amountWon.toLocaleString("ko-KR")}원`}</p>}
+        <Original title="공소 제기 확인 원문" original={report.stage}/>
+        <Original title="같은 조회 요구에 답한 근거" original={report.confirmation}/>
+        <Original title="관련 공시의 접수 링크" original={report.related}/>
+        {report.company === item.company && showAllegedAmount && <>
+          <Original title="공소장 기재 혐의금액 원문" original={report.amount}/>
+          <Original title="금액 확정 여부에 관한 원문" original={report.amountNote}/>
+        </>}
+      </li>)}</ul> : inquiryMode !== "final" && <p>조회 기준일까지 실제 후속 공시 접수는 미확인입니다.</p>}
+      <p>법원 최종 판결·확정 손실액은 미확인입니다.</p>
+    </section>}
     {conflicts && <p><a href="#changes-treasury-holdings">이 정정본의 자기주식 공시서식과 작성 배경</a></p>}
   </>;
 }
@@ -257,7 +281,8 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
   }) : [];
   const matches = (entry: typeof entries[number], filter: keyof typeof reviewFilterNames) =>
     filter === "earlier" ? entry.earlier :
-      filter === "related" ? !entry.current && entry.previousReviews.length > 0 : entry.status === filter;
+      filter === "related" ? !entry.current && entry.previousReviews.length > 0 :
+        filter === "inquiry" ? entry.inquiryPending : entry.status === filter;
   const visible = workFilter ? entries.filter(entry => matches(entry, workFilter)) : entries;
   const selectedEntry = requested ? entries.find(({item}) => item.receipt === scoped?.receipt) : visible[0];
   const selected = selectedEntry?.item;

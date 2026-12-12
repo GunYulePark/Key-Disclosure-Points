@@ -1,5 +1,5 @@
-import {matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
-  type FilingRevision, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
+import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
+  type FilingRevision, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
 
 function plain(value: string) {
@@ -28,7 +28,9 @@ function memoBlock(memo: string) {
 }
 
 export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSnapshot,
-  {asOf, stale, note, includeMemo}: {asOf?: string; stale: boolean; note?: ReviewNote; includeMemo?: boolean}) {
+  {asOf, stale, note, includeMemo, inquiryMode = "full"}: {
+    asOf?: string; stale: boolean; note?: ReviewNote; includeMemo?: boolean; inquiryMode?: InquiryReviewMode;
+  }) {
   const cutoff = asOf ?? snapshot.through;
   if (item.publishedOn > cutoff || !snapshot.items.includes(item)) throw new Error("revision_report_scope_invalid");
   const historical = cutoff < snapshot.through;
@@ -104,8 +106,21 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     `- 투자 종료 예정일 · ${evidence.investmentDeadline.date}`, "- 실제 준공·투자 완료 · 미확인", ...source("투자기간 종료일", evidence.investmentDeadline.source), "");
   if (evidence.changes.some(change => change.scope === "business_suspension")) report.push("## 후속 공시 확인", "",
     "- 항소심 본안과 실제 종료일 · 후속 공시에서 확인", "");
-  if (evidence.changes.some(change => change.scope === "inquiry_reference")) report.push("## 후속 공시 확인", "",
-    "- 실제 후속 공시 접수와 조회 사안의 최종 결론 · 미확인", "");
+  if (evidence.changes.some(change => change.scope === "inquiry_reference") && inquiryMode !== "none") {
+    report.push(inquiryMode === "final" ? "## 조회 사안의 최종 결과" : "## 조회공시의 별도 후속 접수", "");
+    const followups = inquiryMode === "final" ? [] : availableInquiryReports(item, cutoff, inquiryMode === "full");
+    if (followups.length) {
+      if (inquiryMode === "full" && !historical) report.push(`- 후속 원문 검토 · ${work.inquiryPending ? "검토 필요" : "원문 대조 완료"}`);
+      for (const next of followups) {
+        report.push(`- ${revisionCompanyNames[next.company]} · ${next.company === item.company ? "직접 제출" : "자회사 주요경영사항"} · ${next.publishedOn} · ${next.receipt}`,
+          ...source("공소 제기 확인 원문", next.stage), ...source("같은 조회 요구에 답한 근거", next.confirmation),
+          ...source("관련 공시의 접수 링크", next.related));
+        if (next.company === item.company && (inquiryMode === "full" || inquiryMode === "amount")) report.push(`- 공소장 기재 혐의금액 · ${next.amountWon.toLocaleString("ko-KR")}원`,
+          ...source("혐의금액 원문", next.amount), ...source("금액 확정 여부에 관한 원문", next.amountNote));
+      }
+    } else if (inquiryMode !== "final") report.push("- 실제 후속 공시 접수 · 미확인");
+    report.push("- 법원 최종 판결·확정 손실액 · 미확인", "");
+  }
   if (includeNote && note) {
     report.push("## 이 근거의 검토 기록", "", `- 저장 시각 · ${note.savedAt}`, `- 기록 상태 · ${reviewFilterNames[note.outcome]}`);
     if (includeMemo && note.memo) report.push("", ...memoBlock(note.memo));

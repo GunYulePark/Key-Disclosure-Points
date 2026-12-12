@@ -3,7 +3,8 @@ export function matchesRevisionPublication(publishedOn: string, qualifiers: stri
 export function asksForLatestRevision(question: string): boolean;
 export function revisionFilingTopic(question: string): "suspension" | "investment" | "pay_total" | "business_purpose" |
   "agm_vote_hours" | "inquiry_reference" | "xbrl_metadata" | undefined;
+export function inquiryFollowUpIntent(question: string): {report: boolean; amount: boolean; final: boolean} | undefined;
 export const revisionUnconfirmedLabels: Record<"actual_investment_completion" | "merits_ruling" | "responsibility" |
   "actual_treasury_attachment" | "business_actual_investment" | "agm_explicit_holidays" | "inquiry_actual_followup" |
-  "xbrl_metadata_values", string>;
+  "inquiry_final_result" | "xbrl_metadata_values", string>;
 export function unsupportedRevisionClaims(question: string): Array<keyof typeof revisionUnconfirmedLabels>;

@@ -12,11 +12,37 @@ from collector import CollectionError, parse_filings
 from disclosure_revision_review import (
     archived_viewer, find_separate_note, investment_rows, note_signal, read_revision_statement, read_revision_table, scan, suspension_rows,
 )
+from inquiry_followup import followup_report
 from publish_revision_review import restore_known_receipts, restore_manifest, reusable_snapshot, revision_requests
 
 
 @unittest.skipUnless(find_spec("lxml"), "requires lxml for HTML position verification")
 class RevisionEvidenceTests(unittest.TestCase):
+    def test_inquiry_followup_requires_links_to_exact_request_and_both_reply_receipts(self):
+        inquiry, initial, correction, receipt = ("20240101000001", "20240102000001", "20240102000002", "20240103000001")
+        html = """<body><table>
+        <tr><td>1. 사고발생내용</td><td>공소 제기 사실 확인</td></tr>
+        <tr><td>2. 횡령 등 금액</td><td>혐의발생금액(원)</td><td>1,000</td></tr>
+        <tr><td>6. 기타 투자판단과 관련한 중요사항</td><td>공소장에 기재된 금액으로 추후 법원의 판결에 의해 변동될 수 있습니다.
+        본 공시는 2024년 1월 1일 한국거래소의 조회공시 요구(사건 조회)에 대한 확정 내용입니다.</td></tr>
+        <tr><td>※ 관련공시</td><td>
+        <a href="/dsaf001/main.do?rcpNo=20240101000001">거래소 조회 요구</a>
+        <a href="/dsaf001/main.do?rcpNo=20240102000001">1월 2일 최초 답변</a>
+        <a href="/dsaf001/main.do?rcpNo=20240102000002">1월 2일 정정 답변</a>
+        </td></tr></table></body>"""
+        with TemporaryDirectory() as temporary:
+            cache = Path(temporary)
+            def verify(raw):
+                digest = sha256(raw).hexdigest()
+                (cache / (digest + ".html")).write_bytes(raw)
+                spec = {"company":"kb", "receipt":receipt, "document":"123", "sha256":digest}
+                return followup_report(spec,inquiry,correction,initial,"kb",None,cache)
+
+            confirmed = verify(html.encode())
+            self.assertEqual((confirmed["amountWon"],confirmed["publishedOn"]), (1000,"2024-01-03"))
+            with self.assertRaisesRegex(ValueError,"inquiry_followup_relation_unverified"):
+                verify(html.replace(correction,"20240102000003").encode())
+
     def test_note_heading_can_exist_before_the_required_content(self):
         node = dict(rcpNo="20261116000001", dcmNo="1", eleId="7", offset="310", length="50",
                     dtd="dart4.xsd", text="11. 종속기업 및 관계기업투자")
