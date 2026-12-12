@@ -117,7 +117,7 @@ export function eventStatementBasis(filing) {
 }
 
 export function requestedStatementBasis(text) {
-  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|실적|잠정|매출|영업이익|순이익|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
+  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|실적|잠정|매출|영업\s*(?:이익|수익)|(?:당기\s*)?순(?:이익|손익|익)|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
     .map(word => word === '개별' ? '별도' : word))];
   return basis.length === 1 && !/(?:별도|개별|연결)\s*(?:기준\s*)?(?:인지|여부|맞는지)/u.test(text) ? basis[0] : undefined;
 }

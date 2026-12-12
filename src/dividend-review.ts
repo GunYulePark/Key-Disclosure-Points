@@ -10,7 +10,7 @@ type Field = "recordDate" | "decisionDate" | "recordNotice" | "perShare" | "tota
 type Row = {value: string | number; text: string; xpath: string; anchor?: string};
 export type AnnualDividendFiling = {
   companyId: ChatCompany; role: Role; receipt: string; url: string; publishedOn: string;
-  fiscalYear: string; fiscalCycle?: string; fields: Partial<Record<Field, Row>>;
+  fiscalYear: string; fiscalCycle?: string; sha256: string; fields: Partial<Record<Field, Row>>;
 };
 
 const filings: AnnualDividendFiling[] = snapshot.versions as AnnualDividendFiling[];
@@ -73,7 +73,7 @@ export function dividendRowUrl(url: string, anchor?: string) {
 }
 function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
   return {label: `DART ${roleNames[filing.role]} · ${filing.receipt}`,
-    url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text};
+    url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text, xpath:row.xpath, sha256:filing.sha256};
 }
 
 export function annualDividendRow(receipt: string, field: Field) {

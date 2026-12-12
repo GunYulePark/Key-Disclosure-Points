@@ -1,6 +1,7 @@
 import {useState} from "react";
 import catalog from "./public-disclosure-events.json";
 import {compareAnnualAmounts, sameFiledWon} from "./filing-financial-comparison";
+import {verifiedAnnualApproval} from "./dividend-review";
 
 const stages = [
   {receipt:"20260202801559", field:"netIncome", label:"감사 전 손익구조 변경", unit:"천원"},
@@ -18,6 +19,7 @@ export default function KyongboAnnualAuditCase() {
   const [before,audit,business] = selected;
   const difference = before?.amount && audit?.amount ? compareAnnualAmounts(before.amount,audit.amount) : undefined;
   const businessMatches = audit?.amount && business?.amount && sameFiledWon(audit.amount,business.amount);
+  const approval = verifiedAnnualApproval("kb","2025",asOf);
   return <section className="change-conflict" aria-labelledby="kb-annual-audit-heading">
     <div className="change-conflict-heading">
       <h3 id="kb-annual-audit-heading">2025년 결산 개별 당기순이익</h3>
@@ -45,6 +47,8 @@ export default function KyongboAnnualAuditCase() {
       {difference && <p>{difference.sameAtThousandWon ? "두 공시의 수치는 천원 반올림 기준으로 일치합니다."
         : <>감사보고서 값에서 감사 전 공시 표시값을 원으로 환산해 빼면 <strong>{difference.displayedDifferenceWon.toLocaleString("ko-KR")}원</strong>입니다. 차이의 원인은 미확인입니다.</>}</p>}
       {businessMatches && <p>사업보고서의 원 단위 값은 감사보고서 제출 공시와 일치합니다.</p>}
+      {approval && <p><time dateTime={approval.date}>{approval.date}</time> 정기주총 재무제표 승인 · <a className="change-source"
+        href={approval.evidence.url} target="_blank" rel="noopener noreferrer">DART 재무제표 승인 행</a></p>}
     </div>
   </section>;
 }

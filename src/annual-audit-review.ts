@@ -2,6 +2,7 @@ import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {annualComparisonBasis, annualIncomeMeasures, eventAnswerRows, publicEventLookup,
   type eventFilingScope} from "./public-event-query.mjs";
 import {compareAnnualAmounts, sameFiledWon} from "./filing-financial-comparison";
+import {verifiedAnnualApproval} from "./dividend-review";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
 
 type Selection = ReturnType<typeof eventFilingScope>;
@@ -26,7 +27,7 @@ function formatAmount(issuer: string, filing: Filing, row: AmountRow): ChatDetai
     text:monetary ? `${amount}${unit} · 직전 ${prior}${unit}` : row.value};
 }
 
-export function annualAuditDetails(lookup: Lookup, selection: Selection, companies: ChatCompany[], receipts: string[]) {
+export function annualAuditDetails(lookup: Lookup, selection: Selection, companies: ChatCompany[], receipts: string[], asOf: string) {
   const {filings, basisMismatches = [], supplementary = [], requestedBasis} = selection;
   const compare = lookup.annualMode === "compare" || lookup.annualMode === "compare_business";
   const rows: ChatDetail[] = [];
@@ -78,7 +79,17 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
     }
   }
   if (/주주\s*총회|주총|승인|확정/u.test(lookup.text)) {
-    rows.push({label:"주주총회 승인",text:"주주총회 승인 여부는 이 공시에서 미확인입니다."});
+    if (receipts.length) rows.push({label:"주주총회 승인",text:"주주총회 승인 여부는 이 공시에서 미확인입니다."});
+    else {
+      const knownPeriods = new Map([...filings,...basisMismatches].filter(filing => filing.issuer === filing.subject && filing.periodEnd)
+        .map(filing => [filing.issuer + ':' + filing.periodEnd,filing]));
+      for (const filing of knownPeriods.values()) {
+        const approval = verifiedAnnualApproval(filing.issuer as ChatCompany,filing.periodEnd!.slice(0,4),asOf);
+        rows.push({label:`${companyName(filing.issuer)} · 주주총회 승인`,text:approval
+          ? `${approval.date} 정기주총 재무제표 승인 확인` : "조회 범위에서 주주총회 승인 여부는 미확인입니다.",source:approval?.evidence});
+      }
+      if (!knownPeriods.size) rows.push({label:"주주총회 승인",text:"조회 범위에서 주주총회 승인 여부는 미확인입니다."});
+    }
   }
   for (const receipt of receipts.filter(receipt => ![...filings,...basisMismatches].some(filing => filing.receipt === receipt))) {
     rows.push({label:`접수 ${receipt}`,text:"지정 범위에서 해당 접수의 원문은 미확인입니다."});

@@ -76,7 +76,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     {label:"조회할 보고기간",text:"질문에 연도와 분기 또는 접수번호를 넣어 주세요."},
     ...filings.map(filing => ({label:`${disclosureCompanyNames[filing.issuer as ChatCompany]} · ${filing.periodEnd}`,
       text:`${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`}))]};
-  if (lookup.annualMode) return annualAuditDetails(lookup, selection, companies, receipts);
+  if (lookup.annualMode) return annualAuditDetails(lookup, selection, companies, receipts, asOf);
 
   const details: ChatDetail[] = basisMismatches.flatMap(filing => {
     const company = disclosureCompanyNames[filing.issuer as ChatCompany];
