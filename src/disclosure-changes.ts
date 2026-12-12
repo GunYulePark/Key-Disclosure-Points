@@ -99,6 +99,53 @@ const ckdTrustComparison: FilingComparison = {
   ],
 };
 
+const ckdBonusDecision = "20241216000316";
+const ckdBonusRecord = "20241216001795";
+const ckdBonusExDate = "20241226000590";
+const ckdBonusListing = "20250117000088";
+const ckdBonusAnnual = "20250318001450";
+const ckdBonusQuarter = "20250515001363";
+const ckdBonusTimeline: [ChangeNotice, ChangeNotice, ChangeNotice, ChangeNotice, ChangeNotice, ChangeNotice] = [
+  {date:"2024-12-16",title:"종근당 무상증자 결정",
+    detail:"보통주 628,360주 예정, 보통주 1주당 0.05주 배정. 신주배정기준일과 배당기산일은 각각 2025년 1월 1일이다.",
+    evidence:[...publicCaseEvidence(ckdBonusDecision,"bonusPlanShares").evidence,...publicCaseEvidence(ckdBonusDecision,"bonusRatio").evidence,
+      ...publicCaseEvidence(ckdBonusDecision,"bonusRecord").evidence,...publicCaseEvidence(ckdBonusDecision,"bonusAccrual").evidence,
+      ...publicCaseEvidence(ckdBonusDecision,"bonusPlannedListing").evidence,...publicCaseEvidence(ckdBonusDecision,"bonusExclusion").evidence]},
+  {date:"2024-12-16",publishedAt:"17:34",title:"무상증자 권리주주 확정을 위한 기준일 공시",
+    detail:"기준일은 2025년 1월 1일이며 명의개서정지기간은 1월 2일부터 8일까지다. 공시는 설정사유를 무상증자를 위한 권리주주의 확정으로 기재했다.",
+    evidence:[...publicCaseEvidence(ckdBonusRecord,"bonusRecordNotice").evidence,...publicCaseEvidence(ckdBonusRecord,"bonusRecordClosedStart").evidence,
+      ...publicCaseEvidence(ckdBonusRecord,"bonusRecordClosedEnd").evidence,...publicCaseEvidence(ckdBonusRecord,"bonusRecordPurpose").evidence]},
+  {date:"2024-12-26",publishedAt:"16:42",title:"한국거래소 권배락 기준가격 안내",
+    detail:"무상증자에 따른 권배락 적용일은 2024년 12월 27일, 보통주 기준가격은 89,700원이다.",
+    evidence:[...publicCaseEvidence(ckdBonusExDate,"bonusExDate").evidence,...publicCaseEvidence(ckdBonusExDate,"bonusExPrice").evidence]},
+  {date:"2025-01-17",publishedAt:"16:45",title:"한국거래소 추가상장 공지",
+    detail:"보통주 628,360주의 발행일은 2025년 1월 1일, 추가상장 공지에 기재된 상장일은 1월 22일이다.",
+    evidence:[...publicCaseEvidence(ckdBonusListing,"bonusListingShares").evidence,...publicCaseEvidence(ckdBonusListing,"bonusIssuedDate").evidence,
+      ...publicCaseEvidence(ckdBonusListing,"bonusListed").evidence]},
+  {date:"2025-03-18",title:"2024년 사업보고서의 결산 이후 발행 기재",
+    detail:"2024년 결산말 발행주식총수는 13,174,420주이다. 결산 이후 신주 628,360주를 발행했다고 별도 문단에 기재했다.",
+    evidence:[...publicCaseEvidence(ckdBonusAnnual,"bonusPriorTotal").evidence,...publicCaseEvidence(ckdBonusAnnual,"bonusActual").evidence]},
+  {date:"2025-05-15",title:"2025년 1분기보고서의 총수와 단주 매입",
+    detail:"분기말 발행주식총수는 13,802,780주로 기재됐다. 회사가 이 무상증자로 매입한 단주 12,805주는 개별 지급 내역과 따로 확인한다.",
+    evidence:[...publicCaseEvidence(ckdBonusQuarter,"bonusTotals").evidence,...publicCaseEvidence(ckdBonusQuarter,"bonusFractions").evidence]},
+];
+const ckdBonusComparison: FilingComparison = {
+  title:"회사가 기재한 상장 예정일과 거래소의 추가상장일",
+  editions:["2024.12.16 종근당 결정","2025.01.17 거래소 공지"],
+  rows:[
+    {label:"보통주 수량",before:publicCaseEvidence(ckdBonusDecision,"bonusPlanShares","주 예정"),
+      after:publicCaseEvidence(ckdBonusListing,"bonusListingShares")},
+    {label:"상장 관련 날짜",before:publicCaseEvidence(ckdBonusDecision,"bonusPlannedListing"," · 회사 예정일"),
+      after:publicCaseEvidence(ckdBonusListing,"bonusListed"," · 거래소 공지")},
+  ],
+};
+const ckdBonusQuarterComparison: FilingComparison = {
+  title:"무상증자 전후 발행주식총수",
+  editions:["2024.12.31 결산말","2025.03.31 분기말"],
+  rows:[{label:"발행주식총수",before:publicCaseEvidence(ckdBonusAnnual,"bonusPriorTotal","주"),after:{
+    text:"13,802,780주 · 증가분 628,360주",evidence:publicCaseEvidence(ckdBonusQuarter,"bonusTotals").evidence}}],
+};
+
 const kyongboNoticeTimeline: ChangeNotice[] = [
   ...kyongboInstitutionNotices.map(notice => ({date:notice.date,title:notice.publisher,
     detail:notice.rows.map(row => row.text).join(" "),
@@ -1090,6 +1137,24 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     stepLabels:["체결 공시","중간 매수","만기 해지","담당자 확인"],
     steps:ckdTrustTimeline,
     followUp:"신탁으로 취득한 149,997주와 기존 주식을 합산한 531,021주를 구분한다. 실제 입고일은 계좌 증빙을 확인한다.",
+    detailHref:"#chat",
+  },
+  {
+    id:"ckd-bonus",
+    companies:["ckd"],
+    topic:"종근당 무상증자",
+    company:"종근당",
+    title:"무상증자의 결정·권배락·추가상장과 발행주식총수",
+    status:"결정, 거래소 공지, 후속 보고서 대조",
+    event:true,
+    timeline:ckdBonusTimeline,
+    comparison:ckdBonusComparison,
+    comparisonAvailableOn:"2025-01-17",
+    followUpComparison:{availableOn:"2025-05-15",table:ckdBonusQuarterComparison},
+    comparisonPendingText:"조회 기준일까지 거래소의 추가상장 공지는 미확인입니다.",
+    stepLabels:["회사 결정","거래소 권배락","추가상장 공지","후속 발행 확인"],
+    steps:[ckdBonusTimeline[0],ckdBonusTimeline[2],ckdBonusTimeline[3],ckdBonusTimeline[4]],
+    followUp:"신주배정기준일, 배당기산일, 권배락 적용일, 공지된 상장일을 각각 기록한다. 실제 시장 거래와 개별 단주대금 지급일은 미확인이다.",
     detailHref:"#chat",
   },
   {

@@ -126,7 +126,7 @@ def candidates_for(blocks, decoded):
 
 
 def source_blocks(root):
-    nodes = root.xpath('//tr[not(.//tr)]|//tr[.//tr]/td[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
+    nodes = root.xpath('//tr[not(.//tr)]|//tr[.//tr]/td[not(.//tr)]|//p[not(ancestor::head)]|//pre|//h1|//h2|//h3|//h4')
     tree = root.getroottree()
     return [(tree.getpath(node), block_text(node)) for node in nodes]
 

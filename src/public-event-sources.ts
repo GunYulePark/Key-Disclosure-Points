@@ -31,12 +31,14 @@ const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boole
   contract_termination:{href:"#changes-kb-supply-contract",label:"공급계약 체결·해지 비교",timeline:true},
   debt_offering:{href:"#changes-hold-bond-offering",label:"회사채 모집금액과 실제 발행 비교",timeline:true},
   treasury_trust:{href:"#changes-ckd-treasury-trust",label:"자기주식 신탁계약 검토",timeline:true},
+  bonus_issue:{href:"#changes-ckd-bonus",label:"무상증자 결정·권배락·발행 검토",timeline:true},
 };
 
 const stageFields: Partial<Record<string,Partial<Record<string,string>>>> = {
   debt_offering:{offer:"offerTotal",offer_revision:"revisedTotal",spread_terms:"stageReason",terms:"coupon41",
     issued:"issued41",funds_usage:"useDebt41"},
   treasury_trust:{trust_signed:"trustPlan",trust_progress:"trustProgress",trust_decision:"trustScheduledShares",trust_result:"trustResult"},
+  bonus_issue:{bonus_decision:"bonusPlanShares",bonus_ex:"bonusExDate",bonus_listing:"bonusListed",bonus_quarter:"bonusTotals",bonus_record:"bonusRecordPurpose"},
 };
 
 export const publicEventKindSource = publicEventKindRow;

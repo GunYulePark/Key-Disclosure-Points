@@ -9,12 +9,14 @@
 ## 남은 확인
 
 1. 실제 집 PC에서 공개 원문 복원과 중앙 DB의 기존 viewer 인증을 각각 확인한다. 공개 자료 복원은 같은 PC의 별도 Git 클론에서 검증했다. 승인된 중앙 개발 프로젝트의 현재 관리 상태는 `INACTIVE`로 확인했다. 기존 환경이 읽기 가능한 시점에 인증과 이미 이관한 법령 원문 두 건을 확인한다. [설정 절차](HOME_PC_HANDOFF.md)
-2. Brave에서 대표 사례 3개와 390px 표, DART·KIND 원문 이동, 같은 날 앞선 검토 메모 재열기를 확인했다. 검토표 미리보기와 Windows 저장 대화상자를 확인했다. 화면이 잠겨 실제 파일 수신은 미확인이다. 기본 파일과 메모를 포함한 파일을 각각 저장하고 같은 접수·조회일의 원문 및 메모 범위를 확인한다.
+2. [종근당 10월 22일 17:26 정정 접수](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000477?company=ckd&asOf=2026-10-22)에서 같은 조회일·접수로 기본 검토표와 메모를 포함한 검토표를 각각 저장한다. 두 파일을 UTF-8로 열어 조회일, 접수번호, 공식 행 주소와 XPath가 같은지 확인하고 입력한 검증 메모는 선택 파일에만 있는지 대조한다. Brave 미리보기와 Windows 저장 대화상자는 확인했다. Windows가 잠겨 파일 수신은 미확인이다.
 3. 세 회사의 이후 공시를 실제 업무 질문으로 평가한다. 종근당 자기주식보고서가 10월 22일 처음 첨부된 접수와 경보제약 사안의 법원 최종 판결·확정 손실액은 각각 입증되는 공식 원문이 확보되면 갱신한다. 경보제약과 홀딩스의 별도 후속 공시는 2024년 12월 27일 접수를 확인했다.
 4. 경보제약 공시의 송달일과 병원협회 안내의 항소심 집행정지 인용일, 약사회 안내의 본안 사건번호를 확인했다. 동시 제출된 두 3분기보고서의 심급 기재가 다른 이유와 실제 본안 결과는 공식 원문이 확보되면 갱신한다.
 5. 2024년 종근당 사업보고서의 연결 손익·연결과 별도 자본변동표, 정정신고 범위와 연결·별도 주석 8개 항목을 대조했다. 다른 주석의 값은 해당 절·기간과 원문에서 검증한 뒤 추가한다. 경보제약 당기순이익 차이의 구체적 조정 사유는 공식 근거가 확보되면 검토한다.
 
 ## 로컬 재현 순서
+
+[종근당 무상증자 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-bonus?asOf=2025-05-15&receipt=20250515001363)에서 13,174,420주와 13,802,780주를 대조한다. 조회 기준일을 2025년 1월 16일에서 17일로 바꾸면 거래소 추가상장 공지와 회사의 상장 예정일 표가 표시된다. 5월 14일에는 분기보고서의 주식총수와 단주 매입이 미확인이다. [근거와 재현](RAG_DESIGN.md#종근당-무상증자의-권배락과-실제-주식-발행)
 
 [경보제약의 4월 11일 추가 확인 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue?company=kb&asOf=2026-04-11&review=follow_up)에서 이전에 해당 날짜로 기록한 접수를 연다. 뒤로 가면 조건이 복원된다. 브라우저에 기록이 없으면 실제 기록이 있는 날짜와 상태를 지정하거나 전체 상태에서 확인한다.
 
@@ -66,7 +68,7 @@
 
 `.\scripts\resume-dev.ps1 -Action RefreshRecentFilings`로 DART·KIND 목록을 갱신한다. [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 KIND 후보에서 종근당 12월 11일 배당 안내와 의결권 설정의 각각의 원문을 연다. 동일 원문 검증 명령은 [DART·KIND 원문 대조](RAG_DESIGN.md#연말-배당-안내와-의결권-공시의-로컬-수집)에 있다.
 
-`python -X utf8 scripts/prepare_public_event_evidence.py --refresh --expected src/public-disclosure-events.json --output .local/public-event-search/verified.json`으로 새 답변의 원문을 다시 검증한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-04-10 기준 경보제약과 종근당홀딩스가 제출한 판매 공급계약 해지의 해지금액과 상대방을 비교해줘`를 입력한다. 두 제출본의 접수를 구분한 뒤 경보제약 금액의 인용에서 DART 원문 행을 확인한다.
+`python -X utf8 scripts/prepare_public_event_evidence.py --cache .local/event-search/official --restore --expected src/public-disclosure-events.json --output .local/event-search/verified.json`으로 등록 원문과 로컬 스냅샷을 대조한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-04-10 기준 경보제약과 종근당홀딩스가 제출한 판매 공급계약 해지의 해지금액과 상대방을 비교해줘`를 입력한다. 두 제출본의 접수를 구분한 뒤 경보제약 금액의 인용에서 DART 원문 행을 확인한다.
 
 `./scripts/resume-dev.ps1 -Action RestorePublicReview` 후 공시 질문 하단의 **검색 후보와 원문 위치**를 연다. 같은 화면에서 `2026-10-31 기준 경보제약 분기 잠정실적 순이익`을 물으면 기간과 접수 선택부터 표시한다. 분기를 지정하면 해당 공개 원문에서 검색한다.
 

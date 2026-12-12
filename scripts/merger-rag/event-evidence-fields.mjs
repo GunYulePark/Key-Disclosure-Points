@@ -94,6 +94,15 @@ export function eventEvidencePlan(filings, lookup) {
     ];
     return {ids,count:ids.length,unavailable};
   }
+  if (topic === 'bonus_issue') {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    const unavailable = [
+      ...(/추가\s*상장/u.test(text) && !filings.some(filing => filing.role === 'bonus_listing') ? ['bonus_listing'] : []),
+      ...(/(?:시장\s*)?실제\s*(?:시장\s*)?거래|실제\s*시초가/u.test(text) ? ['market_trade'] : []),
+      ...(/실제.{0,15}(?:현금|대금)\s*지급/u.test(text) ? ['fractional_payment'] : []),
+    ];
+    return {ids,count:ids.length,unavailable};
+  }
   if (['asset_acquisition','land_progress','investment_rumor','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:unsupported[topic]?.test(text) ? ['unverified_claim'] : []};

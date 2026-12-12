@@ -2289,8 +2289,42 @@
               }
             }
           ]
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=7&offset=55858&length=34563&dtd=dart4.xsd",
+          "sha256": "9161a9597e083d377300ee3e5554b77d55150fb8fd78d81251ad1346b6c7799b",
+          "fields": {
+            "bonusPriorTotal": {
+              "label": "2024년 결산말 발행주식총수(주)",
+              "xpath": "/html/body/table[2]/tbody/tr[8]",
+              "anchor": [
+                "발행주식의 총수 (Ⅱ-Ⅲ)"
+              ],
+              "columns": [
+                3
+              ],
+              "suffix": "13,174,420"
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=104&offset=3004558&length=65154&dtd=dart4.xsd",
+          "sha256": "feb24228f9865c2a94a7a8d9615b7d57ca8441e00d61d224d35a5927760a807a",
+          "fields": {
+            "bonusActual": {
+              "label": "2024년 결산 이후 회사가 보고한 무상증자 신주 발행",
+              "xpath": "/html/body/p[7]",
+              "anchor": [
+                "신주 628,360주를 발행하였습니다."
+              ],
+              "quotes": [
+                "신주 628,360주를 발행하였습니다."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "bonusYear": "2025"
     },
     {
       "receipt": "20250325000403",
@@ -3500,6 +3534,325 @@
           }
         }
       ]
+    },
+    {
+      "receipt": "20241216000316",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "bonus_issue",
+      "role": "bonus_decision",
+      "bonusYear": "2025",
+      "title": "주요사항보고서(무상증자결정)",
+      "titleIncludes": [
+        "주요사항보고서",
+        "무상증자결정"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241216000316&dcmNo=10230453&eleId=2&offset=3316&length=5269&dtd=dart4.xsd",
+          "sha256": "6cc61069e2a0ed2bd2d355811c4b67cb7d5a87f17018ffa9d66f525655d0a608",
+          "fields": {
+            "bonusPlanShares": {
+              "label": "신주 보통주 예정 수량(주)",
+              "xpath": "/html/body/table[1]/tbody/tr[1]",
+              "anchor": [
+                "628,360"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "bonusPriorPlan": {
+              "label": "결정 시 증자 전 발행주식총수(주)",
+              "xpath": "/html/body/table[1]/tbody/tr[4]",
+              "anchor": [
+                "13,174,420"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "bonusRecord": {
+              "label": "신주배정기준일",
+              "xpath": "/html/body/table[1]/tbody/tr[6]",
+              "anchor": [
+                "신주배정기준일"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "bonusRatio": {
+              "label": "보통주 1주당 신주배정 주식수(주)",
+              "xpath": "/html/body/table[1]/tbody/tr[7]",
+              "anchor": [
+                "신주배정 주식수"
+              ],
+              "columns": [
+                2
+              ]
+            },
+            "bonusAccrual": {
+              "label": "신주의 배당기산일",
+              "xpath": "/html/body/table[1]/tbody/tr[9]",
+              "anchor": [
+                "신주의 배당기산일"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "bonusPlannedListing": {
+              "label": "회사 결정의 신주 상장 예정일",
+              "xpath": "/html/body/table[1]/tbody/tr[11]",
+              "anchor": [
+                "8. 신주의 상장 예정일"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "bonusExclusion": {
+              "label": "배정 제외 자기주식과 단수주 현금 지급 예정",
+              "xpath": "/html/body/p[5]",
+              "anchor": [
+                "신주배정권이 없는 자기주식의 총수"
+              ],
+              "quotes": [
+                "신주배정권이 없는 자기주식의 총수: 607,202주",
+                "신주의 상장 초일 종가를 기준으로 현금 지급할 예정입니다."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20241226000590",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "bonus_issue",
+      "role": "bonus_ex",
+      "bonusYear": "2025",
+      "title": "권배락 기준가격 안내",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "16:42",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/12/26/000590/20241226002033/99302.htm",
+        "kindSha256": "8cc76ed97fc74e2971172fda4607ce078b4750bbfca8a4e58b893f77a0624144",
+        "fields": {
+          "bonusExPrice": {
+            "label": "권배락 기준가격(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "89,700"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "bonusExReason": {
+            "label": "권배락 적용 사유",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "권배락 (무상증자)"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "bonusExDate": {
+            "label": "권배락 적용일",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "2024-12-27"
+            ],
+            "columns": [
+              1
+            ]
+          }
+        }
+      }
+    },
+    {
+      "receipt": "20250117000088",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "bonus_issue",
+      "role": "bonus_listing",
+      "bonusYear": "2025",
+      "title": "추가상장(무상증자)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "16:45",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/01/17/000088/20250117000297/68154.htm",
+        "kindSha256": "e608e8f58d295da6fcc3fa7a049a34eaf6d6b2591d10de2cc2443250d13b61a1",
+        "fields": {
+          "bonusListingShares": {
+            "label": "추가상장 보통주 수량",
+            "xpath": "/html/body/pre",
+            "anchor": [
+              "보통주 628,360주"
+            ],
+            "quotes": [
+              "보통주 628,360주 (제9회)"
+            ]
+          },
+          "bonusIssuedDate": {
+            "label": "거래소 추가상장 공지의 발행일",
+            "xpath": "/html/body/pre",
+            "anchor": [
+              "발행일 : 2025년01월01일"
+            ],
+            "quotes": [
+              "발행일 : 2025년01월01일"
+            ]
+          },
+          "bonusListed": {
+            "label": "거래소 추가상장 공지의 상장일",
+            "xpath": "/html/body/pre",
+            "anchor": [
+              "상장일 : 2025년01월22일"
+            ],
+            "quotes": [
+              "상장일 : 2025년01월22일"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "receipt": "20250515001363",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "bonus_issue",
+      "role": "bonus_quarter",
+      "bonusYear": "2025",
+      "title": "분기보고서(2025.03)",
+      "titleIncludes": [
+        "분기보고서"
+      ],
+      "periodEnd": "2025-03-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250515001363&dcmNo=10644373&eleId=6&offset=50169&length=7127&dtd=dart4.xsd",
+          "sha256": "4c058223ec5f6d667479689bb5442c2183f94de224f1ff4c55bf256918811e6d",
+          "fields": {
+            "bonusTotals": {
+              "label": "2024년 결산말·2025년 1분기말 발행주식총수(주)",
+              "xpath": "/html/body/table[2]/tbody/tr[1]",
+              "anchor": [
+                "13,802,780",
+                "13,174,420"
+              ],
+              "columns": [
+                3,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250515001363&dcmNo=10644373&eleId=7&offset=57300&length=34707&dtd=dart4.xsd",
+          "sha256": "eccde3bc5967337c9ea1862b80fba89bfdaf56361501cc303c7bd0ea898db1c8",
+          "fields": {
+            "bonusFractions": {
+              "label": "2025년 무상증자로 발생한 회사의 단주 매입",
+              "xpath": "/html/body/p[7]",
+              "anchor": [
+                "12,805주의 단주 매입분을 합산한 수량입니다."
+              ],
+              "quotes": [
+                "2025년 1월 1일 무상증자에 따라 발생한 12,805주의 단주 매입분"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20241216001795",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "bonus_issue",
+      "role": "bonus_record",
+      "bonusYear": "2025",
+      "title": "주주명부폐쇄기간 또는 기준일 설정",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "17:34",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/12/16/001795/20241210001820/68201.htm",
+        "kindSha256": "05132cf42418aaeb4022580000ebfdf865dff8c47270472c75ce1d45dca4bffc",
+        "fields": {
+          "bonusRecordNotice": {
+            "label": "무상증자 권리주주 확정의 기준일",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "2025-01-01"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "bonusRecordClosedStart": {
+            "label": "명의개서정지 시작일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2025-01-02"
+            ],
+            "columns": [
+              2
+            ]
+          },
+          "bonusRecordClosedEnd": {
+            "label": "명의개서정지 종료일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "2025-01-08"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "bonusRecordPurpose": {
+            "label": "기준일 설정사유",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "무상증자를 위한 권리주주의 확정"
+            ],
+            "quotes": [
+              "무상증자를 위한 권리주주의 확정",
+              "2025년 1월 1일자 주주명부를 기준으로 무상증자 시행"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20241216801795",
+          "titleIncludes": [
+            "주주명부폐쇄기간또는기준일설정"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241216801795&dcmNo=10230623&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "63372fbe5cccc345de55b77328ce22445af12c8e5194819d0ba8a2bc9cfebd8a",
+              "fields": {
+                "bonusRecordNotice": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "bonusRecordClosedStart": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "bonusRecordClosedEnd": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "bonusRecordPurpose": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      }
     }
   ]
 }

@@ -719,6 +719,27 @@
           "dartSha256": "ff114d8ee636c2d58dd30003d6568367027a24f59384c5ce49089aeafc1a5410"
         }
       }
+    },
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2024-12-16",
+      "kindPublishedAt": "17:14",
+      "kindReceipt": "20241216001698",
+      "kindTitle": "무상증자결정",
+      "kindUrl": "https://kind.krx.co.kr/external/2024/12/16/001698/20241216002534/11307.htm",
+      "kindSha256": "375de956bebea6b4bf27458ba6cd30f001dc453828a327cd38e86d0e03e8702b",
+      "dartReceipt": "20241216000316",
+      "dartSha256": "6cc61069e2a0ed2bd2d355811c4b67cb7d5a87f17018ffa9d66f525655d0a608",
+      "fields": {
+        "bonusPlanShares": "/html/body/table[2]/tbody/tr[1]",
+        "bonusPriorPlan": "/html/body/table[2]/tbody/tr[4]",
+        "bonusRecord": "/html/body/table[2]/tbody/tr[6]",
+        "bonusRatio": "/html/body/table[2]/tbody/tr[7]",
+        "bonusAccrual": "/html/body/table[2]/tbody/tr[9]",
+        "bonusPlannedListing": "/html/body/table[2]/tbody/tr[11]",
+        "bonusExclusion": "/html/body/p[8]"
+      }
     }
   ]
 }

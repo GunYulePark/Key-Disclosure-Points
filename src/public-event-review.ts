@@ -20,6 +20,8 @@ function reportedChange(rate: string, flag = "-") {
 }
 
 function displayValue(filing: Filing, row: Filing["rows"][number]) {
+  if (row.key === "bonusTotals") return row.value.split(" · ").map(value => value + "주").join(" → ");
+  if (row.key.startsWith("bonus") && row.label.endsWith("(주)")) return row.value + "주";
   if (filing.topic === "treasury_trust") {
     const [first,second,third] = row.value.split(" · ");
     if (row.key === "trustProgress") return `보고 시점 누적 취득 ${first}주 · ${second}원`;
@@ -109,6 +111,15 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
           ? [{label:"해지 결과보고",text:"이 조회 범위에서 해지 결과보고서의 최종 실제 취득액은 미확인입니다."}] : []),
         ...(/입고|실제\s*반환/u.test(text) ? [{label:"계좌 입고",text:"실제 계좌 입고일은 미확인입니다."}] : []),
         ...(/소각\s*기한/u.test(text) ? [{label:"법정 소각기한",text:"법정 소각기한은 이 공시에서 미확인입니다."}] : []),
+      ];
+    case "bonus_issue":
+      return [
+        ...(/추가\s*상장/u.test(text) && !filings.some(filing => filing.role === "bonus_listing")
+          ? [{label:"거래소 공지",text:"조회 범위의 추가상장 공지는 미확인입니다."}] : []),
+        ...(/추가\s*상장|상장\s*일/u.test(text) && asOf < "2025-01-22" && filings.some(filing => filing.role === "bonus_listing")
+          ? [{label:"공지에 기재된 상장일",text:"거래소 공지의 상장일은 조회 기준일보다 뒤입니다."}] : []),
+        ...(/실제\s*(?:시장\s*)?거래|실제\s*시초가/u.test(text) ? [{label:"시장 거래",text:"실제 시장 거래는 미확인입니다."}] : []),
+        ...(/실제.{0,15}(?:현금|대금)\s*지급/u.test(text) ? [{label:"개별 단주대금",text:"실제 단주대금 지급일은 미확인입니다."}] : []),
       ];
     case "debt_offering": {
       if (lookup.debtUse) return [
@@ -207,8 +218,9 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     const publication = showDart ? `${filing.publishedOn} 공개 · DART 접수번호 ${filing.dartReceipt} · 대응 KIND ${filing.receipt}`
       : filing.primaryAuthority === "KIND" ? `${filing.publishedOn} ${filing.publishedAt} 공개 · KIND 접수번호 ${filing.receipt}`
       : `${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`;
-    details.push({label:`${issuer} · ${filing.title}`, text:publication + " · " +
-      (issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`) +
+    const publicationSubject = lookup.topic === "bonus_issue" && filing.primaryAuthority === "KIND" ? "한국거래소 공지" :
+      issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`;
+    details.push({label:`${issuer} · ${filing.title}`, text:publication + " · " + publicationSubject +
       (filing.role === "funds_usage" ? ` · 사용 내역 기준일 ${filing.periodEnd}` : "")});
     details.push(...aliasDetails(filing));
     for (const row of eventAnswerRows(filing,lookup)) {

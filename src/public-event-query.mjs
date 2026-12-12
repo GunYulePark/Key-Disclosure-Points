@@ -26,6 +26,9 @@ export const publicEventTopics = {
   treasury_trust: {title:'자기주식 신탁계약 체결·취득·해지', match:/자기\s*주식|자사주|신탁\s*계약\s*(?:에\s*의한|해지\s*결과)\s*/u,
     context:/신탁.{0,15}(?:체결|해지|취득|매수|만기)|신탁\s*계약\s*(?:금액|내역|이력)/u,
     fields:['trustPlan','trustStart','trustEnd','trustProgress','trustScheduledDate','trustScheduledShares','trustTerminated','trustResult','trustAmounts']},
+  bonus_issue: {title:'무상증자 결정·권배락·추가상장', match:/무상\s*증자|권배락/u,
+    context:/무상\s*증자|권배락/u,
+    fields:['bonusPlanShares','bonusRecord','bonusExDate','bonusListed','bonusActual','bonusTotals']},
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
   director_change: {title:'독립·사외이사 선임 신고', match:/사외이사|독립이사/u,
@@ -85,6 +88,29 @@ const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/�
 const expensePatterns = [['CostOfSales','매출원가',/매출\s*원가/u],['SellingAndAdmin','판매비와관리비',/판매비\s*(?:와|및)\s*관리비|판관비/u],
   ['ResearchExpenses','경상연구개발비',/경상\s*연구\s*개발비/u],['IncomeTax','법인세비용',/법인세\s*비용(?!\s*차감\s*전)/u]];
 const eventRequestedFields = {
+  bonus_issue: {
+    bonusPlanShares:/예정\s*(?:수량|주식)|신주\s*(?:수량|보통주)/u,
+    bonusPriorPlan:/결정.{0,12}(?:증자\s*전|발행\s*주식\s*총수)/u,
+    bonusRecord:/(?:신주\s*)?배정\s*(?:기준\s*일|일)/u,
+    bonusRatio:/배정\s*비율|1\s*주당/u,
+    bonusAccrual:/배당\s*기산/u,
+    bonusRecordNotice:/명의\s*개서|주주\s*명부.{0,6}(?:폐쇄|설정|기준)|기준일\s*설정/u,
+    bonusRecordPurpose:/명의\s*개서|주주\s*명부.{0,6}(?:폐쇄|설정|기준)|기준일\s*설정/u,
+    bonusRecordClosedStart:/명의\s*개서|정지\s*기간/u,
+    bonusRecordClosedEnd:/명의\s*개서|정지\s*기간/u,
+    bonusPlannedListing:/상장\s*예정/u,
+    bonusExclusion:/배정\s*제외|자기\s*주식|현금\s*지급\s*예정/u,
+    bonusExPrice:/기준\s*(?:가|가격)|권배락.{0,12}가격/u,
+    bonusExReason:/권배락.{0,8}(?:이유|사유)/u,
+    bonusExDate:/적용\s*일|권배락\s*일/u,
+    bonusListingShares:/추가상장.{0,25}(?:수량|발행\s*주식\s*수(?!총))/u,
+    bonusIssuedDate:/발행\s*일/u,
+    bonusListed:/추가\s*상장|상장\s*일/u,
+    bonusPriorTotal:/(?:결산\s*말|연\s*말).{0,8}주식\s*수/u,
+    bonusActual:/실제\s*발행|발행\s*실적/u,
+    bonusTotals:/발행\s*주식\s*총수|전후.{0,8}주식/u,
+    bonusFractions:/단주\s*(?:매입|취득)/u,
+  },
   land_progress: {
     completion:/완료|했|되었|됐|진행|잔금|소유권/u,
     roundedLandAmount:/(?:취득|매입)\s*(?:금액|가액|대금)|얼마/u,
@@ -251,6 +277,7 @@ export function publicEventLookup(text, receipts) {
     const {match, context} = publicEventTopics[topic];
     if (topic === 'asset_acquisition' && /신규\s*시설\s*투자/u.test(text) && !/유형\s*자산\s*취득/u.test(text)) return false;
     if (topic === 'treasury_trust' && /(?:반기|분기|사업)\s*보고서|첨부\s*(?:목록|누락)|일반\s*(?:규정|요건)/u.test(text)) return false;
+    if (topic === 'bonus_issue' && /자본\s*변동표/u.test(text)) return false;
     return match.test(text) && context.test(text);
   });
   const registered = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
@@ -419,6 +446,8 @@ export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse
   const requestedFields = eventRequestedFields[topic];
   if (requestedFields) {
     const requested = Object.entries(requestedFields).filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
+    if (filing.role === 'bonus_record' && !requested.length &&
+        [filing.receipt,filing.dartReceipt].some(receipt => receipt && text.includes(receipt))) return filing.rows;
     if (!requested.length && topic === 'regulatory_milestone' && /품목허가|임상\s*결과/u.test(text)) return [];
     if (topic === 'contract_signing' || topic === 'contract_termination') {
       if (topic === 'contract_termination' && !contractLifecycle) {
@@ -615,6 +644,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const directOnly = /직접\s*(?:공시|제출)/u.test(text) && !comparison && submittingCompany !== 'hold';
   const debt = topic === 'debt_offering';
   const trust = topic === 'treasury_trust';
+  const bonus = topic === 'bonus_issue';
   const namedBonds = debt ? bondSeries(text) : [];
   const series = namedBonds.map(([major]) => major);
   const bondCodes = debt ? holdBondCodes(text) : [];
@@ -633,9 +663,12 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const periods = quarterly ? [...text.matchAll(/[1-4]\s*분기|상반기|(?<!하)반기|사업보고서|연간|결산/gu)]
     .map(([term]) => quarterEnds[term.replace(/\s+/gu, '')]) : [];
   const years = [...new Set([...text.matchAll(/\b(20\d{2})\s*년(?!\s*\d{1,2}\s*월)/gu)].map(([,year]) => year))];
+  const bonusQuarter = bonus && /([1-4])\s*분기\s*보고서/u.exec(text)?.[1];
+  const bonusReport = bonus && (/분기\s*보고서/u.test(text) ? 'bonus_quarter'
+    : /사업\s*보고서/u.test(text) ? 'business' : undefined);
   const candidates = catalog.filings.filter(filing => {
-    if ((contractLifecycle ? !filing.contractReference : filing.topic !== topic) || filing.publishedOn > asOf ||
-        !((marketingApproval || rumor || contract || debt || trust) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
+    if ((bonus ? !filing.bonusYear : contractLifecycle ? !filing.contractReference : filing.topic !== topic) || filing.publishedOn > asOf ||
+        !((marketingApproval || rumor || contract || debt || trust || bonus) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series)) return false;
     const issuerMatches = acquisition && receipts.length ? companies.every(company => company === filing.issuer || company === filing.subject) :
@@ -645,6 +678,10 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     if (debt && (debtUse ? !['issued','funds_usage'].includes(filing.role) : filing.role === 'funds_usage')) return false;
     if (annual && !receipts.length && !(annualRoles[lookup.annualMode] ?? ['notice']).includes(filing.role ?? 'notice')) return false;
     const date = filing.periodEnd ?? filing.publishedOn;
+    if (bonus) return (!years.length || years.includes(filing.bonusYear) ||
+      filing.role === 'business' && (bonusReport === 'business' || receipts.length) && years.includes(date.slice(0,4))) &&
+      (!bonusReport || filing.role === bonusReport) && (!bonusQuarter || date.endsWith(quarterEnds[bonusQuarter + '분기'])) &&
+      (!scope.periodEnds.length || scope.periodEnds.includes(date));
     if (years.length && !contractLifecycle && !years.some(year => date.startsWith(year + '-') || trust && filing.contractStart?.startsWith(year + '-'))) return false;
     if (acquisition) return !/(?:사업|반기|분기)\s*보고서/u.test(text);
     if (debtUse) return !scope.periodEnds.length || (filing.role === 'issued' ? coversBondUsePeriod(filing,scope.periodEnds) : scope.periodEnds.includes(date));
@@ -655,6 +692,11 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       !periods.length || periods.includes(date.slice(5));
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
+  if (bonus) {
+    const filings = candidates.filter(filing => eventAnswerRows(filing,lookup).length)
+      .sort((a,b) => a.publishedOn.localeCompare(b.publishedOn));
+    return {state:filings.length ? 'evidence' : 'no_evidence',filings};
+  }
   if (debt) {
     const filings = debtVersions(candidates,text,receipts.length > 0,debtUse);
     return {state:filings.length ? 'evidence' : 'no_evidence',filings};

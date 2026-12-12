@@ -28,7 +28,7 @@ MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
           "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing",
-          "treasury_trust"}
+          "treasury_trust", "bonus_issue"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
@@ -111,6 +111,22 @@ def verify_debt_fund_use(root, period_end, fields):
     balance, = unused.xpath("./thead/tr[2]")
     if row_cells(balance) != ("원금", "평가금액") or fields["useBalance"]["columns"] != [1, 2]:
         raise ValueError("event_debt_use_balance_unverified")
+
+
+def verify_bonus_periods(root, filing, section, fields):
+    year = int(filing["bonusYear"])
+    if totals := fields.get("bonusTotals"):
+        header, = root.xpath("/html/body/table[2]/thead/tr")
+        totals_row, = root.xpath(totals["xpath"])
+        if (section != "3. 자본금 변동사항" or filing.get("periodEnd") != f"{year}-03-31" or totals["columns"] != [3, 2]
+                or row_cells(header)[2:4] != (f"제13기({year}년 1분기)", f"제12기({year - 1}년말)")
+                or row_cells(totals_row)[:2] != ("보통주", "발행주식총수")):
+            raise ValueError("event_bonus_share_count_basis_unverified")
+    if fields.keys() & {"bonusPriorTotal", "bonusFractions"}:
+        expected = f"{year}년 03월 31일" if "bonusFractions" in fields else f"{year - 1}년 12월 31일"
+        period, = root.xpath("/html/body/table[1]/tbody/tr")
+        if (section != "4. 주식의 총수 등" or row_cells(period)[1:] != (expected, ")", "(단위 : 주, %)")):
+            raise ValueError("event_bonus_period_unverified")
 
 
 def provisional_fields(root, period_end):
@@ -522,6 +538,7 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore, read_
     kind = filing["kind"]
     fields = kind["fields"]
     allowed = filing["topic"] in {"land_progress", "contract_signing"} or (
+        filing["topic"] == "bonus_issue" and issuer == subject == "ckd" and filing.get("role") in {"bonus_ex", "bonus_listing", "bonus_record"}) or (
         filing["topic"] == "debt_offering" and filing.get("role") in {"offer", "offer_revision", "spread_terms"})
     if not allowed or not fields or filing.get("documents"):
         raise ValueError("event_kind_scope_invalid")
@@ -641,6 +658,9 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         company = COMPANIES[issuer][0]
         if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:
             raise ValueError("event_filing_scope_invalid")
+        if filing.get("bonusYear") and (issuer != subject or issuer != "ckd" or
+                not re.fullmatch(r"20[0-9]{2}", filing["bonusYear"])):
+            raise ValueError("event_bonus_issue_scope_invalid")
         if "kind" in filing:
             results.append(kind_event_filing(filing, cache, published, kind_listing, refresh, restore, read_original))
             continue
@@ -682,6 +702,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             declared = section.get("fields", {})
             if filing["topic"] == "treasury_trust":
                 verify_trust_amounts(root, lineage[url], declared)
+            if filing.get("bonusYear"):
+                verify_bonus_periods(root, filing, lineage[url], declared)
             if filing["topic"] == "debt_offering" and filing.get("role") == "funds_usage":
                 if issuer != subject or lineage[url] != "7. 증권의 발행을 통한 자금조달에 관한 사항":
                     raise ValueError("event_debt_use_section_unverified")

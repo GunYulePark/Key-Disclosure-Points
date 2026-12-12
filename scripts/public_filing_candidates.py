@@ -12,6 +12,8 @@ def category(title):
     if re.match(r"^\[(?:기재|첨부)?정정\]", title):
         return "correction"
     plain = re.sub(r"\s+", "", title)
+    if plain in {"무상증자결정", "주요사항보고서(무상증자결정)", "권배락기준가격안내", "추가상장(무상증자)"}:
+        return "event"
     if "배당" in plain:
         return "dividend"
     if plain.startswith(("주주명부폐쇄", "주주총회소집공고", "주주총회소집결의", "정기주주총회결과", "임시주주총회결과")):
