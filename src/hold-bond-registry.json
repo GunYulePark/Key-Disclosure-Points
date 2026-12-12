@@ -1,0 +1,44 @@
+{
+  "issuer": "hold",
+  "issuedReceipt": "20260701000582",
+  "bonds": [
+    {
+      "isin": "KR6001631G77",
+      "series": "4-1",
+      "listedOn": "2026-07-02",
+      "listing": {
+        "url": "https://m.seibro.or.kr/cnts/bond/selectDetailSearch.do?InOrdSel=all&txt_code=KR6001631G77&txt_sch=%EC%A2%85%EA%B7%BC%EB%8B%B9%ED%99%80%EB%94%A9%EC%8A%A44-1#:~:text=%EC%83%81%EC%9E%A5%EC%9D%BC,2026%2F07%2F02",
+        "sha256": "b199bfce99704d7bed165931579c33624752a73ec5556c3fb270ae1bf0cf0e4b",
+        "xpath": "/html/body/div[2]/section[3]/table/tbody/tr[12]",
+        "excerpt": "상장일 | 2026/07/02"
+      },
+      "identification": {
+        "name": "종근당홀딩스4-1",
+        "issuer": "종근당홀딩스",
+        "issuedOn": "2026-07-01",
+        "maturityOn": "2028-06-30",
+        "issueAmountWon": "32000000000"
+      },
+      "evidenceSha256": "ca0d9df00cdb51d8958dfa77a631f0fe00ad8e21595455bc2c59b47535a9428d"
+    },
+    {
+      "isin": "KR6001632G76",
+      "series": "4-2",
+      "listedOn": "2026-07-02",
+      "listing": {
+        "url": "https://m.seibro.or.kr/cnts/bond/selectDetailSearch.do?InOrdSel=all&txt_code=KR6001632G76&txt_sch=%EC%A2%85%EA%B7%BC%EB%8B%B9%ED%99%80%EB%94%A9%EC%8A%A44-2#:~:text=%EC%83%81%EC%9E%A5%EC%9D%BC,2026%2F07%2F02",
+        "sha256": "2899ed33a6f7e2e46ba012d3a6b050df929d4cc4c12544347a8e3cd0a2c7bf70",
+        "xpath": "/html/body/div[2]/section[3]/table/tbody/tr[12]",
+        "excerpt": "상장일 | 2026/07/02"
+      },
+      "identification": {
+        "name": "종근당홀딩스4-2",
+        "issuer": "종근당홀딩스",
+        "issuedOn": "2026-07-01",
+        "maturityOn": "2029-06-29",
+        "issueAmountWon": "45000000000"
+      },
+      "evidenceSha256": "c12480fe8dc1531529ed1ac96cea00771f7ec5949bf0d00e55b8ddcebe52de6f"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import {dividendRowUrl} from "./dividend-review";
 import {EvidenceToggle} from "./EvidencePreview";
 import {revisionUnconfirmedLabels} from "./revision-query-base.mjs";
+import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import "./dividend-search.css";
 
 type Passage = {
@@ -16,6 +17,7 @@ type SearchTrace = {
   state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period" | "choose_revision" | "stale_snapshot";
   refresh: "current" | "previous"; contextLimit: number; passages: Passage[]; unavailable?: string[];
   choices?: {receipt: string; publishedOn: string; company: string}[];
+  registry?: {isin:string;series:string;listedOn:string;url:string;xpath:string;sha256:string;excerpt:string}[];
 };
 
 const roleLabel: Record<string, string> = {
@@ -78,6 +80,14 @@ function rowLinks(passage: Passage) {
   return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} 원문 행`, url}]));
 }
 
+function safeRegistry(result: SearchTrace, kind: TraceKind) {
+  return result.registry === undefined || (kind === "event" && Array.isArray(result.registry) &&
+    new Set(result.registry.map(entry => entry?.isin)).size === result.registry.length && result.registry.every(entry =>
+      entry && holdBondRegistry.bonds.some(({isin,series,listedOn,listing}) => entry.isin === isin && entry.series === series &&
+        entry.listedOn === listedOn && listedOn <= result.asOf && entry.url === listing.url && entry.xpath === listing.xpath &&
+        entry.sha256 === listing.sha256 && entry.excerpt === listing.excerpt)));
+}
+
 type TraceKind = "dividend" | "treasury" | "revision" | "event";
 const kindLabel: Record<TraceKind, string> = {dividend: "결산배당", treasury: "자기주식", revision: "정정 공시", event: "투자·계약·실적 등 공개 공시"};
 
@@ -98,7 +108,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       if (!response.ok) throw new Error("disclosure_search_unavailable");
       const result: SearchTrace = await response.json();
       if (!Array.isArray(result.passages) || result.passages.length > 20 ||
-          !result.passages.every(passage => safePassage(passage, kind))) {
+          !result.passages.every(passage => safePassage(passage, kind)) || !safeRegistry(result,kind)) {
         throw new Error("disclosure_search_bad_result");
       }
       if (!controller.signal.aborted) {
@@ -146,6 +156,11 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
       {missingTreasury.length > 0 && <p>처분간주 근거 미확인 · {missingTreasury.join(", ")}</p>}
       {missing.length > 0 && <p>검색 근거 미확인 · {missing.join(", ")}</p>}
+      {trace.registry && trace.registry.length > 0 && <div aria-label="예탁결제원 종목 대조">
+        <p>예탁결제원 종목 대조</p>
+        <ul>{trace.registry.map(row => <li key={row.isin}>제{row.series}회 · {row.isin} · {row.excerpt} <a href={row.url}
+          target="_blank" rel="noreferrer">상장일 원문 행</a></li>)}</ul>
+      </div>}
       {trace.passages.length > 0 && <>
         <p>검색 후보 {trace.passages.length}개 · 선택 문맥 {trace.passages.filter(passage => passage.selected).length}개</p>
         <div className="change-conflict-table" role="region" aria-label="확인 가능한 검색 후보와 공식 출처" tabIndex={0}>

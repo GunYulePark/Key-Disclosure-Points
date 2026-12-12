@@ -6,7 +6,8 @@ import catalog from '../../src/public-disclosure-events.json' with {type:'json'}
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
-import {annualComparisonBasis, eventFilingScope, publicEventLookup, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
+import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
@@ -120,10 +121,13 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const selected = new Set(chosen.map(candidate => candidate.id));
     const ordered = [...chosen,...methods.hybrid.filter(candidate => !selected.has(candidate.id))].slice(0,candidateLimit);
     const passages = ordered.map(({id,score},index) => ({...passageForReceipt(byId.get(id),scope.receipts),score,rank:index+1,selected:selected.has(id)}));
-    const unavailable = [...plan.unavailable,...(requiredCount > candidateLimit ? ['too_many_fields'] : []),
+    const registry = holdBondRegistryEvidence(lookup,filings,scope.receipts,asOf,bondSeries(lookup.text))
+      .map(({isin, series, listedOn, listing}) => ({isin,series,listedOn,...listing}));
+    const unavailable = [...plan.unavailable.filter(field => !registry.length || field !== 'exchange_listing'),
+      ...(requiredCount > candidateLimit ? ['too_many_fields'] : []),
       ...(basisMismatches.length ? ['statement_basis'] : [])];
     return {...summary,state:selected.size ? 'evidence' : 'no_verified_fact',eligibleCount:eligible.length,
-      contextLimit:selected.size,passages,unavailable,...(diagnostics && {methods})};
+      contextLimit:selected.size,passages,unavailable,...(registry.length && {registry}),...(diagnostics && {methods})};
   }};
 }
 

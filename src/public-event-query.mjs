@@ -2,6 +2,7 @@ import catalog from './public-disclosure-events.json' with {type:'json'};
 import kindSources from './public-event-kind-rows.json' with {type:'json'};
 import {disclosureCompanyNames, disclosureQueryScope, kyongboReportingIssuer} from './disclosure-query-base.mjs';
 import {matchesRevisionPublication, revisionPublicationScope} from './revision-query-base.mjs';
+import {holdBondCodeSeries, holdBondCodes} from './hold-bond-registry.mjs';
 
 export const publicEventTopics = {
   investment_rumor: {title:'시흥 배곧 투자 해명', match:/풍문|보도.{0,10}해명|투자\s*양해\s*각서|\bmou\b/iu,
@@ -20,7 +21,7 @@ export const publicEventTopics = {
     context:/판매|공급|원료|해지금액|해지액|계약액|상대방/u, fields:['reporter','party','amount','reason','noticeDate','calculation']},
   contract_signing: {title:'판매·공급계약 체결', match:/공급\s*계약|판매.{0,6}계약/u,
     context:/체결|수주|최초\s*계약|당초\s*계약/u, fields:['signedAmount','signedOn','party']},
-  debt_offering: {title:'회사채 발행조건과 발행실적', match:/회사채|채무증권|증권발행실적|무보증\s*사채/u,
+  debt_offering: {title:'회사채 발행조건과 발행실적', match:/회사채|채무증권|증권발행실적|무보증\s*사채|\bkr[a-z0-9]{10}\b/iu,
     context:/이자율|금리|발행|납입|상장|모집|공모|수요\s*예측|정정/u, fields:['amount41','amount42','coupon41','coupon42','issued41','issued42','payment41','payment42','listed']},
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
@@ -259,8 +260,14 @@ export function publicEventLookup(text, receipts) {
 }
 
 export function bondSeries(text) {
-  return [...text.matchAll(/(?:제\s*)?(\d+)\s*[-–－]\s*(\d+)(?:\s*회|\s*호|(?=\s+(?:회사채|사채|무보증)))/gu)]
+  const named = [...text.matchAll(/(?:제\s*)?(\d+)\s*[-–－]\s*(\d+)(?:\s*회|\s*호|(?=\s+(?:회사채|사채|무보증)))/gu)]
     .map(([,major,minor]) => [major,minor]);
+  const codes = holdBondCodes(text);
+  if (!codes.length) return named;
+  return codes.flatMap(isin => {
+    const series = holdBondCodeSeries(isin);
+    return series && (!named.length || named.some(parts => parts.join('-') === series.join('-'))) ? [series] : [];
+  });
 }
 
 function debtFields(text) {
@@ -505,7 +512,9 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const debt = topic === 'debt_offering';
   const namedBonds = debt ? bondSeries(text) : [];
   const series = namedBonds.map(([major]) => major);
-  if (namedBonds.length && !namedBonds.some(parts => catalog.filings.some(filing => filing.topic === 'debt_offering' &&
+  const bondCodes = debt ? holdBondCodes(text) : [];
+  if (bondCodes.length && namedBonds.length !== bondCodes.length ||
+      namedBonds.length && !namedBonds.some(parts => catalog.filings.some(filing => filing.topic === 'debt_offering' &&
       filing.rows.some(row => row.key === 'amount' + parts.join(''))))) return {state:'no_evidence',filings:[]};
   const quarterly = topic === 'provisional_results';
   const annual = topic === 'annual_result_change';

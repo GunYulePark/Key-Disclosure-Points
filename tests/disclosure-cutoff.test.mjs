@@ -49,6 +49,25 @@ test("the electronic meeting notice comparison preserves the issuer and release 
   }
 });
 
+test("the depositary's listing record is distinct from the reported plan and visible on the listing date", () => {
+  const answer = (date, text) => {
+    const request = `${date} 기준 ${text}`;
+    return reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
+  };
+  const base = "종근당홀딩스 제4-1회 회사채 보고서의 증권상장일과 실제 상장 확인을 구분해줘";
+  const previous = answer("2026-07-01",base);
+  assert.ok(previous.details.some(row => /2026년 07월 02일/u.test(row.text) && row.source?.url.includes("rcpNo=20260701000582")));
+  assert.ok(previous.details.some(row => /실제 상장 확인은 미확인/u.test(row.text)));
+  const current = answer("2026-07-02",base);
+  assert.deepEqual(current.details.filter(row => row.source?.url.includes("seibro.or.kr")).map(row =>
+    [row.source.xpath,new URL(row.source.url).searchParams.get("txt_code")]), [["/html/body/div[2]/section[3]/table/tbody/tr[12]","KR6001631G77"]]);
+  for (const text of ["종근당홀딩스 DART 20260701000582 회사채의 증권상장일 원문만",
+    "종근당홀딩스 제4-1회 KR6001632G76 실제 상장일", "종근당 제4-1회 회사채의 실제 상장일"]) {
+    const result = answer("2026-07-02",text);
+    assert.ok(result.details.every(row => !row.source?.url.includes("seibro.or.kr")));
+  }
+});
+
 test("annual financial comparisons preserve sign and distinguish rounding from a difference in filed values", () => {
   assert.deepEqual(compareAnnualAmounts("(2)", "(1,500)"), {sameAtThousandWon:true, displayedDifferenceWon:500n});
   assert.deepEqual(compareAnnualAmounts("2", "1,499"), {sameAtThousandWon:false, displayedDifferenceWon:-501n});

@@ -9,6 +9,7 @@ import {annualDividendKindRow, annualDividendRow, dividendRowUrl} from "./divide
 import {filedEquityValues, filedNoteValue, type EquityTableColumns} from "./filing-financial-comparison";
 import publicEvents from "./public-disclosure-events.json";
 import {publicEventRow} from "./public-event-sources";
+import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import type {ChatCompany} from "./disclosure-library";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string;
@@ -150,6 +151,7 @@ const holdDebtRevision = "20260625000783";
 const holdDebtFirstTerms = "20260625000797";
 const holdDebtFinalTerms = "20260630001061";
 const holdDebtIssued = "20260701000582";
+const holdDebtListingDates = [...new Set(holdBondRegistry.bonds.map(bond => bond.listedOn))].sort();
 const holdDebtTimeline: ChangeNotice[] = [
   {date:"2026-06-19",publishedAt:"17:04",title:"증권신고서 최초 제출",detail:"제4-1회와 4-2회를 각 300억원으로 공모할 계획을 발표했다. 이자율은 공란 표기였다.",
     evidence:[...publicCaseEvidence(holdDebtOffer,"offerTotal").evidence,...publicCaseEvidence(holdDebtOffer,"pendingCoupon41").evidence]},
@@ -164,6 +166,11 @@ const holdDebtTimeline: ChangeNotice[] = [
   {date:"2026-07-01",publishedAt:"16:32",title:"증권발행실적보고서 제출",detail:"두 회차를 320억원과 450억원으로 발행했고, 납입기일을 7월 1일로 기재했다.",
     evidence:[...publicCaseEvidence(holdDebtIssued,"issued41").evidence,...publicCaseEvidence(holdDebtIssued,"issued42").evidence,
       ...publicCaseEvidence(holdDebtIssued,"payment41").evidence,...publicCaseEvidence(holdDebtIssued,"payment42").evidence]},
+  ...holdDebtListingDates.map(date => {
+    const bonds = holdBondRegistry.bonds.filter(bond => bond.listedOn === date);
+    return {date,title:"예탁결제원 종목 기록의 상장일",detail:`${bonds.map(bond => `제${bond.series}회`).join("·")}의 상장일은 ${date}로 기록되어 있다.`,
+      evidence:bonds.map(({series,isin,listing}) => ({label:`한국예탁결제원 제${series}회 상장일`,location:`종목코드 ${isin} · 발행정보`,...listing}))};
+  }),
 ];
 const holdDebtComparison: FilingComparison = {
   title:"최초 모집금액과 실제 발행금액",
@@ -985,7 +992,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
         evidence:publicCaseEvidence(holdDebtRevision,"revisedTotal").evidence},
       {title:"발행금리 최초 수치 기재",detail:"각각의 약정 이자율과 기준금리 확정에 따른 정정 사유를 확인한다.",
         evidence:[...publicCaseEvidence(holdDebtFinalTerms,"coupon41").evidence,...publicCaseEvidence(holdDebtFinalTerms,"coupon42").evidence]},
-      {title:"납입과 거래소 상장 확인",detail:"발행실적보고서에 적힌 상장일은 7월 2일이다. 거래소의 실제 상장 확인은 미확인이다.",
+      {title:"발행실적보고서에 적힌 상장일",detail:"7월 1일 발행실적보고서는 증권상장일을 7월 2일로 기재했다.",
         evidence:publicCaseEvidence(holdDebtIssued,"listed").evidence},
     ],
     followUp:"검토표에서 회차별 모집금액·확정이자율·실제 발행금액과 납입·상장 관련 날짜를 각각 대조한다.",

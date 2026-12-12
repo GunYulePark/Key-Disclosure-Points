@@ -1,9 +1,10 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {asksForAnnualNoticePeriod, asksForPreliminaryTax, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
+import {asksForAnnualNoticePeriod, asksForPreliminaryTax, bondSeries, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
   publicEventLookup, publicEventTopics, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
+import {asksForBondRegistry, holdBondRegistryEvidence} from "./hold-bond-registry.mjs";
 
 export {publicEventLookup} from "./public-event-query.mjs";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
@@ -44,7 +45,7 @@ function displayValue(filing: Filing, row: Filing["rows"][number]) {
   return row.value;
 }
 
-function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
+function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: string): ChatDetail[] {
   const text = lookup.text;
   const paymentProof = /소유권|등기|지급했|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text);
   const actualSettlement = paymentProof || /취득\s*(?:완료|했)/u.test(text);
@@ -83,12 +84,18 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
             "손해배상과 실제 확정 손실은 미확인입니다."}] : []),
         ...(/수금|(?:최종|실제)\s*이행/u.test(text) ? [{label:"실제 수금과 이행",text:"실제 수금액과 최종 이행액은 미확인입니다."}] : []),
       ];
-    case "debt_offering":
+    case "debt_offering": {
+      const corroboration = holdBondRegistryEvidence(lookup,filings,receipts,asOf,bondSeries(text));
       return [
         ...(/납입|상장|발행\s*실적|실제\s*발행/u.test(text) && !filings.some(row => row.role === "issued")
           ? [{label:"실제 발행과 납입",text:"조회 범위에서 증권발행실적보고서 원문은 미확인입니다. 실제 발행금액과 납입기일은 미확인입니다."}] : []),
-        ...(/실제\s*상장/u.test(text) ? [{label:"거래소 상장 여부",text:"거래소의 실제 상장 확인은 미확인입니다."}] : []),
+        ...corroboration.map(({series,isin,listedOn,listing}) => ({label:`제${series}회 · 예탁결제원 상장 기록`,
+          text:`한국예탁결제원 종목 기록의 상장일은 ${listedOn}입니다. 표준코드 ${isin}.`,
+          source:{label:`한국예탁결제원 상장일 · ${isin}`,...listing}})),
+        ...(corroboration.length ? [{label:"확인 범위",text:"한국거래소 자체 원문과 예탁결제원 기록의 당일 공개 시각은 미확인입니다."}]
+          : !receipts.length && asksForBondRegistry(text) ? [{label:"실제 상장 확인",text:"조회 범위의 실제 상장 확인은 미확인입니다."}] : []),
       ];
+    }
     case "value_plan":
       return /완공|완료|확정/u.test(text) ? [{label:"실제 완공 여부",text:"공시는 완공 목표를 기재했습니다. 실제 완공은 미확인입니다."}] : [];
     case "provisional_results":
@@ -175,6 +182,6 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   for (const receipt of receipts.filter(receipt => !checked.some(filing => resolvePublicEventReceipts([receipt]).includes(filing.receipt)))) {
     details.push({label:`접수 ${receipt}의 원문`,text:"지정 범위에서 해당 접수의 근거는 미확인입니다."});
   }
-  if (filings.length) details.push(...followUp(lookup, filings));
+  if (filings.length) details.push(...followUp(lookup,filings,receipts,asOf));
   return {title:state === "no_verified_fact" ? "미확인 · 요청한 재무제표 범위" : publicEventTopics[lookup.topic].title, details};
 }
