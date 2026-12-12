@@ -1162,6 +1162,8 @@ GPT는 네 질문에서 대상 접수 판본을 식별했으며, 공식 원문�
 
 개발판의 자산 표와 검토실은 같은 원문 행을 사용한다. 3월 18일 공시에서 자산을 읽을 수 있어도 3월 26일의 승인은 그날 전까지 미확인이다. 종근당 가정에서 1,999,999,999,999원은 기준 미달, 2,000,000,000,000원은 기준 충족이다. 처음 충족한 결산이라는 조건과 승인일이 함께 주어질 때만 첫 적용 주총을 설명한다. 다음 결산의 확정 금액이나 승인일을 가정에서 가져오지 않는다.
 
+같은 회사의 결산과 분기를 한 질문으로 지정하면 기간별 자산총계와 공개일을 표시한다. 같은 범위의 두 수치가 공개됐을 때 원 단위 차액을 계산하고, 승인 근거는 해당 결산에 연결한다. 사전에 고정한 7문항은 변경 전 2개, 변경 후 7개를 통과했고 18개 사실과 18개 인용·보류를 확인했다. DART 원문을 다시 받아 10개 자산과 경보제약의 연결 해당사항 없음 두 곳을 같은 해시로 재현했다. Brave에서 12개 발췌의 링크가 해당 행 또는 해당 보고서의 절을 여는 것을 확인했다. [세 회사 자산 개발판](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-assets)
+
 ```powershell
 python -X utf8 scripts/group_asset_evidence.py --cache .local/group-assets/verified --refresh --output .local/group-assets/asset-rows.json
 Get-FileHash src/group-asset-rows.json, .local/group-assets/asset-rows.json

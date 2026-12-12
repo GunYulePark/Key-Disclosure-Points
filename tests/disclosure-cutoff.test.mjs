@@ -875,6 +875,17 @@ test("standalone asset totals and annual approval use separate publication cutof
   assert.match(decide("2026-03-26 " + lookup.replace("2025년", "2024년")).title, /미확인/u);
 });
 
+test("the balance-sheet comparison uses dates and verified rows from both filings", () => {
+  const subject = " 기준 종근당 2025년 말과 2026년 3분기 말 별도 자산총계를 비교하고 결산 주주총회 승인을 알려줘.";
+  const published = decide("2026-11-16" + subject);
+  const amounts = published.details.filter(row => row.label.includes("별도 자산총계") && row.source);
+  assert.deepEqual(amounts.map(row => row.source.xpath), ["/html/body/table[2]/tbody/tr[27]", "/html/body/table[2]/tbody/tr[28]"]);
+  assert.ok(published.details.some(row => row.label === "별도 자산총계 차이" && row.text.includes("74,695,949,236원 증가")));
+  const preceding = decide("2026-11-15" + subject);
+  assert.ok(preceding.details.some(row => row.label.startsWith("2026-09-30") && !row.source && row.text.includes("미확인")));
+  assert.ok(preceding.details.every(row => !row.source?.url.includes("20261116002243") && !row.text.includes("증가")));
+});
+
 test("each of the three same-day CKD corrections uses only its own table, body and menu", () => {
   const versions = [
     ["20261022000303", "11623761", "132324", "000386", "20261022000986"],

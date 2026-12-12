@@ -297,7 +297,8 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   if (query.assetStatement) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
     const details = assetStatementDetails(query.companies[0], query.assetStatement, query.knowledgeDate ?? groupAssetCheckedThrough, query.receipts);
-    return {title:details.some(row => row.source) ? "자산총계 · 보고기간과 주주총회 승인" : "미확인 · 지정 범위의 자산총계",
+    const title = query.assetStatement.periodEnds.length > 1 ? "자산총계 · 결산과 분기 대조" : "자산총계 · 보고기간과 주주총회 승인";
+    return {title:details.some(row => row.source) ? title : "미확인 · 지정 범위의 자산총계",
       level:"review", evidenceIds:[], details};
   }
   if (query.kyongboCourt) {

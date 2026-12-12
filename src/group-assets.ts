@@ -13,6 +13,7 @@ function exactAmount(row: Amount | undefined) {
   return {...row, valueWon: BigInt(row.scaledWon), source: {
     label: `DART ${row.scope === "separate" ? "별도" : "연결"} 자산총계 · ${row.receipt}`,
     url: dividendRowUrl(row.url, "자산총계"), excerpt: `자산총계 | ${row.header} | ${row.display}${row.unit}`,
+    xpath:row.rowPath, sha256:row.sha256,
   } satisfies ChatSource};
 }
 
@@ -25,7 +26,7 @@ export function groupAssetEvidence(company: ChatCompany, asOf: string) {
     const missing = snapshot.consolidatedNotApplicable.find(row => row.companyId === company && row.periodEnd === periodEnd &&
       row.receipt === separate.receipt && row.publishedOn <= asOf);
     const noConsolidated: ChatSource | undefined = missing && {label: `DART 연결재무제표 해당사항 없음 · ${missing.receipt}`,
-      url: dividendRowUrl(missing.url, "해당사항 없습니다."), excerpt: missing.excerpt};
+      url: dividendRowUrl(missing.url, "해당사항 없습니다."), excerpt: missing.excerpt, xpath:missing.path, sha256:missing.sha256};
     return {separate, consolidated, noConsolidated};
   }
   const annual = report(periods.annual);
@@ -45,25 +46,45 @@ export function assetStatementLookup(text: string, titlePeriods: string[], recei
   const requestedPeriods = [...new Set([...annual, ...quarter, ...titlePeriods, ...numbered, ...exactDates])];
   const separate = /별도|개별/u.test(text);
   const consolidated = /연결/u.test(text);
-  return {periodEnd:requestedPeriods.length === 1 ? requestedPeriods[0] : undefined,
+  return {periodEnds:receipts.length && requestedPeriods.length > 1 ? [] : requestedPeriods.sort(),
     includeSeparate:separate || !consolidated, includeConsolidated:consolidated,
-    asksApproval:/승인|가결|정기\s*주주총회|주총/u.test(text)};
+    asksApproval:/승인|가결|정기\s*주주총회|주총/u.test(text), asksComparison:/비교|대조|차이|증감|늘었|줄었/u.test(text)};
 }
 
 export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<ReturnType<typeof assetStatementLookup>>, asOf: string, receipts: string[]): ChatDetail[] {
   const {annual,quarter,approval} = groupAssetEvidence(company, asOf);
-  const fiscal = lookup.periodEnd === periods.annual;
-  const report = fiscal ? annual : lookup.periodEnd === periods.quarter ? quarter : undefined;
-  if (!report || receipts.length && (receipts.length !== 1 || !receipts.includes(report.separate.receipt))) {
-    return [{label:"지정 보고기간의 자산총계",text:"조회일과 보고기간·접수번호에 해당하는 원문 근거는 미확인입니다."}];
+  const multi = lookup.periodEnds.length > 1;
+  const missing = "조회일과 보고기간·접수번호에 해당하는 원문 근거는 미확인입니다.";
+  if (!lookup.periodEnds.length || receipts.length > 1) return [{label:"지정 보고기간의 자산총계",text:missing}];
+  const rows = lookup.periodEnds.flatMap<ChatDetail>(periodEnd => {
+    const fiscal = periodEnd === periods.annual;
+    const report = fiscal ? annual : periodEnd === periods.quarter ? quarter : undefined;
+    const label = (name: string) => multi ? `${periodEnd} · ${name}` : name;
+    if (!report || receipts.length && report.separate.receipt !== receipts[0]) return [{label:label("자산총계"),text:missing}];
+    const period = `${periodEnd} 기준 · ${report.separate.publishedOn} 공개`;
+    const details: ChatDetail[] = [];
+    if (lookup.includeSeparate) details.push({label:label("별도 자산총계"),
+      text:`${report.separate.display}${report.separate.unit} · ${period}`,source:report.separate.source});
+    if (lookup.includeConsolidated) details.push({label:label("연결 자산총계"),
+      text:report.consolidated ? `${report.consolidated.display}${report.consolidated.unit} · ${period}` :
+        report.noConsolidated ? "공시상 연결재무제표 해당사항 없음" : "공시 원문에서 미확인",
+      source:report.consolidated?.source ?? report.noConsolidated});
+    if (lookup.asksApproval && (fiscal || !multi)) details.push({label:label("주주총회 승인"),
+      text:fiscal && approval && !receipts.length ? `${approval.date} 정기주총 재무제표 승인 확인` :
+        fiscal ? "조회 범위에서 주주총회 승인 여부는 미확인입니다." : "분기 수치는 별도 연말 결산의 주주총회 승인 근거가 아닙니다.",
+      source:fiscal && !receipts.length ? approval?.evidence : undefined});
+    return details;
+  });
+  if (lookup.asksComparison && annual && quarter && lookup.periodEnds.join(",") === `${periods.annual},${periods.quarter}`) {
+    for (const [wanted, scope, label] of [[lookup.includeSeparate,"separate","별도"], [lookup.includeConsolidated,"consolidated","연결"]] as const) {
+      const early = annual[scope];
+      const later = quarter[scope];
+      if (!wanted || !early || !later) continue;
+      const difference = later.valueWon - early.valueWon;
+      const absolute = difference < 0n ? -difference : difference;
+      rows.push({label:`${label} 자산총계 차이`,text:difference === 0n ? "원 단위 공시 금액이 같습니다." :
+        `2025년 말 대비 2026년 3분기 말 ${absolute.toLocaleString("ko-KR")}원 ${difference > 0n ? "증가" : "감소"}`});
+    }
   }
-  const rows: ChatDetail[] = [];
-  const period = `${lookup.periodEnd} 기준 · ${report.separate.publishedOn} 공개`;
-  if (lookup.includeSeparate) rows.push({label:"별도 자산총계",text:`${report.separate.display}${report.separate.unit} · ${period}`,source:report.separate.source});
-  if (lookup.includeConsolidated) rows.push({label:"연결 자산총계",text:report.consolidated ? `${report.consolidated.display}${report.consolidated.unit} · ${period}` :
-    report.noConsolidated ? "공시상 연결재무제표 해당사항 없음" : "공시 원문에서 미확인",source:report.consolidated?.source ?? report.noConsolidated});
-  if (lookup.asksApproval) rows.push({label:"주주총회 승인",text:fiscal && approval && !receipts.length ? `${approval.date} 정기주총 재무제표 승인 확인` :
-    fiscal ? "조회 범위에서 주주총회 승인 여부는 미확인입니다." : "분기 수치는 별도 연말 결산의 주주총회 승인 근거가 아닙니다.",
-    source:fiscal && !receipts.length ? approval?.evidence : undefined});
   return rows;
 }

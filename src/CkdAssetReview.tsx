@@ -4,9 +4,20 @@ import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeeti
 import {groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
 import {boardSeatScenario, governanceFiling, governanceFilingDetails, governanceFilingPublishedOn} from "./governance-preparation";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import type {ChatCompany} from "./disclosure-library";
+import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
+
+function AssetEvidence({source, label}: {source: ChatSource; label: string}) {
+  return <details className="change-evidence">
+    <summary aria-label={label + " 근거 보기"}>근거 보기</summary>
+    <figure className="change-quotation">
+      <figcaption><strong>{source.label}</strong></figcaption>
+      <blockquote>{source.excerpt}</blockquote>
+      <a className="change-source" href={source.url} target="_blank" rel="noreferrer">DART 원문 행</a>
+    </figure>
+  </details>;
+}
 
 export function GroupAssetThresholdTable({asOf, company, onSelect}:
   {asOf: string; company: ChatCompany; onSelect: (company: ChatCompany) => void}) {
@@ -130,18 +141,18 @@ export default function CkdAssetReview() {
             <strong>{won(row.report.separate.valueWon)}</strong>
             {row.annual && approval && <small>{assetGapToElectronicMeetingThreshold(row.report.separate.valueWon) > 0n
               ? `2조원까지 ${won(assetGapToElectronicMeetingThreshold(row.report.separate.valueWon))}` : "2조원 기준 충족"}</small>}
-            <div className="change-conflict-links"><a href={row.report.separate.source.url} target="_blank" rel="noreferrer">DART 별도 자산총계</a></div>
+            <AssetEvidence source={row.report.separate.source} label={row.name + " 별도 자산총계"}/>
           </> : "미확인"}</td>
           <td>{row.report?.consolidated ? <>
             {won(row.report.consolidated.valueWon)}
-            <div className="change-conflict-links"><a href={row.report.consolidated.source.url} target="_blank" rel="noreferrer">DART 연결 자산총계</a></div>
+            <AssetEvidence source={row.report.consolidated.source} label={row.name + " 연결 자산총계"}/>
           </> : row.report?.noConsolidated ? <>
             공시상 해당사항 없음
-            <div className="change-conflict-links"><a href={row.report.noConsolidated.url} target="_blank" rel="noreferrer">DART 연결재무제표 절</a></div>
+            <AssetEvidence source={row.report.noConsolidated} label={row.name + " 연결재무제표"}/>
           </> : "미확인"}</td>
           <td>{row.annual ? approval ? <>
             {approval.date} 결산 승인
-            <div className="change-conflict-links"><a href={approval.evidence.url} target="_blank" rel="noreferrer">DART 재무제표 승인 행</a></div>
+            <AssetEvidence source={approval.evidence} label={row.name + " 재무제표 승인"}/>
           </> : "결산 승인 미확인" : row.report ? "결산 전 준비 자료" : "분기 원문 미확인"}</td>
         </tr>)}</tbody>
       </table>
