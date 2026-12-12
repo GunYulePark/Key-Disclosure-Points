@@ -1,5 +1,5 @@
 import type {ChatDetail, ChatEvidence, ChatSource, TreasuryComparison, chatQuery} from "./disclosure-library";
-import {correctionComparisonStatus} from "./correction-conflict";
+import {asksForLaterCorrectionEvidence, correctionComparisonStatus} from "./correction-conflict";
 import {matchesCorrectionField} from "./correction-reference-cases";
 import {annualApprovalDate} from "./disclosure-cutoff";
 import {datedDisclosureEvidence, electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
@@ -421,13 +421,17 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null) return;
     const filing = sources.find(item => item.correctionComparisons?.length);
     const comparisons = filing?.correctionComparisons ?? [];
+    const later = comparisons.flatMap(item => item.corroboration.filter(entry => entry.scope === "later-period"));
     const title = comparisons.some(item => item.state === "conflict") ? "공시 원문 표기 불일치"
       : comparisons.some(item => item.state === "match") ? "정정표와 본문 대조"
       : "미확인 · 대조할 원문 근거 부족";
     return {title,
       level: "review", evidenceIds: filing ? [filing.id] : [],
       details: comparisons.length
-        ? comparisons.map(item => ({label: item.field, text: correctionComparisonStatus(item)}))
+        ? [...comparisons.map(item => ({label: item.field, text: correctionComparisonStatus(item)})),
+          ...(asksForLaterCorrectionEvidence(query.cutoff.text) ? later.length ? later.map(entry => ({
+            label:entry.source.label, text:entry.value, source:entry.source,
+          })) : [{label:"후속 보고서 근거",text:"미확인"}] : [])]
         : [{label: "조회 결과", text: "질문에 해당하는 본문과 정정표의 불일치를 등록 사례에서 확인할 수 없습니다."}]};
   }
   if (query.referenceCorrectionLookup) {

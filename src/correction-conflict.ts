@@ -6,7 +6,7 @@ import holdingsConflictRows from "./holdings-correction-conflict-rows.json";
 type QuotedValue = {value: string; source: ChatSource; alternative?: ChatSource; proof?: RevisionSource};
 type Corroboration = QuotedValue & {
   publishedOn: string;
-  scope: "same-period" | "related";
+  scope: "same-period" | "related" | "later-period";
   location: string;
 };
 type Conflict = {
@@ -39,6 +39,11 @@ function citedFilingValue(value: string, label: string, section: "correction" | 
   };
 }
 
+function thirdQuarterValue(value: string, label: string, location: string, proof: RevisionSource): Corroboration {
+  return {value, scope:"later-period", publishedOn:"2026-11-16", location, proof,
+    source:{label, url:proof.url, excerpt:proof.excerpt}};
+}
+
 const stockClass: Conflict = {
   field: "2026년 6월 30일 기준 자기주식 249,303주의 주식 종류",
   correction: citedFilingValue("우선주 249,303주", "취득·처분 현황의 기말수량 총계", "correction", holdingsConflictRows.stockClassCorrection),
@@ -50,6 +55,8 @@ const stockClass: Conflict = {
     {scope: "same-period", publishedOn: "2026-08-14", value: "보통주 249,303주",
       source: {label: "반기재무제표 검토보고서", url: reviewReport + "#:~:text=" + encodeDartText("기명식 보통주 249,303주를 한국예탁결제원에 예탁하고")},
       location: "2026년 6월 30일 반기재무제표 주석 · 교환사채 아래 주석 1"},
+    thirdQuarterValue("보통주 249,303주", "3분기 자기주식 보유현황", "2026년 9월 30일 · 자기주식 보유수량 총계",
+      holdingsConflictRows.stockClassSecondPeriod),
   ],
 };
 
@@ -67,11 +74,17 @@ const exchangeEnd: Conflict = {
     {scope: "related", publishedOn: "2025-10-15", value: "2030-09-23",
       source: {label: "제3회 교환사채권 발행결정", url: bondFiling + "#:~:text=" + encodeDartText("종료일") + "-," + encodeDartText("2030년 09월 23일")},
       location: "9. 교환에 관한 사항 · 발행 결정 당시 교환청구기간 종료일"},
+    thirdQuarterValue("2030-09-23", "3분기 자기주식 보유현황 주석", "2026년 9월 30일 · 보유현황 주석 2",
+      holdingsConflictRows.exerciseEndSecondPeriodHoldings),
+    thirdQuarterValue("2030-09-23", "3분기 단기 계획 주석", "2026년 9월 30일 · 단기 자기주식 계획 주석 1",
+      holdingsConflictRows.exerciseEndSecondPeriodPlan),
   ],
 };
 
-function filingEvidence(selected: Conflict[], knowledgeDate?: string): ChatEvidence {
-  const correctionComparisons = selected.map(conflict => resolveCorrectionConflict(conflict, knowledgeDate));
+function filingEvidence(selected: Conflict[], knowledgeDate?: string, includeLater = true): ChatEvidence {
+  const correctionComparisons = selected.map(conflict => resolveCorrectionConflict(includeLater ? conflict : {
+    ...conflict, corroboration:conflict.corroboration.filter(source => source.scope !== "later-period"),
+  }, knowledgeDate));
   const sources = correctionComparisons.flatMap(item => [item.correction.source, item.body.source, ...item.corroboration.map(entry => entry.source)]);
   return {id: receipt, title: "종근당홀딩스 2026년 반기보고서 기재정정", kind: "example",
     company: "종근당홀딩스", date: receivedOn, availableOn: receivedOn,
@@ -113,7 +126,13 @@ export function correctionComparisonStatus(item: CorrectionComparison) {
   return item.confirmedValue ? "공식 근거 확인값 " + item.confirmedValue : "확정값 미확인 · 같은 기준일의 별도 근거가 필요합니다.";
 }
 
+export function asksForLaterCorrectionEvidence(text: string) {
+  return /후속|이후|다음\s*(?:분기|보고서)|3\s*분기/u.test(text);
+}
+
 export function asksForCorrectionConflict(text: string, comparingVersions: boolean) {
+  if (asksForLaterCorrectionEvidence(text) && /반기\s*(?:보고서)?\s*정정|20261012000414/u.test(text) &&
+      /(?:불일치|표기|오류|바로\s*잡|정리|고쳐)/u.test(text) && /자기\s*주식|교환\s*사채|권리\s*행사/u.test(text)) return true;
   if (!/본문/u.test(text) || !/정정\s*(?:표|사항)/u.test(text)) return false;
   return /불일치|상충|충돌|엇갈|어느\s*(?:쪽|값)|값[이가은는]?\s*(?:실제로\s*)?(?:다르|다른|달라)/u.test(text) ||
     (!comparingVersions && /다르|다른|달라|차이|비교|대조|나란히|일치|같나|같은지|같습니까/u.test(text));
@@ -129,10 +148,12 @@ export function correctionConflictEvidence(query: {
   knowledgeDate?: string;
 }): ChatEvidence | undefined {
   const {cutoff: {text}, companies, externalCompanies, receipts, periods, year, knowledgeDate} = query;
+  const includesHalfYear = periods.includes("반기") || receipts[0] === receipt;
+  const includesLater = asksForLaterCorrectionEvidence(text);
   if (externalCompanies.length || companies.some(company => company !== "hold") ||
       (receipts.length && (receipts.length !== 1 || receipts[0] !== receipt)) ||
       (!receipts.length && !companies.length && !/기존|등록|사례|예시/u.test(text)) ||
-      (periods.length && (periods.length !== 1 || periods[0] !== "반기")) ||
+      (periods.length && (!includesHalfYear || periods.some(period => period !== "반기" && !(includesLater && period === "3분기")))) ||
       (year && year !== "2026") || (knowledgeDate && knowledgeDate < receivedOn)) return;
   const asksStockClass = /주식\s*(?:의\s*)?종류|보통주|우선주/u.test(text);
   const asksExchangeEnd = /권리행사|교환청구|교환\s*종료일|행사\s*(?:가능\s*)?(?:기간|종료일)/u.test(text);
@@ -140,5 +161,5 @@ export function correctionConflictEvidence(query: {
   const selected = asksStockClass || asksExchangeEnd
     ? [...(asksStockClass ? [stockClass] : []), ...(asksExchangeEnd ? [exchangeEnd] : [])]
     : [stockClass, exchangeEnd];
-  return filingEvidence(selected, knowledgeDate);
+  return filingEvidence(selected, knowledgeDate, includesLater);
 }

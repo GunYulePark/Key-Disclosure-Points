@@ -3,6 +3,7 @@ import type {ChatEvidence} from "./disclosure-library";
 export default function CorrectionConflictReview({filing}: {filing?: ChatEvidence}) {
   const conflicts = filing?.correctionComparisons ?? [];
   if (!filing || !conflicts.length) return null;
+  const later = conflicts.flatMap(item => item.corroboration.filter(entry => entry.scope === "later-period"));
   return <section className="change-conflict" aria-labelledby="change-conflict-title">
     <div className="change-conflict-heading">
       <h3 id="change-conflict-title">정정표와 본문이 다른 항목</h3>
@@ -37,5 +38,13 @@ export default function CorrectionConflictReview({filing}: {filing?: ChatEvidenc
         </tr>)}</tbody>
       </table>
     </div>
+    {later.length > 0 && <details className="change-conflict-excerpt">
+      <summary>후속 분기보고서 확인</summary>
+      <ul>{later.map(entry => <li key={entry.source.url}>
+        <p><strong>{entry.value}</strong>{" · "}{entry.location}{" · "}<time dateTime={entry.publishedOn}>{entry.publishedOn}</time> 공개</p>
+        <blockquote>{entry.source.excerpt}</blockquote>
+        <a href={entry.source.url} target="_blank" rel="noreferrer">{entry.source.label} DART 원문</a>
+      </li>)}</ul>
+    </details>}
   </section>;
 }

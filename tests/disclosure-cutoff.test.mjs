@@ -379,6 +379,23 @@ test("the exchange exercise deadline uses its own rows and treats older transact
   assert.match(reviewDisclosureDecision(chatQuery(question, "all"), [withoutCorroboration]).details[0].text, /^확정값 미확인/u);
 });
 
+test("Holdings later-period evidence respects publication cutoff and does not resolve the half-year itself", () => {
+  const text = "종근당홀딩스 2026년 반기 정정 20261012000414 자기주식 주식 종류와 교환사채 권리행사 종료일의 표기를 3분기 원문과 비교해줘";
+  const before = decide("2026-11-15 기준 " + text);
+  assert.deepEqual(before.details.slice(-1), [{label:"후속 보고서 근거",text:"미확인"}]);
+  const [filing] = searchDisclosureLibrary("2026-11-16 기준 " + text);
+  const later = filing.correctionComparisons.flatMap(conflict => conflict.corroboration.filter(item => item.scope === "later-period"));
+  assert.deepEqual(later.map(item => [item.value,item.proof.xpath]), [
+    ["보통주 249,303주","/html/body/table[8]/tbody/tr[7]"], ["2030-09-23","/html/body/p[10]"], ["2030-09-23","/html/body/p[12]"],
+  ]);
+  assert.ok(later.every(item => item.source.url.includes("rcpNo=20261116002123")));
+  for (const conflict of filing.correctionComparisons) {
+    assert.equal(resolveCorrectionConflict({...conflict,corroboration:later}).confirmedValue, undefined);
+  }
+  const [exact] = searchDisclosureLibrary("2026-11-16 기준 종근당홀딩스 20261012000414 정정표와 본문의 주식 종류 값이 다른가요");
+  assert.ok(exact.links.every(link => !link.url.includes("20261116002123")));
+});
+
 test("a natural question asking if Holdings correction and body values are the same opens the comparison", () => {
   const question = "2026-10-12 기준 종근당홀딩스 2026년 반기보고서 정정사항과 본문에서 자기주식의 주식 종류와 제3회 교환사채 교환청구기간 종료일이 같나요?";
   const [filing] = searchDisclosureLibrary(question);

@@ -4,7 +4,7 @@ import bioGuide from "./bio-december-guide.json";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import { chatCompanies, chatQuery, correctionReceiptEvidence, searchDisclosureLibrary, type ChatCompany, type ChatDetail, type ChatEvidence, type ChatFiling, type ChatSource, type TreasuryComparison } from "./disclosure-library";
 import { referenceCorrectionDecision, reviewDisclosureDecision } from "./disclosure-decisions";
-import { correctionComparisonStatus } from "./correction-conflict";
+import { asksForLaterCorrectionEvidence, correctionComparisonStatus } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dartRowBelongsTo } from "./correction-reference-cases";
 import { DividendVersionTable } from "./DividendVersionTable";
@@ -275,7 +275,7 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
   </div>);
 }
 
-function CorrectionComparisonTable({filing, headingRef}: {filing: ChatEvidence; headingRef?: Ref<HTMLHeadingElement>}) {
+function CorrectionComparisonTable({filing, headingRef, showLater}: {filing: ChatEvidence; headingRef?: Ref<HTMLHeadingElement>; showLater?: boolean}) {
   const comparisons = filing.correctionComparisons;
   if (!comparisons?.length) return null;
   return <section className="chat-answer-body chat-correction-conflict" aria-label="정정표와 본문 대조">
@@ -305,13 +305,16 @@ function CorrectionComparisonTable({filing, headingRef}: {filing: ChatEvidence; 
       </div>
       <p className="chat-conflict-result"><strong>{correctionComparisonStatus(item)}</strong></p>
       {!!item.corroboration.length && <ul className="chat-conflict-sources">
-        {item.corroboration.map(({source, location, publishedOn, scope}) => <li key={source.url}>
+        {item.corroboration.map(({source, location, publishedOn, scope, value}) => <li key={source.url}>
           <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
           <span> · <time dateTime={publishedOn}>{publishedOn}</time> 공개 · {location}</span>
           {scope === "related" && <small>거래 조건 참고</small>}
+          {scope === "later-period" && <><small>후속 보고기간 · {value}</small><blockquote>{source.excerpt}</blockquote></>}
         </li>)}
       </ul>}
     </section>)}
+    {showLater && !comparisons.some(item => item.corroboration.some(entry => entry.scope === "later-period")) &&
+      <p className="chat-note">조회 기준일까지의 후속 보고서 근거는 미확인입니다.</p>}
     {comparisons.some(item => item.state === "conflict") &&
       <p className="chat-note">공식 근거 확인값과 공시의 정정 여부는 별도로 확인합니다. 담당자는 정정 필요성과 범위를 판단할 때 두 원문 행과 별도 근거를 함께 대조하세요.</p>}
   </section>;
@@ -448,7 +451,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         </div>}
         {!!aiSources.length && <p>Gemini가 질문에 맞는 공개 근거를 골랐습니다.</p>}
       </div>
-      {scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected[0] && <CorrectionComparisonTable filing={selected[0]}/>}
+      {scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected[0] &&
+        <CorrectionComparisonTable filing={selected[0]} showLater={asksForLaterCorrectionEvidence(scope.cutoff.text)}/>}
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
         !scope.externalCompanies.length && scope.receipts.length === 1 && /정정|누락|첨부/u.test(question) &&

@@ -110,7 +110,11 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
         ...source("정정 본문 원문", change.body?.proof),
         `- 공식 근거 확인값 · ${plain(change.confirmedValue ?? "미확인")}`,
         ...change.corroboration.filter(entry => entry.scope === "same-period")
-          .map(entry => `- ${link(entry.source.label, entry.source.url)} · ${plain(entry.location)}`), "");
+          .map(entry => `- ${link(entry.source.label, entry.source.url)} · ${plain(entry.location)}`),
+        ...change.corroboration.filter(entry => entry.scope === "later-period").flatMap(entry => [
+          `- 후속 보고기간 · ${plain(entry.value)} · ${plain(entry.location)} · ${entry.publishedOn} 공개`,
+          ...source(entry.source.label, entry.proof),
+        ]), "");
     }
   }
   if (evidence.referenceDateMismatch) report.push("## 관련 공시 제출일", "",
