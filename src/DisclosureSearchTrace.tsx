@@ -7,6 +7,7 @@ import "./dividend-search.css";
 type Passage = {
   id: string; rank: number; company: string; filingRole?: string; report?: string; title: string; receipt: string;
   periodEnd: string | null; publishedOn: string; url: string; text: string; selected: boolean; revision?: string;
+  authority?: "KIND"; publishedAt?: string;
   locations: {xpath: string}[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | {field: string; url: string; xpath: string; label?: string}[];
 };
@@ -45,10 +46,10 @@ const fieldLabel: Record<string, string> = {
   suspension_group_10: "10개 품목 처분의 항소 진행 상황",
 };
 
-function safePassage(passage: Passage, rowLinks: boolean) {
+function safePassage(passage: Passage, kind: TraceKind) {
   if (!passage || typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
-  if (rowLinks) {
+  if (kind !== "dividend") {
     if (!Array.isArray(passage.verifiedRows) || !passage.verifiedRows.every(row => typeof row?.field === "string" &&
         typeof row?.url === "string" && row.url.startsWith(passage.url + "#") && row.url.includes(":~:text=") &&
         passage.locations.some(location => location.xpath === row.xpath))) return false;
@@ -57,8 +58,14 @@ function safePassage(passage: Passage, rowLinks: boolean) {
       passage.locations.some(location => location.xpath === row.xpath))) return false;
   try {
     const url = new URL(passage.url);
+    if (url.hash || url.username || url.password) return false;
+    if (kind === "event" && passage.authority === "KIND") {
+      const parts = url.pathname.match(/^\/external\/(\d{4})\/(\d{2})\/(\d{2})\/(\d{6})\/\d{14}\/\d{5}\.htm$/);
+      return url.origin === "https://kind.krx.co.kr" && !url.search && Boolean(parts &&
+        parts.slice(1).join("") === passage.receipt && parts.slice(1,4).join("-") === passage.publishedOn);
+    }
     return url.origin === "https://dart.fss.or.kr" && url.pathname === "/report/viewer.do" &&
-      !url.hash && !url.username && !url.password && url.searchParams.get("rcpNo") === passage.receipt;
+      url.searchParams.get("rcpNo") === passage.receipt;
   } catch {
     return false;
   }
@@ -91,7 +98,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       if (!response.ok) throw new Error("disclosure_search_unavailable");
       const result: SearchTrace = await response.json();
       if (!Array.isArray(result.passages) || result.passages.length > 20 ||
-          !result.passages.every(passage => safePassage(passage, kind !== "dividend"))) {
+          !result.passages.every(passage => safePassage(passage, kind))) {
         throw new Error("disclosure_search_bad_result");
       }
       if (!controller.signal.aborted) {
@@ -146,6 +153,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
             <thead><tr><th scope="col">순위</th><th scope="col">제출회사와 공시</th><th scope="col">공개일과 접수번호</th><th scope="col">원문 근거</th></tr></thead>
             <tbody>{trace.passages.map(passage => {
               const links = rowLinks(passage);
+              const authority = passage.authority ?? "DART";
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
               <td>{passage.company}<small>{kind === "dividend"
@@ -155,8 +163,9 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
                 {passage.revision && passage.revision !== passage.receipt && <small>대조 접수 {passage.revision}</small>}</td>
               <td><EvidenceToggle label="원문 근거 보기" preview={{
                 title: passage.title, location: `원문 행 ${passage.locations.length}개`,
-                note: {label: "원문 발췌", text: passage.text}, verifiedDartRow: links.size > 0,
-                links: [...links.values(), {label: "선택 판본의 DART 원문", url: passage.url}],
+                note: {label: "원문 발췌", text: passage.text}, verifiedDartRow: authority === "DART" && links.size > 0,
+                verifiedKindRow: authority === "KIND" && links.size > 0,
+                links: [...links.values(), {label: `선택 판본의 ${authority} 원문`, url: passage.url}],
               }}/></td>
             </tr>;
             })}</tbody>

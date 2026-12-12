@@ -64,6 +64,7 @@ function publicCaseEvidence(receipt: string, field: string, suffix = "") {
 const ckdLandReceipt = "20250612800223";
 const holdLandReceipt = "20250612800224";
 const ckdFacilityReceipt = "20260611800406";
+const ckdLandProgressReceipt = "20251114001655";
 const ckdLandFacility: FilingComparison = {
   title: "토지 취득과 시설투자 원문 대조",
   editions: ["2025.06.12 유형자산 취득결정", "2026.06.11 신규시설투자"],
@@ -86,6 +87,8 @@ const bayTimeline: ChangeNotice[] = [
   {date:"2025-06-12",title:"부지 취득 결정과 잔금 예정일",detail:"공시한 부지 계약금액은 94,884,666,000원이었다. 같은 날 해명은 잔금 예정일을 8월 18일로 기재했다.",
     evidence:[...publicCaseEvidence(ckdLandReceipt,"amount").evidence,...publicCaseEvidence(holdLandReceipt,"reporter").evidence,
       ...publicCaseEvidence("20250612800230","settlement").evidence]},
+  {date:"2025-11-14",title:"3분기보고서에 토지 취득 완료 기재",detail:"종근당은 8월 18일 토지 취득을 완료했다고 기재했다. 실제 잔금 지급과 등기를 증명하는 별도 원문은 미확인이다.",
+    evidence:publicCaseEvidence(ckdLandProgressReceipt,"completion").evidence},
   {date:"2025-12-11",title:"후속 해명에서 토지매매계약 체결 확인",detail:"6월 20일 토지매매계약을 체결했다고 밝혔다. 실제 잔금 지급과 소유권 이전은 미확인이다.",
     evidence:[...publicCaseEvidence("20251211800186","landContract").evidence,...publicCaseEvidence("20251211800186","settlement").evidence]},
   {date:"2026-06-10",title:"시설투자 계획에 관한 후속 해명",detail:"구체적인 시설투자 계획은 확정 시 공시할 예정이었다. 재공시예정일에는 12월 9일을 기재했다.",
@@ -444,8 +447,8 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
         evidence:[...publicCaseEvidence(ckdLandReceipt,"costs").evidence,...publicCaseEvidence(holdLandReceipt,"reporter").evidence]},
       {title:"2026년 건물 시설투자",detail:"시설투자 공시는 건물에 관한 투자이며, 토지 취득은 2025년에 별도 공시했다.",
         evidence:publicCaseEvidence(ckdFacilityReceipt,"landScope").evidence},
-      {title:"예정일과 실제 취득 완료",detail:"취득 예정일은 잔금 지급 예정일이다. 실제 잔금 지급과 소유권 이전은 미확인이다.",
-        evidence:publicCaseEvidence(ckdLandReceipt,"expected").evidence},
+      {title:"잔금 예정일과 회사가 보고한 취득 완료",detail:"6월 공시는 잔금 예정일을, 3분기보고서는 토지 취득 완료일을 기재했다. 실제 잔금 지급과 소유권 이전은 미확인이다.",
+        evidence:[...publicCaseEvidence(ckdLandReceipt,"expected").evidence,...publicCaseEvidence(ckdLandProgressReceipt,"completion").evidence]},
     ],
     followUp:"공시를 대조할 때 부지 계약금액과 시설투자액을 별도 행으로 둔다. 실거래 완료가 필요하면 잔금 지급과 소유권 이전 자료를 확인한다.",
     detailHref:"#chat",

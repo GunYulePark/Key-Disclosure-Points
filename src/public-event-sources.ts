@@ -10,6 +10,7 @@ const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]
 const verifiedLinks = new Map(kindMirrors.filings.map(row => [row.dartReceipt,row]));
 const primaryFields: Partial<Record<string,string>> = {
   asset_acquisition: "amount",
+  land_progress: "completion",
   facility_investment: "amount",
   investment_rumor: "scale",
   marketing_approval: "milestone",
@@ -21,6 +22,7 @@ const primaryFields: Partial<Record<string,string>> = {
 const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boolean}>> = {
   asset_acquisition:{href:"#changes-ckd-bay-investment",label:"토지 취득과 시설투자 비교",timeline:true},
   investment_rumor:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
+  land_progress:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
   marketing_approval:{href:"#changes-ckd-marketing-approval",label:"품목허가 최초·정정 비교"},
 };
 
@@ -42,7 +44,7 @@ export function publicEventRow(receipt: string, field: string) {
   return {label:row.label, value:row.value, source:row.source, alternative:publicEventKindSource(filing,row)};
 }
 
-export function publicEventCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string) {
+function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: string) {
   const filing = byReceipt.get(receipt);
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
   const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
@@ -50,11 +52,17 @@ export function publicEventCandidateSource(receipt: string, issuer: ChatCompany,
     ? "uncertain" : primaryFields[filing.topic];
   const row = field && publicEventRow(receipt,field);
   if (!row) return;
-  return {label:row.label, url:row.source.url, location:row.source.xpath, excerpt:row.source.excerpt,
+  return {label:row.label, url:row.source.url, location:row.source.xpath, excerpt:row.source.excerpt, primaryAuthority:filing.primaryAuthority,
     alternative:row.alternative, caseLink:filing.topic !== "marketing_approval" || amendedApproval ? caseLinks[filing.topic] : undefined};
 }
 
+export function publicEventCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string) {
+  if (byReceipt.get(receipt)?.primaryAuthority !== "KIND") return candidateSource(receipt,issuer,publishedOn);
+}
+
 export function publicEventKindCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string, publishedAt?: string) {
+  const original = byReceipt.get(receipt);
+  if (original?.primaryAuthority === "KIND" && original.publishedAt === publishedAt) return candidateSource(receipt,issuer,publishedOn);
   const mirror = publicEventKindReceipt(receipt);
   if (mirror?.company !== issuer || mirror.publishedOn !== publishedOn || mirror.kindPublishedAt !== publishedAt) return;
   const candidate = publicEventCandidateSource(mirror.dartReceipt,issuer,publishedOn);

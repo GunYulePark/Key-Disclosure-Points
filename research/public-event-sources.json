@@ -3,6 +3,34 @@
   "checkedThrough": "2026-12-12",
   "filings": [
     {
+      "receipt": "20251114001655",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "land_progress",
+      "title": "분기보고서(일반법인)(2025.09)",
+      "periodEnd": "2025-09-30",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:38",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/11/14/001655/20251114003694/11013.htm",
+        "kindSha256": "633b5cc2d57b3aa6f55e75927cfdb22e79ca2b044196abd72574f33cdf995dc6",
+        "fields": {
+          "completion": {
+            "label": "분기보고서의 토지 취득 완료 기재",
+            "xpath": "/html/body/p[110]",
+            "anchor": ["2025년 08월 18일 토지 취득 완료"],
+            "quotes": ["2025년 08월 18일 토지 취득 완료", "시설 투자기간 미확정(이사회 결의를 통해 확정 예정)"]
+          },
+          "roundedLandAmount": {
+            "label": "분기보고서의 토지 취득금액(백만원 표기)",
+            "xpath": "/html/body/p[109]",
+            "anchor": ["투자예상금액: 토지 취득 94,885백만"],
+            "quotes": ["토지 취득 94,885백만"]
+          }
+        }
+      }
+    },
+    {
       "receipt": "20260610800422",
       "issuer": "ckd",
       "subject": "ckd",

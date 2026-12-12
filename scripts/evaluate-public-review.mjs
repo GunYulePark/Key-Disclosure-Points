@@ -26,7 +26,7 @@ function validTarget(tuple) {
     receiptNumber.test(tuple[0]) && typeof tuple[1] === 'string' &&
     (tuple[2] == null || typeof tuple[2] === 'string') &&
     (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/')) &&
-    (tuple[4] == null || typeof tuple[4] === 'string' && dartRow(tuple[4],tuple[0]));
+    (tuple[4] == null || typeof tuple[4] === 'string' && officialRowReceipt(tuple[4]) === tuple[0]);
 }
 
 function validateSuite({schemaVersion, cases}) {
@@ -52,14 +52,20 @@ function validateSuite({schemaVersion, cases}) {
   return cases;
 }
 
-function dartRow(url, receipt) {
+function officialRowReceipt(url) {
   try {
     const source = new URL(url);
-    return source.origin === 'https://dart.fss.or.kr' && source.pathname === '/report/viewer.do' &&
-      !source.username && !source.password && source.searchParams.getAll('rcpNo').join(',') === receipt &&
-      /^#[^#]*:~:text=[^&]+/.test(source.hash);
+    if (source.username || source.password || !/^#[^#]*:~:text=[^&]+/.test(source.hash)) return;
+    if (source.origin === 'https://dart.fss.or.kr' && source.pathname === '/report/viewer.do') {
+      const receipt = source.searchParams.getAll('rcpNo').join(',');
+      if (receiptNumber.test(receipt)) return receipt;
+    }
+    if (source.origin === 'https://kind.krx.co.kr' && !source.search) {
+      const parts = source.pathname.match(/^\/external\/(\d{4})\/(\d{2})\/(\d{2})\/(\d{6})\/\d{14}\/\d{5}\.htm$/);
+      if (parts) return parts.slice(1).join('');
+    }
   } catch {
-    return false;
+    return;
   }
 }
 
@@ -70,7 +76,7 @@ function verifiedPassageRow(passage, [receipt, field, role, xpath, expectedUrl])
       ...row, url: row.anchor && passage.url + '#:~:text=' + encodeURIComponent(row.anchor),
     }));
   return rows.some(row => (!xpath || row.xpath === xpath) && (!expectedUrl || row.url === expectedUrl) &&
-    passage.locations.some(location => location.xpath === row.xpath) && dartRow(row.url, receipt));
+    passage.locations.some(location => location.xpath === row.xpath) && officialRowReceipt(row.url) === receipt);
 }
 
 async function searchCase(origin, {question, asOf, search}) {
@@ -149,7 +155,7 @@ function revisionReportAnswer(engine, snapshot, {question, asOf, answer}) {
   const text = unescape(report);
   const hasProof = item => proofBlocks.some(proof => proof.excerpt.includes(item.text) &&
     (!item.xpath || proof.xpath === item.xpath) && (!item.url || item.url === proof.url) &&
-    (!item.receipt || dartRow(proof.url, item.receipt)));
+    (!item.receipt || officialRowReceipt(proof.url) === item.receipt));
   const facts = answer.required.map(item => text.includes(item.text));
   const citations = answer.required.flatMap(item => item.noCitation
     ? [!hasProof(item) && text.split('\n').some(line => line.includes(item.text) && !line.includes('https://'))]
@@ -184,12 +190,12 @@ function answerCase(engine, {question, asOf, answer}) {
   const citations = answer.required.flatMap(item => {
     if (!item.noCitation && !item.receipt && !item.url) return [];
     return [details.some(detail => textMatches(detail, item) && (item.noCitation ? !sources(detail).length
-      : sources(detail).some(source => (!item.receipt || dartRow(source.url, item.receipt) && source.excerpt?.trim()) &&
+      : sources(detail).some(source => (!item.receipt || officialRowReceipt(source.url) === item.receipt && source.excerpt?.trim()) &&
         (!item.url || item.url === source.url) && (!item.xpath || item.xpath === source.xpath))))];
   });
   const allLinks = [...details.flatMap(sources), ...(decision?.ruleSources ?? [])];
   const violations = allLinks.flatMap(source => {
-    const receipt = new URL(source.url).searchParams.get('rcpNo');
+    const receipt = officialRowReceipt(source.url) ?? new URL(source.url).searchParams.get('rcpNo');
     if (!receiptNumber.test(receipt)) return [];
     const publishedOn = `${receipt.slice(0, 4)}-${receipt.slice(4, 6)}-${receipt.slice(6, 8)}`;
     return (answer.forbiddenReceipts ?? []).includes(receipt) || asOf && publishedOn > asOf ? [receipt] : [];

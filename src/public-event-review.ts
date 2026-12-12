@@ -44,7 +44,8 @@ function displayValue(filing: Filing, row: Filing["rows"][number]) {
 
 function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
   const text = lookup.text;
-  const actualSettlement = /소유권|등기|지급했|취득\s*(?:완료|했)|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text);
+  const paymentProof = /소유권|등기|지급했|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text);
+  const actualSettlement = paymentProof || /취득\s*(?:완료|했)/u.test(text);
   switch (lookup.topic) {
     case "investment_rumor":
       return [{label:"시설 투자 확정 여부",text:"이 해명 공시에서는 구체적인 시설 투자계획이 미확정입니다."},
@@ -55,6 +56,8 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
       return /준공|완공|실제\s*(?:종료|착공)/u.test(text) ? [{label:"실제 준공일",text:"공시의 투자 종료일은 예정일입니다. 실제 준공일은 미확인입니다."}] : [];
     case "asset_acquisition":
       return actualSettlement ? [{label:"실제 취득 완료",text:"실제 잔금 지급과 소유권 이전은 미확인입니다."}] : [];
+    case "land_progress":
+      return paymentProof ? [{label:"잔금과 소유권 자료",text:"실제 잔금 지급과 소유권 이전은 미확인입니다."}] : [];
     case "regulatory_milestone":
       return [...(filings.some(row => row.role === "approval") ? [{label:"승인 판본의 사실확인일",text:"승인 제목과 완료일을 확인했습니다. 사실확인일 설명에는 신청을 확인한 날짜라고 기재돼 있어 날짜 설명의 정정 여부는 미확인입니다."}]
         : /승인|완료/u.test(text) ? [{label:"임상시험계획 승인 완료",text:"조회 범위에서 확인한 자료는 신청 단계입니다. 승인 완료는 미확인입니다."}] : []),
@@ -123,7 +126,9 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   for (const filing of filings) {
     const issuer = disclosureCompanyNames[filing.issuer as ChatCompany];
     const subject = disclosureCompanyNames[filing.subject as ChatCompany];
-    details.push({label:`${issuer} · ${filing.title}`, text:`${filing.publishedOn} 공개 · 접수번호 ${filing.receipt} · ` +
+    const publication = filing.primaryAuthority === "KIND" ? `${filing.publishedOn} ${filing.publishedAt} 공개 · KIND 접수번호 ${filing.receipt}`
+      : `${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`;
+    details.push({label:`${issuer} · ${filing.title}`, text:publication + " · " +
       (issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`)});
     details.push(...aliasDetails(filing));
     for (const row of eventAnswerRows(filing,lookup)) {

@@ -42,11 +42,11 @@ const integer = new Intl.NumberFormat("ko-KR");
 const eok = (won:bigint) => decimal.format(Number(won) / 100_000_000) + "억 원";
 const pdfPage = (page:number) => bioGuide.pdfUrl + "#page=" + page;
 
-function SourceLink({href, children, verifiedDartRow, excerpt, alternative}: {
-  href: string; children: string; verifiedDartRow?: boolean; excerpt?: string; alternative?: ChatSource;
+function SourceLink({href, children, verifiedDartRow, verifiedKindRow, excerpt, alternative}: {
+  href: string; children: string; verifiedDartRow?: boolean; verifiedKindRow?: boolean; excerpt?: string; alternative?: ChatSource;
 }) {
   const page = href.match(/#page=(\d+)$/)?.[1];
-  return <EvidenceToggle label={children} preview={{title: children, location: page ? "PDF " + page + "쪽" : children, verifiedDartRow,
+  return <EvidenceToggle label={children} preview={{title: children, location: page ? "PDF " + page + "쪽" : children, verifiedDartRow, verifiedKindRow,
     note: excerpt ? {label: "원문 발췌", text: excerpt} : undefined,
     links: [{url: href, label: "공식 원문 열기"}, ...(alternative ? [alternative] : [])]}}/>;
 }
@@ -272,6 +272,8 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
     {detail.source && <div className="chat-sources">
       <SourceLink href={detail.source.url} excerpt={detail.source.excerpt}
         alternative={detail.alternative}
+        verifiedKindRow={verifiedDartRows && Boolean(detail.source.xpath && detail.source.sha256) &&
+          detail.source.url.startsWith("https://kind.krx.co.kr/external/") && detail.source.url.includes("#:~:text=")}
         verifiedDartRow={verifiedDartRows && detail.source.url.startsWith("https://dart.fss.or.kr/") && !detail.source.url.endsWith("#att")}>
         {detail.source.label}
       </SourceLink>

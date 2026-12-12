@@ -1,4 +1,4 @@
-"""Reproduce selected event disclosure rows from their official DART originals."""
+"""Reproduce selected event disclosure rows from official DART and KIND originals."""
 from __future__ import annotations
 
 import argparse
@@ -13,12 +13,13 @@ from time import monotonic, sleep
 from urllib.parse import parse_qs, quote, urlsplit
 
 from audited_financial_rows import audited_notice_fields, business_equity_fields, business_income_fields, business_note_fields, field_spec
-from check_public_citation_targets import audit, canonical
+from check_public_citation_targets import audit, canonical, locator_state, source_tree
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, CollectionError, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
 from disclosure_revision_review import parse_html, related_filing_statement, row_cells, words
 from dividend_candidates import content_sources
+from public_kind_mirrors import verified_kind_body
 from treasury_attachment_review import FilingMenus, option_values, read_listing
 from treasury_holdings import compact
 
@@ -26,7 +27,7 @@ from treasury_holdings import compact
 MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
-          "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval"}
+          "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
@@ -409,6 +410,33 @@ def save_original(path, raw):
         temporary.unlink(missing_ok=True)
 
 
+def kind_event_filing(filing, cache, published, listing, refresh, restore):
+    receipt, issuer, subject = (filing[key] for key in ("receipt", "issuer", "subject"))
+    company = COMPANIES[issuer][0]
+    kind = filing["kind"]
+    fields = kind["fields"]
+    if filing["topic"] != "land_progress" or issuer != subject or not fields or filing.get("documents"):
+        raise ValueError("event_kind_scope_invalid")
+    proof = {**kind, "kindReceipt": receipt, "company": issuer, "publishedOn": published,
+             "kindTitle": filing["title"]}
+    paths = [f"{issuer}-{published}-listing.html", *(f"{receipt}-{name}.html" for name in ("viewer", "contents", "body"))]
+    recheck = refresh or restore and not all((cache / path).is_file() for path in paths)
+    original = verified_kind_body(proof, cache, listing, recheck, verify_listing=True)
+    digest = kind["kindSha256"]
+    root, blocks = source_tree(original, digest, {})
+    rows = []
+    for key, field in fields.items():
+        value, excerpt = locate_row(root, field)
+        fragment = text_fragment(field)
+        if locator_state(root, blocks, (field["xpath"],), fragment[1:])["state"] != "matched":
+            raise ValueError(f"event_kind_anchor_unverified: {receipt}:{key}")
+        source = {"label": f"KIND {company} · {field['label']}", "url": kind["kindUrl"] + fragment,
+                  "excerpt": excerpt, "sha256": digest, "xpath": field["xpath"]}
+        rows.append({"key": key, "label": field["label"], "value": value, "source": source})
+    return {key: value for key, value in filing.items() if key != "kind"} | {
+        "primaryAuthority": "KIND", "publishedAt": kind["kindPublishedAt"], "publishedOn": published, "rows": rows}
+
+
 def build_snapshot(spec, cache, refresh=False, restore=False):
     checked = date.fromisoformat(spec["checkedThrough"]).isoformat()
     if spec["schemaVersion"] != 1:
@@ -420,6 +448,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
     source_specs = []
     latest_sources = {}
     approval_bodies = {}
+    kind_listing = {}
     next_request = 0.0
 
     def read_original(name, url, receipt):
@@ -453,6 +482,9 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         parent_name = COMPANIES[subject][0]
         if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:
             raise ValueError("event_filing_scope_invalid")
+        if "kind" in filing:
+            results.append(kind_event_filing(filing, cache, published, kind_listing, refresh, restore))
+            continue
         main_url = DART + "/dsaf001/main.do?rcpNo=" + receipt
         main, main_path = read_original(receipt + "-main.html", main_url, receipt)
         title = parse_html(main).xpath("normalize-space(//title)")

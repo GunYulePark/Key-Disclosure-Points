@@ -6,6 +6,8 @@ import {matchesRevisionPublication, revisionPublicationScope} from './revision-q
 export const publicEventTopics = {
   investment_rumor: {title:'시흥 배곧 투자 해명', match:/풍문|보도.{0,10}해명|투자\s*양해\s*각서|\bmou\b/iu,
     context:/시흥|배곧/u, fields:['scale','land','redisclosure','uncertain']},
+  land_progress: {title:'시흥 배곧 토지 취득의 회사 보고', match:/(?:토지|부지)(?:의)?\s*(?:취득|매입)\s*완료|(?:토지|부지).{0,6}(?:취득|매입).{0,8}(?:했|되었|됐)/u,
+    context:/시흥|배곧/u, fields:['completion']},
   asset_acquisition: {title:'시흥 배곧 유형자산 취득', match:/유형\s*자산\s*취득|(?:토지|부지)(?:의)?\s*(?:취득|매입)/u,
     context:/시흥|배곧|유형\s*자산\s*취득/u, fields:['property','amount','counterparty','scheduled']},
   facility_investment: {title:'시흥 배곧 신규시설투자', match:/투자|시설/u,
@@ -45,6 +47,10 @@ const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/�
 const expensePatterns = [['CostOfSales','매출원가',/매출\s*원가/u],['SellingAndAdmin','판매비와관리비',/판매비\s*(?:와|및)\s*관리비|판관비/u],
   ['ResearchExpenses','경상연구개발비',/경상\s*연구\s*개발비/u],['IncomeTax','법인세비용',/법인세\s*비용(?!\s*차감\s*전)/u]];
 const eventRequestedFields = {
+  land_progress: {
+    completion:/완료|했|되었|됐|진행|잔금|소유권/u,
+    roundedLandAmount:/(?:취득|매입)\s*(?:금액|가액|대금)|얼마/u,
+  },
   investment_rumor: {
     bidder:/우선\s*협상|협상\s*대상/u,
     mouDate:/양해\s*각서|\bmou\b/iu,
@@ -184,6 +190,9 @@ export function publicEventLookup(text, receipts) {
   }
   if (!named && (!exact.length || /배당\s*기준일|자기\s*주식|교환\s*사채|영문\s*공시|2\s*조/u.test(text))) return;
   if (named === 'facility_investment' && /공시\s*(?:기준|의무)|대규모\s*법인/u.test(text) && !exact.length) return;
+  if (named === 'land_progress' && exact.length && exact.every(topic => topic === 'asset_acquisition')) {
+    return {topic:'asset_acquisition',text,publicationDates:revisionPublicationScope(text)};
+  }
   if (named === 'facility_investment' && exact.length && exact.every(topic => topic === 'investment_rumor') && !/신규\s*시설\s*투자/u.test(text)) {
     return {topic:'investment_rumor',text,publicationDates:revisionPublicationScope(text)};
   }
@@ -408,6 +417,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     const date = filing.periodEnd ?? filing.publishedOn;
     if (years.length && !years.some(year => date.startsWith(year + '-'))) return false;
     if (acquisition) return !/(?:사업|반기|분기)\s*보고서/u.test(text);
+    if (topic === 'land_progress') return !scope.periodEnds.length || scope.periodEnds.includes(date);
     if (!quarterly && !annual) return !scope.periodEnds.length;
     const issuerPeriod = scope.issuerPeriods?.[disclosureCompanyNames[filing.issuer]];
     return issuerPeriod ? date === issuerPeriod : scope.periodEnds.length ? scope.periodEnds.includes(date) :

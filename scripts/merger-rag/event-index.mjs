@@ -44,6 +44,7 @@ function indexCorpus() {
       title:filing.title, report:row.label, field:row.key, filingRole:filing.role ?? filing.topic,
       periodEnd:filing.periodEnd ?? null, publishedOn:filing.publishedOn, url:source.href,
       text:row.source.excerpt, retrievalContext:filingContext(filing,row), sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
+      ...(filing.primaryAuthority && {authority:filing.primaryAuthority,publishedAt:filing.publishedAt}),
       ...(row.table && {table:row.table}),
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url}]};
   }))};

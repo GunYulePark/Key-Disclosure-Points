@@ -3,6 +3,43 @@
   "checkedThrough": "2026-12-12",
   "filings": [
     {
+      "receipt": "20251114001655",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "land_progress",
+      "title": "분기보고서(일반법인)(2025.09)",
+      "periodEnd": "2025-09-30",
+      "primaryAuthority": "KIND",
+      "publishedAt": "15:38",
+      "publishedOn": "2025-11-14",
+      "rows": [
+        {
+          "key": "completion",
+          "label": "분기보고서의 토지 취득 완료 기재",
+          "value": "2025년 08월 18일 토지 취득 완료 · 시설 투자기간 미확정(이사회 결의를 통해 확정 예정)",
+          "source": {
+            "label": "KIND 종근당 · 분기보고서의 토지 취득 완료 기재",
+            "url": "https://kind.krx.co.kr/external/2025/11/14/001655/20251114003694/11013.htm#:~:text=2025%EB%85%84%2008%EC%9B%94%2018%EC%9D%BC%20%ED%86%A0%EC%A7%80%20%EC%B7%A8%EB%93%9D%20%EC%99%84%EB%A3%8C",
+            "excerpt": "2025년 08월 18일 토지 취득 완료 · 시설 투자기간 미확정(이사회 결의를 통해 확정 예정)",
+            "sha256": "633b5cc2d57b3aa6f55e75927cfdb22e79ca2b044196abd72574f33cdf995dc6",
+            "xpath": "/html/body/p[110]"
+          }
+        },
+        {
+          "key": "roundedLandAmount",
+          "label": "분기보고서의 토지 취득금액(백만원 표기)",
+          "value": "토지 취득 94,885백만",
+          "source": {
+            "label": "KIND 종근당 · 분기보고서의 토지 취득금액(백만원 표기)",
+            "url": "https://kind.krx.co.kr/external/2025/11/14/001655/20251114003694/11013.htm#:~:text=%ED%88%AC%EC%9E%90%EC%98%88%EC%83%81%EA%B8%88%EC%95%A1%3A%20%ED%86%A0%EC%A7%80%20%EC%B7%A8%EB%93%9D%2094%2C885%EB%B0%B1%EB%A7%8C",
+            "excerpt": "토지 취득 94,885백만",
+            "sha256": "633b5cc2d57b3aa6f55e75927cfdb22e79ca2b044196abd72574f33cdf995dc6",
+            "xpath": "/html/body/p[109]"
+          }
+        }
+      ]
+    },
+    {
       "receipt": "20260610800422",
       "issuer": "ckd",
       "subject": "ckd",

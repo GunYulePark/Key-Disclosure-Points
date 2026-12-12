@@ -121,16 +121,18 @@ export function FilingCandidateList({list, location, revisions = []}: {
       const event = dart ? publicEventCandidateSource(row.receipt,row.company,row.publishedOn) :
         publicEventKindCandidateSource(row.receipt,row.company,row.publishedOn,row.publishedAt);
       const evidence = annual ?? event;
+      const kindOriginal = event?.primaryAuthority === "KIND";
       const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : (match?.original.kindUrl ?? evidence?.alternative?.url ??
-        `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`);
+        (kindOriginal && evidence ? evidence.url : `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`));
       return <li key={row.receipt}>
         <a href={url} target="_blank" rel="noreferrer">{row.title}</a>
         <span>{revisionCompanyNames[row.company]} · <time dateTime={row.publishedAt ? `${row.publishedOn}T${row.publishedAt}+09:00` : row.publishedOn}>
           {row.publishedOn}{row.publishedAt && ` ${row.publishedAt}`}</time> · {list.source} 접수 {row.receipt}</span>
         {reviewed && <a href={revisionReviewHref({receipt: reviewed.receipt, company: row.company, asOf: location.asOf})}>
           DART 정정 검토 {reviewed.receipt} 열기</a>}
-        {evidence && <EvidenceToggle label={evidence.label} preview={{title:evidence.label, location:evidence.location, verifiedDartRow:true,
-          note:{label:"원문 발췌",text:evidence.excerpt},links:[{label:"DART 원문 행 열기",url:evidence.url},
+        {evidence && <EvidenceToggle label={evidence.label} preview={{title:evidence.label, location:evidence.location,
+          verifiedDartRow:!kindOriginal, verifiedKindRow:kindOriginal,
+          note:{label:"원문 발췌",text:evidence.excerpt},links:[{label:`${kindOriginal ? "KIND" : "DART"} 원문 행 열기`,url:evidence.url},
             ...(evidence.alternative ? [{label:"KIND 같은 공시의 원문 행 열기",url:evidence.alternative.url}] : [])]}}/>}
         {event?.caseLink && <a href={event.caseLink.href + (event.caseLink.timeline && location.asOf ? `?asOf=${location.asOf}` : "")}>
           {event.caseLink.label}</a>}

@@ -32,6 +32,7 @@ const fields = {
 
 const unsupported = {
   investment_rumor:/실제\s*(?:준공|완공)|확정.{0,8}시설금액/u,
+  land_progress:/소유권|등기|지급했|실제\s*잔금|잔금.{0,18}(?:실제|지급\s*여부)/u,
   facility_investment:/실제\s*(?:준공|완공|집행액)|손익효과/u,
   regulatory_milestone:/품목허가|임상\s*결과/u,
   contract_termination:/배상|손실|위약/u,
@@ -70,7 +71,7 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
-  if (['asset_acquisition','investment_rumor','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
+  if (['asset_acquisition','land_progress','investment_rumor','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:unsupported[topic]?.test(text) ? ['unverified_claim'] : []};
   }

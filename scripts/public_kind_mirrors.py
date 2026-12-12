@@ -10,7 +10,7 @@ from disclosure_revision_review import parse_html, words
 from scan_kind_review_candidates import HOST, VIEWER, kind_page, result_page
 
 
-def verified_kind_body(mirror, cache, listing, refresh):
+def verified_kind_body(mirror, cache, listing, refresh, *, verify_listing=False):
     receipt = mirror["kindReceipt"]
     published = date.fromisoformat(mirror["publishedOn"])
     if not re.fullmatch(r"\d{14}", receipt) or receipt[:8] != published.strftime("%Y%m%d"):
@@ -24,29 +24,39 @@ def verified_kind_body(mirror, cache, listing, refresh):
 
     viewer_file = cache / (receipt + "-viewer.html")
     body_file = cache / (receipt + "-body.html")
-    if refresh:
+    contents_file = cache / (receipt + "-contents.html")
+    if refresh or verify_listing:
         group = mirror["company"], published
+        listing_file = cache / f"{mirror['company']}-{published}-listing.html"
+        new_listing = None
         if group not in listing:
-            _, listing[group] = result_page(kind_page(group[0], published, published, 1), group[0], published, published)
+            new_listing = kind_page(group[0], published, published, 1) if refresh else listing_file.read_bytes()
+            _, listing[group] = result_page(new_listing, group[0], published, published)
         selected_rows = [row for row in listing[group] if row["kindReceipt"] == receipt]
         expected = {"stockCode": mirror["stockCode"], "publishedAt": mirror["kindPublishedAt"], "title": mirror["kindTitle"]}
         if len(selected_rows) != 1 or any(selected_rows[0][key] != value for key, value in expected.items()):
             raise ValueError("kind_mirror_publication_not_verified")
+        if refresh and verify_listing and new_listing is not None:
+            listing_file.write_bytes(new_listing)
+    if refresh:
         viewer = fetch(VIEWER + "?method=search&acptno=" + receipt + "&docno=", allowed=HOST)
-        contents = decode(fetch(VIEWER + "?method=searchContents&docNo=" + document[1], allowed=HOST))
-        if mirror["kindUrl"] not in contents:
-            raise ValueError("kind_mirror_body_not_linked")
+        contents = fetch(VIEWER + "?method=searchContents&docNo=" + document[1], allowed=HOST)
         body = fetch(mirror["kindUrl"], allowed=HOST)
         if sha256(body).hexdigest() != mirror["kindSha256"]:
             raise ValueError("kind_mirror_body_changed")
     else:
         viewer = viewer_file.read_bytes()
+        contents = contents_file.read_bytes() if verify_listing else None
+    if (refresh or verify_listing) and mirror["kindUrl"] not in decode(contents):
+        raise ValueError("kind_mirror_body_not_linked")
     selected = parse_html(viewer).xpath('//select[@id="mainDoc"]/option[@selected]')
     if len(selected) != 1 or selected[0].get("value", "").split("|", 1)[0] != document[1]:
         raise ValueError("kind_mirror_body_not_selected")
     if refresh:
         viewer_file.write_bytes(viewer)
         body_file.write_bytes(body)
+        if verify_listing:
+            contents_file.write_bytes(contents)
     return body_file
 
 
