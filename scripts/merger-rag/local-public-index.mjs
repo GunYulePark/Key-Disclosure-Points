@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite-pgvector';
 import {encode, model, openEmbedder, revision} from './local-retrieval.mjs';
-import {buildKeywordIndex, scopedRanks} from './disclosure-hybrid.mjs';
+import {buildKeywordIndex, retrievalText, scopedRanks} from './disclosure-hybrid.mjs';
 
 export const localRoot = fileURLToPath(new URL('../../.local/', import.meta.url));
 const modelCache = resolve(localRoot, 'merger-rag', 'models');
@@ -65,9 +65,8 @@ export function localPublicIndex(name, validateCorpus, corpusErrors) {
     }
     if (current?.fingerprint === fingerprint) return {fingerprint, chunkCount: corpus.chunks.length, reused: true};
     if (current && corpus.checkedThrough < current.corpus.checkedThrough) throw new Error('outdated_public_' + name + '_corpus');
-    const embeddingText = chunk => chunk.title + '\n' + chunk.text;
-    const cached = new Map(current?.corpus.chunks.map((chunk, i) => [embeddingText(chunk), current.vectors[i]]) ?? []);
-    const missing = [...new Set(corpus.chunks.map(embeddingText))].filter(value => !cached.has(value));
+    const cached = new Map(current?.corpus.chunks.map((chunk, i) => [retrievalText(chunk), current.vectors[i]]) ?? []);
+    const missing = [...new Set(corpus.chunks.map(retrievalText))].filter(value => !cached.has(value));
     if (missing.length) {
       const embedder = await openEmbedder(modelCache, {offline: true});
       try {
@@ -80,7 +79,7 @@ export function localPublicIndex(name, validateCorpus, corpusErrors) {
         await embedder.dispose();
       }
     }
-    const vectors = corpus.chunks.map(chunk => cached.get(embeddingText(chunk)));
+    const vectors = corpus.chunks.map(chunk => cached.get(retrievalText(chunk)));
     const result = validate({model, revision, dimensions, fingerprint, corpus, vectors, vectorDigest: hash(vectors)});
     const temporary = resolve(dirname(destination), '.index-' + randomUUID() + '.json');
     try {

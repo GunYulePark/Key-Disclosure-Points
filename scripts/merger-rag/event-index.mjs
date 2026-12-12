@@ -4,7 +4,8 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import catalog from '../../src/public-disclosure-events.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
-import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
+import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
+  hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
 import {annualComparisonBasis, eventFilingScope, publicEventLookup} from '../../src/public-event-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
@@ -13,17 +14,34 @@ import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 const invalidQuery = 'invalid_event_query';
 const invalidCorpus = 'invalid_event_corpus';
 const issuerCodes = Object.fromEntries(Object.entries(disclosureCompanyNames).map(([code,name]) => [name,code]));
+const periodLabels = {'-03-31':'1분기','-06-30':'2분기 반기','-09-30':'3분기','-12-31':'결산'};
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value + 'T');
+
+function filingContext(filing, row) {
+  const labels = [row.label];
+  if (filing.periodEnd) {
+    const period = periodLabels[filing.periodEnd.slice(4)];
+    labels.push(period ? filing.periodEnd.slice(0,4) + '년 ' + period : filing.periodEnd);
+  }
+  if (filing.role === 'audit') labels.push('감사보고서 제출 감사 후');
+  else if (filing.role === 'business') labels.push('사업보고서 ' + (filing.edition === 'amended' ? '기재정정' : '최초 제출'));
+  else if (filing.topic === 'annual_result_change') labels.push('결산 손익구조 변경 감사 전');
+  if (row.key.startsWith('consolidated')) labels.push('연결 재무제표');
+  if (row.key.startsWith('separate')) labels.push('별도 개별 재무제표');
+  if (filing.subject !== filing.issuer) labels.push('자회사 ' + disclosureCompanyNames[filing.subject]);
+  return labels.join('\n');
+}
 
 function indexCorpus() {
   return {schemaVersion:1, checkedThrough:catalog.checkedThrough, chunks:catalog.filings.flatMap(filing => filing.rows.map(row => {
     const source = new URL(row.source.url);
     source.hash = '';
     return {id:filing.receipt + ':' + row.key, receipt:filing.receipt, company:disclosureCompanyNames[filing.issuer],
+      stockCode:disclosureStockCodes[filing.issuer], subject:disclosureCompanyNames[filing.subject], subjectStockCode:disclosureStockCodes[filing.subject],
       title:filing.title, report:row.label, field:row.key, filingRole:filing.role ?? filing.topic,
       periodEnd:filing.periodEnd ?? null, publishedOn:filing.publishedOn, url:source.href,
-      text:row.source.excerpt, sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
+      text:row.source.excerpt, retrievalContext:filingContext(filing,row), sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url}]};
   }))};
 }

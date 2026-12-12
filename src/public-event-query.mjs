@@ -20,7 +20,7 @@ export const publicEventTopics = {
   annual_result_change: {title:'결산 매출액·손익구조 변동 공시', match:/손익\s*구조|매출액\s*또는\s*손익/u,
     context:/공시|변동|변경|결산|감사/u, fields:['statementBasis','annualStart','annualEnd','unit','warning']},
   provisional_results: {title:'분기 영업 잠정실적', match:/잠정\s*실적|영업\s*\(?잠정|공정공시/u,
-    context:/영업이익|매출|순이익|실적|증감률/u, fields:['unit','statementBasis','warning']},
+    context:/영업\s*이익|매출|순이익|순손익|순익|실적|증감률/u, fields:['unit','statementBasis','warning']},
 };
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));

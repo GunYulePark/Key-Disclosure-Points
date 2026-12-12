@@ -2,6 +2,10 @@ import {rankFusion} from './local-retrieval.mjs';
 
 export const candidateLimit = 20;
 
+export function retrievalText(chunk) {
+  return [chunk.title, chunk.retrievalContext, chunk.text].filter(Boolean).join('\n');
+}
+
 function tokens(text) {
   const words = text.normalize('NFKC').toLowerCase().replace(/(?<=\d),(?=\d)/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
   const grams = words.flatMap(word => (word.match(/[가-힣]+/g) ?? []).flatMap(run => {
@@ -14,7 +18,7 @@ function tokens(text) {
 
 export function buildKeywordIndex(chunks) {
   return chunks.map(chunk => {
-    const terms = tokens(chunk.title + '\n' + chunk.text);
+    const terms = tokens(retrievalText(chunk));
     const counts = new Map();
     for (const token of terms) counts.set(token, (counts.get(token) ?? 0) + 1);
     return {id: chunk.id, publishedOn: chunk.publishedOn, counts, length: terms.length};

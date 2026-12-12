@@ -46,6 +46,14 @@ test("a provisional comparison binds each requested company to its own report pe
   assert.ok(sales.every(row => row.source.xpath.startsWith("/html/body/")));
 });
 
+test("an earnings alias in a fair disclosure question still requires the specified quarter", () => {
+  const topic = "경보제약 2026년 3분기 공정공시의 분기 순익";
+  const before = reviewDisclosureDecision(chatQuery(`2026-10-29 기준 ${topic}`, "all"), []);
+  assert.ok(before.details.every(row => !row.source));
+  const current = reviewDisclosureDecision(chatQuery(`2026-10-31 기준 ${topic}`, "all"), []);
+  assert.ok(current.details.some(row => row.source?.label.includes("당해 당기순이익")));
+});
+
 test("an incomplete lookup date cannot use the newest available dividend notice", () => {
   const subject = "종근당 2026년 결산배당 기준일";
   for (const date of ["12월 10일", "2026.12", "26.12.10", "2026-12.10"]) {

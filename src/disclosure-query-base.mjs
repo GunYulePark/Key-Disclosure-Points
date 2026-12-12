@@ -1,6 +1,7 @@
 import {dividendFiscalGroups} from './dividend-fiscal-years.mjs';
 
 export const disclosureCompanyNames = Object.freeze({ckd:'종근당', hold:'종근당홀딩스', kb:'경보제약'});
+export const disclosureStockCodes = Object.freeze({ckd:'185750', hold:'001630', kb:'214390'});
 const issuerAliases = [
   ['hold', /종근당\s*홀딩스|\bckd[\s\-–‑]*홀딩스|\b(?:ckd[\s\-–‑]*holdings|chong\s+kun\s+dang\s+holdings)\b(?:\s+corp\.?)?|\b(?:ckdhd|001630)\b/giu],
   ['kb', /경보\s*제약|\b(?:kbp|kb\s+pharma|kyongbo\s+pharm(?:aceutical|a)?)\b(?:\s+co\.?,?\s+ltd\.?)?|\b214390\b/giu],
