@@ -123,8 +123,7 @@ def provisional_fields(root, period_end):
             raise ValueError("provisional_metric_columns_changed: " + metric)
         fields[key] = field(current, "당해 " + metric + "과 전년 동기 대비", [metric, actual[2]], actual_columns)
         fields[key + "Cumulative"] = field(cumulative, "누계 " + metric + "과 전년 동기 대비",
-                                             ["누계실적", totaled[1]], cumulative_columns,
-                                             prefix=" ".join(actual[prior_column:]))
+                                             [metric, "누계실적"], cumulative_columns)
     qualifiers = [(node, cell) for node, cells in performance for cell in cells
                   if "외부감사인의 검토를 받지 않은 자료" in cell and "잠정" in cell]
     if len(qualifiers) != 1:
