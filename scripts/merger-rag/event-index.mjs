@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import catalog from '../../src/public-disclosure-events.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
-import {eventFilingScope, publicEventLookup} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, eventFilingScope, publicEventLookup} from '../../src/public-event-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
@@ -65,7 +65,11 @@ export async function loadEventSearch(filename = eventIndexFile) {
     if (state === 'ambiguous_period') return {...summary,state,
       choices:filings.map(filing => ({receipt:filing.receipt,publishedOn:filing.publishedOn,company:disclosureCompanyNames[filing.issuer]}))};
     const additional = supplementary.map(({filing,row}) => filing.receipt + ':' + row.key);
-    const eligible = [...filings.flatMap(filing => filing.rows.map(row => filing.receipt + ':' + row.key)),...additional];
+    const eligible = [...filings.flatMap(filing => {
+      const basis = lookup.annualMode ? annualComparisonBasis(lookup,filing.issuer,filings) : undefined;
+      const disallowed = basis === '연결' ? 'separate' : basis === '별도' ? 'consolidated' : '';
+      return filing.rows.filter(row => !disallowed || !row.key.startsWith(disallowed)).map(row => filing.receipt + ':' + row.key);
+    }),...additional];
     const cleaned = disclosureIssuerMentions(text).remaining.replace(/(?<!\d)\d{14}(?!\d)/gu,' ').replace(/\s+/gu,' ').trim();
     const rank = await forQuery(cleaned || lookup.text,asOf);
     const methods = await rank(eligible);

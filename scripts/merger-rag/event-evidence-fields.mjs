@@ -1,4 +1,4 @@
-import {bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
   investment_rumor: {
@@ -66,8 +66,23 @@ function queryDebtFields(text) {
     ...(/상장/u.test(text) ? ['listed'] : [])];
 }
 
+function annualComparisonPlan(filings, lookup) {
+  const compare = lookup.annualMode.startsWith('compare');
+  const ids = filings.flatMap(filing => {
+    const basis = annualComparisonBasis(lookup,filing.issuer,filings);
+    if (compare && (filing.role === 'audit' || filing.role === 'business') && !basis) return [];
+    return eventAnswerRows(filing,lookup,basis).filter(row => /(?:sales|profit|income|pretax|opinion)$/iu.test(row.key) ||
+      row.key === 'auditReceived' || row.key === 'approvalNotice' || /단위/u.test(lookup.text) && /unit$/iu.test(row.key))
+      .map(row => filing.receipt + ':' + row.key);
+  });
+  const unavailable = [...(compare && !filings.some(filing => filing.role === 'audit') ? ['audit_notice'] : []),
+    ...(lookup.annualMode === 'compare_business' && !filings.some(filing => filing.role === 'business') ? ['business_statement'] : [])];
+  return {ids,count:ids.length,unavailable};
+}
+
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
+  if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
   const annualText = topic === 'annual_result_change' ? text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조') : text;
   const requested = topic === 'debt_offering' ? queryDebtFields(text) :
     Object.entries(fields[topic] ?? {}).filter(([,pattern]) => pattern.test(annualText)).map(([key]) => key);

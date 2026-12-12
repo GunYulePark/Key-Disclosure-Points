@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qs, quote, urlsplit
 
+from audited_financial_rows import audited_notice_fields, business_income_fields, field_spec
 from check_public_citation_targets import audit, canonical
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, decode, fetch, write_json
@@ -58,13 +59,6 @@ def text_fragment(field):
     if suffix := field.get("suffix"):
         parts.append("-" + encode(suffix))
     return "#:~:text=" + ",".join(parts)
-
-
-def field_spec(tree, node, label, anchor, columns=None, quotes=None, prefix=None):
-    return {"label": label, "xpath": tree.getpath(node), "anchor": anchor,
-            **({"columns": columns} if columns is not None else {}),
-            **({"quotes": quotes} if quotes is not None else {}),
-            **({"prefix": prefix} if prefix is not None else {})}
 
 
 def provisional_fields(root, period_end):
@@ -254,8 +248,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         if (not title.startswith(company + "/") or not filing["titleIncludes"] or
                 not all(canonical(term) in canonical(title) for term in filing["titleIncludes"])):
             raise ValueError(f"event_filing_title_mismatch: {receipt}")
-        lineage = {viewer_url(node) for node in nodes(decode(main)) if node["rcpNo"] == receipt}
-        lineage.update(content_sources(decode(main), receipt, ""))
+        lineage = {viewer_url(node): node.get("text", "") for node in nodes(decode(main)) if node["rcpNo"] == receipt}
+        lineage.update((url, lineage.get(url, "")) for url in content_sources(decode(main), receipt, ""))
         rows = []
         seen_fields = set()
         for section in filing["documents"]:
@@ -277,6 +271,15 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 if filing["topic"] != "annual_result_change" or declared:
                     raise ValueError("annual_result_auto_extract_scope_invalid")
                 declared = annual_result_fields(root, filing)
+            if method := section.get("auditedFinancialTable"):
+                if filing["topic"] != "annual_result_change" or declared or issuer != subject:
+                    raise ValueError("audited_financial_auto_extract_scope_invalid")
+                if method == "notice" and filing.get("role") == "audit":
+                    declared = audited_notice_fields(root, filing["periodEnd"])
+                elif filing.get("role") == "business" and {"separate": "4. 재무제표", "consolidated": "2. 연결재무제표"}.get(method) == lineage[url]:
+                    declared = business_income_fields(root, filing["periodEnd"], method)
+                else:
+                    raise ValueError("audited_financial_division_unverified: " + receipt)
             for key, field in declared.items():
                 if key in seen_fields:
                     raise ValueError(f"event_duplicate_field: {receipt} {key}")

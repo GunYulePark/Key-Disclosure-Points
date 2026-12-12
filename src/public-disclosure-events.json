@@ -3471,6 +3471,846 @@
           }
         }
       ]
+    },
+    {
+      "receipt": "20260316801566",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "periodEnd": "2025-12-31",
+      "publishedOn": "2026-03-16",
+      "rows": [
+        {
+          "key": "annualStart",
+          "label": "당해·직전 사업연도 시작일",
+          "value": "2025-01-01 · 2024-01-01",
+          "source": {
+            "label": "DART 종근당 · 당해·직전 사업연도 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%8B%9C%EC%9E%91%EC%9D%BC,2025%2D01%2D01",
+            "excerpt": "가. 결산기간 | 시작일 | 2025-01-01 | 2024-01-01",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "annualEnd",
+          "label": "당해·직전 사업연도 종료일",
+          "value": "2025-12-31 · 2024-12-31",
+          "source": {
+            "label": "DART 종근당 · 당해·직전 사업연도 종료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A2%85%EB%A3%8C%EC%9D%BC,2025%2D12%2D31",
+            "excerpt": "종료일 | 2025-12-31 | 2024-12-31",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "auditConsolidation",
+          "label": "연결재무제표 제출대상 여부",
+          "value": "해당",
+          "source": {
+            "label": "DART 종근당 · 연결재무제표 제출대상 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%97%B0%EA%B2%B0%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EC%A0%9C%EC%B6%9C%EB%8C%80%EC%83%81%20%ED%95%B4%EB%8B%B9%EC%97%AC%EB%B6%80",
+            "excerpt": "4. 연결재무제표 제출대상 해당여부 | 해당",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[21]"
+          }
+        },
+        {
+          "key": "auditReceived",
+          "label": "감사보고서 수령일",
+          "value": "2026-03-16",
+          "source": {
+            "label": "DART 종근당 · 감사보고서 수령일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B0%90%EC%82%AC%EB%B3%B4%EA%B3%A0%EC%84%9C%20%EC%88%98%EB%A0%B9%EC%9D%BC%EC%9E%90,2026%2D03%2D16",
+            "excerpt": "3. 감사보고서 수령일자 | 2026-03-16",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[20]"
+          }
+        },
+        {
+          "key": "separateUnit",
+          "label": "별도 손익 단위",
+          "value": "라. 손익내용(원)",
+          "source": {
+            "label": "DART 종근당 · 별도 손익 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%9D%BC.%20%EC%86%90%EC%9D%B5%EB%82%B4%EC%9A%A9%28%EC%9B%90%29",
+            "excerpt": "라. 손익내용(원)",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[14]"
+          }
+        },
+        {
+          "key": "separateOpinion",
+          "label": "별도 감사의견 당해·직전",
+          "value": "적정 · 적정",
+          "source": {
+            "label": "DART 종근당 · 별도 감사의견 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%82%98.%20%EA%B0%90%EC%82%AC%EC%9D%98%EA%B2%AC%20%EB%93%B1,%EC%A0%81%EC%A0%95",
+            "excerpt": "- 감사의견 | 적정 | 적정",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당해·직전",
+          "value": "1,681,192,200,410 · 1,559,344,112,891",
+          "source": {
+            "label": "DART 종근당 · 별도 매출액 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,1%2C681%2C192%2C200%2C410",
+            "excerpt": "- 매출액 | 1,681,192,200,410 | 1,559,344,112,891",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "separateProfit",
+          "label": "별도 영업이익 당해·직전",
+          "value": "80,107,683,235 · 88,118,081,677",
+          "source": {
+            "label": "DART 종근당 · 별도 영업이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,80%2C107%2C683%2C235",
+            "excerpt": "- 영업이익 | 80,107,683,235 | 88,118,081,677",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "separatePretax",
+          "label": "별도 법인세차감전순이익 당해·직전",
+          "value": "90,424,422,605 · 95,928,062,301",
+          "source": {
+            "label": "DART 종근당 · 별도 법인세차감전순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,90%2C424%2C422%2C605",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 90,424,422,605 | 95,928,062,301",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[17]"
+          }
+        },
+        {
+          "key": "separateNetIncome",
+          "label": "별도 당기순이익 당해·직전",
+          "value": "86,807,377,128 · 107,702,278,735",
+          "source": {
+            "label": "DART 종근당 · 별도 당기순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,86%2C807%2C377%2C128",
+            "excerpt": "- 당기순이익 | 86,807,377,128 | 107,702,278,735",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[18]"
+          }
+        },
+        {
+          "key": "consolidatedUnit",
+          "label": "연결 손익 단위",
+          "value": "3. 연결 손익내용(원)",
+          "source": {
+            "label": "DART 종근당 · 연결 손익 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EC%97%B0%EA%B2%B0%20%EC%86%90%EC%9D%B5%EB%82%B4%EC%9A%A9%28%EC%9B%90%29",
+            "excerpt": "3. 연결 손익내용(원)",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[13]"
+          }
+        },
+        {
+          "key": "consolidatedOpinion",
+          "label": "연결 감사의견 당해·직전",
+          "value": "적정 · 적정",
+          "source": {
+            "label": "DART 종근당 · 연결 감사의견 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EA%B0%90%EC%82%AC%EC%9D%98%EA%B2%AC%20%EB%93%B1,%EC%A0%81%EC%A0%95",
+            "excerpt": "가. 감사의견 | 적정 | 적정",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "consolidatedSales",
+          "label": "연결 매출액 당해·직전",
+          "value": "1,692,403,987,134 · 1,586,430,795,630",
+          "source": {
+            "label": "DART 종근당 · 연결 매출액 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,1%2C692%2C403%2C987%2C134",
+            "excerpt": "- 매출액 | 1,692,403,987,134 | 1,586,430,795,630",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[14]"
+          }
+        },
+        {
+          "key": "consolidatedProfit",
+          "label": "연결 영업이익 당해·직전",
+          "value": "80,567,677,778 · 99,461,546,115",
+          "source": {
+            "label": "DART 종근당 · 연결 영업이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,80%2C567%2C677%2C778",
+            "excerpt": "- 영업이익 | 80,567,677,778 | 99,461,546,115",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "consolidatedPretax",
+          "label": "연결 법인세차감전순이익 당해·직전",
+          "value": "81,652,391,479 · 102,008,907,604",
+          "source": {
+            "label": "DART 종근당 · 연결 법인세차감전순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,81%2C652%2C391%2C479",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 81,652,391,479 | 102,008,907,604",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "consolidatedNetIncome",
+          "label": "연결 당기순이익 당해·직전",
+          "value": "77,826,740,534 · 111,441,725,001",
+          "source": {
+            "label": "DART 종근당 · 연결 당기순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,77%2C826%2C740%2C534",
+            "excerpt": "- 당기순이익 | 77,826,740,534 | 111,441,725,001",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[17]"
+          }
+        },
+        {
+          "key": "approvalNotice",
+          "label": "주주총회 승인 절차 안내",
+          "value": "※ 외부감사인이 감사 종료 후 당해법인에 제출하는 감사보고서상의 재무제표는 당해법인 주주총회의 승인 절차를 거쳐 확정된 재무제표가 아니므로 동 승인과정에서 변동될 수 있습니다.",
+          "source": {
+            "label": "DART 종근당 · 주주총회 승인 절차 안내",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%9D%98%20%EC%8A%B9%EC%9D%B8%20%EC%A0%88%EC%B0%A8",
+            "excerpt": "※ 외부감사인이 감사 종료 후 당해법인에 제출하는 감사보고서상의 재무제표는 당해법인 주주총회의 승인 절차를 거쳐 확정된 재무제표가 아니므로 동 승인과정에서 변동될 수 있습니다.",
+            "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[24]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260316802455",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "periodEnd": "2025-12-31",
+      "publishedOn": "2026-03-16",
+      "rows": [
+        {
+          "key": "annualStart",
+          "label": "당해·직전 사업연도 시작일",
+          "value": "2025-01-01 · 2024-01-01",
+          "source": {
+            "label": "DART 종근당홀딩스 · 당해·직전 사업연도 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%8B%9C%EC%9E%91%EC%9D%BC,2025%2D01%2D01",
+            "excerpt": "가. 결산기간 | 시작일 | 2025-01-01 | 2024-01-01",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "annualEnd",
+          "label": "당해·직전 사업연도 종료일",
+          "value": "2025-12-31 · 2024-12-31",
+          "source": {
+            "label": "DART 종근당홀딩스 · 당해·직전 사업연도 종료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A2%85%EB%A3%8C%EC%9D%BC,2025%2D12%2D31",
+            "excerpt": "종료일 | 2025-12-31 | 2024-12-31",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "auditConsolidation",
+          "label": "연결재무제표 제출대상 여부",
+          "value": "해당",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결재무제표 제출대상 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%97%B0%EA%B2%B0%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EC%A0%9C%EC%B6%9C%EB%8C%80%EC%83%81%20%ED%95%B4%EB%8B%B9%EC%97%AC%EB%B6%80",
+            "excerpt": "4. 연결재무제표 제출대상 해당여부 | 해당",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[21]"
+          }
+        },
+        {
+          "key": "auditReceived",
+          "label": "감사보고서 수령일",
+          "value": "2026-03-16",
+          "source": {
+            "label": "DART 종근당홀딩스 · 감사보고서 수령일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B0%90%EC%82%AC%EB%B3%B4%EA%B3%A0%EC%84%9C%20%EC%88%98%EB%A0%B9%EC%9D%BC%EC%9E%90,2026%2D03%2D16",
+            "excerpt": "3. 감사보고서 수령일자 | 2026-03-16",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[20]"
+          }
+        },
+        {
+          "key": "separateUnit",
+          "label": "별도 손익 단위",
+          "value": "라. 손익내용(원)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 손익 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%9D%BC.%20%EC%86%90%EC%9D%B5%EB%82%B4%EC%9A%A9%28%EC%9B%90%29",
+            "excerpt": "라. 손익내용(원)",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[14]"
+          }
+        },
+        {
+          "key": "separateOpinion",
+          "label": "별도 감사의견 당해·직전",
+          "value": "적정 · 적정",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 감사의견 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%82%98.%20%EA%B0%90%EC%82%AC%EC%9D%98%EA%B2%AC%20%EB%93%B1,%EC%A0%81%EC%A0%95",
+            "excerpt": "- 감사의견 | 적정 | 적정",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당해·직전",
+          "value": "25,650,845,910 · 28,311,320,144",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 매출액 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,25%2C650%2C845%2C910",
+            "excerpt": "- 매출액 | 25,650,845,910 | 28,311,320,144",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "separateProfit",
+          "label": "별도 영업이익 당해·직전",
+          "value": "14,752,027,118 · 16,583,752,861",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 영업이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,14%2C752%2C027%2C118",
+            "excerpt": "- 영업이익 | 14,752,027,118 | 16,583,752,861",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "separatePretax",
+          "label": "별도 법인세차감전순이익 당해·직전",
+          "value": "17,029,076,111 · 13,431,776,337",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 법인세차감전순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,17%2C029%2C076%2C111",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 17,029,076,111 | 13,431,776,337",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[17]"
+          }
+        },
+        {
+          "key": "separateNetIncome",
+          "label": "별도 당기순이익 당해·직전",
+          "value": "14,180,576,883 · 11,798,248,796",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 당기순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,14%2C180%2C576%2C883",
+            "excerpt": "- 당기순이익 | 14,180,576,883 | 11,798,248,796",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[18]"
+          }
+        },
+        {
+          "key": "consolidatedUnit",
+          "label": "연결 손익 단위",
+          "value": "3. 연결 손익내용(원)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 손익 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EC%97%B0%EA%B2%B0%20%EC%86%90%EC%9D%B5%EB%82%B4%EC%9A%A9%28%EC%9B%90%29",
+            "excerpt": "3. 연결 손익내용(원)",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[13]"
+          }
+        },
+        {
+          "key": "consolidatedOpinion",
+          "label": "연결 감사의견 당해·직전",
+          "value": "적정 · 적정",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 감사의견 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=1.%20%EA%B0%90%EC%82%AC%EC%9D%98%EA%B2%AC%20%EB%93%B1,%EC%A0%81%EC%A0%95",
+            "excerpt": "가. 감사의견 | 적정 | 적정",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "consolidatedSales",
+          "label": "연결 매출액 당해·직전",
+          "value": "959,011,774,439 · 957,752,613,068",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 매출액 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,959%2C011%2C774%2C439",
+            "excerpt": "- 매출액 | 959,011,774,439 | 957,752,613,068",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[14]"
+          }
+        },
+        {
+          "key": "consolidatedProfit",
+          "label": "연결 영업이익 당해·직전",
+          "value": "58,281,283,833 · 35,486,435,048",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 영업이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,58%2C281%2C283%2C833",
+            "excerpt": "- 영업이익 | 58,281,283,833 | 35,486,435,048",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "consolidatedPretax",
+          "label": "연결 법인세차감전순이익 당해·직전",
+          "value": "65,142,747,885 · 40,378,477,841",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 법인세차감전순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,65%2C142%2C747%2C885",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 65,142,747,885 | 40,378,477,841",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "consolidatedNetIncome",
+          "label": "연결 당기순이익 당해·직전",
+          "value": "54,317,390,160 · 40,294,018,711",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 당기순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,54%2C317%2C390%2C160",
+            "excerpt": "- 당기순이익 | 54,317,390,160 | 40,294,018,711",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[17]"
+          }
+        },
+        {
+          "key": "approvalNotice",
+          "label": "주주총회 승인 절차 안내",
+          "value": "- 상기 재무제표는 한국채택국제회계기준(K-IFRS)을 적용하여 작성된 재무제표 입니다. - 동 공시로 2026년 2월 11일 '매출액또는손익구조30%(대규모법인은15%)이상변경' 공시의 정정을 갈음합니다. - 외부감사인이 감사 종료 후 당해법인에 제출하는 감사보고서상의 재무제표는 당해법인 주주총회의 승인 절차를 거쳐 확정된 재무제표가 아니므로 동 승인과정에서 변동될 수 있습니다",
+          "source": {
+            "label": "DART 종근당홀딩스 · 주주총회 승인 절차 안내",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%9D%98%20%EC%8A%B9%EC%9D%B8%20%EC%A0%88%EC%B0%A8",
+            "excerpt": "- 상기 재무제표는 한국채택국제회계기준(K-IFRS)을 적용하여 작성된 재무제표 입니다. - 동 공시로 2026년 2월 11일 '매출액또는손익구조30%(대규모법인은15%)이상변경' 공시의 정정을 갈음합니다. - 외부감사인이 감사 종료 후 당해법인에 제출하는 감사보고서상의 재무제표는 당해법인 주주총회의 승인 절차를 거쳐 확정된 재무제표가 아니므로 동 승인과정에서 변동될 수 있습니다",
+            "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[24]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260316800944",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "periodEnd": "2025-12-31",
+      "publishedOn": "2026-03-16",
+      "rows": [
+        {
+          "key": "annualStart",
+          "label": "당해·직전 사업연도 시작일",
+          "value": "2025-01-01 · 2024-01-01",
+          "source": {
+            "label": "DART 경보제약 · 당해·직전 사업연도 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%8B%9C%EC%9E%91%EC%9D%BC,2025%2D01%2D01",
+            "excerpt": "가. 결산기간 | 시작일 | 2025-01-01 | 2024-01-01",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "annualEnd",
+          "label": "당해·직전 사업연도 종료일",
+          "value": "2025-12-31 · 2024-12-31",
+          "source": {
+            "label": "DART 경보제약 · 당해·직전 사업연도 종료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A2%85%EB%A3%8C%EC%9D%BC,2025%2D12%2D31",
+            "excerpt": "종료일 | 2025-12-31 | 2024-12-31",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "auditConsolidation",
+          "label": "연결재무제표 제출대상 여부",
+          "value": "미해당",
+          "source": {
+            "label": "DART 경보제약 · 연결재무제표 제출대상 여부",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%97%B0%EA%B2%B0%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EC%A0%9C%EC%B6%9C%EB%8C%80%EC%83%81%20%ED%95%B4%EB%8B%B9%EC%97%AC%EB%B6%80",
+            "excerpt": "4. 연결재무제표 제출대상 해당여부 | 미해당",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[21]"
+          }
+        },
+        {
+          "key": "auditReceived",
+          "label": "감사보고서 수령일",
+          "value": "2026-03-16",
+          "source": {
+            "label": "DART 경보제약 · 감사보고서 수령일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B0%90%EC%82%AC%EB%B3%B4%EA%B3%A0%EC%84%9C%20%EC%88%98%EB%A0%B9%EC%9D%BC%EC%9E%90,2026%2D03%2D16",
+            "excerpt": "3. 감사보고서 수령일자 | 2026-03-16",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[20]"
+          }
+        },
+        {
+          "key": "separateUnit",
+          "label": "별도 손익 단위",
+          "value": "라. 손익내용(원)",
+          "source": {
+            "label": "DART 경보제약 · 별도 손익 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%9D%BC.%20%EC%86%90%EC%9D%B5%EB%82%B4%EC%9A%A9%28%EC%9B%90%29",
+            "excerpt": "라. 손익내용(원)",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[14]"
+          }
+        },
+        {
+          "key": "separateOpinion",
+          "label": "별도 감사의견 당해·직전",
+          "value": "적정 · 적정",
+          "source": {
+            "label": "DART 경보제약 · 별도 감사의견 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%82%98.%20%EA%B0%90%EC%82%AC%EC%9D%98%EA%B2%AC%20%EB%93%B1,%EC%A0%81%EC%A0%95",
+            "excerpt": "- 감사의견 | 적정 | 적정",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당해·직전",
+          "value": "264,104,056,811 · 238,556,125,924",
+          "source": {
+            "label": "DART 경보제약 · 별도 매출액 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%A7%A4%EC%B6%9C%EC%95%A1,264%2C104%2C056%2C811",
+            "excerpt": "- 매출액 | 264,104,056,811 | 238,556,125,924",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "separateProfit",
+          "label": "별도 영업이익 당해·직전",
+          "value": "3,518,577,342 · 10,453,728,086",
+          "source": {
+            "label": "DART 경보제약 · 별도 영업이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5,3%2C518%2C577%2C342",
+            "excerpt": "- 영업이익 | 3,518,577,342 | 10,453,728,086",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[16]"
+          }
+        },
+        {
+          "key": "separatePretax",
+          "label": "별도 법인세차감전순이익 당해·직전",
+          "value": "449,492,218 · 4,903,040,325",
+          "source": {
+            "label": "DART 경보제약 · 별도 법인세차감전순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EA%B3%84%EC%86%8D%EC%82%AC%EC%97%85%EC%9D%B4%EC%9D%B5,449%2C492%2C218",
+            "excerpt": "- 법인세비용차감전계속사업이익 | 449,492,218 | 4,903,040,325",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[17]"
+          }
+        },
+        {
+          "key": "separateNetIncome",
+          "label": "별도 당기순이익 당해·직전",
+          "value": "182,293,090 · 4,639,325,809",
+          "source": {
+            "label": "DART 경보제약 · 별도 당기순이익 당해·직전",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%2D%20%EB%8B%B9%EA%B8%B0%EC%88%9C%EC%9D%B4%EC%9D%B5,182%2C293%2C090",
+            "excerpt": "- 당기순이익 | 182,293,090 | 4,639,325,809",
+            "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[18]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260318001376",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "role": "business",
+      "title": "사업보고서",
+      "periodEnd": "2025-12-31",
+      "publishedOn": "2026-03-18",
+      "rows": [
+        {
+          "key": "consolidatedSales",
+          "label": "연결 매출액 당기·전기",
+          "value": "1,692,403,987,134 · 1,586,430,795,630",
+          "source": {
+            "label": "DART 종근당 · 연결 매출액 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=19&offset=425447&length=281851&dtd=dart4.xsd#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1,1%2C692%2C403%2C987%2C134",
+            "excerpt": "매출액 | 1,692,403,987,134 | 1,586,430,795,630 | 1,669,404,438,769",
+            "sha256": "44e1d09ecdd63d77afa7dd6993876876d935e7a549d0c6d0bd00f246f84b027a",
+            "xpath": "/html/body/table[4]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "consolidatedProfit",
+          "label": "연결 영업이익 당기·전기",
+          "value": "80,567,677,778 · 99,461,546,115",
+          "source": {
+            "label": "DART 종근당 · 연결 영업이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=19&offset=425447&length=281851&dtd=dart4.xsd#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,80%2C567%2C677%2C778",
+            "excerpt": "영업이익(손실) | 80,567,677,778 | 99,461,546,115 | 246,599,279,042",
+            "sha256": "44e1d09ecdd63d77afa7dd6993876876d935e7a549d0c6d0bd00f246f84b027a",
+            "xpath": "/html/body/table[4]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "consolidatedPretax",
+          "label": "연결 법인세차감전순이익 당기·전기",
+          "value": "81,652,391,479 · 102,008,907,604",
+          "source": {
+            "label": "DART 종근당 · 연결 법인세차감전순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=19&offset=425447&length=281851&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EC%88%9C%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,81%2C652%2C391%2C479",
+            "excerpt": "법인세비용차감전순이익(손실) | 81,652,391,479 | 102,008,907,604 | 241,597,848,040",
+            "sha256": "44e1d09ecdd63d77afa7dd6993876876d935e7a549d0c6d0bd00f246f84b027a",
+            "xpath": "/html/body/table[4]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "consolidatedNetIncome",
+          "label": "연결 당기순이익 당기·전기",
+          "value": "77,826,740,534 · 111,441,725,001",
+          "source": {
+            "label": "DART 종근당 · 연결 당기순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=19&offset=425447&length=281851&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9,77%2C826%2C740%2C534",
+            "excerpt": "당기순이익(손실) | 77,826,740,534 | 111,441,725,001 | 213,602,186,975",
+            "sha256": "44e1d09ecdd63d77afa7dd6993876876d935e7a549d0c6d0bd00f246f84b027a",
+            "xpath": "/html/body/table[4]/tbody/tr[14]"
+          }
+        },
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당기·전기",
+          "value": "1,681,192,200,410 · 1,559,344,112,891",
+          "source": {
+            "label": "DART 종근당 · 별도 매출액 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=61&offset=2896944&length=236545&dtd=dart4.xsd#:~:text=%EC%88%98%EC%9D%B5%28%EB%A7%A4%EC%B6%9C%EC%95%A1%29,1%2C681%2C192%2C200%2C410",
+            "excerpt": "수익(매출액) | 1,681,192,200,410 | 1,559,344,112,891 | 1,649,640,907,059",
+            "sha256": "5ae804d3b12a67c10d5e2dcfe918f17b538bf2140ccc511445e202db7d52e098",
+            "xpath": "/html/body/table[4]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "separateProfit",
+          "label": "별도 영업이익 당기·전기",
+          "value": "80,107,683,235 · 88,118,081,677",
+          "source": {
+            "label": "DART 종근당 · 별도 영업이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=61&offset=2896944&length=236545&dtd=dart4.xsd#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,80%2C107%2C683%2C235",
+            "excerpt": "영업이익(손실) | 80,107,683,235 | 88,118,081,677 | 240,784,841,511",
+            "sha256": "5ae804d3b12a67c10d5e2dcfe918f17b538bf2140ccc511445e202db7d52e098",
+            "xpath": "/html/body/table[4]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "separatePretax",
+          "label": "별도 법인세차감전순이익 당기·전기",
+          "value": "90,424,422,605 · 95,928,062,301",
+          "source": {
+            "label": "DART 종근당 · 별도 법인세차감전순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=61&offset=2896944&length=236545&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EC%88%9C%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,90%2C424%2C422%2C605",
+            "excerpt": "법인세비용차감전순이익(손실) | 90,424,422,605 | 95,928,062,301 | 236,701,492,411",
+            "sha256": "5ae804d3b12a67c10d5e2dcfe918f17b538bf2140ccc511445e202db7d52e098",
+            "xpath": "/html/body/table[4]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "separateNetIncome",
+          "label": "별도 당기순이익 당기·전기",
+          "value": "86,807,377,128 · 107,702,278,735",
+          "source": {
+            "label": "DART 종근당 · 별도 당기순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=61&offset=2896944&length=236545&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9,86%2C807%2C377%2C128",
+            "excerpt": "당기순이익(손실) | 86,807,377,128 | 107,702,278,735 | 208,856,496,757",
+            "sha256": "5ae804d3b12a67c10d5e2dcfe918f17b538bf2140ccc511445e202db7d52e098",
+            "xpath": "/html/body/table[4]/tbody/tr[14]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260318001530",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "role": "business",
+      "title": "사업보고서",
+      "periodEnd": "2025-12-31",
+      "publishedOn": "2026-03-18",
+      "rows": [
+        {
+          "key": "consolidatedSales",
+          "label": "연결 매출액 당기·전기",
+          "value": "959,011,774,439 · 957,752,613,068",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 매출액 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=19&offset=971075&length=303689&dtd=dart4.xsd#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1%20%28%EC%A3%BC24%2C33%2C34%29,959%2C011%2C774%2C439",
+            "excerpt": "매출액 (주24,33,34) | 959,011,774,439 | 957,752,613,068 | 879,780,769,949",
+            "sha256": "0d58a2451ea4fb9aec706ec562e76aad17c580e73b514d0270bee17fc8104291",
+            "xpath": "/html/body/table[4]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "consolidatedProfit",
+          "label": "연결 영업이익 당기·전기",
+          "value": "58,281,283,833 · 35,486,435,048",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 영업이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=19&offset=971075&length=303689&dtd=dart4.xsd#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5%20%28%EC%A3%BC34%29,58%2C281%2C283%2C833",
+            "excerpt": "영업이익 (주34) | 58,281,283,833 | 35,486,435,048 | 17,005,266,704",
+            "sha256": "0d58a2451ea4fb9aec706ec562e76aad17c580e73b514d0270bee17fc8104291",
+            "xpath": "/html/body/table[4]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "consolidatedPretax",
+          "label": "연결 법인세차감전순이익 당기·전기",
+          "value": "65,142,747,885 · 40,378,477,841",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 법인세차감전순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=19&offset=971075&length=303689&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EC%88%9C%EC%9D%B4%EC%9D%B5,65%2C142%2C747%2C885",
+            "excerpt": "법인세비용차감전순이익 | 65,142,747,885 | 40,378,477,841 | 43,705,670,208",
+            "sha256": "0d58a2451ea4fb9aec706ec562e76aad17c580e73b514d0270bee17fc8104291",
+            "xpath": "/html/body/table[4]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "consolidatedNetIncome",
+          "label": "연결 당기순이익 당기·전기",
+          "value": "54,317,390,160 · 40,294,018,711",
+          "source": {
+            "label": "DART 종근당홀딩스 · 연결 당기순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=19&offset=971075&length=303689&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%20%28%EC%A3%BC28%29,54%2C317%2C390%2C160",
+            "excerpt": "당기순이익 (주34) | 54,317,390,160 | 40,294,018,711 | 40,575,422,161",
+            "sha256": "0d58a2451ea4fb9aec706ec562e76aad17c580e73b514d0270bee17fc8104291",
+            "xpath": "/html/body/table[4]/tbody/tr[13]"
+          }
+        },
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당기·전기",
+          "value": "25,650,845,910 · 28,311,320,144",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 매출액 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=64&offset=3217530&length=182127&dtd=dart4.xsd#:~:text=%EC%98%81%EC%97%85%EC%88%98%EC%9D%B5%20%28%EC%A3%BC22%2C32%29,25%2C650%2C845%2C910",
+            "excerpt": "영업수익 (주22,32) | 25,650,845,910 | 28,311,320,144 | 25,550,344,121",
+            "sha256": "62911c28faef39a44ab4980daee7a6549bcfc62a819a04eac88dbab487b30866",
+            "xpath": "/html/body/table[4]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "separateProfit",
+          "label": "별도 영업이익 당기·전기",
+          "value": "14,752,027,118 · 16,583,752,861",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 영업이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=64&offset=3217530&length=182127&dtd=dart4.xsd#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,14%2C752%2C027%2C118",
+            "excerpt": "영업이익(손실) | 14,752,027,118 | 16,583,752,861 | 15,437,779,762",
+            "sha256": "62911c28faef39a44ab4980daee7a6549bcfc62a819a04eac88dbab487b30866",
+            "xpath": "/html/body/table[4]/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "separatePretax",
+          "label": "별도 법인세차감전순이익 당기·전기",
+          "value": "17,029,076,111 · 13,431,776,337",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 법인세차감전순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=64&offset=3217530&length=182127&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EC%88%9C%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,17%2C029%2C076%2C111",
+            "excerpt": "법인세비용차감전순이익(손실) | 17,029,076,111 | 13,431,776,337 | 12,875,524,445",
+            "sha256": "62911c28faef39a44ab4980daee7a6549bcfc62a819a04eac88dbab487b30866",
+            "xpath": "/html/body/table[4]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "separateNetIncome",
+          "label": "별도 당기순이익 당기·전기",
+          "value": "14,180,576,883 · 11,798,248,796",
+          "source": {
+            "label": "DART 종근당홀딩스 · 별도 당기순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=64&offset=3217530&length=182127&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%28%EC%88%98%EC%9D%B5%29%20%28%EC%A3%BC26%29,14%2C180%2C576%2C883",
+            "excerpt": "당기순이익(손실) | 14,180,576,883 | 11,798,248,796 | 10,971,978,659",
+            "sha256": "62911c28faef39a44ab4980daee7a6549bcfc62a819a04eac88dbab487b30866",
+            "xpath": "/html/body/table[4]/tbody/tr[10]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260318001475",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "role": "business",
+      "title": "사업보고서",
+      "periodEnd": "2025-12-31",
+      "publishedOn": "2026-03-18",
+      "rows": [
+        {
+          "key": "separateSales",
+          "label": "별도 매출액 당기·전기",
+          "value": "264,104,056,811 · 238,556,125,924",
+          "source": {
+            "label": "DART 경보제약 · 별도 매출액 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=21&offset=322482&length=153302&dtd=dart4.xsd#:~:text=%EB%A7%A4%EC%B6%9C%EC%95%A1%20%28%EC%A3%BC36%29,264%2C104%2C056%2C811",
+            "excerpt": "매출액 (주36) | 264,104,056,811 | 238,556,125,924 | 216,357,481,796",
+            "sha256": "126607afa731703c94a6cfc73f2ccfec3d9316ae89f8efd5950a28036681efe3",
+            "xpath": "/html/body/table[4]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "separateProfit",
+          "label": "별도 영업이익 당기·전기",
+          "value": "3,518,577,342 · 10,453,728,086",
+          "source": {
+            "label": "DART 경보제약 · 별도 영업이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=21&offset=322482&length=153302&dtd=dart4.xsd#:~:text=%EC%98%81%EC%97%85%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,3%2C518%2C577%2C342",
+            "excerpt": "영업이익(손실) | 3,518,577,342 | 10,453,728,086 | 5,544,771,906",
+            "sha256": "126607afa731703c94a6cfc73f2ccfec3d9316ae89f8efd5950a28036681efe3",
+            "xpath": "/html/body/table[4]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "separatePretax",
+          "label": "별도 법인세차감전순이익 당기·전기",
+          "value": "449,492,218 · 4,903,040,325",
+          "source": {
+            "label": "DART 경보제약 · 별도 법인세차감전순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=21&offset=322482&length=153302&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%EC%B0%A8%EA%B0%90%EC%A0%84%EC%88%9C%EC%9D%B4%EC%9D%B5%28%EC%86%90%EC%8B%A4%29,449%2C492%2C218",
+            "excerpt": "법인세비용차감전순이익(손실) | 449,492,218 | 4,903,040,325 | 2,171,924,324",
+            "sha256": "126607afa731703c94a6cfc73f2ccfec3d9316ae89f8efd5950a28036681efe3",
+            "xpath": "/html/body/table[4]/tbody/tr[12]"
+          }
+        },
+        {
+          "key": "separateNetIncome",
+          "label": "별도 당기순이익 당기·전기",
+          "value": "182,293,090 · 4,639,325,809",
+          "source": {
+            "label": "DART 경보제약 · 별도 당기순이익 당기·전기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=21&offset=322482&length=153302&dtd=dart4.xsd#:~:text=%EB%B2%95%EC%9D%B8%EC%84%B8%EB%B9%84%EC%9A%A9%28%EC%88%98%EC%9D%B5%29%20%28%EC%A3%BC28%29,182%2C293%2C090",
+            "excerpt": "당기순이익(손실) | 182,293,090 | 4,639,325,809 | 2,974,400,463",
+            "sha256": "126607afa731703c94a6cfc73f2ccfec3d9316ae89f8efd5950a28036681efe3",
+            "xpath": "/html/body/table[4]/tbody/tr[14]"
+          }
+        }
+      ]
     }
   ]
 }

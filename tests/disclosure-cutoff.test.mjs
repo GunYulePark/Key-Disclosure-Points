@@ -8,14 +8,14 @@ import snapshot from "../src/snapshot.json" with {type: "json"};
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {compareAnnualAmounts} from "../src/filing-financial-comparison"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
   buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody,
-  ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, attachmentRecords} = await import(
+  ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, compareAnnualAmounts, attachmentRecords} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -23,6 +23,12 @@ const question = "종근당홀딩스 2026년 반기보고서의 자기주식보�
 const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입니다. " + question);
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
+
+test("annual financial comparisons preserve sign and distinguish rounding from a difference in filed values", () => {
+  assert.deepEqual(compareAnnualAmounts("(2)", "(1,500)"), {sameAtThousandWon:true, displayedDifferenceWon:500n});
+  assert.deepEqual(compareAnnualAmounts("2", "1,499"), {sameAtThousandWon:false, displayedDifferenceWon:-501n});
+  assert.equal(compareAnnualAmounts("미확인", "1,500"), undefined);
+});
 
 test("an ambiguous provisional quarter asks for the report period without citing a different quarter", () => {
   const query = chatQuery("2026-10-31 기준 경보제약 분기 잠정실적에서 순이익이 얼마야?", "all");

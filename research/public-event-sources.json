@@ -1252,6 +1252,130 @@
           "annualResultTable": true
         }
       ]
+    },
+    {
+      "receipt": "20260316801566",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "titleIncludes": [
+        "감사보고서제출"
+      ],
+      "periodEnd": "2025-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316801566&dcmNo=11127064&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "3f198bd462e9e59288b6486156e7e27dcdd7d8723689a106dd31afa829bdf0e8",
+          "auditedFinancialTable": "notice"
+        }
+      ]
+    },
+    {
+      "receipt": "20260316802455",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "titleIncludes": [
+        "감사보고서제출"
+      ],
+      "periodEnd": "2025-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316802455&dcmNo=11129448&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "33bb4a5c7edefff6c1b646205b4b19c7f314569a18d8406ffac16fa777ef268d",
+          "auditedFinancialTable": "notice"
+        }
+      ]
+    },
+    {
+      "receipt": "20260316800944",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "titleIncludes": [
+        "감사보고서제출"
+      ],
+      "periodEnd": "2025-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260316800944&dcmNo=11125373&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "d5ef2f990fa0ae2f962b0bc12db946435690473595dd96898c7995ef1b514f2c",
+          "auditedFinancialTable": "notice"
+        }
+      ]
+    },
+    {
+      "receipt": "20260318001376",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "role": "business",
+      "title": "사업보고서",
+      "titleIncludes": [
+        "사업보고서"
+      ],
+      "periodEnd": "2025-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=19&offset=425447&length=281851&dtd=dart4.xsd",
+          "sha256": "44e1d09ecdd63d77afa7dd6993876876d935e7a549d0c6d0bd00f246f84b027a",
+          "auditedFinancialTable": "consolidated"
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=61&offset=2896944&length=236545&dtd=dart4.xsd",
+          "sha256": "5ae804d3b12a67c10d5e2dcfe918f17b538bf2140ccc511445e202db7d52e098",
+          "auditedFinancialTable": "separate"
+        }
+      ]
+    },
+    {
+      "receipt": "20260318001530",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "role": "business",
+      "title": "사업보고서",
+      "titleIncludes": [
+        "사업보고서"
+      ],
+      "periodEnd": "2025-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=19&offset=971075&length=303689&dtd=dart4.xsd",
+          "sha256": "0d58a2451ea4fb9aec706ec562e76aad17c580e73b514d0270bee17fc8104291",
+          "auditedFinancialTable": "consolidated"
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=64&offset=3217530&length=182127&dtd=dart4.xsd",
+          "sha256": "62911c28faef39a44ab4980daee7a6549bcfc62a819a04eac88dbab487b30866",
+          "auditedFinancialTable": "separate"
+        }
+      ]
+    },
+    {
+      "receipt": "20260318001475",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "role": "business",
+      "title": "사업보고서",
+      "titleIncludes": [
+        "사업보고서"
+      ],
+      "periodEnd": "2025-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=21&offset=322482&length=153302&dtd=dart4.xsd",
+          "sha256": "126607afa731703c94a6cfc73f2ccfec3d9316ae89f8efd5950a28036681efe3",
+          "auditedFinancialTable": "separate"
+        }
+      ]
     }
   ]
 }

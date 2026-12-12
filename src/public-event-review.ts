@@ -1,6 +1,7 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventLookup, publicEventTopics} from "./public-event-query.mjs";
+import {annualAuditDetails} from "./annual-audit-review";
 
 export {publicEventLookup} from "./public-event-query.mjs";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
@@ -67,13 +68,15 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
 }
 
 export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], receipts: string[], asOf: string) {
-  const {state, filings, requestedBasis, basisMismatches = [], supplementary = []} = eventFilingScope(lookup, companies, receipts, asOf);
+  const selection = eventFilingScope(lookup, companies, receipts, asOf);
+  const {state, filings, requestedBasis, basisMismatches = [], supplementary = []} = selection;
   if (state === "no_evidence") return {title:"미확인 · 지정 범위의 원문",details:[{label:"제출회사·접수·조회일",
     text:"이 범위에서 요청한 항목을 확인할 수 있는 공시 원문 행이 없습니다."}]};
   if (state === "ambiguous_period") return {title:"보고기간 확인 · 분기 영업 잠정실적",details:[
     {label:"조회할 보고기간",text:"질문에 연도와 분기 또는 접수번호를 넣어 주세요."},
     ...filings.map(filing => ({label:`${disclosureCompanyNames[filing.issuer as ChatCompany]} · ${filing.periodEnd}`,
       text:`${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`}))]};
+  if (lookup.annualMode) return annualAuditDetails(lookup, selection, companies, receipts);
 
   const details: ChatDetail[] = basisMismatches.flatMap(filing => {
     const company = disclosureCompanyNames[filing.issuer as ChatCompany];

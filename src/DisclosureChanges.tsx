@@ -8,6 +8,7 @@ import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
 import AgmVoteReview from "./AgmVoteReview";
 import CompensationReview from "./CompensationReview";
+import KyongboAnnualAuditCase from "./KyongboAnnualAuditCase";
 import {ckdTreasuryCorrectionVersions, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import {charterEvidence} from "./agm-charter";
@@ -225,7 +226,10 @@ export default function DisclosureChanges() {
         </ol>
       </section>}
 
-      {selected.comparison ? <>
+      {selected.id === "kb-annual-audit" ? <>
+        <KyongboAnnualAuditCase/>
+        <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>
+      </> : selected.comparison ? <>
         <FilingChangeTable comparison={selected.comparison}/>
         <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>
       </> : stepCards}
