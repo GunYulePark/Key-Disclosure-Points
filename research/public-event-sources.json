@@ -36,6 +36,26 @@
               "토지 취득 94,885백만"
             ]
           }
+        },
+        "dartPair": {
+          "receipt": "20251114001538",
+          "titleIncludes": [
+            "분기보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251114001538&dcmNo=10880856&eleId=12&offset=132748&length=48636&dtd=dart4.xsd",
+              "sha256": "7e34776294cc0ce90931c0a3570326e168c9e68dc547a9326380de23ae120754",
+              "fields": {
+                "completion": {
+                  "xpath": "/html/body/p[26]"
+                },
+                "roundedLandAmount": {
+                  "xpath": "/html/body/p[25]"
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -127,6 +147,41 @@
               "연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임."
             ]
           }
+        },
+        "dartPair": {
+          "receipt": "20221025800193",
+          "titleIncludes": [
+            "단일판매ㆍ공급계약체결"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+              "fields": {
+                "signedAmount": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "party": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[7]"
+                },
+                "termStart": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                },
+                "termEnd": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[11]"
+                },
+                "signedOn": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[13]"
+                },
+                "initialFx": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[17]"
+                },
+                "orderCondition": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[17]"
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -226,6 +281,44 @@
               "연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임."
             ]
           }
+        },
+        "dartPair": {
+          "receipt": "20221025800196",
+          "titleIncludes": [
+            "단일판매ㆍ공급계약체결"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+                },
+                "signedAmount": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "party": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[7]"
+                },
+                "termStart": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                },
+                "termEnd": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[11]"
+                },
+                "signedOn": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[13]"
+                },
+                "initialFx": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[17]"
+                },
+                "orderCondition": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[17]"
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -303,6 +396,61 @@
             ],
             "navigationXPath": "/html/body/table[19]/tbody/tr[3]"
           }
+        },
+        "dartPair": {
+          "receipt": "20260619000632",
+          "titleIncludes": [
+            "증권신고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260619000632&dcmNo=11440628&eleId=1&offset=997&length=4324&dtd=dart4.xsd",
+              "sha256": "5b9c06f14b86b810405c35cea0baff0e84b9f7ed8bd81bab7ace596aa9070494",
+              "fields": {
+                "offerTotal": {
+                  "xpath": "/html/body/table[3]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260619000632&dcmNo=11440628&eleId=5&offset=29256&length=45279&dtd=dart4.xsd",
+              "sha256": "bac3266e9d8159302d0073d9498c1da8c2e677fab3bee2cf7ecca102141ccb87",
+              "fields": {
+                "amount41": {
+                  "xpath": "/html/body/table[2]/tbody/tr[2]",
+                  "anchor": [
+                    "4-1",
+                    "30,000,000,000"
+                  ],
+                  "prefix": "회차 :"
+                },
+                "pendingCoupon41": {
+                  "xpath": "/html/body/table[2]/tbody/tr[3]",
+                  "anchor": [
+                    "4-1",
+                    "이자율"
+                  ],
+                  "prefix": "회차 :"
+                },
+                "amount42": {
+                  "xpath": "/html/body/table[15]/tbody/tr[2]",
+                  "anchor": [
+                    "4-2",
+                    "30,000,000,000"
+                  ],
+                  "prefix": "회차 :"
+                },
+                "pendingCoupon42": {
+                  "xpath": "/html/body/table[15]/tbody/tr[3]",
+                  "anchor": [
+                    "4-2",
+                    "이자율"
+                  ],
+                  "prefix": "회차 :"
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -349,6 +497,26 @@
               2
             ]
           }
+        },
+        "dartPair": {
+          "receipt": "20260625000581",
+          "titleIncludes": [
+            "증권신고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000581&dcmNo=11448021&eleId=1&offset=1054&length=283695&dtd=dart4.xsd",
+              "sha256": "c07773decb62dd316f346b56b5ccb7bc93797c9ccf756931d05c3ccb0fa2790b",
+              "fields": {
+                "revisedTotal": {
+                  "xpath": "/html/body/table[7]/tbody/tr[2]"
+                },
+                "offerRevisionReason": {
+                  "xpath": "/html/body/table[7]/tbody/tr[2]"
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -426,6 +594,35 @@
               3
             ]
           }
+        },
+        "dartPair": {
+          "receipt": "20260625000593",
+          "titleIncludes": [
+            "증권신고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000593&dcmNo=11448067&eleId=1&offset=861&length=283365&dtd=dart4.xsd",
+              "sha256": "aa82683c16bc15598723eb2f9868c90b63aa2dba05dd601160fff4fa40483468",
+              "fields": {
+                "stageReason": {
+                  "xpath": "/html/body/p[11]"
+                },
+                "amount41": {
+                  "xpath": "/html/body/p[10]"
+                },
+                "pendingCoupon41": {
+                  "xpath": "/html/body/table[32]/tbody/tr[3]"
+                },
+                "amount42": {
+                  "xpath": "/html/body/p[10]"
+                },
+                "pendingCoupon42": {
+                  "xpath": "/html/body/table[45]/tbody/tr[3]"
+                }
+              }
+            }
+          ]
         }
       }
     },

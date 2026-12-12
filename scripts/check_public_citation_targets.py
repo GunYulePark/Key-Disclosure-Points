@@ -125,6 +125,12 @@ def candidates_for(blocks, decoded):
                     break
 
 
+def source_blocks(root):
+    nodes = root.xpath('//tr[not(.//tr)]|//tr[.//tr]/td[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
+    tree = root.getroottree()
+    return [(tree.getpath(node), block_text(node)) for node in nodes]
+
+
 def source_tree(path, digest, documents):
     key = path, digest
     if key not in documents:
@@ -132,8 +138,7 @@ def source_tree(path, digest, documents):
         if sha256(raw).hexdigest() != digest:
             raise ValueError(f"citation_original_changed: {path.name}")
         root = parse_html(raw)
-        blocks = root.xpath('//tr[not(.//tr)]|//tr[.//tr]/td[not(.//tr)]|//p[not(ancestor::head)]|//h1|//h2|//h3|//h4')
-        documents[key] = root, [(root.getroottree().getpath(node), block_text(node)) for node in blocks]
+        documents[key] = root, source_blocks(root)
     return documents[key]
 
 

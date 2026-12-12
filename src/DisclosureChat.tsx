@@ -267,7 +267,7 @@ function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryCo
 }
 
 function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; verifiedDartRows?: boolean}) {
-  return details.map(detail => <div key={detail.label}>
+  return details.map(detail => <div key={`${detail.label}:${detail.source?.url ?? detail.text}`}>
     <p><strong>{detail.label}</strong> · {detail.text}</p>
     {detail.source && <div className="chat-sources">
       <SourceLink href={detail.source.url} excerpt={detail.source.excerpt}

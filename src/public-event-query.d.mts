@@ -9,6 +9,8 @@ type Lookup = {topic:Topic; text:string; contractLifecycle?:boolean; annualRepla
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
 export function publicEventKindReceipt(receipt:string): (typeof kindSources.filings)[number] | undefined;
+export function publicEventPairedDart(receipt:string): Filing | undefined;
+export function usesPairedDartReceipt(filing:{receipt:string;dartReceipt?:string}, receipts:string[]): boolean;
 export function resolvePublicEventReceipts(receipts:string[]): string[];
 export function isPublicEventAmendment(receipt:string): boolean;
 export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;

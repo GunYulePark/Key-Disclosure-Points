@@ -1,9 +1,9 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForAnnualNoticePeriod, asksForPreliminaryTax, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
-  publicEventLookup, publicEventTopics, resolvePublicEventReceipts} from "./public-event-query.mjs";
+  publicEventLookup, publicEventTopics, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
-import {publicEventKindSource} from "./public-event-sources";
+import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 
 export {publicEventLookup} from "./public-event-query.mjs";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
@@ -144,16 +144,20 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   for (const filing of filings) {
     const issuer = disclosureCompanyNames[filing.issuer as ChatCompany];
     const subject = disclosureCompanyNames[filing.subject as ChatCompany];
-    const publication = filing.primaryAuthority === "KIND" ? `${filing.publishedOn} ${filing.publishedAt} 공개 · KIND 접수번호 ${filing.receipt}`
+    const showDart = usesPairedDartReceipt(filing,receipts);
+    const publication = showDart ? `${filing.publishedOn} 공개 · DART 접수번호 ${filing.dartReceipt} · 대응 KIND ${filing.receipt}`
+      : filing.primaryAuthority === "KIND" ? `${filing.publishedOn} ${filing.publishedAt} 공개 · KIND 접수번호 ${filing.receipt}`
       : `${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`;
     details.push({label:`${issuer} · ${filing.title}`, text:publication + " · " +
       (issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`)});
     details.push(...aliasDetails(filing));
     for (const row of eventAnswerRows(filing,lookup)) {
       const kind = publicEventKindSource(filing,row);
+      const dart = publicEventDartSource(row);
       const useKind = kind && aliases.some(mirror => mirror.dartReceipt === filing.receipt);
       details.push({label:filings.length > 1 ? `${issuer} · ${row.label}` : row.label,text:displayValue(filing,row),
-        source:useKind ? kind : row.source,alternative:useKind ? row.source : kind});
+        source:useKind ? kind : showDart ? dart : row.source,
+        alternative:useKind || showDart ? row.source : dart ?? kind});
     }
     if (filing.periodReference && asksForAnnualNoticePeriod(lookup.text)) {
       details.push({label:`${issuer} · 공시 본문의 사업연도`,text:"이 표에는 당해·직전 사업연도만 적혀 있습니다. 원문에서 사업연도 시작일과 종료일은 미확인입니다."});
@@ -168,7 +172,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   for (const company of companies.filter(company => !checked.some(filing => filing.issuer === company || includesSubject && filing.subject === company))) {
     details.push({label:`${disclosureCompanyNames[company]}의 원문`,text:"지정 범위에서 제출본의 근거는 미확인입니다."});
   }
-  for (const receipt of receipts.filter(receipt => !checked.some(filing => filing.receipt === (publicEventKindReceipt(receipt)?.dartReceipt ?? receipt)))) {
+  for (const receipt of receipts.filter(receipt => !checked.some(filing => resolvePublicEventReceipts([receipt]).includes(filing.receipt)))) {
     details.push({label:`접수 ${receipt}의 원문`,text:"지정 범위에서 해당 접수의 근거는 미확인입니다."});
   }
   if (filings.length) details.push(...followUp(lookup, filings));

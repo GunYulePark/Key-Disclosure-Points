@@ -33,6 +33,7 @@ export const publicEventTopics = {
 };
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
+const pairedDart = new Map(catalog.filings.filter(filing => filing.dartReceipt).map(filing => [filing.dartReceipt,filing]));
 const kindByReceipt = new Map(kindSources.filings.flatMap(mirror => {
   const filing = byReceipt.get(mirror.dartReceipt);
   return filing?.issuer === mirror.company && filing.publishedOn === mirror.publishedOn &&
@@ -43,7 +44,11 @@ const kindByReceipt = new Map(kindSources.filings.flatMap(mirror => {
     ? [[mirror.kindReceipt,mirror]] : [];
 }));
 export const publicEventKindReceipt = receipt => byReceipt.has(receipt) ? undefined : kindByReceipt.get(receipt);
-export const resolvePublicEventReceipts = receipts => [...new Set(receipts.map(receipt => publicEventKindReceipt(receipt)?.dartReceipt ?? receipt))];
+export const publicEventPairedDart = receipt => pairedDart.get(receipt);
+export const resolvePublicEventReceipts = receipts => [...new Set(receipts.map(receipt =>
+  publicEventKindReceipt(receipt)?.dartReceipt ?? publicEventPairedDart(receipt)?.receipt ?? receipt))];
+export const usesPairedDartReceipt = (filing, receipts) => Boolean(filing.dartReceipt &&
+  receipts.find(receipt => receipt === filing.receipt || receipt === filing.dartReceipt) === filing.dartReceipt);
 export const isPublicEventAmendment = receipt => byReceipt.get(receipt)?.edition === 'amended';
 const quarterEnds = {'1분기':'03-31','2분기':'06-30','3분기':'09-30','4분기':'12-31',
   '반기':'06-30','상반기':'06-30','사업보고서':'12-31','연간':'12-31','결산':'12-31'};

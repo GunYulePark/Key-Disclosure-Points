@@ -122,8 +122,9 @@ export function FilingCandidateList({list, location, revisions = []}: {
         publicEventKindCandidateSource(row.receipt,row.company,row.publishedOn,row.publishedAt);
       const evidence = annual ?? event;
       const kindOriginal = event?.primaryAuthority === "KIND";
-      const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : (match?.original.kindUrl ?? evidence?.alternative?.url ??
-        (kindOriginal && evidence ? evidence.url : `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`));
+      const kindUrl = match?.original.kindUrl ?? (kindOriginal ? evidence?.url : evidence?.alternative?.url);
+      const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : kindUrl ??
+        `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`;
       return <li key={row.receipt}>
         <a href={url} target="_blank" rel="noreferrer">{row.title}</a>
         <span>{revisionCompanyNames[row.company]} · <time dateTime={row.publishedAt ? `${row.publishedOn}T${row.publishedAt}+09:00` : row.publishedOn}>
@@ -133,7 +134,7 @@ export function FilingCandidateList({list, location, revisions = []}: {
         {evidence && <EvidenceToggle label={evidence.label} preview={{title:evidence.label, location:evidence.location,
           verifiedDartRow:!kindOriginal, verifiedKindRow:kindOriginal,
           note:{label:"원문 발췌",text:evidence.excerpt},links:[{label:`${kindOriginal ? "KIND" : "DART"} 원문 행 열기`,url:evidence.url},
-            ...(evidence.alternative ? [{label:"KIND 같은 공시의 원문 행 열기",url:evidence.alternative.url}] : [])]}}/>}
+            ...(evidence.alternative ? [{label:`${kindOriginal ? "DART" : "KIND"} 같은 공시의 원문 행 열기`,url:evidence.alternative.url}] : [])]}}/>}
         {event?.caseLink && <a href={event.caseLink.href + (event.caseLink.timeline && location.asOf ? `?asOf=${location.asOf}` : "")}>
           {event.caseLink.label}</a>}
         {!reviewed && !evidence && <span>{row.category === "correction" ? "DART 정정 검토 연결 대기" : "원문 행 대조 대기"}</span>}

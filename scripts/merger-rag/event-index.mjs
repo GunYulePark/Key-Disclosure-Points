@@ -6,7 +6,7 @@ import catalog from '../../src/public-disclosure-events.json' with {type:'json'}
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
-import {annualComparisonBasis, eventFilingScope, publicEventLookup} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, eventFilingScope, publicEventLookup, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
@@ -39,16 +39,29 @@ function indexCorpus() {
   return {schemaVersion:1, checkedThrough:catalog.checkedThrough, chunks:catalog.filings.flatMap(filing => filing.rows.map(row => {
     const source = new URL(row.source.url);
     source.hash = '';
+    const dart = row.dartSource;
+    const dartSource = dart && new URL(dart.url);
+    if (dartSource) dartSource.hash = '';
     return {id:filing.receipt + ':' + row.key, receipt:filing.receipt, company:disclosureCompanyNames[filing.issuer],
       stockCode:disclosureStockCodes[filing.issuer], subject:disclosureCompanyNames[filing.subject], subjectStockCode:disclosureStockCodes[filing.subject],
       title:filing.title, report:row.label, field:row.key, filingRole:filing.role ?? filing.topic,
       periodEnd:filing.periodEnd ?? null, publishedOn:filing.publishedOn, url:source.href,
       text:row.source.excerpt, retrievalContext:filingContext(filing,row), sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
       ...(filing.primaryAuthority && {authority:filing.primaryAuthority,publishedAt:filing.publishedAt}),
+      ...(dart && {dartReceipt:filing.dartReceipt,dartAlternative:{receipt:filing.dartReceipt,authority:'DART',url:dartSource.href,
+        text:dart.excerpt,sha256:dart.sha256,locations:[{xpath:dart.xpath}],
+        verifiedRows:[{field:row.key,label:row.label,xpath:dart.xpath,url:dart.url}]}}),
       ...(row.table && {table:row.table}),
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url,
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }))};
+}
+
+function passageForReceipt(chunk, receipts) {
+  const {dartAlternative, dartReceipt, ...passage} = chunk;
+  if (!dartAlternative || !usesPairedDartReceipt({receipt:chunk.receipt,dartReceipt},receipts)) return passage;
+  const {publishedAt, ...common} = passage;
+  return {...common,...dartAlternative};
 }
 
 const referenceCorpus = indexCorpus();
@@ -106,7 +119,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const chosen = planned.slice(0,Math.min(requiredCount,candidateLimit));
     const selected = new Set(chosen.map(candidate => candidate.id));
     const ordered = [...chosen,...methods.hybrid.filter(candidate => !selected.has(candidate.id))].slice(0,candidateLimit);
-    const passages = ordered.map(({id,score},index) => ({...byId.get(id),score,rank:index+1,selected:selected.has(id)}));
+    const passages = ordered.map(({id,score},index) => ({...passageForReceipt(byId.get(id),scope.receipts),score,rank:index+1,selected:selected.has(id)}));
     const unavailable = [...plan.unavailable,...(requiredCount > candidateLimit ? ['too_many_fields'] : []),
       ...(basisMismatches.length ? ['statement_basis'] : [])];
     return {...summary,state:selected.size ? 'evidence' : 'no_verified_fact',eligibleCount:eligible.length,

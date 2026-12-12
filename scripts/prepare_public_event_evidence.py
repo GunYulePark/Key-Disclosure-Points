@@ -13,7 +13,7 @@ from time import monotonic, sleep
 from urllib.parse import parse_qs, quote, urlsplit
 
 from audited_financial_rows import audited_notice_fields, business_equity_fields, business_income_fields, business_note_fields, field_spec
-from check_public_citation_targets import audit, canonical, source_tree
+from check_public_citation_targets import audit, canonical, locator_state, source_blocks, source_tree
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, CollectionError, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
@@ -427,7 +427,50 @@ def verify_contract_reference(root, filing):
         raise ValueError("event_contract_reference_unverified")
 
 
-def kind_event_filing(filing, cache, published, listing, refresh, restore):
+def verify_dart_pair(pair, filing, kind_root, read_original):
+    receipt = pair["receipt"]
+    if not re.fullmatch(r"[0-9]{14}", receipt) or receipt[:8] != filing["receipt"][:8]:
+        raise ValueError("event_dart_pair_receipt_invalid")
+    company = COMPANIES[filing["issuer"]][0]
+    main, _ = read_original(receipt + "-main.html", DART + "/dsaf001/main.do?rcpNo=" + receipt, receipt)
+    title = parse_html(main).xpath("normalize-space(//title)")
+    if (not title.startswith(company + "/") or not pair["titleIncludes"] or
+            not all(canonical(term) in canonical(title) for term in pair["titleIncludes"])):
+        raise ValueError("event_dart_pair_title_invalid")
+    lineage = {viewer_url(item) for item in nodes(decode(main)) if item["rcpNo"] == receipt}
+    lineage.update(content_sources(decode(main), receipt, ""))
+    references = {}
+    for section in pair["documents"]:
+        url, digest = section["url"], section["sha256"]
+        if url not in lineage or not re.fullmatch(r"[a-f0-9]{64}", digest):
+            raise ValueError("event_dart_pair_section_invalid")
+        raw, _ = read_original(digest + ".html",url,receipt)
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError("event_dart_pair_original_changed")
+        root = parse_html(raw)
+        blocks = source_blocks(root)
+        for key, locator in section["fields"].items():
+            if key in references:
+                raise ValueError("event_dart_pair_duplicate_field")
+            field = filing["kind"]["fields"][key]
+            original = kind_root.xpath(field["xpath"])
+            xpath = locator["xpath"]
+            compared = root.xpath(xpath)
+            if len(original) != 1 or len(compared) != 1 or canonical(words(original[0])) != canonical(words(compared[0])):
+                raise ValueError(f"event_dart_pair_row_changed: {receipt}:{key}")
+            dart_field = {**field, **locator}
+            _, excerpt = locate_row(root, dart_field)
+            fragment = text_fragment(dart_field)
+            if locator_state(root, blocks, (xpath,), fragment[1:])["state"] != "matched":
+                raise ValueError(f"event_dart_pair_anchor_unverified: {receipt}:{key}")
+            references[key] = {"label":f"DART {company} · {field['label']}", "url":url + fragment,
+                               "sha256":digest, "xpath":xpath, "excerpt":excerpt}
+    if references.keys() != filing["kind"]["fields"].keys():
+        raise ValueError("event_dart_pair_fields_missing")
+    return references
+
+
+def kind_event_filing(filing, cache, published, listing, refresh, restore, read_original):
     receipt, issuer, subject = (filing[key] for key in ("receipt", "issuer", "subject"))
     company = COMPANIES[issuer][0]
     kind = filing["kind"]
@@ -443,6 +486,8 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore):
     original = verified_kind_body(proof, cache, listing, recheck, verify_listing=True)
     digest = kind["kindSha256"]
     root, blocks = source_tree(original, digest, {})
+    pair = kind.get("dartPair")
+    dart_rows = verify_dart_pair(pair, filing, root, read_original) if pair else {}
     rows = []
     for key, field in fields.items():
         value, excerpt = locate_row(root, field)
@@ -454,10 +499,12 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore):
                   "excerpt": excerpt, "sha256": digest, "xpath": field["xpath"]}
         if navigation:
             source["navigationXPath"] = navigation
-        rows.append({"key": key, "label": field["label"], "value": value, "source": source})
+        rows.append({"key": key, "label": field["label"], "value": value, "source": source,
+                     **({"dartSource": dart_rows[key]} if pair else {})})
     verify_event_subject(rows, issuer, subject, receipt)
     return {key: value for key, value in filing.items() if key != "kind"} | {
-        "primaryAuthority": "KIND", "publishedAt": kind["kindPublishedAt"], "publishedOn": published, "rows": rows}
+        "primaryAuthority": "KIND", "publishedAt": kind["kindPublishedAt"], "publishedOn": published, "rows": rows,
+        **({"dartReceipt": pair["receipt"]} if pair else {})}
 
 
 def audit_replacement_fields(root, filing, prior):
@@ -509,6 +556,9 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
     results = []
     seen_receipts = set()
     known_receipts = {filing["receipt"]: filing for filing in spec["filings"]}
+    paired_receipts = [filing["kind"]["dartPair"]["receipt"] for filing in spec["filings"] if filing.get("kind", {}).get("dartPair")]
+    if len(set(paired_receipts)) != len(paired_receipts) or set(paired_receipts).intersection(known_receipts):
+        raise ValueError("event_dart_pair_receipt_collision")
     source_specs = []
     latest_sources = {}
     approval_bodies = {}
@@ -546,7 +596,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:
             raise ValueError("event_filing_scope_invalid")
         if "kind" in filing:
-            results.append(kind_event_filing(filing, cache, published, kind_listing, refresh, restore))
+            results.append(kind_event_filing(filing, cache, published, kind_listing, refresh, restore, read_original))
             continue
         main_url = DART + "/dsaf001/main.do?rcpNo=" + receipt
         main, main_path = read_original(receipt + "-main.html", main_url, receipt)

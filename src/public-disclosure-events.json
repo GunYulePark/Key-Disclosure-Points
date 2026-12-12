@@ -23,6 +23,13 @@
             "excerpt": "2025년 08월 18일 토지 취득 완료 · 시설 투자기간 미확정(이사회 결의를 통해 확정 예정)",
             "sha256": "633b5cc2d57b3aa6f55e75927cfdb22e79ca2b044196abd72574f33cdf995dc6",
             "xpath": "/html/body/p[110]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 분기보고서의 토지 취득 완료 기재",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251114001538&dcmNo=10880856&eleId=12&offset=132748&length=48636&dtd=dart4.xsd#:~:text=2025%EB%85%84%2008%EC%9B%94%2018%EC%9D%BC%20%ED%86%A0%EC%A7%80%20%EC%B7%A8%EB%93%9D%20%EC%99%84%EB%A3%8C",
+            "sha256": "7e34776294cc0ce90931c0a3570326e168c9e68dc547a9326380de23ae120754",
+            "xpath": "/html/body/p[26]",
+            "excerpt": "2025년 08월 18일 토지 취득 완료 · 시설 투자기간 미확정(이사회 결의를 통해 확정 예정)"
           }
         },
         {
@@ -35,9 +42,17 @@
             "excerpt": "토지 취득 94,885백만",
             "sha256": "633b5cc2d57b3aa6f55e75927cfdb22e79ca2b044196abd72574f33cdf995dc6",
             "xpath": "/html/body/p[109]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 분기보고서의 토지 취득금액(백만원 표기)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251114001538&dcmNo=10880856&eleId=12&offset=132748&length=48636&dtd=dart4.xsd#:~:text=%ED%88%AC%EC%9E%90%EC%98%88%EC%83%81%EA%B8%88%EC%95%A1%3A%20%ED%86%A0%EC%A7%80%20%EC%B7%A8%EB%93%9D%2094%2C885%EB%B0%B1%EB%A7%8C",
+            "sha256": "7e34776294cc0ce90931c0a3570326e168c9e68dc547a9326380de23ae120754",
+            "xpath": "/html/body/p[25]",
+            "excerpt": "토지 취득 94,885백만"
           }
         }
-      ]
+      ],
+      "dartReceipt": "20251114001538"
     },
     {
       "receipt": "20221025000193",
@@ -60,6 +75,13 @@
             "excerpt": "2. 계약내역 | 계약금액(원) | 10,810,415,000",
             "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
             "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 최초 계약금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28%EC%9B%90%29,10%2C810%2C415%2C000",
+            "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "excerpt": "2. 계약내역 | 계약금액(원) | 10,810,415,000"
           }
         },
         {
@@ -72,6 +94,13 @@
             "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD.",
             "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
             "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 계약상대",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80,Guangdong%20Landu%20Pharmaceutical",
+            "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD."
           }
         },
         {
@@ -84,6 +113,13 @@
             "excerpt": "5. 계약기간 | 시작일 | 2023-01-01",
             "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
             "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 공시상 계약기간 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2023%2D01%2D01",
+            "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "excerpt": "5. 계약기간 | 시작일 | 2023-01-01"
           }
         },
         {
@@ -96,6 +132,13 @@
             "excerpt": "종료일 | 2027-12-31",
             "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
             "xpath": "/html/body/div/div/table/tbody/tr[11]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 공시상 계약기간 종료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2027%2D12%2D31",
+            "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]",
+            "excerpt": "종료일 | 2027-12-31"
           }
         },
         {
@@ -108,6 +151,13 @@
             "excerpt": "7. 계약(수주)일자 | 2022-10-25",
             "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
             "xpath": "/html/body/div/div/table/tbody/tr[13]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 계약 체결일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML#:~:text=7.%20%EA%B3%84%EC%95%BD%28%EC%88%98%EC%A3%BC%29%EC%9D%BC%EC%9E%90,2022%2D10%2D25",
+            "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]",
+            "excerpt": "7. 계약(수주)일자 | 2022-10-25"
           }
         },
         {
@@ -120,6 +170,13 @@
             "excerpt": "USD 7,525,000 · USD/KRW 1,436.60",
             "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
             "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 최초 달러 계약금액과 적용 환율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%99%95%EC%A0%95%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28USD%207%2C525%2C000%29",
+            "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "excerpt": "USD 7,525,000 · USD/KRW 1,436.60"
           }
         },
         {
@@ -132,9 +189,17 @@
             "excerpt": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임.",
             "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
             "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 연간 주문수량과 계약금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800193&dcmNo=8846489&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%A0%EA%B0%9D%EC%82%AC%20%EC%97%B0%EA%B0%84%20%EC%A3%BC%EB%AC%B8%EC%88%98%EB%9F%89%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EB%8A%98%EC%96%B4%EB%82%98%EB%A9%B0",
+            "sha256": "d7c3989799ed37acf59dc10d9222d5fab80e6daadbc1f4e6769353c2222f526f",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "excerpt": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임."
           }
         }
-      ]
+      ],
+      "dartReceipt": "20221025800193"
     },
     {
       "receipt": "20221025000196",
@@ -157,6 +222,13 @@
             "excerpt": "자회사인 | (주)경보제약 | 의 주요경영사항신고",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 자회사의 주요경영사항",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EA%B2%BD%EB%B3%B4%EC%A0%9C%EC%95%BD",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "excerpt": "자회사인 | (주)경보제약 | 의 주요경영사항신고"
           }
         },
         {
@@ -169,6 +241,13 @@
             "excerpt": "2. 계약내역 | 계약금액(원) | 10,810,415,000",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 최초 계약금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28%EC%9B%90%29,10%2C810%2C415%2C000",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "excerpt": "2. 계약내역 | 계약금액(원) | 10,810,415,000"
           }
         },
         {
@@ -181,6 +260,13 @@
             "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD.",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 계약상대",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=3.%20%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80,Guangdong%20Landu%20Pharmaceutical",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD."
           }
         },
         {
@@ -193,6 +279,13 @@
             "excerpt": "5. 계약기간 | 시작일 | 2023-01-01",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 공시상 계약기간 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2023%2D01%2D01",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "excerpt": "5. 계약기간 | 시작일 | 2023-01-01"
           }
         },
         {
@@ -205,6 +298,13 @@
             "excerpt": "종료일 | 2027-12-31",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/table/tbody/tr[11]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 공시상 계약기간 종료일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2027%2D12%2D31",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]",
+            "excerpt": "종료일 | 2027-12-31"
           }
         },
         {
@@ -217,6 +317,13 @@
             "excerpt": "7. 계약(수주)일자 | 2022-10-25",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/table/tbody/tr[13]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 계약 체결일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=7.%20%EA%B3%84%EC%95%BD%28%EC%88%98%EC%A3%BC%29%EC%9D%BC%EC%9E%90,2022%2D10%2D25",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]",
+            "excerpt": "7. 계약(수주)일자 | 2022-10-25"
           }
         },
         {
@@ -229,6 +336,13 @@
             "excerpt": "USD 7,525,000 · USD/KRW 1,436.60",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 최초 달러 계약금액과 적용 환율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%99%95%EC%A0%95%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28USD%207%2C525%2C000%29",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "excerpt": "USD 7,525,000 · USD/KRW 1,436.60"
           }
         },
         {
@@ -241,9 +355,17 @@
             "excerpt": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임.",
             "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
             "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 연간 주문수량과 계약금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20221025800196&dcmNo=8846498&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%A0%EA%B0%9D%EC%82%AC%20%EC%97%B0%EA%B0%84%20%EC%A3%BC%EB%AC%B8%EC%88%98%EB%9F%89%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EB%8A%98%EC%96%B4%EB%82%98%EB%A9%B0",
+            "sha256": "64964dd2566a723884830cc7950b49a1970f6c4e7b555000f0fc828727e751a8",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "excerpt": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임."
           }
         }
-      ]
+      ],
+      "dartReceipt": "20221025800196"
     },
     {
       "receipt": "20260619000945",
@@ -267,6 +389,13 @@
             "excerpt": "모집 또는 매출총액 : | 60,000,000,000 | 원",
             "sha256": "3ac9a681d9e239f7a75e201943d9296fdebfec7a88ff66a83bcec2c74fa65037",
             "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 최초 모집총액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260619000632&dcmNo=11440628&eleId=1&offset=997&length=4324&dtd=dart4.xsd#:~:text=60%2C000%2C000%2C000",
+            "sha256": "5b9c06f14b86b810405c35cea0baff0e84b9f7ed8bd81bab7ace596aa9070494",
+            "xpath": "/html/body/table[3]/tbody/tr[2]",
+            "excerpt": "모집 또는 매출총액 : | 60,000,000,000 | 원"
           }
         },
         {
@@ -280,6 +409,13 @@
             "sha256": "3ac9a681d9e239f7a75e201943d9296fdebfec7a88ff66a83bcec2c74fa65037",
             "xpath": "/html/body/table[8]/tbody/tr[2]",
             "navigationXPath": "/html/body/p[13]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-1회 최초 모집금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260619000632&dcmNo=11440628&eleId=5&offset=29256&length=45279&dtd=dart4.xsd#:~:text=%ED%9A%8C%EC%B0%A8%20%3A-,4%2D1,30%2C000%2C000%2C000",
+            "sha256": "bac3266e9d8159302d0073d9498c1da8c2e677fab3bee2cf7ecca102141ccb87",
+            "xpath": "/html/body/table[2]/tbody/tr[2]",
+            "excerpt": "권면(전자등록)총액 | 30,000,000,000 | 모집(매출)총액 | 30,000,000,000"
           }
         },
         {
@@ -293,6 +429,13 @@
             "sha256": "3ac9a681d9e239f7a75e201943d9296fdebfec7a88ff66a83bcec2c74fa65037",
             "xpath": "/html/body/table[8]/tbody/tr[3]",
             "navigationXPath": "/html/body/p[13]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-1회 최초 신고의 이자율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260619000632&dcmNo=11440628&eleId=5&offset=29256&length=45279&dtd=dart4.xsd#:~:text=%ED%9A%8C%EC%B0%A8%20%3A-,4%2D1,%EC%9D%B4%EC%9E%90%EC%9C%A8",
+            "sha256": "bac3266e9d8159302d0073d9498c1da8c2e677fab3bee2cf7ecca102141ccb87",
+            "xpath": "/html/body/table[2]/tbody/tr[3]",
+            "excerpt": "발행가액 | 30,000,000,000 | 이자율 | -"
           }
         },
         {
@@ -306,6 +449,13 @@
             "sha256": "3ac9a681d9e239f7a75e201943d9296fdebfec7a88ff66a83bcec2c74fa65037",
             "xpath": "/html/body/table[21]/tbody/tr[2]",
             "navigationXPath": "/html/body/table[19]/tbody/tr[3]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-2회 최초 모집금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260619000632&dcmNo=11440628&eleId=5&offset=29256&length=45279&dtd=dart4.xsd#:~:text=%ED%9A%8C%EC%B0%A8%20%3A-,4%2D2,30%2C000%2C000%2C000",
+            "sha256": "bac3266e9d8159302d0073d9498c1da8c2e677fab3bee2cf7ecca102141ccb87",
+            "xpath": "/html/body/table[15]/tbody/tr[2]",
+            "excerpt": "권면(전자등록)총액 | 30,000,000,000 | 모집(매출)총액 | 30,000,000,000"
           }
         },
         {
@@ -319,9 +469,17 @@
             "sha256": "3ac9a681d9e239f7a75e201943d9296fdebfec7a88ff66a83bcec2c74fa65037",
             "xpath": "/html/body/table[21]/tbody/tr[3]",
             "navigationXPath": "/html/body/table[19]/tbody/tr[3]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-2회 최초 신고의 이자율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260619000632&dcmNo=11440628&eleId=5&offset=29256&length=45279&dtd=dart4.xsd#:~:text=%ED%9A%8C%EC%B0%A8%20%3A-,4%2D2,%EC%9D%B4%EC%9E%90%EC%9C%A8",
+            "sha256": "bac3266e9d8159302d0073d9498c1da8c2e677fab3bee2cf7ecca102141ccb87",
+            "xpath": "/html/body/table[15]/tbody/tr[3]",
+            "excerpt": "발행가액 | 30,000,000,000 | 이자율 | -"
           }
         }
-      ]
+      ],
+      "dartReceipt": "20260619000632"
     },
     {
       "receipt": "20260625000783",
@@ -345,6 +503,13 @@
             "excerpt": "60,000,000,000원 · 77,000,000,000원",
             "sha256": "429b42cad668be8dd9208ac72feb8aea2df4ad76a5597c0ffff58a8bf7b20d11",
             "xpath": "/html/body/table[7]/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 모집총액의 정정 전과 정정 후",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000581&dcmNo=11448021&eleId=1&offset=1054&length=283695&dtd=dart4.xsd#:~:text=%EB%AA%A8%EC%A7%91%20%EB%98%90%EB%8A%94%20%EB%A7%A4%EC%B6%9C%EC%B4%9D%EC%95%A160%2C000%2C000%2C000%EC%9B%90,%EB%AA%A8%EC%A7%91%20%EB%98%90%EB%8A%94%20%EB%A7%A4%EC%B6%9C%EC%B4%9D%EC%95%A177%2C000%2C000%2C000%EC%9B%90",
+            "sha256": "c07773decb62dd316f346b56b5ccb7bc93797c9ccf756931d05c3ccb0fa2790b",
+            "xpath": "/html/body/table[7]/tbody/tr[2]",
+            "excerpt": "60,000,000,000원 · 77,000,000,000원"
           }
         },
         {
@@ -357,9 +522,17 @@
             "excerpt": "표지 | 아니오 | 수요예측 결과에 따른 기재정정 | 모집 또는 매출총액60,000,000,000원 | 모집 또는 매출총액77,000,000,000원",
             "sha256": "429b42cad668be8dd9208ac72feb8aea2df4ad76a5597c0ffff58a8bf7b20d11",
             "xpath": "/html/body/table[7]/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 모집총액의 정정 사유",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000581&dcmNo=11448021&eleId=1&offset=1054&length=283695&dtd=dart4.xsd#:~:text=%EB%AA%A8%EC%A7%91%20%EB%98%90%EB%8A%94%20%EB%A7%A4%EC%B6%9C%EC%B4%9D%EC%95%A160%2C000%2C000%2C000%EC%9B%90,%EB%AA%A8%EC%A7%91%20%EB%98%90%EB%8A%94%20%EB%A7%A4%EC%B6%9C%EC%B4%9D%EC%95%A177%2C000%2C000%2C000%EC%9B%90",
+            "sha256": "c07773decb62dd316f346b56b5ccb7bc93797c9ccf756931d05c3ccb0fa2790b",
+            "xpath": "/html/body/table[7]/tbody/tr[2]",
+            "excerpt": "표지 | 아니오 | 수요예측 결과에 따른 기재정정 | 모집 또는 매출총액60,000,000,000원 | 모집 또는 매출총액77,000,000,000원"
           }
         }
-      ]
+      ],
+      "dartReceipt": "20260625000581"
     },
     {
       "receipt": "20260625000797",
@@ -383,6 +556,13 @@
             "excerpt": "수요예측 결과에 따른 발행조건 확정",
             "sha256": "ad95f631d95d0f3a54878460163dffb8019002a5ae73a053ae138794efaf88c1",
             "xpath": "/html/body/p[11]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 수요예측 이후 발행조건 정정 사유",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000593&dcmNo=11448067&eleId=1&offset=861&length=283365&dtd=dart4.xsd#:~:text=4.%20%EC%A0%95%EC%A0%95%EC%82%AC%EC%9C%A0%20%3A%20%EC%88%98%EC%9A%94%EC%98%88%EC%B8%A1%20%EA%B2%B0%EA%B3%BC%EC%97%90%20%EB%94%B0%EB%A5%B8%20%EB%B0%9C%ED%96%89%EC%A1%B0%EA%B1%B4%20%ED%99%95%EC%A0%95",
+            "sha256": "aa82683c16bc15598723eb2f9868c90b63aa2dba05dd601160fff4fa40483468",
+            "xpath": "/html/body/p[11]",
+            "excerpt": "수요예측 결과에 따른 발행조건 확정"
           }
         },
         {
@@ -395,6 +575,13 @@
             "excerpt": "제4-1회 금 삼백이십억원 (\\32,000,000,000)",
             "sha256": "ad95f631d95d0f3a54878460163dffb8019002a5ae73a053ae138794efaf88c1",
             "xpath": "/html/body/p[10]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-1회 모집금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000593&dcmNo=11448067&eleId=1&offset=861&length=283365&dtd=dart4.xsd#:~:text=%EC%A0%9C4%2D1%ED%9A%8C%20%EA%B8%88%20%EC%82%BC%EB%B0%B1%EC%9D%B4%EC%8B%AD%EC%96%B5%EC%9B%90%20%28%5C32%2C000%2C000%2C000%29",
+            "sha256": "aa82683c16bc15598723eb2f9868c90b63aa2dba05dd601160fff4fa40483468",
+            "xpath": "/html/body/p[10]",
+            "excerpt": "제4-1회 금 삼백이십억원 (\\32,000,000,000)"
           }
         },
         {
@@ -407,6 +594,13 @@
             "excerpt": "발행가액 | 32,000,000,000 | 이자율 | -",
             "sha256": "ad95f631d95d0f3a54878460163dffb8019002a5ae73a053ae138794efaf88c1",
             "xpath": "/html/body/table[32]/tbody/tr[3]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-1회 발행조건 정정의 이자율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000593&dcmNo=11448067&eleId=1&offset=861&length=283365&dtd=dart4.xsd#:~:text=%EB%B0%9C%ED%96%89%EA%B0%80%EC%95%A1-,32%2C000%2C000%2C000,%EC%9D%B4%EC%9E%90%EC%9C%A8",
+            "sha256": "aa82683c16bc15598723eb2f9868c90b63aa2dba05dd601160fff4fa40483468",
+            "xpath": "/html/body/table[32]/tbody/tr[3]",
+            "excerpt": "발행가액 | 32,000,000,000 | 이자율 | -"
           }
         },
         {
@@ -419,6 +613,13 @@
             "excerpt": "제4-2회 금 사백오십억원 (\\45,000,000,000)",
             "sha256": "ad95f631d95d0f3a54878460163dffb8019002a5ae73a053ae138794efaf88c1",
             "xpath": "/html/body/p[10]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-2회 모집금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000593&dcmNo=11448067&eleId=1&offset=861&length=283365&dtd=dart4.xsd#:~:text=%EC%A0%9C4%2D2%ED%9A%8C%20%EA%B8%88%20%EC%82%AC%EB%B0%B1%EC%98%A4%EC%8B%AD%EC%96%B5%EC%9B%90%20%28%5C45%2C000%2C000%2C000%29",
+            "sha256": "aa82683c16bc15598723eb2f9868c90b63aa2dba05dd601160fff4fa40483468",
+            "xpath": "/html/body/p[10]",
+            "excerpt": "제4-2회 금 사백오십억원 (\\45,000,000,000)"
           }
         },
         {
@@ -431,9 +632,17 @@
             "excerpt": "발행가액 | 45,000,000,000 | 이자율 | -",
             "sha256": "ad95f631d95d0f3a54878460163dffb8019002a5ae73a053ae138794efaf88c1",
             "xpath": "/html/body/table[45]/tbody/tr[3]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 제4-2회 발행조건 정정의 이자율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260625000593&dcmNo=11448067&eleId=1&offset=861&length=283365&dtd=dart4.xsd#:~:text=%EB%B0%9C%ED%96%89%EA%B0%80%EC%95%A1-,45%2C000%2C000%2C000,%EC%9D%B4%EC%9E%90%EC%9C%A8",
+            "sha256": "aa82683c16bc15598723eb2f9868c90b63aa2dba05dd601160fff4fa40483468",
+            "xpath": "/html/body/table[45]/tbody/tr[3]",
+            "excerpt": "발행가액 | 45,000,000,000 | 이자율 | -"
           }
         }
-      ]
+      ],
+      "dartReceipt": "20260625000593"
     },
     {
       "receipt": "20260610800422",

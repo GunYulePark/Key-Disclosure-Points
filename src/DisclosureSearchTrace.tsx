@@ -7,7 +7,7 @@ import "./dividend-search.css";
 type Passage = {
   id: string; rank: number; company: string; filingRole?: string; report?: string; title: string; receipt: string;
   periodEnd: string | null; publishedOn: string; url: string; text: string; selected: boolean; revision?: string;
-  authority?: "KIND"; publishedAt?: string;
+  authority?: "DART" | "KIND"; publishedAt?: string;
   locations: {xpath: string}[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | {field: string; url: string; xpath: string; label?: string}[];
 };
