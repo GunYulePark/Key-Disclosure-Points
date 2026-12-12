@@ -8,6 +8,7 @@ type Row = Filing["rows"][number];
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
 const verifiedLinks = new Map(kindMirrors.filings.map(row => [row.dartReceipt,row]));
+const holdAuditCase = new Set(["20250217801181","20250318800944"]);
 const primaryFields: Partial<Record<string,string>> = {
   asset_acquisition: "amount",
   land_progress: "completion",
@@ -51,12 +52,14 @@ function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: stri
   const filing = byReceipt.get(receipt);
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
   const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
-  const field = amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
+  const field = filing.replacesNotice ? "replacementNotice" : amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
     ? "uncertain" : primaryFields[filing.topic];
   const row = field && publicEventRow(receipt,field);
   if (!row) return;
   return {label:row.label, url:row.source.url, location:row.source.xpath, excerpt:row.source.excerpt, primaryAuthority:filing.primaryAuthority,
-    alternative:row.alternative, caseLink:filing.topic !== "marketing_approval" || amendedApproval ? caseLinks[filing.topic] : undefined};
+    alternative:row.alternative, caseLink:holdAuditCase.has(receipt)
+      ? {href:"#changes-hold-audit-followup",label:"감사 전 공시와 감사보고서 제출 대조",timeline:true}
+      : filing.topic !== "marketing_approval" || amendedApproval ? caseLinks[filing.topic] : undefined};
 }
 
 export function publicEventCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string) {

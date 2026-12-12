@@ -1,4 +1,5 @@
-import {annualComparisonBasis, asksOnlyForAnnualNoticePeriod, asksForPreliminaryTax, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
+import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksOnlyForAnnualNoticePeriod,
+  asksForPreliminaryTax, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
   facility_investment: {
@@ -54,6 +55,13 @@ function queryDebtFields(text) {
 }
 
 function annualComparisonPlan(filings, lookup) {
+  const replacementRows = lookup.annualReplacement ? filings.flatMap(filing => annualAuditReplacementRows(filing,filings)
+    .map(row => ({id:filing.receipt + ':' + row.key, field:row.key}))) : [];
+  const replacementUnavailable = lookup.annualReplacement && !replacementRows.some(row => row.field === 'replacementNotice')
+    ? ['audit_replacement'] : [];
+  if (lookup.annualReplacement && !asksForAnnualReplacementAmounts(lookup.text)) {
+    return {ids:replacementRows.map(row => row.id),count:replacementRows.length,unavailable:replacementUnavailable};
+  }
   const preAudit = lookup.annualMode === 'compare' || lookup.annualMode === 'compare_business';
   const auditBusiness = lookup.annualMode === 'compare_filed' || lookup.annualMode === 'compare_business';
   const ids = filings.flatMap(filing => {
@@ -64,7 +72,8 @@ function annualComparisonPlan(filings, lookup) {
       /단위/u.test(lookup.text) && /unit$/iu.test(row.key))
       .map(row => filing.receipt + ':' + row.key);
   });
-  const unavailable = [...((preAudit || auditBusiness) && !filings.some(filing => filing.role === 'audit') ? ['audit_notice'] : []),
+  if (lookup.annualReplacement) ids.push(...replacementRows.filter(row => row.field !== 'warning').map(row => row.id));
+  const unavailable = [...replacementUnavailable,...((preAudit || auditBusiness) && !filings.some(filing => filing.role === 'audit') ? ['audit_notice'] : []),
     ...(auditBusiness && !filings.some(filing => filing.role === 'business') ? ['business_statement'] : [])];
   return {ids,count:ids.length,unavailable};
 }

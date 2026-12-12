@@ -115,7 +115,10 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   }));
   if (lookup.annualMode) {
     const result = annualAuditDetails(lookup,selection,companies,resolvePublicEventReceipts(receipts),asOf);
-    return {...result,details:[...filings.flatMap(aliasDetails),...result.details]};
+    const selectedKind = new Set(aliases.map(mirror => mirror.dartReceipt));
+    const details = result.details.map(detail => detail.source && detail.alternative && selectedKind.has(
+      new URL(detail.source.url).searchParams.get("rcpNo") ?? "") ? {...detail,source:detail.alternative,alternative:detail.source} : detail);
+    return {...result,details:[...filings.flatMap(aliasDetails),...details]};
   }
   if (lookup.topic === "annual_result_change" && asksForPreliminaryTax(lookup.text)) return {
     title:"감사 전 공시 · 법인세비용",details:[{label:"법인세비용 원문",text:"감사 전 법인세비용의 별도 기재액은 미확인입니다."}],

@@ -4863,6 +4863,7 @@
       "role": "audit",
       "title": "감사보고서제출",
       "periodEnd": "2024-12-31",
+      "replacesNotice": "20250217801181",
       "publishedOn": "2025-03-18",
       "rows": [
         {
@@ -5067,6 +5068,30 @@
             "excerpt": "- 상기 재무제표는 한국채택국제회계기준(K-IFRS)을 적용하여 작성된 재무제표 입니다. - 동 공시로 2025년 2월 17일 '매출액또는손익구조30%(대규모법인은15%)이상변경' 공시의 정정을 갈음합니다. - 외부감사인이 감사 종료 후 당해법인에 제출하는 감사보고서상의 재무제표는 당해법인 주주총회의 승인 절차를 거쳐 확정된 재무제표가 아니므로 동 승인과정에서 변동될 수 있습니다",
             "sha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
             "xpath": "/html/body/div/div/table/tbody/tr[25]"
+          }
+        },
+        {
+          "key": "replacementNotice",
+          "label": "앞선 공시 정정에 관한 기재",
+          "value": "동 공시로 2025년 2월 17일 '매출액또는손익구조30%(대규모법인은15%)이상변경' 공시의 정정을 갈음합니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 앞선 공시 정정에 관한 기재",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318800944&dcmNo=10421438&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EB%8F%99%20%EA%B3%B5%EC%8B%9C%EB%A1%9C%202025%EB%85%84%202%EC%9B%94%2017%EC%9D%BC%20%27%EB%A7%A4%EC%B6%9C%EC%95%A1%EB%98%90%EB%8A%94%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B030%25%28%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%9D%8015%25%29%EC%9D%B4%EC%83%81%EB%B3%80%EA%B2%BD%27%20%EA%B3%B5%EC%8B%9C%EC%9D%98%20%EC%A0%95%EC%A0%95%EC%9D%84%20%EA%B0%88%EC%9D%8C%ED%95%A9%EB%8B%88%EB%8B%A4.",
+            "excerpt": "동 공시로 2025년 2월 17일 '매출액또는손익구조30%(대규모법인은15%)이상변경' 공시의 정정을 갈음합니다.",
+            "sha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+            "xpath": "/html/body/div/div/table/tbody/tr[25]"
+          }
+        },
+        {
+          "key": "replacementLink",
+          "label": "감사보고서에 연결된 관련공시",
+          "value": "2025-02-17 매출액또는손익구조30%(대규모법인은15%)이상변경",
+          "source": {
+            "label": "DART 종근당홀딩스 · 감사보고서에 연결된 관련공시",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318800944&dcmNo=10421438&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%2D02%2D17%20%EB%A7%A4%EC%B6%9C%EC%95%A1%EB%98%90%EB%8A%94%EC%86%90%EC%9D%B5%EA%B5%AC%EC%A1%B030%25%28%EB%8C%80%EA%B7%9C%EB%AA%A8%EB%B2%95%EC%9D%B8%EC%9D%8015%25%29%EC%9D%B4%EC%83%81%EB%B3%80%EA%B2%BD",
+            "excerpt": "※ 관련공시 | 2025-02-17 매출액또는손익구조30%(대규모법인은15%)이상변경",
+            "sha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+            "xpath": "/html/body/div/div/table/tbody/tr[26]"
           }
         }
       ]

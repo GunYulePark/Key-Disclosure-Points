@@ -13,6 +13,7 @@ def verify(cache, dart_cache, refresh):
     manifest = json.loads((ROOT / 'src/public-event-kind-rows.json').read_text(encoding='utf-8'))
     snapshot = json.loads((ROOT / 'src/public-disclosure-events.json').read_text(encoding='utf-8'))
     filings = {filing['receipt']: filing for filing in snapshot['filings']}
+    mirror_by_kind = {mirror['kindReceipt']: mirror for mirror in manifest['filings']}
     if manifest['schemaVersion'] != 1:
         raise ValueError('event_mirror_schema_invalid')
     if any(len({row[key] for row in manifest['filings']}) != len(manifest['filings']) for key in ('dartReceipt', 'kindReceipt')):
@@ -28,13 +29,14 @@ def verify(cache, dart_cache, refresh):
         original, _ = source_tree(dart_cache / (mirror['dartSha256'] + '.html'), mirror['dartSha256'], loaded)
         kind, blocks = source_tree(body, mirror['kindSha256'], loaded)
         if reference := mirror.get('relatedKindReceipt'):
-            related = filings.get(reference)
+            related = filings.get(mirror_by_kind.get(reference, {}).get('dartReceipt', reference))
             links = [urlsplit(a.get('href')) for a in kind.xpath('//tr[td//a]//a[@href]')]
             matches = [link for link in links if link.netloc == 'kind.krx.co.kr' and link.path == '/common/disclsviewer.do'
                        and all(parse_qs(link.query).get(key) == [reference] for key in ('acptno', 'rcpno'))]
-            if (not related or related.get('primaryAuthority') != 'KIND' or related['issuer'] != filing['subject'] or
-                    filing.get('contractReference') != reference or related['publishedOn'] > filing['publishedOn'] or len(matches) != 1):
-                raise ValueError('event_mirror_related_contract_unverified')
+            expected = filing.get('contractReference') or filing.get('replacesNotice')
+            if (not related or related['issuer'] != filing['subject'] or related['receipt'] != expected or
+                    related['publishedOn'] >= filing['publishedOn'] or len(matches) != 1):
+                raise ValueError('event_mirror_related_original_unverified')
         for field, xpath in mirror['fields'].items():
             proof = dart[field]
             if proof['sha256'] != mirror['dartSha256']:

@@ -1,5 +1,6 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {annualComparisonBasis, annualExpenseMeasures, annualIncomeMeasures, annualNoteMeasures, asksForAnnualEquity, asksForAnnualFinancialNotes, asksForAnnualIncomeReconciliation, asksForFinancialRevisionNotes,
+import {annualAuditReplacementRows, annualComparisonBasis, annualExpenseMeasures, annualIncomeMeasures, annualNoteMeasures,
+  asksForAnnualEquity, asksForAnnualFinancialNotes, asksForAnnualIncomeReconciliation, asksForAnnualReplacementAmounts, asksForFinancialRevisionNotes,
   comparesAnnualBusinessEditions, eventAnswerRows, publicEventLookup, requestedStatementBases,
   type eventFilingScope} from "./public-event-query.mjs";
 import {annualNetIncomeReconciliation, compareAnnualAmounts, filedEquityValues, filedNoteValue, financialNoteCaption,
@@ -74,6 +75,16 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
     }
     const basis = annualComparisonBasis(lookup,issuer,found);
     const financialScope = basisKey(basis);
+    if (lookup.annualReplacement) {
+      let hasStatement = false;
+      for (const filing of found) for (const row of annualAuditReplacementRows(filing,found)) {
+        hasStatement ||= row.key === "replacementNotice";
+        if (row.key !== "warning" || !asksForAnnualReplacementAmounts(lookup.text)) rows.push(formatAmount(issuer,filing,row));
+      }
+      if (!hasStatement) rows.push({label:"정정을 갈음한다는 기재",text:"정정을 갈음했다는 원문은 미확인입니다."});
+      if (/별도\s*정정/u.test(lookup.text)) rows.push({label:"별도로 낸 정정 접수",text:"별도로 제출된 정정 공시의 접수는 미확인입니다."});
+      if (!asksForAnnualReplacementAmounts(lookup.text)) continue;
+    }
     if (!compare) {
       const verifiedRows: AmountRow[] = [];
       for (const filing of found) {
@@ -200,7 +211,8 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
   for (const receipt of receipts.filter(receipt => ![...filings,...basisMismatches].some(filing => filing.receipt === receipt))) {
     rows.push({label:`접수 ${receipt}`,text:"지정 범위에서 해당 접수의 원문은 미확인입니다."});
   }
-  const title = preAudit ? "결산 수치 · 감사 전후 원문 대조" : auditBusiness ? "감사보고서 제출과 사업보고서 대조" : lookup.annualMode === "business"
+  const title = lookup.annualReplacement ? "감사보고서 제출에서 확인한 정정" : preAudit
+    ? "결산 수치 · 감사 전후 원문 대조" : auditBusiness ? "감사보고서 제출과 사업보고서 대조" : lookup.annualMode === "business"
     ? equity ? "사업보고서 자본변동표" : notes ? "사업보고서 재무제표 주석" : "사업보고서 손익계산서" : "감사보고서 제출 공시";
   return {title,details:rows};
 }

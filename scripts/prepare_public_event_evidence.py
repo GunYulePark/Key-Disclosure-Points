@@ -455,6 +455,27 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore):
         "primaryAuthority": "KIND", "publishedAt": kind["kindPublishedAt"], "publishedOn": published, "rows": rows}
 
 
+def audit_replacement_fields(root, filing, prior):
+    reference = filing["replacesNotice"]
+    if (prior is None or prior.get("role") or prior["issuer"] != filing["issuer"] or prior["subject"] != filing["subject"] or
+            prior["topic"] != filing["topic"] or prior["periodEnd"] != filing["periodEnd"] or reference >= filing["receipt"]):
+        raise ValueError("audit_replacement_original_scope_invalid")
+    if not re.fullmatch(r"\d{14}", reference):
+        raise ValueError("audit_replacement_receipt_invalid")
+    issued = date(int(reference[:4]), int(reference[4:6]), int(reference[6:8]))
+    spelled = f"{issued.year}년 {issued.month}월 {issued.day}일"
+    statement = f"동 공시로 {spelled} '{prior['title']}' 공시의 정정을 갈음합니다."
+    notes = [node for node in root.xpath("//tr[not(.//tr)]") if canonical(statement) in canonical(words(node))]
+    links = [a for a in root.xpath("//tr[td//a]//a[@href]") if a.get("href") == f"/dsaf001/main.do?rcpNo={reference}"]
+    related = f"{issued.isoformat()} {prior['title']}"
+    if len(notes) != 1 or len(links) != 1 or canonical(words(links[0])) != canonical(related):
+        raise ValueError("audit_replacement_original_unverified")
+    tree = root.getroottree()
+    return {"replacementNotice": field_spec(tree, notes[0], "앞선 공시 정정에 관한 기재", [statement], quotes=[statement]),
+            "replacementLink": field_spec(tree, links[0].xpath("ancestor::tr[1]")[0], "감사보고서에 연결된 관련공시",
+                                          [related], columns=[1])}
+
+
 def verify_contract_pairs(filings):
     original_by_number = {filing["receipt"]: filing for filing in filings if filing["topic"] == "contract_signing"}
     def values(filing):
@@ -482,7 +503,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
     cache.mkdir(parents=True, exist_ok=True)
     results = []
     seen_receipts = set()
-    known_receipts = {filing["receipt"] for filing in spec["filings"]}
+    known_receipts = {filing["receipt"]: filing for filing in spec["filings"]}
     source_specs = []
     latest_sources = {}
     approval_bodies = {}
@@ -579,6 +600,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                     raise ValueError("audited_financial_auto_extract_scope_invalid")
                 if method == "notice" and filing.get("role") == "audit":
                     declared = audited_notice_fields(root, filing["periodEnd"])
+                    if reference := filing.get("replacesNotice"):
+                        declared.update(audit_replacement_fields(root, filing, known_receipts.get(reference)))
                 elif filing.get("role") == "business" and {"separate": "4. 재무제표", "consolidated": "2. 연결재무제표"}.get(method) == lineage[url]:
                     declared = business_income_fields(root, filing["periodEnd"], method,
                         with_costs=section.get("businessExpenseRows", False), with_income_tax=section.get("businessIncomeTaxRow", False))

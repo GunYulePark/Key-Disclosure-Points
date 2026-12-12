@@ -4,7 +4,7 @@ import type kindSources from './public-event-kind-rows.json';
 type Filing = (typeof catalog.filings)[number];
 type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'land_progress' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' | 'contract_signing' |
   'debt_offering' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change';
-type Lookup = {topic:Topic; text:string; contractLifecycle?:boolean; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
+type Lookup = {topic:Topic; text:string; contractLifecycle?:boolean; annualReplacement?:boolean; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
@@ -14,6 +14,8 @@ export function isPublicEventAmendment(receipt:string): boolean;
 export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
 export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
+export function asksForAnnualReplacementAmounts(text:string): boolean;
+export function annualAuditReplacementRows(filing:Filing, filings:Filing[]): Filing['rows'];
 export function asksForAnnualNoticePeriod(text:string): boolean;
 export function asksForAnnualIncomeReconciliation(text:string): boolean;
 export function asksForPreliminaryTax(text:string): boolean;

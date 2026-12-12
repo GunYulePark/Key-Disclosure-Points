@@ -128,6 +128,22 @@ const supplyComparison: FilingComparison = {
   ],
 };
 
+const holdPreliminaryNotice = "20250217801181";
+const holdFiledAudit = "20250318800944";
+const holdAuditComparison: FilingComparison = {
+  title:"감사 전 공시와 정정을 갈음한 감사보고서 제출",
+  editions:["2025.02.17 손익구조 변경", "2025.03.18 감사보고서 제출"],
+  rows:[
+    {label:"2024년 연결 당기순이익",before:{text:`${publicCaseEvidence(holdPreliminaryNotice,"netIncome").text.split(" · ")[0]}천원`,
+      evidence:publicCaseEvidence(holdPreliminaryNotice,"netIncome").evidence},
+      after:{text:`${publicCaseEvidence(holdFiledAudit,"consolidatedNetIncome").text.split(" · ")[0]}원`,
+        evidence:publicCaseEvidence(holdFiledAudit,"consolidatedNetIncome").evidence}},
+    {label:"원문이 밝힌 상태",before:{text:"외부감사에 따라 변동 가능",evidence:publicCaseEvidence(holdPreliminaryNotice,"warning").evidence},
+      after:{text:"2월 17일 공시의 정정을 갈음한다고 기재",
+        evidence:[...publicCaseEvidence(holdFiledAudit,"replacementNotice").evidence,...publicCaseEvidence(holdFiledAudit,"replacementLink").evidence]}},
+  ],
+};
+
 const ckdApprovalInitial = "20250408800987";
 const ckdApprovalCorrection = "20250409800753";
 const holdApprovalInitial = "20250408801001";
@@ -917,6 +933,36 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       {title:"동일 값의 후속 사업보고서",detail:"2026년 3월 18일 사업보고서의 개별 포괄손익계산서에서 해당 값을 다시 확인했다."},
     ],
     followUp:"같은 결산기와 재무제표 범위를 확인하고 단위를 맞춘 뒤 차이를 기록한다. 수치가 달라진 원인은 확인 가능한 근거가 확보되면 검토한다.",
+    detailHref:"#chat",
+  },
+  {
+    id:"hold-audit-followup",
+    companies:["hold"],
+    topic:"홀딩스 2024년 결산 후속 공시",
+    company:"종근당홀딩스",
+    title:"앞선 손익구조 공시의 정정을 갈음한 감사보고서",
+    status:"후속 공시의 정정 갈음 문장 확인",
+    event:true,
+    timeline:[
+      {date:"2025-02-17",title:"감사 전 손익구조 변경 공시",detail:"회사가 작성한 결산자료이며 외부감사 결과에 따라 달라질 수 있다고 밝혔다.",
+        evidence:publicCaseEvidence(holdPreliminaryNotice,"warning").evidence},
+      {date:"2025-03-18",title:"감사보고서 제출 공시에서 정정을 갈음",
+        detail:"후속 제출은 2월 17일 공시의 정정을 갈음한다는 문장과 해당 공시의 링크를 함께 실었다.",
+        evidence:[...publicCaseEvidence(holdFiledAudit,"replacementNotice").evidence,...publicCaseEvidence(holdFiledAudit,"replacementLink").evidence]},
+    ],
+    comparison:holdAuditComparison,
+    comparisonAvailableOn:"2025-03-18",
+    comparisonPendingText:"조회 기준일까지 감사보고서 제출 공시에서 정정을 갈음했다는 원문은 미확인입니다.",
+    stepLabels:["확인 계기","감사 전 공시","감사 후 공시","담당자 확인"],
+    steps:[
+      {title:"같은 결산기와 같은 회계범위",detail:"두 공시의 2024년 연결 당기순이익을 대조한다."},
+      {title:"천원 단위의 감사 전 표시값",detail:"2월 17일 손익구조 공시의 당기 항목이다.",
+        evidence:publicCaseEvidence(holdPreliminaryNotice,"netIncome").evidence},
+      {title:"정정을 갈음한다고 밝힌 후속 제출",detail:"감사보고서 제출 공시의 기타 투자판단 참고사항과 관련공시를 확인한다.",
+        evidence:[...publicCaseEvidence(holdFiledAudit,"replacementNotice").evidence,...publicCaseEvidence(holdFiledAudit,"replacementLink").evidence]},
+      {title:"공시 방식과 차액 사유 확인",detail:"별도의 정정 접수와 금액 차이가 발생한 구체적 원인은 미확인이다."},
+    ],
+    followUp:"검토표에 앞선 접수와 후속 감사보고서 접수, 정정을 갈음하는 문장, 회계범위와 단위를 기록한다.",
     detailHref:"#chat",
   },
   {

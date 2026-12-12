@@ -436,6 +436,25 @@
         "noticeMeaning": "/html/body/div/div/table/tbody/tr[15]"
       },
       "relatedKindReceipt": "20221025000193"
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "publishedOn": "2025-03-18",
+      "kindPublishedAt": "16:26",
+      "kindReceipt": "20250318000944",
+      "kindTitle": "감사보고서 제출",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/03/18/000944/20250318004253/91567.htm",
+      "kindSha256": "fc1c09cb0bf7fcf98597d5b5779fb81a5ae81e203942030a866ecbe2eb704c43",
+      "dartReceipt": "20250318800944",
+      "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+      "fields": {
+        "consolidatedNetIncome": "/html/body/div/div/div[2]/div/div/table/tbody/tr[18]",
+        "approvalNotice": "/html/body/div/div/table/tbody/tr[25]",
+        "replacementNotice": "/html/body/div/div/table/tbody/tr[25]",
+        "replacementLink": "/html/body/div/div/table/tbody/tr[26]"
+      },
+      "relatedKindReceipt": "20250217001181"
     }
   ]
 }

@@ -165,6 +165,24 @@ export function comparesAnnualBusinessEditions(text) {
     /최초(?:\s*본|\s*사업\s*보고서|\s*제출)?.{0,18}정정/u.test(text) && /비교|각각|나란히|바뀌/u.test(text);
 }
 
+function asksForAnnualAuditReplacement(text) {
+  return /감사\s*(?:보고서|후)/u.test(text) && /손익\s*구조|결산.*공시|잠정\s*공시/u.test(text) &&
+    /갈음|대체|대신|별도\s*정정/u.test(text);
+}
+
+export function asksForAnnualReplacementAmounts(text) {
+  return /순이익|순손익|순익|영업\s*(?:이익|수익)|세전\s*이익|당기\s*매출|매출액.{0,8}(?:얼마|차이|수치)|차액/u.test(text);
+}
+
+export function annualAuditReplacementRows(filing, filings) {
+  if (filing.role === 'audit') return filing.rows.filter(row => row.key === 'replacementNotice' || row.key === 'replacementLink');
+  if (filing.role) return [];
+  const audits = filings.filter(candidate => candidate.role === 'audit' && candidate.issuer === filing.issuer &&
+    candidate.periodEnd === filing.periodEnd);
+  return !audits.length || audits.some(candidate => candidate.replacesNotice === filing.receipt)
+    ? filing.rows.filter(row => row.key === 'warning') : [];
+}
+
 function annualLookupMode(text, exact) {
   const business = /사업\s*보고서/u.test(text);
   const audit = /감사\s*보고서\s*(?:를\s*)?제출/u.test(text);
@@ -200,6 +218,9 @@ export function publicEventLookup(text, receipts) {
   const exactFilings = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
   const exact = exactFilings.map(filing => filing.topic);
   const publicationDates = revisionPublicationScope(text);
+  if (asksForAnnualAuditReplacement(text) && (!named || named === 'annual_result_change' || named === 'provisional_results')) {
+    return {topic:'annual_result_change',text,publicationDates,annualMode:'compare',annualReplacement:true};
+  }
   const contractTopics = ['contract_signing','contract_termination'];
   if (exact.length && exact.every(topic => contractTopics.includes(topic))) {
     return {topic:exact.includes('contract_termination') ? 'contract_termination' : 'contract_signing',
