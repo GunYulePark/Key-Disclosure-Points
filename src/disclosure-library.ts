@@ -7,7 +7,7 @@ import indicators from "./governance-indicators.json";
 import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
-import { ckdTreasuryBody } from "./disclosure-changes";
+import { ckdTreasuryBody, ckdTreasuryBodySources } from "./disclosure-changes";
 import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, ckdTreasuryInitialQuestion, ckdTreasuryInitialReceipt, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
 import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-status";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
@@ -43,6 +43,7 @@ export type TreasuryComparison = {
   initial: TreasuryFiling;
   corrected?: TreasuryFiling;
   correctionTable?: {text?: string; source: ChatSource};
+  attachmentNote?: string;
   checkedThrough: string;
 };
 export type ChatEvidence = {
@@ -320,7 +321,10 @@ const treasuryStateLabels: Record<string, string> = {
 
 function treasuryBody(source?: {url: string; sha256: string} | null) {
   if (!source?.sha256) return undefined;
-  return [ckdTreasuryBody.initial, ckdTreasuryBody.corrected].find(entry => entry.url === source.url && entry.sha256 === source.sha256);
+  return (["initial", "corrected"] as const).find(edition => {
+    const item = ckdTreasuryBody[edition];
+    return item.url === source.url && item.sha256 === source.sha256;
+  });
 }
 
 function treasuryComparisonFor(item: TreasuryHistory, selected: TreasuryHistory["versions"][number]): TreasuryComparison {
@@ -333,7 +337,10 @@ function treasuryComparisonFor(item: TreasuryHistory, selected: TreasuryHistory[
     text: verifiedTable?.text,
     source: link("정정신고 · 정정사항 표", verifiedTable ? tableUrl + "#:~:text=" + verifiedTable.row : tableUrl),
   } : undefined;
-  return {initial, corrected, correctionTable, checkedThrough: treasury.checkedOn};
+  const attachmentNote = corrected && item.initial.receipt === ckdTreasuryInitialReceipt && item.latest.listingSha256 && item.latest.attachment
+    ? `DART 누적 첨부 메뉴의 게시일은 ${item.latest.attachment.postedOn}입니다. 이 날 실제로 처음 첨부한 접수와 시각은 미확인입니다.`
+    : undefined;
+  return {initial, corrected, correctionTable, attachmentNote, checkedThrough: treasury.checkedOn};
 }
 
 function treasuryFiling(version: TreasuryVersion, stockSource?: TreasuryHistory["holdings"]["stockSource"],
@@ -344,12 +351,11 @@ function treasuryFiling(version: TreasuryVersion, stockSource?: TreasuryHistory[
   const body = treasuryBody(stockSource);
   return {receipt: version.receipt, date: version.date,
     attachment: attachment ? "첨부 확인 · 게시일 " + attachment.postedOn : missing ? "당시 미첨부" : "첨부 여부 미확인",
-    body: body?.text,
+    body: body && ckdTreasuryBody[body].text,
     sources: [
-      link("DART 첨부선택 메뉴", version.url + "#att"),
+      link("DART 첨부선택 메뉴 · 누적 목록", version.url + "#att"),
       ...(attachment ? [link("자기주식보고서 첨부 원문", attachment.url)] : []),
-      ...(stockSource?.sha256 ? [link("본문 I.4 주식의 총수 등", body
-        ? stockSource.url + "#:~:text=" + encodeURIComponent(body.fragment) : stockSource.url)] : []),
+      ...(body ? ckdTreasuryBodySources(body) : stockSource?.sha256 ? [link("본문 I.4 주식의 총수 등", stockSource.url)] : []),
     ]};
 }
 
@@ -393,7 +399,7 @@ function treasuryFact(item: TreasuryHistory, cutoff?: string, compare = false): 
     text: "보고서 기준일 " + item.periodEnd + " · " + (treasuryStateLabels[state] ?? treasuryStateLabels.needs_evidence)
       + (shares == null || verifiedBody ? "" : " · 자기주식 " + shares.toLocaleString("ko-KR") + "주")
       + (visibleAttachment ? " · 첨부 게시일 " + visibleAttachment.postedOn : "")
-      + (verifiedBody ? "\n" + verifiedBody.text : ""),
+      + (verifiedBody ? "\n" + ckdTreasuryBody[verifiedBody].text : ""),
     action, date: selected.date, availableOn: selected.date,
     decision: {title: (cutoff && cutoff > treasury.checkedOn ? "마지막 확인 · " : "")
       + (treasuryStateLabels[state] ?? treasuryStateLabels.needs_evidence),
@@ -401,7 +407,7 @@ function treasuryFact(item: TreasuryHistory, cutoff?: string, compare = false): 
     location: stockSource ? "I. 회사의 개요 · 4. 주식의 총수 등" : "DART 공시 본문과 첨부문서 목록",
     ...(compare ? {treasuryComparison: treasuryComparisonFor(item, selected)} : {}),
     links: [
-      ...(stockSource?.sha256 ? [link("주식의 총수 등 · 선택 판본", stockSource.url)] : []),
+      ...(verifiedBody ? ckdTreasuryBodySources(verifiedBody) : stockSource?.sha256 ? [link("주식의 총수 등 · 선택 판본", stockSource.url)] : []),
       ...(kindStockSource ? [kindStockSource] : []),
       ...(kindNoHoldingSource ? [kindNoHoldingSource] : []),
       ...(latest && item.latestCorrectionUrl ? [link("정정신고 · 정정사항 표", item.latestCorrectionUrl)] : []),

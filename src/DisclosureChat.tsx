@@ -229,7 +229,7 @@ function classifyIntent(question: string) {
 }
 
 function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryComparison; cutoff?: string}) {
-  const {initial, corrected, correctionTable, checkedThrough} = comparison;
+  const {initial, corrected, correctionTable, attachmentNote, checkedThrough} = comparison;
   return <section className="chat-filing-comparison" aria-label="자기주식보고서 판본 비교">
     {(!cutoff || cutoff > checkedThrough) && <p className="chat-note">DART 판본 이력 확인일 {checkedThrough}</p>}
     <div className="chat-filing-versions">
@@ -239,19 +239,22 @@ function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryCo
         <p><strong>{initial.attachment}</strong></p>
         <p>{initial.body ?? "상세 본문 근거 미확인"}</p>
         <div className="chat-sources">{initial.sources.map(source =>
-          <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>)}</div>
+          <SourceLink key={source.url} href={source.url} excerpt={source.excerpt}
+            verifiedDartRow={!!source.excerpt}>{source.label}</SourceLink>)}</div>
       </article>
       <article>
-        <h3>정정본</h3>
+        <h3>{corrected ? "조회 범위의 마지막 정정본" : "정정본"}</h3>
         {corrected ? <>
           <p>{corrected.date} · 접수번호 {corrected.receipt}</p>
           <p><strong>{corrected.attachment}</strong></p>
           <p>{corrected.body ?? "상세 본문 근거 미확인"}</p>
           <div className="chat-sources">{corrected.sources.map(source =>
-            <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>)}</div>
+            <SourceLink key={source.url} href={source.url} excerpt={source.excerpt}
+              verifiedDartRow={!!source.excerpt}>{source.label}</SourceLink>)}</div>
         </> : <p>확인 범위에서 정정본 미확인</p>}
       </article>
     </div>
+    {attachmentNote && <p className="chat-note">{attachmentNote}</p>}
     {corrected && <div className="chat-filing-correction">
       <h3>정정표에 적힌 변경</h3>
       <p>{correctionTable?.text ?? "정정표의 세부 변경 내용 미확인"}</p>
@@ -438,7 +441,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
-            verifiedDartRows={scope.referenceCorrectionLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading)}/>}
+            verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
             onClick={() => onSelectReceipt(row.receipt)}>{row.publishedOn} · {row.receipt}</button>)}

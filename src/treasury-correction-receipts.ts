@@ -1,4 +1,4 @@
-import {ckdTreasuryBody} from "./disclosure-changes";
+import {ckdTreasuryBody, ckdTreasuryBodySources} from "./disclosure-changes";
 import type {ChatDetail, ChatSource} from "./disclosure-library";
 import treasury from "./treasury-attachment-results.json";
 
@@ -28,13 +28,12 @@ function correctionVersion(receipt: string, entry: NonNullable<ReturnType<typeof
   const viewer = "https://dart.fss.or.kr/report/viewer.do?rcpNo=" + receipt + "&dcmNo=" + entry.document;
   const kindDocument = kindDocumentUrl(entry);
   const heading = ckdTreasuryBody.correctionTable;
-  const body = ckdTreasuryBody.corrected;
+  const [bodyCount, body] = ckdTreasuryBodySources("corrected", viewer + "&eleId=9&offset=" + entry.bodyOffset + "&length=59337&dtd=dart4.xsd");
   return {receipt, kindTime:entry.kindTime,
     correction:{label:"이 판본의 정정사항 표", url:viewer + "&eleId=1&offset=893&length=" + entry.correctionLength +
       "&dtd=dart4.xsd#:~:text=" + heading.row, excerpt:heading.excerpt},
     correctionKind:{label:"KIND 정정표 첨부 행",url:kindDocument + "#:~:text=" + heading.row},
-    body:{label:"이 판본의 I.4 주식의 총수 등",url:viewer + "&eleId=9&offset=" + entry.bodyOffset +
-      "&length=59337&dtd=dart4.xsd#:~:text=" + encodeURIComponent(body.exerciseExcerpt),excerpt:body.exerciseExcerpt},
+    body, bodyCount,
     bodyKind:{label:"KIND 본문 I.4",url:kindDocument + "#toc_8"},
     menu:{label:"이 판본의 DART 첨부선택 메뉴",url:"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt + "#att",
       excerpt:"2026.10.22 [추가] 자기주식보고서"},
@@ -74,6 +73,7 @@ export function treasuryCorrectionFields(receipt: string): ChatDetail[] | undefi
       label: "실제 첨부가 추가된 접수",
       text: "미확인. 첨부 메뉴는 누적 목록이며 추가 게시일을 표시합니다.",
     },
+    {label:"상세 보유현황 합계 행",text:"보통주 626,712주 · 발행주식총수 대비 4.54%",source:version.bodyCount},
   ];
 }
 
@@ -91,8 +91,6 @@ export function ckdTreasuryInitialQuestion(question: string) {
     /첨부/u.test(question) && !/정정|현재|최근|최신/u.test(question);
 }
 
-const initialSharesAnchor = ["Ⅴ. 자기주식수", "626,712"];
-
 export function ckdTreasuryInitialDetails(asOf?: string): ChatDetail[] {
   const history = treasury.cases.find(item => item.initial.receipt === ckdTreasuryInitialReceipt);
   if (!history || (asOf && asOf < history.initial.date)) return [];
@@ -100,6 +98,7 @@ export function ckdTreasuryInitialDetails(asOf?: string): ChatDetail[] {
   const body = ckdTreasuryBody.initial;
   const bodyVerified = initialAsOf?.stockSource?.sha256 === body.sha256 && initialAsOf.stockSource.url === body.url;
   const sharesVerified = bodyVerified && initialAsOf.shares === 626712;
+  const [countSource, omittedSource] = ckdTreasuryBodySources("initial");
   const missing = initial.listingSha256 && !initialAsOf?.attachment && initialAsOf?.state === "correction_candidate";
   return [
     {label:"최초 접수",text:`${initial.date} · ${initial.receipt}`},
@@ -107,12 +106,9 @@ export function ckdTreasuryInitialDetails(asOf?: string): ChatDetail[] {
       ? "당시 미첨부. DART 첨부선택 메뉴는 게시일이 붙은 누적 목록입니다."
       : "첨부 상태 미확인.",
       source:initial.listingSha256 ? {label:"DART 최초 접수 · 현재 첨부선택 메뉴",url:initial.url + "#att"} : undefined},
-    {label:"주식총수 표의 자기주식수",text:sharesVerified ? "626,712주" : "미확인",
-      source:sharesVerified ? {label:"DART 최초본 · 주식총수 표의 자기주식수 행",
-        url:body.url + "#:~:text=" + initialSharesAnchor.map(encodeURIComponent).join(","),excerpt:"Ⅴ. 자기주식수 | 626,712 | - | 626,712"} : undefined},
+    {label:"주식총수 표의 자기주식수",text:sharesVerified ? "626,712주" : "미확인", source:sharesVerified ? countSource : undefined},
     {label:"상세 자기주식 보유현황",text:bodyVerified ? "‘바. 자기주식 보유현황’의 상세 기재는 생략했습니다." : "미확인",
-      source:bodyVerified ? {label:"DART 최초본 · 상세 보유현황 생략 문구",
-        url:body.url + "#:~:text=" + encodeURIComponent(body.fragment),excerpt:body.fragment} : undefined},
+      source:bodyVerified ? omittedSource : undefined},
   ];
 }
 

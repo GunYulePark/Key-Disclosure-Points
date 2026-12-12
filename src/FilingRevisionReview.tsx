@@ -288,6 +288,13 @@ function readNotes(receipt: string) {
   }
 }
 
+function RevisionReceiptOption({item, status}: {item: FilingRevision; status?: string}) {
+  const publishedAt = revisionKindPublishedAt(item);
+  const published = item.publishedOn + (publishedAt ? ` ${publishedAt} (KIND)` : "");
+  const label = [published, revisionCompanyNames[item.company], item.title, item.receipt, status].filter(Boolean).join(" · ");
+  return <option value={item.receipt}>{label}</option>;
+}
+
 export default function FilingRevisionReview({location}: {location: RevisionReviewLocation | "invalid"}) {
   const [refresh, setRefresh] = useState(0);
   const [, setRecordChanges] = useState(0);
@@ -397,10 +404,9 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
             }}>
               {!selected && <option value="" disabled>검토할 접수를 선택하세요</option>}
               {selected && !visible.some(({item}) => item.receipt === selected.receipt) &&
-                <option value={selected.receipt}>{selected.receipt} · 현재 필터 밖의 선택</option>}
-              {visible.map(({item, status}) => <option key={item.receipt} value={item.receipt}>
-                {revisionCompanyNames[item.company]} · {item.publishedOn} · {item.receipt}{!historical && " · " + reviewFilterNames[status]}
-              </option>)}
+                <RevisionReceiptOption item={selected} status="현재 필터 밖의 선택"/>}
+              {visible.map(({item, status}) => <RevisionReceiptOption key={item.receipt} item={item}
+                status={historical ? undefined : reviewFilterNames[status]}/>)}
             </select>
           </label>
         </>}

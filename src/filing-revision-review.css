@@ -40,6 +40,11 @@
   max-width: 34rem;
 }
 
+.revision-select select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .revision-filters {
   display: flex;
   align-items: end;

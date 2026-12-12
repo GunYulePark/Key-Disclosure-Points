@@ -175,14 +175,19 @@ export const ckdTreasuryBody = {
     url: ckdInitialSection,
     sha256: "4a7c094e6fbeb32f2c4ffdbf9fadddc6ee67097891762d8800a5ddfe758896a7",
     text: "I.4 ‘주식의 총수 등’의 주식총수 표에는 626,712주를 기재했습니다. ‘바. 자기주식 보유현황’의 상세 기재는 생략했습니다.",
-    fragment: ckdInitial.excerpt,
+    count: {label:"DART 최초본 · 주식총수 표의 자기주식수 행",
+      anchors:["Ⅴ. 자기주식수", "626,712"], excerpt:"Ⅴ. 자기주식수 | 626,712 | - | 626,712"},
+    note: {label:"DART 최초본 · 상세 보유현황 생략 문구", anchors:[ckdInitial.excerpt], excerpt:ckdInitial.excerpt},
   },
   corrected: {
     url: "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd",
     sha256: "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
     text: "I.4 ‘주식의 총수 등’에 상세 보유현황을 추가했습니다. 보통주 626,712주(4.54%)와 교환사채 권리행사 가능기간(2025-11-14~2030-09-14)을 기재했습니다.",
-    fragment: "바. 자기주식 보유현황",
-    exerciseExcerpt: "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일 입니다.",
+    count: {label:"DART 정정본 · 상세 보유현황 합계 행",
+      anchors:["총계", "4.54"], excerpt:"총계 | 보통주 | 626,712 | 4.54"},
+    note: {label:"DART 정정본 · 교환사채 권리행사 가능기간",
+      anchors:["권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일 입니다."],
+      excerpt:"권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일 입니다."},
   },
   correctionTable: {
     url: ckdCorrectionSection,
@@ -191,6 +196,12 @@ export const ckdTreasuryBody = {
     row: ["[첨부] 자기주식보고서", "(주2) 첨부"].map(text => encodeURIComponent(text).replaceAll("(", "%28").replaceAll(")", "%29")).join(","),
   },
 };
+
+export function ckdTreasuryBodySources(edition: "initial" | "corrected", url = ckdTreasuryBody[edition].url) {
+  const {count, note} = ckdTreasuryBody[edition];
+  return [count, note].map(row => ({label:row.label, excerpt:row.excerpt,
+    url:url + "#:~:text=" + row.anchors.map(encodeURIComponent).join(",")}));
+}
 const holdInitial = evidence("DART 종근당홀딩스 최초 반기보고서", "2026.08.14 · I.4 주식의 총수 등 · 주식의 총수 현황",
   "Ⅴ. 자기주식수 249,303 - 249,303",
   "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=7&offset=89850&length=27214&dtd=dart4.xsd#:~:text=" +
@@ -260,10 +271,10 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       editions: ["8.14 최초 반기보고서", "10.22 반기 정정본"],
       rows: [
         {label: "자기주식 보유비율", before: treasuryRatioEditionEvidence("20260814003547"), after: treasuryRatioEditionEvidence("20261022000500")},
-        {label: "I.4 자기주식 보유현황", before: {text: "총수 표 626,712주 · 상세표 생략", evidence: [ckdInitial]},
-          after: {text: "보통주 626,712주(4.54%) · 미교환분과 행사 가능기간 기재", evidence: [evidence("DART 종근당 정정 본문",
-            "20261022000500 · I.4 자기주식 보유현황", ckdTreasuryBody.corrected.text,
-            ckdTreasuryBody.corrected.url + "#:~:text=" + encodeURIComponent(ckdTreasuryBody.corrected.fragment))]}},
+        {label: "I.4 자기주식 보유현황", before: {text: "총수 표 626,712주 · 상세표 생략",
+          evidence:ckdTreasuryBodySources("initial").map(source => evidence(source.label, "20260814003547 · I.4", source.excerpt, source.url))},
+          after: {text: "보통주 626,712주(4.54%) · 행사 가능기간 기재",
+            evidence:ckdTreasuryBodySources("corrected").map(source => evidence(source.label, "20261022000500 · I.4", source.excerpt, source.url))}},
         {label: "자기주식보고서", before: {text: "최초 제출일에 미첨부", evidence: [ckdCorrection]},
           after: {text: "10.22 게시 확인 · 동일일 최초 첨부 접수 미확인", evidence: [ckdCorrection,
             evidence("DART 첨부선택 목록", "20261022000500 · 10월 22일 게시 여부", "[추가] 자기주식보고서",

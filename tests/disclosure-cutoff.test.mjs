@@ -649,14 +649,18 @@ test("a requested CKD half-year comparison connects both receipts, body versions
   assert.match(before.initial.body, /626,712주.*상세 기재는 생략/);
   assert.equal(before.corrected, undefined);
   assert.equal(before.correctionTable, undefined);
+  assert.equal(before.attachmentNote, undefined);
   assert.ok(!before.initial.sources.some(source => source.url.includes("11623928")));
 
   const reviewed = at("2026-10-22");
   assert.equal(reviewed.corrected.receipt, revisedReceipt);
   assert.match(reviewed.corrected.attachment, /첨부 확인.*2026-10-22/);
+  assert.match(reviewed.attachmentNote, /누적 첨부 메뉴의 게시일은 2026-10-22.*처음 첨부한 접수와 시각은 미확인/);
   assert.match(reviewed.corrected.body, /상세 보유현황.*626,712주\(4.54%\).*2030-09-14/);
   assert.ok(reviewed.initial.sources.some(source => source.url.includes(`rcpNo=${initialReceipt}#att`)));
+  assert.equal(reviewed.initial.sources.filter(source => source.excerpt && source.url.includes("#:~:text=")).length, 2);
   assert.ok(reviewed.corrected.sources.some(source => source.url.includes(`rcpNo=${revisedReceipt}#att`)));
+  assert.equal(reviewed.corrected.sources.filter(source => source.excerpt && source.url.includes("#:~:text=")).length, 2);
   assert.ok(reviewed.corrected.sources.some(source => source.url.includes(`rcpNo=${initialReceipt}&dcmNo=11623928`)));
   assert.match(reviewed.correctionTable.text, /미첨부 → 첨부.*주식의 총수 등/);
   assert.match(reviewed.correctionTable.source.url, /rcpNo=20261022000500.*#:~:text=/);
@@ -729,11 +733,13 @@ test("each of the three same-day CKD corrections uses only its own table, body a
     assert.equal(answer.treasuryComparison, undefined);
     const detailLinks = answer.details.flatMap(item => item.source?.url ?? []);
     assert.deepEqual(detailLinks, links(results));
-    assert.equal(detailLinks.length, 3);
+    assert.equal(detailLinks.length, 4);
     assert.ok(detailLinks.every(url => new URL(url).searchParams.get("rcpNo") === receipt));
     assert.ok(detailLinks.slice(0, 2).every(url => new URL(url).searchParams.get("dcmNo") === document));
     assert.ok(detailLinks[1].includes("offset=" + offset + "&"));
     assert.ok(detailLinks[2].endsWith("#att"));
+    assert.ok(detailLinks[3].includes("dcmNo=" + document + "&eleId=9&offset=" + offset + "&"));
+    assert.match(answer.details.find(detail => detail.label === "상세 보유현황 합계 행").source.excerpt, /보통주.*626,712.*4\.54/);
     const alternativeLinks = answer.details.flatMap(item => item.alternative?.url ?? []);
     assert.equal(alternativeLinks.length, 3);
     assert.ok(alternativeLinks[0].includes(`/${kindSuffix}/${kindDocument}/11012.htm#:~:text=`));
