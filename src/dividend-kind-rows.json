@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "filings": [
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2026-12-11",
+      "kindPublishedAt": "17:24",
+      "kindReceipt": "20261211001260",
+      "kindTitle": "기타 경영사항(자율공시)",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/12/11/001260/20261211002509/91569.htm",
+      "kindSha256": "b8e91289bc0549c15b44d8d37e8c7f82479aecd559cfda4e288270cbc7d802df",
+      "dartReceipt": "20261211801260",
+      "dartSha256": "c572a842b0371865f77abe5c94af3486288afd2b991c702c7900813e3abd85f2",
+      "fields": {
+        "priorNotice": "/html/body/div/div/table/tbody/tr[2]",
+        "noticeConfirmationDate": "/html/body/div/div/table/tbody/tr[3]"
+      }
+    },
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2026-12-11",
+      "kindPublishedAt": "16:25",
+      "kindReceipt": "20261211000885",
+      "kindTitle": "주주명부폐쇄기간 또는 기준일 설정",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/12/11/000885/20261209002132/68201.htm",
+      "kindSha256": "366c758b7d50dc1b394aeb59ec4d359c05e97918e8c4a01acdd3edb4b3fb514d",
+      "dartReceipt": "20261211800885",
+      "dartSha256": "b1651ff87debc2dac250595dbca2099dbe2b087d45e3cfe3d9a35695ac069a39",
+      "fields": {
+        "voteDate": "/html/body/div/div/table/tbody/tr[1]",
+        "votePurpose": "/html/body/div/div/table/tbody/tr[4]"
+      }
+    }
+  ]
+}

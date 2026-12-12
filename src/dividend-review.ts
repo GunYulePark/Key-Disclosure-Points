@@ -1,4 +1,5 @@
 import snapshot from "./dividend-review-rows.json";
+import kindMirrors from "./dividend-kind-rows.json";
 import {dividendFiscalYears} from "./dividend-fiscal-years.mjs";
 import {disclosureQueryScope} from "./disclosure-query-base.mjs";
 import type {ChatCompany, ChatDetail, ChatEvidence, ChatSource} from "./disclosure-library";
@@ -76,19 +77,43 @@ function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
     url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text, xpath:row.xpath, sha256:filing.sha256};
 }
 
+function kindProof(filing: AnnualDividendFiling, field: Field): ChatSource | undefined {
+  const row = filing.fields[field];
+  const mirror = kindMirrors.filings.find(item => item.dartReceipt === filing.receipt && item.dartSha256 === filing.sha256 &&
+    item.company === filing.companyId && item.publishedOn === filing.publishedOn);
+  const xpath = mirror && (mirror.fields as Partial<Record<Field,string>>)[field];
+  if (!row?.anchor || !mirror || !xpath) return;
+  return {label:`KIND ${roleNames[filing.role]} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
+    url:dividendRowUrl(mirror.kindUrl,row.anchor), excerpt:row.text, xpath, sha256:mirror.kindSha256};
+}
+
 export function annualDividendRow(receipt: string, field: Field) {
   const filing = filings.find(candidate => candidate.receipt === receipt);
   const row = filing?.fields[field];
   if (filing && row) return proof(filing, row);
 }
 
+export function annualDividendKindRow(receipt: string, field: Field) {
+  const filing = filings.find(candidate => candidate.receipt === receipt);
+  if (filing) return kindProof(filing,field);
+}
+
 export function annualDividendCandidateSource(receipt: string, company: ChatCompany, publishedOn: string) {
   const filing = filings.find(candidate => candidate.receipt === receipt && candidate.companyId === company &&
     candidate.publishedOn === publishedOn);
   if (!filing) return;
-  const row = filing.role === "notice" ? filing.fields.priorNotice : filing.role === "vote" ? filing.fields.voteDate :
-    filing.role === "record" ? filing.fields.recordDate : filing.role === "decision" ? filing.fields.perShare : filing.fields.approval;
-  if (row?.anchor) return {label: roleNames[filing.role] + " 원문", url: dividendRowUrl(filing.url, row.anchor), excerpt:row.text, location:row.xpath};
+  const fields: Record<Role,Field> = {notice:"priorNotice",vote:"voteDate",record:"recordDate",decision:"perShare",result:"approval"};
+  const field = fields[filing.role];
+  const row = filing.fields[field];
+  if (row?.anchor) return {label: roleNames[filing.role] + " 원문", url: dividendRowUrl(filing.url, row.anchor), excerpt:row.text,
+    location:row.xpath, alternative:kindProof(filing,field)};
+}
+
+export function annualDividendKindCandidateSource(receipt: string, company: ChatCompany, publishedOn: string, publishedAt?: string) {
+  const match = kindMirrors.filings.find(item => item.kindReceipt === receipt && item.company === company &&
+    item.publishedOn === publishedOn && item.kindPublishedAt === publishedAt);
+  const candidate = match && annualDividendCandidateSource(match.dartReceipt,company,publishedOn);
+  return candidate?.alternative ? candidate : undefined;
 }
 
 function approvedAnnualDividend(company: ChatCompany, fiscalYear: string, cutoff: string) {
@@ -134,17 +159,17 @@ export function annualDividendEvidence(
   });
 }
 
-type VisibleRow = {filing: AnnualDividendFiling; row: Row};
+type VisibleRow = {filing: AnnualDividendFiling; row: Row; key: Field};
 function rowAt(versions: AnnualDividendFiling[], role: Role, key: Field): VisibleRow | undefined {
   const matching = versions.filter(filing => filing.role === role && filing.fields[key]);
   if (matching.length !== 1) return;
-  return {filing: matching[0], row: matching[0].fields[key]!};
+  return {filing: matching[0], row: matching[0].fields[key]!, key};
 }
 
 function asDetail(label: string, record: VisibleRow | undefined, fallback: string, text?: string): ChatDetail {
   if (!record) return {label, text: fallback};
   const displayed = typeof record.row.value === "number" ? currencies.format(record.row.value) + "원" : record.row.value;
-  return {label, text: text ?? displayed, source: proof(record.filing, record.row)};
+  return {label, text: text ?? displayed, source: proof(record.filing, record.row), alternative:kindProof(record.filing,record.key)};
 }
 
 export function annualDividendDetails(

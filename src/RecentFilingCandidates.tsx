@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {EvidenceToggle} from "./EvidencePreview";
-import {annualDividendCandidateSource} from "./dividend-review";
+import {annualDividendCandidateSource, annualDividendKindCandidateSource} from "./dividend-review";
 import {matchingKindRevisionRow, revisionCompanyNames, revisionReviewHref, type FilingRevision, type RevisionReviewLocation} from "./revision-review";
 
 type Company = FilingRevision["company"];
@@ -115,8 +115,9 @@ export function FilingCandidateList({list, location, revisions = []}: {
       const dart = list.source === "DART";
       const reviewed = dart ? revisions.find(item => item.receipt === row.receipt && item.company === row.company &&
         item.publishedOn === row.publishedOn) : match?.item;
-      const annual = dart && annualDividendCandidateSource(row.receipt, row.company, row.publishedOn);
-      const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : (match?.original.kindUrl ??
+      const annual = dart ? annualDividendCandidateSource(row.receipt, row.company, row.publishedOn) :
+        annualDividendKindCandidateSource(row.receipt,row.company,row.publishedOn,row.publishedAt);
+      const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : (match?.original.kindUrl ?? annual?.alternative?.url ??
         `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`);
       return <li key={row.receipt}>
         <a href={url} target="_blank" rel="noreferrer">{row.title}</a>
@@ -125,7 +126,8 @@ export function FilingCandidateList({list, location, revisions = []}: {
         {reviewed && <a href={revisionReviewHref({receipt: reviewed.receipt, company: row.company, asOf: location.asOf})}>
           DART 정정 검토 {reviewed.receipt} 열기</a>}
         {annual && <EvidenceToggle label={annual.label} preview={{title:annual.label, location:annual.location, verifiedDartRow:true,
-          note:{label:"원문 발췌",text:annual.excerpt},links:[{label:"DART 원문 행 열기",url:annual.url}]}}/>}
+          note:{label:"원문 발췌",text:annual.excerpt},links:[{label:"DART 원문 행 열기",url:annual.url},
+            ...(annual.alternative ? [{label:"KIND 같은 공시의 원문 행 열기",url:annual.alternative.url}] : [])]}}/>}
         {!reviewed && !annual && <span>{row.category === "correction" ? "DART 정정 검토 연결 대기" : "원문 행 대조 대기"}</span>}
       </li>;
     })}</ul> : <p>{failedCompanies.length || missingScope || afterCoverage ? "선택 범위의 후보 건수는 미확인입니다."

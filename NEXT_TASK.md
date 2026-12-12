@@ -14,6 +14,8 @@
 
 ## 로컬 재현 순서
 
+`.\scripts\resume-dev.ps1 -Action RefreshRecentFilings`로 DART·KIND 목록을 갱신한다. [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 KIND 후보에서 종근당 12월 11일 배당 안내와 의결권 설정의 각각의 원문을 연다. 동일 원문 검증 명령은 [DART·KIND 원문 대조](RAG_DESIGN.md#연말-배당-안내와-의결권-공시의-로컬-수집)에 있다.
+
 `python -X utf8 scripts/prepare_public_event_evidence.py --refresh --expected src/public-disclosure-events.json --output .local/public-event-search/verified.json`으로 새 답변의 원문을 다시 검증한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-04-10 기준 경보제약과 종근당홀딩스가 제출한 판매 공급계약 해지의 해지금액과 상대방을 비교해줘`를 입력한다. 두 제출본의 접수를 구분한 뒤 경보제약 금액의 인용에서 DART 원문 행을 확인한다.
 
 `./scripts/resume-dev.ps1 -Action RestorePublicReview` 후 공시 질문 하단의 **검색 후보와 원문 위치**를 연다. 같은 화면에서 `2026-10-31 기준 경보제약 분기 잠정실적 순이익`을 물으면 기간과 접수 선택부터 표시한다. 분기를 지정하면 해당 공개 원문에서 검색한다.

@@ -5,7 +5,7 @@ import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided
   agmVoteProposal, agmVoteRule} from "./agm-vote";
 import {treasuryRatioOriginals} from "./treasury-ratio";
 import {compensationRules} from "./compensation-review";
-import {annualDividendRow, dividendRowUrl} from "./dividend-review";
+import {annualDividendKindRow, annualDividendRow, dividendRowUrl} from "./dividend-review";
 import publicEvents from "./public-disclosure-events.json";
 import type {ChatCompany} from "./disclosure-library";
 
@@ -44,7 +44,7 @@ function evidence(label: string, location: string, excerpt: string, url: string)
 
 function dividendEvidence(receipt: string, field: Parameters<typeof annualDividendRow>[1], location: string) {
   const row = annualDividendRow(receipt, field);
-  return row?.excerpt ? [evidence(row.label, location, row.excerpt, row.url)] : [];
+  return row?.excerpt ? [{...evidence(row.label, location, row.excerpt, row.url), alternative:annualDividendKindRow(receipt,field)}] : [];
 }
 
 function annualAmendmentRow(receipt: string, field: string) {

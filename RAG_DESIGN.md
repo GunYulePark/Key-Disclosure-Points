@@ -1255,6 +1255,12 @@ python -X utf8 scripts/scan_annual_dividend_notices.py --start 2026-12-01 --thro
 
 33건·133행과 88개 청크에서 9개 질문을 검증했다. 기존에는 4개, 원문 등록 뒤 9개가 통과했다. 근거가 있는 6문항은 상위 5개에서 필요한 행을 모두 찾았다. 없는 세 문항은 선택 근거가 없었다. 관련 배당기준일 접수가 있더라도 지정한 접수에 의결권 행이 없다면 그 행을 인용하지 않는다. 평가 파일이 있는 PC에서는 `node scripts/evaluate-public-review.mjs .local/annual-update-evidence-2026-12-12/vote-suite.json 4188`로 재현한다.
 
+2026년 12월 11일 종근당의 두 공시는 조회에서 확인한 KIND 접수·공개 시각과 DART의 같은 공시를 연결한다. 행 전체의 공백을 정규화해 대조하고 양쪽의 행 위치와 KIND 문서 번호를 확인한다. 검증한 행은 `src/dividend-kind-rows.json`에 있다. 이미 받은 원문만 확인하려면 아래 명령에서 `--refresh`를 뺀다.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/check_dividend_kind_rows.py --cache .local/dividend-kind-mirrors --dart-cache .local/annual-dividend-originals --refresh
+```
+
 ## 2023년 결산의 구서식과 기준일
 
 2023년 결산의 실제 이사회안 3개와 2024년 3월 주총 결과 3개를 별도로 확인했다. 결과 원문에서 종근당 1,100원, 종근당홀딩스 1,400원, 경보제약 50원과 각 재무제표 승인 안건을 확인했다. 경보제약 승인 문장은 단독 회차 줄의 `제37기`와 달리 `제37(2023.01.01 ~ 2023.12.31)`로 시작한다. 안건 번호, 기수, 해당 사업연도, 재무제표 승인 문구가 모두 있는 경우에만 결과를 읽는다. 주총 소집 권리주주 기준일의 구서식은 `12-31`까지 기재한다. 배당기준일 `2023-12-31`과 각각 인용하며, 주총 표의 연도는 보류한다. [종근당 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240328801670) · [종근당홀딩스 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240328803465) · [경보제약 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240326801574)
