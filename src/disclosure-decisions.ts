@@ -9,6 +9,7 @@ import indicators from "./governance-indicators.json";
 import dividendEvidence from "./dividend-evidence.json";
 import {annualDividendDetails} from "./dividend-review";
 import {agmCharterDetails, charterEvidence} from "./agm-charter";
+import {meetingNoticeDetails} from "./agm-meeting-notice";
 import {treasuryExerciseDetails} from "./treasury-exercise";
 import {assetStatementDetails, groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
@@ -289,6 +290,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.meetingNotice) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+    const result = meetingNoticeDetails(query.meetingNotice,query.externalCompanies.length ? [] : query.companies,
+      query.cutoff.state === "dated" ? query.cutoff.date : groupAssetCheckedThrough,query.receipts);
+    return {...result,level:"review",evidenceIds:[]};
+  }
   if (query.publicEvent) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
     const result = publicEventDetails(query.publicEvent, query.companies, query.receipts, query.knowledgeDate ?? publicEventCheckedThrough);

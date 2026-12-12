@@ -25,6 +25,30 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("the electronic meeting notice comparison preserves the issuer and release sequence", () => {
+  const answer = (date, text, company = "all") => {
+    const request = `${date} 기준 ${text}`;
+    return reviewDisclosureDecision(chatQuery(request,company), searchDisclosureLibrary(request,company));
+  };
+  const base = "종근당홀딩스 전자주총 소집공고와 기존 전자투표 공고를 비교해줘";
+  const previous = answer("2026-07-20",base);
+  assert.equal(previous.details[1].source.xpath,"/html/body/p[16]");
+  assert.match(previous.details[1].source.url,/rcpNo=20260225003126/u);
+  assert.match(previous.details[2].text,/시행령 원문은 미확인/u);
+  const beforeGuide = answer("2026-11-24",base);
+  assert.ok(beforeGuide.details.some(row => row.text.includes("실시간 참여")));
+  assert.ok(beforeGuide.details.every(row => !row.source?.url.includes("moj.go.kr")));
+  const current = answer("2026-11-25",base);
+  assert.equal(current.details[0].source.url,"https://www.moj.go.kr/bbs/moj/495/612621/artclView.do");
+  assert.ok(current.details.some(row => row.source?.url.endsWith("#page=23")));
+  for (const text of ["종근당홀딩스 20260311003926 전자주총 소집공고와 사전 전자투표를 비교해줘",
+    "툴젠의 전자주총 소집공고와 기존 전자투표를 비교해줘", "종근당홀딩스 2027년 정기주총 소집공고와 전자주총 사전 전자투표 내용은?"]) {
+    const missing = answer("2026-12-13",text,"hold");
+    assert.match(missing.title,/미확인/u);
+    assert.ok(missing.details.every(row => !row.source));
+  }
+});
+
 test("annual financial comparisons preserve sign and distinguish rounding from a difference in filed values", () => {
   assert.deepEqual(compareAnnualAmounts("(2)", "(1,500)"), {sameAtThousandWon:true, displayedDifferenceWon:500n});
   assert.deepEqual(compareAnnualAmounts("2", "1,499"), {sameAtThousandWon:false, displayedDifferenceWon:-501n});

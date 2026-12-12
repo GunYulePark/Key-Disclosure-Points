@@ -3,6 +3,7 @@ import KrxMarketThresholdReview from "./KrxMarketThresholdReview";
 import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeetingScenario} from "./ckd-asset-review";
 import {groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
 import {boardSeatScenario, governanceFiling, governanceFilingDetails, governanceFilingPublishedOn} from "./governance-preparation";
+import {meetingNoticePriorDetails, meetingNoticeRequirements, priorMeetingNotice} from "./agm-meeting-notice";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
@@ -50,7 +51,7 @@ export function GroupAssetThresholdTable({asOf, company, onSelect}:
   </div>;
 }
 
-function MeetingScenario() {
+function MeetingScenario({asOf}: {asOf: string}) {
   const [amount, setAmount] = useState("");
   const [approvedOn, setApprovedOn] = useState("");
   const result = ckdElectronicMeetingScenario(amount, approvedOn);
@@ -62,6 +63,7 @@ function MeetingScenario() {
     "invalid-approval": "2026년 말 결산 이후의 승인 정기주총일을 확인하세요.",
     "after-approval": `${approvedOn} 승인 정기주총 이후 첫 임시 또는 정기주총부터 전자주총을 준비합니다.`,
   };
+  if (asOf < "2026-11-25") return null;
   return <details className="change-asset-scenario">
     <summary>2026년 결산에서 처음 2조원에 도달하는 경우</summary>
     <div className="change-review-fields">
@@ -73,6 +75,34 @@ function MeetingScenario() {
     <p role="status">{measures[result.state]}</p>
     <a href={ckdAssetReview.guide} target="_blank" rel="noreferrer">법무부 가이드라인 적용 시점</a>
   </details>;
+}
+
+function MeetingNoticePreparation({company,asOf}: {company: ChatCompany; asOf: string}) {
+  const notice = priorMeetingNotice(company,asOf);
+  const {guidance,requirements,examples} = meetingNoticeRequirements(asOf);
+  return <section className="change-governance-prep" aria-labelledby="meeting-notice-title">
+    <h4 id="meeting-notice-title">{groupAssetCompanies[company]} 주총 소집공고 준비</h4>
+    {guidance?.source && <p>{guidance.text} <a href={guidance.source.url} target="_blank" rel="noreferrer">법무부 기관 공지</a></p>}
+    <div className="change-notice-grid">
+      <div>
+        <h5>기존 공고 · 사전 전자투표</h5>
+        {notice ? <dl>{meetingNoticePriorDetails(notice).map(detail => <div key={detail.label}>
+          <dt>{detail.label}</dt><dd>{detail.text}</dd>
+          {detail.source && <dd><AssetEvidence source={detail.source} label={detail.label}/></dd>}
+        </div>)}</dl> : <p>조회일까지 등록된 소집공고 원문은 미확인입니다.</p>}
+      </div>
+      <div>
+        <h5>전자주총 개최 시 추가할 공고 항목</h5>
+        {requirements.length ? <>
+          <p>2027년 1월 1일 시행. 향후 실제 소집공고의 기재 내용은 미확인입니다.</p>
+          <ul>{requirements.map(detail => <li key={detail.label}><strong>{detail.label}</strong> {detail.text}</li>)}</ul>
+          <p className="change-conflict-links">{[requirements[0].source,requirements[1].source,examples?.source].flatMap(source => source ?
+            [<a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>] : [])}</p>
+          <a href="#rules-electronic-meeting">이사회 결의와 운영규정 점검</a>
+        </> : <p>조회일까지 최종 시행령 원문은 미확인입니다.</p>}
+      </div>
+    </div>
+  </section>;
 }
 
 function GovernancePreparationReview({company, asOf}: {company: ChatCompany; asOf: string}) {
@@ -158,7 +188,8 @@ export default function CkdAssetReview() {
       </table>
     </div>
     <p className="change-asset-note">2026년 말 별도 자산총액과 그 결산의 승인일은 확인 범위에서 미확인입니다.</p>
-    <MeetingScenario/>
+    <MeetingScenario key={company} asOf={asOf}/>
+    <MeetingNoticePreparation key={`${company}:${asOf}`} company={company} asOf={asOf}/>
     <GovernancePreparationReview company={company} asOf={asOf}/>
     {asOf && <KrxMarketThresholdReview company={company} asOf={asOf}/>}
   </section>;

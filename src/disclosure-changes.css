@@ -161,6 +161,15 @@
 .change-governance-prep { margin-top: 16px; }
 .change-governance-prep h4 { margin: 0 0 5px; font-size: 15px; }
 .change-governance-prep > p { margin: 5px 0 9px; color: var(--change-muted); font-size: 13px; }
+.change-notice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 13px; }
+.change-notice-grid > div { padding: 12px; border: 1px solid var(--change-border); border-radius: 7px; }
+.change-notice-grid h5 { margin: 0 0 7px; font-size: 14px; }
+.change-notice-grid dd { margin: 3px 0 5px; }
+.change-notice-grid dt { font-weight: 700; }
+.change-notice-grid ul { margin: 8px 0; padding-inline-start: 20px; }
+.change-notice-grid li + li { margin-top: 4px; }
+.change-notice-grid a, .change-governance-prep > p a { color: var(--change-deep); text-decoration: underline; }
+@media (max-width: 700px) { .change-notice-grid { grid-template-columns: 1fr; } }
 .change-compensation-table table { min-width: 525px; }
 .change-compensation-table small { display: block; margin-top: 4px; font-weight: 400; }
 .change-compensation-check { margin-top: 16px; }
