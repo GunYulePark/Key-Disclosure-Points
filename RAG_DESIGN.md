@@ -1292,6 +1292,10 @@ python -X utf8 scripts/scan_annual_dividend_notices.py --start 2026-12-01 --thro
 .\.venv\Scripts\python.exe -X utf8 scripts/check_dividend_kind_rows.py --cache .local/dividend-kind-mirrors --dart-cache .local/annual-dividend-originals --refresh
 ```
 
+종근당 2026년과 종근당홀딩스 2025년 사전 안내에서는 연말 보유에 관한 문장과 배당기준일을 정해 2주 전까지 공시한다는 문장을 같은 표 행 안에서 식별한다. 두 회사의 안내 기간과 공개일을 각각 확인한 뒤 추출한다. 해당 문장을 별도로 인용하면서 기존 행과 청크 ID를 유지한다. 종근당의 두 문장은 Brave에서 DART·KIND 모두 해당 행을 직접 열었다. [종근당 DART](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211801260) · [종근당홀딩스 DART](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251212801226)
+
+공시 33건과 구조 청크 88개는 동일하며, 문장 단위 검증을 포함한 추출 항목은 137개다. 고정 질문 5개는 1개에서 5개로 늘었고 사실과 인용·보류 조건은 각각 7개다. 근거 질문 4개는 상위 5개에서 모두 찾았다. 12월 10일 기준 질문은 다음 날 공개될 행을 제외했다. 검색 준비 뒤 이 표본의 로컬 검색 p95는 15ms였으며 외부 모델 호출은 없다. 이 PC에서는 `node scripts/evaluate-public-review.mjs .local/five-hour-qa-2026-12-12/followup/dividend-notice-frozen.json 4188`로 재현한다.
+
 ## 2023년 결산의 구서식과 기준일
 
 2023년 결산의 실제 이사회안 3개와 2024년 3월 주총 결과 3개를 별도로 확인했다. 결과 원문에서 종근당 1,100원, 종근당홀딩스 1,400원, 경보제약 50원과 각 재무제표 승인 안건을 확인했다. 경보제약 승인 문장은 단독 회차 줄의 `제37기`와 달리 `제37(2023.01.01 ~ 2023.12.31)`로 시작한다. 안건 번호, 기수, 해당 사업연도, 재무제표 승인 문구가 모두 있는 경우에만 결과를 읽는다. 주총 소집 권리주주 기준일의 구서식은 `12-31`까지 기재한다. 배당기준일 `2023-12-31`과 각각 인용하며, 주총 표의 연도는 보류한다. [종근당 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240328801670) · [종근당홀딩스 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240328803465) · [경보제약 주총 결과](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240326801574)

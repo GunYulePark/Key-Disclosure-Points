@@ -4,8 +4,10 @@ import {allocateEvidence} from './disclosure-version-rows.mjs';
 function requestedFields(text) {
   const asksApproval = /승인|가결|부결/u.test(text);
   const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
+  const rights = /배당.{0,16}권리|보유.{0,18}배당/u.test(text);
   const request = {
-    recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text),
+    recordDate: rights || /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text),
+    rights,
     voteDate: /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text),
     votePurpose: /설정\s*사유|의결권[^.?!]{0,18}(?:설정\s*)?목적/u.test(text),
     perShare: /주\s*당|배당액|확정액|최종액|배당금|금액|얼마/u.test(text),
@@ -15,6 +17,7 @@ function requestedFields(text) {
     boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)/u.test(text),
     plannedMeeting: /(?:주총|주주총회)\s*예정\s*(?:일|날짜)/u.test(text),
     noticeDate: /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일/u.test(text),
+    noticeDeadline: /기준일(?:을|의)?[^.?!]{0,16}(?:언제\s*공시|공시\s*(?:예정|기한|시점))/u.test(text),
     payment: /실제\s*지급|지급\s*(?:된|확정|완료|일)|입금/u.test(text),
     finalAmount: /최종|확정(?:된)?\s*(?:액|금액|주당|배당금)|승인\s*(?:된\s*)?금액|주당\s*승인/u.test(text),
   };
@@ -52,6 +55,7 @@ function evidenceChoices(request, filings, comparative) {
   const record = request.recordDate ? recordChoices(filings, request.proposedRecordDate) : [];
   const roles = [
     [request.recordDate && !record.length, [['priorNotice', 'notice']]],
+    [request.rights && !record.length, [['noticeRights', 'notice']]],
     [request.voteDate, [['voteDate', 'result'], ['voteDate', 'vote'], ['voteDate', 'notice'], ['voteMonthDay', 'result']]],
     [request.votePurpose, [['votePurpose', 'vote']]],
     [request.perShare, amountRoles.map(role => ['perShare', role])],
@@ -61,6 +65,7 @@ function evidenceChoices(request, filings, comparative) {
     [request.boardDate, [['decisionDate', 'decision']]],
     [request.plannedMeeting, [['plannedMeeting', 'decision']]],
     [request.noticeDate, [['noticeConfirmationDate', 'notice']]],
+    [request.noticeDeadline, [['noticeDeadline', 'notice']]],
     [request.payment, [['payment', 'result']]],
   ];
   const facts = roles.flatMap(([wanted, alternatives]) => {

@@ -7,7 +7,7 @@ import type {ChatCompany, ChatDetail, ChatEvidence, ChatSource} from "./disclosu
 type Role = "record" | "decision" | "result" | "vote" | "notice";
 type Field = "recordDate" | "decisionDate" | "recordNotice" | "perShare" | "totalWon" |
   "plannedMeeting" | "pendingApproval" | "voteDate" | "voteMonthDay" | "votePurpose" | "meetingDate" |
-  "approval" | "priorNotice" | "noticeConfirmationDate";
+  "approval" | "priorNotice" | "noticeConfirmationDate" | "noticeRights" | "noticeDeadline";
 type Row = {value: string | number; text: string; xpath: string; anchor?: string};
 export type AnnualDividendFiling = {
   companyId: ChatCompany; role: Role; receipt: string; url: string; publishedOn: string;
@@ -28,7 +28,7 @@ export type AnnualDividendLookup = {
   issuerPeriods?: Record<string, string[]>; issuerCycles?: Record<string, string[]>;
   recordDate: boolean; voteDate: boolean; votePurpose: boolean; perShare: boolean; total: boolean;
   approval: boolean; payment: boolean; rights: boolean; proposedRecordDate: boolean;
-  boardDate: boolean; plannedMeeting: boolean; noticeDate: boolean;
+  boardDate: boolean; plannedMeeting: boolean; noticeDate: boolean; noticeDeadline: boolean;
 };
 
 export function annualDividendLookup(text: string): AnnualDividendLookup | undefined {
@@ -38,8 +38,9 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
   const {fiscalCycles = [], issuerDividendPeriods: issuerPeriods, issuerDividendCycles: issuerCycles} = disclosureQueryScope(text);
   const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
   const voteDate = /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text);
+  const rights = /배당.{0,16}권리|보유.{0,18}배당/u.test(text);
   const asks = {
-    recordDate: /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당.{0,16}권리|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text) ||
+    recordDate: rights || /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text) ||
       !voteDate && /[,·/]\s*기준일|과\s*기준일|배당(?:금|안)?(?:의)?\s*기준일/u.test(text),
     voteDate,
     votePurpose: /설정\s*사유|의결권[^.?!]{0,18}(?:설정\s*)?목적/u.test(text),
@@ -47,13 +48,14 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
     total: /총액|총\s*배당금/u.test(text),
     approval: /승인|가결|부결|확정|최종|주총일/u.test(text),
     payment: /실제\s*지급|지급\s*(?:확정|완료|일)|입금/u.test(text),
-    rights: /배당.{0,16}권리|보유.{0,18}배당/u.test(text),
+    rights,
     boardDate: /이사회(?:\s*결의|\s*결정)\s*(?:일|날짜)|배당(?:을|를)?\s*(?:결의|결정)한\s*이사회(?:의)?\s*(?:일|날짜)/u.test(text),
     plannedMeeting: /(?:주총|주주총회)\s*예정\s*(?:일|날짜)/u.test(text),
     noticeDate: /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일/u.test(text),
+    noticeDeadline: /기준일(?:을|의)?[^.?!]{0,16}(?:언제\s*공시|공시\s*(?:예정|기한|시점))/u.test(text),
   };
   if (!fiscalYears.length && !fiscalCycles.length && !asks.perShare && !asks.total && !asks.approval && !asks.payment &&
-      !asks.boardDate && !asks.plannedMeeting && !asks.noticeDate && !asks.votePurpose) return;
+      !asks.boardDate && !asks.plannedMeeting && !asks.noticeDate && !asks.noticeDeadline && !asks.votePurpose) return;
   const scope = {fiscalYears, fiscalCycles, issuerPeriods, issuerCycles};
   if (!Object.values(asks).some(Boolean)) {
     return {...scope, ...asks, proposedRecordDate, recordDate: true, perShare: true, approval: true};
@@ -216,9 +218,13 @@ export function annualDividendDetails(
           asDetail(label("기준일 결정 원문"), statedRecord, missing),
           asDetail(label("배당 이사회안 원문"), decisionRecord, missing));
       } else details.push(prior && !record
-        ? asDetail(label("배당기준일"), prior, missing, "미확인 · " +
-          (lookup.rights ? "연말 보유만으로 배당 권리가 확정되지 않습니다. " : "") + noticeDecision)
+        ? asDetail(label("배당기준일"), prior, missing, "미확인 · " + noticeDecision)
         : asDetail(label("배당기준일"), record, missing));
+    }
+    if (lookup.rights && !record) {
+      const rights = rowAt(versions, "notice", "noticeRights");
+      details.push(asDetail(label("연말 보유와 배당 권리"), rights, missing,
+        "연말 보유만으로 배당 권리가 확정되지 않습니다. 추후 정하는 결산 배당기준일에 주식을 보유하지 않으면 배당이 지급되지 않는다고 안내했습니다."));
     }
     if (lookup.voteDate) details.push(vote || !voteMonthDay ? asDetail(label("의결권 행사 기준일"), vote, missing) :
       asDetail(label("의결권 행사 기준일"), voteMonthDay, missing,
@@ -244,6 +250,11 @@ export function annualDividendDetails(
     if (lookup.plannedMeeting) details.push(asDetail(label("주총 예정일"), planned, missing));
     if (lookup.noticeDate) details.push(asDetail(label("안내 공시 확인일"),
       rowAt(versions, "notice", "noticeConfirmationDate"), missing));
+    if (lookup.noticeDeadline) {
+      const timing = rowAt(versions, "notice", "noticeDeadline");
+      details.push(asDetail(label("기준일 공시 예정"), timing, missing,
+        `배당기준일 ${timing?.row.value} 공시할 예정이라고 안내했습니다.`));
+    }
     if (lookup.approval || lookup.payment || lookup.perShare || lookup.total) {
       if (approval && meeting) {
         const cycle = approval.filing.fiscalCycle;

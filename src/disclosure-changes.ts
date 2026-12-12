@@ -85,6 +85,8 @@ const ckdAnnualEquityAmendment: FilingComparison = {
 };
 
 const ckdDividendChangeNotice = dividendEvidence("20261211801260", "priorNotice", "2. 주요내용 · 배당기준일 관련 유의사항");
+const ckdDividendRightsNotice = dividendEvidence("20261211801260", "noticeRights", "2. 주요내용 · 주식 보유 조건");
+const ckdDividendTimingNotice = dividendEvidence("20261211801260", "noticeDeadline", "2. 주요내용 · 기준일 공시 예정");
 const ckdDividendConfirmationDate = dividendEvidence("20261211801260", "noticeConfirmationDate", "3. 결정(확인)일자");
 const ckdDividendPreviousDate = dividendEvidence("20251211800218", "recordDate", "2. 주주명부폐쇄(기준일)");
 const ckdDividendPreviousVote = dividendEvidence("20251211800225", "voteDate", "1. 기준일")
@@ -477,13 +479,15 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
         evidence: [...ckdDividendPreviousDate, ...ckdDividendPreviousAmount]},
       {title: "2026.12.11 두 권리의 기준일을 따로 안내",
         detail: "주총 의결권 기준일은 2026.12.31이다. 배당기준일은 2027년 이사회에서 결정해 기준일 2주 전까지 공시할 예정이라고 안내했다. 안내문에 적힌 확인일은 12월 10일이다.",
-        evidence: [...ckdDividendCurrentVote, ...ckdDividendChangeNotice, ...ckdDividendConfirmationDate]},
+        evidence: [...ckdDividendCurrentVote, ...ckdDividendChangeNotice, ...ckdDividendTimingNotice, ...ckdDividendConfirmationDate]},
     ],
     comparison: {editions: ["2025년 결산 · 제13기", "2026년 결산 · 제14기"], rows: [
       {label: "배당기준일", before: {text: "2025.12.31 결정", evidence: ckdDividendPreviousDate},
         after: {text: "미확인 · 2027년 이사회에서 결정 예정", evidence: ckdDividendChangeNotice}},
       {label: "주총 의결권 기준일", before: {text: "2025.12.31", evidence: ckdDividendPreviousVote},
         after: {text: "2026.12.31", evidence: ckdDividendCurrentVote}},
+      {label: "배당받으려면 보유해야 하는 기준일", before: {text: "2025.12.31", evidence: ckdDividendPreviousDate},
+        after: {text: "이사회가 정할 배당기준일 · 12월 31일 보유만으로 배당 권리 미확정", evidence: ckdDividendRightsNotice}},
       {label: "보통주 1주당 배당금", before: {text: "500원 · 2026.03.26 정기주총 결과", evidence: ckdDividendPreviousAmount},
         after: {text: "미확인 · 후속 배당 결정과 주총 결과 확인 필요", evidence: []}},
     ]},

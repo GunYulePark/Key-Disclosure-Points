@@ -14,6 +14,8 @@
       "dartSha256": "c572a842b0371865f77abe5c94af3486288afd2b991c702c7900813e3abd85f2",
       "fields": {
         "priorNotice": "/html/body/div/div/table/tbody/tr[2]",
+        "noticeRights": "/html/body/div/div/table/tbody/tr[2]",
+        "noticeDeadline": "/html/body/div/div/table/tbody/tr[2]",
         "noticeConfirmationDate": "/html/body/div/div/table/tbody/tr[3]"
       }
     },

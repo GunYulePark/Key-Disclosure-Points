@@ -20,6 +20,12 @@ VOTE_MONTH_DAY_HEADERS = ("정기주주총회소집을위한권리주주확정�
 NOTICE_VOTE_DATE = re.compile(
     r"주주총회\s*의결권\s*기준일은[^.]*?\((20\d{2})년\s*(\d{1,2})월\s*(\d{1,2})일\)\s*입니다\."
 )
+NOTICE_RIGHTS = re.compile(
+    r"이에 따라 (20\d{2})년 12월 31일에 당사 주식을 보유하더라도, "
+    r"추후 이사회 결의 및 공시 예정인 결산 배당 기준일에 당사 주식을 보유하지 않는 경우 "
+    r"배당이 지급되지 않으니 유의하시기 바랍니다\."
+)
+NOTICE_DEADLINE = re.compile(r"배당기준일을 결정하여 배당기준일 2주 전까지 공시할 예정입니다\.")
 ROW_ROLES = {
     "record": "record",
     "decision": "dividend",
@@ -174,6 +180,11 @@ def ancillary_fields(rows, fiscal_year, fiscal_cycle, role):
         raise ValueError("not_dividend_record_date_notice")
     fields = {"priorNotice": (note, lambda _: "record_planned"),
               "noticeConfirmationDate": (with_label(rows, "결정(확인)일자"), when)}
+    rights = unique(NOTICE_RIGHTS.finditer(note[1][-1]))
+    if rights and rights[1] == fiscal_year:
+        fields["noticeRights"] = (note, lambda _: fiscal_year + "-12-31")
+    if unique(NOTICE_DEADLINE.finditer(note[1][-1])):
+        fields["noticeDeadline"] = (note, lambda _: "2주 전까지")
     vote = unique(row for row in rows if NOTICE_VOTE_DATE.search(row[1][-1]))
     if vote:
         match = NOTICE_VOTE_DATE.search(vote[1][-1])
@@ -190,7 +201,7 @@ def anchor_for(rows, selected, key):
         candidates = [cells[-1], cells[0]]
         if key == "voteDate" and (match := NOTICE_VOTE_DATE.search(cells[-1])):
             candidates.insert(0, match[0])
-    elif key in {"recordNotice", "pendingApproval", "priorNotice"}:
+    elif key in {"recordNotice", "pendingApproval", "priorNotice", "noticeRights", "noticeDeadline"}:
         candidates = [excerpt_for(key, cells), cells[0], cells[-1]]
     else:
         candidates = [cells[0], cells[-1]]
@@ -205,6 +216,8 @@ def excerpt_for(key, cells):
         "recordNotice": r"본 공시는 결산배당(?:\(현금배당\))? 결정 공시가 아니며",
         "pendingApproval": r"[^.\n]*주주총회 승인과정에서 변경될 수 있습니다\.",
         "priorNotice": r"당사는 20\d{2}년 사업연도\(제\d+기\) 결산 배당 기준일을[^.\n]*공시할 예정입니다\.",
+        "noticeRights": NOTICE_RIGHTS,
+        "noticeDeadline": NOTICE_DEADLINE,
         "voteDate": NOTICE_VOTE_DATE,
     }
     if key in excerpts:

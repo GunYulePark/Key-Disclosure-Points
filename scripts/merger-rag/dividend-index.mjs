@@ -11,7 +11,7 @@ const indexTag = 'public-annual-dividend';
 const issuerIds = {'종근당':'185750', '종근당홀딩스':'001630', '경보제약':'214390'};
 const roles = new Set(['record','decision','result','vote','notice']);
 const fields = new Set(['recordDate','decisionDate','recordNotice','perShare','totalWon','plannedMeeting','pendingApproval',
-  'voteDate','voteMonthDay','votePurpose','meetingDate','approval','priorNotice','noticeConfirmationDate']);
+  'voteDate','voteMonthDay','votePurpose','meetingDate','approval','priorNotice','noticeConfirmationDate','noticeRights','noticeDeadline']);
 const chunkKeys = new Set(['id','source','url','sha256','title','company','stockCode','corporationCode','receipt',
   'publishedOn','periodEnd','fiscalCycle','filingRole','annualValues','text','locations','verifiedRows']);
 const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));

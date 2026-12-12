@@ -48,6 +48,23 @@ test("the dividend record date and voting record date have separate provenances"
   }
 });
 
+test("the published dividend notice links the holding condition and timing separately", () => {
+  const question = "2026-12-11 기준 종근당 2026년 결산배당은 연말 보유하면 배당받을 권리가 생기고 기준일을 언제 공시하나요?";
+  const result = review(question);
+  const rights = result.row("연말 보유와 배당 권리");
+  const timing = result.row("기준일 공시 예정");
+  assert.match(rights.source.excerpt, /당사 주식을 보유하지 않는 경우 배당이 지급되지/u);
+  assert.match(timing.source.excerpt, /배당기준일 2주 전까지 공시/u);
+  for (const detail of [rights, timing]) {
+    assert.match(decodeURIComponent(new URL(detail.source.url).hash), /보유하지 않는 경우|2주 전까지/u);
+    assert.match(decodeURIComponent(new URL(detail.alternative.url).hash), /보유하지 않는 경우|2주 전까지/u);
+  }
+  const earlier = review(question.replace("2026-12-11", "2026-12-10"));
+  assert.equal(earlier.row("연말 보유와 배당 권리"), undefined);
+  assert.equal(earlier.row("기준일 공시 예정"), undefined);
+  assert.deepEqual(earlier.sources, []);
+});
+
 test("a planned meeting date cannot confirm the result if that filing is absent", () => {
   const question = "2026-03-26 기준 종근당 2025년 결산배당 주당 금액과 주총 승인 확인";
   const actual = review(question);
