@@ -1,6 +1,7 @@
-import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
+import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
+import {kyongboSuspensionFields, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 
 function plain(value: string) {
   return value.replace(/\s+/gu, " ").replace(/[\\`*_{}[\]<>!~|&]/gu, char => `\\${char}`).trim();
@@ -45,14 +46,15 @@ export function inquiryReceiptReport(item: FilingRevision, report: InquiryFollow
 }
 
 export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSnapshot,
-  {asOf, stale, note, includeMemo, inquiryMode = "full"}: {
-    asOf?: string; stale: boolean; note?: ReviewNote; includeMemo?: boolean; inquiryMode?: InquiryReviewMode;
+  {asOf, stale, note, followUpNote, includeMemo, inquiryMode = "full"}: {
+    asOf?: string; stale: boolean; note?: ReviewNote; followUpNote?: ReviewNote; includeMemo?: boolean; inquiryMode?: InquiryReviewMode;
   }) {
   const cutoff = asOf ?? snapshot.through;
   if (item.publishedOn > cutoff || !snapshot.items.includes(item)) throw new Error("revision_report_scope_invalid");
   const historical = cutoff < snapshot.through;
-  const includeNote = !historical && note?.receipt === item.receipt && note.fingerprint === item.fingerprint;
-  const work = revisionWorkState(item, snapshot, includeNote ? [note] : [], stale);
+  const notes = historical ? [] : [note,followUpNote].filter((record): record is ReviewNote =>
+    record?.receipt === item.receipt && record.fingerprint === item.fingerprint).sort((a,b) => b.savedAt.localeCompare(a.savedAt));
+  const work = revisionWorkState(item, snapshot, notes, stale);
   const {evidence} = item;
   const attempt = revisionAttemptMessage(snapshot);
   const previous = evidence.prior?.receipt !== evidence.initialReceipt ? evidence.prior : undefined;
@@ -65,6 +67,7 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     ...(item.periodEnd ? [`- 보고기간 말 · ${item.periodEnd}`] : []),
     `- 조회 기준일 · ${cutoff}`, `- 공개 자료 확인 범위 · ${snapshot.start}~${snapshot.through}`,
     `- 원문 대조 상태 · ${historical ? "조회일의 공시 원문" : reviewFilterNames[work.status]}`,
+    ...(!historical && inquiryMode === "full" && work.followUpKey ? [`- 후속 원문 검토 · ${work.followUpPending ? "검토 필요" : "원문 대조 완료"}`] : []),
     `- 검토 근거 식별값 · ${item.fingerprint}`,
     `- ${link(`최초 공시 ${evidence.initialReceipt}`, evidence.initial.url)}`,
     ...(previous ? [`- ${link(`직전 공시 ${previous.receipt}`, previous.url)}`] : []),
@@ -127,20 +130,33 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     `- 투자 종료 예정일 · ${evidence.investmentDeadline.date}`, "- 실제 준공·투자 완료 · 미확인", ...source("투자기간 종료일", evidence.investmentDeadline.source), "");
   if (evidence.changes.some(change => change.scope === "business_suspension")) report.push("## 후속 공시 확인", "",
     "- 항소심 본안과 실제 종료일 · 후속 공시에서 확인", "");
+  const suspensionFollowUp = inquiryMode === "full" && item.company === "kb" && latestKyongboSuspension(item.receipt, cutoff);
+  if (suspensionFollowUp) {
+    report.push("## 3분기보고서의 항소심 진행 상황", "",
+      `- 보고기간 말 · ${suspensionFollowUp.periodEnd} · ${suspensionFollowUp.publishedOn} 공개 · ${suspensionFollowUp.receipt}`);
+    for (const field of Object.keys(kyongboSuspensionFields) as SuspensionField[]) {
+      const {label,text} = kyongboSuspensionFields[field];
+      report.push(`- ${label} · ${text}`, ...source(label + " DART 원문", kyongboSuspensionSource(field)));
+    }
+    report.push("- 정정의 결정문 송달일 · 2026-09-30", "- 항소심 본안 결과와 실제 집행정지 종료일 · 미확인", "");
+  }
   if (evidence.changes.some(change => change.scope === "inquiry_reference") && inquiryMode !== "none") {
     report.push(inquiryMode === "final" ? "## 조회 사안의 최종 결과" : "## 조회공시의 별도 후속 접수", "");
     const followups = inquiryMode === "final" ? [] : availableInquiryReports(item, cutoff, inquiryMode === "full");
     if (followups.length) {
-      if (inquiryMode === "full" && !historical) report.push(`- 후속 원문 검토 · ${work.inquiryPending ? "검토 필요" : "원문 대조 완료"}`);
       for (const next of followups) {
         report.push(...inquiryReportLines(item, next, next.company === item.company && (inquiryMode === "full" || inquiryMode === "amount")));
       }
     } else if (inquiryMode !== "final") report.push("- 실제 후속 공시 접수 · 미확인");
     report.push(unconfirmedInquiryResult, "");
   }
-  if (includeNote && note) {
-    report.push("## 이 근거의 검토 기록", "", `- 저장 시각 · ${note.savedAt}`, `- 기록 상태 · ${reviewFilterNames[note.outcome]}`);
-    if (includeMemo && note.memo) report.push("", ...memoBlock(note.memo));
+  if (notes.length) {
+    report.push("## 이 근거의 검토 기록", "");
+    for (const record of notes) {
+      report.push(`- 저장 시각 · ${record.savedAt}`, `- 기록 상태 · ${reviewNoteLabels[record.outcome]}`);
+      if (includeMemo && record.memo) report.push("", ...memoBlock(record.memo));
+      report.push("");
+    }
   }
   return report.join("\n").trimEnd() + "\n";
 }

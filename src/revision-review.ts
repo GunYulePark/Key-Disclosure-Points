@@ -1,5 +1,7 @@
 import type {chatQuery} from "./disclosure-library";
 import type {DisclosureDecision} from "./disclosure-decisions";
+import {revisionConflictEvidence} from "./correction-conflict";
+import {latestKyongboSuspension} from "./kyongbo-suspension-status";
 import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
 import verifiedKindRows from "./revision-kind-rows.json";
 
@@ -73,10 +75,16 @@ export function inquiryReviewMode(question: string, exactReceipt = false): Inqui
   return intent?.amount ? "amount" : intent?.report ? "direct" : intent?.final ? "final" : exactReceipt ? "direct" : "none";
 }
 
-function inquiryReviewKey(item: FilingRevision) {
+function followUpReviewKey(item: FilingRevision, through: string) {
   const followup = item.evidence.inquiryFollowUp;
   if (followup) return [followup.request, ...followup.reports.map(report =>
     `${report.company}:${report.receipt}:${report.stage.sha256}`).sort()].join("|");
+  const suspension = item.company === "kb" && latestKyongboSuspension(item.receipt, through);
+  if (suspension) return `periodic:${suspension.receipt}:${suspension.sha256}`;
+  const conflicts = revisionConflictEvidence(item, through);
+  const periodSources = new Set(conflicts?.correctionComparisons?.flatMap(entry => entry.corroboration.flatMap(source =>
+    source.scope === "later-period" && source.proof ? [`${new URL(source.proof.url).searchParams.get("rcpNo")}:${source.proof.sha256}`] : [])));
+  if (periodSources.size) return "periodic:" + [...periodSources].sort().join("|");
 }
 export type RevisionSnapshot = {
   schemaVersion: 1; start: string; through: string; lastAttemptAt: string; lastCompleteAt: string | null;
@@ -85,12 +93,15 @@ export type RevisionSnapshot = {
   searchFingerprint?: string;
   collectionAttempt?: {state: "refreshing" | "failed"; through: string; startedAt: string; sourceFailures?: number};
 };
-export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up"; memo: string; savedAt: string;
-  inquiryKey?: string};
+export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up" | "follow_up_confirmed"; memo: string; savedAt: string;
+  inquiryKey?: string; followUpKey?: string};
 export const reviewFilterNames = {
   pending: "검토 대기", needs_source: "원문 확인 필요", follow_up: "추가 확인 기록",
   confirmed: "원문 대조 완료", earlier: "이전 근거의 기록", related: "이전 검토의 후속 정정",
   inquiry: "별도 후속 공시 검토 필요",
+};
+export const reviewNoteLabels = {
+  confirmed:reviewFilterNames.confirmed, follow_up:reviewFilterNames.follow_up, follow_up_confirmed:"후속 원문 대조 완료",
 };
 type ReviewFilter = keyof typeof reviewFilterNames;
 export type RevisionReviewLocation = {receipt?: string; asOf?: string; company?: FilingRevision["company"]; review?: ReviewFilter};
@@ -192,15 +203,20 @@ export function revisionSelection(snapshot: RevisionSnapshot, {receipt, asOf, co
 }
 
 export function revisionWorkState(item: FilingRevision, snapshot: RevisionSnapshot, notes: ReviewNote[], stale: boolean) {
-  const current = notes.find(note => note.fingerprint === item.fingerprint);
+  const sameEvidence = notes.filter(note => note.fingerprint === item.fingerprint);
+  const current = sameEvidence.find(note => note.outcome !== "follow_up_confirmed");
+  const followUpNote = sameEvidence[0]?.outcome === "follow_up_confirmed" ? sameEvidence[0] : undefined;
   const earlier = notes.some(note => note.fingerprint !== item.fingerprint);
   const needsSource = snapshot.failures.some(problem => problem.company === item.company &&
     (!problem.receipt || problem.receipt === item.receipt));
-  const mayConfirm = item.state === "ready" && !needsSource && !stale && !snapshot.collectionAttempt;
-  const key = inquiryReviewKey(item);
-  const inquiryPending = Boolean(key && (current?.outcome !== "confirmed" || current.inquiryKey !== key));
-  const status: Exclude<ReviewFilter, "earlier" | "related" | "inquiry"> = current?.outcome ?? (mayConfirm ? "pending" : "needs_source");
-  return {current, earlier, mayConfirm, status, inquiryPending};
+  const upToDate = !needsSource && !stale && !snapshot.collectionAttempt;
+  const mayConfirm = item.state === "ready" && upToDate;
+  const followUpKey = followUpReviewKey(item, snapshot.through);
+  const checkedKey = followUpNote?.followUpKey ?? (current?.outcome === "confirmed" ? current.followUpKey ?? current.inquiryKey : undefined);
+  const followUpPending = Boolean(followUpKey && checkedKey !== followUpKey);
+  const status: Exclude<ReviewFilter, "earlier" | "related" | "inquiry"> =
+    current?.outcome === "confirmed" || current?.outcome === "follow_up" ? current.outcome : mayConfirm ? "pending" : "needs_source";
+  return {current, followUpNote, earlier, mayConfirm, status, followUpPending, followUpKey, mayConfirmFollowUp: Boolean(followUpKey) && upToDate};
 }
 
 export function relatedRevisionVersions(item: FilingRevision, visible: FilingRevision[]) {
@@ -218,7 +234,8 @@ export function previousRevisionReviews(item: FilingRevision, family: FilingRevi
       const priorTime = revisionKindPublishedAt(prior);
       if (!time || !priorTime || priorTime >= time) return [];
     }
-    const note = notes.get(prior.receipt)?.find(record => record.receipt === prior.receipt && record.fingerprint === prior.fingerprint);
+    const note = notes.get(prior.receipt)?.find(record => record.receipt === prior.receipt &&
+      record.fingerprint === prior.fingerprint && record.outcome !== "follow_up_confirmed");
     return note ? [{item: prior, note}] : [];
   });
 }
@@ -447,8 +464,10 @@ export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key
       const value: unknown = JSON.parse(storage.getItem(key) ?? "null");
       if (object(value) && value.receipt === receipt && string(value.fingerprint) && digestPattern.test(value.fingerprint) &&
           string(value.id) && reviewIdPattern.test(value.id) && key === recordPrefix + receipt + "." + value.fingerprint + "." + value.id &&
-          (value.outcome === "confirmed" || value.outcome === "follow_up") &&
+          string(value.outcome) && Object.hasOwn(reviewNoteLabels,value.outcome) &&
           (value.inquiryKey === undefined || value.outcome === "confirmed" && string(value.inquiryKey) && value.inquiryKey.length <= 300) &&
+          (value.followUpKey === undefined ? value.outcome !== "follow_up_confirmed" : value.outcome !== "follow_up" &&
+            string(value.followUpKey) && value.followUpKey.length <= 300) &&
           string(value.memo) && datetime(value.savedAt)) notes.push(value as ReviewNote);
     } catch {
       continue;
@@ -460,14 +479,14 @@ export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key
 export function saveRevisionNote(storage: Pick<Storage, "setItem">, item: FilingRevision, snapshot: RevisionSnapshot,
   outcome: ReviewNote["outcome"], memo: string, now: string): ReviewNote {
   const current = snapshot.items.find(candidate => candidate.receipt === item.receipt);
-  if (current !== item || !datetime(now) || !["confirmed", "follow_up"].includes(outcome) || memo.trim().length > 1000 ||
-      (outcome === "confirmed" && (item.state !== "ready" || snapshot.collectionAttempt ||
-        snapshot.failures.some(p => p.company === item.company && (!p.receipt || p.receipt === item.receipt))))) {
+  const work = revisionWorkState(item,snapshot,[],false);
+  if (current !== item || !datetime(now) || !Object.hasOwn(reviewNoteLabels,outcome) || memo.trim().length > 1000 ||
+      outcome === "confirmed" && !work.mayConfirm || outcome === "follow_up_confirmed" && !work.mayConfirmFollowUp) {
     throw new Error("review_not_ready");
   }
-  const inquiryKey = outcome === "confirmed" ? inquiryReviewKey(item) : undefined;
+  const followUpKey = outcome === "follow_up" ? undefined : work.followUpKey;
   const note = {id: crypto.randomUUID(), receipt: item.receipt, fingerprint: item.fingerprint, outcome, memo: memo.trim(), savedAt: now,
-    ...(inquiryKey && {inquiryKey})};
+    ...(followUpKey && {followUpKey})};
   storage.setItem(recordPrefix + item.receipt + "." + item.fingerprint + "." + note.id, JSON.stringify(note));
   return note;
 }

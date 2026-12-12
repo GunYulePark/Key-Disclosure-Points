@@ -203,6 +203,7 @@ def main():
     parser.add_argument("--transition-cache", type=local_path)
     parser.add_argument("--kind-cache", type=local_path, help="Verified KIND document HTML named by its official document number")
     parser.add_argument("--holdings-conflict-cache", type=local_path)
+    parser.add_argument("--kyongbo-suspension-cache", type=local_path)
     parser.add_argument("--output", required=True, type=local_path)
     options = parser.parse_args()
     records = list(targets(options.dividend_cache, options.treasury_cache, options.treasury_index,
@@ -216,6 +217,11 @@ def main():
             records.extend(case_targets(kind, name, cache, suffix, options.treasury_cache))
     if options.holdings_conflict_cache:
         records.extend(holdings_conflict_targets(options.holdings_conflict_cache))
+    if options.kyongbo_suspension_cache:
+        report = read_input(ROOT / "src/kyongbo-suspension-status.json")
+        archived = options.kyongbo_suspension_cache / (report["receipt"] + "-status-80.html")
+        records.extend(("kyongbo_suspension", report["receipt"], field, row["url"], row["xpath"], (), report["sha256"], archived)
+                       for field, row in report["rows"].items())
     results = list(audit(records))
     if options.kind_cache:
         results.extend(audit_kind(records, options.revision_cache, options.kind_cache))

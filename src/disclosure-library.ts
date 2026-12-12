@@ -9,6 +9,7 @@ import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
 import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
+import {kyongboSuspensionLookup} from "./kyongbo-suspension-status";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
@@ -207,6 +208,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     /비교|각각|나란히|같은\s*(?:사건|건)/u.test(cutoff.text) ? kyongboEvent : undefined;
   const pairedKyongboPublications = pairedKyongboEvent ? revisionPublicationScope(cutoff.text) : undefined;
   const directIssuer = correctionIssuer ?? (companies.length === 1 ? companies[0] : !companies.length && requested !== "all" ? requested : undefined);
+  const kyongboSuspension = !externalCompanies.length && !pairedKyongboEvent && (directIssuer || !companies.length) ?
+    kyongboSuspensionLookup(cutoff.text) : undefined;
   const historyCompany = !companies.length && externalCompanies.length === 1 && referenceCompanies.length === 1 ? referenceCompanies[0]
     : !externalCompanies.length && (directIssuer === "hold" || directIssuer === "kb") && kyongboEvent &&
       /정정|최초\s*본|판본|공시\s*이력/u.test(cutoff.text) ? chatCompanies[directIssuer] : undefined;
@@ -257,6 +260,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     receipts, treasuryComparison, treasuryReceiptLookup, ckdTreasuryAttachment, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboPublications, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
+    kyongboSuspension, suspensionIssuer: directIssuer,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition,
     krxMarketReview, agmVotes, governancePreparation, compensation, ckd510Filing,
@@ -464,7 +468,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
     query.titlePeriods.some(period => !period.periodEnd)) return [];
-  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment ||
+  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment || query.kyongboSuspension ||
       query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);

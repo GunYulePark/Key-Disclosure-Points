@@ -1,12 +1,13 @@
 import {useEffect, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
+import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
 import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
+import {kyongboSuspensionFields, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import "./filing-revision-review.css";
 
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
@@ -29,13 +30,13 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   item: FilingRevision; snapshot: RevisionSnapshot; stale: boolean; historical: boolean; asOf?: string; notes: ReviewNote[];
   family: FilingRevision[]; previousReviews: ReturnType<typeof previousRevisionReviews>; onSaved: () => void;
 }) {
-  const {current, earlier, mayConfirm, status, inquiryPending} = revisionWorkState(item, snapshot, notes, stale);
-  const [memo, setMemo] = useState(current?.memo ?? "");
+  const {current, followUpNote, earlier, mayConfirm, mayConfirmFollowUp, status, followUpPending, followUpKey} = revisionWorkState(item, snapshot, notes, stale);
+  const [memo, setMemo] = useState(followUpNote?.memo ?? current?.memo ?? "");
   const [includeMemo, setIncludeMemo] = useState(false);
   const [message, setMessage] = useState("");
 
   function store(outcome: ReviewNote["outcome"]) {
-    if (historical || outcome === "confirmed" && !mayConfirm) return;
+    if (historical || outcome === "confirmed" && !mayConfirm || outcome === "follow_up_confirmed" && !mayConfirmFollowUp) return;
     try {
       saveRevisionNote(localStorage, item, snapshot, outcome, memo, new Date().toISOString());
       setMessage("이 브라우저에 기록했습니다.");
@@ -46,7 +47,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   }
   function exportReport() {
     try {
-      const content = revisionReviewReport(item, snapshot, {asOf, stale, note: current, includeMemo});
+      const content = revisionReviewReport(item, snapshot, {asOf, stale, note:current, followUpNote, includeMemo});
       const link = document.createElement("a");
       const url = URL.createObjectURL(new Blob([content], {type: "text/markdown;charset=utf-8"}));
       link.href = url;
@@ -81,16 +82,16 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
       <p>같은 공시의 이전 접수에 검토 기록이 있습니다. 이번 접수의 정정표와 본문을 대조한 뒤 새 기록을 남깁니다.</p>
       <ul>{previousReviews.map(({item: prior, note}) => <li key={prior.receipt}>
         <a href={revisionReviewHref({receipt: prior.receipt, company: item.company, asOf})}>{prior.receipt} 이전 검토 기록</a>
-        {" · "}{reviewFilterNames[note.outcome]} · {reviewTimes.format(new Date(note.savedAt))}
+        {" · "}{reviewNoteLabels[note.outcome]} · {reviewTimes.format(new Date(note.savedAt))}
       </li>)}</ul>
     </section>}
-    {!historical && inquiryPending && <p className="chat-note" role="status">
+    {!historical && followUpPending && <p className="chat-note" role="status">
       별도 후속 공시가 연결됐습니다. 아래 원문을 확인한 뒤 검토 기록을 남기세요.
     </p>}
-    <RevisionEvidence item={item} asOf={asOf}/>
+    <RevisionEvidence item={item} asOf={asOf ?? snapshot.through} showSuspensionFollowUp/>
     <div className="revision-actions revision-export">
       <button type="button" className="secondary" onClick={exportReport}>정정 검토표 다운로드</button>
-      {!historical && current && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 근거의 저장 메모 포함</label>}
+      {!historical && (current || followUpNote) && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 근거의 저장 메모 포함</label>}
       {historical && message && <span role="status">{message}</span>}
     </div>
     {historical ? <p className="chat-note"><a href={revisionReviewHref({company: item.company, receipt: item.receipt})}>
@@ -100,20 +101,23 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
         onChange={event => setMemo(event.target.value)}/>
       <div className="revision-actions">
         <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>
-          {item.evidence.inquiryFollowUp ? "정정·후속 공시 원문 대조 완료 기록" : "원문 대조 완료 기록"}
+          {followUpKey && mayConfirm ? "정정·후속 공시 원문 대조 완료 기록" : "정정 원문 대조 완료 기록"}
         </button>
+        {followUpKey && !mayConfirm && <button type="button" className="secondary" disabled={!mayConfirmFollowUp}
+          onClick={() => store("follow_up_confirmed")}>후속 원문 대조 완료 기록</button>}
         <button type="button" className="secondary" onClick={() => store("follow_up")}>추가 확인으로 기록</button>
-        {current && <span>최근 기록 {reviewTimes.format(new Date(current.savedAt))}</span>}
+        {current && <span>정정 최근 기록 {reviewTimes.format(new Date(current.savedAt))}</span>}
+        {followUpNote && <span>후속 확인 기록 {reviewTimes.format(new Date(followUpNote.savedAt))}</span>}
       </div>
       {!mayConfirm && <p className="chat-note">원문을 새로 확인한 뒤 완료를 기록할 수 있습니다.</p>}
       {earlier && !current && <p className="chat-note">이전 근거의 기록이 있습니다. 현재 원문에 대한 새 검토를 남길 수 있습니다.</p>}
       {message && <p role="status">{message}</p>}
-      {notes.some(note => note.id !== current?.id) && <details>
+      {notes.some(note => note.id !== current?.id && note.id !== followUpNote?.id) && <details>
         <summary>이전 검토 기록</summary>
-        <ul>{notes.filter(note => note.id !== current?.id).map(note =>
+        <ul>{notes.filter(note => note.id !== current?.id && note.id !== followUpNote?.id).map(note =>
           <li key={note.id}>{reviewTimes.format(new Date(note.savedAt))} ·
             {note.fingerprint !== item.fingerprint && "이전 근거 ·"}
-            {note.outcome === "confirmed" ? " 원문 대조 완료" : " 추가 확인"}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
+            {reviewNoteLabels[note.outcome]}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
       </details>}
     </section>}
   </article>;
@@ -150,9 +154,12 @@ export function InquiryReceiptEvidence({item, report, mode}: {item: FilingRevisi
   </>;
 }
 
-export function RevisionEvidence({item, asOf, inquiryMode = "full"}: {item: FilingRevision; asOf?: string; inquiryMode?: InquiryReviewMode}) {
+export function RevisionEvidence({item, asOf, inquiryMode = "full", showSuspensionFollowUp}: {
+  item: FilingRevision; asOf?: string; inquiryMode?: InquiryReviewMode; showSuspensionFollowUp?: boolean;
+}) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
+  const suspensionFollowUp = showSuspensionFollowUp && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
   const showsBodyExcerpt = (change: FilingRevision["evidence"]["changes"][number]) =>
@@ -240,7 +247,17 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full"}: {item: Fili
       <p>공시의 투자 종료 예정일 {investmentDeadline.date} · 실제 준공·투자 완료는 미확인</p>
       <Original title="투자기간 종료일 원문" original={investmentDeadline.source}/>
     </div>}
-    {suspension && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
+    {suspension && !suspensionFollowUp && <p className="chat-note">항소심 본안 결과와 실제 종료일은 후속 공시를 별도로 확인합니다.</p>}
+    {suspensionFollowUp && <section className="revision-unavailable" aria-label="품목허가취소 항소심 후속 확인">
+      <h4>3분기보고서의 항소심 진행 상황</h4>
+      <p>보고기간 말 <time dateTime={suspensionFollowUp.periodEnd}>{suspensionFollowUp.periodEnd}</time>{" · "}
+        <time dateTime={suspensionFollowUp.publishedOn}>{suspensionFollowUp.publishedOn}</time> 공개 · {suspensionFollowUp.receipt}</p>
+      <ul className="change-tasks">{(Object.keys(kyongboSuspensionFields) as SuspensionField[]).map(field => <li key={field}>
+        <p>{kyongboSuspensionFields[field].label} · {kyongboSuspensionFields[field].text}</p>
+        <Original title={kyongboSuspensionFields[field].label + " DART 원문"} original={kyongboSuspensionSource(field)}/>
+      </li>)}</ul>
+      <p>9월 30일 정정에서 확인한 날짜는 결정문 송달일입니다. 항소심 본안 결과와 실제 집행정지 종료일은 미확인입니다.</p>
+    </section>}
     {inquiry && inquiryMode !== "none" && <section className="revision-unavailable" aria-label="조회공시의 별도 후속 접수">
       <h4>{inquiryMode === "final" ? "조회 사안의 최종 결과" : "조회공시의 별도 후속 접수"}</h4>
       {inquiryReports.length > 0 ? <ul className="change-tasks">{inquiryReports.map(report => <li key={report.receipt}>
@@ -299,7 +316,7 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
   const matches = (entry: typeof entries[number], filter: keyof typeof reviewFilterNames) =>
     filter === "earlier" ? entry.earlier :
       filter === "related" ? !entry.current && entry.previousReviews.length > 0 :
-        filter === "inquiry" ? entry.inquiryPending : entry.status === filter;
+        filter === "inquiry" ? entry.followUpPending : entry.status === filter;
   const visible = workFilter ? entries.filter(entry => matches(entry, workFilter)) : entries;
   const selectedEntry = requested ? entries.find(({item}) => item.receipt === scoped?.receipt) : visible[0];
   const selected = selectedEntry?.item;

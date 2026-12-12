@@ -1,0 +1,24 @@
+{
+  "company": "kb",
+  "receipt": "20261116001891",
+  "publishedOn": "2026-11-16",
+  "periodEnd": "2026-09-30",
+  "sha256": "3284899cef3903cadb95f48c4a1a9ed0c4f900a32d8aaa573132dd7027df409f",
+  "rows": {
+    "order": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=80&offset=1127634&length=18698&dtd=dart4.xsd#:~:text=2026%EB%85%84%209%EC%9B%94%2029%EC%9D%BC%20%EB%B2%95%EC%9B%90%EC%9C%BC%EB%A1%9C%EB%B6%80%ED%84%B0",
+      "xpath": "/html/body/p[8]",
+      "excerpt": "2026년 9월 29일 법원으로부터 법원의 집행정지 인용 결정을 받았습니다."
+    },
+    "groupThirteen": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=80&offset=1127634&length=18698&dtd=dart4.xsd#:~:text=13%EA%B0%9C%20%ED%92%88%EB%AA%A9%20%ED%97%88%EA%B0%80%20%EC%B7%A8%EC%86%8C",
+      "xpath": "/html/body/table[2]/tbody/tr[18]",
+      "excerpt": "13개 품목 허가 취소 | 집행정지 인용 및 품목허가 취소처분 취소소송 항소심 진행 중"
+    },
+    "groupTen": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=80&offset=1127634&length=18698&dtd=dart4.xsd#:~:text=10%EA%B0%9C%20%ED%92%88%EB%AA%A9%20%ED%97%88%EA%B0%80%20%EC%B7%A8%EC%86%8C",
+      "xpath": "/html/body/table[2]/tbody/tr[19]",
+      "excerpt": "10개 품목 허가 취소 | 집행정지 인용 및 품목허가 취소처분 취소소송 항소심 진행 중"
+    }
+  }
+}

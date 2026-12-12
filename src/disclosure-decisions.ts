@@ -22,6 +22,7 @@ import {compensationCheckedThrough, compensationDetails, compensationRuleDetails
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
 import {ckdTreasuryAttachmentDetails} from "./treasury-correction-receipts";
+import {kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
 
 export type DisclosureDecision = {
   title: string;
@@ -284,6 +285,14 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.kyongboSuspension) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+    const available = kyongboSuspensionAvailable(query.kyongboSuspension, {
+      company:query.suspensionIssuer, receipts:query.receipts, asOf:query.knowledgeDate, periods:query.periods, year:query.year,
+    });
+    return {title:available ? `경보제약 항소심 · ${kyongboSuspensionReport.publishedOn} 공개 3분기보고서` : "미확인 · 지정 범위의 후속 분기보고서",
+      level:"review", evidenceIds:[], details:kyongboSuspensionDetails(query.kyongboSuspension, available, !query.receipts.length)};
+  }
   if (query.ckdTreasuryAttachment) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     return {title:"종근당 반기 자기주식보고서 첨부 확인", level:"review", evidenceIds:[],

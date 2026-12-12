@@ -149,7 +149,7 @@ test("a separately filed inquiry reply reopens the follow-up check without repla
   const prior = revisionWorkState(review, parsed, revisionNotes(storage,current), false);
   assert.equal(prior.current.id, existing.id);
   assert.equal(prior.status, "confirmed");
-  assert.equal(prior.inquiryPending, true);
+  assert.equal(prior.followUpPending, true);
   assert.deepEqual(availableInquiryReports(review,"2026-11-16",true), []);
   assert.deepEqual(availableInquiryReports(review,"2026-11-17").map(value => value.receipt), [receipt]);
   const portable = revisionReviewReport(review,parsed,{asOf:"2026-11-17",stale:false,inquiryMode:"direct"});
@@ -157,11 +157,52 @@ test("a separately filed inquiry reply reopens the follow-up check without repla
   assert.doesNotMatch(portable,new RegExp(parentReceipt));
   assert.match(portable,/확정 손실액 · 미확인/u);
   const checked = saveRevisionNote(storage,review,parsed,"confirmed","후속 원문 확인","2026-12-11T12:01:00Z");
-  assert.ok(checked.inquiryKey);
-  assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).inquiryPending,false);
+  assert.ok(checked.followUpKey);
+  assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).followUpPending,false);
+  const {followUpKey,...legacy} = checked;
+  const legacyKey = Array.from({length:storage.length}, (_, index) => storage.key(index)).find(key => key.endsWith(checked.id));
+  storage.setItem(legacyKey,JSON.stringify({...legacy,inquiryKey:followUpKey}));
+  assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).followUpPending,false);
   assert.equal(revisionNotes(storage,current).length,2);
   review.evidence.inquiryFollowUp.reports[0].stage.sha256 = "f".repeat(64);
-  assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).inquiryPending,true);
+  assert.equal(revisionWorkState(review,parsed,revisionNotes(storage,current),false).followUpPending,true);
+});
+
+test("the sanction follow-up reopens a completed note after the later filing is available", () => {
+  const snapshot = report();
+  const item = snapshot.items[0];
+  Object.assign(item,{company:"kb",receipt:"20260930000336",publishedOn:"2026-09-30",periodEnd:null});
+  const prior = {...snapshot,through:"2026-11-15"};
+  const storage = memoryStorage();
+  const note = saveRevisionNote(storage,item,prior,"confirmed","기존 메모","2026-11-15T00:00:00Z");
+  assert.equal(revisionWorkState(item,prior,[note],false).followUpKey,undefined);
+  assert.equal(revisionWorkState(item,snapshot,[note],false).followUpPending,true);
+  const updated = saveRevisionNote(storage,item,snapshot,"confirmed","후속 확인","2026-11-16T06:00:00Z");
+  assert.match(updated.followUpKey,/^periodic:20261116001891:/u);
+  const notes = revisionNotes(storage,item.receipt);
+  assert.equal(notes.length,2);
+  assert.equal(notes[1].memo,"기존 메모");
+  assert.equal(revisionWorkState(item,snapshot,notes,false).followUpPending,false);
+});
+
+test("partial Holdings evidence can close its follow-up without confirming the correction", () => {
+  const snapshot = report();
+  const item = snapshot.items[0];
+  Object.assign(item,{company:"hold",receipt:"20261012000414",publishedOn:"2026-10-12",periodEnd:"2026-06-30",state:"unconfirmed"});
+  const prior = {...snapshot,through:"2026-11-15"};
+  const storage = memoryStorage();
+  assert.throws(() => saveRevisionNote(storage,item,prior,"follow_up_confirmed","원문 없음","2026-11-15T00:00:00Z"), /review_not_ready/);
+  assert.throws(() => saveRevisionNote(storage,item,snapshot,"confirmed","전체 완료","2026-11-16T06:00:00Z"), /review_not_ready/);
+  const note = saveRevisionNote(storage,item,snapshot,"follow_up_confirmed","후속 검토만 완료","2026-11-16T06:00:00Z");
+  const state = revisionWorkState(item,snapshot,revisionNotes(storage,item.receipt),false);
+  assert.equal(state.status,"needs_source");
+  assert.equal(state.current,undefined);
+  assert.equal(state.followUpNote.id,note.id);
+  assert.equal(state.followUpPending,false);
+  const portable = revisionReviewReport(item,snapshot,{stale:false,followUpNote:note,includeMemo:true});
+  assert.match(portable,/원문 대조 상태 · 원문 확인 필요/u);
+  assert.match(portable,/후속 원문 검토 · 원문 대조 완료/u);
+  assert.match(portable,/후속 검토만 완료/u);
 });
 
 test("an exact inquiry reply cites only its issuer's dated filing and withholds a merits outcome", () => {
