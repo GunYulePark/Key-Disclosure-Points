@@ -16,6 +16,8 @@
 
 ## 로컬 재현 순서
 
+[종근당 최근 후보](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-12)에서 12월 11일 배당 안내의 KIND 원문과 대응 DART를 연다. 업무 공시의 사례 링크에는 확인된 접수와 조회일이 남는다.
+
 [경보제약 집행정지와 기관 안내](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-appeal-notices?asOf=2026-10-12)에서 9월 29일 결정과 9월 30일 송달, 허가취소 23개 품목과 급여 22품목을 비교한다. 10월 5일과 6일에 결정일 표시, 10월 12일에 본안 사건번호가 나오고 판결 결과는 미확인인지 확인한다. [검증 절차](RAG_DESIGN.md#경보제약의-기관-안내와-공시-날짜-대조)
 
 [종근당 자기주식 신탁 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-treasury-trust?asOf=2025-01-24&receipt=20250124000375)에서 115,800원 차액의 DART·KIND 원문과 실제 취득 합계 149,997주를 연다. 1월 23일 조회에서는 최종 취득액이 미확인인지 확인한다. [근거와 재현](RAG_DESIGN.md#종근당-보유-자기주식의-신탁-체결부터-만기-해지까지)

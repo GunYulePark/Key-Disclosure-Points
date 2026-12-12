@@ -25,10 +25,18 @@ const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boole
   asset_acquisition:{href:"#changes-ckd-bay-investment",label:"토지 취득과 시설투자 비교",timeline:true},
   investment_rumor:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
   land_progress:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
+  facility_investment:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
   marketing_approval:{href:"#changes-ckd-marketing-approval",label:"품목허가 최초·정정 비교"},
   contract_signing:{href:"#changes-kb-supply-contract",label:"공급계약 체결·해지 비교",timeline:true},
   contract_termination:{href:"#changes-kb-supply-contract",label:"공급계약 체결·해지 비교",timeline:true},
   debt_offering:{href:"#changes-hold-bond-offering",label:"회사채 모집금액과 실제 발행 비교",timeline:true},
+  treasury_trust:{href:"#changes-ckd-treasury-trust",label:"자기주식 신탁계약 검토",timeline:true},
+};
+
+const stageFields: Partial<Record<string,Partial<Record<string,string>>>> = {
+  debt_offering:{offer:"offerTotal",offer_revision:"revisedTotal",spread_terms:"stageReason",terms:"coupon41",
+    issued:"issued41",funds_usage:"useDebt41"},
+  treasury_trust:{trust_signed:"trustPlan",trust_progress:"trustProgress",trust_decision:"trustScheduledShares",trust_result:"trustResult"},
 };
 
 export const publicEventKindSource = publicEventKindRow;
@@ -52,29 +60,28 @@ export function publicEventRow(receipt: string, field: string) {
   return {label:row.label, value:row.value, source:row.source, alternative};
 }
 
-function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: string, preferPairedDart = false) {
+function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: string, editionReceipt = receipt) {
   const filing = byReceipt.get(receipt);
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
   const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
-  const debtFields: Record<string,string> = {offer:"offerTotal",offer_revision:"revisedTotal",spread_terms:"stageReason",
-    terms:"coupon41",issued:"issued41"};
-  const field = filing.replacesNotice ? "replacementNotice" : filing.topic === "debt_offering" ? debtFields[filing.role ?? ""]
-    : amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
-    ? "uncertain" : primaryFields[filing.topic];
+  const field = filing.replacesNotice ? "replacementNotice" : stageFields[filing.topic]?.[filing.role ?? ""] ?? (
+    amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
+    ? "uncertain" : primaryFields[filing.topic]);
   const row = field && publicEventRow(receipt,field);
   if (!row) return;
-  const original = preferPairedDart ? row.alternative : row.source;
+  const alternateRequested = editionReceipt !== receipt;
+  const original = alternateRequested ? row.alternative : row.source;
   if (!original?.xpath || !original.excerpt) return;
   return {label:row.label, url:original.url, location:original.xpath, excerpt:original.excerpt,
-    primaryAuthority:preferPairedDart ? "DART" : filing.primaryAuthority,
-    alternative:preferPairedDart ? row.source : row.alternative, caseLink:holdAuditCase.has(receipt)
+    primaryAuthority:alternateRequested ? editionReceipt === filing.dartReceipt ? "DART" : "KIND" : filing.primaryAuthority ?? "DART",
+    alternative:alternateRequested ? row.source : row.alternative, caseReceipt:receipt, caseLink:holdAuditCase.has(receipt)
       ? {href:"#changes-hold-audit-followup",label:"감사 전 공시와 감사보고서 제출 대조",timeline:true}
       : filing.topic !== "marketing_approval" || amendedApproval ? caseLinks[filing.topic] : undefined};
 }
 
 export function publicEventCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string) {
   const paired = publicEventPairedDart(receipt);
-  if (paired) return candidateSource(paired.receipt,issuer,publishedOn,true);
+  if (paired) return candidateSource(paired.receipt,issuer,publishedOn,receipt);
   if (byReceipt.get(receipt)?.primaryAuthority !== "KIND") return candidateSource(receipt,issuer,publishedOn);
 }
 
@@ -83,6 +90,5 @@ export function publicEventKindCandidateSource(receipt: string, issuer: ChatComp
   if (original?.primaryAuthority === "KIND" && original.publishedAt === publishedAt) return candidateSource(receipt,issuer,publishedOn);
   const mirror = publicEventKindReceipt(receipt);
   if (mirror?.company !== issuer || mirror.publishedOn !== publishedOn || mirror.kindPublishedAt !== publishedAt) return;
-  const candidate = publicEventCandidateSource(mirror.dartReceipt,issuer,publishedOn);
-  return candidate?.alternative ? candidate : undefined;
+  return candidateSource(mirror.dartReceipt,issuer,publishedOn,receipt);
 }

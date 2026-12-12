@@ -18,12 +18,15 @@ def category(title):
         return "shareholders"
     if plain.startswith("기타경영사항(자율공시)"):
         return "notice"
-    if "자기주식" in plain:
+    if "자기주식" in plain or plain.startswith(("신탁계약에의한취득상황보고서", "신탁계약해지결과보고서")):
         return "treasury"
+    if re.match(r"^(?:사업|반기|분기)보고서(?:\(|$)", plain):
+        return "periodic"
     if "조회공시" in plain or re.match(r"^횡령[ㆍ·･]?배임혐의발생", plain):
         return "inquiry"
     if plain.startswith(("유형자산취득결정", "유형자산처분결정", "신규시설투자", "풍문또는보도에대한해명", "투자판단관련주요경영사항",
-                         "단일판매", "매출액또는손익구조", "영업(잠정)실적", "연결재무제표기준영업(잠정)실적")):
+                         "단일판매", "매출액또는손익구조", "영업(잠정)실적", "연결재무제표기준영업(잠정)실적",
+                         "증권신고서(채무증권)", "증권발행실적보고서")):
         return "event"
 
 

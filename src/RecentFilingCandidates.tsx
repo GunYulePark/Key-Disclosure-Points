@@ -2,6 +2,8 @@ import {useEffect, useState} from "react";
 import {EvidenceToggle} from "./EvidencePreview";
 import {annualDividendCandidateSource, annualDividendKindCandidateSource} from "./dividend-review";
 import {publicEventCandidateSource, publicEventKindCandidateSource} from "./public-event-sources";
+import {publicCaseReviewHref} from "./public-case-record";
+import {publicEventCheckedThrough} from "./public-event-review";
 import {matchingKindRevisionRow, revisionCompanyNames, revisionReviewHref, type FilingRevision, type RevisionReviewLocation} from "./revision-review";
 
 type Company = FilingRevision["company"];
@@ -121,10 +123,13 @@ export function FilingCandidateList({list, location, revisions = []}: {
       const event = dart ? publicEventCandidateSource(row.receipt,row.company,row.publishedOn) :
         publicEventKindCandidateSource(row.receipt,row.company,row.publishedOn,row.publishedAt);
       const evidence = annual ?? event;
-      const kindOriginal = event?.primaryAuthority === "KIND";
-      const kindUrl = match?.original.kindUrl ?? (kindOriginal ? evidence?.url : evidence?.alternative?.url);
+      const kindOriginal = evidence?.primaryAuthority === "KIND";
+      const kindUrl = match?.original.kindUrl ?? (kindOriginal ? evidence?.url : undefined);
       const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : kindUrl ??
         `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`;
+      const caseDate = location.asOf ?? coveredThrough;
+      const caseHref = event?.caseLink?.timeline ? publicCaseReviewHref(event.caseLink.href,
+        caseDate <= publicEventCheckedThrough ? caseDate : publicEventCheckedThrough,event.caseReceipt) : event?.caseLink?.href;
       return <li key={row.receipt}>
         <a href={url} target="_blank" rel="noreferrer">{row.title}</a>
         <span>{revisionCompanyNames[row.company]} · <time dateTime={row.publishedAt ? `${row.publishedOn}T${row.publishedAt}+09:00` : row.publishedOn}>
@@ -135,7 +140,7 @@ export function FilingCandidateList({list, location, revisions = []}: {
           verifiedDartRow:!kindOriginal, verifiedKindRow:kindOriginal,
           note:{label:"원문 발췌",text:evidence.excerpt},links:[{label:`${kindOriginal ? "KIND" : "DART"} 원문 행 열기`,url:evidence.url},
             ...(evidence.alternative ? [{label:`${kindOriginal ? "DART" : "KIND"} 같은 공시의 원문 행 열기`,url:evidence.alternative.url}] : [])]}}/>}
-        {event?.caseLink && <a href={event.caseLink.href + (event.caseLink.timeline && location.asOf ? `?asOf=${location.asOf}` : "")}>
+        {caseHref && event?.caseLink && <a href={caseHref}>
           {event.caseLink.label}</a>}
         {!reviewed && !evidence && <span>{row.category === "correction" ? "DART 정정 검토 연결 대기" : "원문 행 대조 대기"}</span>}
       </li>;

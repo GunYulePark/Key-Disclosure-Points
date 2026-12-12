@@ -107,7 +107,7 @@ export function annualDividendCandidateSource(receipt: string, company: ChatComp
   const fields: Record<Role,Field> = {notice:"priorNotice",vote:"voteDate",record:"recordDate",decision:"perShare",result:"approval"};
   const field = fields[filing.role];
   const row = filing.fields[field];
-  if (row?.anchor) return {label: roleNames[filing.role] + " 원문", url: dividendRowUrl(filing.url, row.anchor), excerpt:row.text,
+  if (row?.anchor) return {label: roleNames[filing.role] + " 원문", url: dividendRowUrl(filing.url, row.anchor), excerpt:row.text, primaryAuthority:"DART",
     location:row.xpath, alternative:kindProof(filing,field)};
 }
 
@@ -115,7 +115,8 @@ export function annualDividendKindCandidateSource(receipt: string, company: Chat
   const match = kindMirrors.filings.find(item => item.kindReceipt === receipt && item.company === company &&
     item.publishedOn === publishedOn && item.kindPublishedAt === publishedAt);
   const candidate = match && annualDividendCandidateSource(match.dartReceipt,company,publishedOn);
-  return candidate?.alternative ? candidate : undefined;
+  const kind = candidate?.alternative;
+  if (candidate && kind?.xpath) return {...candidate,url:kind.url,location:kind.xpath,primaryAuthority:"KIND",alternative:candidate};
 }
 
 function approvedAnnualDividend(company: ChatCompany, fiscalYear: string, cutoff: string) {
