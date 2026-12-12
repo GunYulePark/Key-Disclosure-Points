@@ -1,5 +1,6 @@
 import catalog from "./public-disclosure-events.json";
 import kindMirrors from "./public-event-kind-rows.json";
+import {publicEventKindReceipt} from "./public-event-query.mjs";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 type Filing = (typeof catalog.filings)[number];
@@ -54,8 +55,8 @@ export function publicEventCandidateSource(receipt: string, issuer: ChatCompany,
 }
 
 export function publicEventKindCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string, publishedAt?: string) {
-  const mirror = kindMirrors.filings.find(row => row.kindReceipt === receipt && row.company === issuer &&
-    row.publishedOn === publishedOn && row.kindPublishedAt === publishedAt);
-  const candidate = mirror && publicEventCandidateSource(mirror.dartReceipt,issuer,publishedOn);
+  const mirror = publicEventKindReceipt(receipt);
+  if (mirror?.company !== issuer || mirror.publishedOn !== publishedOn || mirror.kindPublishedAt !== publishedAt) return;
+  const candidate = publicEventCandidateSource(mirror.dartReceipt,issuer,publishedOn);
   return candidate?.alternative ? candidate : undefined;
 }

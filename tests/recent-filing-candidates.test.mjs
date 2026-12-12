@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
 import {build} from "esbuild";
+import {eventFilingScope, publicEventLookup, resolvePublicEventReceipts} from "../src/public-event-query.mjs";
 
 const {outputFiles} = await build({
   stdin: {contents: `
@@ -105,4 +106,13 @@ test("the publication cutoff keeps the marketing approval correction out of the 
   assert.match(corrected,/20250409001902\/92008\.htm/);
   assert.match(corrected,/공시 정정 사유/);
   assert.match(corrected,/품목허가 최초·정정 비교/);
+});
+
+test("a verified KIND receipt and its DART receipt select a single dated filing", () => {
+  const receipts = ["20251211000186","20251211800186"];
+  const topic = publicEventLookup("종근당 배곧 풍문 해명",receipts);
+  assert.deepEqual(resolvePublicEventReceipts(receipts),["20251211800186"]);
+  assert.deepEqual(eventFilingScope(topic,["ckd"],receipts,"2025-12-11").filings.map(row => row.receipt),["20251211800186"]);
+  assert.equal(eventFilingScope(topic,["hold"],receipts,"2025-12-11").state,"no_evidence");
+  assert.equal(eventFilingScope(topic,["ckd"],receipts,"2025-12-10").state,"no_evidence");
 });

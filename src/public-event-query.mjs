@@ -1,4 +1,5 @@
 import catalog from './public-disclosure-events.json' with {type:'json'};
+import kindSources from './public-event-kind-rows.json' with {type:'json'};
 import {disclosureCompanyNames, disclosureQueryScope, kyongboReportingIssuer} from './disclosure-query-base.mjs';
 import {matchesRevisionPublication, revisionPublicationScope} from './revision-query-base.mjs';
 
@@ -28,6 +29,14 @@ export const publicEventTopics = {
 };
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
+const kindByReceipt = new Map(kindSources.filings.flatMap(mirror => {
+  const filing = byReceipt.get(mirror.dartReceipt);
+  return filing?.issuer === mirror.company && filing.publishedOn === mirror.publishedOn &&
+    filing.rows.some(row => row.source.sha256 === mirror.dartSha256 && Object.hasOwn(mirror.fields,row.key))
+    ? [[mirror.kindReceipt,mirror]] : [];
+}));
+export const publicEventKindReceipt = receipt => byReceipt.has(receipt) ? undefined : kindByReceipt.get(receipt);
+export const resolvePublicEventReceipts = receipts => [...new Set(receipts.map(receipt => publicEventKindReceipt(receipt)?.dartReceipt ?? receipt))];
 export const isPublicEventAmendment = receipt => byReceipt.get(receipt)?.edition === 'amended';
 const quarterEnds = {'1분기':'03-31','2분기':'06-30','3분기':'09-30','4분기':'12-31',
   '반기':'06-30','상반기':'06-30','사업보고서':'12-31','연간':'12-31','결산':'12-31'};
@@ -163,7 +172,7 @@ export function publicEventLookup(text, receipts) {
     if (topic === 'asset_acquisition' && /신규\s*시설\s*투자/u.test(text) && !/유형\s*자산\s*취득/u.test(text)) return false;
     return match.test(text) && context.test(text);
   });
-  const exactFilings = receipts.flatMap(receipt => byReceipt.get(receipt) ?? []);
+  const exactFilings = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
   const exact = exactFilings.map(filing => filing.topic);
   const annualMode = annualLookupMode(text,exactFilings);
   if (annualMode && (!named || named === 'annual_result_change' || named === 'provisional_results')) {
@@ -366,6 +375,7 @@ function marketingApprovalVersions(candidates, text, receipts) {
 
 export function eventFilingScope(lookup, companies, receipts, asOf) {
   const {text, topic, publicationDates} = lookup;
+  receipts = resolvePublicEventReceipts(receipts);
   const scope = disclosureQueryScope(text);
   if (scope.invalidReportTitlePeriod) return {state:'no_evidence',filings:[]};
   const comparison = /두\s*회사|양사|비교|각각|나란히/u.test(text);

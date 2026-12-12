@@ -1,4 +1,5 @@
 import type catalog from './public-disclosure-events.json';
+import type kindSources from './public-event-kind-rows.json';
 
 type Filing = (typeof catalog.filings)[number];
 type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' |
@@ -7,6 +8,8 @@ type Lookup = {topic:Topic; text:string; annualMode?:'audit' | 'business' | 'com
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
+export function publicEventKindReceipt(receipt:string): (typeof kindSources.filings)[number] | undefined;
+export function resolvePublicEventReceipts(receipts:string[]): string[];
 export function isPublicEventAmendment(receipt:string): boolean;
 export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];

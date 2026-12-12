@@ -15,6 +15,8 @@ def verify(cache, dart_cache, refresh):
     filings = {filing['receipt']: filing for filing in snapshot['filings']}
     if manifest['schemaVersion'] != 1:
         raise ValueError('event_mirror_schema_invalid')
+    if any(len({row[key] for row in manifest['filings']}) != len(manifest['filings']) for key in ('dartReceipt', 'kindReceipt')):
+        raise ValueError('event_mirror_receipt_not_unique')
     cache.mkdir(parents=True, exist_ok=True)
     loaded, listing, total = {}, {}, 0
     for mirror in manifest['filings']:
