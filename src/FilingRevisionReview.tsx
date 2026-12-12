@@ -53,8 +53,15 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
       const url = URL.createObjectURL(new Blob([content], {type: "text/markdown;charset=utf-8"}));
       link.href = url;
       link.download = `정정검토_${item.receipt}.md`;
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      link.hidden = true;
+      document.body.append(link);
+      try {
+        link.click();
+        setMessage("검토표 다운로드를 요청했습니다.");
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
     } catch {
       setMessage("이 조회 범위의 정정 검토표를 만들지 못했습니다.");
     }
@@ -391,7 +398,7 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
           </label>
           <label className="revision-select">조회 기준일
             <input type="date" value={location.asOf ?? ""} onChange={event => navigate({
-              asOf: event.target.value || undefined, review: undefined,
+              receipt: requested, asOf: event.target.value || undefined, review: undefined,
             })}/>
           </label>
           {!historical && <label className="revision-select">검토 상태
