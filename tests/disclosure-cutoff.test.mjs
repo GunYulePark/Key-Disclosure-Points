@@ -670,6 +670,22 @@ test("a requested CKD half-year comparison connects both receipts, body versions
   assert.deepEqual(specified.evidenceIds, ["20261022000477"]);
 });
 
+test("a CKD original-only attachment question stays on the initial filing even after later corrections", () => {
+  const question = "기준으로 종근당의 2026년 반기보고서 최초 제출 당시 자기주식보고서가 실제로 첨부됐나요? 본문의 자기주식 보유현황이 어느 수준까지 기재됐나요?";
+  for (const date of ["2026-08-14", "2026-10-22", "2026-12-12"]) {
+    const answer = decide(date + " " + question);
+    assert.match(answer.title, /최초본/u);
+    assert.match(answer.details[1].text, /당시 미첨부.*게시일.*누적 목록/u);
+    assert.equal(answer.details[2].text, "626,712주");
+    assert.match(answer.details[3].text, /상세 기재는 생략/u);
+    assert.ok(answer.details.filter(detail => detail.source).every(detail => /rcpNo=20260814003547/u.test(detail.source.url)));
+    assert.ok(answer.details.slice(2).every(detail => /#:~:text=/u.test(detail.source.url)));
+  }
+  assert.match(decide("2026-08-13 " + question).title, /미확인/);
+  assert.match(decide("2026-12-12 기준 종근당홀딩스 20260814003547 자기주식보고서 실제 첨부 여부").title, /미확인/);
+  assert.match(decide("2026-12-12 기준 20260814003547 자기주식보고서 실제 첨부 여부").title, /최초본/);
+});
+
 test("the first verified CKD correction-table statement leaves the actual first attachment unconfirmed", () => {
   const subject = "종근당 10월 22일 자기주식보고서 최초 첨부 표기의 정정표와 실제로 처음 첨부한 접수번호";
   const earliest = decide("2026-10-22 기준 " + subject);

@@ -8,7 +8,7 @@ import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
-import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
+import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, ckdTreasuryInitialQuestion, ckdTreasuryInitialReceipt, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
 import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-status";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
@@ -255,11 +255,15 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const treasuryRatio = !referenceCorrectionLookup && !treasuryExercise && asksForDeemedRatio(cutoff.text);
   const compensation = !referenceCorrectionLookup && compensationQuestion(cutoff.text);
   const treasuryTransition = !referenceCorrectionLookup && !correctionConflictLookup && asksForTreasuryTransition(cutoff.text);
+  const ckdTreasuryInitial = !externalCompanies.length && !treasuryExercise && !treasuryRatio && !treasuryTransition &&
+    ((receipts.length === 1 && receipts[0] === ckdTreasuryInitialReceipt && topics.has("treasury")) ||
+      !receipts.length && exactCompanies.length === 1 && exactCompanies[0] === "ckd" && year === "2026" && !/하반기/u.test(cutoff.text) &&
+      periods.length === 1 && periods[0] === "반기" && ckdTreasuryInitialQuestion(cutoff.text));
   const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
   return {companies: annualDividend || agmCharter || agmVotes || treasuryTransition ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
-    receipts, treasuryComparison, treasuryReceiptLookup, ckdTreasuryAttachment, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
+    receipts, treasuryComparison, treasuryReceiptLookup, ckdTreasuryAttachment, ckdTreasuryInitial, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboPublications, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     kyongboSuspension, kyongboTrading, suspensionIssuer: directIssuer,
@@ -470,6 +474,14 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
     query.titlePeriods.some(period => !period.periodEnd)) return [];
+  if (query.ckdTreasuryInitial) {
+    if (query.companies.some(company => company !== "ckd") || query.year && query.year !== "2026" ||
+        query.periods.some(period => period !== "반기") || /하반기/u.test(query.cutoff.text)) return [];
+    const history = treasury.cases.find(item => item.initial.receipt === ckdTreasuryInitialReceipt);
+    if (!history || query.knowledgeDate && query.knowledgeDate < history.initial.date) return [];
+    const original = treasuryFact(history, history.initial.date);
+    return original ? [original] : [];
+  }
   if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment || query.kyongboSuspension || query.kyongboTrading ||
       query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;

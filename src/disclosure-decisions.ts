@@ -21,7 +21,7 @@ import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-rati
 import {compensationCheckedThrough, compensationDetails, compensationRuleDetails, compensationRuleSources} from "./compensation-review";
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
-import {ckdTreasuryAttachmentDetails} from "./treasury-correction-receipts";
+import {ckdTreasuryAttachmentDetails, ckdTreasuryInitialDetails} from "./treasury-correction-receipts";
 import {kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
 
@@ -299,6 +299,13 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     });
     return {title:available ? `경보제약 항소심 · ${kyongboSuspensionReport.publishedOn} 공개 3분기보고서` : "미확인 · 지정 범위의 후속 분기보고서",
       level:"review", evidenceIds:[], details:kyongboSuspensionDetails(query.kyongboSuspension, available, !query.receipts.length)};
+  }
+  if (query.ckdTreasuryInitial) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
+    const details = sources.length ? ckdTreasuryInitialDetails(query.knowledgeDate) : [];
+    return {title:details.length ? "종근당 반기 자기주식보고서 · 최초본" : "미확인 · 지정 범위의 최초본",
+      level:"review", evidenceIds:[], details:details.length ? details :
+        [{label:"최초 접수",text:"조회 기준일과 회사·보고기간에 해당하는 최초본 근거를 확인할 수 없습니다."}]};
   }
   if (query.ckdTreasuryAttachment) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
