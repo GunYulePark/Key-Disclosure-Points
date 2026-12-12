@@ -14,7 +14,7 @@
 
 ## 로컬 재현 순서
 
-새 업무 질문 8개의 유료 GPT 첫 답변 비교와 수정판 재검증은 [채점 기록](RAG_DESIGN.md#등록한-공시에-대한-추가-질문-8개)에서 확인한다. 로컬 평가 파일이 있는 PC는 `node scripts/evaluate-public-review.mjs .local/five-hour-qa-2026-12-12/followup/desk-recheck-suite.json 4188`로 재현한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-09-30 기준 경보제약 9월 30일 영업정지 정정의 결정문 송달일과 재판부의 결정일, 본안 판결 결과`를 물어 별도의 상태로 표시되는지 확인한다.
+새 업무 질문 8개의 유료 GPT 첫 답변 비교와 수정판 재검증은 [채점 기록](RAG_DESIGN.md#등록한-공시에-대한-추가-질문-8개)에서 확인한다. 로컬 평가 파일이 있는 PC는 `node scripts/evaluate-public-review.mjs .local/five-hour-qa-2026-12-12/followup/desk-recheck-dividend-source-suite.json 4188`로 재현한다. 연말 보유에 관한 배당 검증은 같은 행에서 그 문장이 있는 위치를 인용한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-09-30 기준 경보제약 9월 30일 영업정지 정정의 결정문 송달일과 재판부의 결정일, 본안 판결 결과`를 물어 별도의 상태로 표시되는지 확인한다.
 
 `.\scripts\resume-dev.ps1 -Action RefreshRecentFilings`로 DART·KIND 목록을 갱신한다. [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 KIND 후보에서 종근당 12월 11일 배당 안내와 의결권 설정의 각각의 원문을 연다. 동일 원문 검증 명령은 [DART·KIND 원문 대조](RAG_DESIGN.md#연말-배당-안내와-의결권-공시의-로컬-수집)에 있다.
 
