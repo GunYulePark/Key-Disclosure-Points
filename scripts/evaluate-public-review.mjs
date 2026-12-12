@@ -44,6 +44,8 @@ function validateSuite({schemaVersion, cases}) {
         (answer.kind !== undefined && answer.kind !== 'revision_report') ||
         (answer.kind === 'revision_report' && !['evidence','unconfirmed','choose_revision'].includes(answer.state)) ||
         answer.required.some(item => typeof item.text !== 'string' || !item.text ||
+          item.primary !== undefined && (typeof item.primary !== 'boolean' || answer.kind === 'revision_report' ||
+            item.noCitation || !item.receipt && !item.url) ||
           item.receipt && !receiptNumber.test(item.receipt) ||
           item.xpath && (!item.receipt || typeof item.xpath !== 'string' || !item.xpath.startsWith('/html/'))))) {
       throw new Error(`Invalid answer targets in ${id}.`);
@@ -190,7 +192,7 @@ function answerCase(engine, {question, asOf, answer}) {
   const citations = answer.required.flatMap(item => {
     if (!item.noCitation && !item.receipt && !item.url) return [];
     return [details.some(detail => textMatches(detail, item) && (item.noCitation ? !sources(detail).length
-      : sources(detail).some(source => (!item.receipt || officialRowReceipt(source.url) === item.receipt && source.excerpt?.trim()) &&
+      : (item.primary ? [detail.source].filter(Boolean) : sources(detail)).some(source => (!item.receipt || officialRowReceipt(source.url) === item.receipt && source.excerpt?.trim()) &&
         (!item.url || item.url === source.url) && (!item.xpath || item.xpath === source.xpath))))];
   });
   const allLinks = [...details.flatMap(sources), ...(decision?.ruleSources ?? [])];

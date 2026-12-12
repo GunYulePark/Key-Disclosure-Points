@@ -449,7 +449,54 @@
       "dartReceipt": "20250318800944",
       "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
       "fields": {
-        "consolidatedNetIncome": "/html/body/div/div/div[2]/div/div/table/tbody/tr[18]",
+        "annualStart": "/html/body/div/div/table/tbody/tr[2]",
+        "annualEnd": "/html/body/div/div/table/tbody/tr[3]",
+        "auditConsolidation": "/html/body/div/div/table/tbody/tr[22]",
+        "auditReceived": "/html/body/div/div/table/tbody/tr[21]",
+        "separateUnit": "/html/body/div/div/table/tbody/tr[15]",
+        "separateOpinion": "/html/body/div/div/table/tbody/tr[5]",
+        "separateSales": {
+          "xpath": "/html/body/div/div/table/tbody/tr[16]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=28%2C311%2C320%2C144"
+        },
+        "separateProfit": {
+          "xpath": "/html/body/div/div/table/tbody/tr[17]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=16%2C583%2C752%2C861"
+        },
+        "separatePretax": {
+          "xpath": "/html/body/div/div/table/tbody/tr[18]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=13%2C431%2C776%2C337"
+        },
+        "separateNetIncome": {
+          "xpath": "/html/body/div/div/table/tbody/tr[19]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=11%2C798%2C248%2C796"
+        },
+        "consolidatedUnit": "/html/body/div/div/div[2]/div/div/table/tbody/tr[14]",
+        "consolidatedOpinion": "/html/body/div/div/div[2]/div/div/table/tbody/tr[3]",
+        "consolidatedSales": {
+          "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[15]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=957%2C752%2C613%2C068"
+        },
+        "consolidatedProfit": {
+          "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[16]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=35%2C486%2C435%2C048"
+        },
+        "consolidatedPretax": {
+          "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[17]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=40%2C378%2C477%2C841"
+        },
+        "consolidatedNetIncome": {
+          "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr[18]",
+          "dartSha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "kindFragment": "#:~:text=40%2C294%2C018%2C711"
+        },
         "approvalNotice": "/html/body/div/div/table/tbody/tr[25]",
         "replacementNotice": "/html/body/div/div/table/tbody/tr[25]",
         "replacementLink": "/html/body/div/div/table/tbody/tr[26]"

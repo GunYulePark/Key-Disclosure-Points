@@ -5,6 +5,8 @@ import {build} from "esbuild";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import snapshot from "../src/snapshot.json" with {type: "json"};
+import publicEvents from "../src/public-disclosure-events.json" with {type:"json"};
+import {publicEventRowForReceipt} from "../src/public-event-query.mjs";
 
 const {outputFiles} = await build({
   stdin: {
@@ -76,8 +78,12 @@ test("a requested KIND edition provides only the fields verified for that editio
   const filing = answer("DART","20250318800944");
   assert.ok(filing.details.some(row => /11,798,248,796원/u.test(row.text) && row.source?.url.includes("20250318800944")));
   const requested = answer("KIND","20250318000944");
-  assert.ok(requested.details.some(row => /지정 접수 20250318000944의 해당 원문 위치는 미확인/u.test(row.text)));
-  assert.ok(requested.details.every(row => !row.text.includes("11,798,248,796") && !row.source));
+  assert.ok(requested.details.some(row => /11,798,248,796원/u.test(row.text) && row.source?.url.includes("/000944/") &&
+    row.source.xpath === "/html/body/div/div/table/tbody/tr[19]"));
+  const audit = publicEvents.filings.find(row => row.receipt === "20250318800944");
+  const amount = audit.rows.find(row => row.key === "separateNetIncome");
+  const unverified = {...amount,source:{...amount.source,sha256:"0".repeat(64)}};
+  assert.equal(publicEventRowForReceipt(audit,unverified,["20250318000944"]),undefined);
 });
 
 test("annual financial comparisons preserve sign and distinguish rounding from a difference in filed values", () => {

@@ -76,8 +76,9 @@ export function publicEventRowForReceipt(filing,row,receipts) {
 export const isPublicEventAmendment = receipt => byReceipt.get(receipt)?.edition === 'amended';
 const quarterEnds = {'1분기':'03-31','2분기':'06-30','3분기':'09-30','4분기':'12-31',
   '반기':'06-30','상반기':'06-30','사업보고서':'12-31','연간':'12-31','결산':'12-31'};
+const pretaxMeasure = /(?:법인세\s*(?:비용\s*)?차감\s*전|세전)(?:\s*(?:계속\s*사업|당기)?\s*(?:순\s*)?이익)?/u;
 const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/영업\s*이익/u],
-  ['pretax',/법인세\s*비용\s*차감\s*전|세전/u],['netIncome',/순이익|순손익|순익/u]];
+  ['pretax',pretaxMeasure],['netIncome',/순이익|순손익|순익/u]];
 const expensePatterns = [['CostOfSales','매출원가',/매출\s*원가/u],['SellingAndAdmin','판매비와관리비',/판매비\s*(?:와|및)\s*관리비|판관비/u],
   ['ResearchExpenses','경상연구개발비',/경상\s*연구\s*개발비/u],['IncomeTax','법인세비용',/법인세\s*비용(?!\s*차감\s*전)/u]];
 const eventRequestedFields = {
@@ -142,8 +143,9 @@ const equityPatterns = [
 ];
 
 export function annualIncomeMeasures(text, fallback = true) {
-  const core = text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조');
-  const specified = incomeMeasurePatterns.filter(([,pattern]) => pattern.test(core.replace(/매출\s*원가/gu,''))).map(([key]) => key);
+  const core = text.replace(/매출액\s*또는\s*손익구조/gu,'손익구조').replace(/매출\s*원가/gu,'');
+  const afterTax = core.replace(new RegExp(pretaxMeasure.source,'gu'),'');
+  const specified = incomeMeasurePatterns.filter(([key,pattern]) => pattern.test(key === 'netIncome' ? afterTax : core)).map(([key]) => key);
   return specified.length ? specified : !fallback || /감사\s*의견/u.test(text) ? [] : ['sales','profit','netIncome'];
 }
 
