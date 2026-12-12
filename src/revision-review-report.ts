@@ -1,7 +1,8 @@
 import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboCourtBaseline, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboInstitutionForRevision,
+  kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 
 function plain(value: string) {
@@ -142,14 +143,22 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     report.push("- 정정의 결정문 송달일 · 2026-09-30", "- 항소심 본안 결과와 실제 집행정지 종료일 · 미확인", "");
   }
   const courtStatus = inquiryMode === "full" ? kyongboCourtForRevision(item.receipt, cutoff) : [];
+  const courtNotices = inquiryMode === "full" ? kyongboInstitutionForRevision(item.receipt,cutoff) : [];
   if (courtStatus.length) {
     report.push("## 23개 품목 허가취소 소송의 3분기보고서 표기 비교", "",
       `- 보고기간 말 · ${kyongboSuspensionReport.periodEnd} · 두 공시 모두 ${kyongboSuspensionReport.publishedOn} 공개`);
     for (const row of courtStatus) report.push(`- ${row.company} · ${row.receipt} · ${row.text}`, ...source(`${row.company} DART 원문`, row.source));
-    report.push(`- ${kyongboCourtUnconfirmed}`, "");
+    report.push(`- ${courtNotices.length ? kyongboCourtConflictUnconfirmed : kyongboCourtUnconfirmed}`, "");
     report.push("### 앞선 반기보고서의 기재", "", "- 6월 말 기준 반기보고서 세 판본은 모두 1심 진행중으로 기재");
     for (const row of kyongboCourtBaseline) report.push(...source(`${row.publishedOn} 공개 · ${row.label} DART 원문`,row.source));
     report.push("");
+  }
+  if (courtNotices.length) {
+    report.push("## 후속 기관의 집행정지 안내", "", "- SHA-256은 기관 안내에서 검증한 제목·등록일·원문 문단의 지문입니다.");
+    for (const notice of courtNotices) {
+      for (const row of notice.rows) report.push(`- ${row.text}`, ...source(row.source.label,row.source));
+    }
+    report.push("- 항소심 본안 결과와 실제 종료일 · 미확인", "");
   }
   if (evidence.changes.some(change => change.scope === "inquiry_reference") && inquiryMode !== "none") {
     report.push(inquiryMode === "final" ? "## 조회 사안의 최종 결과" : "## 조회공시의 별도 후속 접수", "");

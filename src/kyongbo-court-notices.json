@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "company": "kb",
+  "notices": [
+    {
+      "id": "hira-2025-06-20",
+      "publisher": "건강보험심사평가원",
+      "date": "2025-06-20",
+      "titleXPath": "/html/body/div[3]/div[3]/div[1]/div[1]/div[1]",
+      "dateXPath": "/html/body/div[3]/div[3]/div[1]/div[1]/ul/li[2]",
+      "url": "https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&brdScnBltNo=4&brdBltNo=11569&pageIndex=1&pageIndex2=1",
+      "rows": [
+        {
+          "key": "temporaryOrder",
+          "label": "잠정 집행정지와 급여중지 해제",
+          "text": "대전지방법원이 2025-06-18 잠정 집행정지를 결정했고 심사평가원은 급여 적용 약제 23품목의 급여중지 해제를 안내했습니다.",
+          "xpath": "/html/body/div[3]/div[3]/div[1]/div[1]/div[3]/p[4]",
+          "anchor": "취소처분 집행정지(잠정)",
+          "excerpt": "취소처분 집행정지(잠정) 결정"
+        },
+        {
+          "key": "temporaryCase",
+          "label": "잠정 집행정지 사건번호",
+          "text": "대전지방법원 2025아1293 집행정지 사건의 결정 때까지 급여가 유지된다는 당시 안내입니다.",
+          "xpath": "/html/body/div[3]/div[3]/div[1]/div[1]/div[3]/p[6]",
+          "anchor": "2025아1293 사건(집행정지)의 결정 시까지",
+          "excerpt": "대전지방법원 2025아1293 사건(집행정지)의 결정 시까지"
+        }
+      ],
+      "title": "(급여중지 해제) 보험급여 등재약제 급여중지 해제 알림(경보제약 23품목)",
+      "contentSha256": "05246a2601aea940079c0e3f5be1f0cc8b2f974d0c782f1d5d270eb08989dae6"
+    },
+    {
+      "id": "kha-2026-10-06",
+      "publisher": "대한병원협회",
+      "date": "2026-10-06",
+      "titleXPath": "/html/body/div/div[3]/div/div[2]/div[2]/div[3]/div/div[1]/div[1]/div[1]/p",
+      "dateXPath": "/html/body/div/div[3]/div/div[2]/div[2]/div[3]/div/div[1]/div[1]/div[1]/ul/li[2]/span",
+      "url": "https://www.kha.or.kr/kha_home/notice_list.do?articleNo=47617&mode=view",
+      "rows": [
+        {
+          "key": "appealOrder",
+          "label": "항소심 집행정지 인용과 급여 유지",
+          "text": "대한병원협회는 대전고등법원이 2026-09-29 집행정지를 인용했고, 항소심 본안 판결 선고일로부터 30일이 되는 날까지 건강보험 급여가 유지된다고 안내했습니다.",
+          "xpath": "/html/body/div/div[3]/div/div[2]/div[2]/div[3]/div/div[1]/div[1]/div[3]/div/div/p[6]",
+          "anchor": "대전고등법원)에 따라",
+          "excerpt": "집행정지 인용 결정('26.9.29., 대전고등법원)"
+        }
+      ],
+      "title": "[보험 2026-320] 보험급여 등재약제 급여중지 해제 기간 추가 연장 안내((주)경보제약)",
+      "contentSha256": "65d5e9be1e885219707270fcc0ddcc7160aab0284f67c6571f528a14e5352bfb"
+    },
+    {
+      "id": "kpa-2026-10-12",
+      "publisher": "대한약사회",
+      "date": "2026-10-12",
+      "titleXPath": "/html/body/div[6]/div[2]/div[3]/div/div/div[1]/div[1]/div[1]",
+      "dateXPath": "/html/body/div[6]/div[2]/div[3]/div/div/div[1]/div[1]/div[2]/span[3]",
+      "url": "https://kpanet.or.kr/board.cm?boardSeq=227171&menuCd=1002010000&tabYn=Y",
+      "rows": [
+        {
+          "key": "appealCoverage",
+          "label": "보험급여 적용 대상",
+          "text": "대한약사회가 안내한 급여중지 해제 추가 연장의 대상은 경보제약 약제 22품목입니다.",
+          "xpath": "/html/body/div[6]/div[2]/div[3]/div/div/div[1]/div[2]/div/div[1]/p[1]",
+          "anchor": "등 22품목, (주)경보제약",
+          "excerpt": "등 22품목, (주)경보제약"
+        },
+        {
+          "key": "appealCase",
+          "label": "항소심 본안 사건번호",
+          "text": "대한약사회 안내의 본안 사건번호는 대전고등법원 2026누331입니다. 급여 유지 조건은 본안 판결 선고일로부터 30일이 되는 날까지입니다.",
+          "xpath": "/html/body/div[6]/div[2]/div[3]/div/div/div[1]/div[2]/div/div[1]/p[3]",
+          "anchor": "대전고등법원 2026누331",
+          "excerpt": "대전고등법원 2026누331 품목허가취소처분 취소 청구 사건의 판결 선고일로부터 30일이 되는 날까지"
+        }
+      ],
+      "title": "보험급여 등재약제 급여중지 해제 추가 연장 안내((주)경보제약 22품목)",
+      "contentSha256": "96ca198f56fdf1c82fea4fc2f7c728948fd9480211835a78ab6be788242a45d9"
+    }
+  ]
+}

@@ -292,6 +292,9 @@ export default function DisclosureChanges() {
       </>}
 
       {selected.id === "assets" && <CkdAssetReview/>}
+      {selected.id === "kb-suspension" && <p className="change-asset-note">
+        <a href="#changes-kb-appeal-notices?asOf=2026-10-12">집행정지 결정일과 보험급여 기관 안내 대조</a>
+      </p>}
 
       {selected.id === "agm-charter" && <CkdAgendaCheck/>}
 

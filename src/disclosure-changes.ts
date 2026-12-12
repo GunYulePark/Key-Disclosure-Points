@@ -10,6 +10,7 @@ import {filedEquityValues, filedNoteValue, type EquityTableColumns} from "./fili
 import publicEvents from "./public-disclosure-events.json";
 import {publicEventRow} from "./public-event-sources";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
+import {kyongboInstitutionNotices, kyongboPermitCountEvidence, kyongboServiceEvidence} from "./kyongbo-suspension-status";
 import type {ChatCompany} from "./disclosure-library";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string;
@@ -94,6 +95,28 @@ const ckdTrustComparison: FilingComparison = {
     {label:"해지와 신탁 취득분",before:publicCaseEvidence(ckdTrustDecision,"trustScheduledShares","주 · 해지 예정"),after:{
       text:"149,997주 · 신탁계약을 통한 실제 취득",
       evidence:publicCaseEvidence(ckdTrustResult,"trustResult").evidence}},
+  ],
+};
+
+const kyongboNoticeTimeline: ChangeNotice[] = [
+  ...kyongboInstitutionNotices.map(notice => ({date:notice.date,title:notice.publisher,
+    detail:notice.rows.map(row => row.text).join(" "),
+    evidence:notice.rows.map(row => ({...row.source,location:`${notice.date} 공개 · ${row.label}`}))})),
+  {date:"2026-09-30",title:"경보제약의 결정문 송달 공시",
+    detail:"회사는 9월 30일 결정문 송달과 23개 품목의 허가취소 관련 영업정지를 공시했다. 처분 효력정지의 종료 조건은 본안 선고일로부터 30일이 되는 날이다.",
+    evidence:[{...kyongboServiceEvidence,location:"정정 본문 · 5. 향후대책"},
+      {...kyongboPermitCountEvidence,location:"정정 본문 · 2. 영업정지금액의 산정 범위"}]},
+].sort((a,b) => a.date.localeCompare(b.date));
+const kyongboServiceRows = kyongboNoticeTimeline.find(row => row.date === "2026-09-30")?.evidence ?? [];
+const kyongboHospitalNoticeRows = kyongboNoticeTimeline.find(row => row.date === "2026-10-06")?.evidence ?? [];
+const healthCoverageComparison: FilingComparison = {
+  title:"같은 결정의 송달일과 재판부 인용일",
+  editions:["2026.09.30 경보제약 정정", "2026.10.06 대한병원협회 공지"],
+  rows:[
+    {label:"확인한 날짜",before:{text:"2026.09.30 · 결정문 송달",evidence:kyongboServiceRows},
+      after:{text:"2026.09.29 · 대전고등법원 인용",evidence:kyongboHospitalNoticeRows}},
+    {label:"적용 범위",before:{text:"품목허가취소 처분의 효력 정지",evidence:[kbSuspension.condition]},
+      after:{text:"대상 약제의 건강보험 급여 적용 유지",evidence:kyongboHospitalNoticeRows}},
   ],
 };
 
@@ -1173,6 +1196,28 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "본안 판결문이 확인되면 선고일과 집행정지 종료일을 확인하고 재공시를 검토한다.",
     detailHref: "#chat",
+  },
+  {
+    id:"kb-appeal-notices",
+    companies:["kb"],
+    topic:"경보제약 집행정지와 보험급여",
+    company:"경보제약",
+    title:"영업정지 정정과 기관 안내의 날짜 대조",
+    status:"결정일과 송달일의 출처 확인",
+    event:true,
+    timeline:kyongboNoticeTimeline,
+    comparison:healthCoverageComparison,
+    comparisonAvailableOn:"2026-10-06",
+    comparisonPendingText:"공개된 자료에서 재판부의 항소심 집행정지 인용일을 대조할 기관 안내는 미확인입니다.",
+    steps:[
+      {title:"잠정 집행정지",detail:"심사평가원은 2025년 6월 20일 대전지방법원 잠정 집행정지에 따라 급여 적용 약제를 안내했다."},
+      {title:"항소심 결정문 송달",detail:"경보제약 9월 30일 정정에서 송달·확인과 허가취소 효력 정지 조건을 확인했다."},
+      {title:"기관이 안내한 급여 유지",detail:"협회 안내의 급여 적용 범위와 날짜를 회사의 품목허가취소 범위와 구분한다."},
+      {title:"본안 선고 확인",detail:"항소심 판결과 선고일, 실제 집행정지 종료일은 미확인이다."},
+    ],
+    reviewReceipt:"20260930000336",
+    followUp:"공시 정정과 기관 공지의 날짜와 대상 범위를 대조한다. 이후 본안 판결이 공개되면 선고일과 적용 종료일을 확인한다.",
+    detailHref:"#chat",
   },
   {
     id: "merger",

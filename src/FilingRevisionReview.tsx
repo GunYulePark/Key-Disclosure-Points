@@ -7,7 +7,8 @@ import {revisionReviewReport} from "./revision-review-report";
 import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
-import {kyongboCourtBaseline, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboInstitutionForRevision,
+  kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import "./filing-revision-review.css";
 
@@ -170,6 +171,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
   const suspensionFollowUp = showLaterEvidence && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
   const courtStatus = showLaterEvidence ? kyongboCourtForRevision(item.receipt, asOf) : [];
+  const courtNotices = showLaterEvidence ? kyongboInstitutionForRevision(item.receipt, asOf) : [];
   const trading = showLaterEvidence && item.company === "kb" ? kyongboTradingForRevision(item.receipt,asOf) : [];
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
@@ -277,7 +279,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
           <tbody><tr>{courtStatus.map(row => <td key={row.receipt}><p>{row.text}</p>
             <Original title={`${row.company} 3분기보고서 우발부채 원문 행`} original={row.source}/></td>)}</tr></tbody></table>
       </div>
-      <p>{kyongboCourtUnconfirmed}</p>
+      <p>{courtNotices.length ? kyongboCourtConflictUnconfirmed : kyongboCourtUnconfirmed}</p>
       <details>
         <summary>앞선 반기보고서의 기재</summary>
         <p>6월 말 기준 반기보고서 세 판본은 같은 행을 모두 1심 진행중으로 기재했습니다. 경보제약의 2심 표기는 11월 16일 공개한 3분기보고서에서 확인했습니다.</p>
@@ -286,6 +288,15 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
           <Original title={row.label + " 우발부채 원문 행"} original={row.source}/>
         </li>)}</ul>
       </details>
+    </section>}
+    {courtNotices.length > 0 && <section className="revision-unavailable" aria-label="후속 기관의 집행정지 안내">
+      <h4>후속 기관의 집행정지 안내</h4>
+      {courtNotices.flatMap(notice => notice.rows.map(row => <div key={row.key}>
+        <p>{row.text}</p>
+        <EvidenceToggle label={`${notice.publisher} 원문 근거`} preview={{title:row.source.label,location:row.source.xpath,
+          note:{label:"원문 발췌",text:row.source.excerpt},links:[{label:"기관 안내 원문 열기",url:row.source.url}]}}/>
+      </div>))}
+      {courtStatus.length === 0 && <p>항소심 본안 결과는 미확인입니다.</p>}
     </section>}
     {inquiry && inquiryMode !== "none" && <section className="revision-unavailable" aria-label="조회공시의 별도 후속 접수">
       <h4>{inquiryMode === "final" ? "조회 사안의 최종 결과" : "조회공시의 별도 후속 접수"}</h4>

@@ -23,7 +23,7 @@ import {compensationCheckedThrough, compensationDetails, compensationRuleDetails
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
 import {ckdTreasuryAttachmentDetails, ckdTreasuryInitialDetails} from "./treasury-correction-receipts";
-import {kyongboCourtDetails, kyongboCourtTimeline, kyongboSuspensionAvailable, kyongboSuspensionCorrectionDetails,
+import {kyongboCourtDetails, kyongboCourtTimeline, kyongboInstitutionDetails, kyongboSuspensionAvailable, kyongboSuspensionCorrectionDetails,
   kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
 import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
@@ -310,6 +310,14 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   }
   if (query.kyongboCourt) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
+    if (query.kyongboCourt === "institutions") {
+      const canCompareReports = (!query.year || query.year === "2026") && query.periods.every(period => period === "3분기") &&
+        query.titlePeriods.every(({periodEnd}) => periodEnd === kyongboSuspensionReport.periodEnd) &&
+        matchesRevisionPublication(kyongboSuspensionReport.publishedOn,revisionPublicationScope(query.cutoff.text));
+      const details = kyongboInstitutionDetails(query.cutoff.text,query.companies,query.knowledgeDate ?? publicEventCheckedThrough,canCompareReports);
+      return {title:details.some(row => row.source) ? "경보제약 · 기관 안내와 회사 공시" : "미확인 · 기관 안내",
+        level:"review",evidenceIds:[],details};
+    }
     const {publishedOn} = kyongboSuspensionReport;
     const publicationDates = revisionPublicationScope(query.cutoff.text);
     if (query.kyongboCourt === "timeline") {

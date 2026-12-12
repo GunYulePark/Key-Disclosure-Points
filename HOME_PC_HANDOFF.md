@@ -57,6 +57,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 이후 배곧 해명·분기보고서, 공급계약과 회사채를 포함한 업무 공시 64건·627개 근거를 같은 PC의 별도 GitHub 클론에서 복원했다. DART가 응답하지 않던 시도에서는 업무 공시 단계가 멈췄고, 서비스가 다시 응답한 뒤 해당 단계와 네 인덱스를 재현했다. KIND의 회사별 목록, 접수 뷰어, 연결 목록과 본문을 받아 검증한다. 집 PC 자체의 공개 원문 복원과 개발 DB 인증은 실제 해당 환경에서 검증한다. [판본별 두 기관의 원문](RAG_DESIGN.md#kind와-dart에서-확인한-같은-판본)
 
+같은 별도 클론에서 홀딩스 3분기 자금 사용과 종근당 자기주식 신탁 원문을 추가로 내려받았다. 배당 88개, 자기주식 38개, 정정 123개와 업무 공시 69건·656행의 인덱스를 확인했다. 업무 공시 지문은 `d404b6415d0f8ef75bdc20ee3a05369a0bf8df413eb824ec9eeff40ac9ee91fb`다. 기관 공지 원문은 `python -X utf8 scripts/check_kyongbo_court_notices.py --cache .local/kb-appeal-notices`로 별도 확인한다.
+
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 
 DART 원문을 받는 동안 KIND 공시 목록을 확인할 수 있다. 공개 검토 복원으로 Python 의존성을 설치한 PC에서 `.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py`를 실행한다. 개발판의 최근 정정 검토에서 **KIND에서 찾은 공시 후보**를 연다. 종근당 12월 11일 배당 안내·의결권 설정에서 같은 공시의 두 기관 원문을 연다. [검증한 네 원문 행과 재검증 명령](RAG_DESIGN.md#연말-배당-안내와-의결권-공시의-로컬-수집)

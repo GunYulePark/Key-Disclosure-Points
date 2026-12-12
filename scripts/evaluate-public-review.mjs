@@ -47,7 +47,7 @@ function validateSuite({schemaVersion, cases}) {
           item.primary !== undefined && (typeof item.primary !== 'boolean' || answer.kind === 'revision_report' ||
             item.noCitation || !item.receipt && !item.url) ||
           item.receipt && !receiptNumber.test(item.receipt) ||
-          item.xpath && (!item.receipt || typeof item.xpath !== 'string' || !item.xpath.startsWith('/html/'))))) {
+          item.xpath && (!item.receipt && !item.url || typeof item.xpath !== 'string' || !item.xpath.startsWith('/html/'))))) {
       throw new Error(`Invalid answer targets in ${id}.`);
     }
   }
