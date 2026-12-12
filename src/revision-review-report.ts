@@ -1,7 +1,7 @@
 import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboCourtBaseline, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 
 function plain(value: string) {
@@ -147,6 +147,9 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       `- 보고기간 말 · ${kyongboSuspensionReport.periodEnd} · 두 공시 모두 ${kyongboSuspensionReport.publishedOn} 공개`);
     for (const row of courtStatus) report.push(`- ${row.company} · ${row.receipt} · ${row.text}`, ...source(`${row.company} DART 원문`, row.source));
     report.push(`- ${kyongboCourtUnconfirmed}`, "");
+    report.push("### 앞선 반기보고서의 기재", "", "- 6월 말 기준 반기보고서 세 판본은 모두 1심 진행중으로 기재");
+    for (const row of kyongboCourtBaseline) report.push(...source(`${row.publishedOn} 공개 · ${row.label} DART 원문`,row.source));
+    report.push("");
   }
   if (evidence.changes.some(change => change.scope === "inquiry_reference") && inquiryMode !== "none") {
     report.push(inquiryMode === "final" ? "## 조회 사안의 최종 결과" : "## 조회공시의 별도 후속 접수", "");

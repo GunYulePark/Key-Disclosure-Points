@@ -18,6 +18,20 @@ export const kyongboCourtStatus = [
 
 export const kyongboCourtUnconfirmed = "두 공시의 표기가 다릅니다. 실제 심급과 본안 결과는 미확인입니다.";
 
+const priorCourtExcerpt = "대전청 행정처분에 대한 취소 소송(엘도코프캡슐 등 23개 품목) | 집행정지 결정 및 1심 진행중";
+const priorCourtAnchor = "#:~:text=" + ["엘도코프캡슐", "1심 진행중"].map(encodeURIComponent).join(",");
+export const kyongboCourtBaseline = [
+  {label:"경보제약 반기보고서", publishedOn:"2026-08-14",
+    url:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=79&offset=2004671&length=6366&dtd=dart4.xsd",
+    sha256:"327cd580d72760d457747d5c3964da304b0e2ab172df16285ec07a972d8f53fa", xpath:"/html/body/table[1]/tbody/tr[6]"},
+  {label:"종근당홀딩스 최초 반기보고서", publishedOn:"2026-08-14",
+    url:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=135&offset=4501390&length=17188&dtd=dart4.xsd",
+    sha256:"91e0e9ba7dd14995a8bd10176e28fb43bb4ff722bcd2625c8d058fc126bcba98", xpath:"/html/body/table[3]/tbody/tr[6]"},
+  {label:"종근당홀딩스 정정 반기보고서", publishedOn:"2026-10-12",
+    url:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=137&offset=4610350&length=17188&dtd=dart4.xsd",
+    sha256:"91e0e9ba7dd14995a8bd10176e28fb43bb4ff722bcd2625c8d058fc126bcba98", xpath:"/html/body/table[3]/tbody/tr[6]"},
+].map(({label,publishedOn,url,...proof}) => ({label,publishedOn,source:{...proof,url:url + priorCourtAnchor,excerpt:priorCourtExcerpt}}));
+
 export function kyongboCourtForRevision(receipt: string, asOf?: string) {
   return (receipt === status.anchorReceipt || receipt === "20260930800443") && (!asOf || asOf >= status.publishedOn) ? kyongboCourtStatus : [];
 }

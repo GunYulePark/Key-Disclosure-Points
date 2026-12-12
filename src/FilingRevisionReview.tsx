@@ -7,7 +7,7 @@ import {revisionReviewReport} from "./revision-review-report";
 import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
-import {kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboCourtBaseline, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import "./filing-revision-review.css";
 
@@ -270,6 +270,14 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
             <Original title={`${row.company} 3분기보고서 우발부채 원문 행`} original={row.source}/></td>)}</tr></tbody></table>
       </div>
       <p>{kyongboCourtUnconfirmed}</p>
+      <details>
+        <summary>앞선 반기보고서의 기재</summary>
+        <p>6월 말 기준 반기보고서 세 판본은 같은 행을 모두 1심 진행중으로 기재했습니다. 경보제약의 2심 표기는 11월 16일 공개한 3분기보고서에서 확인했습니다.</p>
+        <ul>{kyongboCourtBaseline.map(row => <li key={row.source.url}>
+          <time dateTime={row.publishedOn}>{row.publishedOn}</time>{" "}
+          <Original title={row.label + " 우발부채 원문 행"} original={row.source}/>
+        </li>)}</ul>
+      </details>
     </section>}
     {inquiry && inquiryMode !== "none" && <section className="revision-unavailable" aria-label="조회공시의 별도 후속 접수">
       <h4>{inquiryMode === "final" ? "조회 사안의 최종 결과" : "조회공시의 별도 후속 접수"}</h4>

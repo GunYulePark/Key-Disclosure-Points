@@ -185,6 +185,8 @@ test("the sanction follow-up reopens a completed note after the later filing is 
   const exported = revisionReviewReport(item,snapshot,{stale:false});
   assert.match(exported,/경보제약 · 20261116001891 · 집행정지 결정 및 2심 진행중/u);
   assert.match(exported,/종근당홀딩스 · 20261116002123 · 집행정지 결정 및 1심 진행중/u);
+  assert.match(exported,/6월 말 기준 반기보고서 세 판본은 모두 1심 진행중으로 기재/u);
+  for (const receipt of ["20260814003323","20260814003989","20261012000414"]) assert.ok(exported.includes("rcpNo=" + receipt));
   assert.doesNotMatch(revisionReviewReport(item,snapshot,{asOf:"2026-11-15",stale:false}), /소송의 3분기보고서 표기 비교/u);
   const notes = revisionNotes(storage,item.receipt);
   assert.equal(notes.length,2);
