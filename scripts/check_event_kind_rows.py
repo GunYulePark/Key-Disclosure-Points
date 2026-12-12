@@ -1,7 +1,7 @@
 """Verify the exchange copies of registered public event rows."""
 import argparse
 import json
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from check_public_citation_targets import source_tree
 from check_rag_parsing import local_path
@@ -27,6 +27,14 @@ def verify(cache, dart_cache, refresh):
         body = verified_kind_body(mirror, cache, listing, refresh)
         original, _ = source_tree(dart_cache / (mirror['dartSha256'] + '.html'), mirror['dartSha256'], loaded)
         kind, blocks = source_tree(body, mirror['kindSha256'], loaded)
+        if reference := mirror.get('relatedKindReceipt'):
+            related = filings.get(reference)
+            links = [urlsplit(a.get('href')) for a in kind.xpath('//tr[td//a]//a[@href]')]
+            matches = [link for link in links if link.netloc == 'kind.krx.co.kr' and link.path == '/common/disclsviewer.do'
+                       and all(parse_qs(link.query).get(key) == [reference] for key in ('acptno', 'rcpno'))]
+            if (not related or related.get('primaryAuthority') != 'KIND' or related['issuer'] != filing['subject'] or
+                    filing.get('contractReference') != reference or related['publishedOn'] > filing['publishedOn'] or len(matches) != 1):
+                raise ValueError('event_mirror_related_contract_unverified')
         for field, xpath in mirror['fields'].items():
             proof = dart[field]
             if proof['sha256'] != mirror['dartSha256']:

@@ -2,9 +2,9 @@ import type catalog from './public-disclosure-events.json';
 import type kindSources from './public-event-kind-rows.json';
 
 type Filing = (typeof catalog.filings)[number];
-type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'land_progress' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' |
+type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'land_progress' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' | 'contract_signing' |
   'debt_offering' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change';
-type Lookup = {topic:Topic; text:string; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
+type Lookup = {topic:Topic; text:string; contractLifecycle?:boolean; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;

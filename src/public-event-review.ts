@@ -71,7 +71,16 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
           ? [{label:"신청 당시의 별도 제출본",text:"2024년 신청 공시의 별도 접수 원문은 미확인입니다."}] : []),
       ];
     case "contract_termination":
-      return /손실|배상|위약|확정/u.test(text) ? [{label:"손해배상과 실제 회계 손실",text:"해지금액은 공시상 계약 미이행 잔액입니다. 손해배상과 실제 확정 손실은 미확인입니다."}] : [];
+      return [
+        ...(lookup.contractLifecycle && !filings.some(filing => filing.topic === "contract_termination")
+          ? [{label:"계약 해지 원문",text:"해지 공시의 미이행 잔액은 미확인입니다."}] : []),
+        ...(lookup.contractLifecycle && !filings.some(filing => filing.topic === "contract_signing")
+          ? [{label:"계약 체결 원문",text:"최초 계약금액은 미확인입니다."}] : []),
+        ...(/손실|배상|위약/u.test(text) ? [{label:"손해배상과 실제 회계 손실",
+          text:(filings.some(filing => filing.topic === "contract_termination") ? "해지금액은 공시상 계약 미이행 잔액입니다. " : "") +
+            "손해배상과 실제 확정 손실은 미확인입니다."}] : []),
+        ...(/수금|(?:최종|실제)\s*이행/u.test(text) ? [{label:"실제 수금과 이행",text:"실제 수금액과 최종 이행액은 미확인입니다."}] : []),
+      ];
     case "debt_offering":
       return /납입|상장|발행실적/u.test(text) && !filings.some(row => row.role === "issued") ?
         [{label:"실제 발행과 상장",text:"조회 범위에서 증권발행실적보고서 원문은 미확인입니다."}] : [];
@@ -81,6 +90,7 @@ function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
       return [{label:"확정 실적",text:"공정공시의 당해실적은 외부감사인의 검토를 받기 전 잠정치입니다. 확정 실적은 이 공시에서 미확인입니다."}];
     case "annual_result_change":
       return [{label:"감사 후 수치",text:"공시는 회사가 작성한 결산자료입니다. 감사 후 확정 수치는 이 공시에서 미확인입니다."}];
+    case "contract_signing":
     case "director_change":
       return [];
   }

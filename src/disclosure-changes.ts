@@ -29,6 +29,7 @@ type DisclosureChange = {
   notices?: ChangeNotice[];
   timeline?: ChangeNotice[];
   comparisonAvailableOn?: string;
+  comparisonPendingText?: string;
   event?: boolean;
   kyongboEvent?: KyongboEvent;
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
@@ -96,6 +97,36 @@ const bayTimeline: ChangeNotice[] = [
   {date:"2026-06-11",title:"신규시설투자 결정",detail:"별도 건물 시설투자액 3,925억원과 자기자본 대비 39.00%가 공시됐다.",
     evidence:[...publicCaseEvidence(ckdFacilityReceipt,"amount").evidence,...publicCaseEvidence(ckdFacilityReceipt,"landScope").evidence]},
 ];
+
+const kbSupplyOriginal = "20221025000193";
+const holdSupplyOriginal = "20221025000196";
+const kbSupplyEnd = "20260410800707";
+const holdSupplyEnd = "20260410800731";
+const supplyTimeline: ChangeNotice[] = [
+  {date:"2022-10-25",title:"원료의약품 공급계약 체결 공시",
+    detail:"경보제약은 10,810,415,000원으로 공시했고, 홀딩스도 자회사 공시로 같은 계약을 기재했다.",
+    evidence:[...publicCaseEvidence(kbSupplyOriginal,"signedAmount").evidence,
+      ...publicCaseEvidence(holdSupplyOriginal,"reporter").evidence,...publicCaseEvidence(holdSupplyOriginal,"signedAmount").evidence]},
+  {date:"2026-04-10",title:"해지 통보와 공시상 미이행 잔액",
+    detail:"경보제약과 홀딩스는 미이행 잔액 8,870,081,266원을 해지금액으로 공시했다. 받은 공문의 접수일을 해지일자로 적었다.",
+    evidence:[...publicCaseEvidence(kbSupplyEnd,"amount").evidence,...publicCaseEvidence(kbSupplyEnd,"noticeMeaning").evidence,
+      ...publicCaseEvidence(holdSupplyEnd,"amount").evidence]},
+];
+const supplyComparison: FilingComparison = {
+  title:"공급계약 체결과 해지 공시의 원문 대조",
+  editions:["2022.10.25 계약 체결", "2026.04.10 계약 해지"],
+  rows:[
+    {label:"경보제약 직접 제출 금액",before:publicCaseEvidence(kbSupplyOriginal,"signedAmount","원"),
+      after:publicCaseEvidence(kbSupplyEnd,"amount","원 · 미이행 잔액")},
+    {label:"홀딩스 자회사 제출 금액",before:publicCaseEvidence(holdSupplyOriginal,"signedAmount","원"),
+      after:publicCaseEvidence(holdSupplyEnd,"amount","원 · 미이행 잔액")},
+    {label:"공시에 적힌 날짜",before:publicCaseEvidence(kbSupplyOriginal,"signedOn"," · 계약 체결일"),
+      after:{text:"2026-04-10 · 해지 공문 접수일",evidence:[...publicCaseEvidence(kbSupplyEnd,"noticeDate").evidence,
+        ...publicCaseEvidence(kbSupplyEnd,"noticeMeaning").evidence]}},
+    {label:"통화와 환율",before:publicCaseEvidence(kbSupplyOriginal,"initialFx"),
+      after:publicCaseEvidence(kbSupplyEnd,"calculation")},
+  ],
+};
 
 const ckdApprovalInitial = "20250408800987";
 const ckdApprovalCorrection = "20250409800753";
@@ -439,6 +470,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     comparison:ckdLandFacility,
     timeline:bayTimeline,
     comparisonAvailableOn:"2026-06-11",
+    comparisonPendingText:"조회 기준일까지 신규시설투자 결정 공시의 원문은 미확인입니다.",
     stepLabels:["확인 계기","부지 취득 원문","시설투자 원문","담당자 확인"],
     steps:[
       {title:"투자양해각서의 전체 사업비",detail:"공개한 총투자 규모에는 토지, 시설투자와 연구개발비·인건비를 포함한 운영비가 들어 있다.",
@@ -885,6 +917,31 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       {title:"동일 값의 후속 사업보고서",detail:"2026년 3월 18일 사업보고서의 개별 포괄손익계산서에서 해당 값을 다시 확인했다."},
     ],
     followUp:"같은 결산기와 재무제표 범위를 확인하고 단위를 맞춘 뒤 차이를 기록한다. 수치가 달라진 원인은 확인 가능한 근거가 확보되면 검토한다.",
+    detailHref:"#chat",
+  },
+  {
+    id:"kb-supply-contract",
+    companies:["kb","hold"],
+    topic:"경보제약 공급계약 체결·해지",
+    company:"경보제약·종근당홀딩스",
+    title:"공급계약 체결금액과 해지 시 미이행 잔액",
+    status:"최초 계약액과 해지금액 확인",
+    event:true,
+    timeline:supplyTimeline,
+    comparison:supplyComparison,
+    comparisonAvailableOn:"2026-04-10",
+    comparisonPendingText:"조회 기준일까지 해지 공시의 원문은 미확인입니다.",
+    stepLabels:["공시가 나온 계기","최초 계약 공시","해지 공시","담당자 확인"],
+    steps:[
+      {title:"거래상대방이 해지를 통보",detail:"회사는 해지 공문을 받은 날짜와 통보 사유를 공시했다.",
+        evidence:[...publicCaseEvidence(kbSupplyEnd,"reason").evidence,...publicCaseEvidence(kbSupplyEnd,"noticeMeaning").evidence]},
+      {title:"최초 계약금액과 주문 조건",detail:"최초 공시는 계약금액을 달러로도 적고 연간 주문수량에 따라 늘어날 수 있다고 기재했다.",
+        evidence:[...publicCaseEvidence(kbSupplyOriginal,"initialFx").evidence,...publicCaseEvidence(kbSupplyOriginal,"orderCondition").evidence]},
+      {title:"기존 계약의 미이행 잔액",detail:"해지 공시는 최초 계약금액에서 이행금액을 뺀 나머지에 최초 적용 환율을 적용했다고 기재했다.",
+        evidence:publicCaseEvidence(kbSupplyEnd,"calculation").evidence},
+      {title:"수금과 손실 자료",detail:"실제 수금액, 최종 이행액, 손해배상과 확정 손실은 미확인이다."},
+    ],
+    followUp:"해지 공시를 작성할 때 최초 공시의 계약금액과 적용환율, 해지 공문의 접수일, 미이행 분 산정 근거를 대조한다.",
     detailHref:"#chat",
   },
   {

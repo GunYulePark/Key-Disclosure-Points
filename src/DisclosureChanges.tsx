@@ -257,7 +257,8 @@ export default function DisclosureChanges() {
       {annualAudit ? <>
         <KyongboAnnualAuditCase asOf={annualAuditAsOf}/>
         {showCompleteAudit && <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>}
-      </> : !comparisonVisible ? caseAsOf && timeline?.length ? <p className="change-issue">조회 기준일까지 신규시설투자 결정 공시의 원문은 미확인입니다.</p> : null : selected.comparison ? <>
+      </> : !comparisonVisible ? caseAsOf && timeline?.length && selected.comparisonPendingText
+        ? <p className="change-issue">{selected.comparisonPendingText}</p> : null : selected.comparison ? <>
         <FilingChangeTable comparison={selected.comparison}/>
         {selected.equityComparison && <FilingChangeTable comparison={selected.equityComparison} id="equity-changed-items-title"/>}
         {selected.noteComparison && <details className="change-case-details">

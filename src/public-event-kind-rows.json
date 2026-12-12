@@ -393,6 +393,49 @@
         "redisclosure": "/html/body/div/div/table/tbody/tr[6]",
         "land": "/html/body/div/div/table/tbody/tr[5]"
       }
+    },
+    {
+      "company": "kb",
+      "stockCode": "214390",
+      "publishedOn": "2026-04-10",
+      "kindPublishedAt": "15:49",
+      "kindReceipt": "20260410000707",
+      "kindTitle": "단일판매ㆍ공급계약 해지",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/04/10/000707/20260331008539/91371.htm",
+      "kindSha256": "4d0c1ba24828869c8ca0496e61e91e387b415b6070da41c1313ca2f8a19e50ef",
+      "dartReceipt": "20260410800707",
+      "dartSha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+      "fields": {
+        "amount": "/html/body/div/div/table/tbody/tr[3]",
+        "party": "/html/body/div/div/table/tbody/tr[7]",
+        "reason": "/html/body/div/div/table/tbody/tr[11]",
+        "noticeDate": "/html/body/div/div/table/tbody/tr[12]",
+        "calculation": "/html/body/div/div/table/tbody/tr[15]",
+        "noticeMeaning": "/html/body/div/div/table/tbody/tr[15]"
+      },
+      "relatedKindReceipt": "20221025000193"
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "publishedOn": "2026-04-10",
+      "kindPublishedAt": "15:50",
+      "kindReceipt": "20260410000731",
+      "kindTitle": "단일판매ㆍ공급계약 해지(자회사의 주요경영사항)",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/04/10/000731/20260410001738/91371.htm",
+      "kindSha256": "9e52c6bf588838669d9bab97a636d74f33f02b40549a3fb9bd2a0bfcabf5dc16",
+      "dartReceipt": "20260410800731",
+      "dartSha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+      "fields": {
+        "reporter": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+        "amount": "/html/body/div/div/table/tbody/tr[3]",
+        "party": "/html/body/div/div/table/tbody/tr[7]",
+        "reason": "/html/body/div/div/table/tbody/tr[11]",
+        "noticeDate": "/html/body/div/div/table/tbody/tr[12]",
+        "calculation": "/html/body/div/div/table/tbody/tr[15]",
+        "noticeMeaning": "/html/body/div/div/table/tbody/tr[15]"
+      },
+      "relatedKindReceipt": "20221025000193"
     }
   ]
 }

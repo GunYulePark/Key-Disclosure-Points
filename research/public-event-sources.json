@@ -18,14 +18,213 @@
           "completion": {
             "label": "분기보고서의 토지 취득 완료 기재",
             "xpath": "/html/body/p[110]",
-            "anchor": ["2025년 08월 18일 토지 취득 완료"],
-            "quotes": ["2025년 08월 18일 토지 취득 완료", "시설 투자기간 미확정(이사회 결의를 통해 확정 예정)"]
+            "anchor": [
+              "2025년 08월 18일 토지 취득 완료"
+            ],
+            "quotes": [
+              "2025년 08월 18일 토지 취득 완료",
+              "시설 투자기간 미확정(이사회 결의를 통해 확정 예정)"
+            ]
           },
           "roundedLandAmount": {
             "label": "분기보고서의 토지 취득금액(백만원 표기)",
             "xpath": "/html/body/p[109]",
-            "anchor": ["투자예상금액: 토지 취득 94,885백만"],
-            "quotes": ["토지 취득 94,885백만"]
+            "anchor": [
+              "투자예상금액: 토지 취득 94,885백만"
+            ],
+            "quotes": [
+              "토지 취득 94,885백만"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "receipt": "20221025000193",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "contract_signing",
+      "title": "단일판매ㆍ공급계약체결",
+      "contractReference": "20221025000193",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "13:10",
+        "kindUrl": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm",
+        "kindSha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+        "fields": {
+          "signedAmount": {
+            "label": "최초 계약금액(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "계약금액(원)",
+              "10,810,415,000"
+            ],
+            "columns": [
+              2
+            ]
+          },
+          "party": {
+            "label": "계약상대",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "anchor": [
+              "3. 계약상대",
+              "Guangdong Landu Pharmaceutical"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "termStart": {
+            "label": "공시상 계약기간 시작일",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "2023-01-01"
+            ],
+            "columns": [
+              2
+            ]
+          },
+          "termEnd": {
+            "label": "공시상 계약기간 종료일",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]",
+            "anchor": [
+              "2027-12-31"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "signedOn": {
+            "label": "계약 체결일",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]",
+            "anchor": [
+              "7. 계약(수주)일자",
+              "2022-10-25"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "initialFx": {
+            "label": "최초 달러 계약금액과 적용 환율",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "anchor": [
+              "확정 계약금액(USD 7,525,000)"
+            ],
+            "quotes": [
+              "USD 7,525,000",
+              "USD/KRW 1,436.60"
+            ]
+          },
+          "orderCondition": {
+            "label": "연간 주문수량과 계약금액",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "anchor": [
+              "고객사 연간 주문수량에 따라 늘어나며"
+            ],
+            "quotes": [
+              "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며",
+              "연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "receipt": "20221025000196",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "contract_signing",
+      "title": "단일판매ㆍ공급계약체결(자회사의 주요경영사항)",
+      "contractReference": "20221025000193",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "13:15",
+        "kindUrl": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm",
+        "kindSha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+        "fields": {
+          "reporter": {
+            "label": "자회사의 주요경영사항",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)경보제약"
+            ]
+          },
+          "signedAmount": {
+            "label": "최초 계약금액(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "계약금액(원)",
+              "10,810,415,000"
+            ],
+            "columns": [
+              2
+            ]
+          },
+          "party": {
+            "label": "계약상대",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "anchor": [
+              "3. 계약상대",
+              "Guangdong Landu Pharmaceutical"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "termStart": {
+            "label": "공시상 계약기간 시작일",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "2023-01-01"
+            ],
+            "columns": [
+              2
+            ]
+          },
+          "termEnd": {
+            "label": "공시상 계약기간 종료일",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]",
+            "anchor": [
+              "2027-12-31"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "signedOn": {
+            "label": "계약 체결일",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]",
+            "anchor": [
+              "7. 계약(수주)일자",
+              "2022-10-25"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "initialFx": {
+            "label": "최초 달러 계약금액과 적용 환율",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "anchor": [
+              "확정 계약금액(USD 7,525,000)"
+            ],
+            "quotes": [
+              "USD 7,525,000",
+              "USD/KRW 1,436.60"
+            ]
+          },
+          "orderCondition": {
+            "label": "연간 주문수량과 계약금액",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]",
+            "anchor": [
+              "고객사 연간 주문수량에 따라 늘어나며"
+            ],
+            "quotes": [
+              "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며",
+              "연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임."
+            ]
           }
         }
       }
@@ -630,10 +829,22 @@
                 "계약금액 $7,525,000에서 이행금액을 제외한 잔여분",
                 "2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임."
               ]
+            },
+            "noticeMeaning": {
+              "label": "공시상 해지일의 의미",
+              "xpath": "/html/body/div/div/table/tbody/tr[15]",
+              "anchor": [
+                "계약 해지 공문의 당사 접 수일임."
+              ],
+              "quotes": [
+                "계약 해지 공문의 당사 접 수일임."
+              ]
             }
           }
         }
-      ]
+      ],
+      "contractReference": "20221025000193",
+      "linkedDartReceipt": "20221025800193"
     },
     {
       "receipt": "20260410800731",
@@ -711,10 +922,22 @@
                 "계약금액 $7,525,000에서 이행금액을 제외한 잔여분",
                 "2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임."
               ]
+            },
+            "noticeMeaning": {
+              "label": "공시상 해지일의 의미",
+              "xpath": "/html/body/div/div/table/tbody/tr[15]",
+              "anchor": [
+                "계약 해지 공문의 당사 접 수일임."
+              ],
+              "quotes": [
+                "계약 해지 공문의 당사 접 수일임."
+              ]
             }
           }
         }
-      ]
+      ],
+      "contractReference": "20221025000193",
+      "linkedDartReceipt": "20221025800193"
     },
     {
       "receipt": "20260630001061",

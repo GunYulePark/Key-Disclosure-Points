@@ -10,8 +10,9 @@ const fields = {
     landScope:/토지|용지/u,
   },
   contract_termination: {
-    amount:/(?:해지\s*(?:액|금액)|잔여\s*계약액|미이행\s*잔액)(?!\s*(?:산정|계산))/u, party:/상대|계약처|거래처/u,
+    amount:/(?:해지\s*(?:액|금액|잔액)|잔여\s*계약액|미이행\s*잔액)(?!\s*(?:산정|계산))/u, party:/상대|계약처|거래처/u,
     reason:/이유|사유|원인/u, noticeDate:/해지\s*일|통지\s*일|통보\s*일|공문\s*접수/u,
+    noticeMeaning:/공문\s*접수|해지\s*일.{0,12}(?:의미|뜻|구분)|통보\s*받/u,
     calculation:/산정|계산|환율|미이행\s*잔액/u,
   },
   director_change: {
@@ -35,7 +36,7 @@ const unsupported = {
   land_progress:/소유권|등기|지급했|실제\s*잔금|잔금.{0,18}(?:실제|지급\s*여부)/u,
   facility_investment:/실제\s*(?:준공|완공|집행액)|손익효과/u,
   regulatory_milestone:/품목허가|임상\s*결과/u,
-  contract_termination:/배상|손실|위약/u,
+  contract_termination:/배상|손실|위약|수금|(?:최종|실제)\s*이행/u,
   provisional_results:/확정\s*실적|감사\s*확정/u,
 };
 
@@ -71,6 +72,15 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
+  if (topic === 'contract_signing' || lookup.contractLifecycle) {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    const presentTopics = new Set(filings.map(filing => filing.topic));
+    const unavailable = lookup.contractLifecycle
+      ? ['contract_signing','contract_termination'].filter(required => !presentTopics.has(required))
+      : [];
+    if (lookup.contractLifecycle && unsupported[topic]?.test(text)) unavailable.push('unverified_claim');
+    return {ids,count:ids.length,unavailable};
+  }
   if (['asset_acquisition','land_progress','investment_rumor','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:unsupported[topic]?.test(text) ? ['unverified_claim'] : []};

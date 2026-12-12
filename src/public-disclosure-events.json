@@ -40,6 +40,212 @@
       ]
     },
     {
+      "receipt": "20221025000193",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "contract_signing",
+      "title": "단일판매ㆍ공급계약체결",
+      "contractReference": "20221025000193",
+      "primaryAuthority": "KIND",
+      "publishedAt": "13:10",
+      "publishedOn": "2022-10-25",
+      "rows": [
+        {
+          "key": "signedAmount",
+          "label": "최초 계약금액(원)",
+          "value": "10,810,415,000",
+          "source": {
+            "label": "KIND 경보제약 · 최초 계약금액(원)",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm#:~:text=%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28%EC%9B%90%29,10%2C810%2C415%2C000",
+            "excerpt": "2. 계약내역 | 계약금액(원) | 10,810,415,000",
+            "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "party",
+          "label": "계약상대",
+          "value": "Guangdong Landu Pharmaceutical Co., LTD.",
+          "source": {
+            "label": "KIND 경보제약 · 계약상대",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm#:~:text=3.%20%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80,Guangdong%20Landu%20Pharmaceutical",
+            "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD.",
+            "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "termStart",
+          "label": "공시상 계약기간 시작일",
+          "value": "2023-01-01",
+          "source": {
+            "label": "KIND 경보제약 · 공시상 계약기간 시작일",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm#:~:text=2023%2D01%2D01",
+            "excerpt": "5. 계약기간 | 시작일 | 2023-01-01",
+            "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "termEnd",
+          "label": "공시상 계약기간 종료일",
+          "value": "2027-12-31",
+          "source": {
+            "label": "KIND 경보제약 · 공시상 계약기간 종료일",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm#:~:text=2027%2D12%2D31",
+            "excerpt": "종료일 | 2027-12-31",
+            "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "signedOn",
+          "label": "계약 체결일",
+          "value": "2022-10-25",
+          "source": {
+            "label": "KIND 경보제약 · 계약 체결일",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm#:~:text=7.%20%EA%B3%84%EC%95%BD%28%EC%88%98%EC%A3%BC%29%EC%9D%BC%EC%9E%90,2022%2D10%2D25",
+            "excerpt": "7. 계약(수주)일자 | 2022-10-25",
+            "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]"
+          }
+        },
+        {
+          "key": "initialFx",
+          "label": "최초 달러 계약금액과 적용 환율",
+          "value": "USD 7,525,000 · USD/KRW 1,436.60",
+          "source": {
+            "label": "KIND 경보제약 · 최초 달러 계약금액과 적용 환율",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm#:~:text=%ED%99%95%EC%A0%95%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28USD%207%2C525%2C000%29",
+            "excerpt": "USD 7,525,000 · USD/KRW 1,436.60",
+            "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          }
+        },
+        {
+          "key": "orderCondition",
+          "label": "연간 주문수량과 계약금액",
+          "value": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임.",
+          "source": {
+            "label": "KIND 경보제약 · 연간 주문수량과 계약금액",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000193/20221025000554/91370.htm#:~:text=%EA%B3%A0%EA%B0%9D%EC%82%AC%20%EC%97%B0%EA%B0%84%20%EC%A3%BC%EB%AC%B8%EC%88%98%EB%9F%89%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EB%8A%98%EC%96%B4%EB%82%98%EB%A9%B0",
+            "excerpt": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임.",
+            "sha256": "2fca3252398fb7bf7dff5ac3830c27d7723ad1197a8e6bc5e33dab0b5f37be80",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20221025000196",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "contract_signing",
+      "title": "단일판매ㆍ공급계약체결(자회사의 주요경영사항)",
+      "contractReference": "20221025000193",
+      "primaryAuthority": "KIND",
+      "publishedAt": "13:15",
+      "publishedOn": "2022-10-25",
+      "rows": [
+        {
+          "key": "reporter",
+          "label": "자회사의 주요경영사항",
+          "value": "자회사인 | (주)경보제약 | 의 주요경영사항신고",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 자회사의 주요경영사항",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=%EC%9E%90%ED%9A%8C%EC%82%AC%EC%9D%B8,%28%EC%A3%BC%29%EA%B2%BD%EB%B3%B4%EC%A0%9C%EC%95%BD",
+            "excerpt": "자회사인 | (주)경보제약 | 의 주요경영사항신고",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+          }
+        },
+        {
+          "key": "signedAmount",
+          "label": "최초 계약금액(원)",
+          "value": "10,810,415,000",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 최초 계약금액(원)",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28%EC%9B%90%29,10%2C810%2C415%2C000",
+            "excerpt": "2. 계약내역 | 계약금액(원) | 10,810,415,000",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "party",
+          "label": "계약상대",
+          "value": "Guangdong Landu Pharmaceutical Co., LTD.",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 계약상대",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=3.%20%EA%B3%84%EC%95%BD%EC%83%81%EB%8C%80,Guangdong%20Landu%20Pharmaceutical",
+            "excerpt": "3. 계약상대 | Guangdong Landu Pharmaceutical Co., LTD.",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "termStart",
+          "label": "공시상 계약기간 시작일",
+          "value": "2023-01-01",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 공시상 계약기간 시작일",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=2023%2D01%2D01",
+            "excerpt": "5. 계약기간 | 시작일 | 2023-01-01",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "termEnd",
+          "label": "공시상 계약기간 종료일",
+          "value": "2027-12-31",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 공시상 계약기간 종료일",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=2027%2D12%2D31",
+            "excerpt": "종료일 | 2027-12-31",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/table/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "signedOn",
+          "label": "계약 체결일",
+          "value": "2022-10-25",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 계약 체결일",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=7.%20%EA%B3%84%EC%95%BD%28%EC%88%98%EC%A3%BC%29%EC%9D%BC%EC%9E%90,2022%2D10%2D25",
+            "excerpt": "7. 계약(수주)일자 | 2022-10-25",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]"
+          }
+        },
+        {
+          "key": "initialFx",
+          "label": "최초 달러 계약금액과 적용 환율",
+          "value": "USD 7,525,000 · USD/KRW 1,436.60",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 최초 달러 계약금액과 적용 환율",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=%ED%99%95%EC%A0%95%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%28USD%207%2C525%2C000%29",
+            "excerpt": "USD 7,525,000 · USD/KRW 1,436.60",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          }
+        },
+        {
+          "key": "orderCondition",
+          "label": "연간 주문수량과 계약금액",
+          "value": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임.",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 연간 주문수량과 계약금액",
+            "url": "https://kind.krx.co.kr/external/2022/10/25/000196/20221025000563/91370.htm#:~:text=%EA%B3%A0%EA%B0%9D%EC%82%AC%20%EC%97%B0%EA%B0%84%20%EC%A3%BC%EB%AC%B8%EC%88%98%EB%9F%89%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EB%8A%98%EC%96%B4%EB%82%98%EB%A9%B0",
+            "excerpt": "상기 확정 계약금액은 고객사 연간 주문수량에 따라 늘어나며 · 연간 주문수량이 결정된 시점에 계약금액에 대해 정정 공시할 예정임.",
+            "sha256": "e26dce1d134a243e2c06e6244917cd9be40a941ded11385dcb9b2777239db00d",
+            "xpath": "/html/body/div/div/table/tbody/tr[17]"
+          }
+        }
+      ]
+    },
+    {
       "receipt": "20260610800422",
       "issuer": "ckd",
       "subject": "ckd",
@@ -584,6 +790,8 @@
       "subject": "kb",
       "topic": "contract_termination",
       "title": "단일판매ㆍ공급계약해지",
+      "contractReference": "20221025000193",
+      "linkedDartReceipt": "20221025800193",
       "publishedOn": "2026-04-10",
       "rows": [
         {
@@ -645,6 +853,18 @@
             "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
             "xpath": "/html/body/div/div/table/tbody/tr[15]"
           }
+        },
+        {
+          "key": "noticeMeaning",
+          "label": "공시상 해지일의 의미",
+          "value": "계약 해지 공문의 당사 접 수일임.",
+          "source": {
+            "label": "DART 경보제약 · 공시상 해지일의 의미",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800707&dcmNo=11308486&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%84%EC%95%BD%20%ED%95%B4%EC%A7%80%20%EA%B3%B5%EB%AC%B8%EC%9D%98%20%EB%8B%B9%EC%82%AC%20%EC%A0%91%20%EC%88%98%EC%9D%BC%EC%9E%84.",
+            "excerpt": "계약 해지 공문의 당사 접 수일임.",
+            "sha256": "55c93901d2005e08515b7221f874cba607304818e56f35b3e587164c90abb4cb",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
         }
       ]
     },
@@ -654,6 +874,8 @@
       "subject": "kb",
       "topic": "contract_termination",
       "title": "단일판매ㆍ공급계약해지",
+      "contractReference": "20221025000193",
+      "linkedDartReceipt": "20221025800193",
       "publishedOn": "2026-04-10",
       "rows": [
         {
@@ -724,6 +946,18 @@
             "label": "DART 종근당홀딩스 · 해지금액의 산정 방식",
             "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1%20%247%2C525%2C000%EC%97%90%EC%84%9C%20%EC%9D%B4%ED%96%89%EA%B8%88%EC%95%A1%EC%9D%84%20%EC%A0%9C%EC%99%B8%ED%95%9C%20%EC%9E%94%EC%97%AC%EB%B6%84",
             "excerpt": "계약금액 $7,525,000에서 이행금액을 제외한 잔여분 · 2022년 10월 25일 최초 매매기준율(1,436.60)을 적용한 금액임.",
+            "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
+            "xpath": "/html/body/div/div/table/tbody/tr[15]"
+          }
+        },
+        {
+          "key": "noticeMeaning",
+          "label": "공시상 해지일의 의미",
+          "value": "계약 해지 공문의 당사 접 수일임.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 공시상 해지일의 의미",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260410800731&dcmNo=11308491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B3%84%EC%95%BD%20%ED%95%B4%EC%A7%80%20%EA%B3%B5%EB%AC%B8%EC%9D%98%20%EB%8B%B9%EC%82%AC%20%EC%A0%91%20%EC%88%98%EC%9D%BC%EC%9E%84.",
+            "excerpt": "계약 해지 공문의 당사 접 수일임.",
             "sha256": "adbc96e07230411c2736223f59f984e5613026cc3b4de45b9942721ff8703590",
             "xpath": "/html/body/div/div/table/tbody/tr[15]"
           }

@@ -27,7 +27,7 @@ from treasury_holdings import compact
 MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
-          "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress"}
+          "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
@@ -410,12 +410,29 @@ def save_original(path, raw):
         temporary.unlink(missing_ok=True)
 
 
+def verify_event_subject(rows, issuer, subject, receipt):
+    name = COMPANIES[subject][0]
+    if issuer != subject and not any(row["key"] == "reporter" and "자회사" in row["value"] and name in row["value"] for row in rows):
+        raise ValueError(f"event_subsidiary_identity_unverified: {receipt}")
+
+
+def verify_contract_reference(root, filing):
+    reference = filing["contractReference"]
+    related = filing["linkedDartReceipt"]
+    if (filing["topic"] != "contract_termination" or not re.fullmatch(r"\d{14}", reference) or
+            not re.fullmatch(r"\d{14}", related) or reference[:8] != related[:8]):
+        raise ValueError("event_contract_reference_invalid")
+    links = [a for a in root.xpath("//tr[td//a]//a[@href]") if a.get("href") == f"/dsaf001/main.do?rcpNo={related}"]
+    if len(links) != 1 or canonical("공급계약체결") not in canonical(words(links[0])).replace(" ", ""):
+        raise ValueError("event_contract_reference_unverified")
+
+
 def kind_event_filing(filing, cache, published, listing, refresh, restore):
     receipt, issuer, subject = (filing[key] for key in ("receipt", "issuer", "subject"))
     company = COMPANIES[issuer][0]
     kind = filing["kind"]
     fields = kind["fields"]
-    if filing["topic"] != "land_progress" or issuer != subject or not fields or filing.get("documents"):
+    if filing["topic"] not in {"land_progress", "contract_signing"} or not fields or filing.get("documents"):
         raise ValueError("event_kind_scope_invalid")
     proof = {**kind, "kindReceipt": receipt, "company": issuer, "publishedOn": published,
              "kindTitle": filing["title"]}
@@ -433,8 +450,29 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore):
         source = {"label": f"KIND {company} · {field['label']}", "url": kind["kindUrl"] + fragment,
                   "excerpt": excerpt, "sha256": digest, "xpath": field["xpath"]}
         rows.append({"key": key, "label": field["label"], "value": value, "source": source})
+    verify_event_subject(rows, issuer, subject, receipt)
     return {key: value for key, value in filing.items() if key != "kind"} | {
         "primaryAuthority": "KIND", "publishedAt": kind["kindPublishedAt"], "publishedOn": published, "rows": rows}
+
+
+def verify_contract_pairs(filings):
+    original_by_number = {filing["receipt"]: filing for filing in filings if filing["topic"] == "contract_signing"}
+    def values(filing):
+        return {row["key"]: row["value"] for row in filing["rows"]}
+    for filing in (row for row in filings if row.get("contractReference")):
+        original = original_by_number.get(filing["contractReference"])
+        if not original or original["issuer"] != filing["subject"] or original["publishedOn"] > filing["publishedOn"]:
+            raise ValueError("event_contract_original_unverified")
+        start, compared = values(original), values(filing)
+        if filing["topic"] == "contract_signing":
+            same_agreement = all(start[key] == compared[key] for key in (
+                "signedAmount", "party", "signedOn", "initialFx", "termStart", "termEnd"))
+        else:
+            original_currency = start["initialFx"].split(" · ", 1)[0].replace("USD ", "")
+            same_agreement = (filing["topic"] == "contract_termination" and start["party"] == compared["party"] and
+                              f"${original_currency}" in compared["calculation"])
+        if not same_agreement:
+            raise ValueError("event_contract_original_values_changed")
 
 
 def build_snapshot(spec, cache, refresh=False, restore=False):
@@ -479,7 +517,6 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         published = date(int(receipt[:4]), int(receipt[4:6]), int(receipt[6:8])).isoformat()
         issuer, subject = filing["issuer"], filing["subject"]
         company = COMPANIES[issuer][0]
-        parent_name = COMPANIES[subject][0]
         if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:
             raise ValueError("event_filing_scope_invalid")
         if "kind" in filing:
@@ -514,6 +551,8 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             root = parse_html(raw)
             if filing.get("relatedReceipts") is not None:
                 verify_related_event_receipts(root, filing, known_receipts)
+            if filing.get("linkedDartReceipt"):
+                verify_contract_reference(root, filing)
             declared = section.get("fields", {})
             if section.get("provisionalTable"):
                 if filing["topic"] != "provisional_results" or declared:
@@ -565,8 +604,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 source_specs.append(("public_event", receipt, key, source["url"], field["xpath"], (), digest, path))
         if not rows:
             raise ValueError(f"event_filing_rows_missing: {receipt}")
-        if issuer != subject and not any(row["key"] == "reporter" and "자회사" in row["value"] and parent_name in row["value"] for row in rows):
-            raise ValueError(f"event_subsidiary_identity_unverified: {receipt}")
+        verify_event_subject(rows, issuer, subject, receipt)
         if restore and main_path in latest_sources:
             save_original(main_path, latest_sources.pop(main_path))
         results.append({key: value for key, value in filing.items() if key not in ("documents", "titleIncludes")} | {"publishedOn": published, "rows": rows})
@@ -575,6 +613,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
     failures = [row for row in audit(source_specs) if row["state"] != "matched"]
     if failures:
         raise ValueError("event_row_anchor_unverified: " + ", ".join(f"{row['receipt']}:{row['field']}:{row['state']}" for row in failures))
+    verify_contract_pairs(results)
     return {"schemaVersion": 1, "checkedThrough": checked, "filings": results}
 
 

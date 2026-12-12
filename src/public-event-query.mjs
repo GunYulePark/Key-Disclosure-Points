@@ -18,6 +18,8 @@ export const publicEventTopics = {
     context:/허가|승인|정정|사실\s*확인|공시|임상|출시/u, fields:['milestone','applicationDate','approvalDate','confirmDate','plan']},
   contract_termination: {title:'판매·공급계약 해지', match:/계약.{0,14}해지|해지.{0,12}계약/u,
     context:/판매|공급|원료|해지금액|해지액|계약액|상대방/u, fields:['reporter','party','amount','reason','noticeDate','calculation']},
+  contract_signing: {title:'판매·공급계약 체결', match:/공급\s*계약|판매.{0,6}계약/u,
+    context:/체결|수주|최초\s*계약|당초\s*계약/u, fields:['signedAmount','signedOn','party']},
   debt_offering: {title:'회사채 발행조건과 발행실적', match:/회사채|채무증권|증권발행실적|무보증\s*사채/u,
     context:/이자율|금리|발행|납입|상장/u, fields:['amount41','amount42','coupon41','coupon42','issued41','issued42','payment41','payment42','listed']},
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
@@ -70,6 +72,23 @@ const eventRequestedFields = {
     approvalDate:/(?:승인|완료)\s*일|승인.{0,8}(?:날짜|언제)|승인\s*완료/u,
     confirmDate:/사실\s*확인\s*(?:일|날짜)|확인\s*일이/u,
     confirmationWording:/사실\s*확인.{0,12}(?:표현|문구|설명|문장)|신청을\s*확인/u,
+  },
+  contract_signing: {
+    signedAmount:/계약\s*(?:금액|액)|얼마/u,
+    signedOn:/계약\s*(?:일|체결\s*일)|수주\s*일|체결.{0,6}(?:날짜|언제)/u,
+    party:/상대|거래처|계약처/u,
+    termStart:/계약\s*기간|효력|시작\s*일/u,
+    termEnd:/계약\s*기간|만료|종료\s*일/u,
+    initialFx:/환율|달러|외화|\busd\b/iu,
+    orderCondition:/연간\s*주문|수량에\s*따라|정정\s*(?:예정|공시)/u,
+  },
+  contract_termination: {
+    amount:/해지\s*(?:금액|액|잔액)|미이행\s*잔액|잔여\s*계약액/u,
+    party:/상대|거래처|계약처/u,
+    reason:/이유|해지\s*사유|원인/u,
+    noticeDate:/해지\s*일|통지\s*일|통보\s*일|공문\s*접수/u,
+    noticeMeaning:/공문\s*접수|해지\s*일.{0,12}(?:의미|뜻|구분)|통보\s*받/u,
+    calculation:/산정|계산|환율/u,
   },
   value_plan: {
     objectives:/목표|핵심\s*(?:내용|과제)|계획\s*본문/u,
@@ -180,6 +199,17 @@ export function publicEventLookup(text, receipts) {
   });
   const exactFilings = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
   const exact = exactFilings.map(filing => filing.topic);
+  const publicationDates = revisionPublicationScope(text);
+  const contractTopics = ['contract_signing','contract_termination'];
+  if (exact.length && exact.every(topic => contractTopics.includes(topic))) {
+    return {topic:exact.includes('contract_termination') ? 'contract_termination' : 'contract_signing',
+      text,publicationDates,contractLifecycle:new Set(exact).size > 1};
+  }
+  if (!receipts.length && named && contractTopics.includes(named)) {
+    const start = /(?:최초|당초|처음|기존).{0,6}계약|계약.{0,8}체결|체결.{0,8}공시/u.test(text);
+    const end = /해지|미이행\s*잔액/u.test(text);
+    if (start && end) return {topic:'contract_termination',text,publicationDates,contractLifecycle:true};
+  }
   const annualMode = annualLookupMode(text,exactFilings);
   if (annualMode && (!named || named === 'annual_result_change' || named === 'provisional_results')) {
     return {topic:'annual_result_change', text, annualMode, publicationDates:revisionPublicationScope(text)};
@@ -204,12 +234,22 @@ export function bondSeries(text) {
     .map(([,major,minor]) => [major,minor]);
 }
 
-export function eventAnswerRows(filing, {text, topic}, requestedBasis = requestedStatementBasis(text)) {
+export function eventAnswerRows(filing, {text, topic, contractLifecycle}, requestedBasis = requestedStatementBasis(text)) {
+  if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
   const requestedFields = eventRequestedFields[topic];
   if (requestedFields) {
     const requested = Object.entries(requestedFields).filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
     if (!requested.length && topic === 'regulatory_milestone' && /품목허가|임상\s*결과/u.test(text)) return [];
+    if (topic === 'contract_signing' || topic === 'contract_termination') {
+      if (topic === 'contract_termination' && !contractLifecycle) {
+        if (requested.includes('noticeMeaning')) keys.add('noticeMeaning');
+        return filing.rows.filter(row => keys.has(row.key));
+      }
+      const fields = requested.length ? new Set(requested) : keys;
+      if (filing.subject !== filing.issuer) fields.add('reporter');
+      return filing.rows.filter(row => fields.has(row.key));
+    }
     return filing.rows.filter(row => requested.length ? requested.includes(row.key) : keys.has(row.key));
   }
   if (topic === 'marketing_approval') {
@@ -383,12 +423,13 @@ function marketingApprovalVersions(candidates, text, receipts) {
 }
 
 export function eventFilingScope(lookup, companies, receipts, asOf) {
-  const {text, topic, publicationDates} = lookup;
+  const {text, topic, publicationDates, contractLifecycle} = lookup;
   receipts = resolvePublicEventReceipts(receipts);
   const scope = disclosureQueryScope(text);
   if (scope.invalidReportTitlePeriod) return {state:'no_evidence',filings:[]};
   const comparison = /두\s*회사|양사|비교|각각|나란히/u.test(text);
-  const submittingCompany = topic === 'contract_termination' && !comparison ? kyongboReportingIssuer(text) : undefined;
+  const contract = topic === 'contract_termination' || topic === 'contract_signing';
+  const submittingCompany = contract && !/두\s*(?:회사|제출회사)|양사|각\s*회사/u.test(text) ? kyongboReportingIssuer(text) : undefined;
   const directOnly = /직접\s*(?:공시|제출)/u.test(text) && !comparison && submittingCompany !== 'hold';
   const series = topic === 'debt_offering' ? bondSeries(text).map(([major]) => major) : [];
   const termsOnly = topic === 'debt_offering' && /발행\s*조건\s*확정/u.test(text) && !/실적|납입|상장/u.test(text);
@@ -405,8 +446,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     .map(([term]) => quarterEnds[term.replace(/\s+/gu, '')]) : [];
   const years = [...new Set([...text.matchAll(/\b(20\d{2})\s*년(?!\s*\d{1,2}\s*월)/gu)].map(([,year]) => year))];
   const candidates = catalog.filings.filter(filing => {
-    if (filing.topic !== topic || filing.publishedOn > asOf ||
-        !((marketingApproval || rumor) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
+    if ((contractLifecycle ? !filing.contractReference : filing.topic !== topic) || filing.publishedOn > asOf ||
+        !((marketingApproval || rumor || contract) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series) || termsOnly && filing.role !== 'terms') return false;
     const issuerMatches = acquisition && receipts.length ? companies.every(company => company === filing.issuer || company === filing.subject) :
@@ -415,7 +456,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     if (!issuerMatches || issuerOnly && filing.issuer !== filing.subject) return false;
     if (annual && !receipts.length && !(annualRoles[lookup.annualMode] ?? ['notice']).includes(filing.role ?? 'notice')) return false;
     const date = filing.periodEnd ?? filing.publishedOn;
-    if (years.length && !years.some(year => date.startsWith(year + '-'))) return false;
+    if (years.length && !contractLifecycle && !years.some(year => date.startsWith(year + '-'))) return false;
     if (acquisition) return !/(?:사업|반기|분기)\s*보고서/u.test(text);
     if (topic === 'land_progress') return !scope.periodEnds.length || scope.periodEnds.includes(date);
     if (!quarterly && !annual) return !scope.periodEnds.length;
@@ -424,6 +465,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       !periods.length || periods.includes(date.slice(5));
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
+  if (contractLifecycle) return {state:'evidence',filings:[...candidates].sort((a,b) =>
+    a.publishedOn.localeCompare(b.publishedOn) || a.receipt.localeCompare(b.receipt))};
   if (annual) return annualVersions(candidates,lookup,receipts,years,scope.periodEnds);
   if (rumor) {
     const filings = [...candidates].sort((a,b) => a.publishedOn.localeCompare(b.publishedOn));

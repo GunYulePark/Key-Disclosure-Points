@@ -14,6 +14,7 @@ const primaryFields: Partial<Record<string,string>> = {
   facility_investment: "amount",
   investment_rumor: "scale",
   marketing_approval: "milestone",
+  contract_signing: "signedAmount",
   contract_termination: "amount",
   provisional_results: "sales",
   annual_result_change: "sales",
@@ -24,6 +25,8 @@ const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boole
   investment_rumor:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
   land_progress:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
   marketing_approval:{href:"#changes-ckd-marketing-approval",label:"품목허가 최초·정정 비교"},
+  contract_signing:{href:"#changes-kb-supply-contract",label:"공급계약 체결·해지 비교",timeline:true},
+  contract_termination:{href:"#changes-kb-supply-contract",label:"공급계약 체결·해지 비교",timeline:true},
 };
 
 export function publicEventKindSource(filing: Filing, row: Row): ChatSource | undefined {
