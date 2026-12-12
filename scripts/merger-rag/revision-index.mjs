@@ -167,7 +167,7 @@ function requestFields(question, missingClaims, inquiryReceipt) {
 function requestRoles(question, field, suspension) {
   if (followUpFields.has(field)) return ['follow_up'];
   if (Object.hasOwn(suspensionFields,field)) return ['periodic_status'];
-  if (suspension?.service && field === 'response') return ['corrected_body'];
+  if (suspension?.service && field === 'response') return ['corrected_body', ...(suspension.firstInstance ? ['correction_table'] : [])];
   if (field === 'related_date' || field === 'planned_end' || field === 'initial_date_notation') return [field];
   const correction = /정정\s*(?:표|사항)/u.test(question);
   if (field === 'xbrl_metadata') {
@@ -190,6 +190,15 @@ function requestRoles(question, field, suspension) {
 function restrictRevisions(chunks, scope, question, asOf, requested, directIssuer, inquiryReceipt, suspension) {
   if (scope.invalidReportTitlePeriod) return [];
   const publication = revisionPublicationScope(question);
+  if (suspension?.correction) {
+    const {publishedOn,filings} = suspensionReport.correction;
+    if (asOf < publishedOn || scope.periodEnds.length || !matchesRevisionPublication(publishedOn,publication)) return [];
+    const targets = Object.entries(filings).filter(([issuer, filing]) =>
+      (!scope.issuers.length || scope.issuers.includes(disclosureCompanyNames[issuer])) &&
+      (!scope.receipts.length || scope.receipts.includes(filing.receipt))).map(([,filing]) => filing.receipt);
+    return chunks.filter(row => targets.includes(row.receipt) && row.revision === row.receipt && row.field === 'response' &&
+      (row.role === 'corrected_body' || suspension.firstInstance && row.role === 'correction_table'));
+  }
   if (suspension) {
     const issuer = disclosureCompanyNames[suspensionReport.company];
     if (asOf < suspensionReport.publishedOn || scope.issuers.some(name => name !== issuer) ||
@@ -279,10 +288,11 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
     }
     const inquiryReceipt = scope.receipts.length === 1 && inquiryFollowUpIssuer(scope.receipts[0]) ? scope.receipts[0] : undefined;
     const suspension = scope.issuers.length <= 1 ? kyongboSuspensionLookup(question) : undefined;
-    const missingClaims = [...new Set([...unsupportedRevisionClaims(question,Boolean(inquiryReceipt)), ...(suspension ? ['merits_ruling'] : [])])];
+    const missingClaims = [...new Set([...unsupportedRevisionClaims(question,Boolean(inquiryReceipt)), ...(suspension ? ['merits_ruling'] : []),
+      ...(suspension?.correction ? ['suspension_decision_date'] : [])])];
     let requested = suspension ? [...(suspension.order ? ['suspension_order'] : []),
       ...(suspension.progress ? ['suspension_group_13','suspension_group_10'] : []),
-      ...(suspension.service && !scope.receipts.length ? ['response'] : [])] : requestFields(question,missingClaims,inquiryReceipt);
+      ...(suspension.service && (!scope.receipts.length || suspension.correction) ? ['response'] : [])] : requestFields(question,missingClaims,inquiryReceipt);
     let matched = restrictRevisions(corpus.chunks,scope,question,asOf,requested,directIssuer,inquiryReceipt,suspension);
     const versions = [...new Map(matched.map(row => [row.revision,
       {receipt:row.revision, publishedOn:row.revisionOn, company:row.company}])).values()];

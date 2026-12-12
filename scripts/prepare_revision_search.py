@@ -86,6 +86,26 @@ def load_suspension_status():
     return filing
 
 
+def verify_suspension_correction(chunks, suspension, items):
+    correction = suspension["correction"]
+    for issuer, filing in correction["filings"].items():
+        receipt = filing["receipt"]
+        if not any(item["receipt"] == receipt and item["company"] == issuer for item in items):
+            continue
+        if receipt_date(receipt) != correction["publishedOn"]:
+            raise ValueError("invalid_suspension_correction_date")
+        for role, source, excerpt in (
+            ("corrected_body", filing, correction["excerpt"]),
+            ("correction_table", filing["prior"], correction["priorExcerpt"]),
+        ):
+            matches = [row for row in chunks if row["receipt"] == receipt and row["revision"] == receipt and
+                       row["field"] == "response" and row["role"] == role]
+            if (len(matches) != 1 or matches[0]["xpath"] != source["xpath"] or matches[0]["sha256"] != source["sha256"] or
+                    matches[0]["rowUrl"] != source["url"] or any(
+                    compact(part) not in compact(matches[0]["text"]) for part in excerpt.split(" | "))):
+                raise ValueError("suspension_correction_row_unverified: " + receipt)
+
+
 def restore_suspension_status(snapshot, request, cache):
     filing = load_suspension_status()
     if snapshot["through"] < filing["publishedOn"] or not any(
@@ -222,6 +242,7 @@ def build_corpus(snapshot, cache, refresh):
                 node, url, fragment = verify_source(source, receipt, cache, documents, refresh)
                 result.append(chunk({**item, "title": "2026년 3분기보고서", "periodEnd": suspension["periodEnd"]},
                                     field, "periodic_status", source, receipt, node, url, fragment))
+    verify_suspension_correction(result,suspension,snapshot["items"])
     if len({row["id"] for row in result}) != len(result):
         raise ValueError("duplicate_revision_search_chunk")
     return {"schemaVersion": 1, "kind": "public-revision-rows", "checkedThrough": through, "chunks": result}

@@ -5,6 +5,35 @@
   "publishedOn": "2026-11-16",
   "periodEnd": "2026-09-30",
   "sha256": "3284899cef3903cadb95f48c4a1a9ed0c4f900a32d8aaa573132dd7027df409f",
+  "correction": {
+    "publishedOn": "2026-09-30",
+    "excerpt": "법원의 집행정지 인용이 결정되어 2026년 9월 30일 결정문을 송달받아 이를 최종 확인하였습니다. | 품목허가취소처분은 품목허가취소처분 취소 청구(항소심 본안) 사건의 판결 선고일로부터 30일이 되는 날까지 그 효력을 정지한다.",
+    "priorExcerpt": "제1심 판결은 원고 패소의 판결이며, 주문은 아래와 같음. 1. 원고의 청구를 기각한다.",
+    "filings": {
+      "kb": {
+        "receipt": "20260930000336",
+        "sha256": "f6b26da47ff349165f2f1839862dc9fa5e2f8c631c4953c080057fbaffb0fcae",
+        "xpath": "/html/body/table[1]/tbody/tr[9]",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930000336&dcmNo=11596500&eleId=3&offset=7207&length=5919&dtd=dart4.xsd#:~:text=5.%20%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85",
+        "prior": {
+          "sha256": "68cc9b8c4bb23893727f5ec9a95457f552eb7227ec1409f5370837f70b01e29f",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930000336&dcmNo=11596500&eleId=1&offset=620&length=3792&dtd=dart4.xsd#:~:text=5.%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85"
+        }
+      },
+      "hold": {
+        "receipt": "20260930800443",
+        "sha256": "69d232581d4b7b35189a280479afd96e23adf90dd7c5cc8db6c85ce9de617519",
+        "xpath": "/html/body/table[8]/tbody/tr[9]",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930800443&dcmNo=11596619&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85",
+        "prior": {
+          "sha256": "69d232581d4b7b35189a280479afd96e23adf90dd7c5cc8db6c85ce9de617519",
+          "xpath": "/html/body/table[5]/tbody/tr[1]",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930800443&dcmNo=11596619&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%ED%96%A5%ED%9B%84%EB%8C%80%EC%B1%85"
+        }
+      }
+    }
+  },
   "rows": {
     "order": {
       "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=80&offset=1127634&length=18698&dtd=dart4.xsd#:~:text=2026%EB%85%84%209%EC%9B%94%2029%EC%9D%BC%20%EB%B2%95%EC%9B%90%EC%9C%BC%EB%A1%9C%EB%B6%80%ED%84%B0",

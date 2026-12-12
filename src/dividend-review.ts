@@ -200,7 +200,8 @@ export function annualDividendDetails(
     const voteMonthDay = rowAt(versions, "result", "voteMonthDay");
     const prior = rowAt(versions, "notice", "priorNotice");
     const scheduledBoard = /20\d{2}년\s*개최\s*예정인\s*이사회/u.exec(prior?.row.text ?? "")?.[0];
-    const noticeDecision = (scheduledBoard ?? "이사회") + "에서 배당기준일을 별도로 결정할 예정이라고 안내했습니다.";
+    const noticeAction = /결정\s*후\s*공시/u.test(prior?.row.text ?? "") ? "결정한 뒤 공시할" : "결정할";
+    const noticeDecision = `${scheduledBoard ?? "이사회"}에서 배당기준일을 별도로 ${noticeAction} 예정이라고 안내했습니다.`;
     const recordOnly = rowAt(versions, "record", "recordNotice");
     const board = rowAt(versions, "decision", "decisionDate") ?? rowAt(versions, "record", "decisionDate");
     const stateNote = pending && planned && String(planned.row.value) > through

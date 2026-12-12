@@ -3,6 +3,7 @@ import type {ChatDetail} from "./disclosure-library";
 import type {RevisionSource} from "./revision-review";
 import {kyongboSuspensionLookup, matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kbSuspension} from "./kyongbo-filings";
+import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 
 export const kyongboSuspensionReport = {receipt:status.receipt, publishedOn:status.publishedOn, periodEnd:status.periodEnd, sha256:status.sha256};
 export const kyongboCourtStatus = [
@@ -104,4 +105,29 @@ export function kyongboSuspensionAvailable(lookup: NonNullable<ReturnType<typeof
     (!receipts.length || receipts.length === 1 && receipts[0] === status.receipt) && (!asOf || asOf >= status.publishedOn) &&
     (!periods.length || periods.length === 1 && periods[0] === "3분기") && (!year || year === "2026") &&
     matchesRevisionPublication(status.publishedOn, lookup.publicationDates);
+}
+
+export function kyongboSuspensionCorrectionDetails(lookup: NonNullable<ReturnType<typeof kyongboSuspensionLookup>>,
+  {company, receipts, asOf, periods, year}: Parameters<typeof kyongboSuspensionAvailable>[1]) {
+  const {publishedOn, excerpt, priorExcerpt, filings} = status.correction;
+  const issuer = company === "kb" || company === "hold" ? company : !company && receipts.length === 1
+    ? (Object.keys(filings) as (keyof typeof filings)[]).find(key => filings[key].receipt === receipts[0]) : undefined;
+  const filing = issuer && filings[issuer];
+  if (!issuer || !filing || receipts.length && (receipts.length !== 1 || receipts[0] !== filing.receipt) ||
+      asOf && asOf < publishedOn || periods.length || year && year !== "2026" ||
+      !matchesRevisionPublication(publishedOn,lookup.publicationDates)) {
+    return {title:"미확인 · 지정 범위의 영업정지 정정",details:[{label:"정정 원문",text:"조회 범위에서 해당 정정본의 집행정지 근거는 미확인입니다."}]};
+  }
+  const {receipt, prior, ...source} = filing;
+  const name = disclosureCompanyNames[issuer];
+  const original = {...source,excerpt,label:`DART ${name} · 5. 향후대책 본문`};
+  const details: ChatDetail[] = [
+    {label:"결정문 송달·확인일",text:`${publishedOn} · 접수 ${receipt}`,source:original},
+    {label:"재판부의 집행정지 결정일",text:"지정한 정정본에서 재판부의 구체적인 결정일은 미확인입니다."},
+    {label:"집행정지 종료 조건",text:"항소심 본안 판결 선고일로부터 30일이 되는 날까지 효력이 정지됩니다.",source:original},
+    ...(lookup.firstInstance ? [{label:"제1심 본안 판결",text:"정정표의 정정 전 기재에서 청구 기각을 확인했습니다.",
+      source:{...prior,excerpt:priorExcerpt,label:`DART ${name} · 정정표 제1심 판결`}}] : []),
+    {label:"항소심 본안 판결과 실제 종료일",text:"미확인"},
+  ];
+  return {title:`${name} · 9월 30일 영업정지 정정`,details};
 }

@@ -53,6 +53,40 @@ test("the shared audit date withholds amounts and source links until their filin
   }
 });
 
+test("audit and business filings are compared separately for both financial statement scopes", () => {
+  const subject = " 종근당홀딩스 2024년 결산 감사보고서 제출과 사업보고서의 연결 당기순이익과 별도 당기순이익을 대조해줘.";
+  const current = decide("2025-03-18 기준" + subject);
+  assert.equal(current.title,"감사보고서 제출과 사업보고서 대조");
+  for (const [scope, amount] of [["연결","40,294,018,711원"],["별도","11,798,248,796원"]]) {
+    const sourceRows = current.details.filter(row => row.source && row.label.includes(scope) && row.text.includes(amount));
+    assert.deepEqual(sourceRows.map(row => new URL(row.source.url).searchParams.get("rcpNo")),
+      ["20250318800944","20250318001235"]);
+    assert.ok(current.details.some(row => row.label.includes(scope) && row.text.includes("원 단위 값이 일치")));
+  }
+  assert.ok(decide("2025-03-17 기준" + subject).details.every(row => !row.source));
+});
+
+test("the closing question naming all three filing stages keeps each source and excludes a later approval", () => {
+  const check = decide("2026-03-25 기준 경보제약 2025년 결산 개별 당기순이익을 감사 전 손익구조 공시와 감사보고서 제출, 사업보고서에서 비교하고 주총 승인을 확인해줘.");
+  assert.deepEqual(check.details.filter(row => row.source).map(row => new URL(row.source.url).searchParams.get("rcpNo")),
+    ["20260202801559","20260316800944","20260318001475"]);
+  assert.ok(check.details.some(row => row.text.includes("74,248,090원")));
+  assert.ok(check.details.some(row => row.label.includes("주주총회 승인") && !row.source && row.text.includes("미확인")));
+});
+
+test("a September suspension correction separates the service date from the unknown court date", () => {
+  const subject = " 경보제약 23개 품목 허가취소 9월 30일 영업정지 정정에서 결정문 송달일과 재판부 결정일 및 본안 판결 결과를 확인해줘.";
+  const current = decide("2026-09-30 기준" + subject);
+  const service = current.details.find(row => row.label === "결정문 송달·확인일");
+  assert.match(service.text,/2026-09-30/u);
+  assert.equal(service.source.xpath,"/html/body/table[1]/tbody/tr[9]");
+  assert.ok(current.details.some(row => row.label === "제1심 본안 판결" && row.source && row.text.includes("청구 기각")));
+  assert.ok(current.details.some(row => row.label === "재판부의 집행정지 결정일" && !row.source && row.text.includes("미확인")));
+  assert.ok(decide("2026-09-29 기준" + subject).details.every(row => !row.source));
+  const parent = decide("2026-09-30 기준 종근당홀딩스 20260930800443에서 결정문 송달일을 확인해줘.");
+  assert.ok(parent.details.filter(row => row.source).every(row => new URL(row.source.url).searchParams.get("rcpNo")==="20260930800443"));
+});
+
 test("an ambiguous provisional quarter asks for the report period without citing a different quarter", () => {
   const query = chatQuery("2026-10-31 기준 경보제약 분기 잠정실적에서 순이익이 얼마야?", "all");
   const result = reviewDisclosureDecision(query, []);

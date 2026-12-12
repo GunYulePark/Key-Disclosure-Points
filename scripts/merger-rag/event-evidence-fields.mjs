@@ -67,17 +67,18 @@ function queryDebtFields(text) {
 }
 
 function annualComparisonPlan(filings, lookup) {
-  const compare = lookup.annualMode.startsWith('compare');
+  const preAudit = lookup.annualMode === 'compare' || lookup.annualMode === 'compare_business';
+  const auditBusiness = lookup.annualMode === 'compare_filed' || lookup.annualMode === 'compare_business';
   const ids = filings.flatMap(filing => {
     const basis = annualComparisonBasis(lookup,filing.issuer,filings.filter(row => row.periodEnd === filing.periodEnd));
-    if (compare && (filing.role === 'audit' || filing.role === 'business') && !basis) return [];
+    if (preAudit && (filing.role === 'audit' || filing.role === 'business') && !basis) return [];
     return eventAnswerRows(filing,lookup,basis).filter(row => row.table || /(?:sales|profit|income|pretax|opinion|sellingandadmin|researchexpenses|incometax)$/iu.test(row.key) ||
       row.key.startsWith('revisionScope') || row.key === 'auditReceived' || row.key === 'approvalNotice' ||
       /단위/u.test(lookup.text) && /unit$/iu.test(row.key))
       .map(row => filing.receipt + ':' + row.key);
   });
-  const unavailable = [...(compare && !filings.some(filing => filing.role === 'audit') ? ['audit_notice'] : []),
-    ...(lookup.annualMode === 'compare_business' && !filings.some(filing => filing.role === 'business') ? ['business_statement'] : [])];
+  const unavailable = [...((preAudit || auditBusiness) && !filings.some(filing => filing.role === 'audit') ? ['audit_notice'] : []),
+    ...(auditBusiness && !filings.some(filing => filing.role === 'business') ? ['business_statement'] : [])];
   return {ids,count:ids.length,unavailable};
 }
 

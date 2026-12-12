@@ -22,7 +22,8 @@ import {compensationCheckedThrough, compensationDetails, compensationRuleDetails
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
 import {ckdTreasuryAttachmentDetails, ckdTreasuryInitialDetails} from "./treasury-correction-receipts";
-import {kyongboCourtDetails, kyongboCourtTimeline, kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
+import {kyongboCourtDetails, kyongboCourtTimeline, kyongboSuspensionAvailable, kyongboSuspensionCorrectionDetails,
+  kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
 import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
 import {publicEventCheckedThrough, publicEventDetails} from "./public-event-review";
@@ -327,9 +328,13 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   }
   if (query.kyongboSuspension) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
-    const available = kyongboSuspensionAvailable(query.kyongboSuspension, {
+    const scope = {
       company:query.suspensionIssuer, receipts:query.receipts, asOf:query.knowledgeDate, periods:query.periods, year:query.year,
-    });
+    };
+    if (query.kyongboSuspension.correction) return {
+      ...kyongboSuspensionCorrectionDetails(query.kyongboSuspension,scope),level:"review",evidenceIds:[],
+    };
+    const available = kyongboSuspensionAvailable(query.kyongboSuspension,scope);
     return {title:available ? `경보제약 항소심 · ${kyongboSuspensionReport.publishedOn} 공개 3분기보고서` : "미확인 · 지정 범위의 후속 분기보고서",
       level:"review", evidenceIds:[], details:kyongboSuspensionDetails(query.kyongboSuspension, available, !query.receipts.length)};
   }

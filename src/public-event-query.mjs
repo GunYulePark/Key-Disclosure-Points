@@ -60,17 +60,24 @@ export function comparesAnnualBusinessEditions(text) {
 }
 
 function annualLookupMode(text, exact) {
-  const compare = /감사\s*전\s*(?:[·/→-]\s*)?후|감사\s*전.{0,10}감사\s*후/u.test(text);
   const business = /사업\s*보고서/u.test(text);
+  const audit = /감사\s*보고서\s*(?:를\s*)?제출/u.test(text);
+  const historicalComparison = /비교|대조|일치|차이|나란히/u.test(text);
+  const compare = /감사\s*전\s*(?:[·/→-]\s*)?후|감사\s*전.{0,10}감사\s*후/u.test(text) ||
+    audit && historicalComparison && /감사\s*전.{0,16}(?:손익\s*구조|결산\s*공시|잠정)/u.test(text);
   if (asksForAnnualEquity(text) && (business || exact.some(filing => filing.role === 'business') ||
       /결산|회계\s*연도|20\d{2}\s*년/u.test(text) && !/분기|반기/u.test(text))) return 'business';
   if (!/매출|영업\s*(?:이익|수익)|순이익|순익|순손익|손익계산서|감사\s*의견|실적/u.test(text) && !compare &&
       !annualExpenseMeasures(text).length && !asksForFinancialRevisionNotes(text)) return;
   if (exact.some(filing => filing?.role === 'audit' || filing?.role === 'business')) {
+    if (historicalComparison && exact.some(filing => filing.role === 'audit') && exact.some(filing => filing.role === 'business')) {
+      return 'compare_filed';
+    }
     return business && exact.every(filing => filing?.role !== 'audit') ? 'business' : 'audit';
   }
   if (exact.length && !compare) return;
   if (compare) return business ? 'compare_business' : 'compare';
+  if (audit && business && historicalComparison && !/분기|반기|상반기|하반기/u.test(text)) return 'compare_filed';
   if (business && !/분기|반기|상반기|하반기/u.test(text)) return 'business';
   if (!/결산|회계\s*연도|20\d{2}\s*년/u.test(text)) return;
   if (/감사\s*보고서/u.test(text) && !/손익\s*구조/u.test(text)) return 'audit';
@@ -151,14 +158,19 @@ export function eventStatementBasis(filing) {
   if (wording?.includes('별도') || wording?.includes('개별')) return '별도';
 }
 
+export function requestedStatementBases(text) {
+  const basis = text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|자본\s*변동표|실적|잠정|매출|영업\s*(?:이익|수익)|(?:당기\s*)?순(?:이익|손익|익)|판매비|판관비|경상연구개발비|법인세비용|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [];
+  const equityBasis = asksForAnnualEquity(text) ? text.match(/(?:별도|개별|연결)(?=\s*자기\s*주식(?:의)?\s*(?:열|취득))/gu) ?? [] : [];
+  return [...new Set([...basis,...equityBasis].map(word => word === '개별' ? '별도' : word))];
+}
+
 export function requestedStatementBasis(text) {
-  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|자본\s*변동표|실적|잠정|매출|영업\s*(?:이익|수익)|(?:당기\s*)?순(?:이익|손익|익)|판매비|판관비|경상연구개발비|법인세비용|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
-    .map(word => word === '개별' ? '별도' : word))];
+  const basis = requestedStatementBases(text);
   return basis.length === 1 && !/(?:별도|개별|연결)\s*(?:기준\s*)?(?:인지|여부|맞는지)/u.test(text) ? basis[0] : undefined;
 }
 
 export function annualComparisonBasis(lookup, issuer, filings) {
-  return requestedStatementBasis(lookup.text) ?? (lookup.annualMode?.startsWith('compare')
+  return requestedStatementBasis(lookup.text) ?? (lookup.annualMode === 'compare' || lookup.annualMode === 'compare_business'
     ? eventStatementBasis(filings.find(filing => filing.issuer === issuer && !filing.role)) : undefined);
 }
 
@@ -228,7 +240,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const termsOnly = topic === 'debt_offering' && /발행\s*조건\s*확정/u.test(text) && !/실적|납입|상장/u.test(text);
   const quarterly = topic === 'provisional_results';
   const annual = topic === 'annual_result_change';
-  const annualRoles = {audit:['audit'],business:['business'],compare:['notice','audit'],compare_business:['notice','audit','business']};
+  const annualRoles = {audit:['audit'],business:['business'],compare:['notice','audit'],compare_business:['notice','audit','business'],
+    compare_filed:['audit','business']};
   if (quarterly && /하반기/u.test(text) && !/[34]\s*분기/u.test(text)) return {state:'no_evidence',filings:[]};
   const periods = quarterly ? [...text.matchAll(/[1-4]\s*분기|상반기|(?<!하)반기|사업보고서|연간|결산/gu)]
     .map(([term]) => quarterEnds[term.replace(/\s+/gu, '')]) : [];

@@ -3,7 +3,7 @@ import type catalog from './public-disclosure-events.json';
 type Filing = (typeof catalog.filings)[number];
 type Topic = 'investment_rumor' | 'facility_investment' | 'regulatory_milestone' | 'contract_termination' |
   'debt_offering' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change';
-type Lookup = {topic:Topic; text:string; annualMode?:'audit' | 'business' | 'compare' | 'compare_business';
+type Lookup = {topic:Topic; text:string; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
@@ -16,6 +16,7 @@ export function asksForAnnualEquity(text:string): boolean;
 export function asksForFinancialRevisionNotes(text:string): boolean;
 export function comparesAnnualBusinessEditions(text:string): boolean;
 export function requestedStatementBasis(text:string): '별도' | '연결' | undefined;
+export function requestedStatementBases(text:string): ('별도' | '연결')[];
 export function eventStatementBasis(filing?:Filing): '별도' | '연결' | undefined;
 export function annualComparisonBasis(lookup:Lookup, issuer:string, filings:Filing[]): '별도' | '연결' | undefined;
 export function eventFilingScope(lookup:Lookup, companies:string[], receipts:string[], asOf:string):

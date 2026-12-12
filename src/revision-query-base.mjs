@@ -15,7 +15,14 @@ export function acceptsInquiryFollowUpTopic(question) {
 
 export function kyongboSuspensionLookup(text) {
   const exact = text.includes(kyongboSuspensionReport.receipt);
-  const event = /영업\s*정지|품목\s*허가\s*취소/u.test(text) || exact;
+  const correctionReceipt = Object.values(kyongboSuspensionReport.correction.filings).some(row => text.includes(row.receipt));
+  const event = /영업\s*정지|품목\s*허가\s*취소/u.test(text) || exact || correctionReceipt;
+  const pinsCorrection = correctionReceipt || /(?:2026[-./]09[-./]30|9\s*월\s*30\s*일).{0,15}정정/u.test(text);
+  const asksProcedure = /결정문\s*(?:의\s*)?송달|재판부.{0,9}결정\s*(?:일|날짜)|종료.{0,8}(?:조건|문장)|(?:본안|항소심)\s*판결\s*결과/u.test(text);
+  if (event && pinsCorrection && asksProcedure && !/3\s*분기|분기\s*보고서|정정\s*전\s*[·/→-]?\s*후/u.test(text)) {
+    return {correction:true,order:false,progress:false,service:true,publicationDates:revisionPublicationScope(text),
+      firstInstance:/(?:본안\s*판결\s*결과|제?\s*1\s*심)/u.test(text)};
+  }
   if (!event || !/항소|집행\s*정지/u.test(text) || !exact &&
       !/3\s*분기|분기\s*보고서|후속\s*(?:공시|보고서|상태)|현재|진행\s*(?:중|상태)|계류/u.test(text)) return;
   const order = /결정\s*(?:일|날짜)|받은\s*날|수령\s*(?:일|날짜)|언제\s*(?:받|결정)/u.test(text);
@@ -83,6 +90,7 @@ export function inquiryFollowUpIntent(question, exactReceipt = false) {
 export const revisionUnconfirmedLabels = {
   actual_investment_completion: '실제 준공·투자 완료일',
   merits_ruling: '본안 판결·효력정지 최종 종료일',
+  suspension_decision_date: '재판부의 집행정지 결정일',
   responsibility: '기재 누락 담당자·책임 소재',
   actual_treasury_attachment: '지정 접수의 첨부 원본',
   business_actual_investment: '실제 투자금액·예상 자금소요액',
