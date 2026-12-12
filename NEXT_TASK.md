@@ -26,7 +26,7 @@
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-12-12 기준 종근당홀딩스 [정정]분기보고서(일반법인)(2026.09)의 XBRL 정오표 기재 여부`를 입력한다. 2026년 3분기의 원문은 미확인이다. 제목의 기간을 `(2023.09)`로 바꾸면 확인된 정정표와 정오표 미기재 설명을 볼 수 있다.
 
-`./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py`로 세 회사의 최근 KIND 공시 후보를 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 후보 목록을 연다. 각 공시의 DART 접수와 본문 행을 확인한 뒤 기존 정정 검토에 연결한다.
+`./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py`로 세 회사의 최근 KIND 공시 후보를 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)의 후보 목록을 연다. **조회 실패**가 표시되면 마지막으로 확인한 목록의 기간과 실패한 조회의 기간·회사·시각을 대조한다. 각 후보의 DART 접수와 본문 행을 확인한 뒤 정정 검토에 연결한다.
 
 [경보제약 조회공시 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20240729800789?company=kb), [홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold), [종근당 전자투표 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20230221002580?company=ckd)에서 검증된 행의 DART와 KIND 두 원문을 열 수 있다. [회귀 평가 입력](RAG_DESIGN.md#공개-공시-검토의-로컬-회귀-평가)
 
@@ -34,7 +34,7 @@
 
 [종근당홀딩스 XBRL 정정](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20231201000260?company=hold)에서 정정표와 정오표 미기재 설명을 각각 연다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)의 `2023-12-01 기준 종근당홀딩스 2023년 3분기 XBRL 정정본의 정오표 기재 여부와 실제 변경 태그`에서 미확인 범위를 확인한다.
 
-새 PC에서 `./scripts/resume-dev.ps1 -Action RestorePublicReview`로 공개 원문과 인덱스를 복원한다. 배당 88개, 자기주식 38개, 정정 112개 청크와 검색 응답을 같은 PC의 별도 클론에서 확인했다. 실제 집 PC에서의 복원과 중앙 DB 인증은 별도로 확인한다. [복원 절차](HOME_PC_HANDOFF.md#공개-공시-검토실과-검색-인덱스-복원)
+새 PC에서 `./scripts/resume-dev.ps1 -Action RestorePublicReview`로 공개 원문과 인덱스를 복원한다. 같은 PC의 별도 클론에서 배당 88개, 자기주식 38개, 정정 116개 청크와 두 후속 공시 원본의 해시를 확인했다. 실제 집 PC에서의 복원과 중앙 DB 인증은 별도로 확인한다. [복원 절차](HOME_PC_HANDOFF.md#공개-공시-검토실과-검색-인덱스-복원)
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-12-11 기준 CKD Pharm(185750) 2025년 결산과 CKD Holdings(001630) 2024년 결산의 주당 확정 배당금`을 재현한다. 회사마다 지정한 결산기의 주총 결정 행을 확인한다.
 

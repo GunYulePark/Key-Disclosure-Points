@@ -133,6 +133,16 @@ def save_candidates(path, snapshot):
             if not isinstance(current, dict) or current.get("kind") != SNAPSHOT_KIND:
                 raise ValueError("kind_candidate_output_contains_other_data")
             if snapshot["failures"] and not current.get("failures"):
+                checked = {row["company"] for row in current["stats"]}
+                attempted = {row["company"] for row in snapshot["stats"] + snapshot["failures"]}
+                last_failure = current.get("refreshFailure", {}).get("checkedAt", "")
+                # A failed probe for a narrower or older scope cannot replace the active list status.
+                if (checked <= attempted and snapshot["checkedAt"] >= max(current["checkedAt"], last_failure)
+                        and (snapshot["through"] > current["through"] or
+                             snapshot["through"] == current["through"] and snapshot["start"] <= current["start"])):
+                    failure = {key: snapshot[key] for key in ("start", "through", "checkedAt")}
+                    failure["companies"] = [row["company"] for row in snapshot["failures"]]
+                    write_json(path, {**current, "refreshFailure": failure})
                 return False
         write_json(path, snapshot)
         return True

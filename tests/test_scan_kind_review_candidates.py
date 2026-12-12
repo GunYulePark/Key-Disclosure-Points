@@ -30,14 +30,37 @@ class KindCandidateTests(unittest.TestCase):
             result_page(raw.replace("20261211000885", "20261212000885").encode(), "ckd", day, day)
 
     def test_failed_candidate_collection_preserves_complete_results_and_other_data(self):
-        complete = {"kind": "kind-review-candidates", "candidates": ["previous"], "failures": []}
-        incomplete = {**complete, "candidates": [], "failures": [{"company": "ckd"}]}
+        complete = {"kind": "kind-review-candidates", "start": "2026-12-09", "through": "2026-12-12",
+                    "checkedAt": "2026-12-12T08:00:00+09:00", "candidates": ["previous"],
+                    "stats": [{"company": "ckd"}, {"company": "hold"}], "failures": []}
+        incomplete = {**complete, "start": "2026-12-06", "checkedAt": "2026-12-12T09:00:00+09:00",
+                      "candidates": [], "stats": [{"company": "hold"}], "failures": [{"company": "ckd"}]}
+        failure = {key: incomplete[key] for key in ("start", "through", "checkedAt")}
+        failure["companies"] = ["ckd"]
         with TemporaryDirectory() as folder:
             path = Path(folder) / "snapshot.json"
             self.assertTrue(save_candidates(path, complete))
             self.assertFalse(save_candidates(path, incomplete))
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), complete)
+            retained = {**complete, "refreshFailure": failure}
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), retained)
+            for probe in ({**incomplete, "start": "2026-10-22", "through": "2026-10-22"},
+                          {**incomplete, "stats": []}, {**incomplete, "start": "2026-12-12"},
+                          {**incomplete, "checkedAt": "2026-12-12T08:50:00+09:00"}):
+                self.assertFalse(save_candidates(path, probe))
+                self.assertEqual(json.loads(path.read_text(encoding="utf-8")), retained)
+            recovered = {**complete, "checkedAt": "2026-12-12T09:15:00+09:00", "candidates": []}
+            self.assertTrue(save_candidates(path, recovered))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), recovered)
             path.write_text('{"schemaVersion":1,"release":"existing"}', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "contains_other_data"):
                 save_candidates(path, complete)
             self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["release"], "existing")
+
+    def test_incomplete_first_collection_does_not_claim_a_previous_checked_range(self):
+        partial = {"kind": "kind-review-candidates", "start": "2026-12-12", "through": "2026-12-12",
+                   "checkedAt": "2026-12-12T09:00:00+09:00", "candidates": [], "stats": [],
+                   "failures": [{"company": "kb", "error": "kind_source_unavailable"}]}
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "snapshot.json"
+            self.assertTrue(save_candidates(path, partial))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), partial)
