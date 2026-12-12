@@ -69,8 +69,11 @@ export function eventEvidencePlan(filings, lookup) {
     const rows = requested.length && topic !== 'provisional_results' ? filing.rows : eventAnswerRows(filing,lookup);
     return rows.filter(({key}) => {
       if (requested.length) return requested.includes(key);
-      if (topic === 'provisional_results') return ['unit','sales','salesCumulative','profit','profitCumulative',
-        'netIncome','netIncomeCumulative'].includes(key) && (!unverified || /잠정|매출|영업\s*이익|순이익/u.test(text));
+      if (topic === 'provisional_results') {
+        if (key === 'statementBasis') return /별도|개별|연결|회계\s*기준|작성\s*기준|재무\s*제표\s*범위/u.test(text);
+        return ['unit','sales','salesCumulative','profit','profitCumulative','netIncome','netIncomeCumulative'].includes(key) &&
+          (!unverified || /잠정|매출|영업\s*이익|순이익/u.test(text));
+      }
       return !unverified;
     }).map(row => ({id:filing.receipt + ':' + row.key, key:row.key}));
   });

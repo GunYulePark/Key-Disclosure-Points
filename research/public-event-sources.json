@@ -1090,6 +1090,78 @@
           "provisionalTable": true
         }
       ]
+    },
+    {
+      "receipt": "20250801800663",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "titleIncludes": [
+        "영업(잠정)실적(공정공시)"
+      ],
+      "periodEnd": "2025-06-30",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250801800663&dcmNo=10746345&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "a52e657aa3f2df665471de18570bfa00a071abd5fe959f9f7520468bcfcaf5d4",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250430801491",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "titleIncludes": [
+        "영업(잠정)실적(공정공시)"
+      ],
+      "periodEnd": "2025-03-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250430801491&dcmNo=10626687&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "d4fd0e1bfeda35ecfa726b5f79ac04eb64c32155d99ccbaa29a3d48d70fe7522",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250725800640",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "titleIncludes": [
+        "영업(잠정)실적(공정공시)"
+      ],
+      "periodEnd": "2025-06-30",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250725800640&dcmNo=10736718&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "04a0a994a8c6fd0e882510608dd7a6981535bb55c365c74e7c301f6dda31f1a9",
+          "provisionalTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20250425800627",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "titleIncludes": [
+        "영업(잠정)실적(공정공시)"
+      ],
+      "periodEnd": "2025-03-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250425800627&dcmNo=10616844&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "7208ba62473e1ce195891bb8ad64f4a2c48df1185f5eef625618bcb1c730364e",
+          "provisionalTable": true
+        }
+      ]
     }
   ]
 }

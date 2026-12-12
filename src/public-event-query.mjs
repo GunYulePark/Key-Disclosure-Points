@@ -18,7 +18,7 @@ export const publicEventTopics = {
   director_change: {title:'독립·사외이사 선임 신고', match:/사외이사|독립이사/u,
     context:/신규|재선임|선임|변경|임기|총수|비율|비중|구성/u, fields:['appointment','totalBefore','outsideBefore','ratioBefore','totalAfter','outsideAfter','ratioAfter']},
   provisional_results: {title:'분기 영업 잠정실적', match:/잠정\s*실적|영업\s*\(?잠정|공정공시/u,
-    context:/영업이익|매출|순이익|실적|증감률/u, fields:['unit','warning']},
+    context:/영업이익|매출|순이익|실적|증감률/u, fields:['unit','statementBasis','warning']},
 };
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
@@ -61,6 +61,22 @@ export function eventAnswerRows(filing, {text, topic}) {
     (!series.length || !/\d$/u.test(row.key) || series.some(number => row.key.endsWith(number))));
 }
 
+export function eventStatementBasis(filing) {
+  const wording = filing.rows.find(row => row.key === 'statementBasis')?.value;
+  if (wording?.includes('연결')) return '연결';
+  if (wording?.includes('별도') || wording?.includes('개별')) return '별도';
+}
+
+function applyStatementBasis(filings, text) {
+  const basis = [...new Set((text.match(/(?:별도|개별|연결)(?=\s*(?:기준|재무|손익|실적|잠정|매출|영업이익|순이익|수치|인지|[·/]\s*(?:별도|개별|연결)|[과와]))/gu) ?? [])
+    .map(word => word === '개별' ? '별도' : word))];
+  const requested = basis.length === 1 && !/(?:별도|개별|연결)\s*(?:기준\s*)?(?:인지|여부|맞는지)/u.test(text) ? basis[0] : undefined;
+  if (!requested) return {state:'evidence',filings};
+  const matching = filings.filter(filing => eventStatementBasis(filing) === requested);
+  const basisMismatches = filings.filter(filing => !matching.includes(filing));
+  return {state:matching.length ? 'evidence' : 'no_verified_fact',filings:matching,requestedBasis:requested,basisMismatches};
+}
+
 export function eventFilingScope(lookup, companies, receipts, asOf) {
   const {text, topic, publicationDates} = lookup;
   const scope = disclosureQueryScope(text);
@@ -88,13 +104,14 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       !periods.length || periods.includes(date.slice(5));
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
-  if (!quarterly || receipts.length) return {state:'evidence',filings:candidates};
+  if (!quarterly) return {state:'evidence',filings:candidates};
+  if (receipts.length) return applyStatementBasis(candidates,text);
   if (/최신|가장\s*최근/u.test(text) && !scope.periodEnds.length && !periods.length) {
-    return {state:'evidence',filings:candidates.filter(filing => !candidates.some(other =>
-      other.issuer === filing.issuer && other.publishedOn > filing.publishedOn))};
+    return applyStatementBasis(candidates.filter(filing => !candidates.some(other =>
+      other.issuer === filing.issuer && other.publishedOn > filing.publishedOn)),text);
   }
   const multiplePeriods = new Set(candidates.map(filing => filing.periodEnd)).size > 1;
   const statedPeriods = scope.periodEnds.length > 1 || years.length === 1 && new Set(periods).size > 1;
   if (multiplePeriods && !statedPeriods) return {state:'ambiguous_period',filings:candidates};
-  return {state:'evidence',filings:candidates};
+  return applyStatementBasis(candidates,text);
 }

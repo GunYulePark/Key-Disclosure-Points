@@ -22,6 +22,17 @@
 
 .revision-export { margin: 12px 24px; }
 .revision-export label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.revision-report-preview { margin-inline: 24px; min-width: 0; }
+.revision-report-preview summary { cursor: pointer; }
+.revision-report-preview pre {
+  max-height: 20rem;
+  overflow: auto;
+  padding: .75rem;
+  border: 1px solid var(--line, #d9e1e9);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .revision-record textarea {
   width: 100%;

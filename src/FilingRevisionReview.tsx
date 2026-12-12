@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
@@ -35,6 +35,21 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   const [memo, setMemo] = useState(followUpNote?.memo ?? current?.memo ?? "");
   const [includeMemo, setIncludeMemo] = useState(false);
   const [message, setMessage] = useState("");
+  const [reportFile, setReportFile] = useState<{content:string; url:string}>();
+  const reportContent = useMemo(() => {
+    try {
+      return revisionReviewReport(item, snapshot, {asOf, stale, note:current, followUpNote, includeMemo});
+    } catch {
+      return undefined;
+    }
+  }, [item, snapshot, asOf, stale, current, followUpNote, includeMemo]);
+  useEffect(() => {
+    if (!reportContent) return;
+    const url = URL.createObjectURL(new Blob([reportContent], {type:"text/markdown;charset=utf-8"}));
+    setReportFile({content:reportContent, url});
+    return () => URL.revokeObjectURL(url);
+  }, [reportContent]);
+  const reportUrl = reportFile?.content === reportContent ? reportFile?.url : undefined;
 
   function store(outcome: ReviewNote["outcome"]) {
     if (historical || outcome === "confirmed" && !mayConfirm || outcome === "follow_up_confirmed" && !mayConfirmFollowUp) return;
@@ -44,26 +59,6 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
       onSaved();
     } catch {
       setMessage("검토를 기록하지 못했습니다. 원문 상태와 브라우저 저장 설정을 확인하세요.");
-    }
-  }
-  function exportReport() {
-    try {
-      const content = revisionReviewReport(item, snapshot, {asOf, stale, note:current, followUpNote, includeMemo});
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(new Blob([content], {type: "text/markdown;charset=utf-8"}));
-      link.href = url;
-      link.download = `정정검토_${item.receipt}.md`;
-      link.hidden = true;
-      document.body.append(link);
-      try {
-        link.click();
-        setMessage("검토표 다운로드를 요청했습니다.");
-      } finally {
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-    } catch {
-      setMessage("이 조회 범위의 정정 검토표를 만들지 못했습니다.");
     }
   }
   const currentId = "revision-" + item.receipt;
@@ -98,10 +93,16 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
     </p>}
     <RevisionEvidence item={item} asOf={asOf ?? snapshot.through} showLaterEvidence/>
     <div className="revision-actions revision-export">
-      <button type="button" className="secondary" onClick={exportReport}>정정 검토표 다운로드</button>
+      {reportUrl && <a className="secondary" href={reportUrl} download={`정정검토_${item.receipt}.md`}
+        onClick={() => setMessage("검토표 다운로드를 요청했습니다.")}>정정 검토표 다운로드</a>}
+      {!reportContent && <p role="status">이 조회 범위의 정정 검토표를 만들지 못했습니다.</p>}
       {!historical && (current || followUpNote) && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 근거의 저장 메모 포함</label>}
       {historical && message && <span role="status">{message}</span>}
     </div>
+    {reportContent && <details className="revision-report-preview">
+      <summary>정정 검토표 미리보기</summary>
+      <pre aria-label="검토표 원문" tabIndex={0}>{reportContent}</pre>
+    </details>}
     {historical ? <p className="chat-note"><a href={revisionReviewHref({company: item.company, receipt: item.receipt})}>
       현재 조회 범위에서 이 접수의 검토 기록 열기</a></p> : <section className="revision-record" aria-label="담당자 확인 기록">
       <label htmlFor={currentId + "-memo"}>검토 메모</label>

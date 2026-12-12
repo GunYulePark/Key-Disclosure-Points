@@ -184,7 +184,7 @@ function answerCase(engine, {question, asOf, answer}) {
     if (!item.noCitation && !item.receipt && !item.url) return [];
     return [details.some(detail => textMatches(detail, item) && (item.noCitation ? !sources(detail).length
       : sources(detail).some(source => (!item.receipt || dartRow(source.url, item.receipt) && source.excerpt?.trim()) &&
-        (!item.url || item.url === source.url))))];
+        (!item.url || item.url === source.url) && (!item.xpath || item.xpath === source.xpath))))];
   });
   const allLinks = [...details.flatMap(sources), ...(decision?.ruleSources ?? [])];
   const violations = allLinks.flatMap(source => {

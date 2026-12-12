@@ -74,25 +74,44 @@ def provisional_fields(root, period_end):
     end = date.fromisoformat(period_end)
     if (end.month, end.day) not in {(3, 31), (6, 30), (9, 30), (12, 31)}:
         raise ValueError("provisional_period_end_invalid")
-    for key, heading, month in (("period", "당기실적", end.month - 2), ("cumulativePeriod", "당기누계실적", 1)):
-        start = date(end.year, month, 1).isoformat()
-        match = [(node, cells) for node, cells in rows if cells == (heading, start, "~", period_end)]
-        if len(match) != 1:
-            raise ValueError("provisional_period_row_invalid")
-        fields[key] = field(match[0][0], heading + " 기간", [heading, period_end], [1, 3])
-
     units = [node for node, cells in rows if cells == ("1. 실적내용", "단위 : 백만원, %")]
     if len(units) != 1:
         raise ValueError("provisional_unit_not_verified")
-    fields["unit"] = field(units[0], "실적 단위", ["단위 : 백만원, %"], quotes=["단위 : 백만원, %"])
     table = units[0].xpath("ancestor::table[1]")[0]
     performance = [(node, row_cells(node)) for node in table.xpath(".//tr[not(.//tr)]")]
     expected_header = ("구분", "당기실적", "전기실적", "전기대비", "전년동기실적", "전년동기대비")
-    if sum(cells == expected_header for _, cells in performance) != 1:
+    earlier_header = ("구분", "당기실적", "전기실적", "전기대비증감율(%)", "전년동기실적", "전년동기대비증감율(%)")
+    headings = [i for i, (_, cells) in enumerate(performance) if cells in {expected_header, earlier_header}]
+    if len(headings) != 1:
         raise ValueError("provisional_header_not_verified")
+    header = headings[0]
+    earlier = performance[header][1] == earlier_header
+    if earlier:
+        if header + 1 == len(performance):
+            raise ValueError("provisional_earlier_quarter_label_missing")
+        quarter = end.month // 3
+        period_row, columns = performance[header + 1]
+        period_labels = ((end.year, quarter), (end.year - (quarter == 1), quarter - 1 or 4), (end.year - 1, quarter))
+        if len(columns) != len(period_labels) or any(
+                not re.fullmatch(rf"\(\s*(?:20)?{year % 100:02d}\s*년\s*{number}\s*분기\s*\)", label)
+                for label, (year, number) in zip(columns, period_labels)):
+            raise ValueError("provisional_earlier_quarter_label_invalid")
+        fields["period"] = field(period_row, "실적표의 당기 분기", [columns[0]], [0])
+    else:
+        for key, heading, month in (("period", "당기실적", end.month - 2), ("cumulativePeriod", "당기누계실적", 1)):
+            start = date(end.year, month, 1).isoformat()
+            matches = [node for node, cells in rows if cells == (heading, start, "~", period_end)]
+            if len(matches) != 1:
+                raise ValueError("provisional_period_row_invalid")
+            fields[key] = field(matches[0], heading + " 기간", [heading, period_end], [1, 3])
+
+    fields["unit"] = field(units[0], "실적 단위", ["단위 : 백만원, %"], quotes=["단위 : 백만원, %"])
     amount = re.compile(r"-?(?:\d{1,3}(?:,\d{3})+|\d+)$")
     rate = re.compile(r"(?:-|[+-]?\d+(?:\.\d+)?)$")
     flags = {"-", "흑자전환", "적자전환", "흑자지속", "적자지속"}
+    current_length, cumulative_length = (7, 6) if earlier else (9, 8)
+    actual_columns, cumulative_columns = ([2, 6], [1, 5]) if earlier else ([2, 7, 8], [1, 6, 7])
+    prior_column = -2 if earlier else -3
     for key, metric in (("sales", "매출액"), ("profit", "영업이익"), ("netIncome", "당기순이익")):
         matches = [i for i, (_, cells) in enumerate(performance) if cells[:2] == (metric, "당해실적")]
         if len(matches) != 1 or matches[0] == len(performance) - 1:
@@ -100,17 +119,26 @@ def provisional_fields(root, period_end):
         index = matches[0]
         current, actual = performance[index]
         cumulative, totaled = performance[index + 1]
-        if (len(actual) != 9 or len(totaled) != 8 or totaled[0] != "누계실적" or
-                not all(amount.fullmatch(value) for value in (actual[2], actual[6], totaled[1], totaled[5])) or
-                not all(rate.fullmatch(value) for value in (actual[7], totaled[6])) or actual[8] not in flags or totaled[7] not in flags):
+        if (len(actual) != current_length or len(totaled) != cumulative_length or totaled[0] != "누계실적" or
+                not all(amount.fullmatch(value) for value in (actual[2], actual[prior_column], totaled[1], totaled[prior_column])) or
+                not all(rate.fullmatch(value) or earlier and value in flags for value in
+                        (actual[actual_columns[1]], totaled[cumulative_columns[1]])) or
+                not earlier and (actual[-1] not in flags or totaled[-1] not in flags)):
             raise ValueError("provisional_metric_columns_changed: " + metric)
-        fields[key] = field(current, "당해 " + metric + "과 전년 동기 대비", [metric, actual[2]], [2, 7, 8])
+        fields[key] = field(current, "당해 " + metric + "과 전년 동기 대비", [metric, actual[2]], actual_columns)
         fields[key + "Cumulative"] = field(cumulative, "누계 " + metric + "과 전년 동기 대비",
-                                             ["누계실적", totaled[1]], [1, 6, 7], prefix=" ".join(actual[-3:]))
-    qualifiers = [node for node, cells in performance if any("외부감사인의 검토를 받지 않은 자료" in cell and "잠정" in cell for cell in cells)]
+                                             ["누계실적", totaled[1]], cumulative_columns,
+                                             prefix=" ".join(actual[prior_column:]))
+    qualifiers = [(node, cell) for node, cells in performance for cell in cells
+                  if "외부감사인의 검토를 받지 않은 자료" in cell and "잠정" in cell]
     if len(qualifiers) != 1:
         raise ValueError("provisional_review_status_unverified")
-    fields["warning"] = field(qualifiers[0], "잠정실적·외부감사인 검토 여부", ["외부감사인의 검토를 받지 않은 자료"])
+    qualifier, disclaimer = qualifiers[0]
+    scope = re.search(r"잠정\s*(?:(별도|연결|개별)\s*)?영업실적입니다\.", disclaimer)
+    if not scope:
+        raise ValueError("provisional_statement_type_unverified")
+    fields["statementBasis"] = field(qualifier, "잠정실적의 재무제표 범위", [scope[0]], quotes=[scope[0]])
+    fields["warning"] = field(qualifier, "잠정실적·외부감사인 검토 여부", ["외부감사인의 검토를 받지 않은 자료"])
     return fields
 
 

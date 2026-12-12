@@ -59,8 +59,9 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const {asOf, scope, companies, lookup, text} = queryScope(payload,corpus.checkedThrough);
     const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope, contextLimit:0, passages:[]};
     if (!lookup) return {...summary,state:'out_of_scope'};
-    const {state,filings} = eventFilingScope(lookup,companies,scope.receipts,asOf);
+    const {state,filings,basisMismatches = []} = eventFilingScope(lookup,companies,scope.receipts,asOf);
     if (state === 'no_evidence') return {...summary,state};
+    if (state === 'no_verified_fact') return {...summary,state,unavailable:['statement_basis']};
     if (state === 'ambiguous_period') return {...summary,state,
       choices:filings.map(filing => ({receipt:filing.receipt,publishedOn:filing.publishedOn,company:disclosureCompanyNames[filing.issuer]}))};
     const eligible = filings.flatMap(filing => filing.rows.map(row => filing.receipt + ':' + row.key));
@@ -76,7 +77,8 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const selected = new Set(chosen.map(candidate => candidate.id));
     const ordered = [...chosen,...methods.hybrid.filter(candidate => !selected.has(candidate.id))].slice(0,candidateLimit);
     const passages = ordered.map(({id,score},index) => ({...byId.get(id),score,rank:index+1,selected:selected.has(id)}));
-    const unavailable = [...plan.unavailable,...(plan.count > candidateLimit ? ['too_many_fields'] : [])];
+    const unavailable = [...plan.unavailable,...(plan.count > candidateLimit ? ['too_many_fields'] : []),
+      ...(basisMismatches.length ? ['statement_basis'] : [])];
     return {...summary,state:selected.size ? 'evidence' : 'no_verified_fact',eligibleCount:eligible.length,
       contextLimit:selected.size,passages,unavailable,...(diagnostics && {methods})};
   }};

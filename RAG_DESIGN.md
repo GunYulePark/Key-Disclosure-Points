@@ -185,6 +185,8 @@ node scripts/evaluate-public-review.mjs .local/public-review-evaluation/suite.js
 
 개발 서버에서 `node scripts/evaluate-public-review.mjs .local/five-hour-qa-2026-12-12/event-http-suite.json 4189`로 원문과 보류를 평가할 수 있다. 재현 자료는 `.local`에 보관한다. [공개 원문 복원](HOME_PC_HANDOFF.md#공개-공시-검토실과-검색-인덱스-복원)
 
+2025년 1·2분기의 원문 4건은 구서식의 당기·전기·전년 동기 열과 행 구조를 별도로 확인했다. 값 옆에 `적자전환`이 기재되면 그대로 인용하고 백만원 금액에 원문 증감률을 붙인다. 종근당의 별도 기준은 감사 전 작성 문구에서 확인한다. 경보제약 공정공시처럼 그 문구에 범위가 없으면 수치를 연결 또는 별도로 분류하지 않는다. 확장 결과는 공시 24건, 원문 행 194개이며 같은 검색 평가 17개와 새 과거 분기 질문 12개를 확인했다.
+
 ## 공시 RAG Gap Analysis
 
 2026-12-10 기준. 공시 원문과 규정 변경을 대조해 수정할 본문·첨부·표를 찾는 업무가 적용 범위다. 상태는 해당 행의 범위를 기준으로 판정한다. **Implemented**는 구현·검증, **Partial**은 일부 구현, **Unverified**는 구현 후 품질 미측정, **Missing**은 미구현, **Deferred**는 선행 검증 뒤 검토, **Not Applicable**은 현 업무 범위 밖이다.

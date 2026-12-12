@@ -108,7 +108,7 @@ await model.dispose();
         'filing revisions' = {
             Invoke-DevCommand $python @('-X','utf8','scripts/publish_revision_review.py','--restore')
         }
-        'public events' = {
+        'filing events' = {
             $verified = '.local/event-search/verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
