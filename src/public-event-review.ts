@@ -20,7 +20,16 @@ function reportedChange(rate: string, flag = "-") {
 }
 
 function displayValue(filing: Filing, row: Filing["rows"][number]) {
-  if (filing.topic === "debt_offering" && row.key.startsWith("pendingCoupon")) return "이자율은 원문에 ‘-’로 표시됐습니다.";
+  if (filing.topic === "debt_offering") {
+    const [first, second, note] = row.value.split(" · ");
+    if (row.key.startsWith("pendingCoupon")) return "이자율은 원문에 ‘-’로 표시됐습니다.";
+    if (row.key.startsWith("usePlan")) return `발행 당시 계획 · ${row.value}`;
+    if (["useDebt41","useOperations42","useAcquisition42"].includes(row.key)) return `계획 ${first}백만원 · 실제 사용 ${second}백만원`;
+    if (["useBalance","useMMF","useOcio","useKodex","useRP"].includes(row.key)) return `운용 원금 ${first}백만원 · 평가금액 ${second}백만원`;
+    if (row.key === "useBondRedemption41" || row.key === "useBankRedemption41") {
+      return `${first} · 상환 대상 ${second}백만원${note ? ` · ${note}` : ""}`;
+    }
+  }
   if (row.key === "revisedTotal") return row.value.replace(" · "," → ");
   if (filing.topic === "provisional_results" && /^(sales|profit|netIncome)(Cumulative)?$/u.test(row.key)) {
     const [amount, yearOverYear, change] = row.value.split(" · ");
@@ -85,6 +94,13 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
         ...(/수금|(?:최종|실제)\s*이행/u.test(text) ? [{label:"실제 수금과 이행",text:"실제 수금액과 최종 이행액은 미확인입니다."}] : []),
       ];
     case "debt_offering": {
+      if (lookup.debtUse) return [
+        ...(!filings.some(filing => filing.role === "funds_usage") ? [{label:"공모자금 실제 사용",text:"이 조회 범위에서 실제 사용액은 미확인입니다."}] : []),
+        ...(filings.some(filing => filing.rows.some(row => row.key === "useBankRedemption41")) && /대출|신한은행/u.test(text)
+          ? [{label:"대출별 조달 원천",text:"대출별 회사채 자금 배분액은 미확인입니다."}] : []),
+        ...(filings.some(filing => filing.role === "funds_usage") && /미사용|운용/u.test(text)
+          ? [{label:"표의 범위",text:"미사용자금 운용표는 보고회사 전체 기준입니다. 상품별 회차 구분은 미확인입니다."}] : []),
+      ];
       const corroboration = holdBondRegistryEvidence(lookup,filings,receipts,asOf,bondSeries(text));
       return [
         ...(/납입|상장|발행\s*실적|실제\s*발행/u.test(text) && !filings.some(row => row.role === "issued")
@@ -175,7 +191,8 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
       : filing.primaryAuthority === "KIND" ? `${filing.publishedOn} ${filing.publishedAt} 공개 · KIND 접수번호 ${filing.receipt}`
       : `${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`;
     details.push({label:`${issuer} · ${filing.title}`, text:publication + " · " +
-      (issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`)});
+      (issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`) +
+      (filing.role === "funds_usage" ? ` · 사용 내역 기준일 ${filing.periodEnd}` : "")});
     details.push(...aliasDetails(filing));
     for (const row of eventAnswerRows(filing,lookup)) {
       const kind = publicEventKindSource(filing,row);

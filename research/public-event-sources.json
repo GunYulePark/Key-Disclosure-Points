@@ -1493,6 +1493,42 @@
               ]
             }
           }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=8&offset=37929&length=22252&dtd=dart4.xsd",
+          "sha256": "039c3d9fa0c4c5b872c8ab4ff85f51c4c1b3fe6abc52efed61be0f9156996bb8",
+          "fields": {
+            "usePlan41": {
+              "label": "제4-1회 발행 당시 채무상환 계획",
+              "xpath": "/html/body/p[6]",
+              "anchor": [
+                "320억원은 채무상환 자금으로"
+              ],
+              "quotes": [
+                "320억원은 채무상환 자금으로"
+              ]
+            },
+            "usePlanOperations42": {
+              "label": "제4-2회 발행 당시 운영자금 계획",
+              "xpath": "/html/body/p[6]",
+              "anchor": [
+                "150억원은 운영자금으로"
+              ],
+              "quotes": [
+                "150억원은 운영자금으로"
+              ]
+            },
+            "usePlanAcquisition42": {
+              "label": "제4-2회 발행 당시 증권취득 계획",
+              "xpath": "/html/body/p[6]",
+              "anchor": [
+                "300억원은 타법인증권 취득자금으로 사용될 예정입니다."
+              ],
+              "quotes": [
+                "300억원은 타법인증권 취득자금으로 사용될 예정입니다."
+              ]
+            }
+          }
         }
       ],
       "role": "issued",
@@ -3041,6 +3077,150 @@
         "20250610800576",
         "20250612800230",
         "20250612800223"
+      ]
+    },
+    {
+      "receipt": "20261116002123",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "2026년 3분기보고서 · 공모자금 사용실적",
+      "titleIncludes": [
+        "분기보고서"
+      ],
+      "periodEnd": "2026-09-30",
+      "role": "funds_usage",
+      "series": "4",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd",
+          "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+          "fields": {
+            "useDebt41": {
+              "label": "제4-1회 채무상환 자금",
+              "xpath": "/html/body/table[30]/tbody/tr[1]",
+              "anchor": [
+                "제4-1회",
+                "32,000"
+              ],
+              "prefix": "회사채",
+              "columns": [
+                4,
+                6
+              ]
+            },
+            "useOperations42": {
+              "label": "제4-2회 운영자금",
+              "xpath": "/html/body/table[30]/tbody/tr[2]",
+              "anchor": [
+                "운영자금",
+                "0"
+              ],
+              "prefix": "15,000",
+              "columns": [
+                4,
+                6
+              ]
+            },
+            "useAcquisition42": {
+              "label": "제4-2회 타법인증권 취득자금",
+              "xpath": "/html/body/table[30]/tbody/tr[3]",
+              "anchor": [
+                "타법인증권 취득자금",
+                "0"
+              ],
+              "prefix": "30,000",
+              "columns": [
+                4,
+                6
+              ]
+            },
+            "useBondRedemption41": {
+              "label": "제4-1회 관련 상환 대상 사채",
+              "xpath": "/html/body/table[32]/tbody/tr[1]",
+              "anchor": [
+                "제2회 무보증사채 만기도래",
+                "30,000"
+              ],
+              "columns": [
+                1,
+                2
+              ]
+            },
+            "useBankRedemption41": {
+              "label": "제4-1회 관련 상환 대상 대출",
+              "xpath": "/html/body/table[32]/tbody/tr[2]",
+              "anchor": [
+                "부족자금은 회사가 보유한 자체자금으로 상환"
+              ],
+              "prefix": "4.05%",
+              "columns": [
+                1,
+                2,
+                6
+              ]
+            },
+            "useBalance": {
+              "label": "미사용자금 운용 합계",
+              "xpath": "/html/body/table[42]/tbody/tr[5]",
+              "anchor": [
+                "45,291"
+              ],
+              "columns": [
+                1,
+                2
+              ]
+            },
+            "useMMF": {
+              "label": "MMF 운용액",
+              "xpath": "/html/body/table[42]/tbody/tr[1]",
+              "anchor": [
+                "MMF",
+                "28,000"
+              ],
+              "columns": [
+                2,
+                3
+              ]
+            },
+            "useOcio": {
+              "label": "OCIO NH 콜럼버스 EMP랩 운용액",
+              "xpath": "/html/body/table[42]/tbody/tr[2]",
+              "anchor": [
+                "OCIO NH 콜럼버스 EMP랩",
+                "10,192"
+              ],
+              "columns": [
+                2,
+                3
+              ]
+            },
+            "useKodex": {
+              "label": "KODEX 머니마켓액티브 운용액",
+              "xpath": "/html/body/table[42]/tbody/tr[3]",
+              "anchor": [
+                "KODEX 머니마켓액티브",
+                "6,499"
+              ],
+              "columns": [
+                2,
+                3
+              ]
+            },
+            "useRP": {
+              "label": "RP 운용액",
+              "xpath": "/html/body/table[42]/tbody/tr[4]",
+              "anchor": [
+                "RP",
+                "수시물"
+              ],
+              "columns": [
+                2,
+                3
+              ]
+            }
+          }
+        }
       ]
     }
   ]

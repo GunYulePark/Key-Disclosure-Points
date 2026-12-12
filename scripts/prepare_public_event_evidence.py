@@ -67,6 +67,29 @@ def text_fragment(field):
     return "#:~:text=" + ",".join(parts)
 
 
+def verify_debt_fund_use(root, period_end, fields):
+    def cells(path):
+        row, = root.xpath(path)
+        return tuple(canonical(cell).replace(" ", "") for cell in row_cells(row))
+
+    usage = root.xpath(fields["useDebt41"]["xpath"])[0].getparent().getparent()
+    unused = root.xpath(fields["useBalance"]["xpath"])[0].getparent().getparent()
+    for table in (usage, unused):
+        basis, = table.xpath("preceding-sibling::table[1]/tbody/tr")
+        period = date.fromisoformat(period_end).strftime("%Y년%m월%d일")
+        if period not in "".join(row_cells(basis)).replace(" ", "") or "단위:백만원" not in "".join(row_cells(basis)).replace(" ", ""):
+            raise ValueError("event_debt_use_basis_unverified")
+    top, sub = usage.xpath("./thead/tr")
+    if row_cells(top)[3:5] != ("증권신고서 등의 자금사용 계획", "실제 자금사용 내역") or row_cells(sub) != ("사용용도", "조달금액", "사용내용", "사용금액"):
+        raise ValueError("event_debt_use_columns_unverified")
+    for key, expected in (("useDebt41", "제4-1회"), ("useOperations42", "제4-2회"), ("useAcquisition42", "제4-2회")):
+        if cells(fields[key]["xpath"])[1] != expected or fields[key]["columns"] != [4, 6]:
+            raise ValueError("event_debt_use_tranche_unverified")
+    balance, = unused.xpath("./thead/tr[2]")
+    if row_cells(balance) != ("원금", "평가금액") or fields["useBalance"]["columns"] != [1, 2]:
+        raise ValueError("event_debt_use_balance_unverified")
+
+
 def provisional_fields(root, period_end):
     """Pair each metric's current and cumulative rows under the verified table headings."""
     rows = [(node, row_cells(node)) for node in root.xpath("//tr[not(.//tr)]")]
@@ -634,6 +657,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             if filing.get("linkedDartReceipt"):
                 verify_contract_reference(root, filing)
             declared = section.get("fields", {})
+            if filing["topic"] == "debt_offering" and filing.get("role") == "funds_usage":
+                if issuer != subject or lineage[url] != "7. 증권의 발행을 통한 자금조달에 관한 사항":
+                    raise ValueError("event_debt_use_section_unverified")
+                verify_debt_fund_use(root, filing["periodEnd"], declared)
             if section.get("provisionalTable"):
                 if filing["topic"] != "provisional_results" or declared:
                     raise ValueError("provisional_auto_extract_scope_invalid")

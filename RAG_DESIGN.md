@@ -4,6 +4,17 @@
 
 2026년 12월 9일 기준으로 기존 사이트의 개발 챗봇에 일반 주권상장법인의 합병 검토를 추가했다. 12월 1~9일 이사회 결의를 대상으로 공정가액, 이사회 의견서, 외부평가와 완전자회사 예외, 계열 거래의 이해관계, 주식매수청구 자료를 찾는다. 조건은 사용자가 입력한다. 12월 8일과 9일에는 같은 질문으로 다른 규정 판본을 확인할 수 있다.
 
+## 홀딩스 회사채 발행 계획과 실제 자금 사용
+
+7월 1일 증권발행실적보고서 `20260701000582`의 제4회 사용 계획을 11월 16일 3분기보고서 `20261116002123`의 9월 30일 실제 사용과 대조한다. 채무상환 32,000백만원은 계획과 실제가 같다. 운영과 타법인증권 취득은 계획 15,000·30,000백만원, 실제 각각 0이다. 3분기보고서는 상환 대상 대출 및 자체자금 사용 설명도 기재했다. 대출별 회사채 자금 배분액과 9월 30일 이후 사용액은 미확인이다. [7월 발행 계획](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=8&offset=37929&length=22252&dtd=dart4.xsd) · [11월 DART 원문](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002123)
+
+파싱은 계획·실제 금액 열과 백만원 단위, 회차와 용도, 대상 보고기간을 대조한다. 미사용자금 운용표는 회사 전체 원금 45,000백만원과 평가금액 45,291백만원을 따로 보존한다. Brave로 제4-2회 운영자금에서 DART의 `table[30]/tbody/tr[2]`와 KIND의 `table[537]/tbody/tr[2]`에 직접 이동했다. 보고서의 KIND 게시 시각은 17:27이다. 근거를 먼저 고정한 10문항은 3/10에서 10/10, 실제 답변 사실은 15/15, 주 인용은 9/9를 충족했다. 응답은 측정에서 첫 요청 102ms, 나머지 1–4ms였다. 외부 모델 호출은 0회였다. [KIND 보고서](https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm)
+
+```powershell
+python -X utf8 scripts/prepare_public_event_evidence.py --cache .local/event-search/official --output .local/event-search/checked.json
+node scripts/evaluate-public-review.mjs .local/six-hour-qa-2026-12-13/hold-uses/frozen.json 4188 .local/six-hour-qa-2026-12-13/hold-uses/baseline.json
+```
+
 ## 세 회사 정기주총의 표결 비율과 주식수
 
 금융위원회의 2025년 11월 17일 개선방안과 2026년 1월 28일 개정 의결을 연결했다. 고시 제2026-6호 제4-3조 및 부칙 제2조의 표결 수 기재는 3월 1일 이후 개최되는 주총부터 적용한다. 거래소 결과 공시의 안건별 찬반 비율과 정기보고서에 기재할 구체적인 주식수를 각각 확인한다. [개선방안](https://www.fsc.go.kr/no010101/85650) · [의결 공지](https://www.fsc.go.kr/no010101/86150) · [시행 판본](https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000274042)

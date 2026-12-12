@@ -563,7 +563,43 @@
         "listed": {
           "xpath": "/html/body/p[16]",
           "dartSha256": "3ac447a9af8f60556e3b9b38d6415d0878078001eaf082e429de5d6b6e084fb7"
+        },
+        "usePlan41": {
+          "xpath": "/html/body/p[32]",
+          "dartSha256": "039c3d9fa0c4c5b872c8ab4ff85f51c4c1b3fe6abc52efed61be0f9156996bb8"
+        },
+        "usePlanOperations42": {
+          "xpath": "/html/body/p[32]",
+          "dartSha256": "039c3d9fa0c4c5b872c8ab4ff85f51c4c1b3fe6abc52efed61be0f9156996bb8"
+        },
+        "usePlanAcquisition42": {
+          "xpath": "/html/body/p[32]",
+          "dartSha256": "039c3d9fa0c4c5b872c8ab4ff85f51c4c1b3fe6abc52efed61be0f9156996bb8"
         }
+      }
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "publishedOn": "2026-11-16",
+      "kindPublishedAt": "17:27",
+      "kindReceipt": "20261116002430",
+      "kindTitle": "분기보고서(일반법인)(2026.09)",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm",
+      "kindSha256": "7163dcf240833eb46bdf30aa515c594e085691de0e445df05e89a878880eef50",
+      "dartReceipt": "20261116002123",
+      "dartSha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+      "fields": {
+        "useDebt41": "/html/body/table[537]/tbody/tr[1]",
+        "useOperations42": "/html/body/table[537]/tbody/tr[2]",
+        "useAcquisition42": "/html/body/table[537]/tbody/tr[3]",
+        "useBondRedemption41": "/html/body/table[539]/tbody/tr[1]",
+        "useBankRedemption41": "/html/body/table[539]/tbody/tr[2]",
+        "useBalance": "/html/body/table[549]/tbody/tr[5]",
+        "useMMF": "/html/body/table[549]/tbody/tr[1]",
+        "useOcio": "/html/body/table[549]/tbody/tr[2]",
+        "useKodex": "/html/body/table[549]/tbody/tr[3]",
+        "useRP": "/html/body/table[549]/tbody/tr[4]"
       }
     }
   ]

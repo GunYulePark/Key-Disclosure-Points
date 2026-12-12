@@ -37,6 +37,7 @@ type DisclosureChange = {
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
   stepLabels?: [string, string, string, string];
   comparison?: FilingComparison;
+  followUpComparison?: {availableOn: string; table: FilingComparison};
   equityComparison?: FilingComparison;
   noteComparison?: FilingComparison;
   tasks?: ChangeStep[];
@@ -151,6 +152,7 @@ const holdDebtRevision = "20260625000783";
 const holdDebtFirstTerms = "20260625000797";
 const holdDebtFinalTerms = "20260630001061";
 const holdDebtIssued = "20260701000582";
+const holdDebtUsage = "20261116002123";
 const holdDebtListingDates = [...new Set(holdBondRegistry.bonds.map(bond => bond.listedOn))].sort();
 const holdDebtTimeline: ChangeNotice[] = [
   {date:"2026-06-19",publishedAt:"17:04",title:"증권신고서 최초 제출",detail:"제4-1회와 4-2회를 각 300억원으로 공모할 계획을 발표했다. 이자율은 공란 표기였다.",
@@ -171,6 +173,10 @@ const holdDebtTimeline: ChangeNotice[] = [
     return {date,title:"예탁결제원 종목 기록의 상장일",detail:`${bonds.map(bond => `제${bond.series}회`).join("·")}의 상장일은 ${date}로 기록되어 있다.`,
       evidence:bonds.map(({series,isin,listing}) => ({label:`한국예탁결제원 제${series}회 상장일`,location:`종목코드 ${isin} · 발행정보`,...listing}))};
   }),
+  {date:"2026-11-16",publishedAt:"17:27",title:"3분기보고서에 공모자금 실제 사용 내역 공개",
+    detail:"9월 30일 기준 제4-1회 채무상환 320억원을 사용했다. 제4-2회 운영자금과 타법인증권 취득자금은 각각 0원으로 기재했다.",
+    evidence:[...publicCaseEvidence(holdDebtUsage,"useDebt41").evidence,...publicCaseEvidence(holdDebtUsage,"useOperations42").evidence,
+      ...publicCaseEvidence(holdDebtUsage,"useAcquisition42").evidence,...publicCaseEvidence(holdDebtUsage,"useBalance").evidence]},
 ];
 const holdDebtComparison: FilingComparison = {
   title:"최초 모집금액과 실제 발행금액",
@@ -178,6 +184,24 @@ const holdDebtComparison: FilingComparison = {
   rows:[
     {label:"제4-1회",before:publicCaseEvidence(holdDebtOffer,"amount41","원"),after:publicCaseEvidence(holdDebtIssued,"issued41","원")},
     {label:"제4-2회",before:publicCaseEvidence(holdDebtOffer,"amount42","원"),after:publicCaseEvidence(holdDebtIssued,"issued42","원")},
+  ],
+};
+const holdDebtUsageComparison: FilingComparison = {
+  title:"발행 때의 자금 사용 계획과 3분기 실제 사용",
+  editions:["2026.07.01 발행실적보고서의 계획", "2026.11.16 3분기보고서 · 9월 30일 기준"],
+  rows:[
+    ...([
+      ["제4-1회 채무상환","usePlan41","useDebt41"],
+      ["제4-2회 운영자금","usePlanOperations42","useOperations42"],
+      ["제4-2회 타법인증권 취득","usePlanAcquisition42","useAcquisition42"],
+    ] as const).map(([label,plan,actual]) => {
+      const before = publicCaseEvidence(holdDebtIssued,plan);
+      const after = publicCaseEvidence(holdDebtUsage,actual);
+      const used = after.text.split(" · ")[1];
+      return {label,before,after:{...after,text:used ? `${used}백만원` : "미확인"}};
+    }),
+    {label:"미사용자금 운용 합계",before:{text:"발행 당시 운용 실적 미확인",evidence:[]},after:{
+      ...publicCaseEvidence(holdDebtUsage,"useBalance"),text:"운용 원금 45,000백만원 · 평가금액 45,291백만원"}},
   ],
 };
 
@@ -983,6 +1007,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     timeline:holdDebtTimeline,
     comparison:holdDebtComparison,
     comparisonAvailableOn:"2026-07-01",
+    followUpComparison:{availableOn:"2026-11-16",table:holdDebtUsageComparison},
     comparisonPendingText:"조회 기준일까지 증권발행실적보고서의 실제 발행금액과 납입기일은 미확인입니다.",
     stepLabels:["공시가 나온 계기","모집총액 정정","발행금리 확정","담당자 확인"],
     steps:[

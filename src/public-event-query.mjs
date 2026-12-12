@@ -249,9 +249,15 @@ export function publicEventLookup(text, receipts) {
     if (topic === 'asset_acquisition' && /신규\s*시설\s*투자/u.test(text) && !/유형\s*자산\s*취득/u.test(text)) return false;
     return match.test(text) && context.test(text);
   });
-  const exactFilings = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
+  const registered = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
+  const exactFilings = registered.filter(filing => filing.role !== 'funds_usage');
   const exact = exactFilings.map(filing => filing.topic);
   const publicationDates = revisionPublicationScope(text);
+  const fundUse = /(?:공모|미사용)\s*자금|자금\s*(?:의\s*)?(?:사용|집행|배정|운용)|(?:사용|집행)\s*(?:내역|실적|액)|운용\s*(?:원금|평가)/u.test(text);
+  if (fundUse && (named === 'debt_offering' || registered.some(filing => filing.topic === 'debt_offering') ||
+      /회사채|공모\s*자금|미사용\s*자금/u.test(text))) {
+    return {topic:'debt_offering',text,publicationDates,debtUse:true};
+  }
   if (asksForAnnualAuditReplacement(text) && (!named || named === 'annual_result_change' || named === 'provisional_results')) {
     return {topic:'annual_result_change',text,publicationDates,annualMode:'compare',annualReplacement:true};
   }
@@ -311,12 +317,17 @@ function debtFields(text) {
   return fields;
 }
 
-function debtVersions(filings, text, hasReceipt) {
+function debtVersions(filings, text, hasReceipt, debtUse) {
   const stage = filing => filing.role;
   const sort = (a,b) => a.publishedOn.localeCompare(b.publishedOn) ||
     (a.publishedAt ?? '').localeCompare(b.publishedAt ?? '') || a.receipt.localeCompare(b.receipt);
   const ordered = [...filings].sort(sort);
   if (hasReceipt) return ordered;
+  if (debtUse) {
+    const reports = ordered.filter(filing => stage(filing) === 'funds_usage');
+    const compare = /발행\s*(?:당시|때)|계획.{0,24}실제|실제.{0,24}계획|비교|대조/u.test(text);
+    return [...(!reports.length || compare ? ordered.filter(filing => stage(filing) === 'issued') : []),...reports];
+  }
   const times = [...text.matchAll(/\b([01]\d|2[0-3]):([0-5]\d)(?=\s*(?:접수|판본|공개|공시))/gu)]
     .map(match => match[1] + ':' + match[2]);
   if (times.length) return ordered.filter(filing => times.includes(filing.publishedAt ??
@@ -335,7 +346,33 @@ function debtVersions(filings, text, hasReceipt) {
   return [...terms.slice(-1), ...(!fields.length || asksIssuance ? issuance : [])];
 }
 
-export function eventAnswerRows(filing, {text, topic, contractLifecycle}, requestedBasis = requestedStatementBasis(text)) {
+function coversBondUsePeriod(filing, periods) {
+  return catalog.filings.some(report => report.role === 'funds_usage' && report.issuer === filing.issuer &&
+    report.series === filing.series && periods.includes(report.periodEnd));
+}
+
+function debtUseRows(filing,text) {
+  const named = bondSeries(text).map(parts => parts.join(''));
+  const first = !named.length || named.includes('41');
+  const second = !named.length || named.includes('42');
+  const funds = /미사용|운용\s*(?:원금|금액|평가)|평가\s*(?:액|금액)|상품|예금|MMF|\bRP\b/iu.test(text);
+  const instruments = /상품|어디|무엇|예금|MMF|\bRP\b|KODEX|\bOCIO\b/iu.test(text);
+  const loan = /대출|신한은행|제2회|상환\s*대상/u.test(text);
+  const actual = !funds || /실제\s*(?:사용|집행)|계획/u.test(text);
+  if (filing.role === 'issued') {
+    return filing.rows.filter(row => row.key.startsWith('usePlan') &&
+      (first && row.key.endsWith('41') || second && row.key.endsWith('42')));
+  }
+  const keys = [
+    ...(first && actual ? ['useDebt41'] : []),
+    ...(first && loan ? ['useBankRedemption41','useBondRedemption41'] : []),
+    ...(second && actual ? ['useOperations42','useAcquisition42'] : []),
+    ...(second && funds ? ['useBalance',...(instruments ? ['useMMF','useOcio','useKodex','useRP'] : [])] : []),
+  ];
+  return filing.rows.filter(row => keys.includes(row.key));
+}
+
+export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse}, requestedBasis = requestedStatementBasis(text)) {
   if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
   const requestedFields = eventRequestedFields[topic];
@@ -395,8 +432,9 @@ export function eventAnswerRows(filing, {text, topic, contractLifecycle}, reques
     if (/토지/u.test(text)) keys.add('landScope');
   }
   if (topic === 'debt_offering') {
+    if (debtUse) return debtUseRows(filing,text);
     const requested = debtFields(text);
-    return requested.length ? filing.rows.filter(row => requested.includes(row.key)) : filing.rows;
+    return requested.length ? filing.rows.filter(row => requested.includes(row.key)) : filing.rows.filter(row => !row.key.startsWith('use'));
   }
   if (topic === 'provisional_results') {
     const measures = [...(/매출/u.test(text) ? ['sales'] : []), ...(/순이익|순손익|순익|당기손익/u.test(text) ? ['netIncome'] : [])];
@@ -526,7 +564,7 @@ function marketingApprovalVersions(candidates, text, receipts) {
 }
 
 export function eventFilingScope(lookup, companies, receipts, asOf) {
-  const {text, topic, publicationDates, contractLifecycle} = lookup;
+  const {text, topic, publicationDates, contractLifecycle, debtUse} = lookup;
   receipts = resolvePublicEventReceipts(receipts);
   const scope = disclosureQueryScope(text);
   if (scope.invalidReportTitlePeriod) return {state:'no_evidence',filings:[]};
@@ -562,10 +600,12 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       annual ? annualFilingIssuer(filing,text,companies,Boolean(receipts.length)) :
       submittingCompany ? filing.issuer === submittingCompany : !companies.length || companies.includes(filing.issuer);
     if (!issuerMatches || issuerOnly && filing.issuer !== filing.subject) return false;
+    if (debt && (debtUse ? !['issued','funds_usage'].includes(filing.role) : filing.role === 'funds_usage')) return false;
     if (annual && !receipts.length && !(annualRoles[lookup.annualMode] ?? ['notice']).includes(filing.role ?? 'notice')) return false;
     const date = filing.periodEnd ?? filing.publishedOn;
     if (years.length && !contractLifecycle && !years.some(year => date.startsWith(year + '-'))) return false;
     if (acquisition) return !/(?:사업|반기|분기)\s*보고서/u.test(text);
+    if (debtUse) return !scope.periodEnds.length || (filing.role === 'issued' ? coversBondUsePeriod(filing,scope.periodEnds) : scope.periodEnds.includes(date));
     if (topic === 'land_progress') return !scope.periodEnds.length || scope.periodEnds.includes(date);
     if (!quarterly && !annual) return !scope.periodEnds.length;
     const issuerPeriod = scope.issuerPeriods?.[disclosureCompanyNames[filing.issuer]];
@@ -574,7 +614,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
   if (debt) {
-    const filings = debtVersions(candidates,text,receipts.length > 0);
+    const filings = debtVersions(candidates,text,receipts.length > 0,debtUse);
     return {state:filings.length ? 'evidence' : 'no_evidence',filings};
   }
   if (contractLifecycle) return {state:'evidence',filings:[...candidates].sort((a,b) =>

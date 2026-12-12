@@ -272,6 +272,8 @@ export default function DisclosureChanges() {
       </> : !comparisonVisible ? caseAsOf && timeline?.length && selected.comparisonPendingText
         ? <p className="change-issue">{selected.comparisonPendingText}</p> : null : selected.comparison ? <>
         <FilingChangeTable comparison={selected.comparison}/>
+        {caseAsOf && selected.followUpComparison && caseAsOf >= selected.followUpComparison.availableOn &&
+          <FilingChangeTable comparison={selected.followUpComparison.table} id="follow-up-changed-items-title"/>}
         {selected.equityComparison && <FilingChangeTable comparison={selected.equityComparison} id="equity-changed-items-title"/>}
         {selected.noteComparison && <details className="change-case-details">
           <summary>재무제표 주석 비교 · {selected.noteComparison.rows.length}개 항목</summary>

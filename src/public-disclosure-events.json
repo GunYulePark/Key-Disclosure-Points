@@ -1509,6 +1509,42 @@
             "sha256": "3ac447a9af8f60556e3b9b38d6415d0878078001eaf082e429de5d6b6e084fb7",
             "xpath": "/html/body/p[3]"
           }
+        },
+        {
+          "key": "usePlan41",
+          "label": "제4-1회 발행 당시 채무상환 계획",
+          "value": "320억원은 채무상환 자금으로",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 발행 당시 채무상환 계획",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=8&offset=37929&length=22252&dtd=dart4.xsd#:~:text=320%EC%96%B5%EC%9B%90%EC%9D%80%20%EC%B1%84%EB%AC%B4%EC%83%81%ED%99%98%20%EC%9E%90%EA%B8%88%EC%9C%BC%EB%A1%9C",
+            "excerpt": "320억원은 채무상환 자금으로",
+            "sha256": "039c3d9fa0c4c5b872c8ab4ff85f51c4c1b3fe6abc52efed61be0f9156996bb8",
+            "xpath": "/html/body/p[6]"
+          }
+        },
+        {
+          "key": "usePlanOperations42",
+          "label": "제4-2회 발행 당시 운영자금 계획",
+          "value": "150억원은 운영자금으로",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 발행 당시 운영자금 계획",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=8&offset=37929&length=22252&dtd=dart4.xsd#:~:text=150%EC%96%B5%EC%9B%90%EC%9D%80%20%EC%9A%B4%EC%98%81%EC%9E%90%EA%B8%88%EC%9C%BC%EB%A1%9C",
+            "excerpt": "150억원은 운영자금으로",
+            "sha256": "039c3d9fa0c4c5b872c8ab4ff85f51c4c1b3fe6abc52efed61be0f9156996bb8",
+            "xpath": "/html/body/p[6]"
+          }
+        },
+        {
+          "key": "usePlanAcquisition42",
+          "label": "제4-2회 발행 당시 증권취득 계획",
+          "value": "300억원은 타법인증권 취득자금으로 사용될 예정입니다.",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 발행 당시 증권취득 계획",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260701000582&dcmNo=11458939&eleId=8&offset=37929&length=22252&dtd=dart4.xsd#:~:text=300%EC%96%B5%EC%9B%90%EC%9D%80%20%ED%83%80%EB%B2%95%EC%9D%B8%EC%A6%9D%EA%B6%8C%20%EC%B7%A8%EB%93%9D%EC%9E%90%EA%B8%88%EC%9C%BC%EB%A1%9C%20%EC%82%AC%EC%9A%A9%EB%90%A0%20%EC%98%88%EC%A0%95%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "300억원은 타법인증권 취득자금으로 사용될 예정입니다.",
+            "sha256": "039c3d9fa0c4c5b872c8ab4ff85f51c4c1b3fe6abc52efed61be0f9156996bb8",
+            "xpath": "/html/body/p[6]"
+          }
         }
       ]
     },
@@ -8900,6 +8936,139 @@
             "excerpt": "취득가액 : 94,885백만(자산총액 대비 6.50%)",
             "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
             "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20261116002123",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "debt_offering",
+      "title": "2026년 3분기보고서 · 공모자금 사용실적",
+      "periodEnd": "2026-09-30",
+      "role": "funds_usage",
+      "series": "4",
+      "publishedOn": "2026-11-16",
+      "rows": [
+        {
+          "key": "useDebt41",
+          "label": "제4-1회 채무상환 자금",
+          "value": "32,000 · 32,000",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 채무상환 자금",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=%ED%9A%8C%EC%82%AC%EC%B1%84-,%EC%A0%9C4%2D1%ED%9A%8C,32%2C000",
+            "excerpt": "회사채 | 제4-1회 | 2026년 07월 01일 | 채무상환 자금 | 32,000 | 채무상환 자금 | 32,000 | - | -",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[30]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "useOperations42",
+          "label": "제4-2회 운영자금",
+          "value": "15,000 · 0",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 운영자금",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=15%2C000-,%EC%9A%B4%EC%98%81%EC%9E%90%EA%B8%88,0",
+            "excerpt": "회사채 | 제4-2회 | 2026년 07월 01일 | 운영자금 | 15,000 | 운영자금 | 0 | 주1) | -",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[30]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "useAcquisition42",
+          "label": "제4-2회 타법인증권 취득자금",
+          "value": "30,000 · 0",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-2회 타법인증권 취득자금",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=30%2C000-,%ED%83%80%EB%B2%95%EC%9D%B8%EC%A6%9D%EA%B6%8C%20%EC%B7%A8%EB%93%9D%EC%9E%90%EA%B8%88,0",
+            "excerpt": "회사채 | 제4-2회 | 2026년 07월 01일 | 타법인증권 취득자금 | 30,000 | 타법인증권 취득자금 | 0 | 주1) | -",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[30]/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "useBondRedemption41",
+          "label": "제4-1회 관련 상환 대상 사채",
+          "value": "제2회 무보증사채 만기도래 · 30,000",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 관련 상환 대상 사채",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=%EC%A0%9C2%ED%9A%8C%20%EB%AC%B4%EB%B3%B4%EC%A6%9D%EC%82%AC%EC%B1%84%20%EB%A7%8C%EA%B8%B0%EB%8F%84%EB%9E%98,30%2C000",
+            "excerpt": "사채 상환 | 제2회 무보증사채 만기도래 | 30,000 | 2024.07.01 | 2026.07.01 | 3.81% |",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[32]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "useBankRedemption41",
+          "label": "제4-1회 관련 상환 대상 대출",
+          "value": "신한은행 일반대출 상환 · 5,000 · 부족자금은 회사가 보유한 자체자금으로 상환",
+          "source": {
+            "label": "DART 종근당홀딩스 · 제4-1회 관련 상환 대상 대출",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=4.05%25-,%EB%B6%80%EC%A1%B1%EC%9E%90%EA%B8%88%EC%9D%80%20%ED%9A%8C%EC%82%AC%EA%B0%80%20%EB%B3%B4%EC%9C%A0%ED%95%9C%20%EC%9E%90%EC%B2%B4%EC%9E%90%EA%B8%88%EC%9C%BC%EB%A1%9C%20%EC%83%81%ED%99%98",
+            "excerpt": "차입금 상환 | 신한은행 일반대출 상환 | 5,000 | 2025.08.24 | 2026.08.24 | 4.05% | 부족자금은 회사가 보유한 자체자금으로 상환",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[32]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "useBalance",
+          "label": "미사용자금 운용 합계",
+          "value": "45,000 · 45,291",
+          "source": {
+            "label": "DART 종근당홀딩스 · 미사용자금 운용 합계",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=45%2C291",
+            "excerpt": "계 | 45,000 | 45,291 | -",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[42]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "useMMF",
+          "label": "MMF 운용액",
+          "value": "28,000 · 28,000",
+          "source": {
+            "label": "DART 종근당홀딩스 · MMF 운용액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=MMF,28%2C000",
+            "excerpt": "단기금융상품 | MMF | 28,000 | 28,000 | - | 수시물",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[42]/tbody/tr[1]"
+          }
+        },
+        {
+          "key": "useOcio",
+          "label": "OCIO NH 콜럼버스 EMP랩 운용액",
+          "value": "10,000 · 10,192",
+          "source": {
+            "label": "DART 종근당홀딩스 · OCIO NH 콜럼버스 EMP랩 운용액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=OCIO%20NH%20%EC%BD%9C%EB%9F%BC%EB%B2%84%EC%8A%A4%20EMP%EB%9E%A9,10%2C192",
+            "excerpt": "단기금융상품 | OCIO NH 콜럼버스 EMP랩 | 10,000 | 10,192 | - | 1개월(개방형)",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[42]/tbody/tr[2]"
+          }
+        },
+        {
+          "key": "useKodex",
+          "label": "KODEX 머니마켓액티브 운용액",
+          "value": "6,400 · 6,499",
+          "source": {
+            "label": "DART 종근당홀딩스 · KODEX 머니마켓액티브 운용액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=KODEX%20%EB%A8%B8%EB%8B%88%EB%A7%88%EC%BC%93%EC%95%A1%ED%8B%B0%EB%B8%8C,6%2C499",
+            "excerpt": "주식 | KODEX 머니마켓액티브 | 6,400 | 6,499 | - | 수시물",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[42]/tbody/tr[3]"
+          }
+        },
+        {
+          "key": "useRP",
+          "label": "RP 운용액",
+          "value": "600 · 600",
+          "source": {
+            "label": "DART 종근당홀딩스 · RP 운용액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=RP,%EC%88%98%EC%8B%9C%EB%AC%BC",
+            "excerpt": "단기금융상품 | RP | 600 | 600 | - | 수시물",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[42]/tbody/tr[4]"
           }
         }
       ]
