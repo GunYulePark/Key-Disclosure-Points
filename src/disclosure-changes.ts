@@ -182,6 +182,7 @@ export const ckdTreasuryBody = {
     sha256: "0602a3ecec3e63b161e1141cce93ab3d56cc69e2cd40513ddd52d880e355906b",
     text: "I.4 ‘주식의 총수 등’에 상세 보유현황을 추가했습니다. 보통주 626,712주(4.54%)와 교환사채 권리행사 가능기간(2025-11-14~2030-09-14)을 기재했습니다.",
     fragment: "바. 자기주식 보유현황",
+    exerciseExcerpt: "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일 입니다.",
   },
   correctionTable: {
     url: ckdCorrectionSection,
@@ -287,7 +288,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       },
       {
         title: "보고서 첨부 및 I.4 본문 정정",
-        detail: "2026.10.22 정정본에 자기주식보고서가 추가됐다. I.4 ‘주식의 총수 등’에서 자기주식 상세 기재도 보완됐다.",
+        detail: "2026.10.22 정정표는 첨부를 기재했고 DART 목록은 같은 날 게시를 표시한다. I.4 ‘주식의 총수 등’의 상세 기재도 보완됐다.",
         evidence: [ckdCorrection],
       },
     ],

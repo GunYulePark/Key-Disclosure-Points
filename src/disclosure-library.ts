@@ -8,7 +8,7 @@ import bio from "./bio-december-guide.json";
 import snapshot from "./snapshot.json";
 import mergerCases from "./merger-filing-cases.json";
 import { ckdTreasuryBody } from "./disclosure-changes";
-import { ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
+import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
@@ -228,6 +228,9 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const treasuryGroupThrough = treasuryGroupLookup && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : treasuryCheckedThrough : undefined;
   const exactCompanies = companies.length || externalCompanies.length || requested === "all" ? companies : [requested];
+  const ckdTreasuryAttachment = !receipts.length && !externalCompanies.length && exactCompanies.length === 1 &&
+    exactCompanies[0] === "ckd" && (!periods.length || periods.length === 1 && periods[0] === "반기") &&
+    (!year || year === "2026") ? ckdTreasuryAttachmentLookup(cutoff.text) : undefined;
   const scopedCompanies = !exactCompanies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)
     ? Object.keys(chatCompanies) as ChatCompany[] : exactCompanies;
   const annualDividend = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup
@@ -251,7 +254,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   return {companies: annualDividend || agmCharter || agmVotes || treasuryTransition ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
-    receipts, treasuryComparison, treasuryReceiptLookup, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
+    receipts, treasuryComparison, treasuryReceiptLookup, ckdTreasuryAttachment, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
     correctionHistoryThrough, dividendComparisonRequested, dividendComparisonAvailable,
     correctionIssuer, pairedKyongboEvent, pairedKyongboPublications, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
@@ -461,7 +464,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
   const query = chatQuery(question, company);
   if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
     query.titlePeriods.some(period => !period.periodEnd)) return [];
-  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing ||
+  if (query.krxMarketReview || query.agmVotes || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment ||
       query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);

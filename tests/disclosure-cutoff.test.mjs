@@ -653,6 +653,20 @@ test("a requested CKD half-year comparison connects both receipts, body versions
   assert.deepEqual(specified.evidenceIds, ["20261022000477"]);
 });
 
+test("the first verified CKD correction-table statement leaves the actual first attachment unconfirmed", () => {
+  const subject = "종근당 10월 22일 자기주식보고서 최초 첨부 표기의 정정표와 실제로 처음 첨부한 접수번호";
+  const earliest = decide("2026-10-22 기준 " + subject);
+  assert.match(earliest.details[0].text, /15:41 · 20261022000303 · 미첨부 → 첨부/u);
+  assert.match(earliest.details[0].source.url, /rcpNo=20261022000303&dcmNo=11623761/u);
+  assert.match(earliest.details[0].alternative.url, /kind\.krx\.co\.kr.*20261022000986/u);
+  assert.deepEqual(earliest.details[1], {label:"실제 최초 첨부 접수와 시각",text:"미확인"});
+  const earlier = decide("2026-10-21 기준 " + subject);
+  assert.equal(earlier.details[0].text,"미확인");
+  assert.ok(earlier.details.every(detail => !detail.source));
+  const onlyActual = decide("2026-10-22 기준 종근당 2026년 반기 자기주식보고서 실제 첫 첨부 접수번호만");
+  assert.deepEqual(onlyActual.details,[{label:"실제 최초 첨부 접수와 시각",text:"미확인"}]);
+});
+
 test("each of the three same-day CKD corrections uses only its own table, body and menu", () => {
   const versions = [
     ["20261022000303", "11623761", "132324", "000386", "20261022000986"],

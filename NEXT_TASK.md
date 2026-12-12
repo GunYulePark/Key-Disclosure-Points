@@ -18,6 +18,8 @@
 
 [종근당 자기주식보고서 변경 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-treasury)의 10월 22일 세 접수를 연다. KIND 후보도 함께 보려면 로컬에서 `./.venv/Scripts/python.exe -X utf8 scripts/scan_kind_review_candidates.py --from 2026-10-22 --through 2026-10-22 --company ckd`를 실행하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd)를 새로 고친다. 각 후보의 DART 검토 링크와 KIND 정정표를 확인한 뒤, 기본 명령으로 최근 후보 목록을 다시 조회한다.
 
+[공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-10-22 기준 종근당 10월 22일 자기주식보고서 최초 첨부 표기의 정정표와 실제로 처음 첨부한 접수번호를 구분해줘`를 입력한다. 15:41 표기의 DART 행이 열리고, 실제로 처음 첨부한 접수와 시각은 미확인이다. `최초 첨부의 DART 게시일과 날인본을 확인해줘`를 물으면 10월 22일 첨부 목록과 별도 공식 문서를 연다.
+
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-10-22 17:30 기준 종근당 2026년 반기보고서 최신 자기주식보고서 정정표`를 입력하면 날짜 단위 조회와 접수번호 지정 안내가 나타난다. 같은 날 17:26 KIND 공시에 해당하는 판본은 [종근당 정정 접수 20261022000477](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000477?company=ckd)에서 연다.
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-09-30 기준 CKD Holdings의 자회사 Kyongbo Pharm이 직접 공시한 2026년 9월 30일 영업정지 향후대책 정정 전후 본문`을 입력한다. 경보제약의 최초와 정정 접수 `20260831001253`·`20260930000336`의 본문 행을 확인한다. 홀딩스가 제출한 자회사 공시의 정정 접수는 `20260930800443`이다.

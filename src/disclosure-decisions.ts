@@ -21,6 +21,7 @@ import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-rati
 import {compensationCheckedThrough, compensationDetails, compensationRuleDetails, compensationRuleSources} from "./compensation-review";
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
+import {ckdTreasuryAttachmentDetails} from "./treasury-correction-receipts";
 
 export type DisclosureDecision = {
   title: string;
@@ -283,6 +284,11 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.ckdTreasuryAttachment) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+    return {title:"종근당 반기 자기주식보고서 첨부 확인", level:"review", evidenceIds:[],
+      details:ckdTreasuryAttachmentDetails(query.ckdTreasuryAttachment, query.knowledgeDate)};
+  }
   if (query.krxMarketReview) return krxMarketDecision(query);
   if (query.ckd510Filing) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;

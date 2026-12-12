@@ -8,7 +8,7 @@ import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
 import AgmVoteReview from "./AgmVoteReview";
 import CompensationReview from "./CompensationReview";
-import {ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
+import {ckdTreasuryCorrectionVersions, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import {charterEvidence} from "./agm-charter";
 import {chatCompanies, type ChatCompany} from "./disclosure-library";
@@ -107,21 +107,29 @@ function CkdAgendaCheck() {
 }
 
 function CkdTreasuryCorrectionList() {
+  const versions = ckdTreasuryCorrectionVersions();
+  const first = versions[0];
   return <section className="change-conflict" aria-labelledby="ckd-correction-list">
-    <div className="change-conflict-heading"><h3 id="ckd-correction-list">2026.10.22 정정본 3건</h3></div>
+    <div className="change-conflict-heading"><h3 id="ckd-correction-list">2026.10.22 정정본 3건</h3>
+      <p>가장 이른 {first.kindTime} KIND 공개 판본의 정정표에 이미 ‘첨부’로 기재됐습니다. 실제 최초 첨부 접수와 시각은 미확인입니다.</p>
+    </div>
     <div className="change-conflict-table" role="region" aria-label="종근당 10월 22일 정정본 원문" tabIndex={0}>
-      <table><thead><tr><th scope="col">DART 접수번호</th><th scope="col">KIND 공시 시각</th><th scope="col">선택 판본의 원문</th></tr></thead>
-        <tbody>{ckdTreasuryCorrectionVersions().map(row => <tr key={row.receipt}>
+      <table><thead><tr><th scope="col">DART 접수번호</th><th scope="col">KIND 공시 시각</th><th scope="col">정정표 첨부 행</th><th scope="col">판본별 근거</th></tr></thead>
+        <tbody>{versions.map(row => <tr key={row.receipt}>
           <th scope="row">{row.receipt}</th><td><time dateTime={`2026-10-22T${row.kindTime}:00+09:00`}>{row.kindTime}</time></td>
-          <td><div className="change-conflict-links">
-            <a href={row.correction} target="_blank" rel="noreferrer">정정표 첨부 행</a>
-            <a href={row.body} target="_blank" rel="noreferrer">본문 I.4</a>
-            {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref({receipt: row.receipt, company: "ckd"})}>이 접수 검토</a>}
-          </div></td>
+          <td>미첨부 → 첨부</td>
+          <td><ChangeEvidenceDetails context={`${row.receipt} 정정표와 본문`} sources={[
+            {...row.correction,location:"정정표 첨부 행",alternative:row.correctionKind},
+            {...row.body,location:"본문 I.4 교환권 행사 가능기간",alternative:row.bodyKind},
+          ]}/>
+          {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref({receipt: row.receipt, company: "ckd"})}>이 접수 검토</a>}</td>
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="change-asset-note">목록에서 자기주식보고서가 10월 22일에 추가된 것을 확인했습니다. 그날의 세 정정 접수 중 처음 첨부된 접수는 미확인입니다.</p>
+    <p className="change-asset-note">DART 누적 첨부 목록에는 10월 22일 별도 게시가 표시됩니다.</p>
+    <ChangeEvidenceDetails context="자기주식보고서 별도 게시" sources={[
+      {...first.menu,location:"DART 첨부선택 목록"}, {...ckdTreasuryPostedDocument,location:"날인본 문서번호 11623928"},
+    ]}/>
   </section>;
 }
 

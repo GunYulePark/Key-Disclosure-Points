@@ -1,5 +1,5 @@
 import {ckdTreasuryBody} from "./disclosure-changes";
-import type {ChatDetail} from "./disclosure-library";
+import type {ChatDetail, ChatSource} from "./disclosure-library";
 
 // The three original I.4 sections have the same verified content. Their
 // document IDs and section positions still belong to different receipts.
@@ -10,6 +10,10 @@ const sectionsByReceipt = new Map([
 ]);
 
 export const ckdTreasuryCorrectionDate = "2026-10-22";
+export const ckdTreasuryPostedDocument = {
+  label:"DART 10월 22일 별도 게시 문서", excerpt:"이미지: 자기주식보고서(26년상반기)_날인본",
+  url:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11623928&eleId=1&offset=604&length=339&dtd=dart4.xsd",
+} satisfies ChatSource;
 
 export function hasTreasuryCorrectionReceipt(receipt: string) {
   return sectionsByReceipt.has(receipt);
@@ -18,43 +22,80 @@ export function hasTreasuryCorrectionReceipt(receipt: string) {
 const kindDocumentUrl = (entry: {kindSuffix: string; kindDocument: string}) =>
   `https://kind.krx.co.kr/external/2026/10/22/${entry.kindSuffix}/${entry.kindDocument}/11012.htm`;
 
+function correctionVersion(receipt: string, entry: NonNullable<ReturnType<typeof sectionsByReceipt.get>>) {
+  const viewer = "https://dart.fss.or.kr/report/viewer.do?rcpNo=" + receipt + "&dcmNo=" + entry.document;
+  const kindDocument = kindDocumentUrl(entry);
+  const heading = ckdTreasuryBody.correctionTable;
+  const body = ckdTreasuryBody.corrected;
+  return {receipt, kindTime:entry.kindTime,
+    correction:{label:"이 판본의 정정사항 표", url:viewer + "&eleId=1&offset=893&length=" + entry.correctionLength +
+      "&dtd=dart4.xsd#:~:text=" + heading.row, excerpt:heading.excerpt},
+    correctionKind:{label:"KIND 정정표 첨부 행",url:kindDocument + "#:~:text=" + heading.row},
+    body:{label:"이 판본의 I.4 주식의 총수 등",url:viewer + "&eleId=9&offset=" + entry.bodyOffset +
+      "&length=59337&dtd=dart4.xsd#:~:text=" + encodeURIComponent(body.exerciseExcerpt),excerpt:body.exerciseExcerpt},
+    bodyKind:{label:"KIND 본문 I.4",url:kindDocument + "#toc_8"},
+    menu:{label:"이 판본의 DART 첨부선택 메뉴",url:"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt + "#att",
+      excerpt:"2026.10.22 [추가] 자기주식보고서"},
+    menuKind:{label:"KIND 첨부문서 선택 · 누적",url:`https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261022${entry.kindSuffix}`},
+  };
+}
+
 export function ckdTreasuryCorrectionVersions() {
-  return [...sectionsByReceipt].map(([receipt, entry]) => ({receipt, kindTime: entry.kindTime,
-    correction: kindDocumentUrl(entry) + "#:~:text=" + ckdTreasuryBody.correctionTable.row,
-    body: kindDocumentUrl(entry) + "#toc_8"}));
+  return [...sectionsByReceipt].map(([receipt, entry]) => correctionVersion(receipt, entry))
+    .sort((a,b) => a.kindTime.localeCompare(b.kindTime));
 }
 
 export function treasuryCorrectionFields(receipt: string): ChatDetail[] | undefined {
   const entry = sectionsByReceipt.get(receipt);
   if (!entry) return;
-  const viewer = "https://dart.fss.or.kr/report/viewer.do?rcpNo=" + receipt + "&dcmNo=" + entry.document;
-  const menu = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt + "#att";
-  const kindDocument = kindDocumentUrl(entry);
-  const kindMenu = `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261022${entry.kindSuffix}`;
+  const version = correctionVersion(receipt,entry);
   return [
     {
       label: "정정표에 적힌 변경",
       text: ckdTreasuryBody.correctionTable.text,
-      source: {label: "이 판본의 정정사항 표", url: viewer + "&eleId=1&offset=893&length=" + entry.correctionLength
-        + "&dtd=dart4.xsd#:~:text=" + ckdTreasuryBody.correctionTable.row, excerpt: ckdTreasuryBody.correctionTable.excerpt},
-      alternative: {label: "KIND 정정표 첨부 행", url: kindDocument + "#:~:text=" + ckdTreasuryBody.correctionTable.row},
+      source: version.correction,
+      alternative: version.correctionKind,
     },
     {
       label: "정정 후 본문",
       text: ckdTreasuryBody.corrected.text,
-      source: {label: "이 판본의 I.4 주식의 총수 등", url: viewer + "&eleId=9&offset=" + entry.bodyOffset
-        + "&length=59337&dtd=dart4.xsd#:~:text=" + encodeURIComponent(ckdTreasuryBody.corrected.fragment)},
-      alternative: {label: "KIND 본문 I.4", url: kindDocument + "#toc_8"},
+      source: version.body,
+      alternative: version.bodyKind,
     },
     {
       label: "첨부선택 메뉴",
       text: "이 판본의 현재 DART 메뉴에 2026-10-22 [추가] 자기주식보고서가 표시됩니다.",
-      source: {label: "이 판본의 DART 첨부선택 메뉴", url: menu},
-      alternative: {label: "KIND 첨부문서 선택 · 누적", url: kindMenu},
+      source: version.menu,
+      alternative: version.menuKind,
     },
     {
       label: "실제 첨부가 추가된 접수",
       text: "미확인. 첨부 메뉴는 누적 목록이며 추가 게시일을 표시합니다.",
     },
   ];
+}
+
+export function ckdTreasuryAttachmentLookup(question: string) {
+  if (!/자기\s*주식\s*보고서/u.test(question) || !/첨부/u.test(question) ||
+      !/2026\s*년(?:도)?\s*(?:반기|상반기)|2026[-./]10[-./]22|10\s*월\s*22\s*일/u.test(question) ||
+      !/가장\s*(?:이른|먼저)|처음|최초(?!\s*(?:본|제출))|첫\s*(?:번(?:째)?\s*)?(?:첨부|정정|접수)/u.test(question)) return;
+  const statement = /정정\s*표|첨부\s*(?:라고|로)?\s*(?:기재|표기|적)|첨부했다고\s*(?:적|기재|표기)/u.test(question);
+  const posted = /게시\s*(?:일|시간|시각)|날인본/u.test(question);
+  return {statement, posted, actual: !statement || posted || /실제|파일/u.test(question)};
+}
+
+export function ckdTreasuryAttachmentDetails(lookup: NonNullable<ReturnType<typeof ckdTreasuryAttachmentLookup>>, asOf?: string) {
+  const available = !asOf || asOf >= ckdTreasuryCorrectionDate;
+  const [first] = ckdTreasuryCorrectionVersions();
+  const details: ChatDetail[] = [];
+  if (lookup.statement) details.push(available ? {label:"가장 이른 정정표 표기",
+    text:`KIND 공개 ${first.kindTime} · ${first.receipt} · 미첨부 → 첨부`, source:first.correction, alternative:first.correctionKind} :
+    {label:"가장 이른 정정표 표기",text:"미확인"});
+  if (lookup.posted) {
+    details.push(available ? {label:"DART 첨부 게시일",text:`${ckdTreasuryCorrectionDate} · 누적 첨부선택 목록`,source:first.menu} :
+      {label:"DART 첨부 게시일",text:"미확인"});
+    if (available) details.push({label:"별도 게시 문서",text:"자기주식보고서 날인본",source:ckdTreasuryPostedDocument});
+  }
+  if (lookup.actual) details.push({label:"실제 최초 첨부 접수와 시각",text:"미확인"});
+  return details;
 }

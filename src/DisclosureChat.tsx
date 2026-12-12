@@ -402,7 +402,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     scope.exerciseThrough ?? knowledgeDate;
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
   const treasuryGroup = !scope.treasuryTransition && scope.treasuryGroupPeriod && scope.treasuryGroupThrough && !dateError;
-  const treasuryTrace = !scope.treasuryTransition && !scope.externalCompanies.length && (scope.companies.length > 0 || scope.treasuryGroupLookup) &&
+  const treasuryTrace = !scope.treasuryTransition && !scope.ckdTreasuryAttachment && !scope.externalCompanies.length && (scope.companies.length > 0 || scope.treasuryGroupLookup) &&
     (scope.topics.has("treasury") || scope.topics.has("treasury-disposal") || /교환권|교환\s*사채/u.test(question));
   const revisionTrace = !scope.externalCompanies.length && scope.receipts.length === 1 &&
     !scope.treasuryExercise && !scope.treasuryRatio && !scope.treasuryTransition && !scope.annualDividend && !scope.ckd510Filing &&
@@ -494,7 +494,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
-    scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition ||
+    scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.compensation || scope?.ckd510Filing);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
