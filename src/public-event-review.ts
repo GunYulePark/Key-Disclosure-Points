@@ -43,14 +43,17 @@ function displayValue(filing: Filing, row: Filing["rows"][number]) {
 
 function followUp(lookup: Lookup, filings: Filing[]): ChatDetail[] {
   const text = lookup.text;
+  const actualSettlement = /소유권|등기|지급했|취득\s*(?:완료|했)|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text);
   switch (lookup.topic) {
     case "investment_rumor":
-      return [{label:"시설 투자 확정 여부",text:"이 해명 공시에서는 구체적인 시설 투자계획이 미확정입니다."}];
+      return [{label:"시설 투자 확정 여부",text:"이 해명 공시에서는 구체적인 시설 투자계획이 미확정입니다."},
+        ...(/토지\s*(?:매매\s*)?계약.{0,24}(?:실제|체결|확인)/u.test(text) && !filings.some(filing => filing.rows.some(row => row.key === "landContract"))
+          ? [{label:"실제 토지매매계약",text:"실제 토지매매계약 체결일은 미확인입니다."}] : []),
+        ...(actualSettlement ? [{label:"실제 취득 완료",text:"실제 잔금 지급과 소유권 이전은 미확인입니다."}] : [])];
     case "facility_investment":
       return /준공|완공|실제\s*(?:종료|착공)/u.test(text) ? [{label:"실제 준공일",text:"공시의 투자 종료일은 예정일입니다. 실제 준공일은 미확인입니다."}] : [];
     case "asset_acquisition":
-      return /소유권|등기|지급했|취득\s*(?:완료|했)|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text)
-        ? [{label:"실제 취득 완료",text:"실제 잔금 지급과 소유권 이전은 미확인입니다."}] : [];
+      return actualSettlement ? [{label:"실제 취득 완료",text:"실제 잔금 지급과 소유권 이전은 미확인입니다."}] : [];
     case "regulatory_milestone":
       return [...(filings.some(row => row.role === "approval") ? [{label:"승인 판본의 사실확인일",text:"승인 제목과 완료일을 확인했습니다. 사실확인일 설명에는 신청을 확인한 날짜라고 기재돼 있어 날짜 설명의 정정 여부는 미확인입니다."}]
         : /승인|완료/u.test(text) ? [{label:"임상시험계획 승인 완료",text:"조회 범위에서 확인한 자료는 신청 단계입니다. 승인 완료는 미확인입니다."}] : []),

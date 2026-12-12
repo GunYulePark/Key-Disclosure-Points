@@ -83,6 +83,7 @@ test("historical land acquisition candidates attach evidence only to the verifie
   assert.match(ckd,/000223\/20250416000085\/91379\.htm.*94%2C884%2C666%2C000/);
   assert.match(ckd,/유형자산 취득가액\(원\)/);
   assert.doesNotMatch(ckd,/20250612000224|원문 행 대조 대기/);
+  assert.match(ckd,/href="#changes-ckd-bay-investment\?asOf=2025-06-12"/);
   const hold = render(parseKindCandidates(kind),{company:"hold",asOf:"2025-06-12"});
   assert.match(hold,/000224\/20250612000723\/91379\.htm.*94%2C884%2C666%2C000/);
   assert.doesNotMatch(hold,/20250612000223|원문 행 대조 대기/);

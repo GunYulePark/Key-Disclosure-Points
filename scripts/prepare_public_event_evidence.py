@@ -8,12 +8,14 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from tempfile import NamedTemporaryFile
+from time import monotonic, sleep
 from urllib.parse import parse_qs, quote, urlsplit
 
 from audited_financial_rows import audited_notice_fields, business_equity_fields, business_income_fields, business_note_fields, field_spec
 from check_public_citation_targets import audit, canonical
 from check_rag_parsing import local_path
-from collector import COMPANIES, ROOT, decode, fetch, write_json
+from collector import COMPANIES, ROOT, CollectionError, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
 from disclosure_revision_review import parse_html, related_filing_statement, row_cells, words
 from dividend_candidates import content_sources
@@ -378,6 +380,35 @@ def marketing_approval_fields(root, filing, main, url, raw, family_bodies):
     return fields
 
 
+def verify_related_event_receipts(root, filing, known_receipts):
+    declared = filing["relatedReceipts"]
+    if (filing["topic"] != "investment_rumor" or not declared or len(declared) != len(set(declared)) or
+            any(number not in known_receipts or number == filing["receipt"] or number[:8] > filing["receipt"][:8] for number in declared)):
+        raise ValueError("event_related_receipt_scope_invalid")
+    rows = [node for node in root.xpath("//tr[not(.//tr)]") if row_cells(node)[:1] == ("※ 관련공시",)]
+    if len(rows) != 1:
+        raise ValueError("event_related_filing_row_unverified")
+    verified = []
+    for anchor in rows[0].xpath(".//a[@href]"):
+        url = urlsplit(anchor.get("href"))
+        if url.scheme or url.netloc or url.path != "/dsaf001/main.do":
+            raise ValueError("event_related_source_invalid")
+        number, = parse_qs(url.query).get("rcpNo", ())
+        verified.append(number)
+    if verified != declared:
+        raise ValueError("event_related_receipts_changed")
+
+
+def save_original(path, raw):
+    with NamedTemporaryFile(dir=path.parent, prefix=".event-", suffix=".tmp", delete=False) as output:
+        temporary = Path(output.name)
+        output.write(raw)
+    try:
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def build_snapshot(spec, cache, refresh=False, restore=False):
     checked = date.fromisoformat(spec["checkedThrough"]).isoformat()
     if spec["schemaVersion"] != 1:
@@ -385,17 +416,31 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
     cache.mkdir(parents=True, exist_ok=True)
     results = []
     seen_receipts = set()
+    known_receipts = {filing["receipt"] for filing in spec["filings"]}
     source_specs = []
     latest_sources = {}
     approval_bodies = {}
+    next_request = 0.0
 
-    def read_original(name, url):
+    def read_original(name, url, receipt):
+        nonlocal next_request
         path = cache / name
-        if refresh or restore and not path.is_file():
-            if path not in latest_sources:
-                latest_sources[path] = fetch(url, allowed={"dart.fss.or.kr"})
+        if path in latest_sources:
             return latest_sources[path], path
-        return path.read_bytes(), path
+        if not refresh and (not restore or path.is_file()):
+            return path.read_bytes(), path
+        for retry_delay in (0, 3, 10):
+            wait = max(next_request - monotonic(), retry_delay)
+            if wait > 0:
+                sleep(wait)
+            try:
+                latest_sources[path] = fetch(url, allowed={"dart.fss.or.kr"})
+                return latest_sources[path], path
+            except CollectionError as error:
+                if str(error) != "official_source_unavailable" or retry_delay == 10:
+                    raise CollectionError(f"event_original_unavailable: {receipt} {name}") from error
+            finally:
+                next_request = monotonic() + 0.65
 
     for filing in spec["filings"]:
         receipt = filing["receipt"]
@@ -409,7 +454,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:
             raise ValueError("event_filing_scope_invalid")
         main_url = DART + "/dsaf001/main.do?rcpNo=" + receipt
-        main, _ = read_original(receipt + "-main.html", main_url)
+        main, main_path = read_original(receipt + "-main.html", main_url, receipt)
         title = parse_html(main).xpath("normalize-space(//title)")
         if (not title.startswith(company + "/") or not filing["titleIncludes"] or
                 not all(canonical(term) in canonical(title) for term in filing["titleIncludes"])):
@@ -429,10 +474,14 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             if ((parsed.scheme, parsed.netloc, parsed.path) != ("https", "dart.fss.or.kr", "/report/viewer.do") or url not in lineage
                     or parsed.fragment or parse_qs(parsed.query).get("rcpNo") != [receipt] or not re.fullmatch(r"[a-f0-9]{64}", digest)):
                 raise ValueError(f"event_section_wrong_filing: {receipt}")
-            raw, path = read_original(digest + ".html", url)
+            raw, path = read_original(digest + ".html", url, receipt)
             if sha256(raw).hexdigest() != digest:
                 raise ValueError(f"event_original_changed: {receipt}")
+            if restore and path in latest_sources:
+                save_original(path, latest_sources.pop(path))
             root = parse_html(raw)
+            if filing.get("relatedReceipts") is not None:
+                verify_related_event_receipts(root, filing, known_receipts)
             declared = section.get("fields", {})
             if section.get("provisionalTable"):
                 if filing["topic"] != "provisional_results" or declared:
@@ -486,9 +535,11 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             raise ValueError(f"event_filing_rows_missing: {receipt}")
         if issuer != subject and not any(row["key"] == "reporter" and "자회사" in row["value"] and parent_name in row["value"] for row in rows):
             raise ValueError(f"event_subsidiary_identity_unverified: {receipt}")
+        if restore and main_path in latest_sources:
+            save_original(main_path, latest_sources.pop(main_path))
         results.append({key: value for key, value in filing.items() if key not in ("documents", "titleIncludes")} | {"publishedOn": published, "rows": rows})
     for path, raw in latest_sources.items():
-        path.write_bytes(raw)
+        save_original(path, raw)
     failures = [row for row in audit(source_specs) if row["state"] != "matched"]
     if failures:
         raise ValueError("event_row_anchor_unverified: " + ", ".join(f"{row['receipt']}:{row['field']}:{row['state']}" for row in failures))

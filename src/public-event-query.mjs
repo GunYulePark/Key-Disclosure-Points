@@ -3,7 +3,7 @@ import {disclosureCompanyNames, disclosureQueryScope, kyongboReportingIssuer} fr
 import {matchesRevisionPublication, revisionPublicationScope} from './revision-query-base.mjs';
 
 export const publicEventTopics = {
-  investment_rumor: {title:'시흥 배곧 투자 해명', match:/풍문|보도.{0,10}해명/u,
+  investment_rumor: {title:'시흥 배곧 투자 해명', match:/풍문|보도.{0,10}해명|투자\s*양해\s*각서|\bmou\b/iu,
     context:/시흥|배곧/u, fields:['scale','land','redisclosure','uncertain']},
   asset_acquisition: {title:'시흥 배곧 유형자산 취득', match:/유형\s*자산\s*취득|(?:토지|부지)(?:의)?\s*(?:취득|매입)/u,
     context:/시흥|배곧|유형\s*자산\s*취득/u, fields:['property','amount','counterparty','scheduled']},
@@ -36,6 +36,18 @@ const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/�
 const expensePatterns = [['CostOfSales','매출원가',/매출\s*원가/u],['SellingAndAdmin','판매비와관리비',/판매비\s*(?:와|및)\s*관리비|판관비/u],
   ['ResearchExpenses','경상연구개발비',/경상\s*연구\s*개발비/u],['IncomeTax','법인세비용',/법인세\s*비용(?!\s*차감\s*전)/u]];
 const eventRequestedFields = {
+  investment_rumor: {
+    bidder:/우선\s*협상|협상\s*대상/u,
+    mouDate:/양해\s*각서|\bmou\b/iu,
+    scale:/전체\s*(?:사업|규모)|총\s*(?:투자|사업)|사업\s*규모|투자\s*규모|운영비/u,
+    land:/토지\s*(?:대(?:금|만)?|(?:매입|취득)\s*(?:금액|가액|결의액))|용지\s*매입/u,
+    landDecision:/이사회|토지\s*(?:매입|취득).{0,8}결의/u,
+    landContractPlan:/토지\s*(?:매매\s*)?계약/u,
+    landContract:/토지\s*(?:매매\s*)?계약/u,
+    settlement:/잔금|소유권|취득\s*일/u,
+    redisclosure:/재\s*공시|후속\s*공시|다음\s*공시/u,
+    uncertain:/확정|구체적\s*(?:계획|금액)|투자\s*규모/u,
+  },
   regulatory_milestone: {
     reporter:/자회사\s*(?:명|이름|인지)|공시\s*대상\s*(?:회사|법인)/u,
     milestone:/신청\s*단계|승인\s*단계|제목|완료\s*여부/u,
@@ -163,6 +175,9 @@ export function publicEventLookup(text, receipts) {
   }
   if (!named && (!exact.length || /배당\s*기준일|자기\s*주식|교환\s*사채|영문\s*공시|2\s*조/u.test(text))) return;
   if (named === 'facility_investment' && /공시\s*(?:기준|의무)|대규모\s*법인/u.test(text) && !exact.length) return;
+  if (named === 'facility_investment' && exact.length && exact.every(topic => topic === 'investment_rumor') && !/신규\s*시설\s*투자/u.test(text)) {
+    return {topic:'investment_rumor',text,publicationDates:revisionPublicationScope(text)};
+  }
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
 }
 
@@ -361,6 +376,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const quarterly = topic === 'provisional_results';
   const annual = topic === 'annual_result_change';
   const acquisition = topic === 'asset_acquisition';
+  const rumor = topic === 'investment_rumor';
   const marketingApproval = topic === 'marketing_approval';
   const issuerOnly = (acquisition || marketingApproval) && /자체|자사(?:의)?|본사(?:의)?/u.test(text);
   const annualRoles = {audit:['audit'],business:['business'],compare:['notice','audit'],compare_business:['notice','audit','business'],
@@ -371,7 +387,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const years = [...new Set([...text.matchAll(/\b(20\d{2})\s*년(?!\s*\d{1,2}\s*월)/gu)].map(([,year]) => year))];
   const candidates = catalog.filings.filter(filing => {
     if (filing.topic !== topic || filing.publishedOn > asOf ||
-        !(marketingApproval && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
+        !((marketingApproval || rumor) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series) || termsOnly && filing.role !== 'terms') return false;
     const issuerMatches = acquisition && receipts.length ? companies.every(company => company === filing.issuer || company === filing.subject) :
@@ -389,6 +405,11 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
   if (annual) return annualVersions(candidates,lookup,receipts,years,scope.periodEnds);
+  if (rumor) {
+    const filings = [...candidates].sort((a,b) => a.publishedOn.localeCompare(b.publishedOn));
+    const byEdition = receipts.length || /이력|시간\s*순|연혁|각\s*판본/u.test(text);
+    return {state:'evidence',filings:byEdition ? filings : /최초|첫\s*공시|처음/u.test(text) ? filings.slice(0,1) : filings.slice(-1)};
+  }
   if (marketingApproval) {
     const filings = marketingApprovalVersions(candidates,text,receipts);
     return {state:filings.length ? 'evidence' : 'no_evidence',filings};

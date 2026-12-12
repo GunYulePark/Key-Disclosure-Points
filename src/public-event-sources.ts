@@ -17,8 +17,9 @@ const primaryFields: Partial<Record<string,string>> = {
   annual_result_change: "sales",
 };
 
-const caseLinks: Partial<Record<string,{href:string;label:string}>> = {
-  asset_acquisition:{href:"#changes-ckd-bay-investment",label:"토지 취득과 시설투자 비교"},
+const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boolean}>> = {
+  asset_acquisition:{href:"#changes-ckd-bay-investment",label:"토지 취득과 시설투자 비교",timeline:true},
+  investment_rumor:{href:"#changes-ckd-bay-investment",label:"배곧 공시 진행 이력",timeline:true},
   marketing_approval:{href:"#changes-ckd-marketing-approval",label:"품목허가 최초·정정 비교"},
 };
 
@@ -44,7 +45,8 @@ export function publicEventCandidateSource(receipt: string, issuer: ChatCompany,
   const filing = byReceipt.get(receipt);
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
   const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
-  const field = amendedApproval ? "correctionReason" : primaryFields[filing.topic];
+  const field = amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
+    ? "uncertain" : primaryFields[filing.topic];
   const row = field && publicEventRow(receipt,field);
   if (!row) return;
   return {label:row.label, url:row.source.url, location:row.source.xpath, excerpt:row.source.excerpt,

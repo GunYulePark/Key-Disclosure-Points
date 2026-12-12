@@ -27,6 +27,8 @@ type DisclosureChange = {
   title: string;
   status: string;
   notices?: ChangeNotice[];
+  timeline?: ChangeNotice[];
+  comparisonAvailableOn?: string;
   event?: boolean;
   kyongboEvent?: KyongboEvent;
   steps: [ChangeStep, ChangeStep, ChangeStep, ChangeStep];
@@ -73,6 +75,24 @@ const ckdLandFacility: FilingComparison = {
     {label:"이사회 결정일",before:publicCaseEvidence(ckdLandReceipt,"decision"),after:publicCaseEvidence(ckdFacilityReceipt,"boardDate")},
   ],
 };
+
+const bayTimeline: ChangeNotice[] = [
+  {date:"2025-02-28",title:"우선협상대상자 선정과 첫 해명",detail:"2월 20일 선정 사실을 밝혔고 투자규모와 시기는 미확정이었다. 다음 공시 예정일은 3월 27일이었다.",
+    evidence:[...publicCaseEvidence("20250228800892","bidder").evidence,...publicCaseEvidence("20250228800892","redisclosure").evidence]},
+  {date:"2025-03-27",title:"협상 진행과 새 재공시 예정일",detail:"구체적인 투자계획은 미확정이었고 재공시 예정일은 6월 26일이었다.",
+    evidence:[...publicCaseEvidence("20250327801096","uncertain").evidence,...publicCaseEvidence("20250327801096","redisclosure").evidence]},
+  {date:"2025-06-10",title:"시흥시와 투자양해각서 체결",detail:"총 2조 2천억원에는 부지·시설과 운영비가 포함된다. 토지매매계약은 6월 20일경 체결 예정으로 기재했다.",
+    evidence:[...publicCaseEvidence("20250610800576","scale").evidence,...publicCaseEvidence("20250610800576","landContractPlan").evidence]},
+  {date:"2025-06-12",title:"부지 취득 결정과 잔금 예정일",detail:"공시한 부지 계약금액은 94,884,666,000원이었다. 같은 날 해명은 잔금 예정일을 8월 18일로 기재했다.",
+    evidence:[...publicCaseEvidence(ckdLandReceipt,"amount").evidence,...publicCaseEvidence(holdLandReceipt,"reporter").evidence,
+      ...publicCaseEvidence("20250612800230","settlement").evidence]},
+  {date:"2025-12-11",title:"후속 해명에서 토지매매계약 체결 확인",detail:"6월 20일 토지매매계약을 체결했다고 밝혔다. 실제 잔금 지급과 소유권 이전은 미확인이다.",
+    evidence:[...publicCaseEvidence("20251211800186","landContract").evidence,...publicCaseEvidence("20251211800186","settlement").evidence]},
+  {date:"2026-06-10",title:"시설투자 계획에 관한 후속 해명",detail:"구체적인 시설투자 계획은 확정 시 공시할 예정이었다. 재공시예정일에는 12월 9일을 기재했다.",
+    evidence:[...publicCaseEvidence("20260610800422","uncertain").evidence,...publicCaseEvidence("20260610800422","redisclosure").evidence]},
+  {date:"2026-06-11",title:"신규시설투자 결정",detail:"별도 건물 시설투자액 3,925억원과 자기자본 대비 39.00%가 공시됐다.",
+    evidence:[...publicCaseEvidence(ckdFacilityReceipt,"amount").evidence,...publicCaseEvidence(ckdFacilityReceipt,"landScope").evidence]},
+];
 
 const ckdApprovalInitial = "20250408800987";
 const ckdApprovalCorrection = "20250409800753";
@@ -414,10 +434,12 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     status:"계약금액·시설투자·실제 지급 구분",
     event:true,
     comparison:ckdLandFacility,
+    timeline:bayTimeline,
+    comparisonAvailableOn:"2026-06-11",
     stepLabels:["확인 계기","부지 취득 원문","시설투자 원문","담당자 확인"],
     steps:[
       {title:"투자양해각서의 전체 사업비",detail:"공개한 총투자 규모에는 토지, 시설투자와 연구개발비·인건비를 포함한 운영비가 들어 있다.",
-        evidence:publicCaseEvidence("20260610800422","scale").evidence},
+        evidence:publicCaseEvidence("20250610800576","scale").evidence},
       {title:"2025년 부지 취득 계약",detail:"공시된 취득가액은 제세공과금과 부대비용을 제외한 계약금액이다. 홀딩스 공시는 자회사 종근당의 같은 거래를 기재했다.",
         evidence:[...publicCaseEvidence(ckdLandReceipt,"costs").evidence,...publicCaseEvidence(holdLandReceipt,"reporter").evidence]},
       {title:"2026년 건물 시설투자",detail:"시설투자 공시는 건물에 관한 투자이며, 토지 취득은 2025년에 별도 공시했다.",

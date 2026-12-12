@@ -1,0 +1,54 @@
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import sys
+import unittest
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from collector import CollectionError
+from prepare_public_event_evidence import build_snapshot
+
+
+class PublicEventRecoveryTest(unittest.TestCase):
+    def test_restore_can_resume_after_a_later_viewer_fails(self):
+        receipts = ["20260326000001", "20260326000002"]
+        sources = {}
+        filings = []
+        for number, text in zip(receipts, ("첫째 공시의 원문", "둘째 공시의 원문"), strict=True):
+            main = f'<html><head><title>종근당/기업가치제고계획/</title></head><body><script>viewDoc("{number}","123","0","0","0","HTML");</script></body></html>'
+            body = f"<html><body><table><tbody><tr><td>{text}</td></tr></tbody></table></body></html>".encode()
+            digest = sha256(body).hexdigest()
+            sources[number] = main.encode(), body
+            filings.append({"receipt": number, "issuer": "ckd", "subject": "ckd", "topic": "value_plan",
+                            "title": "기업가치제고계획", "titleIncludes": ["기업가치제고계획"], "documents": [{
+                                "url": f"https://dart.fss.or.kr/report/viewer.do?rcpNo={number}&dcmNo=123&eleId=0&offset=0&length=0&dtd=HTML",
+                                "sha256": digest, "fields": {"objectives": {"label": "목표", "anchor": [text],
+                                    "xpath": "/html/body/table/tbody/tr"}}}]})
+        manifest = {"schemaVersion": 1, "checkedThrough": "2026-03-26", "filings": filings}
+        calls = []
+        unavailable = True
+
+        def fetch(url, *, allowed):
+            number, = parse_qs(urlsplit(url).query)["rcpNo"]
+            viewer = "/report/viewer.do" in url
+            calls.append((number, viewer))
+            if unavailable and viewer and number == receipts[1]:
+                raise CollectionError("official_source_unavailable")
+            return sources[number][int(viewer)]
+
+        with TemporaryDirectory() as directory, patch("prepare_public_event_evidence.fetch", fetch), patch("prepare_public_event_evidence.sleep"):
+            cache = Path(directory)
+            with self.assertRaisesRegex(CollectionError, f"event_original_unavailable: {receipts[1]}"):
+                build_snapshot(manifest, cache, restore=True)
+            self.assertEqual((cache / f"{receipts[0]}-main.html").read_bytes(), sources[receipts[0]][0])
+            self.assertEqual((cache / f"{filings[0]['documents'][0]['sha256']}.html").read_bytes(), sources[receipts[0]][1])
+            self.assertFalse((cache / f"{receipts[1]}-main.html").exists())
+            self.assertEqual(calls.count((receipts[1], True)), 3)
+            calls.clear()
+            unavailable = False
+            snapshot = build_snapshot(manifest, cache, restore=True)
+            self.assertEqual(calls, [(receipts[1], False), (receipts[1], True)])
+            self.assertEqual([record["receipt"] for record in snapshot["filings"]], receipts)

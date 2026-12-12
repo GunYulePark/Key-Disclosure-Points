@@ -1,11 +1,6 @@
 import {annualComparisonBasis, asksOnlyForAnnualNoticePeriod, asksForPreliminaryTax, bondSeries, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
-  investment_rumor: {
-    scale:/전체\s*(?:사업|규모)|총\s*투자|사업\s*규모|투자\s*규모/u,
-    land:/토지\s*(?:대|매입|취득)|용지\s*매입/u, redisclosure:/재\s*공시|후속\s*공시|다음\s*공시/u,
-    uncertain:/확정|구체적\s*(?:계획|금액)/u,
-  },
   facility_investment: {
     project:/사업\s*(?:명|내용)|투자\s*(?:대상|목적)/u, amount:/투자\s*(?:금액|액|규모)|설비\s*금액/u,
     equity:/자기\s*자본(?:금액|총액)/u, equityRatio:/자기\s*자본\s*대비|비율/u,
@@ -75,7 +70,7 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
-  if (['asset_acquisition','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
+  if (['asset_acquisition','investment_rumor','marketing_approval','regulatory_milestone','value_plan'].includes(topic)) {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:unsupported[topic]?.test(text) ? ['unverified_claim'] : []};
   }

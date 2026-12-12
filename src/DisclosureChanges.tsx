@@ -10,6 +10,7 @@ import AgmVoteReview from "./AgmVoteReview";
 import CompensationReview from "./CompensationReview";
 import KyongboAnnualAuditCase, {annualAuditCheckedThrough, completeAnnualAuditDate} from "./KyongboAnnualAuditCase";
 import {annualAuditCutoff} from "./filing-financial-comparison";
+import {publicEventCheckedThrough} from "./public-event-review";
 import {ckdTreasuryCorrectionVersions, ckdTreasuryKindDocument, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
 import signedTreasuryAttachment from "./treasury-kind-attachment.json";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
@@ -179,6 +180,9 @@ export default function DisclosureChanges() {
   const annualAuditAsOf = annualAudit ? annualAuditCutoff(
     route === hash ? undefined : hash.slice(route.length + 1), annualAuditCheckedThrough) : null;
   const showCompleteAudit = annualAuditAsOf && completeAnnualAuditDate && annualAuditAsOf >= completeAnnualAuditDate;
+  const caseAsOf = selected.timeline ? annualAuditCutoff(query,publicEventCheckedThrough) : null;
+  const timeline = selected.timeline?.filter(entry => caseAsOf && entry.date <= caseAsOf);
+  const comparisonVisible = !timeline || Boolean(caseAsOf && selected.comparisonAvailableOn && caseAsOf >= selected.comparisonAvailableOn);
   const stepCards = <ol className="change-steps">
     {selected.steps.map((step, index) => {
       const {label: stepLabel, icon: Icon} = steps[index];
@@ -217,10 +221,26 @@ export default function DisclosureChanges() {
           <p>{selected.company}</p>
           <h2 id="change-title">{annualAudit && !showCompleteAudit ? selected.topic : selected.title}</h2>
         </div>
-        {(!annualAudit || showCompleteAudit) && <span className="change-status">{selected.status}</span>}
+        {(!annualAudit || showCompleteAudit) && comparisonVisible && <span className="change-status">{selected.status}</span>}
       </header>
 
-      {selected.comparison && <p className="change-issue">{selected.steps[0].detail}</p>}
+      {selected.comparison && !timeline && <p className="change-issue">{selected.steps[0].detail}</p>}
+
+      {timeline && <section className="change-notice-section" aria-labelledby="public-filing-history-title">
+        <h3 id="public-filing-history-title">공시 진행 이력</h3>
+        <p><label>조회 기준일 <input type="date" value={caseAsOf ?? ""} max={publicEventCheckedThrough} onChange={event => {
+          const date = event.currentTarget.value;
+          window.location.hash = date ? `${route}?asOf=${encodeURIComponent(date)}` : route;
+        }}/></label></p>
+        {!caseAsOf && <p role="status">확인 범위 안의 조회 기준일을 입력하세요. <a href={route}>최근 확인 범위 보기</a></p>}
+        {caseAsOf && (timeline.length ? <ol className="change-notices">
+          {timeline.map(entry => <li key={entry.date}>
+            <time dateTime={entry.date}>{entry.date.replaceAll("-", ".")}</time>
+            <h4>{entry.title}</h4><p>{entry.detail}</p>
+            <ChangeEvidenceDetails context={entry.title} sources={entry.evidence}/>
+          </li>)}
+        </ol> : <p role="status">조회 기준일까지 이 사례에서 확인한 공시 원문은 미확인입니다.</p>)}
+      </section>}
 
       {selected.notices && <section className="change-notice-section" aria-labelledby="change-notice-title">
         <h3 id="change-notice-title">기관 안내와 시행</h3>
@@ -237,7 +257,7 @@ export default function DisclosureChanges() {
       {annualAudit ? <>
         <KyongboAnnualAuditCase asOf={annualAuditAsOf}/>
         {showCompleteAudit && <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>}
-      </> : selected.comparison ? <>
+      </> : !comparisonVisible ? caseAsOf && timeline?.length ? <p className="change-issue">조회 기준일까지 신규시설투자 결정 공시의 원문은 미확인입니다.</p> : null : selected.comparison ? <>
         <FilingChangeTable comparison={selected.comparison}/>
         {selected.equityComparison && <FilingChangeTable comparison={selected.equityComparison} id="equity-changed-items-title"/>}
         {selected.noteComparison && <details className="change-case-details">
@@ -280,13 +300,13 @@ export default function DisclosureChanges() {
         </ul>
       </section>}
 
-      <footer className="change-follow-up">
+      {(comparisonVisible || !timeline) && <footer className="change-follow-up">
         <div><h3>담당자 확인</h3><p>{selected.followUp}</p></div>
         {__KDP_CENTRAL_PREVIEW__ && selected.reviewReceipt && <a href={revisionReviewHref({receipt: selected.reviewReceipt})}>
           이 정정 접수 검토<ArrowRight size={16} aria-hidden="true" />
         </a>}
         <a href={selected.detailHref}>상세 검토 보기<ArrowRight size={16} aria-hidden="true" /></a>
-      </footer>
+      </footer>}
     </article>}
   </div>;
 }

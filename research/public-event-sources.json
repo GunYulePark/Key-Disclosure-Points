@@ -58,9 +58,48 @@
               "quotes": [
                 "시설투자 등과 관련하여 구체적인 투자계획이 확정되면 공시할 계획입니다."
               ]
+            },
+            "mouDate": {
+              "label": "투자양해각서 체결일",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은"
+              ],
+              "quotes": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은",
+                "투자양해각서를 체결하였으며"
+              ]
+            },
+            "landContract": {
+              "label": "토지매매계약 체결 확인",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 20일 토지매매계약을 체결하였습니다."
+              ],
+              "quotes": [
+                "2025년 6월 20일 토지매매계약을 체결하였습니다."
+              ]
+            },
+            "settlement": {
+              "label": "후속 공시에서 표기한 잔금일",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 8월 18일(잔금일)"
+              ],
+              "quotes": [
+                "2025년 8월 18일(잔금일)"
+              ]
             }
           }
         }
+      ],
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096",
+        "20250610800576",
+        "20250612800230",
+        "20251211800186",
+        "20250612800223"
       ]
     },
     {
@@ -1937,6 +1976,407 @@
           "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
           "annualResultTable": true
         }
+      ]
+    },
+    {
+      "receipt": "20250228800892",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 투자 해명 최초",
+      "titleIncludes": [
+        "풍문또는보도에대한해명"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250228800892&dcmNo=10370824&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "81f8ad4b1e8c1de8704ce36eeb4ce7043fddc66817bac6cf0bd4a9ab78711194",
+          "fields": {
+            "bidder": {
+              "label": "우선협상대상자 선정",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정"
+              ],
+              "quotes": [
+                "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정"
+              ]
+            },
+            "uncertain": {
+              "label": "투자규모와 시기의 확인 상태",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며"
+              ],
+              "quotes": [
+                "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며"
+              ]
+            },
+            "redisclosure": {
+              "label": "재공시 예정일",
+              "xpath": "/html/body/div/div/table/tbody/tr[6]",
+              "anchor": [
+                "5. 재공시예정일",
+                "2025-03-27"
+              ],
+              "columns": [
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250327801096",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 투자 해명 후속",
+      "titleIncludes": [
+        "풍문또는보도에대한해명"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250327801096&dcmNo=10466731&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "0b4476ba9558995d19e3c883a592e9343429b146a39221fc526a0a293bf8b590",
+          "fields": {
+            "bidder": {
+              "label": "우선협상대상자 선정",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정"
+              ],
+              "quotes": [
+                "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정"
+              ]
+            },
+            "uncertain": {
+              "label": "투자규모와 시기의 확인 상태",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며"
+              ],
+              "quotes": [
+                "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며"
+              ]
+            },
+            "redisclosure": {
+              "label": "재공시 예정일",
+              "xpath": "/html/body/div/div/table/tbody/tr[6]",
+              "anchor": [
+                "5. 재공시예정일",
+                "2025-06-26"
+              ],
+              "columns": [
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "relatedReceipts": [
+        "20250228800892"
+      ]
+    },
+    {
+      "receipt": "20250610800576",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 투자양해각서와 계약 예정",
+      "titleIncludes": [
+        "풍문또는보도에대한해명"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250610800576&dcmNo=10679972&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+          "fields": {
+            "bidder": {
+              "label": "우선협상대상자 선정",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정"
+              ],
+              "quotes": [
+                "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정"
+              ]
+            },
+            "mouDate": {
+              "label": "투자양해각서 체결일",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은"
+              ],
+              "quotes": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은",
+                "투자양해각서를 체결하였으며"
+              ]
+            },
+            "scale": {
+              "label": "투자양해각서의 전체 사업 규모",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "총투자 규모 2조 2천억원"
+              ],
+              "quotes": [
+                "총투자 규모 2조 2천억원",
+                "토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체"
+              ]
+            },
+            "landContractPlan": {
+              "label": "토지매매계약 체결 예정",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 20일경 토지매매계약을 체결할 예정입니다."
+              ],
+              "quotes": [
+                "2025년 6월 20일경 토지매매계약을 체결할 예정입니다."
+              ]
+            },
+            "uncertain": {
+              "label": "구체적 투자계획 확인 상태",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "현재까지 구체적인 투자계획은 정해진 바 없습니다."
+              ],
+              "quotes": [
+                "현재까지 구체적인 투자계획은 정해진 바 없습니다."
+              ]
+            },
+            "redisclosure": {
+              "label": "재공시 예정일",
+              "xpath": "/html/body/div/div/table/tbody/tr[6]",
+              "anchor": [
+                "5. 재공시예정일",
+                "2025-12-09"
+              ],
+              "columns": [
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096"
+      ]
+    },
+    {
+      "receipt": "20250612800230",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 부지 취득 결정 후 해명",
+      "titleIncludes": [
+        "풍문또는보도에대한해명"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+          "fields": {
+            "mouDate": {
+              "label": "투자양해각서 체결일",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은"
+              ],
+              "quotes": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은",
+                "투자양해각서를 체결하였으며"
+              ]
+            },
+            "scale": {
+              "label": "투자양해각서의 전체 사업 규모",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "총투자 규모 2조 2천억원"
+              ],
+              "quotes": [
+                "총투자 규모 2조 2천억원",
+                "토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체"
+              ]
+            },
+            "landContractPlan": {
+              "label": "토지매매계약 체결 예정",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 20일경 토지매매계약을 체결할 예정입니다."
+              ],
+              "quotes": [
+                "2025년 6월 20일경 토지매매계약을 체결할 예정입니다."
+              ]
+            },
+            "landDecision": {
+              "label": "토지매입 이사회 결의",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의"
+              ],
+              "quotes": [
+                "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의"
+              ]
+            },
+            "settlement": {
+              "label": "잔금 지급의 당시 예정일",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 8월 18일(잔금 예정일)"
+              ],
+              "quotes": [
+                "2025년 8월 18일(잔금 예정일)"
+              ]
+            },
+            "uncertain": {
+              "label": "구체적 투자계획 확인 상태",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "현재까지 구체적인 투자계획은 정해진 바 없습니다."
+              ],
+              "quotes": [
+                "현재까지 구체적인 투자계획은 정해진 바 없습니다."
+              ]
+            },
+            "redisclosure": {
+              "label": "재공시 예정일",
+              "xpath": "/html/body/div/div/table/tbody/tr[6]",
+              "anchor": [
+                "5. 재공시예정일",
+                "2025-12-11"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "land": {
+              "label": "해명 공시의 부지 취득가액과 자산 비율",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "취득가액 : 94,885백만(자산총액 대비 6.50%)"
+              ],
+              "quotes": [
+                "취득가액 : 94,885백만(자산총액 대비 6.50%)"
+              ]
+            }
+          }
+        }
+      ],
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096",
+        "20250610800576",
+        "20250612800223"
+      ]
+    },
+    {
+      "receipt": "20251211800186",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 부지 계약 체결 후 해명",
+      "titleIncludes": [
+        "풍문또는보도에대한해명"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+          "fields": {
+            "mouDate": {
+              "label": "투자양해각서 체결일",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은"
+              ],
+              "quotes": [
+                "2025년 6월 10일, 경기도 시흥시와 종근당은",
+                "투자양해각서를 체결하였으며"
+              ]
+            },
+            "scale": {
+              "label": "투자양해각서의 전체 사업 규모",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "총투자 규모 2조 2천억원"
+              ],
+              "quotes": [
+                "총투자 규모 2조 2천억원",
+                "토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체"
+              ]
+            },
+            "landContract": {
+              "label": "토지매매계약 체결 확인",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 20일 토지매매계약을 체결하였습니다."
+              ],
+              "quotes": [
+                "2025년 6월 20일 토지매매계약을 체결하였습니다."
+              ]
+            },
+            "landDecision": {
+              "label": "토지매입 이사회 결의",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의"
+              ],
+              "quotes": [
+                "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의"
+              ]
+            },
+            "settlement": {
+              "label": "후속 공시에서 표기한 잔금일",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "2025년 8월 18일(잔금일)"
+              ],
+              "quotes": [
+                "2025년 8월 18일(잔금일)"
+              ]
+            },
+            "uncertain": {
+              "label": "구체적 투자계획 확인 상태",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "현재까지 구체적인 투자계획은 정해진 바 없습니다."
+              ],
+              "quotes": [
+                "현재까지 구체적인 투자계획은 정해진 바 없습니다."
+              ]
+            },
+            "redisclosure": {
+              "label": "재공시 예정일",
+              "xpath": "/html/body/div/div/table/tbody/tr[6]",
+              "anchor": [
+                "5. 재공시예정일",
+                "2026-06-10"
+              ],
+              "columns": [
+                1
+              ]
+            },
+            "land": {
+              "label": "해명 공시의 부지 취득가액과 자산 비율",
+              "xpath": "/html/body/div/div/table/tbody/tr[5]",
+              "anchor": [
+                "취득가액 : 94,885백만(자산총액 대비 6.50%)"
+              ],
+              "quotes": [
+                "취득가액 : 94,885백만(자산총액 대비 6.50%)"
+              ]
+            }
+          }
+        }
+      ],
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096",
+        "20250610800576",
+        "20250612800230",
+        "20250612800223"
       ]
     }
   ]

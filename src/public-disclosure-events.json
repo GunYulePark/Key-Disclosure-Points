@@ -8,6 +8,14 @@
       "subject": "ckd",
       "topic": "investment_rumor",
       "title": "풍문또는보도에대한해명",
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096",
+        "20250610800576",
+        "20250612800230",
+        "20251211800186",
+        "20250612800223"
+      ],
       "publishedOn": "2026-06-10",
       "rows": [
         {
@@ -54,6 +62,42 @@
             "label": "DART 종근당 · 구체적 시설계획 확인 상태",
             "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EA%B5%AC%EC%B2%B4%EC%A0%81%EC%9D%B8%20%ED%88%AC%EC%9E%90%EA%B3%84%ED%9A%8D%EC%9D%B4%20%ED%99%95%EC%A0%95%EB%90%98%EB%A9%B4%20%EA%B3%B5%EC%8B%9C%ED%95%A0%20%EA%B3%84%ED%9A%8D%EC%9E%85%EB%8B%88%EB%8B%A4.",
             "excerpt": "시설투자 등과 관련하여 구체적인 투자계획이 확정되면 공시할 계획입니다.",
+            "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "mouDate",
+          "label": "투자양해각서 체결일",
+          "value": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서 체결일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2010%EC%9D%BC%2C%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%EC%99%80%20%EC%A2%85%EA%B7%BC%EB%8B%B9%EC%9D%80",
+            "excerpt": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+            "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "landContract",
+          "label": "토지매매계약 체결 확인",
+          "value": "2025년 6월 20일 토지매매계약을 체결하였습니다.",
+          "source": {
+            "label": "DART 종근당 · 토지매매계약 체결 확인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2020%EC%9D%BC%20%ED%86%A0%EC%A7%80%EB%A7%A4%EB%A7%A4%EA%B3%84%EC%95%BD%EC%9D%84%20%EC%B2%B4%EA%B2%B0%ED%95%98%EC%98%80%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+            "excerpt": "2025년 6월 20일 토지매매계약을 체결하였습니다.",
+            "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "settlement",
+          "label": "후속 공시에서 표기한 잔금일",
+          "value": "2025년 8월 18일(잔금일)",
+          "source": {
+            "label": "DART 종근당 · 후속 공시에서 표기한 잔금일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260610800422&dcmNo=11425771&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%208%EC%9B%94%2018%EC%9D%BC%28%EC%9E%94%EA%B8%88%EC%9D%BC%29",
+            "excerpt": "2025년 8월 18일(잔금일)",
             "sha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
             "xpath": "/html/body/div/div/table/tbody/tr[5]"
           }
@@ -7738,6 +7782,412 @@
             "excerpt": "- 대규모법인여부 | 미해당",
             "sha256": "bd20d1bdb9134b73248b4d17e6f601f0b0f3cb49e9d62ba290d83fde3a56102e",
             "xpath": "/html/body/div/div/table/tbody/tr[8]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250228800892",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 투자 해명 최초",
+      "publishedOn": "2025-02-28",
+      "rows": [
+        {
+          "key": "bidder",
+          "label": "우선협상대상자 선정",
+          "value": "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정",
+          "source": {
+            "label": "DART 종근당 · 우선협상대상자 선정",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250228800892&dcmNo=10370824&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%202%EC%9B%94%2020%EC%9D%BC%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%20%EA%B2%BD%EC%A0%9C%EC%9E%90%EC%9C%A0%EA%B5%AC%EC%97%AD%20%EB%B0%B0%EA%B3%A7%EC%A7%80%EA%B5%AC%20%EC%9A%B0%EC%84%A0%ED%98%91%EC%83%81%EB%8C%80%EC%83%81%EC%9E%90%EB%A1%9C%20%EC%84%A0%EC%A0%95",
+            "excerpt": "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정",
+            "sha256": "81f8ad4b1e8c1de8704ce36eeb4ce7043fddc66817bac6cf0bd4a9ab78711194",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "uncertain",
+          "label": "투자규모와 시기의 확인 상태",
+          "value": "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며",
+          "source": {
+            "label": "DART 종근당 · 투자규모와 시기의 확인 상태",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250228800892&dcmNo=10370824&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EA%B7%9C%EB%AA%A8%EC%99%80%20%EC%8B%9C%EA%B8%B0%20%EB%93%B1%20%EA%B5%AC%EC%B2%B4%EC%A0%81%EC%9D%B8%20%ED%88%AC%EC%9E%90%EA%B3%84%ED%9A%8D%EC%9D%80%20%EC%A0%95%ED%95%B4%EC%A7%84%20%EB%B0%94%20%EC%97%86%EC%9C%BC%EB%A9%B0",
+            "excerpt": "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며",
+            "sha256": "81f8ad4b1e8c1de8704ce36eeb4ce7043fddc66817bac6cf0bd4a9ab78711194",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "redisclosure",
+          "label": "재공시 예정일",
+          "value": "2025-03-27",
+          "source": {
+            "label": "DART 종근당 · 재공시 예정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250228800892&dcmNo=10370824&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9E%AC%EA%B3%B5%EC%8B%9C%EC%98%88%EC%A0%95%EC%9D%BC,2025%2D03%2D27",
+            "excerpt": "5. 재공시예정일 | 2025-03-27",
+            "sha256": "81f8ad4b1e8c1de8704ce36eeb4ce7043fddc66817bac6cf0bd4a9ab78711194",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250327801096",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 투자 해명 후속",
+      "relatedReceipts": [
+        "20250228800892"
+      ],
+      "publishedOn": "2025-03-27",
+      "rows": [
+        {
+          "key": "bidder",
+          "label": "우선협상대상자 선정",
+          "value": "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정",
+          "source": {
+            "label": "DART 종근당 · 우선협상대상자 선정",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250327801096&dcmNo=10466731&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%202%EC%9B%94%2020%EC%9D%BC%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%20%EA%B2%BD%EC%A0%9C%EC%9E%90%EC%9C%A0%EA%B5%AC%EC%97%AD%20%EB%B0%B0%EA%B3%A7%EC%A7%80%EA%B5%AC%20%EC%9A%B0%EC%84%A0%ED%98%91%EC%83%81%EB%8C%80%EC%83%81%EC%9E%90%EB%A1%9C%20%EC%84%A0%EC%A0%95",
+            "excerpt": "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정",
+            "sha256": "0b4476ba9558995d19e3c883a592e9343429b146a39221fc526a0a293bf8b590",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "uncertain",
+          "label": "투자규모와 시기의 확인 상태",
+          "value": "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며",
+          "source": {
+            "label": "DART 종근당 · 투자규모와 시기의 확인 상태",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250327801096&dcmNo=10466731&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%88%AC%EC%9E%90%EA%B7%9C%EB%AA%A8%EC%99%80%20%EC%8B%9C%EA%B8%B0%20%EB%93%B1%20%EA%B5%AC%EC%B2%B4%EC%A0%81%EC%9D%B8%20%ED%88%AC%EC%9E%90%EA%B3%84%ED%9A%8D%EC%9D%80%20%EC%A0%95%ED%95%B4%EC%A7%84%20%EB%B0%94%20%EC%97%86%EC%9C%BC%EB%A9%B0",
+            "excerpt": "투자규모와 시기 등 구체적인 투자계획은 정해진 바 없으며",
+            "sha256": "0b4476ba9558995d19e3c883a592e9343429b146a39221fc526a0a293bf8b590",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "redisclosure",
+          "label": "재공시 예정일",
+          "value": "2025-06-26",
+          "source": {
+            "label": "DART 종근당 · 재공시 예정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250327801096&dcmNo=10466731&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9E%AC%EA%B3%B5%EC%8B%9C%EC%98%88%EC%A0%95%EC%9D%BC,2025%2D06%2D26",
+            "excerpt": "5. 재공시예정일 | 2025-06-26",
+            "sha256": "0b4476ba9558995d19e3c883a592e9343429b146a39221fc526a0a293bf8b590",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250610800576",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 투자양해각서와 계약 예정",
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096"
+      ],
+      "publishedOn": "2025-06-10",
+      "rows": [
+        {
+          "key": "bidder",
+          "label": "우선협상대상자 선정",
+          "value": "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정",
+          "source": {
+            "label": "DART 종근당 · 우선협상대상자 선정",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250610800576&dcmNo=10679972&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%202%EC%9B%94%2020%EC%9D%BC%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%20%EA%B2%BD%EC%A0%9C%EC%9E%90%EC%9C%A0%EA%B5%AC%EC%97%AD%20%EB%B0%B0%EA%B3%A7%EC%A7%80%EA%B5%AC%20%EC%9A%B0%EC%84%A0%ED%98%91%EC%83%81%EB%8C%80%EC%83%81%EC%9E%90%EB%A1%9C%20%EC%84%A0%EC%A0%95",
+            "excerpt": "2025년 2월 20일 경기도 시흥시 경제자유구역 배곧지구 우선협상대상자로 선정",
+            "sha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "mouDate",
+          "label": "투자양해각서 체결일",
+          "value": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서 체결일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250610800576&dcmNo=10679972&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2010%EC%9D%BC%2C%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%EC%99%80%20%EC%A2%85%EA%B7%BC%EB%8B%B9%EC%9D%80",
+            "excerpt": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+            "sha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "scale",
+          "label": "투자양해각서의 전체 사업 규모",
+          "value": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서의 전체 사업 규모",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250610800576&dcmNo=10679972&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B4%9D%ED%88%AC%EC%9E%90%20%EA%B7%9C%EB%AA%A8%202%EC%A1%B0%202%EC%B2%9C%EC%96%B5%EC%9B%90",
+            "excerpt": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+            "sha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "landContractPlan",
+          "label": "토지매매계약 체결 예정",
+          "value": "2025년 6월 20일경 토지매매계약을 체결할 예정입니다.",
+          "source": {
+            "label": "DART 종근당 · 토지매매계약 체결 예정",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250610800576&dcmNo=10679972&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2020%EC%9D%BC%EA%B2%BD%20%ED%86%A0%EC%A7%80%EB%A7%A4%EB%A7%A4%EA%B3%84%EC%95%BD%EC%9D%84%20%EC%B2%B4%EA%B2%B0%ED%95%A0%20%EC%98%88%EC%A0%95%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "2025년 6월 20일경 토지매매계약을 체결할 예정입니다.",
+            "sha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "uncertain",
+          "label": "구체적 투자계획 확인 상태",
+          "value": "현재까지 구체적인 투자계획은 정해진 바 없습니다.",
+          "source": {
+            "label": "DART 종근당 · 구체적 투자계획 확인 상태",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250610800576&dcmNo=10679972&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%98%84%EC%9E%AC%EA%B9%8C%EC%A7%80%20%EA%B5%AC%EC%B2%B4%EC%A0%81%EC%9D%B8%20%ED%88%AC%EC%9E%90%EA%B3%84%ED%9A%8D%EC%9D%80%20%EC%A0%95%ED%95%B4%EC%A7%84%20%EB%B0%94%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+            "excerpt": "현재까지 구체적인 투자계획은 정해진 바 없습니다.",
+            "sha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "redisclosure",
+          "label": "재공시 예정일",
+          "value": "2025-12-09",
+          "source": {
+            "label": "DART 종근당 · 재공시 예정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250610800576&dcmNo=10679972&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9E%AC%EA%B3%B5%EC%8B%9C%EC%98%88%EC%A0%95%EC%9D%BC,2025%2D12%2D09",
+            "excerpt": "5. 재공시예정일 | 2025-12-09",
+            "sha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20250612800230",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 부지 취득 결정 후 해명",
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096",
+        "20250610800576",
+        "20250612800223"
+      ],
+      "publishedOn": "2025-06-12",
+      "rows": [
+        {
+          "key": "mouDate",
+          "label": "투자양해각서 체결일",
+          "value": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서 체결일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2010%EC%9D%BC%2C%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%EC%99%80%20%EC%A2%85%EA%B7%BC%EB%8B%B9%EC%9D%80",
+            "excerpt": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "scale",
+          "label": "투자양해각서의 전체 사업 규모",
+          "value": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서의 전체 사업 규모",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B4%9D%ED%88%AC%EC%9E%90%20%EA%B7%9C%EB%AA%A8%202%EC%A1%B0%202%EC%B2%9C%EC%96%B5%EC%9B%90",
+            "excerpt": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "landContractPlan",
+          "label": "토지매매계약 체결 예정",
+          "value": "2025년 6월 20일경 토지매매계약을 체결할 예정입니다.",
+          "source": {
+            "label": "DART 종근당 · 토지매매계약 체결 예정",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2020%EC%9D%BC%EA%B2%BD%20%ED%86%A0%EC%A7%80%EB%A7%A4%EB%A7%A4%EA%B3%84%EC%95%BD%EC%9D%84%20%EC%B2%B4%EA%B2%B0%ED%95%A0%20%EC%98%88%EC%A0%95%EC%9E%85%EB%8B%88%EB%8B%A4.",
+            "excerpt": "2025년 6월 20일경 토지매매계약을 체결할 예정입니다.",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "landDecision",
+          "label": "토지매입 이사회 결의",
+          "value": "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의",
+          "source": {
+            "label": "DART 종근당 · 토지매입 이사회 결의",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2012%EC%9D%BC%2C%20%EB%B0%94%EC%9D%B4%EC%98%A4%20%EB%B3%B5%ED%95%A9%EC%97%B0%EA%B5%AC%EA%B0%9C%EB%B0%9C%EB%8B%A8%EC%A7%80%20%EC%A1%B0%EC%84%B1%EC%9D%84%20%EC%9C%84%ED%95%9C%20%ED%86%A0%EC%A7%80%EB%A7%A4%EC%9E%85%20%EC%9D%B4%EC%82%AC%ED%9A%8C%20%EA%B2%B0%EC%9D%98",
+            "excerpt": "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "settlement",
+          "label": "잔금 지급의 당시 예정일",
+          "value": "2025년 8월 18일(잔금 예정일)",
+          "source": {
+            "label": "DART 종근당 · 잔금 지급의 당시 예정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%208%EC%9B%94%2018%EC%9D%BC%28%EC%9E%94%EA%B8%88%20%EC%98%88%EC%A0%95%EC%9D%BC%29",
+            "excerpt": "2025년 8월 18일(잔금 예정일)",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "uncertain",
+          "label": "구체적 투자계획 확인 상태",
+          "value": "현재까지 구체적인 투자계획은 정해진 바 없습니다.",
+          "source": {
+            "label": "DART 종근당 · 구체적 투자계획 확인 상태",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%98%84%EC%9E%AC%EA%B9%8C%EC%A7%80%20%EA%B5%AC%EC%B2%B4%EC%A0%81%EC%9D%B8%20%ED%88%AC%EC%9E%90%EA%B3%84%ED%9A%8D%EC%9D%80%20%EC%A0%95%ED%95%B4%EC%A7%84%20%EB%B0%94%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+            "excerpt": "현재까지 구체적인 투자계획은 정해진 바 없습니다.",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "redisclosure",
+          "label": "재공시 예정일",
+          "value": "2025-12-11",
+          "source": {
+            "label": "DART 종근당 · 재공시 예정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9E%AC%EA%B3%B5%EC%8B%9C%EC%98%88%EC%A0%95%EC%9D%BC,2025%2D12%2D11",
+            "excerpt": "5. 재공시예정일 | 2025-12-11",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "land",
+          "label": "해명 공시의 부지 취득가액과 자산 비율",
+          "value": "취득가액 : 94,885백만(자산총액 대비 6.50%)",
+          "source": {
+            "label": "DART 종근당 · 해명 공시의 부지 취득가액과 자산 비율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250612800230&dcmNo=10683147&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B7%A8%EB%93%9D%EA%B0%80%EC%95%A1%20%3A%2094%2C885%EB%B0%B1%EB%A7%8C%28%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%20%EB%8C%80%EB%B9%84%206.50%25%29",
+            "excerpt": "취득가액 : 94,885백만(자산총액 대비 6.50%)",
+            "sha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20251211800186",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "investment_rumor",
+      "title": "시흥 배곧 부지 계약 체결 후 해명",
+      "relatedReceipts": [
+        "20250228800892",
+        "20250327801096",
+        "20250610800576",
+        "20250612800230",
+        "20250612800223"
+      ],
+      "publishedOn": "2025-12-11",
+      "rows": [
+        {
+          "key": "mouDate",
+          "label": "투자양해각서 체결일",
+          "value": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서 체결일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2010%EC%9D%BC%2C%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%EC%99%80%20%EC%A2%85%EA%B7%BC%EB%8B%B9%EC%9D%80",
+            "excerpt": "2025년 6월 10일, 경기도 시흥시와 종근당은 · 투자양해각서를 체결하였으며",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "scale",
+          "label": "투자양해각서의 전체 사업 규모",
+          "value": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+          "source": {
+            "label": "DART 종근당 · 투자양해각서의 전체 사업 규모",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B4%9D%ED%88%AC%EC%9E%90%20%EA%B7%9C%EB%AA%A8%202%EC%A1%B0%202%EC%B2%9C%EC%96%B5%EC%9B%90",
+            "excerpt": "총투자 규모 2조 2천억원 · 토지매입액과 시설투자, 연구개발비, 인건비를 포함한 운영비 일체",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "landContract",
+          "label": "토지매매계약 체결 확인",
+          "value": "2025년 6월 20일 토지매매계약을 체결하였습니다.",
+          "source": {
+            "label": "DART 종근당 · 토지매매계약 체결 확인",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2020%EC%9D%BC%20%ED%86%A0%EC%A7%80%EB%A7%A4%EB%A7%A4%EA%B3%84%EC%95%BD%EC%9D%84%20%EC%B2%B4%EA%B2%B0%ED%95%98%EC%98%80%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+            "excerpt": "2025년 6월 20일 토지매매계약을 체결하였습니다.",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "landDecision",
+          "label": "토지매입 이사회 결의",
+          "value": "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의",
+          "source": {
+            "label": "DART 종근당 · 토지매입 이사회 결의",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%206%EC%9B%94%2012%EC%9D%BC%2C%20%EB%B0%94%EC%9D%B4%EC%98%A4%20%EB%B3%B5%ED%95%A9%EC%97%B0%EA%B5%AC%EA%B0%9C%EB%B0%9C%EB%8B%A8%EC%A7%80%20%EC%A1%B0%EC%84%B1%EC%9D%84%20%EC%9C%84%ED%95%9C%20%ED%86%A0%EC%A7%80%EB%A7%A4%EC%9E%85%20%EC%9D%B4%EC%82%AC%ED%9A%8C%20%EA%B2%B0%EC%9D%98",
+            "excerpt": "2025년 6월 12일, 바이오 복합연구개발단지 조성을 위한 토지매입 이사회 결의",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "settlement",
+          "label": "후속 공시에서 표기한 잔금일",
+          "value": "2025년 8월 18일(잔금일)",
+          "source": {
+            "label": "DART 종근당 · 후속 공시에서 표기한 잔금일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2025%EB%85%84%208%EC%9B%94%2018%EC%9D%BC%28%EC%9E%94%EA%B8%88%EC%9D%BC%29",
+            "excerpt": "2025년 8월 18일(잔금일)",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "uncertain",
+          "label": "구체적 투자계획 확인 상태",
+          "value": "현재까지 구체적인 투자계획은 정해진 바 없습니다.",
+          "source": {
+            "label": "DART 종근당 · 구체적 투자계획 확인 상태",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%98%84%EC%9E%AC%EA%B9%8C%EC%A7%80%20%EA%B5%AC%EC%B2%B4%EC%A0%81%EC%9D%B8%20%ED%88%AC%EC%9E%90%EA%B3%84%ED%9A%8D%EC%9D%80%20%EC%A0%95%ED%95%B4%EC%A7%84%20%EB%B0%94%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+            "excerpt": "현재까지 구체적인 투자계획은 정해진 바 없습니다.",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "redisclosure",
+          "label": "재공시 예정일",
+          "value": "2026-06-10",
+          "source": {
+            "label": "DART 종근당 · 재공시 예정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9E%AC%EA%B3%B5%EC%8B%9C%EC%98%88%EC%A0%95%EC%9D%BC,2026%2D06%2D10",
+            "excerpt": "5. 재공시예정일 | 2026-06-10",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "land",
+          "label": "해명 공시의 부지 취득가액과 자산 비율",
+          "value": "취득가액 : 94,885백만(자산총액 대비 6.50%)",
+          "source": {
+            "label": "DART 종근당 · 해명 공시의 부지 취득가액과 자산 비율",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800186&dcmNo=10918456&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%B7%A8%EB%93%9D%EA%B0%80%EC%95%A1%20%3A%2094%2C885%EB%B0%B1%EB%A7%8C%28%EC%9E%90%EC%82%B0%EC%B4%9D%EC%95%A1%20%EB%8C%80%EB%B9%84%206.50%25%29",
+            "excerpt": "취득가액 : 94,885백만(자산총액 대비 6.50%)",
+            "sha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
           }
         }
       ]

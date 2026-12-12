@@ -274,6 +274,125 @@
         "totalAssets": "/html/body/div/div/table/tbody/tr[10]",
         "largeIssuer": "/html/body/div/div/table/tbody/tr[8]"
       }
+    },
+    {
+      "dartReceipt": "20260610800422",
+      "company": "ckd",
+      "dartSha256": "53c6e8c6f22a43d59ac2b80e84ba001dcb44e47924578010d2f393707684a4c7",
+      "kindReceipt": "20260610000422",
+      "stockCode": "185750",
+      "publishedOn": "2026-06-10",
+      "kindPublishedAt": "15:03",
+      "kindTitle": "풍문 또는 보도에 대한 해명(미확정)",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/06/10/000422/20260527000736/91961.htm",
+      "kindSha256": "b832b218fe0fb68f8334cd3ebd4e85305551fa2e290809a1a6f74ad620c894ba",
+      "fields": {
+        "scale": "/html/body/div/div/table/tbody/tr[5]",
+        "land": "/html/body/div/div/table/tbody/tr[5]",
+        "redisclosure": "/html/body/div/div/table/tbody/tr[6]",
+        "uncertain": "/html/body/div/div/table/tbody/tr[5]",
+        "mouDate": "/html/body/div/div/table/tbody/tr[5]",
+        "landContract": "/html/body/div/div/table/tbody/tr[5]",
+        "settlement": "/html/body/div/div/table/tbody/tr[5]"
+      }
+    },
+    {
+      "dartReceipt": "20250228800892",
+      "company": "ckd",
+      "dartSha256": "81f8ad4b1e8c1de8704ce36eeb4ce7043fddc66817bac6cf0bd4a9ab78711194",
+      "kindReceipt": "20250228000892",
+      "stockCode": "185750",
+      "publishedOn": "2025-02-28",
+      "kindPublishedAt": "15:46",
+      "kindTitle": "풍문 또는 보도에 대한 해명(미확정)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/02/28/000892/20250228000660/91961.htm",
+      "kindSha256": "f9581a8257cac47fcf3291a47719f2fa63668c4f2163d86414725de345cc93d1",
+      "fields": {
+        "bidder": "/html/body/div/div/table/tbody/tr[5]",
+        "uncertain": "/html/body/div/div/table/tbody/tr[5]",
+        "redisclosure": "/html/body/div/div/table/tbody/tr[6]"
+      }
+    },
+    {
+      "dartReceipt": "20250327801096",
+      "company": "ckd",
+      "dartSha256": "0b4476ba9558995d19e3c883a592e9343429b146a39221fc526a0a293bf8b590",
+      "kindReceipt": "20250327001096",
+      "stockCode": "185750",
+      "publishedOn": "2025-03-27",
+      "kindPublishedAt": "15:43",
+      "kindTitle": "풍문 또는 보도에 대한 해명(미확정)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/03/27/001096/20250325000234/91961.htm",
+      "kindSha256": "922590b60da74d6de5145499f9a9b23a598f7abecf87240d86f8a46f10d7951c",
+      "fields": {
+        "bidder": "/html/body/div/div/table/tbody/tr[5]",
+        "uncertain": "/html/body/div/div/table/tbody/tr[5]",
+        "redisclosure": "/html/body/div/div/table/tbody/tr[6]"
+      }
+    },
+    {
+      "dartReceipt": "20250610800576",
+      "company": "ckd",
+      "dartSha256": "34db798224a86a9699591790115244c4c2bd04af0d3afc150f11a2c8edc74ecf",
+      "kindReceipt": "20250610000576",
+      "stockCode": "185750",
+      "publishedOn": "2025-06-10",
+      "kindPublishedAt": "19:20",
+      "kindTitle": "풍문 또는 보도에 대한 해명(미확정)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/06/10/000576/20250610001540/91961.htm",
+      "kindSha256": "7c968ab01d87c11affbbc0c673e7553869c24fe9ddb8f9be123ff597ae12bade",
+      "fields": {
+        "bidder": "/html/body/div/div/table/tbody/tr[5]",
+        "mouDate": "/html/body/div/div/table/tbody/tr[5]",
+        "scale": "/html/body/div/div/table/tbody/tr[5]",
+        "landContractPlan": "/html/body/div/div/table/tbody/tr[5]",
+        "uncertain": "/html/body/div/div/table/tbody/tr[5]",
+        "redisclosure": "/html/body/div/div/table/tbody/tr[6]"
+      }
+    },
+    {
+      "dartReceipt": "20250612800230",
+      "company": "ckd",
+      "dartSha256": "c23aea1abfa20b3fd64550e40bc447ef5301cc186c7feb8afb7906a78c897476",
+      "kindReceipt": "20250612000230",
+      "stockCode": "185750",
+      "publishedOn": "2025-06-12",
+      "kindPublishedAt": "15:04",
+      "kindTitle": "풍문 또는 보도에 대한 해명(미확정)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/06/12/000230/20250612000688/91961.htm",
+      "kindSha256": "462bfd3e80ccee85fe269d88dab447a24d291fe02a36546ace716f47319836fa",
+      "fields": {
+        "mouDate": "/html/body/div/div/table/tbody/tr[5]",
+        "scale": "/html/body/div/div/table/tbody/tr[5]",
+        "landContractPlan": "/html/body/div/div/table/tbody/tr[5]",
+        "landDecision": "/html/body/div/div/table/tbody/tr[5]",
+        "settlement": "/html/body/div/div/table/tbody/tr[5]",
+        "uncertain": "/html/body/div/div/table/tbody/tr[5]",
+        "redisclosure": "/html/body/div/div/table/tbody/tr[6]",
+        "land": "/html/body/div/div/table/tbody/tr[5]"
+      }
+    },
+    {
+      "dartReceipt": "20251211800186",
+      "company": "ckd",
+      "dartSha256": "c8483999ff814e235b22b7434bc8b71e68fac3448068fd3125a37762a6f7b133",
+      "kindReceipt": "20251211000186",
+      "stockCode": "185750",
+      "publishedOn": "2025-12-11",
+      "kindPublishedAt": "13:22",
+      "kindTitle": "풍문 또는 보도에 대한 해명(미확정)",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/12/11/000186/20251210000440/91961.htm",
+      "kindSha256": "7ddfd6cd0c102a226b69d4e099766c02445cf81f3013093ce43ee947952ab20f",
+      "fields": {
+        "mouDate": "/html/body/div/div/table/tbody/tr[5]",
+        "scale": "/html/body/div/div/table/tbody/tr[5]",
+        "landContract": "/html/body/div/div/table/tbody/tr[5]",
+        "landDecision": "/html/body/div/div/table/tbody/tr[5]",
+        "settlement": "/html/body/div/div/table/tbody/tr[5]",
+        "uncertain": "/html/body/div/div/table/tbody/tr[5]",
+        "redisclosure": "/html/body/div/div/table/tbody/tr[6]",
+        "land": "/html/body/div/div/table/tbody/tr[5]"
+      }
     }
   ]
 }
