@@ -248,7 +248,12 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         if (not title.startswith(company + "/") or not filing["titleIncludes"] or
                 not all(canonical(term) in canonical(title) for term in filing["titleIncludes"])):
             raise ValueError(f"event_filing_title_mismatch: {receipt}")
-        lineage = {viewer_url(node): node.get("text", "") for node in nodes(decode(main)) if node["rcpNo"] == receipt}
+        filing_nodes = [node for node in nodes(decode(main)) if node["rcpNo"] == receipt]
+        if filing.get("edition"):
+            amended = any(re.sub(r"\s+", "", node.get("text", "")) == "정정신고(보고)" for node in filing_nodes)
+            if filing["edition"] != ("amended" if amended else "original"):
+                raise ValueError(f"event_filing_edition_mismatch: {receipt}")
+        lineage = {viewer_url(node): node.get("text", "") for node in filing_nodes}
         lineage.update((url, lineage.get(url, "")) for url in content_sources(decode(main), receipt, ""))
         rows = []
         seen_fields = set()

@@ -11,6 +11,7 @@ import { DividendVersionTable } from "./DividendVersionTable";
 import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import {collectedRevisionQuery, revisionReviewHref} from "./revision-review";
+import {isPublicEventAmendment} from "./public-event-query.mjs";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -444,7 +445,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
             verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
-            onClick={() => onSelectReceipt(row.receipt)}>{row.publishedOn} · {row.receipt}</button>)}
+            onClick={() => onSelectReceipt(row.receipt)}>{row.title && `${row.title} · `}{row.publishedOn} · {row.receipt}</button>)}
         </div>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
@@ -459,7 +460,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         <CorrectionComparisonTable filing={selected[0]} showLater={asksForLaterCorrectionEvidence(scope.cutoff.text)}/>}
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
-        !scope.externalCompanies.length && scope.receipts.length === 1 && /정정|누락|첨부/u.test(question) &&
+        !scope.externalCompanies.length && scope.receipts.length === 1 &&
+        (/정정|누락|첨부/u.test(question) || scope.publicEvent && isPublicEventAmendment(scope.receipts[0])) &&
         <p className="chat-note"><a href={revisionReviewHref({receipt: scope.receipts[0],
           ...(dated && {asOf: cutoff.date}), ...(scope.companies.length === 1 && {company: scope.companies[0]})})}>
           접수 {scope.receipts[0]}의 정정 원문과 검토 기록 열기</a></p>}

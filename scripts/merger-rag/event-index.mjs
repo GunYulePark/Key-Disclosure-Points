@@ -62,11 +62,11 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const {state,filings,basisMismatches = [],supplementary = []} = eventFilingScope(lookup,companies,scope.receipts,asOf);
     if (state === 'no_evidence') return {...summary,state};
     if (state === 'no_verified_fact') return {...summary,state,unavailable:['statement_basis']};
-    if (state === 'ambiguous_period') return {...summary,state,
+    if (state === 'ambiguous_period' || state === 'choose_revision') return {...summary,state,
       choices:filings.map(filing => ({receipt:filing.receipt,publishedOn:filing.publishedOn,company:disclosureCompanyNames[filing.issuer]}))};
     const additional = supplementary.map(({filing,row}) => filing.receipt + ':' + row.key);
     const eligible = [...filings.flatMap(filing => {
-      const basis = lookup.annualMode ? annualComparisonBasis(lookup,filing.issuer,filings) : undefined;
+      const basis = lookup.annualMode ? annualComparisonBasis(lookup,filing.issuer,filings.filter(row => row.periodEnd === filing.periodEnd)) : undefined;
       const disallowed = basis === '연결' ? 'separate' : basis === '별도' ? 'consolidated' : '';
       return filing.rows.filter(row => !disallowed || !row.key.startsWith(disallowed)).map(row => filing.receipt + ':' + row.key);
     }),...additional];

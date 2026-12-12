@@ -1376,6 +1376,159 @@
           "auditedFinancialTable": "separate"
         }
       ]
+    },
+    {
+      "receipt": "20250314801056",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "titleIncludes": [
+        "감사보고서제출"
+      ],
+      "periodEnd": "2024-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250314801056&dcmNo=10408225&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "580af7ad76f0168facef74af76844b2e5f6379040ef48bff15d027c8f66e7379",
+          "auditedFinancialTable": "notice"
+        }
+      ]
+    },
+    {
+      "receipt": "20250318800944",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "titleIncludes": [
+        "감사보고서제출"
+      ],
+      "periodEnd": "2024-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318800944&dcmNo=10421438&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "543e9db951231575f9d47947d35666a51cb45c6c8d63d57f07eb9bea54f49ddf",
+          "auditedFinancialTable": "notice"
+        }
+      ]
+    },
+    {
+      "receipt": "20250318800646",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "role": "audit",
+      "title": "감사보고서제출",
+      "titleIncludes": [
+        "감사보고서제출"
+      ],
+      "periodEnd": "2024-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318800646&dcmNo=10419712&eleId=0&offset=0&length=0&dtd=HTML",
+          "sha256": "87e928203f8e63ee4f2d4dce78e9f58a2150ab345752dc2e4cb83e8b5cb09e1f",
+          "auditedFinancialTable": "notice"
+        }
+      ]
+    },
+    {
+      "receipt": "20250318001450",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "role": "business",
+      "edition": "original",
+      "title": "사업보고서",
+      "titleIncludes": [
+        "사업보고서"
+      ],
+      "periodEnd": "2024-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=19&offset=395021&length=256047&dtd=dart4.xsd",
+          "sha256": "2fa1d3737e77c9eca256ede330d8e2b52b907bd872b53eeb6e4d063e246816f1",
+          "auditedFinancialTable": "consolidated"
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=61&offset=1703916&length=222820&dtd=dart4.xsd",
+          "sha256": "70f6e665e529b6a024b3b7bdfa2f3bd806cff3037bd96b96c14902c739da1275",
+          "auditedFinancialTable": "separate"
+        }
+      ]
+    },
+    {
+      "receipt": "20250325000403",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "role": "business",
+      "edition": "amended",
+      "title": "[기재정정]사업보고서",
+      "titleIncludes": [
+        "사업보고서",
+        "2025.03.25"
+      ],
+      "periodEnd": "2024-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=21&offset=400740&length=258202&dtd=dart4.xsd",
+          "sha256": "212ff516282faa8f5a81b56dfcf8fe58db956624c8b41ffd0d18702f4176df34",
+          "auditedFinancialTable": "consolidated"
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=62&offset=1714765&length=228525&dtd=dart4.xsd",
+          "sha256": "8ca59283922f87971705beaa8b10a5a96ca16ff5dfc4666c0d4008365b76acde",
+          "auditedFinancialTable": "separate"
+        }
+      ]
+    },
+    {
+      "receipt": "20250318001235",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "role": "business",
+      "edition": "original",
+      "title": "사업보고서",
+      "titleIncludes": [
+        "사업보고서"
+      ],
+      "periodEnd": "2024-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001235&dcmNo=10424335&eleId=19&offset=994099&length=377782&dtd=dart4.xsd",
+          "sha256": "487ef0db40078f5c9f289d2912e085c13bac3ca9242ae56192c04d42e53a5ea8",
+          "auditedFinancialTable": "consolidated"
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001235&dcmNo=10424335&eleId=26&offset=1869207&length=194870&dtd=dart4.xsd",
+          "sha256": "42c97d937dc3f3908c4af7d9ea8412343bf22e3017e7116e9046cb15b10320e3",
+          "auditedFinancialTable": "separate"
+        }
+      ]
+    },
+    {
+      "receipt": "20250318001404",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "role": "business",
+      "edition": "original",
+      "title": "사업보고서",
+      "titleIncludes": [
+        "사업보고서"
+      ],
+      "periodEnd": "2024-12-31",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001404&dcmNo=10425574&eleId=21&offset=302177&length=147235&dtd=dart4.xsd",
+          "sha256": "ff828836af6275196766005ace9675aec64b7fe9b3386a35f1f33b6bc74e472e",
+          "auditedFinancialTable": "separate"
+        }
+      ]
     }
   ]
 }

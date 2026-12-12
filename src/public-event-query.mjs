@@ -24,6 +24,7 @@ export const publicEventTopics = {
 };
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
+export const isPublicEventAmendment = receipt => byReceipt.get(receipt)?.edition === 'amended';
 const quarterEnds = {'1분기':'03-31','2분기':'06-30','3분기':'09-30','4분기':'12-31',
   '반기':'06-30','상반기':'06-30','사업보고서':'12-31','연간':'12-31','결산':'12-31'};
 const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/영업\s*이익/u],
@@ -44,8 +45,8 @@ function annualLookupMode(text, exact) {
   }
   if (exact.length && !compare) return;
   if (compare) return business ? 'compare_business' : 'compare';
-  if (!/결산|회계\s*연도|20\d{2}\s*년/u.test(text)) return;
   if (business && !/분기|반기|상반기|하반기/u.test(text)) return 'business';
+  if (!/결산|회계\s*연도|20\d{2}\s*년/u.test(text)) return;
   if (/감사\s*보고서/u.test(text) && !/손익\s*구조/u.test(text)) return 'audit';
 }
 
@@ -153,6 +154,34 @@ function annualFilingIssuer(filing, text, companies, hasReceipt) {
   return !subjects.length || subjects.includes(filing.subject);
 }
 
+function annualVersions(candidates, lookup, receipts, years, periods) {
+  const {text} = lookup;
+  if (receipts.length) return applyStatementBasis(candidates,lookup);
+  const latest = /최신|가장\s*최근|마지막\s*판본/u.test(text);
+  let filings = candidates;
+  const periodsFound = new Set(filings.map(filing => filing.periodEnd));
+  if (periodsFound.size > 1 && years.length < 2 && periods.length < 2) {
+    if (!latest) return {state:'ambiguous_period',filings};
+    filings = filings.filter(filing => !candidates.some(other => other.issuer === filing.issuer &&
+      other.subject === filing.subject && other.periodEnd > filing.periodEnd));
+  }
+  const initial = /최초\s*본|최초\s*(?:제출|공시)|정정\s*전/u.test(text);
+  const amended = /정정\s*본|정정된\s*사업\s*보고서|기재\s*정정/u.test(text);
+  if (initial !== amended) filings = filings.filter(filing => filing.role !== 'business' ||
+    (initial ? filing.edition !== 'amended' : filing.edition === 'amended'));
+  if (!filings.length) return {state:'no_evidence',filings};
+  if (!(initial && amended && /비교|각각|나란히/u.test(text))) {
+    const businesses = filings.filter(filing => filing.role === 'business');
+    const sameReport = (a,b) => a.issuer === b.issuer && a.periodEnd === b.periodEnd;
+    if (latest) filings = filings.filter(filing => filing.role !== 'business' || !businesses.some(other =>
+      sameReport(filing,other) && other.publishedOn > filing.publishedOn));
+    const versions = filings.filter(filing => filing.role === 'business');
+    const choices = versions.filter(filing => versions.some(other => other !== filing && sameReport(filing,other)));
+    if (choices.length) return {state:'choose_revision',filings:choices};
+  }
+  return applyStatementBasis(filings,lookup);
+}
+
 export function eventFilingScope(lookup, companies, receipts, asOf) {
   const {text, topic, publicationDates} = lookup;
   const scope = disclosureQueryScope(text);
@@ -178,14 +207,14 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     if (!issuerMatches) return false;
     if (annual && !receipts.length && !(annualRoles[lookup.annualMode] ?? ['notice']).includes(filing.role ?? 'notice')) return false;
     const date = filing.periodEnd ?? filing.publishedOn;
-    if (years.length === 1 && !date.startsWith(years[0] + '-')) return false;
+    if (years.length && !years.some(year => date.startsWith(year + '-'))) return false;
     if (!quarterly && !annual) return !scope.periodEnds.length;
     const issuerPeriod = scope.issuerPeriods?.[disclosureCompanyNames[filing.issuer]];
     return issuerPeriod ? date === issuerPeriod : scope.periodEnds.length ? scope.periodEnds.includes(date) :
       !periods.length || periods.includes(date.slice(5));
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
-  if (annual) return applyStatementBasis(candidates,lookup);
+  if (annual) return annualVersions(candidates,lookup,receipts,years,scope.periodEnds);
   if (!quarterly) return {state:'evidence',filings:candidates};
   if (receipts.length) return applyStatementBasis(candidates,lookup);
   if (/최신|가장\s*최근/u.test(text) && !scope.periodEnds.length && !periods.length) {

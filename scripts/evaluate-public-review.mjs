@@ -22,10 +22,11 @@ async function readLocal(path) {
 }
 
 function validTarget(tuple) {
-  return Array.isArray(tuple) && tuple.length >= 2 && tuple.length <= 4 &&
+  return Array.isArray(tuple) && tuple.length >= 2 && tuple.length <= 5 &&
     receiptNumber.test(tuple[0]) && typeof tuple[1] === 'string' &&
     (tuple[2] == null || typeof tuple[2] === 'string') &&
-    (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/'));
+    (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/')) &&
+    (tuple[4] == null || typeof tuple[4] === 'string' && dartRow(tuple[4],tuple[0]));
 }
 
 function validateSuite({schemaVersion, cases}) {
@@ -62,13 +63,13 @@ function dartRow(url, receipt) {
   }
 }
 
-function verifiedPassageRow(passage, [receipt, field, role, xpath]) {
+function verifiedPassageRow(passage, [receipt, field, role, xpath, expectedUrl]) {
   if (passage.receipt !== receipt || role && (passage.filingRole ?? passage.role) !== role) return false;
   const rows = Array.isArray(passage.verifiedRows) ? passage.verifiedRows.filter(row => row.field === field)
     : [passage.verifiedRows?.[field]].filter(Boolean).map(row => ({
       ...row, url: row.anchor && passage.url + '#:~:text=' + encodeURIComponent(row.anchor),
     }));
-  return rows.some(row => (!xpath || row.xpath === xpath) &&
+  return rows.some(row => (!xpath || row.xpath === xpath) && (!expectedUrl || row.url === expectedUrl) &&
     passage.locations.some(location => location.xpath === row.xpath) && dartRow(row.url, receipt));
 }
 

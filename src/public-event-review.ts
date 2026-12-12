@@ -72,8 +72,12 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   const {state, filings, requestedBasis, basisMismatches = [], supplementary = []} = selection;
   if (state === "no_evidence") return {title:"미확인 · 지정 범위의 원문",details:[{label:"제출회사·접수·조회일",
     text:"이 범위에서 요청한 항목을 확인할 수 있는 공시 원문 행이 없습니다."}]};
-  if (state === "ambiguous_period") return {title:"보고기간 확인 · 분기 영업 잠정실적",details:[
-    {label:"조회할 보고기간",text:"질문에 연도와 분기 또는 접수번호를 넣어 주세요."},
+  if (state === "choose_revision") return {title:"조회할 사업보고서 선택",details:[
+    {label:"사업보고서 접수",text:"공개일과 접수번호를 확인해 선택해 주세요."}],
+    receiptChoices:filings.map(({receipt,publishedOn,title}) => ({receipt,publishedOn,title}))};
+  if (state === "ambiguous_period") return {title:`보고기간 확인 · ${publicEventTopics[lookup.topic].title}`,details:[
+    {label:"조회할 보고기간",text:lookup.topic === "annual_result_change" ? "질문에 결산 연도 또는 접수번호를 넣어 주세요."
+      : "질문에 연도와 분기 또는 접수번호를 넣어 주세요."},
     ...filings.map(filing => ({label:`${disclosureCompanyNames[filing.issuer as ChatCompany]} · ${filing.periodEnd}`,
       text:`${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`}))]};
   if (lookup.annualMode) return annualAuditDetails(lookup, selection, companies, receipts, asOf);

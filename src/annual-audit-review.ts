@@ -32,10 +32,15 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
   const compare = lookup.annualMode === "compare" || lookup.annualMode === "compare_business";
   const rows: ChatDetail[] = [];
   const measures = annualIncomeMeasures(lookup.text);
-  const selectedIssuers = [...new Set([...companies,...filings.map(filing => filing.issuer),...basisMismatches.map(filing => filing.issuer)])];
-  for (const issuer of selectedIssuers) {
-    const found = filings.filter(filing => filing.issuer === issuer);
-    const excluded = basisMismatches.filter(filing => filing.issuer === issuer);
+  const checked = [...filings,...basisMismatches];
+  const selectedIssuers = [...new Set([...companies,...checked.map(filing => filing.issuer)])];
+  const scopes = selectedIssuers.flatMap(issuer => {
+    const periods = [...new Set(checked.filter(filing => filing.issuer === issuer).map(filing => filing.periodEnd))];
+    return (periods.length ? periods : [undefined]).map(period => ({issuer,period}));
+  });
+  for (const {issuer,period} of scopes) {
+    const found = filings.filter(filing => filing.issuer === issuer && filing.periodEnd === period);
+    const excluded = basisMismatches.filter(filing => filing.issuer === issuer && filing.periodEnd === period);
     if (!found.length && !excluded.length) {
       rows.push({label:`${companyName(issuer)}의 원문`,text:"지정 범위에서 제출본의 근거는 미확인입니다."});
       continue;
@@ -45,7 +50,8 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
     if (!compare) {
       for (const filing of found) {
         const role = filing.role === "business" ? "business" : "audit";
-        rows.push({label:`${companyName(issuer)} · ${editions[role]}`,text:`${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`});
+        rows.push({label:`${companyName(issuer)} · ${editions[role]}`,text:`${filing.periodEnd?.slice(0,4)}년 결산 · ${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}` +
+          (filing.edition === "amended" ? " · 기재정정" : filing.edition === "original" ? " · 최초 제출" : "")});
         rows.push(...eventAnswerRows(filing,lookup).map(row => formatAmount(issuer,filing,row)));
       }
       if (excluded.length) rows.push({label:`${companyName(issuer)} · 재무제표 범위`,text:`요청한 ${requestedBasis} 수치는 미확인입니다.`});
@@ -54,14 +60,14 @@ export function annualAuditDetails(lookup: Lookup, selection: Selection, compani
     const business = found.find(filing => filing.role === "business");
     const audited = found.find(filing => filing.role === "audit");
     const notice = found.find(filing => !filing.role);
-    const supplemental = supplementary.find(match => match.filing.issuer === issuer);
+    const supplemental = supplementary.find(match => match.filing.issuer === issuer && match.filing.periodEnd === period);
     for (const measure of measures) {
       const auditedKey = financialScope + measure[0].toUpperCase() + measure.slice(1);
       const preFiling = notice ?? (measure === "sales" ? supplemental?.filing : undefined);
       const pre = sourceRow(notice, measure) ?? (measure === "sales" ? supplemental?.row : undefined);
       const post = basis ? sourceRow(audited,auditedKey) : undefined;
       const published = basis ? sourceRow(business,auditedKey) : undefined;
-      const label = `${companyName(issuer)} · ${basis ?? "재무제표 범위 미확인"} ${measureLabels[measure]}`;
+      const label = `${companyName(issuer)} · ${period?.slice(0,4)}년 결산 ${basis ?? "재무제표 범위 미확인"} ${measureLabels[measure]}`;
       if (pre && preFiling) rows.push(formatAmount(issuer,preFiling,pre));
       else rows.push({label,text:`감사 전 ${basis ? basis + " " : ""}${measureLabels[measure]}은 미확인입니다.`});
       if (audited && post) rows.push(formatAmount(issuer,audited,post));

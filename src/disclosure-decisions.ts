@@ -32,7 +32,7 @@ export type DisclosureDecision = {
   details: ChatDetail[];
   evidenceIds: string[];
   ruleSources?: ChatSource[];
-  receiptChoices?: {receipt: string; publishedOn: string}[];
+  receiptChoices?: {receipt: string; publishedOn: string; title?: string}[];
   treasuryComparison?: TreasuryComparison;
   level: "priority" | "review";
 };

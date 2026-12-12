@@ -7,6 +7,7 @@ type Lookup = {topic:Topic; text:string; annualMode?:'audit' | 'business' | 'com
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
+export function isPublicEventAmendment(receipt:string): boolean;
 export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
 export function annualIncomeMeasures(text:string): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
@@ -14,5 +15,5 @@ export function requestedStatementBasis(text:string): '별도' | '연결' | unde
 export function eventStatementBasis(filing?:Filing): '별도' | '연결' | undefined;
 export function annualComparisonBasis(lookup:Lookup, issuer:string, filings:Filing[]): '별도' | '연결' | undefined;
 export function eventFilingScope(lookup:Lookup, companies:string[], receipts:string[], asOf:string):
-  {state:'evidence' | 'no_evidence' | 'no_verified_fact' | 'ambiguous_period'; filings:Filing[];
+  {state:'evidence' | 'no_evidence' | 'no_verified_fact' | 'ambiguous_period' | 'choose_revision'; filings:Filing[];
     requestedBasis?:'별도' | '연결'; basisMismatches?:Filing[]; supplementary?:{filing:Filing; row:Filing['rows'][number]}[]};
