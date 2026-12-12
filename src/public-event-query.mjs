@@ -1,0 +1,100 @@
+import catalog from './public-disclosure-events.json' with {type:'json'};
+import {disclosureCompanyNames, disclosureQueryScope, kyongboReportingIssuer} from './disclosure-query-base.mjs';
+import {matchesRevisionPublication, revisionPublicationScope} from './revision-query-base.mjs';
+
+export const publicEventTopics = {
+  investment_rumor: {title:'시흥 배곧 투자 해명', match:/풍문|보도.{0,10}해명/u,
+    context:/시흥|배곧/u, fields:['scale','land','redisclosure','uncertain']},
+  facility_investment: {title:'시흥 배곧 신규시설투자', match:/투자|시설/u,
+    context:/시흥|배곧/u, fields:['reporter','project','amount','start','end','caveat']},
+  regulatory_milestone: {title:'CKD-339 공시의 신청·승인 단계', match:/ckd\s*-?\s*339/iu,
+    context:/신청|승인|품목허가|사실확인/u, fields:['reporter','milestone','applicationDate','approvalDate','confirmDate','confirmationWording']},
+  contract_termination: {title:'판매·공급계약 해지', match:/계약.{0,14}해지|해지.{0,12}계약/u,
+    context:/판매|공급|원료|해지금액|해지액|계약액|상대방/u, fields:['reporter','party','amount','reason','noticeDate','calculation']},
+  debt_offering: {title:'회사채 발행조건과 발행실적', match:/회사채|채무증권|증권발행실적|무보증\s*사채/u,
+    context:/이자율|금리|발행|납입|상장/u, fields:['amount41','amount42','coupon41','coupon42','issued41','issued42','payment41','payment42','listed']},
+  value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
+    context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
+  director_change: {title:'독립·사외이사 선임 신고', match:/사외이사|독립이사/u,
+    context:/신규|재선임|선임|변경|임기|총수|비율|비중|구성/u, fields:['appointment','totalBefore','outsideBefore','ratioBefore','totalAfter','outsideAfter','ratioAfter']},
+  provisional_results: {title:'분기 영업 잠정실적', match:/잠정\s*실적|영업\s*\(?잠정|공정공시/u,
+    context:/영업이익|매출|순이익|실적|증감률/u, fields:['unit','warning']},
+};
+
+const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
+const quarterEnds = {'1분기':'03-31','2분기':'06-30','3분기':'09-30','4분기':'12-31',
+  '반기':'06-30','상반기':'06-30','사업보고서':'12-31','연간':'12-31','결산':'12-31'};
+
+export function publicEventLookup(text, receipts) {
+  const named = Object.keys(publicEventTopics).find(topic => {
+    const {match, context} = publicEventTopics[topic];
+    return match.test(text) && context.test(text);
+  });
+  const exact = receipts.flatMap(receipt => byReceipt.get(receipt)?.topic ?? []);
+  if (!named && (!exact.length || /배당\s*기준일|자기\s*주식|교환\s*사채|영문\s*공시|2\s*조/u.test(text))) return;
+  if (named === 'facility_investment' && /공시\s*(?:기준|의무)|대규모\s*법인/u.test(text) && !exact.length) return;
+  return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
+}
+
+export function bondSeries(text) {
+  return [...text.matchAll(/(?:제\s*)?(\d+)\s*[-–－]\s*(\d+)(?:\s*회|\s*호|(?=\s+(?:회사채|사채|무보증)))/gu)]
+    .map(([,major,minor]) => [major,minor]);
+}
+
+export function eventAnswerRows(filing, {text, topic}) {
+  const keys = new Set(publicEventTopics[topic].fields);
+  if (topic === 'facility_investment') {
+    if (/자기\s*자본|비율/u.test(text)) { keys.add('equity'); keys.add('equityRatio'); }
+    if (/이사회|결의/u.test(text)) keys.add('boardDate');
+    if (/토지/u.test(text)) keys.add('landScope');
+  }
+  if (topic === 'provisional_results') {
+    const measures = [...(/매출/u.test(text) ? ['sales'] : []), ...(/순이익|순손익|순익|당기손익/u.test(text) ? ['netIncome'] : [])];
+    if (!measures.length || /영업\s*이익/u.test(text)) measures.push('profit');
+    const cumulative = /누계|누적/u.test(text);
+    const current = !cumulative || /당해|당기\s*실적|3\s*개월|각각|나란히/u.test(text);
+    if (current) { keys.add('period'); for (const measure of measures) keys.add(measure); }
+    if (cumulative) { keys.add('cumulativePeriod'); for (const measure of measures) keys.add(measure + 'Cumulative'); }
+  }
+  const series = topic === 'debt_offering' ? bondSeries(text).map(([major,minor]) => major + minor) : [];
+  return filing.rows.filter(row => keys.has(row.key) &&
+    (!series.length || !/\d$/u.test(row.key) || series.some(number => row.key.endsWith(number))));
+}
+
+export function eventFilingScope(lookup, companies, receipts, asOf) {
+  const {text, topic, publicationDates} = lookup;
+  const scope = disclosureQueryScope(text);
+  if (scope.invalidReportTitlePeriod) return {state:'no_evidence',filings:[]};
+  const comparison = /두\s*회사|양사|비교|각각|나란히/u.test(text);
+  const submittingCompany = topic === 'contract_termination' && !comparison ? kyongboReportingIssuer(text) : undefined;
+  const directOnly = /직접\s*(?:공시|제출)/u.test(text) && !comparison && submittingCompany !== 'hold';
+  const series = topic === 'debt_offering' ? bondSeries(text).map(([major]) => major) : [];
+  const termsOnly = topic === 'debt_offering' && /발행\s*조건\s*확정/u.test(text) && !/실적|납입|상장/u.test(text);
+  const quarterly = topic === 'provisional_results';
+  if (quarterly && /하반기/u.test(text) && !/[34]\s*분기/u.test(text)) return {state:'no_evidence',filings:[]};
+  const periods = quarterly ? [...text.matchAll(/[1-4]\s*분기|상반기|(?<!하)반기|사업보고서|연간|결산/gu)]
+    .map(([term]) => quarterEnds[term.replace(/\s+/gu, '')]) : [];
+  const years = [...new Set([...text.matchAll(/\b(20\d{2})\s*년(?!\s*\d{1,2}\s*월)/gu)].map(([,year]) => year))];
+  const candidates = catalog.filings.filter(filing => {
+    if (filing.topic !== topic || filing.publishedOn > asOf || !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
+        (submittingCompany ? filing.issuer !== submittingCompany : companies.length && !companies.includes(filing.issuer)) ||
+        receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
+        series.length && !series.includes(filing.series) || termsOnly && filing.role !== 'terms') return false;
+    const date = filing.periodEnd ?? filing.publishedOn;
+    if (years.length === 1 && !date.startsWith(years[0] + '-')) return false;
+    if (!quarterly) return !scope.periodEnds.length;
+    const issuerPeriod = scope.issuerPeriods?.[disclosureCompanyNames[filing.issuer]];
+    return issuerPeriod ? date === issuerPeriod : scope.periodEnds.length ? scope.periodEnds.includes(date) :
+      !periods.length || periods.includes(date.slice(5));
+  });
+  if (!candidates.length) return {state:'no_evidence',filings:candidates};
+  if (!quarterly || receipts.length) return {state:'evidence',filings:candidates};
+  if (/최신|가장\s*최근/u.test(text) && !scope.periodEnds.length && !periods.length) {
+    return {state:'evidence',filings:candidates.filter(filing => !candidates.some(other =>
+      other.issuer === filing.issuer && other.publishedOn > filing.publishedOn))};
+  }
+  const multiplePeriods = new Set(candidates.map(filing => filing.periodEnd)).size > 1;
+  const statedPeriods = scope.periodEnds.length > 1 || years.length === 1 && new Set(periods).size > 1;
+  if (multiplePeriods && !statedPeriods) return {state:'ambiguous_period',filings:candidates};
+  return {state:'evidence',filings:candidates};
+}

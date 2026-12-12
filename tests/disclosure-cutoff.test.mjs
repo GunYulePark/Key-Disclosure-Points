@@ -24,6 +24,22 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("an ambiguous provisional quarter asks for the report period without citing a different quarter", () => {
+  const query = chatQuery("2026-10-31 기준 경보제약 분기 잠정실적에서 순이익이 얼마야?", "all");
+  const result = reviewDisclosureDecision(query, []);
+  assert.match(result.title, /보고기간 확인/u);
+  assert.ok(result.details.some(row => row.text.includes("접수번호 20261030800523")));
+  assert.ok(result.details.every(row => row.source === undefined));
+});
+
+test("a provisional comparison binds each requested company to its own report period", () => {
+  const query = chatQuery("2026-10-31 기준 종근당 2025년 3분기와 경보제약 2026년 3분기의 영업 잠정실적 매출", "all");
+  const result = reviewDisclosureDecision(query, []);
+  const sales = result.details.filter(row => row.source && /당해 매출액/u.test(row.source.label));
+  assert.deepEqual(sales.map(row => new URL(row.source.url).searchParams.get("rcpNo")), ["20261030800523", "20251103800227"]);
+  assert.ok(sales.every(row => row.source.xpath.startsWith("/html/body/")));
+});
+
 test("an incomplete lookup date cannot use the newest available dividend notice", () => {
   const subject = "종근당 2026년 결산배당 기준일";
   for (const date of ["12월 10일", "2026.12", "26.12.10", "2026-12.10"]) {

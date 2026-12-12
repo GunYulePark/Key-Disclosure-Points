@@ -108,6 +108,13 @@ await model.dispose();
         'filing revisions' = {
             Invoke-DevCommand $python @('-X','utf8','scripts/publish_revision_review.py','--restore')
         }
+        'public events' = {
+            $verified = '.local/event-search/verified.json'
+            Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
+                '--cache','.local/event-search/official','--output',$verified,
+                '--expected','src/public-disclosure-events.json','--restore')
+            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified)
+        }
     }
     $failed = @()
     foreach ($stage in $stages.Keys) {
@@ -122,7 +129,7 @@ await model.dispose();
     if ($failed.Count -gt 0) {
         throw "Review restoration incomplete for $($failed -join ', ')."
     }
-    Write-Output 'Public review sources and three local search indexes are available.'
+    Write-Output 'Public review sources and four local search indexes are available.'
 }
 
 Push-Location -LiteralPath $root

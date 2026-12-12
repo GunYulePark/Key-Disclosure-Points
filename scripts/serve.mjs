@@ -26,13 +26,19 @@ const localSearchFactories={
   ]);
   return localSearchHandler(port,{name:'revision',locateIndex:revisionRelease,loadSearch:loadRevisionSearch});
  },
+ event:async()=>{
+  const [{localSearchHandler},{loadEventSearch,eventIndexFile}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/event-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'event',indexFile:eventIndexFile,loadSearch:loadEventSearch});
+ },
 };
 http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
  if(handlePilot&&await handlePilot(req,res,pathname))return;
  if(pathname==='/'){res.writeHead(302,{Location:base});res.end();return;}
  if(!pathname.startsWith(base)){res.writeHead(404);res.end();return;}
- const search=devPreview&&/^api\/(dividend|treasury|revision)-search$/.exec(pathname.slice(base.length));
+ const search=devPreview&&/^api\/(dividend|treasury|revision|event)-search$/.exec(pathname.slice(base.length));
  if(search){
   const name=search[1];
   if(!localSearchHandlers.has(name)){

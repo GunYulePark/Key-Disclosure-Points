@@ -23,11 +23,6 @@ TOPICS = {"investment_rumor", "facility_investment", "regulatory_milestone", "co
           "value_plan", "director_change", "provisional_results"}
 
 
-def read_original(cache, name, url, refresh):
-    file = cache / name
-    return (fetch(url, allowed={"dart.fss.or.kr"}) if refresh else file.read_bytes()), file
-
-
 def locate_row(root, field):
     xpath = field["xpath"]
     if not xpath.startswith("/html/body/"):
@@ -119,7 +114,7 @@ def provisional_fields(root, period_end):
     return fields
 
 
-def build_snapshot(spec, cache, refresh=False):
+def build_snapshot(spec, cache, refresh=False, restore=False):
     checked = date.fromisoformat(spec["checkedThrough"]).isoformat()
     if spec["schemaVersion"] != 1:
         raise ValueError("event_manifest_version")
@@ -128,6 +123,15 @@ def build_snapshot(spec, cache, refresh=False):
     seen_receipts = set()
     source_specs = []
     latest_sources = {}
+
+    def read_original(name, url):
+        path = cache / name
+        if refresh or restore and not path.is_file():
+            if path not in latest_sources:
+                latest_sources[path] = fetch(url, allowed={"dart.fss.or.kr"})
+            return latest_sources[path], path
+        return path.read_bytes(), path
+
     for filing in spec["filings"]:
         receipt = filing["receipt"]
         if not re.fullmatch(r"[0-9]{14}", receipt) or receipt in seen_receipts or filing["topic"] not in TOPICS:
@@ -140,15 +144,13 @@ def build_snapshot(spec, cache, refresh=False):
         if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:
             raise ValueError("event_filing_scope_invalid")
         main_url = DART + "/dsaf001/main.do?rcpNo=" + receipt
-        main, main_path = read_original(cache, receipt + "-main.html", main_url, refresh)
+        main, _ = read_original(receipt + "-main.html", main_url)
         title = parse_html(main).xpath("normalize-space(//title)")
         if (not title.startswith(company + "/") or not filing["titleIncludes"] or
                 not all(canonical(term) in canonical(title) for term in filing["titleIncludes"])):
             raise ValueError(f"event_filing_title_mismatch: {receipt}")
         lineage = {viewer_url(node) for node in nodes(decode(main)) if node["rcpNo"] == receipt}
         lineage.update(content_sources(decode(main), receipt, ""))
-        if refresh:
-            latest_sources[main_path] = main
         rows = []
         seen_fields = set()
         for section in filing["documents"]:
@@ -157,11 +159,9 @@ def build_snapshot(spec, cache, refresh=False):
             if ((parsed.scheme, parsed.netloc, parsed.path) != ("https", "dart.fss.or.kr", "/report/viewer.do") or url not in lineage
                     or parsed.fragment or parse_qs(parsed.query).get("rcpNo") != [receipt] or not re.fullmatch(r"[a-f0-9]{64}", digest)):
                 raise ValueError(f"event_section_wrong_filing: {receipt}")
-            raw, path = read_original(cache, digest + ".html", url, refresh)
+            raw, path = read_original(digest + ".html", url)
             if sha256(raw).hexdigest() != digest:
                 raise ValueError(f"event_original_changed: {receipt}")
-            if refresh:
-                latest_sources[path] = raw
             root = parse_html(raw)
             declared = section.get("fields", {})
             if section.get("provisionalTable"):
@@ -182,9 +182,8 @@ def build_snapshot(spec, cache, refresh=False):
         if issuer != subject and not any(row["key"] == "reporter" and "자회사" in row["value"] and parent_name in row["value"] for row in rows):
             raise ValueError(f"event_subsidiary_identity_unverified: {receipt}")
         results.append({key: value for key, value in filing.items() if key not in ("documents", "titleIncludes")} | {"publishedOn": published, "rows": rows})
-    if refresh:
-        for path, raw in latest_sources.items():
-            path.write_bytes(raw)
+    for path, raw in latest_sources.items():
+        path.write_bytes(raw)
     failures = [row for row in audit(source_specs) if row["state"] != "matched"]
     if failures:
         raise ValueError("event_row_anchor_unverified: " + ", ".join(f"{row['receipt']}:{row['field']}:{row['state']}" for row in failures))
@@ -196,10 +195,12 @@ def main():
     parser.add_argument("--cache", required=True, type=local_path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--expected", type=Path, help="Verify the reproduced rows against the committed snapshot.")
-    parser.add_argument("--refresh", action="store_true")
+    cache_mode = parser.add_mutually_exclusive_group()
+    cache_mode.add_argument("--refresh", action="store_true", help="Fetch every registered original from DART.")
+    cache_mode.add_argument("--restore", action="store_true", help="Fetch only originals missing from the local cache.")
     options = parser.parse_args()
     spec = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    snapshot = build_snapshot(spec, options.cache, options.refresh)
+    snapshot = build_snapshot(spec, options.cache, refresh=options.refresh, restore=options.restore)
     if options.expected and snapshot != json.loads(options.expected.read_text(encoding="utf-8")):
         raise ValueError("public_event_snapshot_mismatch")
     write_json(options.output, snapshot)

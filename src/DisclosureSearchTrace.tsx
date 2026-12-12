@@ -8,7 +8,7 @@ type Passage = {
   id: string; rank: number; company: string; filingRole?: string; report?: string; title: string; receipt: string;
   periodEnd: string | null; publishedOn: string; url: string; text: string; selected: boolean; revision?: string;
   locations: {xpath: string}[];
-  verifiedRows: Record<string, {xpath: string; anchor: string}> | {field: string; url: string; xpath: string}[];
+  verifiedRows: Record<string, {xpath: string; anchor: string}> | {field: string; url: string; xpath: string; label?: string}[];
 };
 type SearchTrace = {
   checkedThrough: string; asOf: string;
@@ -65,13 +65,13 @@ function safePassage(passage: Passage, rowLinks: boolean) {
 
 function rowLinks(passage: Passage) {
   const sources = Array.isArray(passage.verifiedRows)
-    ? passage.verifiedRows.map(row => ({field: row.field, url: row.url}))
-    : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor)}));
-  return new Map(sources.map(({field, url}) => [url, {label: `${fieldLabel[field] ?? "근거"} 원문 행`, url}]));
+    ? passage.verifiedRows
+    : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor), label: undefined}));
+  return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} 원문 행`, url}]));
 }
 
-type TraceKind = "dividend" | "treasury" | "revision";
-const kindLabel: Record<TraceKind, string> = {dividend: "결산배당", treasury: "자기주식", revision: "정정 공시"};
+type TraceKind = "dividend" | "treasury" | "revision" | "event";
+const kindLabel: Record<TraceKind, string> = {dividend: "결산배당", treasury: "자기주식", revision: "정정 공시", event: "투자·계약·실적 등 공개 공시"};
 
 export default function DisclosureSearchTrace({question, asOf, issuer, kind = "dividend", snapshotFingerprint}:
   {question: string; asOf?: string; issuer?: string; kind?: TraceKind; snapshotFingerprint?: string}) {
@@ -87,11 +87,11 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       method: "POST", headers: {"Content-Type": "application/json"}, signal: controller.signal,
       body: JSON.stringify({question, ...(asOf && {asOf}), ...(issuer && {issuer}), ...(snapshotFingerprint && {snapshotFingerprint})}),
     }).then(async response => {
-      if (!response.ok) throw new Error("dividend_search_unavailable");
+      if (!response.ok) throw new Error("disclosure_search_unavailable");
       const result: SearchTrace = await response.json();
       if (!Array.isArray(result.passages) || result.passages.length > 20 ||
           !result.passages.every(passage => safePassage(passage, kind !== "dividend"))) {
-        throw new Error("dividend_search_bad_result");
+        throw new Error("disclosure_search_bad_result");
       }
       if (!controller.signal.aborted) {
         setTrace(result);
@@ -132,6 +132,8 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       {trace.state === "ambiguous_period" && <p>{kind === "dividend"
         ? "여러 결산기의 원문이 있습니다. 질문에 결산 연도나 기수를 넣어 주세요."
         : "질문에 보고기간 또는 접수번호를 넣어 주세요."}</p>}
+      {kind === "event" && trace.state === "ambiguous_period" && <ul>{trace.choices?.map(row =>
+        <li key={row.receipt}>{row.company} · {row.publishedOn} 공개 · {row.receipt}</li>)}</ul>}
       {kind !== "dividend" && trace.state === "evidence" && (trace.unavailable?.length ?? 0) > missing.length &&
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
       {missingTreasury.length > 0 && <p>처분간주 근거 미확인 · {missingTreasury.join(", ")}</p>}

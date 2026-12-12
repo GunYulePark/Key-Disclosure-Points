@@ -470,10 +470,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.pairedKyongboEvent && sources.length > 0 && <section className="chat-answer-body" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough} publications={scope.pairedKyongboPublications}/>
       </section>}
-      {DisclosureSearchTrace && !scope.kyongboCourt && (scope.annualDividend || treasuryTrace || revisionTrace || scope.kyongboSuspension) && !dateError &&
+      {DisclosureSearchTrace && !scope.kyongboCourt && (scope.publicEvent || scope.annualDividend || treasuryTrace || revisionTrace || scope.kyongboSuspension) && !dateError &&
         <Suspense fallback={<p role="status">검색 후보 화면을 여는 중입니다.</p>}>
           <DisclosureSearchTrace question={question} asOf={scope.annualDividendThrough ?? (dated ? cutoff.date : undefined)}
-            issuer={traceIssuer} kind={revisionTrace || scope.kyongboSuspension ? "revision" : scope.annualDividend ? "dividend" : "treasury"}/>
+            issuer={traceIssuer} kind={scope.publicEvent ? "event" : revisionTrace || scope.kyongboSuspension ? "revision" : scope.annualDividend ? "dividend" : "treasury"}/>
         </Suspense>}
       {!scope.treasuryExercise && !scope.treasuryTransition && !scope.ckdTreasuryInitial && !scope.agmCharter && !scope.pairedKyongboEvent && !scope.treasuryGroupLookup && !scope.correctionConflictLookup && !scope.correctionHistoryLookup && !scope.referenceCorrectionLookup && (!scope.treasuryReceiptLookup || scope.externalCompanies.length > 0) && (first || status !== "ready") && <div className="chat-answer-body">
         {comparison ? <TreasuryVersionComparison comparison={comparison} cutoff={knowledgeDate}/> :

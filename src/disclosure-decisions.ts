@@ -290,8 +290,7 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
   if (query.publicEvent) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
-    const result = publicEventDetails(query.publicEvent, query.companies, query.receipts, query.knowledgeDate ?? publicEventCheckedThrough,
-      query.year, query.periods, query.titlePeriods.flatMap(({periodEnd}) => periodEnd ?? []));
+    const result = publicEventDetails(query.publicEvent, query.companies, query.receipts, query.knowledgeDate ?? publicEventCheckedThrough);
     return {...result,level:"review",evidenceIds:[]};
   }
   if (query.assetStatement) {
