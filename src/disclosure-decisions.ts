@@ -23,6 +23,7 @@ import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThro
 import {ckd510FilingDecision, ckd510ReviewedThrough} from "./ckd510-filing-review";
 import {ckdTreasuryAttachmentDetails} from "./treasury-correction-receipts";
 import {kyongboSuspensionAvailable, kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
+import {kyongboTradingDetails} from "./kyongbo-trading-status";
 
 export type DisclosureDecision = {
   title: string;
@@ -285,6 +286,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.kyongboTrading) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+    const details = kyongboTradingDetails(query.kyongboTrading, query.suspensionIssuer, query.receipts, query.knowledgeDate);
+    return {title:details.some(item => item.source) ? "경보제약 주권 매매거래 정지와 해제" : "미확인 · 매매거래 상태 근거",
+      level:"review", evidenceIds:[], details};
+  }
   if (query.kyongboSuspension) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     const available = kyongboSuspensionAvailable(query.kyongboSuspension, {

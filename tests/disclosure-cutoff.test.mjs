@@ -684,6 +684,20 @@ test("the first verified CKD correction-table statement leaves the actual first 
   assert.deepEqual(onlyActual.details,[{label:"실제 최초 첨부 접수와 시각",text:"미확인"}]);
 });
 
+test("Kyongbo exchange notices separate the effective date from later confirmation of resumption", () => {
+  const expected = "경보제약 2024년 12월 주권 매매거래 재개를 실제로 확인할 수 있나";
+  const before = decide("2024-12-26 기준 " + expected);
+  assert.ok(before.details.every(row => row.text === "미확인" && !row.source));
+  const upon = decide("2024-12-27 기준 " + expected);
+  assert.match(upon.details[0].text,/2024-12-30 09:00/u);
+  assert.match(upon.details[0].source.url,/rcpNo=20241227800791/u);
+  assert.equal(upon.details[1].text,"미확인");
+  const afterward = decide("2025-03-18 기준 " + expected);
+  assert.match(afterward.details[1].source.url,/rcpNo=20250318001404/u);
+  const conflicting = decide("2025-03-18 기준 2024-12-26 접수 경보제약 20241227800791의 거래정지 해제 시간");
+  assert.ok(conflicting.details.every(row => row.text === "미확인" && !row.source));
+});
+
 test("each of the three same-day CKD corrections uses only its own table, body and menu", () => {
   const versions = [
     ["20261022000303", "11623761", "132324", "000386", "20261022000986"],

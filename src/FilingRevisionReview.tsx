@@ -8,6 +8,7 @@ import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
 import {kyongboSuspensionFields, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import "./filing-revision-review.css";
 
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
@@ -88,7 +89,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
     {!historical && followUpPending && <p className="chat-note" role="status">
       별도 후속 공시가 연결됐습니다. 아래 원문을 확인한 뒤 검토 기록을 남기세요.
     </p>}
-    <RevisionEvidence item={item} asOf={asOf ?? snapshot.through} showSuspensionFollowUp/>
+    <RevisionEvidence item={item} asOf={asOf ?? snapshot.through} showLaterEvidence/>
     <div className="revision-actions revision-export">
       <button type="button" className="secondary" onClick={exportReport}>정정 검토표 다운로드</button>
       {!historical && (current || followUpNote) && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 근거의 저장 메모 포함</label>}
@@ -154,12 +155,13 @@ export function InquiryReceiptEvidence({item, report, mode}: {item: FilingRevisi
   </>;
 }
 
-export function RevisionEvidence({item, asOf, inquiryMode = "full", showSuspensionFollowUp}: {
-  item: FilingRevision; asOf?: string; inquiryMode?: InquiryReviewMode; showSuspensionFollowUp?: boolean;
+export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvidence}: {
+  item: FilingRevision; asOf?: string; inquiryMode?: InquiryReviewMode; showLaterEvidence?: boolean;
 }) {
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
-  const suspensionFollowUp = showSuspensionFollowUp && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
+  const suspensionFollowUp = showLaterEvidence && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
+  const trading = showLaterEvidence && item.company === "kb" ? kyongboTradingForRevision(item.receipt,asOf) : [];
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
   const {referenceDateMismatch, investmentDeadline, initialDateNotation} = item.evidence;
   const showsBodyExcerpt = (change: FilingRevision["evidence"]["changes"][number]) =>
@@ -267,6 +269,13 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showSuspensi
       </li>)}</ul> : inquiryMode !== "final" && <p>조회 기준일까지 실제 후속 공시 접수는 미확인입니다.</p>}
       <p>법원 최종 판결·확정 손실액은 미확인입니다.</p>
     </section>}
+    {trading.length > 0 && <details className="change-case-details">
+      <summary>조회공시에 수반된 주권 거래 정지·해제</summary>
+      <ul className="change-tasks">{trading.map(entry => <li key={entry.field}>
+        <p>{entry.label} · {entry.text}</p>
+        <Original title={`${entry.receipt} DART 원문`} original={entry.source}/>
+      </li>)}</ul>
+    </details>}
     {conflicts && <p><a href="#changes-treasury-holdings">이 정정본의 자기주식 공시서식과 작성 배경</a></p>}
   </>;
 }

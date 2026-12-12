@@ -2,6 +2,7 @@ import type {chatQuery} from "./disclosure-library";
 import type {DisclosureDecision} from "./disclosure-decisions";
 import {revisionConflictEvidence} from "./correction-conflict";
 import {latestKyongboSuspension} from "./kyongbo-suspension-status";
+import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
 import verifiedKindRows from "./revision-kind-rows.json";
 
@@ -77,8 +78,11 @@ export function inquiryReviewMode(question: string, exactReceipt = false): Inqui
 
 function followUpReviewKey(item: FilingRevision, through: string) {
   const followup = item.evidence.inquiryFollowUp;
-  if (followup) return [followup.request, ...followup.reports.map(report =>
-    `${report.company}:${report.receipt}:${report.stage.sha256}`).sort()].join("|");
+  if (followup) {
+    const market = item.company === "kb" ? kyongboTradingForRevision(item.receipt,through).filter(row => row.publishedOn > item.publishedOn) : [];
+    return [followup.request, ...followup.reports.map(report => `${report.company}:${report.receipt}:${report.stage.sha256}`).sort(),
+      ...new Set(market.map(row => `exchange:${row.receipt}:${row.source.sha256}`))].join("|");
+  }
   const suspension = item.company === "kb" && latestKyongboSuspension(item.receipt, through);
   if (suspension) return `periodic:${suspension.receipt}:${suspension.sha256}`;
   const conflicts = revisionConflictEvidence(item, through);
@@ -467,7 +471,7 @@ export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key
           string(value.outcome) && Object.hasOwn(reviewNoteLabels,value.outcome) &&
           (value.inquiryKey === undefined || value.outcome === "confirmed" && string(value.inquiryKey) && value.inquiryKey.length <= 300) &&
           (value.followUpKey === undefined ? value.outcome !== "follow_up_confirmed" : value.outcome !== "follow_up" &&
-            string(value.followUpKey) && value.followUpKey.length <= 300) &&
+            string(value.followUpKey) && value.followUpKey.length <= 512) &&
           string(value.memo) && datetime(value.savedAt)) notes.push(value as ReviewNote);
     } catch {
       continue;

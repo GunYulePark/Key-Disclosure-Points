@@ -1,0 +1,42 @@
+{
+  "halt": {
+    "receipt": "20240327801541",
+    "publishedOn": "2024-03-27",
+    "sha256": "0de5274dfc08ccb7dce7c29d73114a73c166300f82cae82f151a3d4a074dff51",
+    "row": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240327801541&dcmNo=9771606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2024%2D03%2D28",
+      "xpath": "/html/body/div/div/table/tbody/tr[3]",
+      "excerpt": "3. 매매거래정지 일시 | 2024-03-28 | -"
+    }
+  },
+  "release": {
+    "receipt": "20241227800791",
+    "publishedOn": "2024-12-27",
+    "sha256": "09bf34fb96fe498f90f010054caa44d87d3d46ea2d25e8c375fed13cc1ec8630",
+    "row": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241227800791&dcmNo=10246510&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2024%2D12%2D30",
+      "xpath": "/html/body/div/div/table/tbody/tr[4]",
+      "excerpt": "4. 매매거래정지 해제일시 | 2024-12-30 | 09:00"
+    }
+  },
+  "reason": {
+    "receipt": "20241227800791",
+    "publishedOn": "2024-12-27",
+    "sha256": "09bf34fb96fe498f90f010054caa44d87d3d46ea2d25e8c375fed13cc1ec8630",
+    "row": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20241227800791&dcmNo=10246510&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A1%B0%ED%9A%8C%EA%B3%B5%EC%8B%9C%20%EB%8B%B5%EB%B3%80",
+      "xpath": "/html/body/div/div/table/tbody/tr[5]",
+      "excerpt": "5. 매매거래정지 및 해제 사유 | 조회공시 답변"
+    }
+  },
+  "confirmed": {
+    "receipt": "20250318001404",
+    "publishedOn": "2025-03-18",
+    "sha256": "c7cd5f13a10103ffbb25fa7634cd117e5bfe283522c7d4dca1a5fa90991ef4cd",
+    "row": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001404&dcmNo=10425574&eleId=49&offset=1171993&length=17083&dtd=dart4.xsd#:~:text=2024%EB%85%84%2012%EC%9B%94%2030%EC%9D%BC%20%EC%9C%A0%EA%B0%80%EC%A6%9D%EA%B6%8C%EC%8B%9C%EC%9E%A5%20%EA%B3%B5%EC%8B%9C%EA%B7%9C%EC%A0%95%20%EC%A0%9C40%EC%A1%B0%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EB%A7%A4%EB%A7%A4%EA%B1%B0%EB%9E%98%EC%A0%95%EC%A7%80%EA%B0%80%20%ED%95%B4%EC%A0%9C%EB%90%98%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+      "xpath": "/html/body/table[2]/tbody/tr[17]",
+      "excerpt": "2024년 12월 30일 유가증권시장 공시규정 제40조에 따라 매매거래정지가 해제되었습니다."
+    }
+  }
+}

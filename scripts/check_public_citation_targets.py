@@ -204,6 +204,7 @@ def main():
     parser.add_argument("--kind-cache", type=local_path, help="Verified KIND document HTML named by its official document number")
     parser.add_argument("--holdings-conflict-cache", type=local_path)
     parser.add_argument("--kyongbo-suspension-cache", type=local_path)
+    parser.add_argument("--kyongbo-trading-cache", type=local_path)
     parser.add_argument("--output", required=True, type=local_path)
     options = parser.parse_args()
     records = list(targets(options.dividend_cache, options.treasury_cache, options.treasury_index,
@@ -222,6 +223,12 @@ def main():
         archived = options.kyongbo_suspension_cache / (report["receipt"] + "-status-80.html")
         records.extend(("kyongbo_suspension", report["receipt"], field, row["url"], row["xpath"], (), report["sha256"], archived)
                        for field, row in report["rows"].items())
+    if options.kyongbo_trading_cache:
+        suffixes = {"halt": "market-halt", "release": "body", "reason": "body", "confirmed": "market-confirmation"}
+        for field, report in read_input(ROOT / "src/kyongbo-trading-status.json").items():
+            row, receipt = report["row"], report["receipt"]
+            path = options.kyongbo_trading_cache / f"{receipt}-{suffixes[field]}.html"
+            records.append(("kyongbo_trading", receipt, field, row["url"], row["xpath"], (), report["sha256"], path))
     results = list(audit(records))
     if options.kind_cache:
         results.extend(audit_kind(records, options.revision_cache, options.kind_cache))

@@ -2,6 +2,7 @@ import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, rev
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
 import {kyongboSuspensionFields, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
+import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 
 function plain(value: string) {
   return value.replace(/\s+/gu, " ").replace(/[\\`*_{}[\]<>!~|&]/gu, char => `\\${char}`).trim();
@@ -149,6 +150,13 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       }
     } else if (inquiryMode !== "final") report.push("- 실제 후속 공시 접수 · 미확인");
     report.push(unconfirmedInquiryResult, "");
+  }
+  const trading = inquiryMode === "full" && item.company === "kb" ? kyongboTradingForRevision(item.receipt,cutoff) : [];
+  if (trading.length) {
+    report.push("## 조회공시에 수반된 주권 거래 정지·해제", "");
+    for (const entry of trading) report.push(`- ${entry.label} · ${entry.text}`,
+      ...source(`${entry.receipt} DART 원문`,entry.source));
+    report.push("");
   }
   if (notes.length) {
     report.push("## 이 근거의 검토 기록", "");
