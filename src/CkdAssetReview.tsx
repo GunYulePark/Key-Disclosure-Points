@@ -1,7 +1,7 @@
 import {useState} from "react";
 import KrxMarketThresholdReview from "./KrxMarketThresholdReview";
 import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeetingScenario} from "./ckd-asset-review";
-import {groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
+import {groupAssetCheckedThrough,groupAssetCompanies,groupAssetEvidence,groupAssetPeriods,groupAssetReport} from "./group-assets";
 import {boardSeatScenario, governanceFiling, governanceFilingDetails, governanceFilingPublishedOn} from "./governance-preparation";
 import {meetingNoticePriorDetails, meetingNoticeRequirements, priorMeetingNotice} from "./agm-meeting-notice";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
@@ -145,11 +145,8 @@ function GovernancePreparationReview({company, asOf}: {company: ChatCompany; asO
 export default function CkdAssetReview() {
   const [company, setCompany] = useState<ChatCompany>("ckd");
   const [asOf, setAsOf] = useState(groupAssetCheckedThrough);
-  const {annual, quarter, approval} = groupAssetEvidence(company, asOf);
-  const rows = [
-    {name: "2025년 사업연도 말", periodEnd: "2025-12-31", report: annual, annual: true},
-    {name: "2026년 3분기 말", periodEnd: "2026-09-30", report: quarter, annual: false},
-  ];
+  const {approval} = groupAssetEvidence(company,asOf);
+  const rows = groupAssetPeriods.map(row => ({...row,report:groupAssetReport(company,asOf,row.periodEnd)}));
   return <section className="change-conflict" aria-labelledby="ckd-asset-review-title">
     <div className="change-conflict-heading">
       <h3 id="ckd-asset-review-title">세 회사의 별도 자산과 전자주총 준비</h3>
@@ -166,7 +163,8 @@ export default function CkdAssetReview() {
     <div className="change-conflict-table change-asset-table" role="region" aria-label="결산과 분기의 별도 및 연결 자산총액" tabIndex={0}>
       <table><thead><tr><th scope="col">보고기간</th><th scope="col">별도·개별 자산총계</th><th scope="col">연결 자산총계</th><th scope="col">결산 승인과 활용</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.periodEnd}>
-          <th scope="row">{row.name}<small>{row.periodEnd}</small></th>
+          <th scope="row">{row.name}<small>{row.periodEnd}</small>
+            {row.report && <small>DART {row.report.separate.receipt}</small>}</th>
           <td>{row.report ? <>
             <strong>{won(row.report.separate.valueWon)}</strong>
             {row.annual && approval && <small>{assetGapToElectronicMeetingThreshold(row.report.separate.valueWon) > 0n

@@ -5,33 +5,54 @@ import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 export const groupAssetCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
 export const groupAssetCheckedThrough = snapshot.checkedThrough;
 const periods = {annual: "2025-12-31", quarter: "2026-09-30"};
+export const groupAssetPeriods = [
+  {periodEnd:periods.annual,name:"2025년 사업연도 말",comparison:"2025년 말",annual:true},
+  {periodEnd:"2026-03-31",name:"2026년 1분기 말",comparison:"2026년 1분기 말",annual:false},
+  {periodEnd:"2026-06-30",name:"2026년 반기 말",comparison:"2026년 반기 말",annual:false},
+  {periodEnd:periods.quarter,name:"2026년 3분기 말",comparison:"2026년 3분기 말",annual:false},
+];
 
 type Amount = (typeof snapshot.assets)[number];
 
-function exactAmount(row: Amount | undefined) {
-  if (!row) return;
+function exactAmount(row: Amount) {
   return {...row, valueWon: BigInt(row.scaledWon), source: {
     label: `DART ${row.scope === "separate" ? "별도" : "연결"} 자산총계 · ${row.receipt}`,
-    url: dividendRowUrl(row.url, "자산총계"), excerpt: `자산총계 | ${row.header} | ${row.display}${row.unit}`,
+    url: row.rowUrl ?? dividendRowUrl(row.url, "자산총계"), excerpt: `자산총계 | ${row.header} | ${row.display}${row.unit}`,
     xpath:row.rowPath, sha256:row.sha256,
   } satisfies ChatSource};
 }
 
+function visibleAssetFilings(company: ChatCompany, asOf: string, periodEnd: string) {
+  return snapshot.assets.filter(row => row.companyId === company && row.scope === "separate" &&
+    row.periodEnd === periodEnd && row.publishedOn <= asOf).sort((a,b) => a.receipt.localeCompare(b.receipt));
+}
+
+function assetReport(standalone?: Amount) {
+  if (!standalone) return;
+  const {receipt,companyId,periodEnd} = standalone;
+  const sameFiling = (row: {receipt: string; companyId: string; periodEnd: string}) =>
+    row.receipt === receipt && row.companyId === companyId && row.periodEnd === periodEnd;
+  const consolidated = snapshot.assets.find(row => row.scope === "consolidated" && sameFiling(row));
+  const missing = snapshot.consolidatedNotApplicable.find(sameFiling);
+  const noConsolidated: ChatSource | undefined = missing && {label: `DART 연결재무제표 해당사항 없음 · ${receipt}`,
+    url: dividendRowUrl(missing.url, "해당사항 없습니다."), excerpt: missing.excerpt, xpath:missing.path, sha256:missing.sha256};
+  return {separate:exactAmount(standalone),consolidated:consolidated && exactAmount(consolidated),noConsolidated};
+}
+
+export function groupAssetReport(company: ChatCompany, asOf: string, periodEnd: string) {
+  return assetReport(visibleAssetFilings(company,asOf,periodEnd)[0]);
+}
+
 export function groupAssetEvidence(company: ChatCompany, asOf: string) {
-  const visible = snapshot.assets.filter(row => row.companyId === company && row.publishedOn <= asOf);
-  function report(periodEnd: string) {
-    const separate = exactAmount(visible.find(row => row.periodEnd === periodEnd && row.scope === "separate"));
-    if (!separate) return;
-    const consolidated = exactAmount(visible.find(row => row.periodEnd === periodEnd && row.scope === "consolidated"));
-    const missing = snapshot.consolidatedNotApplicable.find(row => row.companyId === company && row.periodEnd === periodEnd &&
-      row.receipt === separate.receipt && row.publishedOn <= asOf);
-    const noConsolidated: ChatSource | undefined = missing && {label: `DART 연결재무제표 해당사항 없음 · ${missing.receipt}`,
-      url: dividendRowUrl(missing.url, "해당사항 없습니다."), excerpt: missing.excerpt, xpath:missing.path, sha256:missing.sha256};
-    return {separate, consolidated, noConsolidated};
-  }
-  const annual = report(periods.annual);
+  const annual = groupAssetReport(company,asOf,periods.annual);
   const approval = annual ? verifiedAnnualApproval(company, periods.annual.slice(0, 4), asOf) : undefined;
-  return {annual, approval, quarter: report(periods.quarter)};
+  return {annual, approval, quarter:groupAssetReport(company,asOf,periods.quarter)};
+}
+
+export function assetStatementIssuer(receipts: string[]) {
+  if (receipts.length !== 1) return;
+  const registered = snapshot.assets.find(row => row.receipt === receipts[0]);
+  return registered?.companyId as ChatCompany | undefined;
 }
 
 export function assetStatementLookup(text: string, titlePeriods: string[], receipts: string[]) {
@@ -40,27 +61,39 @@ export function assetStatementLookup(text: string, titlePeriods: string[], recei
     .map(([,year]) => `${year}-12-31`);
   const quarter = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*([1-3])\s*분기/gu)]
     .map(([,year,number]) => `${year}-${({1:"03-31",2:"06-30",3:"09-30"} as Record<string,string>)[number]}`);
+  const half = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:반기|상반기)/gu)].map(([,year]) => `${year}-06-30`);
   const numbered = receipts.length === 1 ? snapshot.assets.filter(row => row.receipt === receipts[0]).map(row => row.periodEnd) : [];
   const exactDates = [...text.matchAll(/(?<!\d)(20\d{2})[-./](12[-./]31|09[-./]30|06[-./]30|03[-./]31)(?!\d)/gu)]
     .map(([,year,day]) => `${year}-${day.replace(/[./]/u,"-")}`);
-  const requestedPeriods = [...new Set([...annual, ...quarter, ...titlePeriods, ...numbered, ...exactDates])];
+  const requestedPeriods = [...new Set([...annual, ...quarter, ...half, ...titlePeriods, ...numbered, ...exactDates])];
   const separate = /별도|개별/u.test(text);
   const consolidated = /연결/u.test(text);
   return {periodEnds:receipts.length && requestedPeriods.length > 1 ? [] : requestedPeriods.sort(),
+    edition: /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : "original",
     includeSeparate:separate || !consolidated, includeConsolidated:consolidated,
     asksApproval:/승인|가결|정기\s*주주총회|주총/u.test(text), asksComparison:/비교|대조|차이|증감|늘었|줄었/u.test(text)};
 }
 
-export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<ReturnType<typeof assetStatementLookup>>, asOf: string, receipts: string[]): ChatDetail[] {
-  const {annual,quarter,approval} = groupAssetEvidence(company, asOf);
+export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<ReturnType<typeof assetStatementLookup>>, asOf: string, receipts: string[]) {
   const multi = lookup.periodEnds.length > 1;
   const missing = "조회일과 보고기간·접수번호에 해당하는 원문 근거는 미확인입니다.";
-  if (!lookup.periodEnds.length || receipts.length > 1) return [{label:"지정 보고기간의 자산총계",text:missing}];
-  const rows = lookup.periodEnds.flatMap<ChatDetail>(periodEnd => {
+  if (!lookup.periodEnds.length || receipts.length > 1) return {details:[{label:"지정 보고기간의 자산총계",text:missing}]};
+  const filed = lookup.periodEnds.map(periodEnd => {
+    const visible = visibleAssetFilings(company,asOf,periodEnd);
+    const choices = receipts.length ? visible.filter(row => row.receipt === receipts[0])
+      : lookup.edition === "latest" ? visible.filter(row => row.publishedOn === visible.at(-1)?.publishedOn)
+      : lookup.edition === "amended" ? visible.filter(row => row.edition === "amended")
+      : visible.filter(row => row.edition !== "amended").slice(0,1);
+    return {periodEnd,choices,report:assetReport(choices.length === 1 ? choices[0] : undefined)};
+  });
+  if (!multi && filed[0].choices.length > 1) return {details:[],receiptChoices:filed[0].choices.map(row => ({
+    receipt:row.receipt,publishedOn:row.publishedOn,title:row.edition === "amended" ? "DART 기재정정" : "DART 접수",
+  }))};
+  const rows = filed.flatMap<ChatDetail>(({periodEnd,choices,report}) => {
     const fiscal = periodEnd === periods.annual;
-    const report = fiscal ? annual : periodEnd === periods.quarter ? quarter : undefined;
     const label = (name: string) => multi ? `${periodEnd} · ${name}` : name;
-    if (!report || receipts.length && report.separate.receipt !== receipts[0]) return [{label:label("자산총계"),text:missing}];
+    if (!report) return [{label:label("자산총계"),text:choices.length > 1
+      ? `정정·최신 판본이 여러 건입니다. 접수번호 ${choices.map(row => row.receipt).join(", ")} 중 하나를 지정해 주세요.` : missing}];
     const period = `${periodEnd} 기준 · ${report.separate.publishedOn} 공개`;
     const details: ChatDetail[] = [];
     if (lookup.includeSeparate) details.push({label:label("별도 자산총계"),
@@ -69,22 +102,25 @@ export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<
       text:report.consolidated ? `${report.consolidated.display}${report.consolidated.unit} · ${period}` :
         report.noConsolidated ? "공시상 연결재무제표 해당사항 없음" : "공시 원문에서 미확인",
       source:report.consolidated?.source ?? report.noConsolidated});
+    const approval = fiscal && !receipts.length ? verifiedAnnualApproval(company,periodEnd.slice(0,4),asOf) : undefined;
     if (lookup.asksApproval && (fiscal || !multi)) details.push({label:label("주주총회 승인"),
-      text:fiscal && approval && !receipts.length ? `${approval.date} 정기주총 재무제표 승인 확인` :
+      text:approval ? `${approval.date} 정기주총 재무제표 승인 확인` :
         fiscal ? "조회 범위에서 주주총회 승인 여부는 미확인입니다." : "분기 수치는 별도 연말 결산의 주주총회 승인 근거가 아닙니다.",
-      source:fiscal && !receipts.length ? approval?.evidence : undefined});
+      source:approval?.evidence});
     return details;
   });
-  if (lookup.asksComparison && annual && quarter && lookup.periodEnds.join(",") === `${periods.annual},${periods.quarter}`) {
+  if (lookup.asksComparison && filed.length === 2) {
+    const [earlier,later] = filed;
+    const dateLabel = (value: string) => groupAssetPeriods.find(row => row.periodEnd === value)?.comparison ?? value;
     for (const [wanted, scope, label] of [[lookup.includeSeparate,"separate","별도"], [lookup.includeConsolidated,"consolidated","연결"]] as const) {
-      const early = annual[scope];
-      const later = quarter[scope];
-      if (!wanted || !early || !later) continue;
-      const difference = later.valueWon - early.valueWon;
+      const before = earlier.report?.[scope];
+      const after = later.report?.[scope];
+      if (!wanted || !before || !after) continue;
+      const difference = after.valueWon - before.valueWon;
       const absolute = difference < 0n ? -difference : difference;
       rows.push({label:`${label} 자산총계 차이`,text:difference === 0n ? "원 단위 공시 금액이 같습니다." :
-        `2025년 말 대비 2026년 3분기 말 ${absolute.toLocaleString("ko-KR")}원 ${difference > 0n ? "증가" : "감소"}`});
+        `${dateLabel(earlier.periodEnd)} 대비 ${dateLabel(later.periodEnd)} ${absolute.toLocaleString("ko-KR")}원 ${difference > 0n ? "증가" : "감소"}`});
     }
   }
-  return rows;
+  return {details:rows};
 }

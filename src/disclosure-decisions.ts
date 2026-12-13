@@ -312,8 +312,16 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   }
   if (query.assetStatement) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
-    const details = assetStatementDetails(query.companies[0], query.assetStatement, query.knowledgeDate ?? groupAssetCheckedThrough, query.receipts);
-    const title = query.assetStatement.periodEnds.length > 1 ? "자산총계 · 결산과 분기 대조" : "자산총계 · 보고기간과 주주총회 승인";
+    const asOf = query.knowledgeDate ?? groupAssetCheckedThrough;
+    const lookup = query.assetStatement;
+    const reports = query.companies.map(company => ({company,...assetStatementDetails(company,lookup,asOf,query.receipts)}));
+    if (reports.length === 1 && reports[0].receiptChoices) return {title:"자산총계 · 정정 접수 선택",level:"review",
+      evidenceIds:[],details:[],receiptChoices:reports[0].receiptChoices};
+    const details = reports.flatMap(({company,details,receiptChoices}) => {
+      const rows = receiptChoices ? [{label:"정정·최신 접수",text:`${receiptChoices.map(row => row.receipt).join(", ")} 중 하나를 지정해 주세요.`}] : details;
+      return reports.length === 1 ? rows : rows.map(row => ({...row,label:`${groupAssetCompanies[company]} · ${row.label}`}));
+    });
+    const title = lookup.periodEnds.length > 1 ? "자산총계 · 보고기간별 대조" : "자산총계 · 보고기간과 주주총회 승인";
     return {title:details.some(row => row.source) ? title : "미확인 · 지정 범위의 자산총계",
       level:"review", evidenceIds:[], details};
   }

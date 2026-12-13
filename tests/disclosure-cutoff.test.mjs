@@ -57,6 +57,21 @@ test("a treasury approval question preserves the exact meeting receipt and withh
   assert.match(decide("툴젠의 올해 주총에서 자기주식보유처분계획이 승인됐나요?").details[0].text,/툴젠의 주총 승인 여부는 미확인/u);
 });
 
+test("interim assets use the requested published edition and require a same-day amendment choice", () => {
+  const decide = request => reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
+  const prompt = "종근당 2026년 반기 별도·연결 자산총계 정정본";
+  const receipts = ["20261022000303","20261022000477","20261022000500"];
+  const choices = decide(`2026-10-22 기준 ${prompt}`);
+  assert.deepEqual(choices.receiptChoices.map(({receipt}) => receipt),receipts);
+  assert.ok(decide(`2026-10-21 기준 ${prompt}`).details.every(row => !row.source));
+  const exact = decide(`2026-10-22 기준 ${prompt} 접수 ${receipts[1]}`).details;
+  assert.deepEqual(exact.map(row => row.text.split("원")[0]),["1,852,707,803,304","1,866,182,332,736"]);
+  assert.ok(exact.every(row => row.source?.url.includes(`rcpNo=${receipts[1]}`)));
+  assert.deepEqual(decide(`2026-10-22 기준 접수 ${receipts[1]} 별도·연결 자산총계`).details,exact);
+  const transaction = decide("2025-06-12 기준 종근당 2025년 시흥 배곧 연구부지 유형자산 취득의 자산총액과 2024년 말 연결 재무 기준, 자산총액 대비 비율을 알려줘.");
+  assert.ok(transaction.details.some(row => row.text.includes("1,458,764,796,383원") && row.source?.url.includes("20250612800223")));
+});
+
 test("the electronic meeting notice comparison preserves the issuer and release sequence", () => {
   const answer = (date, text, company = "all") => {
     const request = `${date} 기준 ${text}`;
