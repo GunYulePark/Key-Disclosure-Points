@@ -1,7 +1,8 @@
 import status from './kyongbo-suspension-status.json' with {type:'json'};
 import institutional from './kyongbo-court-notices.json' with {type:'json'};
 import coverage from './kyongbo-coverage-attachments.json' with {type:'json'};
-import {reportTitlePeriods} from './disclosure-query-base.mjs';
+import gazette from './kyongbo-coverage-gazette.json' with {type:'json'};
+import {hasOutsideCorpusIssuer,reportTitlePeriods} from './disclosure-query-base.mjs';
 import {matchesRevisionPublication,revisionPublicationScope} from './revision-query-base.mjs';
 
 const textAnchor = text => '#:~:text=' + encodeURIComponent(text).replaceAll('-','%2D');
@@ -22,8 +23,40 @@ export const kyongboCoverageAttachments = coverage.attachments.map(attachment =>
   alternative:{label:`대한병원협회 · ${attachment.publishedOn} 게시 공지`,url:attachment.noticeUrl},
 }))}));
 
+const {article,attachment} = gazette;
+export const kyongboGazetteRule = {
+  label:'보건복지부 고시 제2025-150호 부칙 제2조',
+  text:`${gazette.publishedOn} 고시 · ${gazette.effectiveOn} 시행. 별지 5의 삭제 대상은 ${gazette.coveredThrough}까지 요양급여 대상으로 봅니다.`,
+  source:{label:'국민건강보험공단 법령 원문 · 부칙 제2조',
+    url:`${article.url}#${article.headingAnchor}:~:text=${encodeURIComponent(article.excerpt)}`,
+    xpath:article.xpath,excerpt:article.excerpt,sha256:article.passageSha256},
+  alternative:{label:'국가법령정보센터 · 보건복지부 고시 제2025-150호',url:article.gazetteUrl},
+};
+export const kyongboGazetteProduct = {
+  label:'별지 5의 가스칸정 제품코드',
+  text:`경보제약 가스칸정(665001940)이 별지 5 삭제 대상입니다. 부칙의 경과기간이 끝난 ${gazette.excludedFrom}부터 급여목록에서 제외됩니다. 이 XLSX는 대한병원협회가 ${attachment.publishedOn} 공개한 고시 첨부입니다.`,
+  source:{label:`대한병원협회 고시 첨부 · ${attachment.sheet}!${attachment.range}`,
+    url:attachment.url,excerpt:attachment.excerpt,sheet:attachment.sheet,range:attachment.range,sha256:attachment.sha256},
+  alternative:{label:'대한병원협회 · 2025-08-28 게시 공지',url:attachment.noticeUrl},
+};
+
 const namesRemovedProduct = text => /가스칸정|(?<!\d)665001940(?!\d)/u.test(text);
 const comparesCoverage = text => /23\s*(?:개\s*)?품목.{0,36}22\s*(?:개\s*)?품목|22\s*(?:개\s*)?품목.{0,36}23\s*(?:개\s*)?품목|빠진|줄어|줄었|제외|급여\s*삭제|두\s*목록/u.test(text);
+
+export function asksForKyongboGazette(text) {
+  const issuerOrProduct = /경보제약/u.test(text) || namesRemovedProduct(text);
+  return issuerOrProduct && (/2025\s*[-–]\s*150(?:호)?/u.test(text) || /고시/u.test(text) &&
+    /급여\s*(?:삭제|제외)|가스칸정|665001940|별지\s*5|급여\s*목록/u.test(text));
+}
+
+export function kyongboGazetteScope(text,companies,asOf) {
+  if (hasOutsideCorpusIssuer(text) || companies.some(company => company !== 'kb')) return {rule:false,product:false,unavailable:'court_company'};
+  if (asOf < gazette.publishedOn) return {rule:false,product:false,unavailable:'coverage_gazette_unpublished'};
+  const product = asOf >= attachment.publishedOn;
+  const comparison = /병원협회|병협/u.test(text) && /23\s*(?:개\s*)?품목|22\s*(?:개\s*)?품목|두\s*목록/u.test(text)
+    ? kyongboCoverageScope(text,companies,asOf) : undefined;
+  return {rule:true,product,comparison,unavailable:product ? undefined : 'coverage_gazette_product_unpublished'};
+}
 
 export function asksForKyongboCoverage(text) {
   return /급여|보험|22\s*품목|23\s*품목/u.test(text) && (namesRemovedProduct(text) || /경보제약/u.test(text) &&
@@ -54,7 +87,7 @@ export function kyongboCoverageMerits(text, asOf) {
 }
 
 export function asksForKyongboInstitutions(text,receipts) {
-  return !receipts.length && (asksForKyongboCoverage(text) || /2026누331|2025아1293/u.test(text) || /경보제약/u.test(text) &&
+  return !receipts.length && (asksForKyongboGazette(text) || asksForKyongboCoverage(text) || /2026누331|2025아1293/u.test(text) || /경보제약/u.test(text) &&
       /건강\s*보험|급여\s*중지|보건복지부|식약처|심사평가원|심평원|병원협회|병협|약사회|기관\s*(?:안내|공지|근거)|사건\s*번호/u.test(text) &&
       /급여|허가\s*취소|집행\s*정지|항소|소송|본안/u.test(text));
 }

@@ -7,12 +7,14 @@ import {build} from 'esbuild';
 import courtNotices from '../src/kyongbo-court-notices.json' with {type:'json'};
 import coverage from '../src/kyongbo-coverage-attachments.json' with {type:'json'};
 import englishRules from '../src/krx-english-rules.json' with {type:'json'};
+import coverageGazette from '../src/kyongbo-coverage-gazette.json' with {type:'json'};
 import {krxEnglishDocument} from '../src/krx-english-query.mjs';
+import {kyongboGazetteRule} from '../src/kyongbo-court-query.mjs';
 
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
 const receiptNumber = /^\d{14}$/;
-const agencyDocument = /^(?:(?:fsc|moj|hira|kha|kpa):\d+|krx:\d+:\d+)$/;
+const agencyDocument = /^(?:(?:fsc|moj|hira|kha|kpa|nhis):\d+|krx:\d+:\d+)$/;
 const englishRulePages = new Map(Object.keys(englishRules.sections).map(field => {
   const {document,url} = krxEnglishDocument(field);
   return [url,document.documentId];
@@ -96,6 +98,8 @@ function officialRowReceipt(url) {
 function officialRowIdentity(url) {
   try {
     const source = new URL(url);
+    if (source.href === coverageGazette.attachment.url) return coverageGazette.attachment.documentId;
+    if (source.href === kyongboGazetteRule.source.url) return coverageGazette.article.documentId;
     const attachment = coverage.attachments.find(item => item.url === source.href);
     if (attachment) return attachment.documentId;
     if (englishRulePages.has(source.href)) return englishRulePages.get(source.href);
@@ -256,6 +260,10 @@ function answerCase(engine, {question, asOf, answer}) {
   });
   const allLinks = [...details.flatMap(sources), ...(decision?.ruleSources ?? [])];
   const violations = allLinks.flatMap(source => {
+    const gazette = source.url === coverageGazette.attachment.url ? coverageGazette.attachment :
+      source.url === kyongboGazetteRule.source.url ? {...coverageGazette.article,publishedOn:coverageGazette.publishedOn} : undefined;
+    if (gazette) return (answer.forbiddenReceipts ?? []).includes(gazette.documentId) || asOf && gazette.publishedOn > asOf
+      ? [gazette.documentId] : [];
     const englishRule = englishRulePages.get(source.url);
     if (englishRule) return (answer.forbiddenReceipts ?? []).includes(englishRule) || asOf && englishRules.publishedOn > asOf
       ? [englishRule] : [];

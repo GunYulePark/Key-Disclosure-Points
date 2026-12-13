@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "number": "2025-150",
+  "publishedOn": "2025-08-27",
+  "effectiveOn": "2025-09-01",
+  "coveredThrough": "2026-02-28",
+  "excludedFrom": "2026-03-01",
+  "article": {
+    "documentId": "nhis:49311",
+    "title": "약제 급여 목록 및 급여 상한금액표",
+    "url": "https://www.nhis.or.kr/lm/lmxsrv/law/lawFullContent.do?MODE=threeView&SEQ=1624&SEQ_HISTORY=49311",
+    "gazetteUrl": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000263418",
+    "hiraUrl": "https://www.hira.or.kr/rc/drug/insuadtcrtr/bbsView.do?brdBltNo=52960&brdScnBltNo=4&pgmid=HIRAA030069000400",
+    "headingAnchor": "10882",
+    "contentId": "3278508",
+    "xpath": "/html/body/div[2]/div[301]/div[3]/span",
+    "passageSha256": "d2c1d39cbd80e585305520945b9dabe09a4d300322df5a99aba4654e7b686bb3",
+    "excerpt": "제2조(삭제되는 약제의 보험급여 기한에 관한 경과조치) 별표 1의 개정규정에도 불구하고 ‘별지5’에 따라 삭제되는 약제는 2026년 2월 28일까지 요양급여 대상으로 본다."
+  },
+  "attachment": {
+    "documentId": "kha:422513",
+    "publishedOn": "2025-08-28",
+    "noticeUrl": "https://www.kha.or.kr/kha_home/notice_list.do?articleNo=45528&mode=view",
+    "url": "https://www.kha.or.kr/kha_home/notice_list.do?articleNo=45528&attachNo=422513&mode=download",
+    "title": "(250827)(고시 제2025-150호) 약제 급여 목록 및 급여 상한금액표 일부개정고시안_별표1 목록표.xlsx",
+    "sha256": "4e58c12f6d37f4b71da2af23675479adc7d084f120b95de08518ff51586ce83f",
+    "passageSha256": "0638a55e72dbe3e197cdd56fce0fbe5fb97a9f46b9777764387c1c3b80a5b2c0",
+    "sheet": "별지5_삭제('25.9.1.시행)~'26.2.28.",
+    "range": "B42:D42",
+    "excerpt": "665001940 | 가스칸정(애엽95%에탄올연조엑스(20→1))_(60mg/1정) | (주)경보제약"
+  }
+}

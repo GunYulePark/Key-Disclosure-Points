@@ -1,6 +1,6 @@
 """Recheck published Kyongbo notice excerpts at the registered HTML locations."""
 from argparse import ArgumentParser
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -106,6 +106,71 @@ def verify_coverage_attachments(cache, refresh):
     return passages
 
 
+def verify_coverage_gazette(cache, refresh):
+    spec = json.loads((ROOT / "src/kyongbo-coverage-gazette.json").read_text(encoding="utf-8"))
+    article, attachment = spec["article"], spec["attachment"]
+    effective = date.fromisoformat(spec["effectiveOn"])
+    effective_text = f"{effective.year}년 {effective.month}월 {effective.day}일부터 시행"
+    covered = date.fromisoformat(spec["coveredThrough"])
+    covered_text = f"{covered.year}년 {covered.month}월 {covered.day}일까지 요양급여"
+    nhis_host = "www.nhis.or.kr"
+    issue = urlsplit(article["url"])
+    history, = parse_qs(issue.query).get("SEQ_HISTORY", [])
+    if (issue.scheme != "https" or issue.netloc != nhis_host or issue.path != "/lm/lmxsrv/law/lawFullContent.do"
+            or issue.fragment or article["documentId"] != "nhis:" + history
+            or parse_qs(issue.query) != {"MODE": ["threeView"], "SEQ": ["1624"], "SEQ_HISTORY": [history]}):
+        raise ValueError("coverage_gazette_identity_unverified")
+    article_path = cache / "nhis-49311.html"
+    article_raw = fetch(article["url"], allowed={nhis_host}) if refresh or not article_path.is_file() else article_path.read_bytes()
+    law = parse_html(article_raw)
+    heading, = law.xpath("//a[@name=$anchor]/following-sibling::div[@class='addenda'][1]", anchor=article["headingAnchor"])
+    excerpt, = law.xpath(article["xpath"])
+    text = words(excerpt).partition("제2조(")[2]
+    text = "제2조(" + text
+    if (heading.getnext().get("id") != article["contentId"] or excerpt.getparent().getparent().get("id") != article["contentId"]
+            or f"제{spec['number']}호, {spec['publishedOn'].replace('-', '.')}" not in words(heading)
+            or effective_text not in words(heading) or covered_text not in text
+            or date.fromisoformat(spec["excludedFrom"]) != covered + timedelta(days=1)
+            or text != article["excerpt"] or sha256(text.encode()).hexdigest() != article["passageSha256"]):
+        raise ValueError("coverage_gazette_clause_changed")
+
+    host = PUBLISHERS["대한병원협회"]
+    notice, download = (urlsplit(attachment[key]) for key in ("noticeUrl", "url"))
+    article_id, = parse_qs(notice.query).get("articleNo", [])
+    attach_id, = parse_qs(download.query).get("attachNo", [])
+    if (any(u.scheme != "https" or u.netloc != host or u.path != "/kha_home/notice_list.do" or u.fragment for u in (notice, download))
+            or attachment["documentId"] != f"kha:{attach_id}"
+            or parse_qs(download.query) != {"articleNo": [article_id], "attachNo": [attach_id], "mode": ["download"]}):
+        raise ValueError("coverage_gazette_attachment_identity_unverified")
+    notice_path = cache / f"kha-gazette-{article_id}.html"
+    file_path = cache / f"kha-gazette-{attach_id}.xlsx"
+    notice_raw = fetch(attachment["noticeUrl"], allowed={host}) if refresh or not notice_path.is_file() else notice_path.read_bytes()
+    root = parse_html(notice_raw)
+    published, = root.xpath("//ul[contains(@class,'view-tit--list')]/li[2]/span")
+    link, = (node for node in root.xpath("//a[@href]") if canonical(words(node)) == canonical(attachment["title"]))
+    linked = urlsplit(urljoin(attachment["noticeUrl"], link.get("href")))
+    if (attachment["publishedOn"] != words(published) or linked.scheme != "https" or linked.netloc != host
+            or linked.path != download.path or linked.fragment or parse_qs(linked.query) != parse_qs(download.query)):
+        raise ValueError("coverage_gazette_attachment_unverified")
+    raw = fetch(attachment["url"], allowed={host}) if refresh or not file_path.is_file() else file_path.read_bytes()
+    if sha256(raw).hexdigest() != attachment["sha256"]:
+        raise ValueError("coverage_gazette_workbook_changed")
+    workbook = load_workbook(BytesIO(raw), read_only=True, data_only=True)
+    try:
+        sheet = workbook[attachment["sheet"]]
+        if (sheet["A1"].value != "별지5. 약제 급여 목록 및 급여 상한금액표 중 삭제"
+                or tuple(cell.value for cell in sheet["B2:D2"][0]) != ("제품코드", "제품명", "업체명")):
+            raise ValueError("coverage_gazette_workbook_structure_changed")
+        product = " | ".join(str(cell.value).strip() for cell in sheet[attachment["range"]][0])
+        if product != attachment["excerpt"] or sha256(product.encode()).hexdigest() != attachment["passageSha256"]:
+            raise ValueError("coverage_gazette_product_changed")
+    finally:
+        workbook.close()
+    for path, content in ((article_path, article_raw), (notice_path, notice_raw), (file_path, raw)):
+        path.write_bytes(content)
+    return {"rule": text, "product": product}
+
+
 def verify_notice(notice, raw):
     root = parse_html(raw)
     blocks = source_blocks(root)
@@ -202,9 +267,11 @@ def main():
     if args.output:
         files = verify_company_evidence(args.cache,args.refresh)
         coverage = verify_coverage_attachments(args.cache,args.refresh)
-        write_json(args.output,{"schemaVersion":1,"notices":passages,"filings":files,"coverage":coverage})
+        gazette = verify_coverage_gazette(args.cache,args.refresh)
+        write_json(args.output,{"schemaVersion":1,"notices":passages,"filings":files,"coverage":coverage,"gazette":gazette})
         print(f"Verified {len(files)} company filing locations linked to the notices")
         print(f"Verified two coverage attachments, 45 product-code rows and {len(coverage)} cell ranges")
+        print("Verified the original gazette clause and the matched deletion product row")
     print(f"Verified {len(spec['notices'])} Kyongbo institutional notices and {total} original locations")
 
 

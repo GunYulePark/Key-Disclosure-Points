@@ -5,6 +5,7 @@ import { registeredCorrectionConflict } from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
+import KyongboGazetteEvidence from "./KyongboGazetteEvidence";
 import CkdAssetReview from "./CkdAssetReview";
 import {assetReviewLocation} from "./ckd-asset-review";
 import electronicGuide from "./electronic-agm-guide.json";
@@ -271,6 +272,8 @@ export default function DisclosureChanges() {
           </li>)}
         </ol>
       </section>}
+
+      {selected.id === "kb-appeal-notices" && caseAsOf && <KyongboGazetteEvidence asOf={caseAsOf}/>}
 
       {assetView ? <CkdAssetReview scope={assetScope}/> : annualAudit ? <>
         <KyongboAnnualAuditCase asOf={annualAuditAsOf}/>

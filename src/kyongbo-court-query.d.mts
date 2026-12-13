@@ -12,10 +12,17 @@ type AttachmentRow = ChatDetail & {key:string;passageSha256:string;
 export const kyongboCourtStatus: typeof status.courtComparison;
 export const kyongboInstitutionNotices: DisplayNotice[];
 export const kyongboCoverageAttachments: (Omit<Attachment,'rows'> & {rows: AttachmentRow[]})[];
+export const kyongboGazetteRule: ChatDetail & {source:VerifiedSource;alternative:ChatSource};
+export const kyongboGazetteProduct: ChatDetail & {source:AttachmentRow['source'];alternative:ChatSource};
 export const kyongboServiceEvidence: VerifiedSource & {receipt:string};
 export const kyongboPermitCountEvidence: VerifiedSource;
 export function asksForKyongboInstitutions(text:string,receipts:string[]): boolean;
 export function asksForKyongboCoverage(text:string): boolean;
+export function asksForKyongboGazette(text:string): boolean;
+export function kyongboGazetteScope(text:string,companies:string[],asOf:string): {
+  rule:boolean;product:boolean;unavailable:'court_company'|'coverage_gazette_unpublished'|'coverage_gazette_product_unpublished'|undefined;
+  comparison?:ReturnType<typeof kyongboCoverageScope>;
+};
 export function kyongboCoverageScope(text:string,companies:string[],asOf:string): {
   rows:AttachmentRow[]; unavailable:'court_company'|'coverage_requested_attachment'|undefined;
 };

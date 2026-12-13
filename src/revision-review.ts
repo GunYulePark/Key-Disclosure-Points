@@ -1,7 +1,7 @@
 import type {chatQuery} from "./disclosure-library";
 import type {DisclosureDecision} from "./disclosure-decisions";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboCourtForRevision, kyongboCoverageForRevision, kyongboInstitutionForRevision, latestKyongboSuspension} from "./kyongbo-suspension-status";
+import {kyongboCourtForRevision, kyongboCoverageForRevision, kyongboGazetteForRevision, kyongboInstitutionForRevision, latestKyongboSuspension} from "./kyongbo-suspension-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
@@ -88,12 +88,14 @@ function followUpReviewKey(item: FilingRevision, through: string) {
   const court = kyongboCourtForRevision(item.receipt, through);
   const notices = kyongboInstitutionForRevision(item.receipt,through);
   const coverage = kyongboCoverageForRevision(item.receipt,through);
+  const gazette = kyongboGazetteForRevision(item.receipt,through);
   const funding = kyongboFundingForRevision(item.receipt,through);
   if (suspension || court.length || notices.length || coverage.length || funding.length) return "periodic:" + [
     ...(suspension ? [`${suspension.receipt}:${suspension.sha256}`] : []),
     ...court.map(row => `${row.receipt}:${row.source.sha256}`),
     ...notices.map(notice => `notice:${notice.id}:${notice.contentSha256}`),
     ...coverage.map(attachment => `attachment:${attachment.documentId}:${attachment.sha256}`),
+    ...(gazette ? [`gazette:${gazette.rule.source.sha256}:${gazette.product.source.sha256}`] : []),
     ...funding.map(entry => entry.key),
   ].join("|");
   const conflicts = revisionConflictEvidence(item, through);

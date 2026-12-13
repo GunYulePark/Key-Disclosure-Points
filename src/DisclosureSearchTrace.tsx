@@ -7,15 +7,16 @@ import funding from "./kyongbo-facility-funding.json";
 import treasuryGuide from "./treasury-procedure-sources.json";
 import electronicGuide from "./electronic-agm-guide.json";
 import englishRules from "./krx-english-rules.json";
+import coverageGazette from "./kyongbo-coverage-gazette.json";
 import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs";
 import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
-import {kyongboCoverageAttachments,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
+import {kyongboCoverageAttachments,kyongboGazetteProduct,kyongboGazetteRule,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import "./dividend-search.css";
 
 type SourcePosition = {xpath?:string;page?:number;question?:number;section?:string;sheet?:string;range?:string};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
-  authority?: "DART" | "KIND" | "KRX" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA"; publishedAt?: string; normalizedParagraphSha256?: string;
+  authority?: "DART" | "KIND" | "KRX" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA" | "NHIS"; publishedAt?: string; normalizedParagraphSha256?: string;
   sha256?:string; passageSha256?:string;
   locations: SourcePosition[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | (SourcePosition & {field:string;url:string;label?:string})[];
@@ -79,6 +80,8 @@ const policyMissingLabel: Record<string,string> = {
   court_notice:"조회 기준일까지 지정한 기관의 안내",
   court_merits:"항소심 본안 판결과 실제 종료일",
   coverage_requested_attachment:"조회 기준일까지 요청한 기관·시점의 급여 첨부 목록",
+  coverage_gazette_unpublished:"조회 기준일까지 보건복지부 급여목록 삭제 고시 원문",
+  coverage_gazette_product_unpublished:"조회 기준일까지 가스칸정의 별지 5 제품 행",
 };
 
 function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string) {
@@ -134,12 +137,30 @@ function safeCoverageAttachment(passage: PassageSource, kind: TraceKind) {
     location?.sheet === row.sheet && location.range === row.range);
 }
 
+function safeCoverageGazette(passage: PassageSource, kind: TraceKind) {
+  if (kind !== "event" || passage.receipt !== undefined || !Array.isArray(passage.verifiedRows) ||
+      passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
+  const [row] = passage.verifiedRows;
+  if (!row) return false;
+  const [location] = passage.locations;
+  const {article,attachment} = coverageGazette;
+  if (passage.documentId === article.documentId) return passage.authority === "NHIS" && row.field === "rule" &&
+    passage.url === article.url && row.url === kyongboGazetteRule.source.url && row.xpath === article.xpath && location?.xpath === row.xpath &&
+    passage.publishedOn === coverageGazette.publishedOn && passage.text === article.excerpt &&
+    passage.sha256 === article.passageSha256 && passage.passageSha256 === article.passageSha256;
+  return passage.documentId === attachment.documentId && passage.authority === "KHA" && row.field === "product" &&
+    passage.url === attachment.url && row.url === kyongboGazetteProduct.source.url && row.sheet === attachment.sheet && row.range === attachment.range &&
+    location?.sheet === row.sheet && location.range === row.range && passage.publishedOn === attachment.publishedOn &&
+    passage.text === attachment.excerpt && passage.sha256 === attachment.sha256 && passage.passageSha256 === attachment.passageSha256;
+}
+
 function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if (!passage || passage.publishedOn > asOf || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
   if (passage.authority === "MOJ") return passage.documentId === electronicGuide.guide.documentId
     ? safeElectronicAgmGuide(passage,kind) : safeTreasuryGuide(passage,kind,asOf);
   if (passage.authority === "KRX") return safeKrxEnglishRule(passage,kind);
+  if (passage.authority === "NHIS" || passage.documentId === coverageGazette.attachment.documentId) return safeCoverageGazette(passage,kind);
   if (passage.authority === "KHA" && kyongboCoverageAttachments.some(item => item.documentId === passage.documentId)) {
     return safeCoverageAttachment(passage,kind);
   }
@@ -295,8 +316,10 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               const links = rowLinks(shown);
               const authority = shown.authority ?? "DART";
               const location = shown.locations[0];
-              const attachment = kyongboCoverageAttachments.find(item => item.documentId === shown.documentId);
-              const agency = authority === "KRX" ? "한국거래소 개정 통보" : authority === "MOJ" ? location?.section ? "법무부 전자주총 가이드" : "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
+              const attachment = shown.documentId === coverageGazette.attachment.documentId ? coverageGazette.attachment :
+                kyongboCoverageAttachments.find(item => item.documentId === shown.documentId);
+              const agency = authority === "NHIS" ? "보건복지부 고시 제2025-150호" : authority === "KRX" ? "한국거래소 개정 통보" :
+                authority === "MOJ" ? location?.section ? "법무부 전자주총 가이드" : "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
                 attachment ? "대한병원협회 첨부" : kyongboInstitutionNotices.find(row => row.documentId === shown.documentId)?.publisher;
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
@@ -311,7 +334,8 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
                   agency && location?.xpath ? location.xpath : `원문 행 ${shown.locations.length}개`,
                 note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
                 verifiedKindRow: authority === "KIND" && links.size > 0,
-                links: [...links.values(), authority === "KRX" ? {label:"한국거래소 개정 통보",url:englishRules.notice.url} :
+                links: [...links.values(), authority === "NHIS" ? {label:"국가법령정보센터 고시",url:coverageGazette.article.gazetteUrl} :
+                  authority === "KRX" ? {label:"한국거래소 개정 통보",url:englishRules.notice.url} :
                   attachment ? {label:"대한병원협회 게시 공지",url:attachment.noticeUrl} :
                   {label: agency ? `${agency} 전체` : `선택 판본의 ${authority} 원문`, url: shown.url}],
               }}/></td>

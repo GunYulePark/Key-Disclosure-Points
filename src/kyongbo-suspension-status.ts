@@ -1,10 +1,12 @@
 import status from "./kyongbo-suspension-status.json";
+import coverageGazette from "./kyongbo-coverage-gazette.json";
 import type {ChatDetail} from "./disclosure-library";
 import type {RevisionSource} from "./revision-review";
 import {kyongboSuspensionLookup, matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kbSuspension} from "./kyongbo-filings";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,kyongboCourtStatus,kyongboInstitutionNotices,kyongboInstitutionScope,
+import {asksForKyongboCoverage,asksForKyongboGazette,asksForKyongboInstitutions,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,kyongboCourtStatus,
+  kyongboGazetteProduct,kyongboGazetteRule,kyongboGazetteScope,kyongboInstitutionNotices,kyongboInstitutionScope,
   kyongboPermitCountEvidence,kyongboServiceEvidence} from "./kyongbo-court-query.mjs";
 export {kyongboCourtStatus,kyongboInstitutionNotices,kyongboPermitCountEvidence,kyongboServiceEvidence} from "./kyongbo-court-query.mjs";
 
@@ -24,7 +26,24 @@ export function kyongboCoverageForRevision(receipt: string, asOf?: string) {
     kyongboCoverageAttachments.every(attachment => !asOf || attachment.publishedOn <= asOf) ? kyongboCoverageAttachments : [];
 }
 
+export function kyongboGazetteForRevision(receipt:string,asOf?:string) {
+  return Object.values(status.correction.filings).some(filing => filing.receipt === receipt) &&
+    (!asOf || asOf >= coverageGazette.attachment.publishedOn) ? {rule:kyongboGazetteRule,product:kyongboGazetteProduct} : undefined;
+}
+
 export function kyongboInstitutionDetails(text: string, companies: string[], asOf: string, canCompareReports: boolean): ChatDetail[] {
+  if (asksForKyongboGazette(text)) {
+    const {rule,product,comparison,unavailable} = kyongboGazetteScope(text,companies,asOf);
+    const merits = rule ? kyongboCoverageMerits(text,asOf) : undefined;
+    return [...(rule ? [kyongboGazetteRule] : []),...(product ? [kyongboGazetteProduct] : []),...(comparison?.rows ?? []),
+      ...(comparison?.unavailable ? [{label:"요청한 목록",text:"조회일까지 요청한 병원협회 연장 목록은 미확인입니다."}] : []),
+      ...(merits?.condition ? [merits.condition] : []),
+      ...(merits ? [{label:"항소심 본안과 종료일",text:"항소심 본안 판결과 실제 종료일은 미확인입니다."}] : []),
+      ...(!unavailable ? [] : [{label:"급여목록 삭제 고시",text:unavailable === "court_company"
+        ? "지정 회사·제품의 급여 삭제 고시 원문은 미확인입니다."
+        : unavailable === "coverage_gazette_unpublished" ? "조회일까지 급여목록 삭제 고시 원문은 미확인입니다."
+          : "부칙은 확인했습니다. 조회일까지 가스칸정의 별지 5 제품 행은 미확인입니다."}])];
+  }
   if (asksForKyongboCoverage(text)) {
     const {rows,unavailable} = kyongboCoverageScope(text,companies,asOf);
     const merits = rows.length ? kyongboCoverageMerits(text,asOf) : undefined;

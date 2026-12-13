@@ -1,7 +1,7 @@
 import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttachmentMenuSource, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboCoverageForRevision, kyongboInstitutionForRevision,
+import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboCoverageForRevision, kyongboGazetteForRevision, kyongboInstitutionForRevision,
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
@@ -161,6 +161,15 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       for (const row of notice.rows) report.push(`- ${row.text}`, ...source(row.source.label,row.source));
     }
     report.push("- 항소심 본안 결과와 실제 종료일 · 미확인", "");
+  }
+  const gazette = inquiryMode === "full" ? kyongboGazetteForRevision(item.receipt,cutoff) : undefined;
+  if (gazette) {
+    const {rule,product} = gazette;
+    const original = product.source;
+    report.push("## 가스칸정 급여목록 삭제 고시", "", `- ${plain(rule.text)}`, ...source(rule.label,rule.source),
+      `- ${link(rule.alternative.label,rule.alternative.url)}`, `- ${plain(product.text)}`, `- ${link(product.label,original.url)}`,
+      `  - 발췌 · ${plain(original.excerpt)}`, `  - 위치 · ${plain(`${original.sheet}!${original.range}`)}`,
+      `  - SHA-256 · ${original.sha256}`, `- ${link(product.alternative.label,product.alternative.url)}`, "");
   }
   const coverage = inquiryMode === "full" ? kyongboCoverageForRevision(item.receipt,cutoff) : [];
   if (coverage.length) {

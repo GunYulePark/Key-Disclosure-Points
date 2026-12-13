@@ -7,7 +7,8 @@ import {revisionReviewReport} from "./revision-review-report";
 import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
-import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboCoverageForRevision, kyongboInstitutionForRevision,
+import KyongboGazetteEvidence from "./KyongboGazetteEvidence";
+import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboCoverageForRevision, kyongboGazetteForRevision, kyongboInstitutionForRevision,
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
@@ -307,6 +308,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
       </div>))}
       {courtStatus.length === 0 && <p>항소심 본안 결과는 미확인입니다.</p>}
     </section>}
+    {showLaterEvidence && asOf && kyongboGazetteForRevision(item.receipt,asOf) && <KyongboGazetteEvidence asOf={asOf}/>}
     {coverage.length > 0 && <section className="revision-unavailable" aria-label="급여중지 해제 연장 목록의 비교">
       <h4>급여중지 해제 연장 목록의 비교</h4>
       <div className="change-conflict-table" role="region" aria-label="병원협회 급여 목록의 전후 값" tabIndex={0}>

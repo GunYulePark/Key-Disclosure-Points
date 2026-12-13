@@ -356,6 +356,25 @@ test("English-disclosure rule pages appear after the KRX notice and preserve iss
   assert.match(lookup("2026-06-01 기준. 대상회사: 가상의회사. 영문공시 의무 기준이야?").title, /미확인/);
 });
 
+test("Kyongbo deletion cites the promulgated grace period and the separately dated product row", () => {
+  const ask = day => {
+    const question = `${day} 기준 경보제약 가스칸정 665001940의 급여삭제 관련 고시 원문을 찾아줘`;
+    return reviewDisclosureDecision(chatQuery(question,"all"),searchDisclosureLibrary(question));
+  };
+  const pre = ask("2025-08-26");
+  assert.equal(pre.details.length,1);
+  assert.match(pre.details[0].text,/고시 원문은 미확인/);
+  assert.equal(pre.details[0].source,undefined);
+  const decree = ask("2025-08-27");
+  assert.match(decree.details[0].source.url,/SEQ_HISTORY=49311#10882:~:text=/);
+  assert.match(decree.details[1].text,/별지 5 제품 행은 미확인/);
+  const joined = ask("2025-08-28");
+  assert.match(joined.details[0].text,/2026-02-28까지/);
+  assert.match(joined.details[1].text,/665001940.*2026-03-01/);
+  assert.equal(joined.details[1].source.range,"B42:D42");
+  assert.match(joined.details[1].source.url,/attachNo=422513/);
+});
+
 test("a vote inquiry keeps the two denominators distinct and honors the selected receipt", () => {
   const question = "2026-06-01 기준 종근당 2025년 결산 주총 제4호 감사 선임 표결 분모와 찬성은?";
   const evaluate = (text, company = "all") => {

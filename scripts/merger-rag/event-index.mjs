@@ -10,6 +10,7 @@ import treasuryMeetings from '../../src/treasury-approval-meetings.json' with {t
 import electronicGuide from '../../src/electronic-agm-guide.json' with {type:'json'};
 import englishRules from '../../src/krx-english-rules.json' with {type:'json'};
 import kyongboCourt from '../../src/kyongbo-suspension-status.json' with {type:'json'};
+import coverageGazette from '../../src/kyongbo-coverage-gazette.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
@@ -19,7 +20,8 @@ import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {asksForKyongboFacilityFunding,kyongboFundingFilings,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {treasuryApprovalCompanies,treasuryApprovalOutsideScope,treasuryApprovalQuestion,treasuryApprovalScope} from '../../src/treasury-approval-query.mjs';
-import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCourtStatus,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,
+import {asksForKyongboCoverage,asksForKyongboGazette,asksForKyongboInstitutions,kyongboCourtStatus,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,
+  kyongboGazetteProduct,kyongboGazetteRule,kyongboGazetteScope,
   kyongboInstitutionCanCompare,kyongboInstitutionNotices,kyongboInstitutionScope,kyongboPermitCountEvidence,
   kyongboServiceEvidence} from '../../src/kyongbo-court-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
@@ -133,6 +135,21 @@ const coveragePositions = kyongboCoverageAttachments.flatMap(attachment => attac
     locations:[{sheet,range}],verifiedRows:[{field:key,label,url,sheet,range,excerpt}]};
 }));
 
+const gazettePositions = [
+  {field:'rule',authority:'NHIS',company:'보건복지부',record:coverageGazette.article,detail:kyongboGazetteRule,
+    publishedOn:coverageGazette.publishedOn,location:{xpath:kyongboGazetteRule.source.xpath}},
+  {field:'product',authority:'KHA',company:'대한병원협회',record:coverageGazette.attachment,detail:kyongboGazetteProduct,
+    publishedOn:coverageGazette.attachment.publishedOn,location:{sheet:kyongboGazetteProduct.source.sheet,range:kyongboGazetteProduct.source.range}},
+].map(({field,authority,company,record,detail,publishedOn,location}) => {
+  const {source,label} = detail;
+  return {id:`${record.documentId}:gazette:${field}`,documentId:record.documentId,authority,company,
+    subject:disclosureCompanyNames.kb,subjectStockCode:disclosureStockCodes.kb,
+    publishedOn,periodEnd:null,title:record.title,report:label,field,filingRole:'coverage_gazette',
+    url:record.url,sha256:source.sha256,passageSha256:record.passageSha256,
+    retrievalContext:`경보제약 · 보건복지부고시 ${coverageGazette.number} · 급여 목록 가스칸정 665001940 · ${label}`,
+    locations:[location],verifiedRows:[{field,label,url:source.url,...location,excerpt:source.excerpt}]};
+});
+
 const electronicGuidePositions = Object.entries(electronicGuide.sections).map(([field,section]) => {
   const {guide,announcedOn} = electronicGuide;
   const {page,label,passageSha256,quote} = section;
@@ -189,7 +206,7 @@ function indexCorpus() {
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }));
   return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions,...meetingPositions,
-    ...assetPositions,...noticePositions,...courtFilingPositions,...coveragePositions,...electronicGuidePositions,...englishRulePositions]};
+    ...assetPositions,...noticePositions,...courtFilingPositions,...coveragePositions,...electronicGuidePositions,...englishRulePositions,...gazettePositions]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -350,6 +367,16 @@ function searchKrxEnglishRules(query,summary,corpus,forQuery,diagnostics) {
 function searchKyongboNotices(query,summary,corpus,forQuery,diagnostics) {
   if (query.externalIssuer) return {...summary,state:'out_of_scope'};
   const {text,companies,asOf} = query;
+  if (asksForKyongboGazette(text)) {
+    const {rule,product,comparison,unavailable} = kyongboGazetteScope(text,companies,asOf);
+    const merits = rule ? kyongboCoverageMerits(text,asOf) : undefined;
+    const fields = new Set(comparison?.rows.map(row => row.key));
+    const eligible = corpus.chunks.filter(row => row.filingRole === 'coverage_gazette' && (row.field === 'rule' ? rule : product) ||
+      row.filingRole === 'coverage_attachment' && fields.has(row.field) ||
+      row.filingRole === 'court_notice' && row.field === merits?.condition?.key);
+    const missing = [...[unavailable,comparison?.unavailable].filter(Boolean),...(merits ? ['court_merits'] : [])];
+    return rankSelectedPassages(query,summary,eligible,missing,forQuery,diagnostics,shortOriginal);
+  }
   if (asksForKyongboCoverage(text)) {
     const {rows,unavailable} = kyongboCoverageScope(text,companies,asOf);
     const merits = rows.length ? kyongboCoverageMerits(text,asOf) : undefined;
@@ -475,12 +502,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     assetTexts[authority] = verified.passages;
   }
   const courtTexts = await readSnapshot(court);
-  if (courtTexts?.schemaVersion !== 1 || !courtTexts.notices || !courtTexts.filings || !courtTexts.coverage ||
+  if (courtTexts?.schemaVersion !== 1 || !courtTexts.notices || !courtTexts.filings || !courtTexts.coverage || !courtTexts.gazette ||
       Object.keys(courtTexts.notices).length !== noticePositions.length || Object.keys(courtTexts.filings).length !== courtFilingPositions.length ||
-      Object.keys(courtTexts.coverage).length !== coveragePositions.length) {
+      Object.keys(courtTexts.coverage).length !== coveragePositions.length || Object.keys(courtTexts.gazette).length !== gazettePositions.length) {
     throw new Error('verified_court_notice_mismatch');
   }
   const corpus = {...referenceCorpus,chunks:referenceCorpus.chunks.map(chunk => {
+    if (chunk.filingRole === 'coverage_gazette') return {...chunk,text:courtTexts.gazette[chunk.field]};
     if (chunk.filingRole === 'krx_english_rule') return {...chunk,text:verifiedEnglish.passages[chunk.field]};
     if (chunk.filingRole === 'electronic_agm_guide') return {...chunk,text:verifiedElectronic.passages[chunk.field]};
     if (chunk.authority === 'MOJ') return {...chunk,text:verifiedGuide.passages[chunk.field]};
