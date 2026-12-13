@@ -8,6 +8,7 @@ import {build} from 'esbuild';
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
 const receiptNumber = /^\d{14}$/;
+const agencyDocument = /^fsc:\d+$/;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const digest = /^[a-f0-9]{64}$/;
 
@@ -23,10 +24,10 @@ async function readLocal(path) {
 
 function validTarget(tuple) {
   return Array.isArray(tuple) && tuple.length >= 2 && tuple.length <= 5 &&
-    receiptNumber.test(tuple[0]) && typeof tuple[1] === 'string' &&
+    (receiptNumber.test(tuple[0]) || agencyDocument.test(tuple[0])) && typeof tuple[1] === 'string' &&
     (tuple[2] == null || typeof tuple[2] === 'string') &&
     (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/')) &&
-    (tuple[4] == null || typeof tuple[4] === 'string' && officialRowReceipt(tuple[4]) === tuple[0]);
+    (tuple[4] == null || typeof tuple[4] === 'string' && officialRowIdentity(tuple[4]) === tuple[0]);
 }
 
 function validateSuite({schemaVersion, cases}) {
@@ -71,14 +72,32 @@ function officialRowReceipt(url) {
   }
 }
 
-function verifiedPassageRow(passage, [receipt, field, role, xpath, expectedUrl]) {
-  if (passage.receipt !== receipt || role && (passage.filingRole ?? passage.role) !== role) return false;
+function officialRowIdentity(url) {
+  try {
+    const source = new URL(url);
+    if (source.origin === 'https://www.fsc.go.kr' && !source.search && !source.username && !source.password &&
+        /^#:~:text=[^&]+/u.test(source.hash)) {
+      const notice = /^\/no010101\/(\d+)$/u.exec(source.pathname);
+      if (notice) return `fsc:${notice[1]}`;
+    }
+  } catch {
+    return;
+  }
+  return officialRowReceipt(url);
+}
+
+function passageIdentity(passage) {
+  return passage.receipt ?? passage.documentId;
+}
+
+function verifiedPassageRow(passage, [identity, field, role, xpath, expectedUrl]) {
+  if (passageIdentity(passage) !== identity || role && (passage.filingRole ?? passage.role) !== role) return false;
   const rows = Array.isArray(passage.verifiedRows) ? passage.verifiedRows.filter(row => row.field === field)
     : [passage.verifiedRows?.[field]].filter(Boolean).map(row => ({
       ...row, url: row.anchor && passage.url + '#:~:text=' + encodeURIComponent(row.anchor),
     }));
   return rows.some(row => (!xpath || row.xpath === xpath) && (!expectedUrl || row.url === expectedUrl) &&
-    passage.locations.some(location => location.xpath === row.xpath) && officialRowReceipt(row.url) === receipt);
+    passage.locations.some(location => location.xpath === row.xpath) && officialRowIdentity(row.url) === identity);
 }
 
 async function searchCase(origin, {question, asOf, search}) {
@@ -98,8 +117,8 @@ async function searchCase(origin, {question, asOf, search}) {
     list.find(row => group.some(target => verifiedPassageRow(row, target)))?.rank ?? null);
   const ranks = ranksFor(passages);
   const selectedRanks = ranksFor(selected);
-  const violations = passages.filter(row => (search.forbiddenReceipts ?? []).includes(row.receipt) ||
-    row.publishedOn > result.asOf || row.revisionOn > result.asOf).map(row => row.receipt);
+  const violations = passages.filter(row => (search.forbiddenReceipts ?? []).includes(passageIdentity(row)) ||
+    row.publishedOn > result.asOf || row.revisionOn > result.asOf).map(passageIdentity);
   const expectedState = search.state ?? (search.required.length ? 'evidence' : undefined);
   const failures = [];
   if (expectedState && result.state !== expectedState) failures.push('search_state');
@@ -114,7 +133,7 @@ async function searchCase(origin, {question, asOf, search}) {
   }
   return {kind: search.kind, state: result.state, asOf: result.asOf, fingerprint: result.fingerprint,
     ranks, selectedRanks, contextCount: selected.length, elapsedMs: result.elapsedMs,
-    candidates: passages.map(({id, rank, receipt, publishedOn, selected}) => ({id, rank, receipt, publishedOn, selected})),
+    candidates: passages.map(({id, rank, receipt, documentId, publishedOn, selected}) => ({id, rank, receipt, documentId, publishedOn, selected})),
     violations: [...new Set(violations)], failures};
 }
 

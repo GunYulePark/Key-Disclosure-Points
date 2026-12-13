@@ -1,14 +1,16 @@
-import {deepStrictEqual} from 'node:assert';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
 import catalog from '../../src/public-disclosure-events.json' with {type:'json'};
+import funding from '../../src/kyongbo-facility-funding.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
 import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, publicEventRowForReceipt,
   requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
+import {asksForKyongboFacilityFunding,kyongboCompanyFundingPlans,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
@@ -37,8 +39,45 @@ function filingContext(filing, row) {
   return labels.join('\n');
 }
 
+function fundingChunks() {
+  const company = disclosureCompanyNames.kb;
+  const companyFields = {company,stockCode:disclosureStockCodes.kb,subject:company,subjectStockCode:disclosureStockCodes.kb};
+  const dart = kyongboCompanyFundingPlans.map(plan => {
+    const {receipt,title,periodEnd,publishedOn,source} = plan;
+    const url = new URL(source.url);
+    url.hash = '';
+    const field = 'facilityPlan';
+    const report = periodEnd ? '공장 투자계획' : '공시상 신규시설투자 금액';
+    return {id:`${receipt}:${field}`,...companyFields,receipt,title,report,field,publishedOn,url:url.href,periodEnd,
+      filingRole:periodEnd ? 'facility_periodic' : 'facility_decision',authority:'DART',text:source.excerpt,sha256:source.sha256,
+      retrievalContext:filingContext({periodEnd,issuer:'kb',subject:'kb'},{key:field,label:[report,plan.amount,'원화',periodEnd && '원재료 및 생산설비'].filter(Boolean).join(' · ')}),
+      locations:[{xpath:source.xpath}],verifiedRows:[{field,label:report,url:source.url,xpath:source.xpath}]};
+  });
+
+  const {agency} = funding;
+  const byParagraph = new Map();
+  for (const field of ['meeting','approval','scope','request']) {
+    const {label,url,xpath,excerpt} = agency.proofs[field];
+    const previous = byParagraph.get(xpath) ?? [];
+    previous.push({field,label,url,xpath,excerpt});
+    byParagraph.set(xpath,previous);
+  }
+  const notice = [...byParagraph.entries()].map(([xpath,verifiedRows]) => {
+    const url = new URL(verifiedRows[0].url);
+    url.hash = '';
+    const report = verifiedRows.length === 1 ? '기금운용심의회 개최일' : '경보제약 정책자금';
+    return {id:`${kyongboFundingNoticeId}:${xpath}`,documentId:kyongboFundingNoticeId,
+      company:'금융위원회',subject:company,subjectStockCode:disclosureStockCodes.kb,
+      publishedOn:agency.publishedOn,periodEnd:null,authority:'FSC',filingRole:'policy_notice',
+      title:'국민성장펀드 기금운용심의회 보도자료',report,url:url.href,
+      normalizedParagraphSha256:agency.htmlParagraphSha256[xpath],locations:[{xpath}],verifiedRows,
+      text:verifiedRows.map(row => row.excerpt).join('\n'),retrievalContext:`금융위원회 · ${company} · ${report} · ${agency.publishedOn} 공개`};
+  });
+  return [...dart,...notice];
+}
+
 function indexCorpus() {
-  return {schemaVersion:1, checkedThrough:catalog.checkedThrough, chunks:catalog.filings.flatMap(filing => filing.rows.map(row => {
+  const filingChunks = catalog.filings.flatMap(filing => filing.rows.map(row => {
     const source = new URL(row.source.url);
     source.hash = '';
     const dart = row.dartSource;
@@ -56,7 +95,8 @@ function indexCorpus() {
       ...(row.table && {table:row.table}),
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url,
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
-  }))};
+  }));
+  return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks()]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -76,7 +116,7 @@ function passageForReceipt(chunk, receipts, kindProof) {
 
 const referenceCorpus = indexCorpus();
 const store = localPublicIndex('event', value => {
-  try { deepStrictEqual(value,referenceCorpus); } catch { throw new Error(invalidCorpus); }
+  if (!isDeepStrictEqual(value,referenceCorpus)) throw new Error(invalidCorpus);
   return value;
 }, [invalidCorpus]);
 export const eventIndexFile = store.path;
@@ -94,16 +134,44 @@ function queryScope(payload, checkedThrough) {
   if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
   const companies = scope.issuers.map(issuer => issuerCodes[issuer]);
   const outside = hasOutsideCorpusIssuer(cutoff.text) || !companies.length && !scope.receipts.length;
-  const lookup = outside ? undefined : publicEventLookup(cutoff.text,scope.receipts);
-  return {asOf, scope, companies, lookup, text:cutoff.text};
+  const fundingLookup = !outside && asksForKyongboFacilityFunding(cutoff.text);
+  const lookup = outside || fundingLookup ? undefined : publicEventLookup(cutoff.text,scope.receipts);
+  return {asOf, scope, companies, lookup, fundingLookup, text:cutoff.text};
+}
+
+function queryTerms(text) {
+  return disclosureIssuerMentions(text).remaining.replace(/(?<!\d)\d{14}(?!\d)/gu,' ').replace(/\s+/gu,' ').trim() || text;
+}
+
+async function searchFacilityFunding({asOf,scope,companies,text}, summary, corpus, forQuery, diagnostics) {
+  const {plans,agencyFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
+  const receipts = new Set(plans.map(plan => plan.receipt));
+  const fields = new Set(agencyFields);
+  const eligible = corpus.chunks.filter(chunk => chunk.authority === 'FSC'
+    ? chunk.verifiedRows.some(row => fields.has(row.field))
+    : receipts.has(chunk.receipt) && chunk.field === 'facilityPlan');
+  if (!eligible.length) return {...summary,state:'no_evidence',unavailable};
+  const byId = new Map(eligible.map(chunk => [chunk.id,chunk]));
+  const rank = await forQuery(queryTerms(text),asOf);
+  const methods = await rank([...byId.keys()]);
+  const passages = methods.hybrid.map(({id,score},index) => {
+    const row = byId.get(id);
+    const verifiedRows = row.authority === 'FSC' ? row.verifiedRows.filter(proof => fields.has(proof.field)) : row.verifiedRows;
+    return {...row,verifiedRows,...(row.authority === 'FSC' && {text:verifiedRows.map(proof => proof.excerpt).join('\n')}),
+      score,rank:index+1,selected:true};
+  });
+  return {...summary,state:passages.length ? 'evidence' : 'no_verified_fact',eligibleCount:eligible.length,
+    contextLimit:passages.length,passages,unavailable,...(diagnostics && {methods})};
 }
 
 export async function loadEventSearch(filename = eventIndexFile) {
   const {corpus,fingerprint,close,forQuery} = await store.open(filename);
   const byId = new Map(corpus.chunks.map(row => [row.id,row]));
   return {close, fingerprint, async search(payload, {diagnostics = false} = {}) {
-    const {asOf, scope, companies, lookup, text} = queryScope(payload,corpus.checkedThrough);
+    const query = queryScope(payload,corpus.checkedThrough);
+    const {asOf, scope, companies, lookup, text} = query;
     const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope, contextLimit:0, passages:[]};
+    if (query.fundingLookup) return searchFacilityFunding(query,summary,corpus,forQuery,diagnostics);
     if (!lookup) return {...summary,state:'out_of_scope'};
     const {state,filings,basisMismatches = [],supplementary = []} = eventFilingScope(lookup,companies,scope.receipts,asOf);
     if (state === 'no_evidence') return {...summary,state};
@@ -129,8 +197,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
       const disallowed = basis === '연결' ? 'separate' : basis === '별도' ? 'consolidated' : '';
       return filing.rows.filter(row => !disallowed || !row.key.startsWith(disallowed)).flatMap(row => evidenceId(filing,row));
     }),...additional];
-    const cleaned = disclosureIssuerMentions(text).remaining.replace(/(?<!\d)\d{14}(?!\d)/gu,' ').replace(/\s+/gu,' ').trim();
-    const rank = await forQuery(cleaned || lookup.text,asOf);
+    const rank = await forQuery(queryTerms(text),asOf);
     const methods = await rank(eligible);
     const plan = eventEvidencePlan(filings,lookup);
     const available = new Set(eligible);
@@ -156,9 +223,12 @@ export async function loadEventSearch(filename = eventIndexFile) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 3) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-event-snapshot>.json');
-  const verified = await localCorpusPath(process.argv[2]);
-  deepStrictEqual(JSON.parse((await readFile(verified,'utf8')).replace(/^\uFEFF/u,'')),catalog);
+  const [eventPath, policyPath = '.local/event-search/funding-verified.json', ...extra] = process.argv.slice(2);
+  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [.local/<verified-funding>.json]');
+  const [events,policy] = await Promise.all([eventPath,policyPath].map(localCorpusPath));
+  const readSnapshot = async filename => JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/u,''));
+  if (!isDeepStrictEqual(await readSnapshot(events),catalog)) throw new Error('verified_event_snapshot_mismatch');
+  if (!isDeepStrictEqual(await readSnapshot(policy),funding)) throw new Error('verified_funding_snapshot_mismatch');
   const destination = resolve(dirname(eventIndexFile),'corpus.json');
   await mkdir(dirname(destination),{recursive:true});
   await writeFile(destination,JSON.stringify(referenceCorpus) + '\n');

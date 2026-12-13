@@ -74,6 +74,18 @@ test("a failed first scan and an unchecked company cannot be displayed as zero c
   assert.doesNotMatch(scoped, /공시 후보 \(0\)|조회 실패/);
 });
 
+test("DART candidates pin the verified Kyongbo reporting period in the funding case", () => {
+  const row = {company:"kb",dartReceipt:"20261116001891",publishedOn:"2026-11-16",title:"분기보고서 (2026.09)",category:"periodic"};
+  const snapshot = {...successful,kind:"dart-review-candidates",start:"2026-11-15",through:"2026-11-16",candidates:[row]};
+  const list = parseFilingCandidates(snapshot,"DART");
+  const html = render(list,{company:"kb",asOf:"2026-11-16"});
+  assert.match(html,/공장 투자계획/);
+  assert.match(html,/href="#changes-kb-facility-funding\?asOf=2026-11-16&amp;receipt=20261116001891"/);
+  assert.doesNotMatch(render(list,{company:"kb",asOf:"2026-11-15"}),/20261116001891|시설투자와 정책자금 비교/);
+  assert.doesNotMatch(render(parseFilingCandidates({...snapshot,candidates:[{...row,company:"hold"}]},"DART"),{company:"hold"}),
+    /공장 투자계획|시설투자와 정책자금 비교/);
+});
+
 test("historical land acquisition candidates attach evidence only to the verified issuer and posting", () => {
   const kind = {...successful,start:"2025-06-12",through:"2025-06-12",candidates:[{
     company:"ckd",kindReceipt:"20250612000223",publishedOn:"2025-06-12",publishedAt:"14:54",title:"유형자산취득결정",

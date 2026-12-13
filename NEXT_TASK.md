@@ -56,6 +56,14 @@ node scripts/check-review-report-files.mjs 20261022000477 2026-12-12 "C:/받은 
 
 [홀딩스 KIND 대응 접수](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-hold-bond-offering?asOf=2026-11-16&receipt=20261116002430)의 **선택한 접수의 원문**에서 이번 판본의 10곳과 타법인증권 취득자금의 계획 30,000백만원·실제 사용 0백만원을 확인한다. [홀딩스 검토 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue?company=hold&asOf=2026-11-16)에서 두 접수의 개별 상태를 확인하고 선택한 접수로 돌아온다.
 
+### 경보제약 정책자금 검색 복원
+
+`.\scripts\resume-dev.ps1 -Action RestorePublicReview`는 업무 공시와 함께 경보제약 DART 4개 접수, 정기보고서 표지 2개, 금융위 보도자료의 공식 본문·PDF를 확인하고 인덱스를 만든다. 브라우저 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-08-28 기준 경보제약 공장 투자금액 406억원과 DART 반기보고서의 960억원을 원문으로 비교해줘`라고 묻고 **검색 후보와 원문 위치**를 연다. 금융위 공개일과 DART 접수번호가 각각 맞는지 확인한다. 평가 PC에 고정 질문이 있을 때 아래 명령으로 전후를 반복한다.
+
+```powershell
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/funding-search/frozen.json 4188 .local/acceptance-2026-12-13-pm/funding-search/baseline.json
+```
+
 [사례 검토 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue)에서 경보제약과 조회일을 지정한다. 공급계약 해지 `20260410800707`의 현재 상태와 이전 조회일 링크를 확인하고 그 접수로 이동한다. [범위와 검증](RAG_DESIGN.md#세-회사의-사례-검토-목록)
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2025-03-18 기준 종근당홀딩스 2024년 결산 감사보고서 제출 KIND 20250318000944의 연결과 별도 당기순이익을 비교해줘`를 묻는다. 두 표의 KIND 행을 열고, 별도 법인세차감전순이익은 다른 항목인지 확인한다. [원문과 재검증](RAG_DESIGN.md#홀딩스-2024년-감사보고서의-kind-재무-행)

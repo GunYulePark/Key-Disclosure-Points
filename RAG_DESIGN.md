@@ -12,6 +12,10 @@
 
 사례의 반기 접수 `20260814003323`와 3분기 접수 `20261116001891` 각각에 검토를 저장할 수 있다. 금융위 근거는 8월 28일 조회부터 별도 공지로 분리한다. 공지의 두 HTML 문단은 공백·표기 정규화 후 지문을 검증한다. 별도의 PDF 링크는 12쪽과 PDF 파일 지문을 보여 준다. 8월 27일에 같은 접수를 검토한 기록은 보존되고, 28일 목록에서는 새 근거를 재대조할 대상으로 표시된다. [개발판 반기 접수](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-28&receipt=20260814003323)
 
+업무 공시 검색에는 회사 공시 4개 본문과 금융위의 2개 문단을 넣었다. 정기보고서는 DART 표지의 보고기간과 본문의 투자계획 문단을 함께 검증한다. 금융위 문단에는 기관 문서 ID, 홈페이지 게시일, 원문 XPath와 문단 지문이 있고, 동일 문단의 승인·신청·금액은 질문에 해당하는 위치 링크를 각각 제공한다. DART 접수를 지정하면 그 접수의 회사 근거로 범위를 제한한다. [반기 표지](https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=1&offset=833&length=4532&dtd=dart4.xsd) · [3분기 표지](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=1&offset=892&length=4531&dtd=dart4.xsd)
+
+검색과 답변을 함께 평가한 고정 15문항은 0/15에서 15/15로 개선됐다. 사실 23/23, 인용 11/11이고, 근거가 있는 9문항은 상위 5개에서 모두 찾았다. 근거가 없는 6문항은 선택 문맥이 0개였다. 첫 HTTP 검색은 약 7.8초였고 워밍업 후 p95는 17ms다. 외부 모델 호출은 없었다. [검증 명령](NEXT_TASK.md#경보제약-정책자금-검색-복원)
+
 ```powershell
 python -X utf8 scripts/check_kyongbo_facility_funding.py --cache .local/kb-funding --refresh
 node scripts/evaluate-public-review.mjs .local/six-hour-qa-2026-12-13/kb-funding/frozen.json 4188

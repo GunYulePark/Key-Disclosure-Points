@@ -1,6 +1,7 @@
 import catalog from "./public-disclosure-events.json";
 import kindMirrors from "./public-event-kind-rows.json";
 import {publicEventKindReceipt, publicEventKindRow, publicEventPairedDart} from "./public-event-query.mjs";
+import funding from "./kyongbo-facility-funding.json";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 type Filing = (typeof catalog.filings)[number];
@@ -82,6 +83,10 @@ function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: stri
 }
 
 export function publicEventCandidateSource(receipt: string, issuer: ChatCompany, publishedOn: string) {
+  const plan = issuer === funding.company && funding.plans.find(row => row.receipt === receipt && row.publishedOn === publishedOn);
+  if (plan) return {label:"공장 투자계획",url:plan.source.url,location:plan.source.xpath,excerpt:plan.source.excerpt,
+    primaryAuthority:"DART",alternative:undefined,caseReceipt:receipt,
+    caseLink:{href:"#changes-kb-facility-funding",label:"시설투자와 정책자금 비교",timeline:true}};
   const paired = publicEventPairedDart(receipt);
   if (paired) return candidateSource(paired.receipt,issuer,publishedOn,receipt);
   if (byReceipt.get(receipt)?.primaryAuthority !== "KIND") return candidateSource(receipt,issuer,publishedOn);

@@ -12,7 +12,7 @@ import { ckdTreasuryAttachmentLookup, ckdTreasuryCorrectionDate, ckdTreasuryInit
   ckdTreasuryKindReceipt, hasTreasuryCorrectionReceipt, treasuryCorrectionFields } from "./treasury-correction-receipts";
 import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-status";
 import {kyongboCourtLookup} from "./kyongbo-suspension-status";
-import {asksForKyongboFacilityFunding} from "./kyongbo-facility-funding";
+import {asksForKyongboFacilityFunding} from "./kyongbo-facility-query.mjs";
 import {publicEventLookup} from "./public-event-review";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";

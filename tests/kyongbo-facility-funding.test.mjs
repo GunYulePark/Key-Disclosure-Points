@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {kyongboFundingScope} from '../src/kyongbo-facility-query.mjs';
+
+const half = '20260814003323';
+const quarter = '20261116001891';
+
+test('a notice uses the publication date independently of the report period', () => {
+  const question = '경보제약 반기보고서의 공장 투자계획과 국민성장펀드의 406억원 포함 범위';
+  const earlier = kyongboFundingScope(question,['kb'],[],'2026-08-27');
+  const published = kyongboFundingScope(question,['kb'],[],'2026-08-28');
+  assert.deepEqual(earlier.plans.map(plan => plan.receipt),[half]);
+  assert.deepEqual(earlier.agencyFields,[]);
+  assert.deepEqual(earlier.unavailable,['agency_notice']);
+  assert.deepEqual(published.plans.map(plan => plan.periodEnd),['2026-06-30']);
+  assert.deepEqual(published.agencyFields,['scope']);
+  assert.deepEqual(published.unavailable,['funding_scope']);
+});
+
+test('an exact periodic receipt excludes announcement claims and later reports', () => {
+  const question = '경보제약 국민성장펀드 관련 실제 공장 투자 집행액과 준공';
+  const selected = kyongboFundingScope(question,['kb'],[half],'2026-11-16');
+  const future = kyongboFundingScope(question,['kb'],[quarter],'2026-11-15');
+  assert.deepEqual(selected.plans.map(plan => [plan.receipt,plan.amount]),[[half,'960억원']]);
+  assert.deepEqual(selected.agencyFields,[]);
+  assert.deepEqual(selected.unavailable,['facility_execution']);
+  assert.deepEqual(future.plans,[]);
+  assert.deepEqual(future.missingReceipts,[quarter]);
+  assert.deepEqual(future.unavailable,['company_plan','requested_original_missing','facility_execution']);
+});
+
+test('requesting a holding company filing blocks subsidiary policy and DART evidence', () => {
+  const question = '종근당홀딩스가 제출한 자회사 경보제약의 국민성장펀드 공장 투자와 대출 실행';
+  const scope = kyongboFundingScope(question,['hold','kb'],[half],'2026-11-16');
+  assert.equal(scope.companyMatches,false);
+  assert.deepEqual(scope.plans,[]);
+  assert.deepEqual(scope.agencyFields,[]);
+  assert.deepEqual(scope.unavailable,['company_scope']);
+  const parentReport = kyongboFundingScope('종근당홀딩스 2026년 반기보고서의 자회사 경보제약 공장 투자계획과 국민성장펀드',
+    ['hold','kb'],[],'2026-11-16');
+  assert.deepEqual(parentReport.unavailable,['company_scope']);
+  const namedSubsidiary = kyongboFundingScope('종근당홀딩스의 자회사 경보제약은 국민성장펀드 대출을 신청했나요?',
+    ['hold','kb'],[],'2026-08-28');
+  assert.deepEqual(namedSubsidiary.agencyFields,['approval','request']);
+});

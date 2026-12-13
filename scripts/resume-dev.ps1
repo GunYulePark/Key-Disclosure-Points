@@ -119,10 +119,13 @@ await model.dispose();
         }
         'filing events' = {
             $verified = '.local/event-search/verified.json'
+            $verifiedFunding = '.local/event-search/funding-verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
-            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified)
+            Invoke-DevCommand $python @('-X','utf8','scripts/check_kyongbo_facility_funding.py',
+                '--cache','.local/event-search/funding-official','--output',$verifiedFunding)
+            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding)
         }
     }
     $failed = @()
