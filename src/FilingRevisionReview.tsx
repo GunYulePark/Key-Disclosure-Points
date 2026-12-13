@@ -21,8 +21,9 @@ const short = (value: string) => value.length > 120 ? value.slice(0, 120) + "…
 function Original({title, original, noteLabel = "원문 발췌"}: {title: string; original?: RevisionSource | null; noteLabel?: string}) {
   if (!original) return <span>미확인</span>;
   const kind = matchingKindRevisionRow(original);
+  const menu = original.url.endsWith("#att");
   return <EvidenceToggle label={title} preview={{
-    title, location: original.xpath, verifiedDartRow: true,
+    title, location: menu ? "DART 첨부선택 메뉴" : original.xpath, verifiedDartRow: !menu,
     note: {label: noteLabel, text: original.excerpt},
     links: [{label: "DART 원문 열기", url: original.url},
       ...(kind ? [{label: "KIND 같은 판본의 원문 열기", url: kind.kindUrl}] : [])],
@@ -213,8 +214,8 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
         <tbody>{item.evidence.changes.map(change => <tr key={change.table.xpath}>
           <th scope="row">{change.field}{change.state === "unconfirmed" && <p>변경 검증 미확인</p>}</th>
           <td>{change.attachment ? <>
-            <p>조회일 기준 첨부 {change.attachment.initialCount}개</p>
-            <Original title="최초 접수의 첨부 목록" original={revisionAttachmentMenuSource(change.attachment.initialMenu)} noteLabel="공개일 적용 결과"/>
+            <p>{change.attachment.initialMenu.excerpt}</p>
+            <Original title="최초 접수의 첨부 목록" original={revisionAttachmentMenuSource(change.attachment.initialMenu)} noteLabel="최초 접수일 기준"/>
           </> : <>
             {change.initialBody && <p>{showsBodyExcerpt(change) ? short(change.initialBody.excerpt) :
               change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
