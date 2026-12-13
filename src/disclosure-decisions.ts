@@ -29,6 +29,7 @@ import {matchesRevisionPublication, revisionPublicationScope} from "./revision-q
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
 import {kyongboFacilityFundingDetails} from "./kyongbo-facility-funding";
 import {asksForActualTreasuryApproval,treasuryProcedureDetails,treasuryProcedureQuestion} from "./treasury-procedure";
+import {treasuryApprovalDetails} from "./treasury-approval";
 import {publicEventCheckedThrough, publicEventDetails} from "./public-event-review";
 
 export type DisclosureDecision = {
@@ -386,6 +387,14 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     const asOf = query.cutoff.state === "dated" ? query.cutoff.date : treasuryTransitionThrough;
     const {companies, externalCompanies, receipts, periods} = query;
     const question = query.cutoff.text;
+    if (query.treasuryApproval) {
+      if (externalCompanies.length) return {level:"review",evidenceIds:[],title:"미확인 · 주총 승인 근거",
+        details:[{label:"등록 원문",text:`대상 회사 ${externalCompanies.join(" · ")}의 주총 승인 여부는 미확인입니다.`}]};
+      const procedures = receipts.length ? [] : treasuryProcedureQuestion(question);
+      return {level:"review",evidenceIds:[],title:"자기주식 보유·처분계획 · 주총 승인 근거",
+        details:[...treasuryApprovalDetails(question,companies,asOf,receipts),
+          ...(procedures.length ? treasuryProcedureDetails(asOf,procedures) : [])]};
+    }
     const unknown = (text: string): DisclosureDecision => ({level: "review", evidenceIds: [], title: "미확인 · 자기주식 소각 검토 범위",
       details: [{label: "조회 범위", text}]});
     if (externalCompanies.length || receipts.length > 1 || receipts.length && companies.length !== 1) {

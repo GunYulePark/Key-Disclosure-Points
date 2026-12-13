@@ -33,6 +33,7 @@ import {governancePreparationQuestion} from "./governance-preparation";
 import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
+import {treasuryApprovalIssuers,treasuryApprovalQuestion} from "./treasury-approval";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
 import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, kyongboReportingIssuer, reportTitlePeriods} from "./disclosure-query-base.mjs";
 import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-query-base.mjs";
@@ -122,7 +123,7 @@ function mentionsCompany(text: string, name: string) {
 
 const explicitCompany = /(?:^|[.!?\n])\s*(?:대상\s*회사|회사명)\s*[:=：]\s*["“]?(?:(?:\(주\)|주식회사)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}|\d{6}(?!\d))/iu;
 const reportSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+|dart에서\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:에서|의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년\s*(?:도\s*)?)?(?:(?:[1-4]\s*분기|반기|사업|기업지배구조|지배구조)\s*보고서|자기주식(?:보고서|[\s은이])|자사주(?:보고서|[\s은이])))/iu;
-const voteSubject = /^\s*(?:[.,]\s*)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가)?\s+(?=(?:20\d{2}\s*년\s*)?(?:결산\s*)?(?:정기\s*)?(?:전자\s*)?(?:주총|주주총회))/iu;
+const voteSubject = /^\s*(?:[.,]\s*)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가)?\s+(?=(?:(?:20\d{2}\s*년|올해|작년|내년)\s*)?(?:\d{1,2}\s*월\s*\d{1,2}\s*일\s*)?(?:결산\s*)?(?:(?:정기|임시)\s*)?(?:전자\s*)?(?:주총|주주총회))/iu;
 const generalSubjects = /^(?:올해|작년|이번|다음|당사|우리|우리회사|대상회사|상장회사|상장사|기업|유가증권|코스피|코스닥|코넥스|공시|반기|분기|연간|사업|반기보고서|분기보고서|사업보고서|자기주식|자사주|정정|최초|기존|해당|타사|다른|일반)(?:의|은|는|이|가|도)?$/u;
 const publicAuthority = /^(?:법무부|금융위원회|금융위|금융감독원|금감원|한국거래소|거래소)$/u;
 
@@ -159,7 +160,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const cutoff = disclosureCutoff(plain);
   const agmVotes = asksForAgmVotes(cutoff.text);
   const requestedNotice = meetingNoticeLookup(cutoff.text);
-  const externalCompanies = externalCompanyScope(cutoff.text, agmVotes || !!requestedNotice);
+  const treasuryApproval = treasuryApprovalQuestion(cutoff.text);
+  const externalCompanies = externalCompanyScope(cutoff.text, agmVotes || !!requestedNotice || treasuryApproval);
   const {companies, remaining} = disclosureIssuerMentions(cutoff.text);
   const compact = normalized(remaining);
   const topics = new Map<string, number>();
@@ -262,26 +264,27 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     !correctionConflictLookup && asksForExerciseDates(cutoff.text);
   const exerciseThrough = treasuryExercise && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : exerciseCheckedThrough : undefined;
-  const meetingNotice = !correctionHistoryLookup && !referenceCorrectionLookup &&
+  const meetingNotice = !treasuryApproval && !correctionHistoryLookup && !referenceCorrectionLookup &&
     !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes ? requestedNotice : undefined;
   const governancePreparation = !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes && !meetingNotice
     && governancePreparationQuestion(cutoff.text);
   const assetStatement = !externalCompanies.length && exactCompanies.length === 1 && !meetingLookup && !krxMarketReview &&
     !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !governancePreparation && !annualDividend && !agmCharter
     ? assetStatementLookup(cutoff.text, titlePeriods.flatMap(({periodEnd}) => periodEnd ?? []), receipts) : undefined;
-  const publicEvent = !externalCompanies.length && !meetingNotice && (exactCompanies.length > 0 || receipts.length > 0) &&
+  const publicEvent = !treasuryApproval && !externalCompanies.length && !meetingNotice && (exactCompanies.length > 0 || receipts.length > 0) &&
     !krxMarketReview && !agmVotes && !governancePreparation && !annualDividend && !agmCharter &&
     !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup
     ? publicEventLookup(cutoff.text, receipts) : undefined;
   const treasuryRatio = !referenceCorrectionLookup && !treasuryExercise && asksForDeemedRatio(cutoff.text);
   const compensation = !referenceCorrectionLookup && compensationQuestion(cutoff.text);
-  const treasuryTransition = !referenceCorrectionLookup && !correctionConflictLookup && asksForTreasuryTransition(cutoff.text);
+  const treasuryTransition = !referenceCorrectionLookup && !correctionConflictLookup && (treasuryApproval || asksForTreasuryTransition(cutoff.text));
   const ckdTreasuryInitial = !externalCompanies.length && !treasuryExercise && !treasuryRatio && !treasuryTransition &&
     ((receipts.length === 1 && receipts[0] === ckdTreasuryInitialReceipt && topics.has("treasury")) ||
       !receipts.length && exactCompanies.length === 1 && exactCompanies[0] === "ckd" && year === "2026" && !/하반기/u.test(cutoff.text) &&
       periods.length === 1 && periods[0] === "반기" && ckdTreasuryInitialQuestion(cutoff.text));
   const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
-  return {companies: annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ? scopedCompanies : exactCompanies,
+  const approvalIssuers = treasuryApproval && !externalCompanies.length && !scopedCompanies.length ? treasuryApprovalIssuers(receipts) : scopedCompanies;
+  return {companies: treasuryApproval ? approvalIssuers : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, ckdTreasuryAttachment, ckdTreasuryInitial, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
@@ -289,7 +292,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     correctionIssuer, pairedKyongboEvent, pairedKyongboPublications, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     kyongboSuspension, kyongboTrading, kyongboCourt, kyongboFunding, suspensionIssuer: directIssuer,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
-    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition,
+    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
     krxMarketReview, agmVotes, meetingNotice, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }

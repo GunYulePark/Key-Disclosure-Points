@@ -2,6 +2,7 @@ import {useState} from "react";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryReviewPeriods, type TreasuryReviewPeriod} from "./treasury-filing-versions";
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionSources} from "./treasury-transition";
 import {treasuryProcedureDetails} from "./treasury-procedure";
+import {treasuryApprovalDetails} from "./treasury-approval";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import {groupAssetCompanies} from "./group-assets";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
@@ -40,9 +41,12 @@ function TransitionDetails({details}: {details: ChatDetail[]}) {
         {[source, alternative].flatMap(proof => {
           if (!proof) return [];
           const dart = proof.url.startsWith("https://dart.fss.or.kr/");
+          const kind = Boolean(proof.xpath && proof.sha256 && proof.url.startsWith("https://kind.krx.co.kr/external/"));
+          const location = dart ? "DART 공시 원문" : kind ? "KIND 공시 원문" : "법무부 공개 근거";
+          const open = dart ? "DART 원문 열기" : kind ? "KIND 원문 열기" : "법무부 PDF 해당 쪽 열기";
           return [proof.excerpt ? <EvidenceToggle key={proof.url} label={proof.label} preview={{title:proof.label,
-            location:dart ? "DART 공시 원문" : "법무부 공개 근거",verifiedDartRow:dart,
-            note:{label:"원문 발췌",text:proof.excerpt},links:[{label:dart ? "DART 원문 열기" : "법무부 PDF 해당 쪽 열기",url:proof.url}]}}/>
+            location,verifiedDartRow:dart,verifiedKindRow:kind,
+            note:{label:"원문 발췌",text:proof.excerpt},links:[{label:open,url:proof.url}]}}/>
             : <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>];
         })}
       </div>}
@@ -94,6 +98,10 @@ export default function TreasuryCompanyReview() {
       <label>공시 조회 기준일<input type="date" value={through} onChange={event => setThrough(event.target.value)}/></label>
     </div>
     {through ? <TreasuryCompanyTable period={period} through={through}/> : <p className="change-review-basis">공시 조회 기준일을 입력하세요.</p>}
+    {through && <details className="change-compensation-check treasury-transition-review">
+      <summary>보유·처분계획 승인 근거 · 세 회사 정기주총</summary>
+      <EvidencePreviewScope><TransitionDetails details={treasuryApprovalDetails("",["ckd","hold","kb"],through,[])}/></EvidencePreviewScope>
+    </details>}
     {through && <TreasuryTransitionPanel key={`${period}:${through}`} period={period} through={through}/>}
     <div className="change-review-case-links">
       <a href="#changes-treasury">종근당 정정 검토</a>

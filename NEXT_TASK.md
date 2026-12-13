@@ -13,7 +13,7 @@
 3. 세 회사의 이후 공시를 실제 업무 질문으로 평가한다. 종근당 자기주식보고서가 10월 22일 처음 첨부된 접수와 경보제약 사안의 법원 최종 판결·확정 손실액은 각각 입증되는 공식 원문이 확보되면 갱신한다. 경보제약과 홀딩스의 별도 후속 공시는 2024년 12월 27일 접수를 확인했다.
 4. 경보제약 공시의 송달일과 병원협회 안내의 항소심 집행정지 인용일, 약사회 안내의 본안 사건번호를 확인했다. 동시 제출된 두 3분기보고서의 심급 기재가 다른 이유와 실제 본안 결과는 공식 원문이 확보되면 갱신한다.
 5. 2024년 종근당 사업보고서의 연결 손익·연결과 별도 자본변동표, 정정신고 범위와 연결·별도 주석 8개 항목을 대조했다. 다른 주석의 값은 해당 절·기간과 원문에서 검증한 뒤 추가한다. 경보제약 당기순이익 차이의 구체적 조정 사유는 공식 근거가 확보되면 검토한다.
-6. 세 회사의 2026년 정기주총 결과에서 보유·처분계획 승인의 별도 안건이 확인되는 범위를 검증한다. 정관 변경 안건과 실제 보유·처분계획 승인을 각각의 원문으로 확인한다.
+6. 세 회사의 3월 26일 정기주총 안건표와 정관 변경 가결 행을 확인했다. 회사의 실제 보유·처분계획 승인이나 이후 이행을 뒷받침할 별도 공식 원문이 확보되면 갱신한다. [승인 근거 대조](#세-회사-자기주식-계획-승인-근거)
 
 ## 로컬 재현 순서
 
@@ -36,6 +36,15 @@ node scripts/check-review-report-files.mjs 20261022000477 2026-12-12 "C:/받은 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 scripts/check_treasury_procedure_sources.py --cache .local/treasury-procedure/official --output .local/treasury-procedure/verified.json
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/treasury-law/search-frozen.json 4188 .local/acceptance-2026-12-13-pm/treasury-law/search-baseline.json
+```
+
+### 세 회사 자기주식 계획 승인 근거
+
+**공시 변경 사례 → 세 회사 자기주식 비교 → 보유·처분계획 승인 근거**를 연다. 세 회사의 2026년 3월 26일 정기주총 안건과 정관 변경의 가결 행을 두 기관에서 확인할 수 있다. **공시 질문**에서 `2026-03-26 기준 경보제약 자기주식보유처분계획이 정기주총에서 승인됐나요? 접수 20260326002440`을 입력하면 해당 KIND 접수의 두 위치가 열린다. 조회일을 3월 25일로 바꾸거나 다른 제출회사를 입력하면 지정 범위의 안건표는 미확인이다. [KIND 경보제약 주총 결과](https://kind.krx.co.kr/external/2026/03/26/002440/20260326005094/91482.htm)
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/check_treasury_approval_meetings.py --refresh
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/treasury-approval/frozen.json 4188
 ```
 
 ### 세 회사 공시 담당자의 인수 검증

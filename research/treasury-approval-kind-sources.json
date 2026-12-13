@@ -1,0 +1,20 @@
+{
+  "ckd": {
+    "kindReceipt": "20260326001137",
+    "kindPublishedAt": "14:49",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/03/26/001137/20260326002996/91482.htm",
+    "kindSha256": "c31e82ac5ef4a1dac7f4edf6a7e8f11591af40d6baa4a2c1ff2d1392a7cd3b26"
+  },
+  "hold": {
+    "kindReceipt": "20260326003185",
+    "kindPublishedAt": "17:49",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/03/26/003185/20260326006226/91482.htm",
+    "kindSha256": "ee3c8b1bc7f2d59067a76b8b198f477e87c0b4b92ceac6f8ede3951e342245c6"
+  },
+  "kb": {
+    "kindReceipt": "20260326002440",
+    "kindPublishedAt": "16:43",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/03/26/002440/20260326005094/91482.htm",
+    "kindSha256": "897a2a251cbb2fd16207701608ff2d4d680845dfbc91475b4e850fb22a339b80"
+  }
+}

@@ -42,6 +42,21 @@ test("a numbered ministry guide question retains the institution and is gated by
   assert.deepEqual(chatQuery("대상 회사: 법무부. 자기주식 보고서", "all").externalCompanies, ["법무부"]);
 });
 
+test("a treasury approval question preserves the exact meeting receipt and withholds approval", () => {
+  const decide = request => reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
+  const prompt = "경보제약 자기주식보유처분계획이 정기주총에서 승인됐나요? 접수 20260326002440";
+  const exact = decide(`2026-03-26 기준 ${prompt}`).details;
+  assert.ok(exact.some(row => row.text.includes("5개 안건") && row.source?.xpath.endsWith("tr[1]")));
+  assert.ok(exact.some(row => row.text.includes("정관 변경의 건 · 가결") && row.source?.xpath.endsWith("tr[4]")));
+  assert.ok(exact.filter(row => row.source).every(row => row.source.url.includes("/002440/") && !row.alternative));
+  assert.ok(exact.some(row => row.text.includes("실제 승인 여부는 미확인") && !row.source));
+  for (const text of [`2026-03-25 기준 ${prompt}`,`2026-03-26 기준 ${prompt.replace("경보제약","종근당")}`,
+    `2026-04-01 기준 ${prompt.replace("정기주총","3월 27일 정기주총")}`]) {
+    assert.ok(decide(text).details.every(row => !row.source));
+  }
+  assert.match(decide("툴젠의 올해 주총에서 자기주식보유처분계획이 승인됐나요?").details[0].text,/툴젠의 주총 승인 여부는 미확인/u);
+});
+
 test("the electronic meeting notice comparison preserves the issuer and release sequence", () => {
   const answer = (date, text, company = "all") => {
     const request = `${date} 기준 ${text}`;

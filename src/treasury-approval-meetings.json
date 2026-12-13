@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "meetingDate": "2026-03-26",
+  "fiscalYear": "2025",
+  "companies": {
+    "ckd": {
+      "cycle": "13",
+      "charterAgenda": "2-2",
+      "DART": {
+        "receipt": "20260326801137",
+        "count": 8,
+        "agenda": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%9A%8C%EC%9D%98%EB%AA%A9%EC%A0%81%EC%82%AC%ED%95%AD",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+          "excerpt": "번호 | 결의구분 | 회의목적사항 | 가결여부"
+        },
+        "charter": {
+          "title": "제28조(이사 및 감사의 임기), 이사의 임기 변경",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326801137",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326801137&dcmNo=11181606&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C28%EC%A1%B0%28%EC%9D%B4%EC%82%AC%20%EB%B0%8F%20%EA%B0%90%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%29%2C%20%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+          "excerpt": "2-2 | 특별결의 | 제28조(이사 및 감사의 임기), 이사의 임기 변경 | 가결"
+        }
+      },
+      "KIND": {
+        "receipt": "20260326001137",
+        "count": 8,
+        "agenda": {
+          "url": "https://kind.krx.co.kr/external/2026/03/26/001137/20260326002996/91482.htm#:~:text=%ED%9A%8C%EC%9D%98%EB%AA%A9%EC%A0%81%EC%82%AC%ED%95%AD",
+          "sha256": "c31e82ac5ef4a1dac7f4edf6a7e8f11591af40d6baa4a2c1ff2d1392a7cd3b26",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+          "excerpt": "번호 | 결의구분 | 회의목적사항 | 가결여부"
+        },
+        "charter": {
+          "title": "제28조(이사 및 감사의 임기), 이사의 임기 변경",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326001137",
+          "url": "https://kind.krx.co.kr/external/2026/03/26/001137/20260326002996/91482.htm#:~:text=%EC%A0%9C28%EC%A1%B0%28%EC%9D%B4%EC%82%AC%20%EB%B0%8F%20%EA%B0%90%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%29%2C%20%EC%9D%B4%EC%82%AC%EC%9D%98%20%EC%9E%84%EA%B8%B0%20%EB%B3%80%EA%B2%BD",
+          "sha256": "c31e82ac5ef4a1dac7f4edf6a7e8f11591af40d6baa4a2c1ff2d1392a7cd3b26",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+          "excerpt": "2-2 | 특별결의 | 제28조(이사 및 감사의 임기), 이사의 임기 변경 | 가결"
+        }
+      }
+    },
+    "hold": {
+      "cycle": "71",
+      "charterAgenda": "2",
+      "DART": {
+        "receipt": "20260326803185",
+        "count": 6,
+        "agenda": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%9A%8C%EC%9D%98%EB%AA%A9%EC%A0%81%EC%82%AC%ED%95%AD",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+          "excerpt": "번호 | 결의구분 | 회의목적사항 | 가결여부"
+        },
+        "charter": {
+          "title": "정관 일부 변경의 건(정관 제28조)",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326803185",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4%28%EC%A0%95%EA%B4%80%20%EC%A0%9C28%EC%A1%B0%29",
+          "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "excerpt": "2 | 특별결의 | 정관 일부 변경의 건(정관 제28조) | 가결"
+        }
+      },
+      "KIND": {
+        "receipt": "20260326003185",
+        "count": 6,
+        "agenda": {
+          "url": "https://kind.krx.co.kr/external/2026/03/26/003185/20260326006226/91482.htm#:~:text=%ED%9A%8C%EC%9D%98%EB%AA%A9%EC%A0%81%EC%82%AC%ED%95%AD",
+          "sha256": "ee3c8b1bc7f2d59067a76b8b198f477e87c0b4b92ceac6f8ede3951e342245c6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+          "excerpt": "번호 | 결의구분 | 회의목적사항 | 가결여부"
+        },
+        "charter": {
+          "title": "정관 일부 변경의 건(정관 제28조)",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326003185",
+          "url": "https://kind.krx.co.kr/external/2026/03/26/003185/20260326006226/91482.htm#:~:text=%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4%28%EC%A0%95%EA%B4%80%20%EC%A0%9C28%EC%A1%B0%29",
+          "sha256": "ee3c8b1bc7f2d59067a76b8b198f477e87c0b4b92ceac6f8ede3951e342245c6",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "excerpt": "2 | 특별결의 | 정관 일부 변경의 건(정관 제28조) | 가결"
+        }
+      }
+    },
+    "kb": {
+      "cycle": "39",
+      "charterAgenda": "2",
+      "DART": {
+        "receipt": "20260326802440",
+        "count": 5,
+        "agenda": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%9A%8C%EC%9D%98%EB%AA%A9%EC%A0%81%EC%82%AC%ED%95%AD",
+          "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+          "excerpt": "번호 | 결의구분 | 회의목적사항 | 가결여부"
+        },
+        "charter": {
+          "title": "정관 변경의 건",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326802440",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326802440&dcmNo=11183706&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%95%EA%B4%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+          "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "excerpt": "2 | 특별결의 | 정관 변경의 건 | 가결"
+        }
+      },
+      "KIND": {
+        "receipt": "20260326002440",
+        "count": 5,
+        "agenda": {
+          "url": "https://kind.krx.co.kr/external/2026/03/26/002440/20260326005094/91482.htm#:~:text=%ED%9A%8C%EC%9D%98%EB%AA%A9%EC%A0%81%EC%82%AC%ED%95%AD",
+          "sha256": "897a2a251cbb2fd16207701608ff2d4d680845dfbc91475b4e850fb22a339b80",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+          "excerpt": "번호 | 결의구분 | 회의목적사항 | 가결여부"
+        },
+        "charter": {
+          "title": "정관 변경의 건",
+          "method": "특별결의",
+          "state": "가결",
+          "receipt": "20260326002440",
+          "url": "https://kind.krx.co.kr/external/2026/03/26/002440/20260326005094/91482.htm#:~:text=%EC%A0%95%EA%B4%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+          "sha256": "897a2a251cbb2fd16207701608ff2d4d680845dfbc91475b4e850fb22a339b80",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "excerpt": "2 | 특별결의 | 정관 변경의 건 | 가결"
+        }
+      }
+    }
+  }
+}

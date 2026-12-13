@@ -65,7 +65,7 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 2026년 12월 13일 별도 새 클론에서 `b08c3ce`의 `Setup`을 실행해 HTML 파서 설치와 Python 162개 테스트를 확인했다. 이후 `f8d7404`에서 원문과 모델 캐시가 빈 상태로 `RestorePublicReview`를 실행했다. 배당 88개, 자기주식 38개, 정정 123개, 업무 공시·금융위 보도자료·경보제약 KIND 대응 문단을 포함한 검색 청크 685개를 확인했다. 업무 공시 인덱스 지문은 `1c8683488c9a08b30d06e2497080cbbc5f703ba3c04c26a57664fec16b221144`이다.
 
-현재 개발 작업 폴더에서는 법무부 공식 PDF의 문답 7개를 포함한 업무 공시 청크 692개를 확인했다. 최신 `RestorePublicReview`는 기관 PDF의 페이지와 문답 지문도 재현하며 PDF 원본과 문답 전문은 `.local`에 저장한다.
+`e878786`의 새 GitHub 클론에서 캐시 없이 `Setup`과 네 인덱스의 `RestorePublicReview`를 실행했다. 법무부 공식 PDF의 문답 7개를 포함한 업무 공시 청크 692개와 지문 `2de2648ce752c977d083e53c0df5cabe032551f51f053d43b4ac0e2e3fc31717`을 재현했다. 별도 로컬 서버에서 PDF 검색 10/10을 확인했다. PDF 원본과 문답 전문은 `.local`에 저장한다.
 
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 
