@@ -35,9 +35,13 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
 }) {
   const {current, followUpNote, earlier, mayConfirm, mayConfirmFollowUp, status, followUpPending, followUpKey} = revisionWorkState(item, snapshot, notes, stale);
   const [memo, setMemo] = useState(followUpNote?.memo ?? current?.memo ?? "");
-  const [includeMemo, setIncludeMemo] = useState(false);
+  const [memoSelection, setMemoSelection] = useState<string>();
   const [message, setMessage] = useState("");
   const [reportFile, setReportFile] = useState<{content:string; url:string}>();
+  const cutoff = asOf ?? snapshot.through;
+  const memoIds = [current, followUpNote].flatMap(note => note?.memo ? [note.id] : []);
+  const memoVersion = !historical && memoIds.length ? [cutoff, ...memoIds].join(":") : undefined;
+  const includeMemo = memoVersion !== undefined && memoVersion === memoSelection;
   const reportContent = useMemo(() => {
     try {
       return revisionReviewReport(item, snapshot, {asOf, stale, note:current, followUpNote, includeMemo});
@@ -95,10 +99,11 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
     </p>}
     <RevisionEvidence item={item} asOf={asOf ?? snapshot.through} showLaterEvidence/>
     <div className="revision-actions revision-export">
-      {reportUrl && <a className="secondary" href={reportUrl} download={`정정검토_${item.receipt}.md`}
+      {reportUrl && <a className="secondary" href={reportUrl} download={`정정검토_${item.receipt}_${cutoff}${includeMemo ? "_메모포함" : ""}.md`}
         onClick={() => setMessage("검토표 다운로드를 요청했습니다.")}>정정 검토표 다운로드</a>}
       {!reportContent && <p role="status">이 조회 범위의 정정 검토표를 만들지 못했습니다.</p>}
-      {!historical && (current || followUpNote) && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 근거의 저장 메모 포함</label>}
+      {memoVersion && <label><input type="checkbox" checked={includeMemo}
+        onChange={event => setMemoSelection(event.target.checked ? memoVersion : undefined)}/>이 근거의 저장 메모 포함</label>}
       {historical && message && <span role="status">{message}</span>}
     </div>
     {reportContent && <details className="revision-report-preview">

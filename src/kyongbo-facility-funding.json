@@ -4,6 +4,10 @@
   "agency": {
     "publishedOn": "2026-08-28",
     "decidedOn": "2026-08-27",
+    "htmlParagraphSha256": {
+      "/html/body/div/main/div/div[3]/div/div[2]/div[1]/p[6]": "6b04019b27f476f88378617dfbea6d6a038bfe492b80a6d61dcdd6a542fd506d",
+      "/html/body/div/main/div/div[3]/div/div[2]/div[1]/p[153]": "dc6d3dda562c272b6868b8f9e9bc5a85bf7843b0011a1e7aa7fb77a2d2e1dc6b"
+    },
     "pdf": {
       "url": "https://www.fsc.go.kr/comm/getFile?fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=87609",
       "sha256": "f53e3f8394f34cd31bb9cafa7c792a9f02aae528e990954d7ccf948a20fcb1e9",

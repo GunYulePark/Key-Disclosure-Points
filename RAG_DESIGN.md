@@ -10,6 +10,8 @@
 
 회사 공시 네 건의 접수·본문·해시와 공식 자료의 두 PDF 쪽을 검증했다. Brave에서 금융위와 반기보고서의 해당 문단으로 이동했다. 공개일을 앞뒤로 바꿔 근거의 최초 표시를 확인했다. 고정 12문항은 0/12에서 12/12였고, 사실 19/19, 주 인용 10/10, 외부 모델 호출 0건이다. 새 자료는 해당 정정 검토의 후속 근거와 확인 상태에 반영한다.
 
+사례의 반기 접수 `20260814003323`와 3분기 접수 `20261116001891` 각각에 검토를 저장할 수 있다. 금융위 근거는 8월 28일 조회부터 별도 공지로 분리한다. 공지의 두 HTML 문단은 공백·표기 정규화 후 지문을 검증한다. 별도의 PDF 링크는 12쪽과 PDF 파일 지문을 보여 준다. 8월 27일에 같은 접수를 검토한 기록은 보존되고, 28일 목록에서는 새 근거를 재대조할 대상으로 표시된다. [개발판 반기 접수](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-28&receipt=20260814003323)
+
 ```powershell
 python -X utf8 scripts/check_kyongbo_facility_funding.py --cache .local/kb-funding --refresh
 node scripts/evaluate-public-review.mjs .local/six-hour-qa-2026-12-13/kb-funding/frozen.json 4188

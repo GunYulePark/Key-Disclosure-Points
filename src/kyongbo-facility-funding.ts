@@ -3,7 +3,27 @@ import {disclosureQueryScope} from "./disclosure-query-base.mjs";
 import type {ChatDetail} from "./disclosure-library";
 
 export const kyongboFacilityFunding = funding;
-const companyPlans = [...funding.decisions.map(row => ({...row,periodEnd:null})),...funding.plans.map(row => ({...row,amount:"960억원"}))];
+const reportedInvestmentPlan = "960억원";
+const companyPlans = [...funding.decisions.map(row => ({...row,periodEnd:null})),...funding.plans.map(row => ({...row,amount:reportedInvestmentPlan}))];
+
+export const kyongboFacilityPlanFilings = funding.plans.map(plan => ({
+  receipt:plan.receipt, title:plan.title, periodEnd:plan.periodEnd, publishedOn:plan.publishedOn, publishedAt:undefined,
+  issuer:"kb" as const, subject:"kb" as const, topic:"kyongbo_facility_plan" as const,
+  rows:[{key:"facilityPlan",label:"공장 투자계획",value:reportedInvestmentPlan,source:plan.source}],
+}));
+
+export function kyongboFundingNoticeEvidence(asOf:string) {
+  const {agency} = funding;
+  if (asOf < agency.publishedOn) return;
+  const digests: Record<string,string> = agency.htmlParagraphSha256;
+  return {
+    publishedOn:agency.publishedOn,
+    proofs:Object.values(agency.proofs).map(proof => ({...proof,paragraphSha256:digests[proof.xpath]})),
+    pdf:{...agency.pdf,url:agency.pdf.url + "#page=" + agency.pdf.companyPage},
+  };
+}
+
+export const kyongboFundingUnconfirmed = "두 투자금액의 포함 범위, 실제 대출 실행과 투자 집행·준공은 미확인입니다.";
 
 export function kyongboFundingForRevision(receipt:string, asOf?:string) {
   if (receipt !== "20260202800827" && receipt !== "20260202800837") return [];

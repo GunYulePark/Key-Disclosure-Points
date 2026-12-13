@@ -46,6 +46,13 @@ def main():
     if words(date) != agency["publishedOn"] or any(not row["url"].startswith(url + "#") for row in agency["proofs"].values()):
         raise ValueError("facility_funding_agency_date_unverified")
     institution_blocks = source_blocks(root)
+    paragraph_hashes = agency["htmlParagraphSha256"]
+    if set(paragraph_hashes) != {row["xpath"] for row in agency["proofs"].values()}:
+        raise ValueError("facility_funding_agency_paragraph_scope_invalid")
+    for location, digest in paragraph_hashes.items():
+        node, = root.xpath(location)
+        if sha256(canonical(words(node)).encode("utf-8")).hexdigest() != digest:
+            raise ValueError("facility_funding_agency_paragraph_changed")
     for row in agency["proofs"].values():
         verify_row(row, root, institution_blocks)
     pdf = agency["pdf"]

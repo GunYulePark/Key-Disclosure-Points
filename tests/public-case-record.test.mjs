@@ -124,3 +124,35 @@ test("the queue shows only the dated status and distinguishes altered evidence",
   assert.deepEqual(await publicCaseQueueStatus(storage,company,later),{state:"evidence_updated",recordedAsOf:published});
   assert.deepEqual(await publicCaseQueueStatus(storage,company,published),{state:"follow_up",recordedAsOf:published});
 });
+
+test("the policy funding review distinguishes DART receipts from the dated agency notice", async () => {
+  const halfYear = "20260814003323";
+  const thirdQuarter = "20261116001891";
+  const choices = [halfYear, thirdQuarter];
+  const [filing] = publicCaseRecordFilings(choices,"2026-08-28");
+  const before = await publicCaseRecordScope(filing,"2026-08-27");
+  const current = await publicCaseRecordScope(filing,"2026-08-28");
+  assert.equal(filing.receipt,halfYear);
+  assert.deepEqual(publicCaseRecordFilings(choices,"2026-11-15").map(row => row.receipt),[halfYear]);
+  assert.deepEqual(publicCaseRecordFilings(choices,"2026-11-16").map(row => row.receipt),[thirdQuarter,halfYear]);
+  assert.notEqual(before.fingerprint,current.fingerprint);
+  const old = publicCaseRecordReport(filing,before,false);
+  assert.match(old,/금융위 홈페이지 게시는 미확인/u);
+  assert.doesNotMatch(old,/406억원|www\.fsc\.go\.kr/u);
+  const report = publicCaseRecordReport(filing,current,false);
+  assert.match(report,/960억원/u);
+  assert.match(report,new RegExp(`viewer\\.do\\?rcpNo=${halfYear}`,"u"));
+  assert.doesNotMatch(report,new RegExp(thirdQuarter,"u"));
+  assert.match(report,/## 금융위원회 별도 공지/u);
+  assert.match(report,/406억원/u);
+  assert.match(report,/200억원/u);
+  assert.match(report,/정규화한 원문 문단 SHA-256 · [a-f0-9]{64}/u);
+  assert.match(report,/#page=12>\)\n  - PDF SHA-256 · f53e3f8394f34cd3/u);
+  assert.match(report,/실제 대출 실행과 투자 집행·준공은 미확인/u);
+
+  const storage = memoryStorage();
+  const note = await savePublicCaseRecord(storage,before,"confirmed",exampleMemo,now);
+  assert.deepEqual(await publicCaseQueueStatus(storage,filing,"2026-08-28"),{state:"evidence_updated",recordedAsOf:"2026-08-27"});
+  assert.deepEqual(earlierPublicCaseRecords(storage,current),[note]);
+  assert.doesNotMatch(publicCaseRecordReport(filing,current,true,note),/테스트 기록/u);
+});

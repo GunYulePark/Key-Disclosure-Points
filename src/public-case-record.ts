@@ -1,11 +1,12 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventDartSource,publicEventKindSource,publicEventKindTime} from "./public-event-sources";
+import {kyongboFacilityPlanFilings, kyongboFundingNoticeEvidence, kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import manifest from "./public-disclosure-events.json";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 type Original = ChatSource & {xpath: string; sha256: string; excerpt: string};
-export type EventFiling = (typeof manifest.filings)[number];
-const byReceipt = new Map(manifest.filings.map(filing => [filing.receipt,filing]));
+export type EventFiling = (typeof manifest.filings)[number] | (typeof kyongboFacilityPlanFilings)[number];
+const byReceipt = new Map<string,EventFiling>([...kyongboFacilityPlanFilings,...manifest.filings].map(filing => [filing.receipt,filing]));
 const recordPrefix = "kdp.public-case-review.v1.";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const receiptPattern = /^\d{14}$/u;
@@ -76,15 +77,24 @@ export function publicCaseRecordFilings(receipts: string[], asOf: string) {
 export function caseRecordLabel(filing: EventFiling) {
   const company = disclosureCompanyNames[filing.issuer as ChatCompany];
   const subject = filing.issuer === filing.subject ? company : `${company} · 자회사 ${disclosureCompanyNames[filing.subject as ChatCompany]}`;
-  const time = publicEventKindTime(filing);
+  const time = caseRecordKindTime(filing);
   return [filing.publishedOn,time && "KIND " + time,subject,filing.receipt,filing.title].filter(Boolean).join(" · ");
 }
 
+export function caseRecordKindTime(filing: EventFiling) {
+  if (filing.topic !== "kyongbo_facility_plan") return publicEventKindTime(filing);
+}
+
 export function caseRecordSources(filing: EventFiling, row: EventFiling["rows"][number]): Original[] {
+  if (filing.topic === "kyongbo_facility_plan") return [row.source];
   const alternate = publicEventDartSource(row) ?? publicEventKindSource(filing,row);
   return [row.source,...(alternate?.xpath && alternate.sha256 && alternate.excerpt ? [{
     ...alternate,xpath:alternate.xpath,sha256:alternate.sha256,excerpt:alternate.excerpt,
   }] : [])];
+}
+
+export function caseRecordFundingNotice(filing: EventFiling, asOf: string) {
+  if (filing.topic === "kyongbo_facility_plan") return kyongboFundingNoticeEvidence(asOf);
 }
 
 function evidenceIdentity(original: Original) {
@@ -93,8 +103,10 @@ function evidenceIdentity(original: Original) {
 
 export async function publicCaseRecordScope(filing: EventFiling, asOf: string): Promise<CaseReviewScope> {
   if (!publicCaseRecordFilings([filing.receipt],asOf).includes(filing)) throw new Error("invalid_public_case_scope");
+  const notice = caseRecordFundingNotice(filing,asOf);
   const identity = JSON.stringify([filing.issuer,filing.subject,filing.receipt,filing.publishedOn,filing.periodEnd ?? null,
-    filing.rows.map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)])]);
+    filing.rows.map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
+    ...(notice ? [notice] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
   const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
   return {receipt:filing.receipt,asOf,fingerprint};
@@ -175,6 +187,20 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
       lines.push(`  - [${inline(proof.label)}](<${proof.url}>)`,
         `  - 위치 · \`${proof.xpath}\``, `  - SHA-256 · ${proof.sha256}`);
     }
+  }
+  if (filing.topic === "kyongbo_facility_plan") {
+    const notice = caseRecordFundingNotice(filing,scope.asOf);
+    lines.push("", "## 금융위원회 별도 공지", "");
+    if (notice) {
+      lines.push(`- 공개일 · ${notice.publishedOn}`);
+      for (const proof of notice.proofs) {
+        lines.push(`- [${inline(proof.label)}](<${proof.url}>)`, `  - 발췌 · ${inline(proof.excerpt)}`,
+          `  - 위치 · \`${proof.xpath}\``, `  - 정규화한 원문 문단 SHA-256 · ${proof.paragraphSha256}`);
+      }
+      lines.push(`- [금융위원회 보도자료 PDF ${notice.pdf.companyPage}쪽](<${notice.pdf.url}>)`,
+        `  - PDF SHA-256 · ${notice.pdf.sha256}`);
+    } else lines.push("- 조회 기준일까지 금융위 홈페이지 게시는 미확인입니다.");
+    lines.push(`- ${kyongboFundingUnconfirmed}`);
   }
   if (includeMemo && current?.memo) {
     const fence = "~".repeat(Math.max(3,...(current.memo.match(/~+/gu) ?? []).map(run => run.length + 1)));

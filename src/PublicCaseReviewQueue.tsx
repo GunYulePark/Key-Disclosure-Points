@@ -2,9 +2,8 @@ import {useEffect, useState} from "react";
 import {disclosureChanges} from "./disclosure-changes";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {caseQueueFilters, caseReviewOutcomes, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
+import {caseQueueFilters, caseRecordKindTime, caseReviewOutcomes, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
   publicCaseRecordFilings, publicCaseReviewHref} from "./public-case-record";
-import {publicEventKindTime} from "./public-event-sources";
 import type {ChatCompany} from "./disclosure-library";
 
 const statusLabel = {...caseReviewOutcomes,waiting:"검토 대기",earlier_review:"이전 조회일에 검토",evidence_updated:"원문 근거 재대조"};
@@ -82,7 +81,7 @@ export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIss
           const item = caseByReceipt.get(filing.receipt)!;
           const current = status?.get(filing.receipt);
           const recordedAsOf = current?.recordedAsOf;
-          const kindTime = publicEventKindTime(filing);
+          const kindTime = caseRecordKindTime(filing);
           return <tr key={filing.receipt}>
             <th scope="row">{disclosureCompanyNames[filing.issuer as ChatCompany]}
               <div className="change-conflict-links"><a href={publicCaseReviewHref(item.route,asOf,filing.receipt)}

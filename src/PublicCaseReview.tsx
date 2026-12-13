@@ -1,7 +1,8 @@
 import {useEffect, useId, useState} from "react";
-import {caseRecordLabel, caseRecordSources, caseReviewOutcomes, earlierPublicCaseRecords, publicCaseRecordFilings, publicCaseRecordReport,
+import {caseRecordFundingNotice, caseRecordLabel, caseRecordSources, caseReviewOutcomes, earlierPublicCaseRecords, publicCaseRecordFilings, publicCaseRecordReport,
   publicCaseRecordScope, publicCaseReviewHref, readPublicCaseRecords, savePublicCaseRecord,
   type CaseReviewNote, type CaseReviewScope, type EventFiling} from "./public-case-record";
+import {kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import "./filing-revision-review.css";
 
 const koreanTime = new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"});
@@ -14,11 +15,13 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
   const [earlier,setEarlier] = useState<CaseReviewNote[]>([]);
   const [memo,setMemo] = useState("");
   const [status,setStatus] = useState("");
-  const [includeMemo,setIncludeMemo] = useState(false);
+  const [memoSelection,setMemoSelection] = useState<string>();
   const [working,setWorking] = useState(false);
   const [download,setDownload] = useState<{url:string;report:string}>();
   const current = notes.find(note => note.fingerprint === scope?.fingerprint);
+  const includeMemo = Boolean(current?.memo && current.id === memoSelection);
   const report = scope && publicCaseRecordReport(filing,scope,includeMemo,current);
+  const notice = caseRecordFundingNotice(filing,asOf);
 
   useEffect(() => {
     let active = true;
@@ -74,6 +77,17 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
           <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>)}</div>
       </li>)}</ul>
     </details>
+    {filing.topic === "kyongbo_facility_plan" && <details className="revision-report-preview">
+      <summary>금융위원회 별도 공지</summary>
+      {notice ? <>
+        <p>금융위 홈페이지 게시일 <time dateTime={notice.publishedOn}>{notice.publishedOn}</time></p>
+        <ul>{notice.proofs.map(proof => <li key={proof.url}>
+          <a href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a><p>{proof.excerpt}</p>
+        </li>)}</ul>
+        <a href={notice.pdf.url} target="_blank" rel="noreferrer">금융위원회 보도자료 PDF {notice.pdf.companyPage}쪽</a>
+      </> : <p>조회 기준일까지 금융위 홈페이지 게시는 미확인입니다.</p>}
+      <p>{kyongboFundingUnconfirmed}</p>
+    </details>}
     <div className="revision-record">
       <label htmlFor={labelId}>검토 메모</label>
       <textarea id={labelId} maxLength={1000} rows={3} value={memo} disabled={!scope || working} onChange={event => setMemo(event.target.value)}/>
@@ -97,8 +111,10 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
       </details>}
       {!!report && <details className="revision-report-preview">
         <summary>공시 검토표 미리보기</summary>
-        {current?.memo && <label><input type="checkbox" checked={includeMemo} onChange={event => setIncludeMemo(event.target.checked)}/>이 접수의 저장 메모 포함</label>}
-        {download?.report === report && <a className="secondary" href={download.url} download={`공시검토_${filing.receipt}_${asOf}.md`}
+        {current?.memo && <label><input type="checkbox" checked={includeMemo}
+          onChange={event => setMemoSelection(event.target.checked ? current.id : undefined)}/>이 접수의 저장 메모 포함</label>}
+        {download?.report === report && <a className="secondary" href={download.url}
+          download={`공시검토_${filing.receipt}_${asOf}${includeMemo ? "_메모포함" : ""}.md`}
           onClick={() => setStatus("검토표 다운로드를 요청했습니다.")}>공시 검토표 다운로드</a>}
         <pre aria-label="공시 검토표 원문" tabIndex={0}>{report}</pre>
       </details>}

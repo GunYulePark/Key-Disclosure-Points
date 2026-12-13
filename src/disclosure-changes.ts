@@ -174,7 +174,7 @@ const fundingAgencyRow = (key: keyof typeof fundingAgency.proofs, location: stri
 const facilityFundingTimeline: ChangeNotice[] = [
   ...kyongboFacilityFunding.plans.map(plan => ({date:plan.publishedOn,title:`경보제약 ${plan.title}`,
     detail:`${plan.periodEnd} 기준 생산설비 항목에서 960억원 투자를 계획한다고 기재했다.`,
-    evidence:[{...plan.source,location:`접수 ${plan.receipt} · 3. 원재료 및 생산설비` }]})),
+    evidence:[{...plan.source,receipt:plan.receipt,location:`접수 ${plan.receipt} · 3. 원재료 및 생산설비`}]})),
   {date:fundingAgency.publishedOn,title:"금융위원회의 정책자금 승인 발표",
     detail:"8월 27일 기금운용심의회의 경보제약 자금지원 승인을 8월 28일 홈페이지에 게시했다. 대출 신청금액 200억원, 전체 공장 투자금액 406억원으로 기재했다.",
     evidence:[fundingAgencyRow("meeting","1. 승인 개요"),fundingAgencyRow("approval","6. 경보제약 자금지원"),
