@@ -58,10 +58,13 @@ node scripts/check-review-report-files.mjs 20261022000477 2026-12-12 "C:/받은 
 
 ### 경보제약 정책자금 검색 복원
 
-`.\scripts\resume-dev.ps1 -Action RestorePublicReview`는 업무 공시와 함께 경보제약 DART 4개 접수, 정기보고서 표지 2개, 금융위 보도자료의 공식 본문·PDF를 확인하고 인덱스를 만든다. 브라우저 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-08-28 기준 경보제약 공장 투자금액 406억원과 DART 반기보고서의 960억원을 원문으로 비교해줘`라고 묻고 **검색 후보와 원문 위치**를 연다. 금융위 공개일과 DART 접수번호가 각각 맞는지 확인한다. 평가 PC에 고정 질문이 있을 때 아래 명령으로 전후를 반복한다.
+`.\scripts\resume-dev.ps1 -Action RestorePublicReview`는 업무 공시와 함께 경보제약 DART 4개 접수, 각 정기보고서의 KIND 대응 2개, 금융위 보도자료의 공식 본문·PDF를 확인하고 인덱스를 만든다. 브라우저 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-08-28 기준 경보제약 공장 투자금액 406억원과 DART 반기보고서의 960억원을 원문으로 비교해줘`라고 묻고 **검색 후보와 원문 위치**를 연다. 금융위 공개일과 DART 접수번호가 각각 맞는지 확인한다. 평가 PC에 고정 질문이 있을 때 아래 명령으로 전후를 반복한다.
+
+[경보제약 3분기 KIND 접수](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-11-16&receipt=20261116002174)는 KIND 문단과 해당 접수의 검토 기록을 연다. 조회일을 11월 15일로 바꾸면 같은 접수는 미확인이다. 동일한 9월 말 사업기간의 DART 접수는 `20261116001891`이다.
 
 ```powershell
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/funding-search/frozen.json 4188 .local/acceptance-2026-12-13-pm/funding-search/baseline.json
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/funding-kind/frozen.json 4188 .local/acceptance-2026-12-13-pm/funding-kind/baseline.json
 ```
 
 [사례 검토 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue)에서 경보제약과 조회일을 지정한다. 공급계약 해지 `20260410800707`의 현재 상태와 이전 조회일 링크를 확인하고 그 접수로 이동한다. [범위와 검증](RAG_DESIGN.md#세-회사의-사례-검토-목록)

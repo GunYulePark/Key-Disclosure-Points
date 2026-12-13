@@ -2,6 +2,7 @@ import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventAlternateReceipt, publicEventKindReceipt, publicEventRowForReceipt, resolvePublicEventReceipts} from "./public-event-query.mjs";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {kyongboFacilityPlanFilings, kyongboFundingNoticeEvidence, kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
+import {kyongboFundingMirrorReceipt} from "./kyongbo-facility-query.mjs";
 import manifest from "./public-disclosure-events.json";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
@@ -14,7 +15,8 @@ type AlternateFiling = Pick<CatalogFiling,"receipt" | "issuer" | "subject" | "to
   missingOriginals:string[];
 };
 export type EventFiling = CatalogFiling | AlternateFiling | (typeof kyongboFacilityPlanFilings)[number];
-const byReceipt = new Map([...kyongboFacilityPlanFilings,...manifest.filings].map(filing => [filing.receipt,filing]));
+const eventReceipts = new Map(manifest.filings.map(filing => [filing.receipt,filing]));
+const fundingReceipts = new Map(kyongboFacilityPlanFilings.map(filing => [filing.receipt,filing]));
 const alternateFilings = new Map<string,AlternateFiling>();
 const recordPrefix = "kdp.public-case-review.v1.";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
@@ -75,11 +77,11 @@ export function publicCaseQueueHref(location: Partial<QueueLocation> = {}) {
 }
 
 function resolveReviewFiling(receipt: string): EventFiling | undefined {
-  const existing = byReceipt.get(receipt) ?? alternateFilings.get(receipt);
+  const existing = eventReceipts.get(receipt) ?? fundingReceipts.get(receipt) ?? alternateFilings.get(receipt);
   if (existing) return existing;
   const [canonical] = resolvePublicEventReceipts([receipt]);
-  const filing = byReceipt.get(canonical);
-  if (!filing || filing.topic === "kyongbo_facility_plan" || publicEventAlternateReceipt(filing) !== receipt) return;
+  const filing = eventReceipts.get(canonical);
+  if (!filing || publicEventAlternateReceipt(filing) !== receipt) return;
   const mirror = publicEventKindReceipt(receipt);
   const missingOriginals: string[] = [];
   const rows = filing.rows.flatMap(row => {
@@ -107,8 +109,8 @@ export function publicCaseRecordFilings(receipts: string[], asOf: string) {
 
 export function publicCaseReviewChoices(receipts: string[], asOf: string) {
   const choices = publicCaseRecordFilings(receipts,asOf).flatMap(filing => {
-    const alternate = filing.topic !== "kyongbo_facility_plan" && !("selectedAuthority" in filing)
-      ? publicEventAlternateReceipt(filing) : undefined;
+    const event = eventReceipts.get(filing.receipt);
+    const alternate = event ? publicEventAlternateReceipt(event) : kyongboFundingMirrorReceipt(filing.receipt);
     return alternate ? [filing,...publicCaseRecordFilings([alternate],asOf)] : [filing];
   });
   return [...new Set(choices)];
@@ -128,8 +130,9 @@ export function caseRecordAuthority(filing: EventFiling) {
 }
 
 export function caseRecordSources(filing: EventFiling, row: EventFiling["rows"][number]): Original[] {
-  if (filing.topic === "kyongbo_facility_plan" || "selectedAuthority" in filing) return [row.source];
-  const alternate = publicEventDartSource(row) ?? publicEventKindSource(filing,row);
+  const event = eventReceipts.get(filing.receipt);
+  if (!event) return [row.source];
+  const alternate = publicEventDartSource(row) ?? publicEventKindSource(event,row);
   return [row.source,...(alternate?.xpath && alternate.sha256 && alternate.excerpt ? [{
     ...alternate,xpath:alternate.xpath,sha256:alternate.sha256,excerpt:alternate.excerpt,
   }] : [])];

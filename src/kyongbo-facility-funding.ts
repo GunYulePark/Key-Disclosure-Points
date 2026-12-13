@@ -1,11 +1,12 @@
 import funding from "./kyongbo-facility-funding.json";
-import {kyongboFundingScope} from "./kyongbo-facility-query.mjs";
+import {kyongboFundingFilings, kyongboFundingScope} from "./kyongbo-facility-query.mjs";
 import type {ChatDetail} from "./disclosure-library";
 
 export const kyongboFacilityFunding = funding;
 
-export const kyongboFacilityPlanFilings = funding.plans.map(plan => ({
-  receipt:plan.receipt, title:plan.title, periodEnd:plan.periodEnd, publishedOn:plan.publishedOn, publishedAt:undefined,
+export const kyongboFacilityPlanFilings = kyongboFundingFilings.filter(plan => plan.periodEnd).map(plan => ({
+  receipt:plan.receipt, title:plan.displayTitle, periodEnd:plan.periodEnd ?? undefined, publishedOn:plan.publishedOn,
+  publishedAt:plan.publishedAt, primaryAuthority:plan.authority,
   issuer:"kb" as const, subject:"kb" as const, topic:"kyongbo_facility_plan" as const,
   rows:[{key:"facilityPlan",label:"공장 투자계획",value:plan.amount,source:plan.source}],
 }));
@@ -51,7 +52,7 @@ export function kyongboFacilityFundingDetails(text:string, companies:string[], r
   return [
     ...agencyFields.map(field => agencyDetails[field]),
     ...(unavailable.includes("agency_notice") ? [{label:"금융위원회 보도자료",text:"조회 기준일까지 금융위 홈페이지 게시는 미확인입니다."}] : []),
-    ...plans.map(row => ({label:`DART 경보제약 ${row.title}의 투자계획`,
+    ...plans.map(row => ({label:`${row.authority} 경보제약 ${row.title}의 투자계획`,
       text:`${row.amount} 투자계획 · ${row.periodEnd ? `${row.periodEnd} 기준 · ` : ""}${row.publishedOn} 공개 · 접수 ${row.receipt}`,source:row.source})),
     ...(unavailable.includes("company_plan") ? [{label:"회사 공시의 투자계획",text:"요청한 보고기간의 투자계획 원문은 미확인입니다."}] : []),
     ...missingReceipts.map(receipt => ({label:`접수 ${receipt}`,text:"지정 접수의 투자계획 원문은 미확인입니다."})),

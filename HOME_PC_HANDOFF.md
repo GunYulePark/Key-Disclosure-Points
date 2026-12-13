@@ -63,6 +63,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 같은 PC의 별도 클론을 `9539183`으로 갱신한 뒤 비어 있는 원문 저장 경로에서 DART와 KIND 자료를 다시 내려받았다. 업무 공시 74건·677행과 같은 인덱스 지문을 확인했다.
 
+2026년 12월 13일 별도 새 클론에서 `b08c3ce`의 `Setup`을 실행해 HTML 파서 설치와 Python 162개 테스트를 확인했다. 함께 검증한 별도 클론에서 원문 없이 배당 88개, 자기주식 38개, 정정 123개, 업무 공시와 금융위 보도자료를 포함한 인덱스 683개를 재현했다. 경보제약 정기보고서의 KIND 문단 두 곳을 추가로 확인한 개발판 업무 인덱스는 685개다.
+
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 
 DART 원문을 받는 동안 KIND 공시 목록을 확인할 수 있다. 공개 검토 복원으로 Python 의존성을 설치한 PC에서 `.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py`를 실행한다. 개발판의 최근 정정 검토에서 **KIND에서 찾은 공시 후보**를 연다. 종근당 12월 11일 배당 안내·의결권 설정에서 같은 공시의 두 기관 원문을 연다. [검증한 네 원문 행과 재검증 명령](RAG_DESIGN.md#연말-배당-안내와-의결권-공시의-로컬-수집)

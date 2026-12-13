@@ -16,6 +16,8 @@
 
 검색과 답변을 함께 평가한 고정 15문항은 0/15에서 15/15로 개선됐다. 사실 23/23, 인용 11/11이고, 근거가 있는 9문항은 상위 5개에서 모두 찾았다. 근거가 없는 6문항은 선택 문맥이 0개였다. 첫 HTTP 검색은 약 7.8초였고 워밍업 후 p95는 17ms다. 외부 모델 호출은 없었다. [검증 명령](NEXT_TASK.md#경보제약-정책자금-검색-복원)
 
+경보제약의 거래소 반기·3분기보고서를 KIND 공식 목록과 연결 문서, 표지의 보고기간, DART와 동일한 본문 문단으로 독립 확인했다. 대응 KIND 접수번호를 고르면 그 접수로 검색·인용·검토 기록을 분리한다. 지정 접수 평가 8개는 4/8에서 8/8이다. 다섯 근거 질문이 모두 상위 5개에서 통과했고, 조회 전·다른 기간·제출회사인 세 질문의 선택 결과는 0개였다. [KIND 반기](https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm) · [KIND 3분기](https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm)
+
 ```powershell
 python -X utf8 scripts/check_kyongbo_facility_funding.py --cache .local/kb-funding --refresh
 node scripts/evaluate-public-review.mjs .local/six-hour-qa-2026-12-13/kb-funding/frozen.json 4188

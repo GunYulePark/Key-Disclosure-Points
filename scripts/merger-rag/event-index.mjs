@@ -10,7 +10,7 @@ import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, 
 import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, publicEventRowForReceipt,
   requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
-import {asksForKyongboFacilityFunding,kyongboCompanyFundingPlans,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
+import {asksForKyongboFacilityFunding,kyongboFundingFilings,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
@@ -42,14 +42,14 @@ function filingContext(filing, row) {
 function fundingChunks() {
   const company = disclosureCompanyNames.kb;
   const companyFields = {company,stockCode:disclosureStockCodes.kb,subject:company,subjectStockCode:disclosureStockCodes.kb};
-  const dart = kyongboCompanyFundingPlans.map(plan => {
-    const {receipt,title,periodEnd,publishedOn,source} = plan;
+  const filings = kyongboFundingFilings.map(plan => {
+    const {receipt,displayTitle,periodEnd,publishedOn,publishedAt,source,authority} = plan;
     const url = new URL(source.url);
     url.hash = '';
     const field = 'facilityPlan';
     const report = periodEnd ? '공장 투자계획' : '공시상 신규시설투자 금액';
-    return {id:`${receipt}:${field}`,...companyFields,receipt,title,report,field,publishedOn,url:url.href,periodEnd,
-      filingRole:periodEnd ? 'facility_periodic' : 'facility_decision',authority:'DART',text:source.excerpt,sha256:source.sha256,
+    return {id:`${receipt}:${field}`,...companyFields,receipt,title:displayTitle,report,field,publishedOn,url:url.href,periodEnd,
+      filingRole:periodEnd ? 'facility_periodic' : 'facility_decision',authority,...(publishedAt && {publishedAt}),text:source.excerpt,sha256:source.sha256,
       retrievalContext:filingContext({periodEnd,issuer:'kb',subject:'kb'},{key:field,label:[report,plan.amount,'원화',periodEnd && '원재료 및 생산설비'].filter(Boolean).join(' · ')}),
       locations:[{xpath:source.xpath}],verifiedRows:[{field,label:report,url:source.url,xpath:source.xpath}]};
   });
@@ -73,7 +73,7 @@ function fundingChunks() {
       normalizedParagraphSha256:agency.htmlParagraphSha256[xpath],locations:[{xpath}],verifiedRows,
       text:verifiedRows.map(row => row.excerpt).join('\n'),retrievalContext:`금융위원회 · ${company} · ${report} · ${agency.publishedOn} 공개`};
   });
-  return [...dart,...notice];
+  return [...filings,...notice];
 }
 
 function indexCorpus() {

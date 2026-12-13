@@ -15,6 +15,7 @@ from collector import ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
 from disclosure_revision_review import parse_html, words
 from dividend_candidates import content_sources
+from public_kind_mirrors import verified_kind_body, verify_mirrored_row
 
 
 def read_source(cache, filename, url, host, refresh):
@@ -32,16 +33,35 @@ def verify_row(proof, root, blocks):
         raise ValueError(f"facility_funding_original_unverified: {proof['label']}")
 
 
-def verify_report_period(plan, filing_nodes, cache, refresh):
-    cover_label = "반기보고서" if plan["title"] == "반기보고서" else "분기보고서"
-    cover, = [node for node in filing_nodes if "".join(node["text"].split()) == cover_label]
-    cover_file = read_source(cache, plan["receipt"] + "-cover.html", viewer_url(cover), "dart.fss.or.kr", refresh)
-    header = parse_html(cover_file.read_bytes())
+def verify_report_period(header, expected):
     year_label, = header.xpath("/html/body/table[1]/tbody/tr[1]/td[1]")
     period_end, = header.xpath("/html/body/table[1]/tbody/tr[2]/td[1]")
     observed = re.fullmatch(r"(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일", words(period_end))
-    if words(year_label) != "사업연도" or not observed or date(*map(int, observed.groups())).isoformat() != plan["periodEnd"]:
+    if words(year_label) != "사업연도" or not observed or date(*map(int, observed.groups())).isoformat() != expected:
         raise ValueError("facility_funding_report_period_unverified")
+
+
+def dart_cover(plan, filing_nodes, cache, refresh):
+    cover_label = "반기보고서" if plan["title"] == "반기보고서" else "분기보고서"
+    cover, = [node for node in filing_nodes if "".join(node["text"].split()) == cover_label]
+    return read_source(cache, plan["receipt"] + "-cover.html", viewer_url(cover), "dart.fss.or.kr", refresh)
+
+
+def verify_kind_plan(plan, dart, cache, listings, refresh):
+    mirror = {**plan["kind"], "company": "kb", "stockCode": "214390", "publishedOn": plan["publishedOn"]}
+    receipt = mirror["kindReceipt"]
+    required = [f"{receipt}-{part}.html" for part in ("viewer", "contents", "body")]
+    required.append(f"kb-{plan['publishedOn']}-listing.html")
+    fetch_missing = not all((cache / filename).is_file() for filename in required)
+    kind_file = verified_kind_body(mirror, cache, listings, refresh or fetch_missing, verify_listing=True)
+    raw = kind_file.read_bytes()
+    if sha256(raw).hexdigest() != mirror["kindSha256"]:
+        raise ValueError("facility_funding_kind_changed")
+    kind = parse_html(raw)
+    verify_report_period(kind, plan["periodEnd"])
+    source = plan["source"]
+    verify_mirrored_row(dart, kind, source_blocks(kind), source["xpath"], mirror["xpath"],
+                        urlsplit(source["url"]).fragment, "facilityPlan")
 
 
 def main():
@@ -80,6 +100,7 @@ def main():
     if not all(term in content(pdf["distributionPage"]) for term in ("2026.8.27.", "배포")) or not all(
             term in content(pdf["companyPage"]) for term in ("경보제약", "200억원의대출", "406억원")):
         raise ValueError("facility_funding_pdf_location_unverified")
+    kind_listings = {}
     for plan in [*spec["decisions"], *spec["plans"]]:
         receipt, proof = plan["receipt"], plan["source"]
         filed_on = date.fromisoformat(plan["publishedOn"])
@@ -101,15 +122,18 @@ def main():
                 body not in viewer_urls or not amount_matches):
             raise ValueError("facility_funding_filing_unverified")
         if "periodEnd" in plan:
-            verify_report_period(plan, filing_nodes, args.cache, args.refresh)
+            cover = dart_cover(plan, filing_nodes, args.cache, args.refresh)
+            verify_report_period(parse_html(cover.read_bytes()), plan["periodEnd"])
         original = read_source(args.cache, proof["sha256"] + ".html", body, "dart.fss.or.kr", args.refresh).read_bytes()
         if sha256(original).hexdigest() != proof["sha256"]:
             raise ValueError("facility_funding_filing_changed")
         filing = parse_html(original)
         verify_row(proof, filing, source_blocks(filing))
+        if "periodEnd" in plan:
+            verify_kind_plan(plan, filing, args.cache, kind_listings, args.refresh)
     if args.output:
         write_json(args.output, spec)
-    print("Verified FSC notice and PDF, four DART investment passages and two original reporting periods")
+    print("Verified FSC notice and PDF, four DART investment passages, and two KIND mirrors with matching reporting periods")
 
 
 if __name__ == "__main__":

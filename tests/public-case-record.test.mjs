@@ -137,6 +137,8 @@ test("the policy funding review distinguishes DART receipts from the dated agenc
   assert.equal(filing.receipt,halfYear);
   assert.deepEqual(publicCaseRecordFilings(choices,"2026-11-15").map(row => row.receipt),[halfYear]);
   assert.deepEqual(publicCaseRecordFilings(choices,"2026-11-16").map(row => row.receipt),[thirdQuarter,halfYear]);
+  assert.deepEqual(publicCaseReviewChoices(choices,"2026-11-16").map(row => row.receipt),
+    [thirdQuarter,"20261116002174",halfYear,"20260814002750"]);
   assert.notEqual(before.fingerprint,current.fingerprint);
   const old = publicCaseRecordReport(filing,before,false);
   assert.match(old,/금융위 홈페이지 게시는 미확인/u);
@@ -157,6 +159,15 @@ test("the policy funding review distinguishes DART receipts from the dated agenc
   assert.deepEqual(await publicCaseQueueStatus(storage,filing,"2026-08-28"),{state:"evidence_updated",recordedAsOf:"2026-08-27"});
   assert.deepEqual(earlierPublicCaseRecords(storage,current),[note]);
   assert.doesNotMatch(publicCaseRecordReport(filing,current,true,note),/테스트 기록/u);
+
+  const [,kind] = publicCaseReviewChoices([halfYear],"2026-08-28");
+  const kindScope = await publicCaseRecordScope(kind,"2026-08-28");
+  assert.deepEqual(earlierPublicCaseRecords(storage,kindScope),[]);
+  const kindReport = publicCaseRecordReport(kind,kindScope,false);
+  assert.match(kindReport,/KIND 16:30 · 경보제약 · 20260814002750/u);
+  assert.match(kindReport,/\/002750\/20260814009631\/11012\.htm#:~:text=/u);
+  assert.match(kindReport,/`\/html\/body\/p\[110\]`/u);
+  assert.doesNotMatch(kindReport,/dart\.fss\.or\.kr|20260814003323/u);
 });
 
 test("selecting a KIND mirror keeps the exact official receipt, source positions and note", async () => {

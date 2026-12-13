@@ -1,10 +1,20 @@
 import funding from './kyongbo-facility-funding.json' with {type:'json'};
 import {disclosureIssuerMentions, disclosureQueryScope, kyongboReportingIssuer} from './disclosure-query-base.mjs';
 
-export const kyongboCompanyFundingPlans = [
+const companyPlans = [
   ...funding.decisions.map(row => ({...row,periodEnd:null})),
-  ...funding.plans,
-];
+  ...funding.plans.map(({kind,...row}) => row),
+].map(row => ({...row,authority:'DART',displayTitle:row.title}));
+const kindPlans = funding.plans.map(({kind,source,...row}) => ({...row,authority:'KIND',receipt:kind.kindReceipt,
+  displayTitle:kind.kindTitle,publishedAt:kind.kindPublishedAt,source:{label:`KIND 경보제약 ${row.title} · 투자 계획`,
+    url:kind.kindUrl + new URL(source.url).hash,sha256:kind.kindSha256,xpath:kind.xpath,excerpt:source.excerpt}}));
+
+export const kyongboFundingFilings = [...companyPlans,...kindPlans];
+const byReceipt = new Map(kyongboFundingFilings.map(plan => [plan.receipt,plan]));
+
+export function kyongboFundingMirrorReceipt(receipt) {
+  return funding.plans.find(row => row.receipt === receipt)?.kind.kindReceipt;
+}
 
 export const kyongboFundingNoticeId = 'fsc:87609';
 
@@ -21,7 +31,7 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
   const holdingFiling = holdingReport || namedSubmitter && kyongboReportingIssuer(text) === 'hold';
   const companyMatches = !holdingFiling && companies.includes('kb') && !companies.includes('ckd') &&
     (companies.length === 1 || /자회사|종속회사/u.test(text));
-  const receiptMatches = !companies.length && receipts.some(receipt => kyongboCompanyFundingPlans.some(plan => plan.receipt === receipt));
+  const receiptMatches = !companies.length && receipts.some(receipt => byReceipt.has(receipt));
   if (!companyMatches && !receiptMatches) {
     return {companyMatches:false,plans:[],missingReceipts:[],agencyFields:[],unavailable:['company_scope']};
   }
@@ -30,8 +40,9 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
   const namedReport = /(?:반기|상반기|하반기|[1-4]\s*분기|사업)\s*보고서/u.exec(text)?.[0].replace(/\s+/gu,'');
   const report = namedReport === '상반기보고서' ? '반기보고서' : namedReport;
   const decisionOnly = !report && !periodEnds.length && /정정\s*(?:본|공시)|최초\s*(?:공시|결정)/u.test(text);
-  const choices = invalidReportTitlePeriod ? [] : kyongboCompanyFundingPlans.filter(row => row.publishedOn <= asOf &&
-    (!receipts.length || receipts.includes(row.receipt)) && (!periodEnds.length || row.periodEnd && periodEnds.includes(row.periodEnd)) &&
+  const candidates = receipts.length ? receipts.flatMap(receipt => byReceipt.get(receipt) ?? []) : companyPlans;
+  const choices = invalidReportTitlePeriod ? [] : candidates.filter(row => row.publishedOn <= asOf &&
+    (!periodEnds.length || row.periodEnd && periodEnds.includes(row.periodEnd)) &&
     (!report || row.title === report) && (!decisionOnly || !row.periodEnd));
   const firstDecision = decisionOnly && /최초/u.test(text);
   const planRequested = Boolean(receipts.length || report || periodEnds.length ||

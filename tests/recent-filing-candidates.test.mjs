@@ -86,6 +86,16 @@ test("DART candidates pin the verified Kyongbo reporting period in the funding c
     /공장 투자계획|시설투자와 정책자금 비교/);
 });
 
+test("a KIND funding candidate uses the matched receipt and verified publication time", () => {
+  const row = {company:"kb",kindReceipt:"20261116002174",publishedOn:"2026-11-16",publishedAt:"16:58",title:"분기보고서(일반법인)(2026.09)"};
+  const snapshot = {...successful,start:"2026-11-16",through:"2026-11-16",candidates:[row]};
+  const html = render(parseKindCandidates(snapshot),{company:"kb",asOf:"2026-11-16"});
+  assert.match(html,/\/002174\/20261116005204\/11013\.htm#:~:text=/);
+  assert.match(html,/href="#changes-kb-facility-funding\?asOf=2026-11-16&amp;receipt=20261116002174"/);
+  const wrongTime = render(parseKindCandidates({...snapshot,candidates:[{...row,publishedAt:"16:57"}]}),{company:"kb"});
+  assert.doesNotMatch(wrongTime,/20261116005204|changes-kb-facility-funding/);
+});
+
 test("historical land acquisition candidates attach evidence only to the verified issuer and posting", () => {
   const kind = {...successful,start:"2025-06-12",through:"2025-06-12",candidates:[{
     company:"ckd",kindReceipt:"20250612000223",publishedOn:"2025-06-12",publishedAt:"14:54",title:"유형자산취득결정",

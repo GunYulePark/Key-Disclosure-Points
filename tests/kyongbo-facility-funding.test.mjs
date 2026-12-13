@@ -27,6 +27,10 @@ test('an exact periodic receipt excludes announcement claims and later reports',
   assert.deepEqual(future.plans,[]);
   assert.deepEqual(future.missingReceipts,[quarter]);
   assert.deepEqual(future.unavailable,['company_plan','requested_original_missing','facility_execution']);
+  const kind = '20261116002174';
+  const both = kyongboFundingScope(question,['kb'],[quarter,kind],'2026-11-16');
+  assert.deepEqual(both.plans.map(plan => [plan.receipt,plan.authority]),[[quarter,'DART'],[kind,'KIND']]);
+  assert.deepEqual(both.agencyFields,[]);
 });
 
 test('requesting a holding company filing blocks subsidiary policy and DART evidence', () => {

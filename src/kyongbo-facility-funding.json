@@ -48,6 +48,14 @@
       "periodEnd": "2026-06-30",
       "title": "반기보고서",
       "amount": "960억원",
+      "kind": {
+        "kindReceipt": "20260814002750",
+        "kindTitle": "반기보고서(일반법인)(2026.06)",
+        "kindPublishedAt": "16:30",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm",
+        "kindSha256": "befa333570c13e236cc558aae75d900c7e79a55e383539842ef9bd106860cfb9",
+        "xpath": "/html/body/p[110]"
+      },
       "source": {
         "label": "DART 경보제약 반기보고서 · 투자 계획",
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=12&offset=77538&length=36913&dtd=dart4.xsd#:~:text=960%EC%96%B5%EC%9B%90%20%ED%88%AC%EC%9E%90%EB%A5%BC%20%EA%B3%84%ED%9A%8D%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
@@ -62,6 +70,14 @@
       "periodEnd": "2026-09-30",
       "title": "3분기보고서",
       "amount": "960억원",
+      "kind": {
+        "kindReceipt": "20261116002174",
+        "kindTitle": "분기보고서(일반법인)(2026.09)",
+        "kindPublishedAt": "16:58",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm",
+        "kindSha256": "bcc1d6ef0c5936fcecd07286d358ac4de91a0092c45bfb280e24b53aa9a86a2c",
+        "xpath": "/html/body/p[97]"
+      },
       "source": {
         "label": "DART 경보제약 3분기보고서 · 투자 계획",
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=12&offset=71206&length=36632&dtd=dart4.xsd#:~:text=960%EC%96%B5%EC%9B%90%20%ED%88%AC%EC%9E%90%EB%A5%BC%20%EA%B3%84%ED%9A%8D%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
