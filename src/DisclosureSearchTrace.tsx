@@ -63,6 +63,7 @@ const policyMissingLabel: Record<string,string> = {
   facility_execution:"실제 투자 집행과 준공",
   loan_execution:"대출 실행액·약정금리·실행일",
   treasury_guide_not_published:"조회 기준일까지 법무부 길라잡이 게시",
+  treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
 };
 
 function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string) {
@@ -80,7 +81,7 @@ function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string
 }
 
 function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
-  if (!passage || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
+  if (!passage || passage.publishedOn > asOf || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
   if (passage.authority === "MOJ") return safeTreasuryGuide(passage,kind,asOf);
   if (kind !== "dividend") {

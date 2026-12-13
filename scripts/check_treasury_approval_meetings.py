@@ -64,7 +64,9 @@ def meeting_proofs(receipt, url, raw, registration, day):
     for claim in originals.values():
         if locator_state(root, blocks, (claim["xpath"],), urlsplit(claim["url"]).fragment)["state"] != "matched":
             raise ValueError("treasury_approval_location_unverified")
-    return {"receipt": receipt, "count": len(rows), **originals}, [cells for _, cells in agenda_cells]
+    agenda_text = "\n".join(" | ".join(cells) for _, cells in table_rows)
+    return {"receipt": receipt, "count": len(rows), **originals,
+            "agendaSha256": sha256(agenda_text.encode("utf-8")).hexdigest()}, agenda_text
 
 
 def prepare(cache, refresh):
@@ -73,6 +75,7 @@ def prepare(cache, refresh):
     day = charter["meetingDate"]
     listed = {}
     companies = {}
+    passages = {}
     for company, registration in charter["companies"].items():
         expected = registration["results"]["1"]
         dart = dart_body(cache, company, day, expected, refresh)
@@ -86,23 +89,27 @@ def prepare(cache, refresh):
         kind_proofs, kind_rows = meeting_proofs(mirror["kindReceipt"], mirror["kindUrl"], kind_path.read_bytes(), registration, day)
         if dart_rows != kind_rows or dart_proofs["charter"] != registration["results"][registration["charterAgenda"]]:
             raise ValueError("treasury_approval_agenda_mirror_changed")
+        passages.update({dart_proofs["receipt"]: dart_rows, kind_proofs["receipt"]: kind_rows})
         companies[company] = {"cycle": registration["cycle"], "charterAgenda": registration["charterAgenda"],
-                              "DART": dart_proofs, "KIND": kind_proofs}
-    return {"schemaVersion": 1, "meetingDate": day, "fiscalYear": charter["fiscalYear"], "companies": companies}
+                              "DART": dart_proofs, "KIND": {**kind_proofs, "publishedAt": mirror["kindPublishedAt"]}}
+    return {"schemaVersion": 1, "meetingDate": day, "fiscalYear": charter["fiscalYear"], "companies": companies}, passages
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=local_path, default=ROOT / ".local/treasury-approval/official")
     parser.add_argument("--output", type=local_path)
+    parser.add_argument("--passages-output", type=local_path)
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
-    data = prepare(args.cache, args.refresh)
+    data, passages = prepare(args.cache, args.refresh)
     if args.output:
         write_json(args.output, data)
     if (ROOT / "src/treasury-approval-meetings.json").exists() and data != read_json("src/treasury-approval-meetings.json"):
         raise ValueError("treasury_approval_snapshot_changed")
+    if args.passages_output:
+        write_json(args.passages_output, {"schemaVersion": 1,"passages": passages})
     print(f"Verified {len(data['companies']) * 2} official AGM result documents and "
           f"{sum(company['DART']['count'] for company in data['companies'].values())} mirrored agenda rows")
 

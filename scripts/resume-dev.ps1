@@ -121,6 +121,7 @@ await model.dispose();
             $verified = '.local/event-search/verified.json'
             $verifiedFunding = '.local/event-search/funding-verified.json'
             $verifiedGuide = '.local/event-search/treasury-guide-verified.json'
+            $verifiedMeetings = '.local/event-search/treasury-meetings-verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
@@ -128,7 +129,9 @@ await model.dispose();
                 '--cache','.local/event-search/funding-official','--output',$verifiedFunding)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_treasury_procedure_sources.py',
                 '--cache','.local/event-search/treasury-guide-official','--output',$verifiedGuide)
-            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide)
+            Invoke-DevCommand $python @('-X','utf8','scripts/check_treasury_approval_meetings.py',
+                '--cache','.local/event-search/treasury-approval-official','--passages-output',$verifiedMeetings)
+            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide,$verifiedMeetings)
         }
     }
     $failed = @()

@@ -1,6 +1,9 @@
 export const disclosureCompanyNames: Readonly<{ckd: string; hold: string; kb: string}>;
 type DisclosureCompany = keyof typeof disclosureCompanyNames;
 export const disclosureStockCodes: Readonly<Record<DisclosureCompany, string>>;
+export const explicitDisclosureCompany: RegExp;
+export const meetingSubjectCompany: RegExp;
+export const genericDisclosureSubject: RegExp;
 export function asksForDividendApproval(text: string): boolean;
 export function disclosureIssuerMentions(question: string): {
   companies: DisclosureCompany[];

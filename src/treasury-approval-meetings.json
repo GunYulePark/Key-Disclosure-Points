@@ -24,7 +24,8 @@
           "sha256": "2824c216a150ffd427fcf04679456ca23e6f4a66a4d1cc8cf841e699bc791fb6",
           "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
           "excerpt": "2-2 | 특별결의 | 제28조(이사 및 감사의 임기), 이사의 임기 변경 | 가결"
-        }
+        },
+        "agendaSha256": "984196b72dcdf62eedb06c526f14285799e7ec2968194084d21cbc22cc6f661e"
       },
       "KIND": {
         "receipt": "20260326001137",
@@ -44,7 +45,9 @@
           "sha256": "c31e82ac5ef4a1dac7f4edf6a7e8f11591af40d6baa4a2c1ff2d1392a7cd3b26",
           "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
           "excerpt": "2-2 | 특별결의 | 제28조(이사 및 감사의 임기), 이사의 임기 변경 | 가결"
-        }
+        },
+        "agendaSha256": "984196b72dcdf62eedb06c526f14285799e7ec2968194084d21cbc22cc6f661e",
+        "publishedAt": "14:49"
       }
     },
     "hold": {
@@ -68,7 +71,8 @@
           "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
           "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
           "excerpt": "2 | 특별결의 | 정관 일부 변경의 건(정관 제28조) | 가결"
-        }
+        },
+        "agendaSha256": "274ea68dc77d07151a79f1c03a569d090b474e1ef22601996f6a7e9294e9816c"
       },
       "KIND": {
         "receipt": "20260326003185",
@@ -88,7 +92,9 @@
           "sha256": "ee3c8b1bc7f2d59067a76b8b198f477e87c0b4b92ceac6f8ede3951e342245c6",
           "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
           "excerpt": "2 | 특별결의 | 정관 일부 변경의 건(정관 제28조) | 가결"
-        }
+        },
+        "agendaSha256": "274ea68dc77d07151a79f1c03a569d090b474e1ef22601996f6a7e9294e9816c",
+        "publishedAt": "17:49"
       }
     },
     "kb": {
@@ -112,7 +118,8 @@
           "sha256": "ee1cefd384010030be5f0daa12542f63420cff17bf0cceb34830e7b9652c3b47",
           "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
           "excerpt": "2 | 특별결의 | 정관 변경의 건 | 가결"
-        }
+        },
+        "agendaSha256": "64b220f7b670e9c0305d2d49b9a20fc4bbd99e97e228de52d3d25f8b587176b7"
       },
       "KIND": {
         "receipt": "20260326002440",
@@ -132,7 +139,9 @@
           "sha256": "897a2a251cbb2fd16207701608ff2d4d680845dfbc91475b4e850fb22a339b80",
           "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
           "excerpt": "2 | 특별결의 | 정관 변경의 건 | 가결"
-        }
+        },
+        "agendaSha256": "64b220f7b670e9c0305d2d49b9a20fc4bbd99e97e228de52d3d25f8b587176b7",
+        "publishedAt": "16:43"
       }
     }
   }

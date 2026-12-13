@@ -23,3 +23,8 @@ export function treasuryProcedureQuestion(text) {
   }
   return stock.test(text) ? Object.entries(topics).filter(([,match]) => match(text)).map(([key]) => key) : [];
 }
+
+export function asksForActualTreasuryApproval(text) {
+  return /실제.{0,36}(?:승인|가결|부결)|승인\s*여부|승인(?:됐|했|되었|받았)|가결\s*여부|부결됐/u.test(text) &&
+    !/가정|경우라면|했을\s*경우/u.test(text);
+}

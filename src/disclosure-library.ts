@@ -33,9 +33,10 @@ import {governancePreparationQuestion} from "./governance-preparation";
 import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
-import {treasuryApprovalIssuers,treasuryApprovalQuestion} from "./treasury-approval";
+import {treasuryApprovalCompanies,treasuryApprovalQuestion} from "./treasury-approval-query.mjs";
 import {asksForCkd510Filings} from "./ckd510-filing-review";
-import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, kyongboReportingIssuer, reportTitlePeriods} from "./disclosure-query-base.mjs";
+import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, explicitDisclosureCompany, genericDisclosureSubject,
+  kyongboReportingIssuer, meetingSubjectCompany, reportTitlePeriods} from "./disclosure-query-base.mjs";
 import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-query-base.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
@@ -121,16 +122,13 @@ function mentionsCompany(text: string, name: string) {
   return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?:에서|의|은|는|이|가|을|를|과|와|도)?(?![\\p{L}\\p{N}])`, "iu").test(text);
 }
 
-const explicitCompany = /(?:^|[.!?\n])\s*(?:대상\s*회사|회사명)\s*[:=：]\s*["“]?(?:(?:\(주\)|주식회사)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}|\d{6}(?!\d))/iu;
 const reportSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+|dart에서\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:에서|의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년\s*(?:도\s*)?)?(?:(?:[1-4]\s*분기|반기|사업|기업지배구조|지배구조)\s*보고서|자기주식(?:보고서|[\s은이])|자사주(?:보고서|[\s은이])))/iu;
-const voteSubject = /^\s*(?:[.,]\s*)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가)?\s+(?=(?:(?:20\d{2}\s*년|올해|작년|내년)\s*)?(?:\d{1,2}\s*월\s*\d{1,2}\s*일\s*)?(?:결산\s*)?(?:(?:정기|임시)\s*)?(?:전자\s*)?(?:주총|주주총회))/iu;
-const generalSubjects = /^(?:올해|작년|이번|다음|당사|우리|우리회사|대상회사|상장회사|상장사|기업|유가증권|코스피|코스닥|코넥스|공시|반기|분기|연간|사업|반기보고서|분기보고서|사업보고서|자기주식|자사주|정정|최초|기존|해당|타사|다른|일반)(?:의|은|는|이|가|도)?$/u;
 const publicAuthority = /^(?:법무부|금융위원회|금융위|금융감독원|금감원|한국거래소|거래소)$/u;
 
 function externalCompanyScope(text: string, agmVotes: boolean) {
-  const explicit = explicitCompany.exec(text);
-  const match = explicit ?? reportSubject.exec(text) ?? (agmVotes ? voteSubject.exec(text) : null);
-  if (match && !generalSubjects.test(match[1]) && (explicit || !publicAuthority.test(match[1]))) {
+  const explicit = explicitDisclosureCompany.exec(text);
+  const match = explicit ?? reportSubject.exec(text) ?? (agmVotes ? meetingSubjectCompany.exec(text) : null);
+  if (match && !genericDisclosureSubject.test(match[1]) && (explicit || !publicAuthority.test(match[1]))) {
     const subject = match[1];
     const key = normalized(subject);
     const names = caseCompanyNames.filter(name => mentionsCompany(text, name));
@@ -283,7 +281,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
       !receipts.length && exactCompanies.length === 1 && exactCompanies[0] === "ckd" && year === "2026" && !/하반기/u.test(cutoff.text) &&
       periods.length === 1 && periods[0] === "반기" && ckdTreasuryInitialQuestion(cutoff.text));
   const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
-  const approvalIssuers = treasuryApproval && !externalCompanies.length && !scopedCompanies.length ? treasuryApprovalIssuers(receipts) : scopedCompanies;
+  const approvalIssuers = treasuryApproval && !externalCompanies.length ? treasuryApprovalCompanies(cutoff.text,scopedCompanies,receipts) : scopedCompanies;
   return {companies: treasuryApproval ? approvalIssuers : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
