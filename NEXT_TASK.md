@@ -62,6 +62,8 @@ node scripts/check-review-report-files.mjs 20261022000477 2026-12-12 "C:/받은 
 
 [경보제약 3분기 KIND 접수](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-11-16&receipt=20261116002174)는 KIND 문단과 해당 접수의 검토 기록을 연다. 조회일을 11월 15일로 바꾸면 같은 접수는 미확인이다. 동일한 9월 말 사업기간의 DART 접수는 `20261116001891`이다.
 
+공시 질문에 `2026-11-16 기준 경보제약 국민성장펀드 KIND 접수 20261116002174의 3분기보고서 투자계획`을 입력한다. 답변의 **20261116002174 검토 열기**에서 같은 접수와 조회일을 선택한다. 공개 전날에는 미확인을 표시한다.
+
 ```powershell
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/funding-search/frozen.json 4188 .local/acceptance-2026-12-13-pm/funding-search/baseline.json
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/funding-kind/frozen.json 4188 .local/acceptance-2026-12-13-pm/funding-kind/baseline.json

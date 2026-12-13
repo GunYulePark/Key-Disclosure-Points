@@ -3,13 +3,13 @@ import test from "node:test";
 import {build} from "esbuild";
 
 const {outputFiles} = await build({
-  stdin:{contents:'export * from "./src/public-case-record"; export * from "./src/public-event-sources";',resolveDir:process.cwd()},
+  stdin:{contents:'export * from "./src/public-case-record"; export * from "./src/public-event-sources"; export * from "./src/public-case-catalog";',resolveDir:process.cwd()},
   bundle:true,write:false,platform:"node",format:"esm",
 });
 const {earlierPublicCaseRecords, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
   publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
   readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport, publicCaseReviewChoices,
-  publicEventCandidateSource, publicEventKindCandidateSource} =
+  publicEventCandidateSource, publicEventKindCandidateSource, publicCaseLinksForSources} =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
 
 const direct = "20260410800707";
@@ -207,4 +207,18 @@ test("a paired DART receipt exposes only its official source instead of the KIND
   assert.match(report,/dart\.fss\.or\.kr\/report\/viewer\.do\?rcpNo=20221025800193/u);
   assert.doesNotMatch(report,/kind\.krx\.co\.kr|20221025000193/u);
   assert.equal(publicEventCandidateSource(dartReceipt,"kb",asOf).caseReceipt,dartReceipt);
+});
+
+test("answer citations enter the review for the exact authority and cutoff", () => {
+  const receipt = "20261116002174";
+  const asOf = "2026-11-16";
+  const [kind] = publicCaseRecordFilings([receipt],asOf);
+  const source = kind.rows[0].source;
+  assert.deepEqual(publicCaseLinksForSources([source,source],asOf),[{
+    id:receipt,label:`경보제약 · KIND 16:58 · ${receipt} 검토 열기`,
+    href:`#changes-kb-facility-funding?asOf=${asOf}&receipt=${receipt}`,
+  }]);
+  assert.deepEqual(publicCaseLinksForSources([source],"2026-11-15"),[]);
+  assert.deepEqual(publicCaseLinksForSources([{...source,xpath:"/html/body/p[98]"}],asOf),[]);
+  assert.deepEqual(publicCaseLinksForSources([{...source,sha256:"0".repeat(64)}],asOf),[]);
 });

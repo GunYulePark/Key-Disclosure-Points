@@ -20,6 +20,8 @@ const DisclosureSearchTrace = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && 
   ? lazy(() => import("./DisclosureSearchTrace")) : null;
 const RevisionChatAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
   ? lazy(() => import("./RevisionChatAnswer")) : null;
+const PublicCaseAnswerLinks = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
+  ? lazy(() => import("./PublicCaseAnswerLinks")) : null;
 
 const sourceLinks = {
   assets:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd",
@@ -461,6 +463,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected[0] &&
         <CorrectionComparisonTable filing={selected[0]} showLater={asksForLaterCorrectionEvidence(scope.cutoff.text)}/>}
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
+      {PublicCaseAnswerLinks && !dateError && decision && (scope.publicEvent || scope.kyongboFunding) &&
+        <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : undefined}/></Suspense>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
         !scope.externalCompanies.length && scope.receipts.length === 1 &&
         (/정정|누락|첨부/u.test(question) || scope.publicEvent && isPublicEventAmendment(scope.receipts[0])) &&

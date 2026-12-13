@@ -1,18 +1,13 @@
 import {useEffect, useState} from "react";
-import {disclosureChanges} from "./disclosure-changes";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {caseQueueFilters, caseRecordAuthority, caseReviewOutcomes, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
-  publicCaseRecordFilings, publicCaseReviewChoices, publicCaseReviewHref} from "./public-case-record";
+  publicCaseRecordFilings, publicCaseReviewHref} from "./public-case-record";
+import {publicCaseReceipts,publicCaseRoutes} from "./public-case-catalog";
 import type {ChatCompany} from "./disclosure-library";
 
 const statusLabel = {...caseReviewOutcomes,waiting:"검토 대기",earlier_review:"이전 조회일에 검토",evidence_updated:"원문 근거 재대조"};
 const priority = {follow_up:0,evidence_updated:1,waiting:2,earlier_review:3,confirmed:4};
-const queueCases = disclosureChanges.flatMap(item => item.timeline ? [{title:item.topic,route:`#changes-${item.id}`,
-  receipts:item.timeline.flatMap(entry => entry.evidence.flatMap(source => source.receipt ?? []))}] : []);
-const caseByReceipt = new Map(queueCases.flatMap(item => publicCaseReviewChoices(item.receipts,publicEventCheckedThrough)
-  .map(filing => [filing.receipt,item] as const)));
-const queueReceipts = [...caseByReceipt.keys()];
 type QueueStatus = Awaited<ReturnType<typeof publicCaseQueueStatus>>;
 
 export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIssuer?: ChatCompany;query?:string}) {
@@ -28,7 +23,7 @@ export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIss
     async function refresh() {
       const id = ++run;
       try {
-        const records = await Promise.all(publicCaseRecordFilings(queueReceipts,asOf).map(async filing =>
+        const records = await Promise.all(publicCaseRecordFilings(publicCaseReceipts,asOf).map(async filing =>
           [filing.receipt,await publicCaseQueueStatus(localStorage,filing,asOf)] as const));
         if (active && run === id) setStatusByReceipt({asOf,receipts:new Map(records)});
       } catch {
@@ -48,7 +43,7 @@ export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIss
     <p role="status">주소에 적힌 조회일·회사·검토 상태를 확인하세요. <a href={publicCaseQueueHref()}>전체 검토 목록 열기</a></p>
   </section>;
 
-  const filings = publicCaseRecordFilings(queueReceipts,asOf)
+  const filings = publicCaseRecordFilings(publicCaseReceipts,asOf)
     .filter(filing => issuer === "all" || filing.issuer === issuer)
     .sort((a,b) => (priority[status?.get(a.receipt)?.state ?? "waiting"] - priority[status?.get(b.receipt)?.state ?? "waiting"]));
   const shown = filter === "all" ? filings : !status ? [] : filings.filter(filing => {
@@ -79,7 +74,7 @@ export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIss
     {shown.length ? <div className="change-conflict-table" aria-label="공개 공시의 접수와 검토 상태" role="region" tabIndex={0}>
       <table><thead><tr><th scope="col">제출회사와 공시</th><th scope="col">공개일과 접수</th><th scope="col">검토 상태</th></tr></thead>
         <tbody>{shown.map(filing => {
-          const item = caseByReceipt.get(filing.receipt)!;
+          const item = publicCaseRoutes.get(filing.receipt)!;
           const current = status?.get(filing.receipt);
           const recordedAsOf = current?.recordedAsOf;
           return <tr key={filing.receipt}>
