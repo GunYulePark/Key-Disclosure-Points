@@ -8977,6 +8977,18 @@
       "publishedOn": "2026-11-16",
       "rows": [
         {
+          "key": "useBasis",
+          "label": "공모자금 사용내역의 기준일과 단위",
+          "value": "2026년 09월 30일 · (단위 : 백만원)",
+          "source": {
+            "label": "DART 종근당홀딩스 · 공모자금 사용내역의 기준일과 단위",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EA%B3%B5%EB%AA%A8%EC%9E%90%EA%B8%88%EC%9D%98%20%EC%82%AC%EC%9A%A9%EB%82%B4%EC%97%AD-,%28%EA%B8%B0%EC%A4%80%EC%9D%BC%20%3A,%28%EB%8B%A8%EC%9C%84%20%3A%20%EB%B0%B1%EB%A7%8C%EC%9B%90%29",
+            "excerpt": "(기준일 : | 2026년 09월 30일 | ) | (단위 : 백만원)",
+            "sha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
+            "xpath": "/html/body/table[29]/tbody/tr"
+          }
+        },
+        {
           "key": "useDebt41",
           "label": "제4-1회 채무상환 자금",
           "value": "32,000 · 32,000",

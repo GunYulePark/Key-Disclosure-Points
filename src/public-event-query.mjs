@@ -362,6 +362,8 @@ function debtVersions(filings, text, hasReceipt, debtUse) {
   if (hasReceipt) return ordered;
   if (debtUse) {
     const reports = ordered.filter(filing => stage(filing) === 'funds_usage');
+    const asksIssuance = /발행\s*(?:당시|때)|증권\s*발행\s*실적\s*보고서/u.test(text);
+    if (reports.length && /(?:사업|반기|분기)\s*보고서\s*에서/u.test(text) && !asksIssuance) return reports;
     const compare = /발행\s*(?:당시|때)|계획.{0,24}실제|실제.{0,24}계획|비교|대조/u.test(text);
     return [...(!reports.length || compare ? ordered.filter(filing => stage(filing) === 'issued') : []),...reports];
   }
@@ -388,6 +390,10 @@ function coversBondUsePeriod(filing, periods) {
     report.series === filing.series && periods.includes(report.periodEnd));
 }
 
+export function asksForPostBondUse(text) {
+  return /(?:기준일|집계일|분기\s*말|보고\s*기간|9\s*월\s*30\s*일)\s*이후.{0,20}(?:사용|집행)/u.test(text);
+}
+
 function debtUseRows(filing,text) {
   const named = bondSeries(text).map(parts => parts.join(''));
   const first = !named.length || named.includes('41');
@@ -401,6 +407,7 @@ function debtUseRows(filing,text) {
       (first && row.key.endsWith('41') || second && row.key.endsWith('42')));
   }
   const keys = [
+    ...(/단위|(?:집계|표의)\s*기준일/u.test(text) ? ['useBasis'] : []),
     ...(first && actual ? ['useDebt41'] : []),
     ...(first && loan ? ['useBankRedemption41','useBondRedemption41'] : []),
     ...(second && actual ? ['useOperations42','useAcquisition42'] : []),

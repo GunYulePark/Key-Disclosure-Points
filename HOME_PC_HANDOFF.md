@@ -67,6 +67,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 같은 PC의 새 GitHub 클론 `c445706`에서 `Setup`과 `RestorePublicReview`를 끝까지 실행했다. 거래소 영문공시 개정 통보와 두 첨부를 포함해 배당 88개, 자기주식 38개, 정정 123개와 업무 검색 788개를 복원했다. 업무 인덱스 지문은 `c22b9b77ee871bd1c55f78f2f5c472c767cec32c604821cb3a4cd58eb82d634b`이며 새 클론의 HTTP 검색은 12/12다. [검증 질문](NEXT_TASK.md#거래소-영문공시-개정-통보와-조문-위치)
 
+같은 PC의 원본 캐시를 복사하지 않은 새 GitHub 클론 `3e858bf`에서 네 공개 검색 인덱스를 복원했다. 배당 88개, 자기주식 38개, 정정 123개와 업무 검색 796개를 확인했다. 영문 주총결과와 국문 표결을 추가한 업무 인덱스 지문은 `78730effca1a29c0f23b606a7b08bafee760e0943007f28b02b5f0546e3a60ac`이며 해당 새 클론의 검색과 답변은 15/15였다. [영문 원문 재현](NEXT_TASK.md#세-회사의-영문-주총결과-및-국문-원문)
+
 `e878786`의 새 GitHub 클론에서 캐시 없이 `Setup`과 네 인덱스의 `RestorePublicReview`를 실행했다. 법무부 공식 PDF의 문답 7개를 포함한 업무 공시 청크 692개와 지문 `2de2648ce752c977d083e53c0df5cabe032551f51f053d43b4ac0e2e3fc31717`을 재현했다. 별도 로컬 서버에서 PDF 검색 10/10을 확인했다. PDF 원본과 문답 전문은 `.local`에 저장한다.
 
 `2f6b836`의 새 GitHub 클론에서도 공개 원문과 모델 캐시를 복사하지 않고 `Setup`과 `RestorePublicReview`를 완료했다. 배당 88개, 자기주식 38개, 정정 123개, 업무 공시 766개다. 자산 인덱스 포함 지문 `ee1cdcbdaf9c40d93879f6ebdfdd01c544187d543d7c9097b97c4343d32f808b`와 별도 서버의 자산 질문 16/16을 재현했다. 실제 집 PC와 중앙 DB viewer 인증은 별도 인수 항목이다.

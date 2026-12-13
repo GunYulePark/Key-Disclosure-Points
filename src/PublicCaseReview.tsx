@@ -22,6 +22,7 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
   const includeMemo = Boolean(current?.memo && current.id === memoSelection);
   const report = scope && publicCaseRecordReport(filing,scope,includeMemo,current);
   const notice = caseRecordFundingNotice(filing,asOf);
+  const usageBasis = filing.rows.find(row => row.key === "useBasis");
 
   useEffect(() => {
     let active = true;
@@ -72,7 +73,9 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
   return <>
     <details className="revision-report-preview">
       <summary>선택한 접수의 원문</summary>
-      <ul>{filing.rows.map(row => <li key={row.key}><strong>{row.label}</strong><p>{row.source.excerpt}</p>
+      {usageBasis && <p>{usageBasis.value} · 조달금액과 사용금액을 비교합니다.{" "}
+        <a href={usageBasis.source.url} target="_blank" rel="noreferrer">{usageBasis.label}</a></p>}
+      <ul>{filing.rows.filter(row => row.key !== "useBasis").map(row => <li key={row.key}><strong>{row.label}</strong><p>{row.source.excerpt}</p>
         <div className="revision-filing-links">{caseRecordSources(filing,row).map(proof =>
           <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>)}</div>
       </li>)}{"selectedAuthority" in filing && filing.missingOriginals.map(label =>

@@ -20,6 +20,7 @@ export function resolvePublicEventReceipts(receipts:string[]): string[];
 export function isPublicEventAmendment(receipt:string): boolean;
 export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;
 export function bondSeries(text:string): string[][];
+export function asksForPostBondUse(text:string): boolean;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
 export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
 export function asksForAnnualReplacementAmounts(text:string): boolean;

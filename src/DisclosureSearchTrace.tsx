@@ -74,6 +74,8 @@ const policyMissingLabel: Record<string,string> = {
   krx_english_third_stage:"2027년 3단계 영문공시 최종 시행 원문",
   english_agm_receipt:"조회 기준일까지 지정 회사·접수의 영문 정기주총결과",
   english_agm_item:"지정한 안건의 검증된 표결 수치",
+  debt_post_report_use:"표의 집계 기준일 이후의 실제 사용액",
+  bond_usage:"조회일까지 요청한 보고기간의 공모자금 실제 사용액",
   treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
   asset_edition:"지정 회사·보고기간·접수의 재무상태표",
   asset_amendment:"조회일까지 해당 보고기간의 정정 재무상태표",

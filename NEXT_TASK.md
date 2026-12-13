@@ -18,6 +18,14 @@
 
 ## 로컬 재현 순서
 
+### 인수 질문의 출처와 검토표 재확인
+
+[홀딩스 KIND 검토 기록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-hold-bond-offering?asOf=2026-11-16&receipt=20261116002430)의 **선택한 접수의 원문**에서 공모자금 표 기준일과 단위를 연다. **공시 검토표 미리보기**에서 날짜·단위·조달금액과 사용금액 열을 확인한다. [경보제약 반기 검토 기록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-28&receipt=20260814003323)에서는 회사 원문과 금융위 공지를 함께 본다. 8월 27일 조회에서 금융위 원문은 미확인이다. [유료 GPT 비교](RAG_DESIGN.md#세-회사-인수-질문의-유료-gpt-웹-재비교)
+
+```powershell
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/paid-handoff-public/frozen.json 4188
+```
+
 ### 최근 공시 목록의 조회 범위 보존
 
 `./scripts/resume-dev.ps1 -Action RefreshRecentFilings -Through 2026-12-13`로 세 회사의 DART·KIND 최신 목록을 확인한다. [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-13)에서 두 기관의 **공시 후보**를 열고 종근당 12월 11일 배당 안내와 의결권 설정을 각각 확인한다. 과거일 조회는 콘솔에서 확인할 수 있다. 그 조회의 목록을 별도 파일로 남기려면 아래처럼 저장할 주소를 지정한다.
@@ -156,6 +164,8 @@ node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/asset-ki
 ### 세 회사 공시 담당자의 인수 검증
 
 실제 업무 담당자가 개발판의 **공시 변경 사례**에서 아래 검토를 진행한다. 각 과제의 수행을 마친 후에 판정 기준과 대조한다. 검증용 메모를 사용하고, 인수 기록에는 회사, 조회일, 접수번호, 대조한 공개 원문 링크, 확인·보류 결과만 남긴다.
+
+[종근당 정정 이력](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-10-22) · [종근당홀딩스 회사채](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-hold-bond-offering?asOf=2026-11-16) · [경보제약 시설투자·정책자금](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-27)
 
 | 담당자 과제 | 판정 기준 |
 | --- | --- |

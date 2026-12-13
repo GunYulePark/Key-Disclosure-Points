@@ -1,4 +1,4 @@
-import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksOnlyForAnnualNoticePeriod,
+import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksForPostBondUse, asksOnlyForAnnualNoticePeriod,
   asksForPreliminaryTax, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
@@ -71,6 +71,8 @@ export function eventEvidencePlan(filings, lookup) {
   if (topic === 'debt_offering') {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     const unavailable = [
+      ...(lookup.debtUse && !filings.some(filing => filing.role === 'funds_usage') ? ['bond_usage'] : []),
+      ...(lookup.debtUse && asksForPostBondUse(text) ? ['debt_post_report_use'] : []),
       ...(/실제\s*상장/u.test(text) ? ['exchange_listing'] : []),
       ...(/실제\s*발행|발행\s*실적|납입|상장/u.test(text) && !filings.some(filing => filing.role === 'issued') ? ['issued_report'] : []),
     ];

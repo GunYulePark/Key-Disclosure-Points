@@ -84,6 +84,7 @@ test("a review export includes only the selected receipt and adds its memo only 
   const included = publicCaseRecordReport(company,current,true,note);
   assert.ok(plain.includes(direct) && plain.includes("조회 기준일 · 2026-04-10"));
   assert.ok(plain.includes("https://dart.fss.or.kr/report/viewer.do?rcpNo=" + direct) && plain.includes("SHA-256"));
+  assert.match(plain,/  - 발췌 · [^\n]+\n  - 위치 · `\/html\/body/u);
   assert.match(plain,/`\/html\/body\/div\/div\/table\/tbody\/tr\[3\]`/u);
   assert.match(plain,/\[KIND [^\n]+ · 15:49 · \d{14}\]/u);
   assert.ok(!plain.includes(subsidiary) && !plain.includes(exampleMemo));
@@ -167,6 +168,7 @@ test("the policy funding review distinguishes DART receipts from the dated agenc
   assert.match(kindReport,/KIND 16:30 · 경보제약 · 20260814002750/u);
   assert.match(kindReport,/\/002750\/20260814009631\/11012\.htm#:~:text=/u);
   assert.match(kindReport,/`\/html\/body\/p\[110\]`/u);
+  assert.match(kindReport,/발췌 · [^\n]*960억원/u);
   assert.doesNotMatch(kindReport,/dart\.fss\.or\.kr|20260814003323/u);
 });
 
@@ -179,7 +181,7 @@ test("selecting a KIND mirror keeps the exact official receipt, source positions
   const [dart,kind] = publicCaseReviewChoices([dartReceipt,dartReceipt],asOf);
   assert.deepEqual([dart.receipt,kind.receipt],[dartReceipt,kindReceipt]);
   assert.equal(publicCaseReviewChoices([dartReceipt,kindReceipt],asOf).length,2);
-  assert.equal(kind.rows.length,10);
+  assert.equal(kind.rows.length,11);
   const kindScope = await publicCaseRecordScope(kind,asOf);
   const dartScope = await publicCaseRecordScope(dart,asOf);
   const storage = memoryStorage();
@@ -188,6 +190,9 @@ test("selecting a KIND mirror keeps the exact official receipt, source positions
   assert.match(report,/KIND 17:27 · 종근당홀딩스 · 20261116002430/u);
   assert.match(report,/\/002430\/20261116005774\/11013\.htm#:~:text=/u);
   assert.match(report,/`\/html\/body\/table\[537\]\/tbody\/tr\[3\]`/u);
+  assert.match(report,/발췌 · [^\n]*타법인증권 취득[^\n]*30,000[^\n]*0/u);
+  assert.match(report,/단위 : 백만원\)\n  - 위치 · `\/html\/body\/table\[536\]\/tbody\/tr`/u);
+  assert.match(report,/비교 열 · 조달금액, 사용금액/u);
   assert.doesNotMatch(report,/dart\.fss\.or\.kr|20261116002123/u);
   assert.deepEqual(readPublicCaseRecords(storage,dartScope),[]);
   assert.doesNotMatch(publicCaseRecordReport(dart,dartScope,true,note),/테스트 기록/u);

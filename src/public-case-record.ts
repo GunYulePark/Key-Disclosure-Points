@@ -150,7 +150,8 @@ export async function publicCaseRecordScope(filing: EventFiling, asOf: string): 
   if (!publicCaseRecordFilings([filing.receipt],asOf).includes(filing)) throw new Error("invalid_public_case_scope");
   const notice = caseRecordFundingNotice(filing,asOf);
   const identity = JSON.stringify([filing.issuer,filing.subject,filing.receipt,filing.publishedOn,filing.periodEnd ?? null,
-    filing.rows.map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
+    // The table heading describes the same pinned original represented by the existing usage rows.
+    filing.rows.filter(row => row.key !== "useBasis").map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
     ...("selectedAuthority" in filing ? [[filing.selectedAuthority,filing.missingOriginals]] : []),
     ...(notice ? [notice] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
@@ -231,8 +232,9 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
     lines.push(`- ${inline(row.label)} · ${inline(row.value)}`);
     for (const proof of caseRecordSources(filing,row)) {
       lines.push(`  - [${inline(proof.label)}](<${proof.url}>)`,
-        `  - 위치 · \`${proof.xpath}\``, `  - SHA-256 · ${proof.sha256}`);
+        `  - 발췌 · ${inline(proof.excerpt)}`, `  - 위치 · \`${proof.xpath}\``, `  - SHA-256 · ${proof.sha256}`);
     }
+    if (row.key === "useBasis") lines.push("  - 공모자금 사용내역의 비교 열 · 조달금액, 사용금액", "");
   }
   if ("selectedAuthority" in filing) for (const label of filing.missingOriginals) {
     lines.push(`- ${inline(label)} · 이 접수의 원문 위치 미확인`);

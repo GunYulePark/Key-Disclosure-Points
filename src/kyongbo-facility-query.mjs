@@ -17,9 +17,10 @@ export function kyongboFundingMirrorReceipt(receipt) {
 }
 
 export const kyongboFundingNoticeId = 'fsc:87609';
+const fscFundingNotice = /금융위(?:원회)?.{0,20}(?:정책\s*자금|대출|자금\s*지원)/u;
 
 export function asksForKyongboFacilityFunding(text) {
-  return /국민\s*성장\s*펀드|첨단\s*전략\s*산업\s*기금|406\s*억|금융위.{0,20}(?:대출|자금\s*지원)/u.test(text) &&
+  return (/국민\s*성장\s*펀드|첨단\s*전략\s*산업\s*기금|406\s*억/u.test(text) || fscFundingNotice.test(text)) &&
     /경보제약|adc|시설.{0,6}투자|공장|설비|406\s*억/iu.test(text);
 }
 
@@ -53,14 +54,17 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
   const asksLoan = /대출|약정|실행/u.test(text);
   const actualLoan = asksLoan && /실제|실행|약정|수령|입금|금리/u.test(text);
   const actualFacility = planRequested && (/준공|완공|투자.{0,12}집행/u.test(text) || !asksLoan && /실제|집행/u.test(text));
-  const wantsScope = /406\s*억|대체|같은.{0,8}범위|범위.{0,8}비교|두\s*금액|공장\s*투자\s*금액/u.test(text);
-  const wantsDate = /심의\s*일|배포\s*일|게시\s*일|발표\s*일|언제.{0,12}공개/u.test(text);
-  const agencyRequested = !receipts.length && !invalidReportTitlePeriod && (!planRequested || wantsScope || wantsDate || asksLoan);
+  const wantsScope = /406\s*억|대체|같은.{0,8}범위|범위.{0,8}비교|두\s*(?:투자\s*)?금액|공장\s*투자\s*금액|보도\s*자료.{0,12}투자\s*(?:액|금액)/u.test(text);
+  const wantsDate = /심의\s*일|배포\s*일|게시\s*일|발표\s*일|언제.{0,12}공개|공개.{0,20}시점/u.test(text);
+  const wantsLoanRequest = /대출\s*신청/u.test(text);
+  const wantsApproval = /지원\s*승인|자금.{0,8}승인/u.test(text);
+  const agencyRequested = !receipts.length && !invalidReportTitlePeriod && (!planRequested || wantsScope || wantsDate || asksLoan || fscFundingNotice.test(text));
   const agencyPublished = asOf >= funding.agency.publishedOn;
   const agencyFields = !agencyRequested || !agencyPublished ? [] : [
     ...(wantsDate ? ['meeting'] : []),
     ...(wantsScope ? ['scope'] : []),
-    ...(!wantsDate && (asksLoan || !wantsScope) ? ['approval','request'] : []),
+    ...(!wantsDate && (asksLoan || !wantsScope) || wantsApproval ? ['approval'] : []),
+    ...(!wantsDate && (asksLoan || !wantsScope) || wantsLoanRequest ? ['request'] : []),
   ];
   const unavailable = [
     ...(planRequested && !plans.length ? ['company_plan'] : []),

@@ -590,6 +590,7 @@
       "dartReceipt": "20261116002123",
       "dartSha256": "2e7e84a1a7fc395265a864291cf3c298f61dbc7e8d7b1f084c43c54111f0006f",
       "fields": {
+        "useBasis": "/html/body/table[536]/tbody/tr",
         "useDebt41": "/html/body/table[537]/tbody/tr[1]",
         "useOperations42": "/html/body/table[537]/tbody/tr[2]",
         "useAcquisition42": "/html/body/table[537]/tbody/tr[3]",

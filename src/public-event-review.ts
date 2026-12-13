@@ -1,6 +1,6 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {asksForAnnualNoticePeriod, asksForPreliminaryTax, bondSeries, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
+import {asksForAnnualNoticePeriod, asksForPostBondUse, asksForPreliminaryTax, bondSeries, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
   publicEventLookup, publicEventRowForReceipt, publicEventTopics, requestedEventKindReceipt, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
@@ -36,6 +36,7 @@ function displayValue(filing: Filing, row: Filing["rows"][number]) {
     const [first, second, note] = row.value.split(" · ");
     if (row.key.startsWith("pendingCoupon")) return "이자율은 원문에 ‘-’로 표시됐습니다.";
     if (row.key.startsWith("usePlan")) return `발행 당시 계획 · ${row.value}`;
+    if (row.key === "useBasis") return `${first} 기준 · ${second} · 조달금액과 사용금액을 대조했습니다.`;
     if (["useDebt41","useOperations42","useAcquisition42"].includes(row.key)) return `계획 ${first}백만원 · 실제 사용 ${second}백만원`;
     if (["useBalance","useMMF","useOcio","useKodex","useRP"].includes(row.key)) return `운용 원금 ${first}백만원 · 평가금액 ${second}백만원`;
     if (row.key === "useBondRedemption41" || row.key === "useBankRedemption41") {
@@ -124,6 +125,7 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
     case "debt_offering": {
       if (lookup.debtUse) return [
         ...(!filings.some(filing => filing.role === "funds_usage") ? [{label:"공모자금 실제 사용",text:"이 조회 범위에서 실제 사용액은 미확인입니다."}] : []),
+        ...(asksForPostBondUse(text) ? [{label:"집계 기준일 이후의 사용",text:"이 자료로 집계 기준일 이후의 실제 사용액은 미확인입니다."}] : []),
         ...(filings.some(filing => filing.rows.some(row => row.key === "useBankRedemption41")) && /대출|신한은행/u.test(text)
           ? [{label:"대출별 조달 원천",text:"대출별 회사채 자금 배분액은 미확인입니다."}] : []),
         ...(filings.some(filing => filing.role === "funds_usage") && /미사용|운용/u.test(text)
