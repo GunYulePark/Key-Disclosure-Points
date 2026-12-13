@@ -6,6 +6,8 @@ import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import funding from "./kyongbo-facility-funding.json";
 import treasuryGuide from "./treasury-procedure-sources.json";
 import electronicGuide from "./electronic-agm-guide.json";
+import englishRules from "./krx-english-rules.json";
+import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs";
 import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
 import {kyongboCoverageAttachments,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import "./dividend-search.css";
@@ -13,7 +15,7 @@ import "./dividend-search.css";
 type SourcePosition = {xpath?:string;page?:number;question?:number;section?:string;sheet?:string;range?:string};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
-  authority?: "DART" | "KIND" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA"; publishedAt?: string; normalizedParagraphSha256?: string;
+  authority?: "DART" | "KIND" | "KRX" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA"; publishedAt?: string; normalizedParagraphSha256?: string;
   sha256?:string; passageSha256?:string;
   locations: SourcePosition[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | (SourcePosition & {field:string;url:string;label?:string})[];
@@ -66,6 +68,8 @@ const policyMissingLabel: Record<string,string> = {
   loan_execution:"대출 실행액·약정금리·실행일",
   treasury_guide_not_published:"조회 기준일까지 법무부 길라잡이 게시",
   electronic_agm_guide_not_published:"조회 기준일까지 법무부 전자주총 가이드 게시",
+  krx_english_notice_not_published:"조회 기준일까지 한국거래소 영문공시 규정 개정 통보",
+  krx_english_third_stage:"2027년 3단계 영문공시 최종 시행 원문",
   treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
   asset_edition:"지정 회사·보고기간·접수의 재무상태표",
   asset_amendment:"조회일까지 해당 보고기간의 정정 재무상태표",
@@ -105,6 +109,18 @@ function safeElectronicAgmGuide(passage: PassageSource, kind: TraceKind) {
     passage.passageSha256 === proof.passageSha256;
 }
 
+function safeKrxEnglishRule(passage: PassageSource, kind: TraceKind) {
+  if (kind !== "event" || passage.receipt !== undefined || passage.publishedOn !== englishRules.publishedOn ||
+      !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
+  const [row] = passage.verifiedRows;
+  if (!row || !Object.hasOwn(englishRules.sections,row.field)) return false;
+  const {section,document,root,url} = krxEnglishDocument(row.field as KrxEnglishField);
+  const [location] = passage.locations;
+  return passage.documentId === document.documentId && passage.sha256 === document.sha256 && passage.url === root &&
+    passage.text === section.quote && row.url === url && row.label === section.label && row.page === section.page &&
+    row.section === section.label && location?.page === section.page && location.section === section.label;
+}
+
 function safeCoverageAttachment(passage: PassageSource, kind: TraceKind) {
   const attachment = kyongboCoverageAttachments.find(item => item.documentId === passage.documentId);
   if (kind !== "event" || !attachment || passage.receipt !== undefined || attachment.url !== passage.url ||
@@ -123,6 +139,7 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
   if (passage.authority === "MOJ") return passage.documentId === electronicGuide.guide.documentId
     ? safeElectronicAgmGuide(passage,kind) : safeTreasuryGuide(passage,kind,asOf);
+  if (passage.authority === "KRX") return safeKrxEnglishRule(passage,kind);
   if (passage.authority === "KHA" && kyongboCoverageAttachments.some(item => item.documentId === passage.documentId)) {
     return safeCoverageAttachment(passage,kind);
   }
@@ -175,7 +192,7 @@ function rowLinks(passage: PassageSource) {
   const sources = Array.isArray(passage.verifiedRows)
     ? passage.verifiedRows
     : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor), label: undefined}));
-  const location = passage.locations[0]?.sheet ? "XLSX 원본" : passage.authority === "MOJ" ? "PDF 원문" : "원문 행";
+  const location = passage.locations[0]?.sheet ? "XLSX 원본" : passage.locations[0]?.page ? "PDF 원문" : "원문 행";
   return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} ${location}`, url}]));
 }
 
@@ -279,7 +296,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               const authority = shown.authority ?? "DART";
               const location = shown.locations[0];
               const attachment = kyongboCoverageAttachments.find(item => item.documentId === shown.documentId);
-              const agency = authority === "MOJ" ? location?.section ? "법무부 전자주총 가이드" : "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
+              const agency = authority === "KRX" ? "한국거래소 개정 통보" : authority === "MOJ" ? location?.section ? "법무부 전자주총 가이드" : "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
                 attachment ? "대한병원협회 첨부" : kyongboInstitutionNotices.find(row => row.documentId === shown.documentId)?.publisher;
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
@@ -290,11 +307,12 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
                 {passage.revision && passage.revision !== passage.receipt && <small>대조 접수 {passage.revision}</small>}</td>
               <td><EvidenceToggle label="원문 근거 보기" preview={{
                 title: passage.title, location: attachment ? `${location.sheet}!${location.range}` :
-                  authority === "MOJ" ? `PDF ${location.page}쪽 · ${location.section ?? `문답 ${location.question}`}` :
+                  location?.page ? `PDF ${location.page}쪽 · ${location.section ?? `문답 ${location.question}`}` :
                   agency && location?.xpath ? location.xpath : `원문 행 ${shown.locations.length}개`,
                 note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
                 verifiedKindRow: authority === "KIND" && links.size > 0,
-                links: [...links.values(), attachment ? {label:"대한병원협회 게시 공지",url:attachment.noticeUrl} :
+                links: [...links.values(), authority === "KRX" ? {label:"한국거래소 개정 통보",url:englishRules.notice.url} :
+                  attachment ? {label:"대한병원협회 게시 공지",url:attachment.noticeUrl} :
                   {label: agency ? `${agency} 전체` : `선택 판본의 ${authority} 원문`, url: shown.url}],
               }}/></td>
             </tr>;

@@ -115,6 +115,7 @@
 .change-notices time { display: block; color: var(--change-deep); font-size: 12px; font-weight: 700; }
 .change-notices h4, .change-tasks h4 { font-size: 14px; }
 .change-notices p, .change-tasks p { margin: 2px 0 5px; color: var(--change-muted); font-size: 12px; }
+.change-notice-links { display: grid; gap: 3px; }
 .change-task-section { padding-top: 16px; border-bottom: 1px solid var(--change-border); }
 .change-conflict { padding: 18px 24px; border-bottom: 1px solid var(--change-border); }
 .change-conflict-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 5px 14px; margin-bottom: 8px; }

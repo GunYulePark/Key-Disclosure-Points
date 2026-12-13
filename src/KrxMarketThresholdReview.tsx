@@ -1,7 +1,10 @@
 import {useState} from "react";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
-import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines, krxEnglishProposal, krxFacilityRule, krxFinalEnglishRule,
+import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines,
+  krxEnglishNotice, krxEnglishProposal, krxEnglishSource,
+  krxEnglishTransitionText, krxFacilityRule, krxFinalEnglishRule,
   krxMarketAsset, krxMarketThresholdWon, krxReportedEnglish, krxThresholdScenario} from "./krx-market-threshold";
+import {krxEnglishStage} from "./krx-english-query.mjs";
 
 function Evidence({source}: {source: ChatSource}) {
   return <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>;
@@ -31,6 +34,7 @@ export default function KrxMarketThresholdReview({company, asOf}: {company: Chat
   const english = krxMarketAsset(company, asOf, "english");
   const investment = krxMarketAsset(company, asOf, "facility");
   const filed = krxReportedEnglish(company, asOf);
+  const englishStage = krxEnglishStage(asOf);
   const rows = [
     {name: "영문공시", rule: "12월 결산법인 · 다음 해 5월 1일 갱신", data: english},
     {name: "신규시설투자", rule: "국내 12월 결산법인 · 다음 해 4월 1일 갱신", data: investment},
@@ -43,9 +47,17 @@ export default function KrxMarketThresholdReview({company, asOf}: {company: Chat
       {asOf >= krxEnglishApprovedOn && <li><time dateTime={krxEnglishApprovedOn}>2026.01.28</time>
         <h4>금융위원회 거래소 규정 개정 의결</h4><Evidence source={krxEnglishAdoption}/></li>}
       {asOf >= krxEnglishBylawOn && <li><time dateTime={krxEnglishBylawOn}>2026.01.30</time>
-        <h4>한국거래소 시행세칙 제2407호 개정</h4>
-        <p>3월 1일부터 주주총회 결의에 적용합니다. 5월 1일부터 자산 2조원 이상 코스피 상장사에 주요경영사항·공정공시·조회공시 등 지정 항목이 적용됩니다.</p>
-        <Evidence source={krxFinalEnglishRule}/></li>}
+        <h4>한국거래소 공시규정·시행세칙 개정 통보</h4>
+        <Evidence source={krxEnglishNotice}/>
+        <p>{englishStage === "agm" ? krxEnglishTransitionText : "3월 1일 주주총회 결의부터 적용합니다. 5월 1일부터 자산 2조원 이상 코스피 상장사에 주요경영사항·공정공시·조회공시 등 지정 항목을 적용합니다."}</p>
+        <div className="change-notice-links">
+          <Evidence source={krxEnglishSource("threshold")}/>
+          <Evidence source={krxEnglishSource("scope")}/>
+          <Evidence source={krxEnglishSource("implementation")}/>
+          <Evidence source={krxEnglishSource("transitionEligibility")}/>
+          <Evidence source={krxEnglishSource("transition")}/>
+          <Evidence source={krxFinalEnglishRule}/>
+        </div></li>}
     </ol>
     <div className="change-conflict-table change-asset-table" role="region" aria-label="거래소 규정에 적용하는 결산" tabIndex={0}>
       <table><thead><tr><th scope="col">업무</th><th scope="col">적용 결산</th><th scope="col">2조원 기준</th></tr></thead>
@@ -64,7 +76,7 @@ export default function KrxMarketThresholdReview({company, asOf}: {company: Chat
       {asOf >= krxEnglishBylawOn && <li><h4>영문공시 제출기한</h4>
         <p>2026년 5월 확대 이후 {krxEnglishDeadlines}</p>
         <p>2027년 3월 전체 코스피 확대는 금융위원회가 발표한 추진 계획입니다. 최종 시행 판본은 확인 범위에서 미확인입니다.</p>
-        <Evidence source={krxFinalEnglishRule}/>
+        <Evidence source={krxEnglishSource("deadline")}/>
       </li>}
       <li><h4>신규시설투자 공시 검토</h4>
         <p>공시규정상 자기자본 대비 10% 이상을 확인합니다. 대규모법인은 5% 이상입니다.</p>

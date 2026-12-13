@@ -6,11 +6,17 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import courtNotices from '../src/kyongbo-court-notices.json' with {type:'json'};
 import coverage from '../src/kyongbo-coverage-attachments.json' with {type:'json'};
+import englishRules from '../src/krx-english-rules.json' with {type:'json'};
+import {krxEnglishDocument} from '../src/krx-english-query.mjs';
 
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
 const receiptNumber = /^\d{14}$/;
-const agencyDocument = /^(?:fsc|moj|hira|kha|kpa):\d+$/;
+const agencyDocument = /^(?:(?:fsc|moj|hira|kha|kpa):\d+|krx:\d+:\d+)$/;
+const englishRulePages = new Map(Object.keys(englishRules.sections).map(field => {
+  const {document,url} = krxEnglishDocument(field);
+  return [url,document.documentId];
+}));
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const digest = /^[a-f0-9]{64}$/;
 
@@ -92,6 +98,7 @@ function officialRowIdentity(url) {
     const source = new URL(url);
     const attachment = coverage.attachments.find(item => item.url === source.href);
     if (attachment) return attachment.documentId;
+    if (englishRulePages.has(source.href)) return englishRulePages.get(source.href);
     if (source.origin === 'https://www.fsc.go.kr' && !source.search && !source.username && !source.password &&
         /^#:~:text=[^&]+/u.test(source.hash)) {
       const notice = /^\/no010101\/(\d+)$/u.exec(source.pathname);
@@ -249,6 +256,9 @@ function answerCase(engine, {question, asOf, answer}) {
   });
   const allLinks = [...details.flatMap(sources), ...(decision?.ruleSources ?? [])];
   const violations = allLinks.flatMap(source => {
+    const englishRule = englishRulePages.get(source.url);
+    if (englishRule) return (answer.forbiddenReceipts ?? []).includes(englishRule) || asOf && englishRules.publishedOn > asOf
+      ? [englishRule] : [];
     const attachment = coverage.attachments.find(item => item.url === source.url);
     if (attachment) return (answer.forbiddenReceipts ?? []).includes(attachment.documentId) || asOf && attachment.publishedOn > asOf
       ? [attachment.documentId] : [];

@@ -8,6 +8,7 @@ import funding from '../../src/kyongbo-facility-funding.json' with {type:'json'}
 import treasuryGuide from '../../src/treasury-procedure-sources.json' with {type:'json'};
 import treasuryMeetings from '../../src/treasury-approval-meetings.json' with {type:'json'};
 import electronicGuide from '../../src/electronic-agm-guide.json' with {type:'json'};
+import englishRules from '../../src/krx-english-rules.json' with {type:'json'};
 import kyongboCourt from '../../src/kyongbo-suspension-status.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
@@ -24,6 +25,7 @@ import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCourtStatus,kyo
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {assetPositions,assetQuery,assetSearchScope} from './asset-retrieval.mjs';
 import {electronicAgmAssetLookup,electronicAgmCompanies,electronicAgmQuery} from '../../src/electronic-agm-query.mjs';
+import {krxEnglishDocument,krxEnglishFields,krxEnglishOutsideScope,krxEnglishQuestion,krxEnglishThirdStage} from '../../src/krx-english-query.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 
@@ -140,6 +142,17 @@ const electronicGuidePositions = Object.entries(electronicGuide.sections).map(([
     locations:[{page,section:label}],verifiedRows:[{field,label,page,section:label,url:`${guide.url}#page=${page}`,excerpt:quote}]};
 });
 
+const englishRulePositions = Object.keys(englishRules.sections).map(field => {
+  const {section,document,root,url} = krxEnglishDocument(field);
+  const {label,page,quote} = section;
+  const location = {page,section:label};
+  return {id:`${document.documentId}:${field}`,documentId:document.documentId,authority:'KRX',company:'한국거래소',
+    publishedOn:englishRules.publishedOn,periodEnd:null,title:document.title,report:label,field,filingRole:'krx_english_rule',
+    url:root,sha256:document.sha256,passageSha256:createHash('sha256').update(quote).digest('hex'),
+    retrievalContext:`거래소 영문공시 · ${label} · 2026년 코스피 상장법인 2조원 기준 · ${englishRules.publishedOn} 공개`,
+    locations:[location],verifiedRows:[{field,label,...location,url,excerpt:quote}]};
+});
+
 const courtFilingPositions = [
   {field:'service',issuer:'kb',receipt:kyongboServiceEvidence.receipt,label:'법원 결정문 송달',source:kyongboServiceEvidence},
   {field:'permitCount',issuer:'kb',receipt:kyongboServiceEvidence.receipt,label:'영업정지금액 산정 품목',source:kyongboPermitCountEvidence},
@@ -176,7 +189,7 @@ function indexCorpus() {
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }));
   return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions,...meetingPositions,
-    ...assetPositions,...noticePositions,...courtFilingPositions,...coveragePositions,...electronicGuidePositions]};
+    ...assetPositions,...noticePositions,...courtFilingPositions,...coveragePositions,...electronicGuidePositions,...englishRulePositions]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -229,9 +242,10 @@ function queryScope(payload, checkedThrough) {
   const approvalOutside = approval && treasuryApprovalOutsideScope(cutoff.text);
   const guideTopics = externalIssuer || fundingLookup || scope.receipts.length ? [] : treasuryProcedureQuestion(cutoff.text);
   const electronicAgm = electronicAgmQuery(cutoff.text,scope.receipts);
+  const english = krxEnglishQuestion(cutoff.text,scope.receipts);
   const lookup = outside || fundingLookup || court || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
   const asset = !lookup && !fundingLookup && !court && !approval && !guideTopics.length ? assetQuery(cutoff.text,scope,companies) : undefined;
-  return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,electronicAgm,text:cutoff.text};
+  return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,electronicAgm,english,text:cutoff.text};
 }
 
 function queryTerms(text) {
@@ -323,6 +337,16 @@ function searchElectronicAgm(query,summary,corpus,forQuery,diagnostics) {
   });
 }
 
+function searchKrxEnglishRules(query,summary,corpus,forQuery,diagnostics) {
+  const {asOf,text} = query;
+  if (krxEnglishOutsideScope(text)) return {...summary,state:'out_of_scope'};
+  if (krxEnglishThirdStage(text)) return {...summary,state:'no_evidence',unavailable:['krx_english_third_stage']};
+  if (asOf < englishRules.publishedOn) return {...summary,state:'no_evidence',unavailable:['krx_english_notice_not_published']};
+  const fields = krxEnglishFields(text,asOf);
+  const eligible = corpus.chunks.filter(row => row.filingRole === 'krx_english_rule' && fields.includes(row.field));
+  return rankSelectedPassages(query,summary,eligible,[],forQuery,diagnostics,shortOriginal);
+}
+
 function searchKyongboNotices(query,summary,corpus,forQuery,diagnostics) {
   if (query.externalIssuer) return {...summary,state:'out_of_scope'};
   const {text,companies,asOf} = query;
@@ -360,6 +384,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
       return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,shortOriginal);
     }
     if (query.electronicAgm) return searchElectronicAgm(query,summary,corpus,forQuery,diagnostics);
+    if (query.english) return searchKrxEnglishRules(query,summary,corpus,forQuery,diagnostics);
     if (query.asset) return searchAssetStatements(query,summary,corpus,forQuery,diagnostics);
     if (!lookup) return {...summary,state:'out_of_scope'};
     const {state,filings,basisMismatches = [],supplementary = []} = eventFilingScope(lookup,companies,scope.receipts,asOf);
@@ -415,10 +440,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const [eventPath,policyPath = '.local/event-search/funding-verified.json',guidePath = '.local/event-search/treasury-guide-verified.json',
     meetingPath = '.local/event-search/treasury-meetings-verified.json',dartAssetsPath = '.local/event-search/dart-assets-verified.json',
     kindAssetsPath = '.local/event-search/kind-assets-verified.json',courtPath = '.local/event-search/court-notices-verified.json',
-    electronicPath = '.local/event-search/electronic-agm-verified.json',...extra] = process.argv.slice(2);
-  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets] [court] [electronicAgm]');
-  const [events,policy,guide,meetings,dartAssets,kindAssets,court,electronic] = await Promise.all(
-    [eventPath,policyPath,guidePath,meetingPath,dartAssetsPath,kindAssetsPath,courtPath,electronicPath].map(localCorpusPath));
+    electronicPath = '.local/event-search/electronic-agm-verified.json',englishPath = '.local/event-search/krx-english-verified.json',...extra] = process.argv.slice(2);
+  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets] [court] [electronicAgm] [krxEnglish]');
+  const [events,policy,guide,meetings,dartAssets,kindAssets,court,electronic,english] = await Promise.all(
+    [eventPath,policyPath,guidePath,meetingPath,dartAssetsPath,kindAssetsPath,courtPath,electronicPath,englishPath].map(localCorpusPath));
   const readSnapshot = async filename => JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/u,''));
   if (!isDeepStrictEqual(await readSnapshot(events),catalog)) throw new Error('verified_event_snapshot_mismatch');
   if (!isDeepStrictEqual(await readSnapshot(policy),funding)) throw new Error('verified_funding_snapshot_mismatch');
@@ -429,6 +454,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (verifiedElectronic?.schemaVersion !== 1 || verifiedElectronic.sha256 !== electronicGuide.guide.sha256 ||
       !verifiedElectronic.passages || Object.keys(verifiedElectronic.passages).length !== electronicGuidePositions.length) {
     throw new Error('verified_electronic_agm_guide_mismatch');
+  }
+  const verifiedEnglish = await readSnapshot(english);
+  const englishDigests = Object.fromEntries(Object.entries(englishRules.documents).map(([key,doc]) => [key,doc.sha256]));
+  if (verifiedEnglish?.schemaVersion !== englishRules.schemaVersion || verifiedEnglish.publishedOn !== englishRules.publishedOn ||
+      !isDeepStrictEqual(verifiedEnglish.documents,englishDigests) ||
+      !verifiedEnglish.passages || Object.keys(verifiedEnglish.passages).length !== englishRulePositions.length) {
+    throw new Error('verified_krx_english_rules_mismatch');
   }
   const verifiedMeetings = await readSnapshot(meetings);
   if (verifiedMeetings?.schemaVersion !== 1 || !verifiedMeetings.passages ||
@@ -449,6 +481,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     throw new Error('verified_court_notice_mismatch');
   }
   const corpus = {...referenceCorpus,chunks:referenceCorpus.chunks.map(chunk => {
+    if (chunk.filingRole === 'krx_english_rule') return {...chunk,text:verifiedEnglish.passages[chunk.field]};
     if (chunk.filingRole === 'electronic_agm_guide') return {...chunk,text:verifiedElectronic.passages[chunk.field]};
     if (chunk.authority === 'MOJ') return {...chunk,text:verifiedGuide.passages[chunk.field]};
     if (chunk.filingRole === 'treasury_approval_agm') return {...chunk,text:verifiedMeetings.passages[chunk.receipt]};

@@ -341,6 +341,21 @@ test("KOSPI asset and facility thresholds include the exact won boundary", () =>
   assert.equal(krxThresholdScenario("2000000000000", "100000000000", "4999999999").facilityState, "below");
 });
 
+test("English-disclosure rule pages appear after the KRX notice and preserve issuer scope", () => {
+  const lookup = question => reviewDisclosureDecision(chatQuery(question, "all"), searchDisclosureLibrary(question));
+  const original = lookup("2026-01-29 기준 영문공시 2단계의 거래소 통보를 열어줘");
+  assert.match(original.details.find(item => item.label === "거래소 개정 통보").text, /미확인/);
+  assert.ok(original.ruleSources.every(source => !source.url.includes("11649")));
+  const transition = lookup("2026-03-01 기준 영문공시 3~4월 경과규정의 적용 대상과 기한을 알려줘");
+  const rule = transition.details.find(item => item.label === "3~4월 경과규정");
+  assert.match(rule.text, /종전 1단계.*3매매거래일/);
+  assert.match(rule.source.url, /\/11649\/.+#page=4$/);
+  assert.match(rule.alternative.url, /\/11649\/.+#page=5$/);
+  assert.match(transition.ruleSources[1].url, /contnId=11649$/);
+  assert.match(lookup("2026-06-01 기준 툴젠 영문공시 의무 기준이야?").title, /미확인/);
+  assert.match(lookup("2026-06-01 기준. 대상회사: 가상의회사. 영문공시 의무 기준이야?").title, /미확인/);
+});
+
 test("a vote inquiry keeps the two denominators distinct and honors the selected receipt", () => {
   const question = "2026-06-01 기준 종근당 2025년 결산 주총 제4호 감사 선임 표결 분모와 찬성은?";
   const evaluate = (text, company = "all") => {

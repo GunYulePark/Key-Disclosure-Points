@@ -18,6 +18,15 @@
 
 ## 로컬 재현 순서
 
+### 거래소 영문공시 개정 통보와 조문 위치
+
+[공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-04-01 기준 영문공시 3~4월 특례와 5월 이후 공시기한을 비교`를 입력한다. 1월 30일 개정 통보와 두 PDF의 해당 쪽을 연다. **검색 후보와 원문 위치**에서 6개 근거 중 부칙 제2조의 적용 대상은 4쪽, 특례 기한은 5쪽임을 확인한다. 조회일을 1월 29일로 바꾸면 거래소 통보가 미확인이다. [한국거래소 개정 통보](https://kind.krx.co.kr/disclosureinfo/notice.do?method=searchNoticeSubDetail&forward=searchnotice_detail&contnId=11649)
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/check_krx_english_rules.py --cache .local/event-search/krx-english-official --output .local/event-search/krx-english-verified.json --refresh
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/krx-english/frozen.json 4188
+```
+
 ### 회사와 조회일이 유지되는 자산 검토 주소
 
 [종근당홀딩스 3월 25일 자산 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-assets?company=hold&asOf=2026-03-25)를 열어 별도 자산총계 `444,745,023,793원`과 결산 승인 미확인을 본다. 조회 기준일을 3월 26일로 바꿔 승인 행을 연다. 갱신된 주소를 복사해 다시 열었을 때 같은 회사·날짜·근거가 표시된다. 공시 질문에서 같은 회사의 별도 자산과 전자주총을 물으면 그 답변의 회사·조회일로 자산 검토를 연다.

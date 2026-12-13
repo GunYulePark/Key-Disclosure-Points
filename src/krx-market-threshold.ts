@@ -1,4 +1,6 @@
 import data from "./krx-threshold-evidence.json";
+import englishRules from "./krx-english-rules.json";
+import {krxEnglishDocument} from "./krx-english-query.mjs";
 import {groupAssetEvidence} from "./group-assets";
 import {wonAmount} from "./milestone-review";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
@@ -6,9 +8,7 @@ import type {ChatCompany, ChatSource} from "./disclosure-library";
 export const krxMarketThresholdWon = 2_000_000_000_000n;
 export const krxMarketThresholdThrough = data.checkedThrough;
 export const krxEnglishApprovedOn = "2026-01-28";
-export const krxEnglishBylawOn = "2026-01-30";
-const englishAgmFrom = "2026-03-01";
-const englishExpandedFrom = "2026-05-01";
+export const krxEnglishBylawOn = englishRules.publishedOn;
 
 export const krxEnglishProposal: ChatSource = {
   label: "금융위원회 기업공시 개선방안 · 2025.11.17",
@@ -20,12 +20,24 @@ export const krxEnglishAdoption: ChatSource = {
   url: "https://www.fsc.go.kr/no010101/86150#:~:text=%EC%98%81%EB%AC%B8%EA%B3%B5%EC%8B%9C%20%EC%9D%98%EB%AC%B4%ED%99%94%20%ED%99%95%EB%8C%80",
   excerpt: "2단계 대상 확대와 주주총회 표결결과 적용 시점",
 };
+export const krxEnglishNotice: ChatSource = {
+  label: "한국거래소 개정 통보 · 2026.01.30",
+  url: englishRules.notice.url,
+  excerpt: englishRules.notice.excerpt,
+};
 export const krxFinalEnglishRule: ChatSource = {
   label: "거래소 법무포털 · 공시규정 제48조 및 시행세칙 제18조의4",
   url: "https://rule.krx.co.kr/out/index.do",
   excerpt: "시행세칙 제18조의4 제2항부터 제4항, 2026.01.30 제2407호 부칙 제1·2조",
 };
+
+export function krxEnglishSource(field: keyof typeof englishRules.sections): ChatSource {
+  const {section,document,url} = krxEnglishDocument(field);
+  return {label: `거래소 통보 첨부 · ${section.label} · PDF ${section.page}쪽`, url,
+    excerpt: section.quote, sha256: document.sha256};
+}
 export const krxEnglishDeadlines = "일반 의무법인은 국문 공시 후 3매매거래일 이내입니다. 최근 3사업연도 평균 외국인지분율이 10조원 이상 회사에서 5% 이상이거나 2조원 이상 10조원 미만 회사에서 30% 이상이면 원칙적으로 당일입니다. 당일 제출 대상의 오후 국문공시는 다음 날 오전, 공시규정 제8조 자회사 공시는 3매매거래일 이내입니다.";
+export const krxEnglishTransitionText = "3월 1일부터 4월 30일까지는 종전 1단계 의무법인에 주주총회 결의 영문공시를 적용합니다. 특례의 영문공시 기한은 국문공시 후 3매매거래일 이내입니다.";
 const facilityManual: ChatSource = {
   label: "한국거래소 공시·상장 업무해설서 · PDF 61쪽",
   url: "https://kind.krx.co.kr/external/dst/reference/11635/%EC%9C%A0%EA%B0%80%EC%A6%9D%EA%B6%8C%EC%8B%9C%EC%9E%A5%20%EA%B3%B5%EC%8B%9C_%EC%83%81%EC%9E%A5%20%EC%97%85%EB%AC%B4%ED%95%B4%EC%84%A4%EC%84%9C.pdf#page=61",
@@ -45,10 +57,6 @@ export function krxMarketTopic(text: string): MarketTopic | undefined {
 
 export function krxFacilityRule(asOf: string) {
   return asOf >= "2026-01-08" ? facilityManual : legacyFacilityManual;
-}
-
-export function krxEnglishStage(asOf: string) {
-  return asOf >= englishExpandedFrom ? "expanded" : asOf >= englishAgmFrom ? "agm" : "prior";
 }
 
 export function krxAssetWindow(asOf: string, topic: MarketTopic) {

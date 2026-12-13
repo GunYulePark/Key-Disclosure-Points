@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "publishedOn": "2026-01-30",
+  "notice": {
+    "number": "11649",
+    "title": "유가증권시장 공시규정 및 같은 규정 시행세칙 일부개정 통보",
+    "url": "https://kind.krx.co.kr/disclosureinfo/notice.do?method=searchNoticeSubDetail&forward=searchnotice_detail&contnId=11649",
+    "excerpt": "유가증권시장 공시규정 및 같은 규정 시행세칙이 일부 개정되었습니다."
+  },
+  "documents": {
+    "rule": {
+      "documentId": "krx:11649:2404",
+      "title": "유가증권시장 공시규정 일부개정규정안.pdf",
+      "pageCount": 6,
+      "sha256": "0350d8f07bd722a82dc7d14084fe7700b8d42d5bcf21b5d674ec45ed7d498bbf"
+    },
+    "bylaw": {
+      "documentId": "krx:11649:2407",
+      "title": "유가증권시장 공시규정 시행세칙 일부개정세칙안.pdf",
+      "pageCount": 8,
+      "sha256": "dbfb609089ea5a0e8bd54bf8279c7c6a957aeb9b2e3fe6582c72ccee4984ac58"
+    }
+  },
+  "sections": {
+    "threshold": {
+      "document": "rule",
+      "page": 3,
+      "label": "공시규정 제48조 제2항",
+      "quote": "최근 사업연도말 기준 자산총액 2조원 이상인 유가증권시장주권상장법인"
+    },
+    "scope": {
+      "document": "bylaw",
+      "page": 3,
+      "label": "시행세칙 제18조의4 제2·3항",
+      "quote": "최근 사업연도말 자산총액을 매 사업연도 종료 후 4월이 경과한 날부터 그 다음 사업연도 종료 후 4월이 되는 날까지 적용하는 것으로 한다.\n규정 제48조제2항 후단에 따른 영문으로 공시하여야 하는 사항은 규정 제7조·제8조·제12조·제14조·제15조·제16조·제25조(제1항제1호 중 제8조의2 및 제28조에서 정하는 사항은 제외한다)에 따른 공시사항으로 한다."
+    },
+    "implementation": {
+      "document": "bylaw",
+      "page": 4,
+      "label": "제2407호 부칙 제1조",
+      "quote": "이 세칙은 2026년 3월 1일부터 시행한다. 다만, 제18조의4제3항의 개정규정(규정 제7조제1항제3호라목에 따른 주주총회결의 공시사항에 관한 부분은 제외한다. 이하 같다)은 2026년 5월 1일부터 시행한다."
+    },
+    "transitionEligibility": {
+      "document": "bylaw",
+      "page": 4,
+      "label": "제2407호 부칙 제2조 특례의 적용 대상",
+      "quote": "제18조의4제3항의 개정규정의 시행 전에 종전의 규정에 따라 영문공시를 해야 하는 영문공시 의무법인은 제18조의4제4항제1호가목·나목의 개정규정"
+    },
+    "transition": {
+      "document": "bylaw",
+      "page": 5,
+      "label": "제2407호 부칙 제2조 특례의 제출기한",
+      "quote": "이 경우 해당 영문공시의 공시시한은 제18조의4제4항제1호 각 목 외의 부분의 개정규정에도 불구하고 한글로 공시한 후 3매매거래일 이내로 한다."
+    },
+    "deadline": {
+      "document": "bylaw",
+      "page": 4,
+      "label": "시행세칙 제18조의4 제4항",
+      "quote": "한글로 공시한 시점이 오후인 경우에는 다음날 오전으로 하고, 규정 제8조에 따른 공시사항의 경우에는 한글로 공시한 후 3매매거래일 이내로 한다.\n제1호 외의 영문공시 의무법인: 한글로 공시한 후 3매매거래일 이내"
+    }
+  }
+}
