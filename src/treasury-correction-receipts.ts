@@ -37,7 +37,7 @@ function correctionVersion(receipt: string, entry: NonNullable<ReturnType<typeof
   const kindDocument = kindDocumentUrl(entry);
   const heading = ckdTreasuryBody.correctionTable;
   const [bodyCount, body] = ckdTreasuryBodySources("corrected", viewer + "&eleId=9&offset=" + entry.bodyOffset + "&length=59337&dtd=dart4.xsd");
-  return {receipt, kindTime:entry.kindTime,
+  return {receipt, kindReceipt:`20261022${entry.kindSuffix}`,kindTime:entry.kindTime,
     correction:{label:"이 판본의 정정사항 표", url:viewer + "&eleId=1&offset=893&length=" + entry.correctionLength +
       "&dtd=dart4.xsd#:~:text=" + heading.row, excerpt:heading.excerpt},
     correctionKind:{label:"KIND 정정표 첨부 행",url:kindDocument + "#:~:text=" + heading.row},
@@ -87,11 +87,14 @@ export function treasuryCorrectionFields(receipt: string): ChatDetail[] | undefi
 
 type AttachmentLookup = {statement: boolean; posted: boolean; actual: boolean; kindOnly?: boolean};
 
-export function ckdTreasuryAttachmentLookup(question: string, kindOnly = false): AttachmentLookup | undefined {
+export function ckdTreasuryAttachmentLookup(question: string, kindOnly = false, asOf?: string): AttachmentLookup | undefined {
   if (kindOnly) return {statement:false,posted:true,actual:true,kindOnly};
+  const namedYear = /(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:반기|상반기)/u.exec(question)?.[1];
+  const sameDay = asOf === ckdTreasuryCorrectionDate && /반기\s*보고서/u.test(question) && /같은\s*날|당일/u.test(question);
   if (!/자기\s*주식\s*보고서/u.test(question) ||
+      namedYear && namedYear !== "2026" || !sameDay &&
       !/2026\s*년(?:도)?\s*(?:반기|상반기)|2026[-./]10[-./]22|10\s*월\s*22\s*일/u.test(question)) return;
-  const statement = /정정\s*표|첨부\s*(?:라고|로)?\s*(?:기재|표기|적)|첨부했다고\s*(?:적|기재|표기)/u.test(question);
+  const statement = /정정\s*표|첨부\s*(?:라고|로)?\s*(?:기재|표기|적)|첨부(?:했다고|로\s*바꿨다고).{0,12}(?:적|기재|표기)/u.test(question);
   const posted = /별도\s*(?:첨부|게시)|게시\s*(?:일|시간|시각)|날인본|문서\s*번호/u.test(question);
   if (!posted && (!/첨부/u.test(question) ||
       !/가장\s*(?:이른|먼저)|처음|최초(?!\s*(?:본|제출))|첫\s*(?:번(?:째)?\s*)?(?:첨부|정정|접수)/u.test(question))) return;
@@ -134,7 +137,8 @@ export function ckdTreasuryAttachmentDetails(lookup: AttachmentLookup, asOf?: st
   const [first] = ckdTreasuryCorrectionVersions();
   const details: ChatDetail[] = [];
   if (lookup.statement) details.push(available ? {label:"가장 이른 정정표 표기",
-    text:`KIND 공개 ${first.kindTime} · ${first.receipt} · 미첨부 → 첨부`, source:first.correction, alternative:first.correctionKind} :
+    text:`KIND 공개 ${first.kindTime} · ${first.receipt} · 미첨부 → 첨부. 앞의 접수번호는 DART이며 KIND 접수는 ${first.kindReceipt}입니다.`,
+    source:first.correction, alternative:first.correctionKind} :
     {label:"가장 이른 정정표 표기",text:"미확인"});
   if (lookup.posted) {
     details.push(available ? {label:"DART 첨부 게시일",text:`${ckdTreasuryCorrectionDate} · 누적 첨부선택 목록`,source:first.menu} :
@@ -142,6 +146,7 @@ export function ckdTreasuryAttachmentDetails(lookup: AttachmentLookup, asOf?: st
     if (available) details.push({label:"별도 게시 문서",
       text:`${kindDocumentDescription} · DART와 KIND의 날인본 이미지가 일치합니다.`,
       source:ckdTreasuryPostedDocument,alternative:ckdTreasuryKindDocument});
+    details.push({label:"별도 날인본의 공개 시각",text:"미확인"});
   }
   if (lookup.actual) details.push({label:"실제 최초 첨부 접수와 시각",text:"미확인"});
   return details;

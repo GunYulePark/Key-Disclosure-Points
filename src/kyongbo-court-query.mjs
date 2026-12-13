@@ -47,6 +47,12 @@ export function kyongboCoverageScope(text,companies,asOf) {
   return {rows, unavailable:!rows.length || wantsAfter && asOf < after.publishedOn ? 'coverage_requested_attachment' : undefined};
 }
 
+export function kyongboCoverageMerits(text, asOf) {
+  if (!/본안.{0,8}(?:판결|결과)|실제.{0,8}종료일/u.test(text)) return;
+  const notice = kyongboInstitutionNotices.find(row => row.id === 'kha-2026-10-06');
+  return {condition:notice?.date <= asOf ? notice.rows.find(row => row.key === 'appealOrder') : undefined};
+}
+
 export function asksForKyongboInstitutions(text,receipts) {
   return !receipts.length && (asksForKyongboCoverage(text) || /2026누331|2025아1293/u.test(text) || /경보제약/u.test(text) &&
       /건강\s*보험|급여\s*중지|보건복지부|식약처|심사평가원|심평원|병원협회|병협|약사회|기관\s*(?:안내|공지|근거)|사건\s*번호/u.test(text) &&

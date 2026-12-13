@@ -11,7 +11,7 @@ import { DividendVersionTable } from "./DividendVersionTable";
 import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import {collectedRevisionQuery, revisionReviewHref} from "./revision-review";
-import {assetStatementAmendment} from "./group-assets";
+import {assetStatementAmendment,type AssetEditionComparison} from "./group-assets";
 import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -285,6 +285,24 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
   </div>);
 }
 
+function AssetEditions({comparison}: {comparison:AssetEditionComparison}) {
+  const {before,after,periodEnd,differences} = comparison;
+  const columns = [{heading:"최초 공시",column:before},{heading:"정정 공시",column:after}];
+  return <>
+    {periodEnd && <p>보고기간 말 <time dateTime={periodEnd}>{periodEnd}</time></p>}
+    <div className="change-conflict-table" role="region" aria-label="최초·정정 자산총계 대조" tabIndex={0}>
+      <table><thead><tr>{columns.map(({heading,column}) => <th key={heading} scope="col">
+        {heading}{column && <small>{column.publishedOn}{column.publishedAt && ` ${column.publishedAt}`} · {column.receipt}</small>}
+      </th>)}</tr></thead>
+        <tbody><tr>{columns.map(({heading,column}) => <td key={heading}>
+          {column ? <DecisionDetails details={column.details} verifiedDartRows/> : "해당 판본 미확인"}
+        </td>)}</tr></tbody>
+      </table>
+    </div>
+    <DecisionDetails details={differences}/>
+  </>;
+}
+
 function CorrectionComparisonTable({filing, headingRef, showLater}: {filing: ChatEvidence; headingRef?: Ref<HTMLHeadingElement>; showLater?: boolean}) {
   const comparisons = filing.correctionComparisons;
   if (!comparisons?.length) return null;
@@ -426,7 +444,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);
   const traceIssuer = scope.kyongboSuspension && scope.suspensionIssuer ? chatCompanies[scope.suspensionIssuer]
     : scope.companies.length === 1 ? chatCompanies[scope.companies[0]] : undefined;
-  const requestedRevision = scope.receipts.length === 1 ? scope.receipts[0] : undefined;
+  const requestedRevision = decision?.editionComparison?.after?.receipt ?? (scope.receipts.length === 1 ? scope.receipts[0] : undefined);
   const assetAmendment = scope.assetStatement && requestedRevision && decision?.details.some(detail => detail.source)
     ? assetStatementAmendment(requestedRevision) : undefined;
   const revisionReceipt = assetAmendment?.dartReceipt ?? requestedRevision;
@@ -454,12 +472,15 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           ? "기준일까지 공개된 공시 접수번호나 당시 시행된 규정 판본을 확인하세요."
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
-        {decision && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
+        {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
+        {decision && !decision.editionComparison && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
             verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
-            onClick={() => onSelectReceipt(row.receipt)}>{row.title && `${row.title} · `}{row.publishedOn}{row.publishedAt && ` ${row.publishedAt}`} · {row.receipt}</button>)}
+            onClick={() => onSelectReceipt(row.compareTo ? `${row.compareTo}, ${row.receipt}` : row.receipt)}>
+            {row.title && `${row.title} · `}{row.publishedOn}{row.publishedAt && ` ${row.publishedAt}`} · {row.receipt}
+            {row.compareTo && ` · 최초 ${row.compareTo}와 대조`}</button>)}
         </div>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"

@@ -10,12 +10,17 @@ export function visibleAssetFilings(company, asOf, periodEnd) {
     row.periodEnd === periodEnd && row.publishedOn <= asOf);
 }
 
+function assetReceiptIdentity(receipt) {
+  const kind = kindByReceipt.get(receipt);
+  const filing = snapshot.assets.find(row => row.receipt === (kind?.dartReceipt ?? receipt));
+  return filing && {companyId:filing.companyId,periodEnd:filing.periodEnd,dartReceipt:filing.receipt,authority:kind ? "KIND" : "DART"};
+}
+
 export function assetStatementIssuer(receipts) {
-  if (receipts.length !== 1) return;
-  const mirror = kindByReceipt.get(receipts[0]);
-  if (mirror) return mirror.companyId;
-  const registered = snapshot.assets.find(row => row.receipt === receipts[0]);
-  return registered?.companyId;
+  if (!receipts.length || receipts.length > 2) return;
+  const identified = receipts.map(assetReceiptIdentity);
+  const issuer = identified[0]?.companyId;
+  if (issuer && identified.every(row => row?.companyId === issuer)) return issuer;
 }
 
 export function assetStatementLookup(text, titlePeriods, receipts) {
@@ -25,9 +30,7 @@ export function assetStatementLookup(text, titlePeriods, receipts) {
   const quarter = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*([1-3])\s*분기/gu)]
     .map(([,year,number]) => `${year}-${{1:"03-31",2:"06-30",3:"09-30"}[number]}`);
   const half = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:반기|상반기)/gu)].map(([,year]) => `${year}-06-30`);
-  const identified = receipts.length === 1 ? kindByReceipt.get(receipts[0]) : undefined;
-  const numbered = identified ? [identified.periodEnd]
-    : receipts.length === 1 ? snapshot.assets.filter(row => row.receipt === receipts[0]).map(row => row.periodEnd) : [];
+  const numbered = receipts.length <= 2 ? receipts.flatMap(receipt => assetReceiptIdentity(receipt)?.periodEnd ?? []) : [];
   const exactDates = [...text.matchAll(/(?<!\d)(20\d{2})[-./](12[-./]31|09[-./]30|06[-./]30|03[-./]31)(?!\d)/gu)]
     .map(([,year,day]) => `${year}-${day.replace(/[./]/u,"-")}`);
   const requestedPeriods = [...new Set([...annual, ...quarter, ...half, ...titlePeriods, ...numbered, ...exactDates])];
@@ -35,11 +38,33 @@ export function assetStatementLookup(text, titlePeriods, receipts) {
   const consolidated = /연결/u.test(text);
   const wantsKind = /\bkind\b|거래소\s*(?:원문|접수)/iu.test(text);
   const wantsDart = /\bdart\b|금감원\s*(?:원문|접수)/iu.test(text);
+  const original = /최초|첫\s*제출|정정\s*전/u.test(text);
+  const compare = receipts.length !== 1 && (original && /정정/u.test(text) || /정정\s*전\s*(?:[·/→-]|과|및)?\s*후/u.test(text) ||
+    receipts.length === 2 && /비교|대조|차이|같은\s*값/u.test(text));
   return {issuerPeriods:disclosureQueryScope(text).issuerPeriods, periodEnds:receipts.length && requestedPeriods.length > 1 ? [] : requestedPeriods.sort(),
     authority:wantsKind === wantsDart ? undefined : wantsKind ? "KIND" : "DART",
-    edition: /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : /최초|첫\s*제출/u.test(text) ? "original" : "registered",
+    edition: compare ? "compare" : /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : original ? "original" : "registered",
     includeSeparate:separate || !consolidated, includeConsolidated:consolidated,
     asksApproval:/승인|가결|정기\s*주주총회|주총/u.test(text), asksComparison:/비교|대조|차이|증감|늘었|줄었/u.test(text)};
+}
+
+export function assetEditionSelection(company, lookup, asOf, receipts) {
+  const [periodEnd] = lookup.periodEnds;
+  const exact = receipts.map(assetReceiptIdentity);
+  const authority = exact[0]?.authority ?? lookup.authority ?? "DART";
+  const unavailable = {authority,periodEnd,amendments:[]};
+  if (lookup.periodEnds.length !== 1 || receipts.length !== 0 && receipts.length !== 2 ||
+      lookup.authority && lookup.authority !== authority || exact.some(row =>
+        !row || row.authority !== authority || row.companyId !== company || row.periodEnd !== periodEnd)) return unavailable;
+  const ordered = visibleAssetFilings(company,asOf,periodEnd).filter(row => {
+    const kind = kindByDart.get(row.receipt);
+    return authority === "DART" || kind && kind.publishedOn <= asOf;
+  }).sort((a,b) => a.receipt.localeCompare(b.receipt));
+  const selected = exact.length ? ordered.filter(row => exact.some(pinned => pinned.dartReceipt === row.receipt)) : ordered;
+  const before = selected.find(row => row.edition !== "amended");
+  const amendments = selected.filter(row => row.edition === "amended");
+  if (exact.length && (!before || amendments.length !== 1)) return unavailable;
+  return {authority,periodEnd,before,amendments};
 }
 
 export function assetFilingChoices(company, lookup, asOf, receipts) {

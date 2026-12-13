@@ -18,7 +18,7 @@ import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {asksForKyongboFacilityFunding,kyongboFundingFilings,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {treasuryApprovalCompanies,treasuryApprovalOutsideScope,treasuryApprovalQuestion,treasuryApprovalScope} from '../../src/treasury-approval-query.mjs';
-import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCourtStatus,kyongboCoverageAttachments,kyongboCoverageScope,
+import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCourtStatus,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,
   kyongboInstitutionCanCompare,kyongboInstitutionNotices,kyongboInstitutionScope,kyongboPermitCountEvidence,
   kyongboServiceEvidence} from '../../src/kyongbo-court-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
@@ -293,6 +293,9 @@ function searchTreasuryApproval(query,summary,corpus,forQuery,diagnostics) {
 
 function searchAssetStatements(query,summary,corpus,forQuery,diagnostics) {
   if (query.asset.outside) return {...summary,state:'out_of_scope'};
+  if (query.asset.lookup.edition === 'compare' && query.asset.companies.length !== 1) {
+    return {...summary,state:'no_evidence',unavailable:['asset_edition']};
+  }
   const {eligible,unavailable,ambiguous,fieldFor} = assetSearchScope(query.asset,query,corpus);
   if (!eligible.length && ambiguous.length) return {...summary,state:'choose_revision',choices:ambiguous};
   if (eligible.length > candidateLimit) return {...summary,state:'no_evidence',unavailable:['asset_scope_too_wide']};
@@ -325,9 +328,12 @@ function searchKyongboNotices(query,summary,corpus,forQuery,diagnostics) {
   const {text,companies,asOf} = query;
   if (asksForKyongboCoverage(text)) {
     const {rows,unavailable} = kyongboCoverageScope(text,companies,asOf);
+    const merits = rows.length ? kyongboCoverageMerits(text,asOf) : undefined;
     const fields = new Set(rows.map(row => row.key));
-    const eligible = corpus.chunks.filter(row => row.filingRole === 'coverage_attachment' && fields.has(row.field));
-    return rankSelectedPassages(query,summary,eligible,unavailable ? [unavailable] : [],forQuery,diagnostics,shortOriginal);
+    const eligible = corpus.chunks.filter(row => row.filingRole === 'coverage_attachment' && fields.has(row.field) ||
+      row.filingRole === 'court_notice' && row.field === merits?.condition?.key);
+    const missing = [...(unavailable ? [unavailable] : []),...(merits ? ['court_merits'] : [])];
+    return rankSelectedPassages(query,summary,eligible,missing,forQuery,diagnostics,shortOriginal);
   }
   const selection = kyongboInstitutionScope(text,companies,asOf,kyongboInstitutionCanCompare(text));
   const ids = new Set(selection.notices.map(notice => notice.documentId));

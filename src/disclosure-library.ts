@@ -249,7 +249,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const ckdTreasuryAttachment = !externalCompanies.length && (!periods.length || periods.length === 1 && periods[0] === "반기") &&
     (!year || year === "2026") && (kindAttachmentOnly ? exactCompanies.every(item => item === "ckd")
       : !receipts.length && exactCompanies.length === 1 && exactCompanies[0] === "ckd")
-    ? ckdTreasuryAttachmentLookup(cutoff.text,kindAttachmentOnly) : undefined;
+    ? ckdTreasuryAttachmentLookup(cutoff.text,kindAttachmentOnly,cutoff.state === "dated" ? cutoff.date : undefined) : undefined;
   const scopedCompanies = !exactCompanies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)
     ? Object.keys(chatCompanies) as ChatCompany[] : exactCompanies;
   const annualDividend = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup

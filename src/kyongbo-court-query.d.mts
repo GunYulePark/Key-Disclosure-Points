@@ -19,6 +19,7 @@ export function asksForKyongboCoverage(text:string): boolean;
 export function kyongboCoverageScope(text:string,companies:string[],asOf:string): {
   rows:AttachmentRow[]; unavailable:'court_company'|'coverage_requested_attachment'|undefined;
 };
+export function kyongboCoverageMerits(text:string,asOf:string): {condition?:DisplayNotice['rows'][number]}|undefined;
 export function kyongboInstitutionCanCompare(text:string): boolean;
 export function kyongboInstitutionScope(text:string, companies:string[], asOf:string, canCompareReports:boolean): {
   state:'issuer_unverified'|'notice_unverified'|'evidence'; notices:DisplayNotice[]; reports:boolean;service:boolean;permit:boolean;finalUnconfirmed:boolean;

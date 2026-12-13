@@ -4,7 +4,7 @@ import type {RevisionSource} from "./revision-review";
 import {kyongboSuspensionLookup, matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kbSuspension} from "./kyongbo-filings";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCoverageAttachments,kyongboCoverageScope,kyongboCourtStatus,kyongboInstitutionNotices,kyongboInstitutionScope,
+import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,kyongboCourtStatus,kyongboInstitutionNotices,kyongboInstitutionScope,
   kyongboPermitCountEvidence,kyongboServiceEvidence} from "./kyongbo-court-query.mjs";
 export {kyongboCourtStatus,kyongboInstitutionNotices,kyongboPermitCountEvidence,kyongboServiceEvidence} from "./kyongbo-court-query.mjs";
 
@@ -27,8 +27,11 @@ export function kyongboCoverageForRevision(receipt: string, asOf?: string) {
 export function kyongboInstitutionDetails(text: string, companies: string[], asOf: string, canCompareReports: boolean): ChatDetail[] {
   if (asksForKyongboCoverage(text)) {
     const {rows,unavailable} = kyongboCoverageScope(text,companies,asOf);
-    return [...rows,...(!unavailable ? [] : [{label:"요청한 목록",text:unavailable === 'court_company'
-      ? "지정 회사의 급여중지 해제 첨부 목록은 미확인입니다." : "조회일까지 요청한 기관·시점의 급여중지 해제 첨부 목록은 미확인입니다."}])];
+    const merits = rows.length ? kyongboCoverageMerits(text,asOf) : undefined;
+    return [...rows,...(merits?.condition ? [merits.condition] : []),
+      ...(merits ? [{label:"항소심 본안과 종료일",text:"항소심 본안 판결과 실제 종료일은 미확인입니다."}] : []),
+      ...(!unavailable ? [] : [{label:"요청한 목록",text:unavailable === 'court_company'
+        ? "지정 회사의 급여중지 해제 첨부 목록은 미확인입니다." : "조회일까지 요청한 기관·시점의 급여중지 해제 첨부 목록은 미확인입니다."}])];
   }
   const selection = kyongboInstitutionScope(text,companies,asOf,canCompareReports);
   if (selection.state === "issuer_unverified") return [{label:"대상 회사",text:"지정 회사의 기관 안내 근거는 미확인입니다."}];

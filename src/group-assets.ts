@@ -1,7 +1,7 @@
 import snapshot from "./group-asset-rows.json";
 import annualMeetings from "./treasury-approval-meetings.json";
 import {dividendRowUrl, verifiedAnnualApproval} from "./dividend-review";
-import {assetFilingChoices,assetStatementLookup,kindByDart,kindByReceipt,visibleAssetFilings} from "./group-asset-query.mjs";
+import {assetEditionSelection,assetFilingChoices,assetStatementLookup,kindByDart,kindByReceipt,visibleAssetFilings} from "./group-asset-query.mjs";
 export {assetStatementIssuer,assetStatementLookup} from "./group-asset-query.mjs";
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 
@@ -17,6 +17,10 @@ export const groupAssetPeriods = [
 
 type Amount = (typeof snapshot.assets)[number];
 type AssetField = "separate" | "consolidated" | "noConsolidated";
+type AssetAuthority = "DART" | "KIND";
+type AssetReceiptOption = {receipt:string;publishedOn:string;publishedAt?:string;title:string;compareTo?:string};
+type EditionColumn = AssetReceiptOption & {details:ChatDetail[]};
+export type AssetEditionComparison = {periodEnd?:string;before?:EditionColumn;after?:EditionColumn;differences:ChatDetail[]};
 const assetFieldLabels = {separate:"별도 자산총계",consolidated:"연결 자산총계",noConsolidated:"연결재무제표 해당사항 없음"};
 
 function exactAmount(row: Amount) {
@@ -67,6 +71,54 @@ export function assetStatementAmendment(receipt: string) {
   return {dartReceipt,kindReceipt:mirror?.kindReceipt};
 }
 
+function assetReceiptOption(row: Amount, authority: AssetAuthority): AssetReceiptOption {
+  const mirror = authority === "KIND" ? kindByDart.get(row.receipt) : undefined;
+  return {receipt:mirror?.kindReceipt ?? row.receipt,publishedOn:mirror?.publishedOn ?? row.publishedOn,publishedAt:mirror?.publishedAt,
+    title:`${authority} ${row.edition === "amended" ? "기재정정" : "접수"}`};
+}
+
+export function assetEditionDetails(company:ChatCompany, lookup:NonNullable<ReturnType<typeof assetStatementLookup>>, asOf:string, receipts:string[]): {
+  details:ChatDetail[];receiptChoices?:AssetReceiptOption[];editionComparison?:AssetEditionComparison;
+} {
+  const {authority,periodEnd,before,amendments} = assetEditionSelection(company,lookup,asOf,receipts);
+  if (!before) return {details:[{label:"최초·정정 공시",text:"같은 회사·기관·보고기간의 최초본과 정정본 조합은 조회일까지 미확인입니다."}]};
+  if (amendments.length > 1) return {details:[],receiptChoices:amendments.map(row => ({...assetReceiptOption(row,authority),
+    compareTo:assetReceiptOption(before,authority).receipt}))};
+  const original = assetReport(before)!;
+  const corrected = assetReport(amendments[0]);
+  const requested = [lookup.includeSeparate && "separate",lookup.includeConsolidated && "consolidated"]
+    .filter((field):field is "separate"|"consolidated" => Boolean(field));
+  const column = (row: Amount, report: NonNullable<ReturnType<typeof assetReport>>, edition: string): EditionColumn => {
+    const receipt = assetReceiptOption(row,authority);
+    const details = requested.map<ChatDetail>(field => {
+      const amount = report[field];
+      const proof = amount ? amount.source : field === "consolidated" ? report.noConsolidated : undefined;
+      const kind = report.kindSource(amount ? field : "noConsolidated");
+      return {label:`${edition} · ${assetFieldLabels[field]}`,text:amount ? `${amount.display}${amount.unit}` :
+        proof ? "공시상 연결재무제표 해당사항 없음" : "해당 표의 자산총계는 미확인입니다.",
+        source:authority === "KIND" ? kind : proof};
+    });
+    return {...receipt,details};
+  };
+  const originalColumn = column(before,original,"최초");
+  if (!corrected) {
+    const missing = {label:"정정 공시",text:"조회일까지 이 보고기간의 정정 자산총계는 미확인입니다."};
+    return {details:[...originalColumn.details,missing],editionComparison:{periodEnd,before:originalColumn,differences:[missing]}};
+  }
+  const correctedColumn = column(amendments[0],corrected,"정정");
+  const differences = requested.map<ChatDetail>(field => {
+    const label = `${assetFieldLabels[field]} 전후 차이`;
+    const from = original[field]?.valueWon;
+    const to = corrected[field]?.valueWon;
+    if (from === undefined || to === undefined) return {label,text:"두 판본에서 비교할 원 단위 금액은 미확인입니다."};
+    const change = to - from;
+    return {label,text:change === 0n ? "원 단위 공시 금액이 같습니다." :
+      `${(change < 0n ? -change : change).toLocaleString("ko-KR")}원 ${change < 0n ? "감소" : "증가"}`};
+  });
+  return {details:[...originalColumn.details,...correctedColumn.details,...differences],
+    editionComparison:{periodEnd,before:originalColumn,after:correctedColumn,differences}};
+}
+
 export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<ReturnType<typeof assetStatementLookup>>, asOf: string, receipts: string[]) {
   const {authority,exact,periods:filings} = assetFilingChoices(company,lookup,asOf,receipts);
   const multi = filings.length > 1;
@@ -74,10 +126,7 @@ export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<
   if (!filings.length) return {details:[{label:"지정 보고기간의 자산총계",text:missing}]};
   const showReceipt = (row: Amount) => authority === "KIND" ? kindByDart.get(row.receipt)!.kindReceipt : row.receipt;
   const filed = filings.map(filing => ({...filing,report:assetReport(filing.choices.length === 1 ? filing.choices[0] : undefined)}));
-  if (!multi && filed[0].choices.length > 1) return {details:[],receiptChoices:filed[0].choices.map(row => ({
-    receipt:showReceipt(row),publishedOn:row.publishedOn,title:`${authority} ${row.edition === "amended" ? "기재정정" : "접수"}`,
-    publishedAt:authority === "KIND" ? kindByDart.get(row.receipt)?.publishedAt : undefined,
-  }))};
+  if (!multi && filed[0].choices.length > 1) return {details:[],receiptChoices:filed[0].choices.map(row => assetReceiptOption(row,authority))};
   const rows = filed.flatMap<ChatDetail>(({periodEnd,choices,report}) => {
     const fiscal = periodEnd === periods.annual;
     const label = (name: string) => multi ? `${periodEnd} · ${name}` : name;

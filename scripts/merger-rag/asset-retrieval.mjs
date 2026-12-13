@@ -3,7 +3,7 @@ import kindAssets from '../../src/group-asset-kind-rows.json' with {type:'json'}
 import approvals from '../../src/treasury-approval-meetings.json' with {type:'json'};
 import {disclosureCompanyNames,disclosureIssuerMentions,disclosureStockCodes,explicitDisclosureCompany,
   genericDisclosureSubject,hasOutsideCorpusIssuer,reportTitlePeriods} from '../../src/disclosure-query-base.mjs';
-import {assetFilingChoices,assetStatementIssuer,assetStatementLookup,kindByDart} from '../../src/group-asset-query.mjs';
+import {assetEditionSelection,assetFilingChoices,assetStatementIssuer,assetStatementLookup,kindByDart} from '../../src/group-asset-query.mjs';
 
 const fieldNames = {separate:'별도 자산총계',consolidated:'연결 자산총계',noConsolidated:'연결재무제표 해당사항 없음'};
 const dateLabels = {'03-31':'1분기','06-30':'반기','09-30':'3분기','12-31':'결산'};
@@ -50,7 +50,32 @@ export function assetSearchScope({lookup,companies},{asOf,scope},corpus) {
   const ids = new Map();
   const unavailable = new Set();
   const ambiguous = [];
+  const includeAssets = receipt => {
+    if (lookup.includeSeparate) ids.set(`${receipt}:asset:separate`,'separate');
+    if (lookup.includeConsolidated) {
+      ids.set(`${receipt}:asset:consolidated`,'consolidated');
+      ids.set(`${receipt}:asset:noConsolidated`,'noConsolidated');
+    }
+  };
   for (const company of companies) {
+    if (lookup.edition === 'compare') {
+      const {authority,before,amendments} = assetEditionSelection(company,lookup,asOf,scope.receipts);
+      if (!before) {
+        unavailable.add('asset_edition');
+        continue;
+      }
+      const receiptOf = row => authority === 'KIND' ? kindByDart.get(row.receipt).kindReceipt : row.receipt;
+      if (amendments.length > 1) {
+        ambiguous.push(...amendments.map(row => ({receipt:receiptOf(row),publishedOn:row.publishedOn,
+          publishedAt:authority === 'KIND' ? kindByDart.get(row.receipt).publishedAt : undefined,
+          company:disclosureCompanyNames[company],compareTo:receiptOf(before)})));
+        continue;
+      }
+      includeAssets(receiptOf(before));
+      if (amendments.length) includeAssets(receiptOf(amendments[0]));
+      else unavailable.add('asset_amendment');
+      continue;
+    }
     const {authority,periods,exact} = assetFilingChoices(company,lookup,asOf,scope.receipts);
     if (!periods.length) unavailable.add('asset_edition');
     for (const {periodEnd,choices} of periods) {
@@ -64,11 +89,7 @@ export function assetSearchScope({lookup,companies},{asOf,scope},corpus) {
         continue;
       }
       const receipt = authority === 'KIND' ? kindByDart.get(selected.receipt).kindReceipt : selected.receipt;
-      if (lookup.includeSeparate) ids.set(`${receipt}:asset:separate`,'separate');
-      if (lookup.includeConsolidated) {
-        ids.set(`${receipt}:asset:consolidated`,'consolidated');
-        ids.set(`${receipt}:asset:noConsolidated`,'noConsolidated');
-      }
+      includeAssets(receipt);
       if (lookup.asksApproval && periodEnd === `${approvals.fiscalYear}-12-31`) {
         if (exact || asOf < approvals.meetingDate) unavailable.add('asset_meeting_approval');
         else ids.set(`${approvals.companies[company][authority].receipt}:agenda`,'finance');

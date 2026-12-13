@@ -12,7 +12,8 @@ import {annualDividendDetails} from "./dividend-review";
 import {agmCharterDetails, charterEvidence} from "./agm-charter";
 import {meetingNoticeDetails} from "./agm-meeting-notice";
 import {treasuryExerciseDetails} from "./treasury-exercise";
-import {assetStatementDetails, groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
+import {assetEditionDetails, assetStatementDetails, groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence,
+  type AssetEditionComparison} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
 import {wonAmount} from "./milestone-review";
 import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines, krxEnglishProposal, krxEnglishStage, krxFacilityRule,
@@ -42,7 +43,8 @@ export type DisclosureDecision = {
   details: ChatDetail[];
   evidenceIds: string[];
   ruleSources?: ChatSource[];
-  receiptChoices?: {receipt: string; publishedOn: string; publishedAt?: string; title?: string}[];
+  receiptChoices?: {receipt: string; publishedOn: string; publishedAt?: string; title?: string; compareTo?: string}[];
+  editionComparison?: AssetEditionComparison;
   treasuryComparison?: TreasuryComparison;
   level: "priority" | "review";
 };
@@ -358,6 +360,13 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
     const asOf = query.knowledgeDate ?? groupAssetCheckedThrough;
     const lookup = query.assetStatement;
+    if (lookup.edition === "compare") {
+      if (query.companies.length !== 1) return {title:"자산총계 · 최초·정정 비교",level:"review",evidenceIds:[],details:[
+        {label:"대조 범위",text:"같은 회사의 보고기간 한 개와 그 기간의 최초·정정 접수를 지정하세요."}]};
+      const comparison = assetEditionDetails(query.companies[0],lookup,asOf,query.receipts);
+      return {title:comparison.receiptChoices ? "자산총계 · 대조할 정정 접수 선택" : "자산총계 · 최초·정정 비교",
+        level:"review",evidenceIds:[],...comparison};
+    }
     const reports = query.companies.map(company => ({company,...assetStatementDetails(company,lookup,asOf,query.receipts)}));
     if (reports.length === 1 && reports[0].receiptChoices) return {title:"자산총계 · 접수 선택",level:"review",
       evidenceIds:[],details:[],receiptChoices:reports[0].receiptChoices};

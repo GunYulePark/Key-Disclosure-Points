@@ -18,6 +18,17 @@
 
 ## 로컬 재현 순서
 
+### 같은 보고기간의 최초본과 정정본 자산총계
+
+[공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-11-16 기준 종근당 2026년 3분기보고서의 최초본과 정정본 별도·연결 자산총계를 비교`를 입력한다. 최초 `20261116001990`과 정정 `20261116002243`의 별도·연결 네 원문과 금액 일치를 확인한다. 각 열의 원문 링크로 해당 금액을 다시 확인한다.
+
+`2026-10-22 기준 종근당 2026년 반기보고서 최초본과 정정본 별도·연결 자산총계를 대조 KIND`에서 17:26 `20261022000682`를 선택한다. 최초 `20260814002962`가 선택한 정정과 같이 열리고, 대응 DART 정정 검토 `20261022000477`은 같은 조회일로 열린다. 조회일을 10월 21일로 바꾸면 최초 값과 정정 미확인이 나타난다.
+
+```powershell
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/same-period-editions/frozen.json 4188
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/paid-public-four/mixed-frozen.json 4188
+```
+
 ### 전자주총 기준과 세 회사 결산 승인
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-12-13 기준 세 회사의 2025년 결산 별도 자산총계와 승인 결과를 전자주총 2조원 의무 기준과 대조`를 질문한다. **검색 후보와 원문 위치**에서 회사별 결산·승인 6곳과 법무부 가이드 PDF 8쪽의 2개 구역을 확인한다. 조회일이 11월 24일이면 해당 가이드 문맥은 표시되지 않는다. 실제 2026년 말 결산 공시와 정기주총은 현재 근거 범위에서 미확인이다. [법무부 게시](https://www.moj.go.kr/bbs/moj/495/612621/artclView.do) · [법무부 PDF 8쪽](https://www.immigration.go.kr/bbs/moj/182/502351/download.do#page=8)

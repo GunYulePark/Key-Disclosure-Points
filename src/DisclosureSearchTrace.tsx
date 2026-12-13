@@ -26,7 +26,7 @@ type SearchTrace = {
   checkedThrough: string; asOf: string;
   state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period" | "choose_revision" | "stale_snapshot";
   refresh: "current" | "previous"; contextLimit: number; passages: Passage[]; unavailable?: string[];
-  choices?: {receipt: string; publishedOn: string; company: string}[];
+  choices?: {receipt: string; publishedOn: string; publishedAt?: string; company: string; compareTo?:string}[];
   registry?: {isin:string;series:string;listedOn:string;url:string;xpath:string;sha256:string;excerpt:string}[];
 };
 
@@ -68,6 +68,7 @@ const policyMissingLabel: Record<string,string> = {
   electronic_agm_guide_not_published:"조회 기준일까지 법무부 전자주총 가이드 게시",
   treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
   asset_edition:"지정 회사·보고기간·접수의 재무상태표",
+  asset_amendment:"조회일까지 해당 보고기간의 정정 재무상태표",
   asset_meeting_approval:"결산 재무제표의 정기주총 승인",
   asset_scope_too_wide:"회사 수나 보고기간을 줄여 한 번에 대조할 원문 범위를 지정해 주세요.",
   court_company:"지정 회사의 기관 안내",
@@ -248,7 +249,8 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
         : "관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다."}</p>}
       {trace.state === "choose_revision" && <>
         <p>질문에 해당하는 정정 접수가 여러 건입니다. 아래 접수번호 하나를 지정해 주세요.</p>
-        <ul>{trace.choices?.map(row => <li key={row.receipt}>{row.company} · {row.publishedOn} · {row.receipt}</li>)}</ul>
+        <ul>{trace.choices?.map(row => <li key={row.receipt}>{row.company} · {row.publishedOn}{row.publishedAt && ` ${row.publishedAt}`} · {row.receipt}
+          {row.compareTo && ` · 최초 ${row.compareTo}`}</li>)}</ul>
       </>}
       {trace.state === "ambiguous_period" && <p>{kind === "dividend"
         ? "여러 결산기의 원문이 있습니다. 질문에 결산 연도나 기수를 넣어 주세요."
