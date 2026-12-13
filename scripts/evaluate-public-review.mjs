@@ -8,7 +8,7 @@ import {build} from 'esbuild';
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
 const receiptNumber = /^\d{14}$/;
-const agencyDocument = /^fsc:\d+$/;
+const agencyDocument = /^(?:fsc|moj):\d+$/;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const digest = /^[a-f0-9]{64}$/;
 
@@ -22,11 +22,16 @@ async function readLocal(path) {
   return readFile(file, 'utf8');
 }
 
+function pdfPosition(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 2 &&
+    Number.isSafeInteger(value.page) && value.page > 0 && Number.isSafeInteger(value.question) && value.question > 0;
+}
+
 function validTarget(tuple) {
   return Array.isArray(tuple) && tuple.length >= 2 && tuple.length <= 5 &&
     (receiptNumber.test(tuple[0]) || agencyDocument.test(tuple[0])) && typeof tuple[1] === 'string' &&
     (tuple[2] == null || typeof tuple[2] === 'string') &&
-    (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/')) &&
+    (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/') || pdfPosition(tuple[3])) &&
     (tuple[4] == null || typeof tuple[4] === 'string' && officialRowIdentity(tuple[4]) === tuple[0]);
 }
 
@@ -80,6 +85,11 @@ function officialRowIdentity(url) {
       const notice = /^\/no010101\/(\d+)$/u.exec(source.pathname);
       if (notice) return `fsc:${notice[1]}`;
     }
+    if (source.origin === 'https://www.immigration.go.kr' && !source.search && !source.username && !source.password &&
+        /^#page=[1-9]\d*$/u.test(source.hash)) {
+      const guide = /^\/bbs\/moj\/182\/(\d+)\/download\.do$/u.exec(source.pathname);
+      if (guide) return `moj:${guide[1]}`;
+    }
   } catch {
     return;
   }
@@ -90,14 +100,16 @@ function passageIdentity(passage) {
   return passage.receipt ?? passage.documentId;
 }
 
-function verifiedPassageRow(passage, [identity, field, role, xpath, expectedUrl]) {
+function verifiedPassageRow(passage, [identity, field, role, position, expectedUrl]) {
   if (passageIdentity(passage) !== identity || role && (passage.filingRole ?? passage.role) !== role) return false;
   const rows = Array.isArray(passage.verifiedRows) ? passage.verifiedRows.filter(row => row.field === field)
     : [passage.verifiedRows?.[field]].filter(Boolean).map(row => ({
       ...row, url: row.anchor && passage.url + '#:~:text=' + encodeURIComponent(row.anchor),
     }));
-  return rows.some(row => (!xpath || row.xpath === xpath) && (!expectedUrl || row.url === expectedUrl) &&
-    passage.locations.some(location => location.xpath === row.xpath) && officialRowIdentity(row.url) === identity);
+  return rows.some(row => (!expectedUrl || row.url === expectedUrl) && officialRowIdentity(row.url) === identity &&
+    (pdfPosition(position) ? row.page === position.page && row.question === position.question &&
+      new URL(row.url).hash === `#page=${row.page}` && passage.locations.some(location => location.page === row.page && location.question === row.question)
+      : typeof row.xpath === 'string' && (!position || row.xpath === position) && passage.locations.some(location => location.xpath === row.xpath)));
 }
 
 async function searchCase(origin, {question, asOf, search}) {

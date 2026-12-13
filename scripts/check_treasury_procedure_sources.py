@@ -50,13 +50,21 @@ def check_guide(source, cache, refresh):
     law = compact(words(parse_html(statute.read_bytes())))
     if compact("법률 제21448호, 2026. 3. 6.") not in law:
         raise ValueError("treasury_procedure_amendment_unverified")
-    for question in source["questions"].values():
+    passages = {}
+    for field, question in source["questions"].items():
         page = pages[question["page"] - 1].extract_text()
         lines = page.splitlines()
+        law_section = next((i for i, line in enumerate(lines) if re.fullmatch(r"\s*상\s*법\s*", line)), 0)
+        if law_section < 3:
+            raise ValueError(f"treasury_guide_question_boundary_unverified: Q{question['number']}")
+        body = "\n".join(line.rstrip() for line in lines[1:law_section]).strip()
         if (lines[0].strip() != str(question["printedPage"]) or
-                not re.match(rf"\s*{question['number']}\.\s", lines[1]) or compact(question["quote"]) not in compact(page) or
+                not re.match(rf"\s*{question['number']}\.\s", lines[1]) or compact(question["quote"]) not in compact(body) or
+                sha256(body.encode("utf-8")).hexdigest() != question["passageSha256"] or
                 compact(question["statuteAnchor"]) not in law):
             raise ValueError(f"treasury_guide_reference_unverified: Q{question['number']}")
+        passages[field] = body
+    return passages
 
 
 def main():
@@ -70,9 +78,9 @@ def main():
         raise ValueError("treasury_guide_manifest_invalid")
     args.cache.mkdir(parents=True, exist_ok=True)
     check_notice(source, args.cache, args.refresh)
-    check_guide(source, args.cache, args.refresh)
+    passages = check_guide(source, args.cache, args.refresh)
     if args.output:
-        write_json(args.output, source)
+        write_json(args.output, {"schemaVersion": 1, "sha256": source["guide"]["sha256"], "passages": passages})
     print(f"Verified the Ministry announcement and {len(source['questions'])} PDF questions with official statutory references")
 
 

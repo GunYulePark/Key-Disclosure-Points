@@ -10,6 +10,7 @@
     "dateXPath": "/html/body/div/div[1]/div[2]/dl[1]/dd"
   },
   "guide": {
+    "documentId": "moj:491790",
     "url": "https://www.immigration.go.kr/bbs/moj/182/491790/download.do",
     "sha256": "10c5c55ea65b5b40199fae3b37baa84bdbe230100f77594256effe28200c5865",
     "pageCount": 24
@@ -17,6 +18,7 @@
   "questions": {
     "annualApproval": {
       "number": 8, "page": 15, "printedPage": 11,
+      "passageSha256": "2abcf7cb3a81d13eec2c1b3dbc9e3887c4fa7ee711ad57c9947416e4d0588da5",
       "label": "다년 보유·처분 계획의 연간 승인",
       "quote": "매년 주주총회의 승인을",
       "text": "수년의 일정을 한 번에 승인받았고 계획 내용이 같아도 매년 주주총회에서 승인받습니다.",
@@ -25,6 +27,7 @@
     },
     "priorDisposal": {
       "number": 9, "page": 16, "printedPage": 12,
+      "passageSha256": "54d78c6115460238ac675c7b3fada4cbe0a0a257d1400c499f688eee37e15a74",
       "label": "시행 전 공시한 처분 결정의 후속 절차",
       "quote": "개정 상법에서 정한 절차",
       "text": "시행 전에 처분 결정을 공시했고 실제 처분은 시행 후로 넘어갔다면, 제341조의4 제2항의 사유를 확인하고 계획을 작성해 주주총회 승인을 받습니다.",
@@ -33,6 +36,7 @@
     },
     "directHoldingGrace": {
       "number": 10, "page": 17, "printedPage": 13,
+      "passageSha256": "f331831b89e1299e50f0d2716b2edb0a7d4e28345e220dfbe0e7e2087d275e52",
       "label": "기존 직접취득 자기주식의 일반 유예",
       "quote": "임시 또는 정기 주주총회",
       "text": "시행 당시 보유한 기존 직접취득 주식의 일반 유예기간은 시행 후 1년 6개월입니다. 유예기간 안의 임시 또는 정기 주주총회에서 계획을 승인하면 승인 범위에서 계속 보유할 수 있습니다. 질권 설정과 기존 교환·상환사채에 해당하는 경우에는 부칙의 별도 기산점을 확인합니다.",
@@ -41,6 +45,7 @@
     },
     "boardResubmission": {
       "number": 11, "page": 18, "printedPage": 14,
+      "passageSha256": "b6e0b8f814eca640de8f81f6055d88746fff45421e4bba9bbf11266940d09803",
       "label": "주총 미승인 후 정정하는 절차",
       "quote": "이사회의 결의를 다시 거치는",
       "text": "법무부는 보유·처분 계획을 정정할 때 다시 이사회 결의를 거치는 것이 상당하다고 설명합니다.",
@@ -49,6 +54,7 @@
     },
     "boardCancellation": {
       "number": 12, "page": 19, "printedPage": 15,
+      "passageSha256": "0e3bce2207fc8cd4df0296dfc91a733b83e65d2d9c86d4fa0d3a6166d6e562f7",
       "label": "자기주식 소각 결의",
       "quote": "이사회의 결의에 따라",
       "text": "자기주식 소각은 제343조 제1항 단서의 이사회 결의로 가능합니다. 소각만 하는 경우에는 보유·처분 계획에 대한 주총 승인 절차를 추가할 필요가 없다고 설명합니다.",
@@ -57,6 +63,7 @@
     },
     "newExchangeBond": {
       "number": 14, "page": 21, "printedPage": 17,
+      "passageSha256": "70ab4a730fd0b5088a3b6d5084c192ba63185ac35e28d006f0157c7549935ad5",
       "label": "자기주식을 대상으로 하는 신규 사채",
       "quote": "사채를 발행하는 것을 금지합니다",
       "text": "제341조의3 제2항은 회사의 자기주식을 교환·상환 대상으로 하는 사채 발행을 금지합니다. 시행 전 발행한 사채의 관련 기존 직접취득 주식은 부칙의 별도 조건을 확인합니다.",
@@ -65,6 +72,7 @@
     },
     "trustAfterEffective": {
       "number": 16, "page": 23, "printedPage": 19,
+      "passageSha256": "9d79b18c68e113c2fdef97fc5184cb79daa82fed837ece966bd9fb90a177cde8",
       "label": "시행 전 신탁계약에 따른 시행 후 취득",
       "quote": "기존 간접취득 자기주식에",
       "text": "계약을 시행 전에 체결했어도 시행 후 취득분에는 기존 간접취득 경과조치가 적용되지 않습니다. 기존 간접취득은 시행 전에 수탁자 명의로 취득해 시행 당시에도 수탁자가 보유한 주식으로 구분합니다.",

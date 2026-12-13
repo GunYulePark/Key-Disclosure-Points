@@ -4,14 +4,17 @@ import {EvidenceToggle} from "./EvidencePreview";
 import {revisionUnconfirmedLabels} from "./revision-query-base.mjs";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import funding from "./kyongbo-facility-funding.json";
+import treasuryGuide from "./treasury-procedure-sources.json";
 import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
 import "./dividend-search.css";
 
+type SourcePosition = {xpath?:string;page?:number;question?:number};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
-  authority?: "DART" | "KIND" | "FSC"; publishedAt?: string; normalizedParagraphSha256?: string;
-  locations: {xpath: string}[];
-  verifiedRows: Record<string, {xpath: string; anchor: string}> | {field: string; url: string; xpath: string; label?: string}[];
+  authority?: "DART" | "KIND" | "FSC" | "MOJ"; publishedAt?: string; normalizedParagraphSha256?: string;
+  sha256?:string; passageSha256?:string;
+  locations: SourcePosition[];
+  verifiedRows: Record<string, {xpath: string; anchor: string}> | (SourcePosition & {field:string;url:string;label?:string})[];
 };
 type Passage = PassageSource & {
   id: string; rank: number; company: string; filingRole?: string; report?: string; title: string;
@@ -52,21 +55,37 @@ const fieldLabel: Record<string, string> = {
   suspension_order: "3분기보고서의 집행정지 인용 일자", suspension_group_13: "13개 품목 처분의 항소 진행 상황",
   suspension_group_10: "10개 품목 처분의 항소 진행 상황",
 };
-const fundingMissingLabel: Record<string,string> = {
+const policyMissingLabel: Record<string,string> = {
   company_scope:"지정 제출회사의 정책자금 원문",
   company_plan:"요청한 보고기간의 회사 투자계획",
   agency_notice:"조회 기준일까지 금융위 홈페이지 게시",
   funding_scope:"공시와 보도자료의 투자금액 범위",
   facility_execution:"실제 투자 집행과 준공",
   loan_execution:"대출 실행액·약정금리·실행일",
+  treasury_guide_not_published:"조회 기준일까지 법무부 길라잡이 게시",
 };
+
+function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string) {
+  const {guide,announcedOn,questions} = treasuryGuide;
+  if (kind !== "event" || passage.documentId !== guide.documentId || passage.receipt !== undefined ||
+      passage.url !== guide.url || passage.publishedOn !== announcedOn || announcedOn > asOf || passage.sha256 !== guide.sha256 ||
+      !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
+  const [row] = passage.verifiedRows;
+  if (!row || !Object.hasOwn(questions,row.field)) return false;
+  const proof = questions[row.field as keyof typeof questions];
+  const [location] = passage.locations;
+  return location?.page === proof.page && location.question === proof.number && row.page === proof.page && row.question === proof.number &&
+    row.url === `${guide.url}#page=${proof.page}` && row.label === `문답 ${proof.number}` &&
+    passage.text === proof.quote && passage.passageSha256 === proof.passageSha256;
+}
 
 function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if (!passage || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
+  if (passage.authority === "MOJ") return safeTreasuryGuide(passage,kind,asOf);
   if (kind !== "dividend") {
     if (!Array.isArray(passage.verifiedRows) || !passage.verifiedRows.every(row => typeof row?.field === "string" &&
-        typeof row?.url === "string" && row.url.startsWith(passage.url + "#") && row.url.includes(":~:text=") &&
+        typeof row.xpath === "string" && typeof row.url === "string" && row.url.startsWith(passage.url + "#") && row.url.includes(":~:text=") &&
         passage.locations.some(location => location.xpath === row.xpath))) return false;
   } else if (Array.isArray(passage.verifiedRows) || !Object.values(passage.verifiedRows).every(row =>
     typeof row?.anchor === "string" && row.anchor.length <= 140 &&
@@ -83,7 +102,7 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
         passage.url === agency.proofs.request.url.split("#")[0] && Array.isArray(passage.verifiedRows) &&
         passage.verifiedRows.length > 0 && passage.locations.length === 1 && passage.verifiedRows.every(row =>
           Object.hasOwn(proofs,row.field) && proofs[row.field].url === row.url && proofs[row.field].label === row.label &&
-          proofs[row.field].xpath === row.xpath && passage.normalizedParagraphSha256 === digests[row.xpath]) &&
+          proofs[row.field].xpath === row.xpath && passage.normalizedParagraphSha256 === digests[proofs[row.field].xpath]) &&
         passage.text === passage.verifiedRows.map(row => proofs[row.field].excerpt).join("\n");
     }
     if (passage.documentId) return false;
@@ -103,7 +122,8 @@ function rowLinks(passage: PassageSource) {
   const sources = Array.isArray(passage.verifiedRows)
     ? passage.verifiedRows
     : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor), label: undefined}));
-  return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} 원문 행`, url}]));
+  const location = passage.authority === "MOJ" ? "PDF 원문" : "원문 행";
+  return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} ${location}`, url}]));
 }
 
 function safeRegistry(result: SearchTrace, kind: TraceKind) {
@@ -155,8 +175,8 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
     return field === "stock_deemed_ratio" ? [`${receipt} ${fieldLabel[field]}`] : [];
   }) : [];
   const originalMissing = kind === "event" && trace?.unavailable?.includes("requested_original_missing");
-  const missingFunding = kind === "event" ? trace?.unavailable?.flatMap(claim =>
-    Object.hasOwn(fundingMissingLabel,claim) ? [fundingMissingLabel[claim]] : []) ?? [] : [];
+  const missingPolicy = kind === "event" ? trace?.unavailable?.flatMap(claim =>
+    Object.hasOwn(policyMissingLabel,claim) ? [policyMissingLabel[claim]] : []) ?? [] : [];
   return <details className="chat-library-more dividend-search-trace">
     <summary>검색 후보와 원문 위치</summary>
     <button type="button" className="secondary" disabled={status === "running"} onClick={() => setAttempt(value => value + 1)}>
@@ -170,7 +190,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       {trace.refresh === "previous" && <p>마지막으로 검증한 인덱스를 검색했습니다.</p>}
       {trace.state === "stale_snapshot" && <p>정정 수집본이 갱신됐습니다. 같은 질문을 다시 제출해 근거를 확인하세요.</p>}
       {trace.state === "out_of_scope" && <p>세 회사의 {kindLabel[kind]} 질문에서 원문 후보를 표시합니다.</p>}
-      {trace.state === "no_evidence" && !missingFunding.length && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
+      {trace.state === "no_evidence" && !missingPolicy.length && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
       {trace.state === "no_verified_fact" && !missing.length && !originalMissing && <p>{kind === "revision"
         ? "검색 인덱스에서 질문에 답할 정정 원문 행은 미확인입니다."
         : "관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다."}</p>}
@@ -183,11 +203,11 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
         : "질문에 보고기간 또는 접수번호를 넣어 주세요."}</p>}
       {kind === "event" && trace.state === "ambiguous_period" && <ul>{trace.choices?.map(row =>
         <li key={row.receipt}>{row.company} · {row.publishedOn} 공개 · {row.receipt}</li>)}</ul>}
-      {kind !== "dividend" && trace.state === "evidence" && (trace.unavailable?.length ?? 0) > missing.length + missingFunding.length &&
+      {kind !== "dividend" && trace.state === "evidence" && (trace.unavailable?.length ?? 0) > missing.length + missingPolicy.length &&
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
       {missingTreasury.length > 0 && <p>처분간주 근거 미확인 · {missingTreasury.join(", ")}</p>}
       {missing.length > 0 && <p>검색 근거 미확인 · {missing.join(", ")}</p>}
-      {missingFunding.length > 0 && <p>검색 근거 미확인 · {missingFunding.join(", ")}</p>}
+      {missingPolicy.length > 0 && <p>검색 근거 미확인 · {missingPolicy.join(", ")}</p>}
       {originalMissing && <p>지정한 접수에서 요청한 항목의 원문 위치는 미확인입니다.</p>}
       {trace.registry && trace.registry.length > 0 && <div aria-label="예탁결제원 종목 대조">
         <p>예탁결제원 종목 대조</p>
@@ -203,18 +223,21 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               const shown = passage.requestedSource ?? passage;
               const links = rowLinks(shown);
               const authority = shown.authority ?? "DART";
+              const location = shown.locations[0];
+              const agency = authority === "MOJ" ? "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" : undefined;
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
               <td>{passage.company}<small>{kind === "dividend"
                 ? `${passage.periodEnd?.slice(0, 4)}년 결산 · ${roleLabel[passage.filingRole ?? ""]}`
                 : [passage.periodEnd, passage.report].filter(Boolean).join(" · ")}</small></td>
-              <td><time dateTime={shown.publishedOn}>{shown.publishedOn}{shown.publishedAt && ` ${shown.publishedAt}`}</time><small>{shown.receipt ?? "금융위원회 보도자료"}</small>
+              <td><time dateTime={shown.publishedOn}>{shown.publishedOn}{shown.publishedAt && ` ${shown.publishedAt}`}</time><small>{shown.receipt ?? agency}</small>
                 {passage.revision && passage.revision !== passage.receipt && <small>대조 접수 {passage.revision}</small>}</td>
               <td><EvidenceToggle label="원문 근거 보기" preview={{
-                title: passage.title, location: authority === "FSC" ? shown.locations[0].xpath : `원문 행 ${shown.locations.length}개`,
+                title: passage.title, location: authority === "MOJ" ? `PDF ${location.page}쪽 · 문답 ${location.question}` :
+                  agency && location?.xpath ? location.xpath : `원문 행 ${shown.locations.length}개`,
                 note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
                 verifiedKindRow: authority === "KIND" && links.size > 0,
-                links: [...links.values(), {label: authority === "FSC" ? "금융위원회 보도자료 전체" : `선택 판본의 ${authority} 원문`, url: shown.url}],
+                links: [...links.values(), {label: agency ? `${agency} 전체` : `선택 판본의 ${authority} 원문`, url: shown.url}],
               }}/></td>
             </tr>;
             })}</tbody>

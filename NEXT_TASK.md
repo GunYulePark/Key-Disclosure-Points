@@ -13,6 +13,7 @@
 3. 세 회사의 이후 공시를 실제 업무 질문으로 평가한다. 종근당 자기주식보고서가 10월 22일 처음 첨부된 접수와 경보제약 사안의 법원 최종 판결·확정 손실액은 각각 입증되는 공식 원문이 확보되면 갱신한다. 경보제약과 홀딩스의 별도 후속 공시는 2024년 12월 27일 접수를 확인했다.
 4. 경보제약 공시의 송달일과 병원협회 안내의 항소심 집행정지 인용일, 약사회 안내의 본안 사건번호를 확인했다. 동시 제출된 두 3분기보고서의 심급 기재가 다른 이유와 실제 본안 결과는 공식 원문이 확보되면 갱신한다.
 5. 2024년 종근당 사업보고서의 연결 손익·연결과 별도 자본변동표, 정정신고 범위와 연결·별도 주석 8개 항목을 대조했다. 다른 주석의 값은 해당 절·기간과 원문에서 검증한 뒤 추가한다. 경보제약 당기순이익 차이의 구체적 조정 사유는 공식 근거가 확보되면 검토한다.
+6. 세 회사의 2026년 정기주총 결과에서 보유·처분계획 승인의 별도 안건이 확인되는 범위를 검증한다. 정관 변경 안건과 실제 보유·처분계획 승인을 각각의 원문으로 확인한다.
 
 ## 로컬 재현 순서
 
@@ -30,9 +31,11 @@ node scripts/check-review-report-files.mjs 20261022000477 2026-12-12 "C:/받은 
 
 법무부의 3월 11일 게시와 PDF 문답 7개의 쪽수·발췌, 관련 상법 조문을 대조한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-03-11 기준 자기주식보유처분계획이 주총에서 부결돼 정정하면 다시 이사회 결의가 필요한가요?`를 입력한다. 발표일과 문답 11의 PDF 18쪽, 상법 제393조 제1항을 열 수 있다. 날짜를 3월 10일로 바꾸면 법무부 게시가 미확인이다. [법무부 게시](https://www.moj.go.kr/bbs/moj/182/604236/artclView.do)
 
+같은 답변에서 **검색 후보와 원문 위치 → 후보 검색 실행 → 원문 근거 보기**를 선택하면 PDF 18쪽과 문답 11을 확인할 수 있다. 후보가 있는 날짜와 공개 전날을 각각 대조한다. `RestorePublicReview`가 법무부 PDF를 포함한 네 검색 인덱스를 복원한다.
+
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 scripts/check_treasury_procedure_sources.py --cache .local/treasury-procedure/official
-node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/treasury-law/frozen.json 4188 .local/acceptance-2026-12-13-pm/treasury-law/baseline.json
+.\.venv\Scripts\python.exe -X utf8 scripts/check_treasury_procedure_sources.py --cache .local/treasury-procedure/official --output .local/treasury-procedure/verified.json
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/treasury-law/search-frozen.json 4188 .local/acceptance-2026-12-13-pm/treasury-law/search-baseline.json
 ```
 
 ### 세 회사 공시 담당자의 인수 검증

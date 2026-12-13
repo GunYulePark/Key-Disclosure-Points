@@ -1,9 +1,11 @@
+import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import catalog from '../../src/public-disclosure-events.json' with {type:'json'};
 import funding from '../../src/kyongbo-facility-funding.json' with {type:'json'};
+import treasuryGuide from '../../src/treasury-procedure-sources.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
@@ -11,6 +13,7 @@ import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, 
   requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {asksForKyongboFacilityFunding,kyongboFundingFilings,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
+import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
@@ -76,6 +79,16 @@ function fundingChunks() {
   return [...filings,...notice];
 }
 
+const guidePositions = Object.entries(treasuryGuide.questions).map(([field,proof]) => {
+  const {guide,announcedOn,effectiveOn} = treasuryGuide;
+  const location = {page:proof.page,question:proof.number};
+  return {id:`${guide.documentId}:${field}`,documentId:guide.documentId,authority:'MOJ',company:'법무부',
+    publishedOn:announcedOn,periodEnd:null,filingRole:'treasury_guide',title:treasuryGuide.announcement.title,
+    report:proof.label,field,url:guide.url,sha256:guide.sha256,passageSha256:proof.passageSha256,
+    retrievalContext:`${proof.label} · ${proof.statute} · 2026년 자기주식 소각 및 보유·처분 · 시행 ${effectiveOn} · 게시 ${announcedOn}`,
+    locations:[location],verifiedRows:[{field,label:`문답 ${proof.number}`,url:`${guide.url}#page=${proof.page}`,excerpt:proof.quote,...location}]};
+});
+
 function indexCorpus() {
   const filingChunks = catalog.filings.flatMap(filing => filing.rows.map(row => {
     const source = new URL(row.source.url);
@@ -96,7 +109,7 @@ function indexCorpus() {
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url,
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }));
-  return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks()]};
+  return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -115,10 +128,18 @@ function passageForReceipt(chunk, receipts, kindProof) {
 }
 
 const referenceCorpus = indexCorpus();
-const store = localPublicIndex('event', value => {
-  if (!isDeepStrictEqual(value,referenceCorpus)) throw new Error(invalidCorpus);
+function validateEventCorpus(value) {
+  if (!Array.isArray(value?.chunks)) throw new Error(invalidCorpus);
+  const chunks = value.chunks.map(chunk => {
+    if (chunk?.authority !== 'MOJ') return chunk;
+    const {text,...metadata} = chunk;
+    if (typeof text !== 'string' || createHash('sha256').update(text).digest('hex') !== metadata.passageSha256) throw new Error(invalidCorpus);
+    return metadata;
+  });
+  if (!isDeepStrictEqual({...value,chunks},referenceCorpus)) throw new Error(invalidCorpus);
   return value;
-}, [invalidCorpus]);
+}
+const store = localPublicIndex('event',validateEventCorpus,[invalidCorpus]);
 export const eventIndexFile = store.path;
 
 function queryScope(payload, checkedThrough) {
@@ -133,35 +154,47 @@ function queryScope(payload, checkedThrough) {
   const scope = disclosureQueryScope(cutoff.text);
   if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
   const companies = scope.issuers.map(issuer => issuerCodes[issuer]);
-  const outside = hasOutsideCorpusIssuer(cutoff.text) || !companies.length && !scope.receipts.length;
+  const externalIssuer = hasOutsideCorpusIssuer(cutoff.text);
+  const outside = externalIssuer || !companies.length && !scope.receipts.length;
   const fundingLookup = !outside && asksForKyongboFacilityFunding(cutoff.text);
-  const lookup = outside || fundingLookup ? undefined : publicEventLookup(cutoff.text,scope.receipts);
-  return {asOf, scope, companies, lookup, fundingLookup, text:cutoff.text};
+  const guideTopics = externalIssuer || fundingLookup || scope.receipts.length ? [] : treasuryProcedureQuestion(cutoff.text);
+  const lookup = outside || fundingLookup || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
+  return {asOf,scope,companies,lookup,fundingLookup,guideTopics,text:cutoff.text};
 }
 
 function queryTerms(text) {
   return disclosureIssuerMentions(text).remaining.replace(/(?<!\d)\d{14}(?!\d)/gu,' ').replace(/\s+/gu,' ').trim() || text;
 }
 
-async function searchFacilityFunding({asOf,scope,companies,text}, summary, corpus, forQuery, diagnostics) {
+async function rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,display) {
+  if (!eligible.length) return {...summary,state:'no_evidence',unavailable};
+  const byId = new Map(eligible.map(chunk => [chunk.id,chunk]));
+  const rank = await forQuery(queryTerms(query.text),query.asOf);
+  const methods = await rank([...byId.keys()]);
+  const passages = methods.hybrid.map(({id,score},index) => ({...display(byId.get(id)),score,rank:index+1,selected:true}));
+  return {...summary,state:passages.length ? 'evidence' : 'no_verified_fact',eligibleCount:eligible.length,
+    contextLimit:passages.length,passages,unavailable,...(diagnostics && {methods})};
+}
+
+function searchFacilityFunding(query,summary,corpus,forQuery,diagnostics) {
+  const {asOf,scope,companies,text} = query;
   const {plans,agencyFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
   const receipts = new Set(plans.map(plan => plan.receipt));
   const fields = new Set(agencyFields);
   const eligible = corpus.chunks.filter(chunk => chunk.authority === 'FSC'
     ? chunk.verifiedRows.some(row => fields.has(row.field))
     : receipts.has(chunk.receipt) && chunk.field === 'facilityPlan');
-  if (!eligible.length) return {...summary,state:'no_evidence',unavailable};
-  const byId = new Map(eligible.map(chunk => [chunk.id,chunk]));
-  const rank = await forQuery(queryTerms(text),asOf);
-  const methods = await rank([...byId.keys()]);
-  const passages = methods.hybrid.map(({id,score},index) => {
-    const row = byId.get(id);
+  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,row => {
     const verifiedRows = row.authority === 'FSC' ? row.verifiedRows.filter(proof => fields.has(proof.field)) : row.verifiedRows;
-    return {...row,verifiedRows,...(row.authority === 'FSC' && {text:verifiedRows.map(proof => proof.excerpt).join('\n')}),
-      score,rank:index+1,selected:true};
+    return {...row,verifiedRows,...(row.authority === 'FSC' && {text:verifiedRows.map(proof => proof.excerpt).join('\n')})};
   });
-  return {...summary,state:passages.length ? 'evidence' : 'no_verified_fact',eligibleCount:eligible.length,
-    contextLimit:passages.length,passages,unavailable,...(diagnostics && {methods})};
+}
+
+function searchTreasuryGuide(query,summary,corpus,forQuery,diagnostics) {
+  const {asOf,guideTopics} = query;
+  const eligible = corpus.chunks.filter(chunk => chunk.authority === 'MOJ' && chunk.publishedOn <= asOf && guideTopics.includes(chunk.field));
+  const unavailable = asOf < treasuryGuide.announcedOn ? ['treasury_guide_not_published'] : [];
+  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,row => ({...row,text:row.verifiedRows[0].excerpt}));
 }
 
 export async function loadEventSearch(filename = eventIndexFile) {
@@ -172,6 +205,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const {asOf, scope, companies, lookup, text} = query;
     const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope, contextLimit:0, passages:[]};
     if (query.fundingLookup) return searchFacilityFunding(query,summary,corpus,forQuery,diagnostics);
+    if (query.guideTopics.length) return searchTreasuryGuide(query,summary,corpus,forQuery,diagnostics);
     if (!lookup) return {...summary,state:'out_of_scope'};
     const {state,filings,basisMismatches = [],supplementary = []} = eventFilingScope(lookup,companies,scope.receipts,asOf);
     if (state === 'no_evidence') return {...summary,state};
@@ -223,14 +257,20 @@ export async function loadEventSearch(filename = eventIndexFile) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [eventPath, policyPath = '.local/event-search/funding-verified.json', ...extra] = process.argv.slice(2);
-  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [.local/<verified-funding>.json]');
-  const [events,policy] = await Promise.all([eventPath,policyPath].map(localCorpusPath));
+  const [eventPath,policyPath = '.local/event-search/funding-verified.json',guidePath = '.local/event-search/treasury-guide-verified.json',...extra] = process.argv.slice(2);
+  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [.local/<verified-funding>.json] [.local/<verified-guide>.json]');
+  const [events,policy,guide] = await Promise.all([eventPath,policyPath,guidePath].map(localCorpusPath));
   const readSnapshot = async filename => JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/u,''));
   if (!isDeepStrictEqual(await readSnapshot(events),catalog)) throw new Error('verified_event_snapshot_mismatch');
   if (!isDeepStrictEqual(await readSnapshot(policy),funding)) throw new Error('verified_funding_snapshot_mismatch');
+  const verifiedGuide = await readSnapshot(guide);
+  if (verifiedGuide?.schemaVersion !== 1 || verifiedGuide.sha256 !== treasuryGuide.guide.sha256 ||
+      !verifiedGuide.passages || Object.keys(verifiedGuide.passages).length !== guidePositions.length) throw new Error('verified_treasury_guide_mismatch');
+  const corpus = {...referenceCorpus,chunks:referenceCorpus.chunks.map(chunk => chunk.authority === 'MOJ'
+    ? {...chunk,text:verifiedGuide.passages[chunk.field]} : chunk)};
+  validateEventCorpus(corpus);
   const destination = resolve(dirname(eventIndexFile),'corpus.json');
   await mkdir(dirname(destination),{recursive:true});
-  await writeFile(destination,JSON.stringify(referenceCorpus) + '\n');
+  await writeFile(destination,JSON.stringify(corpus) + '\n');
   console.log(JSON.stringify(await store.write(destination)));
 }

@@ -27,6 +27,21 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("a numbered ministry guide question retains the institution and is gated by publication date", () => {
+  const question = "법무부 자기주식 제3차 개정 상법 길라잡이 문답 11에서 보유처분계획을 고치면 이사회 재결의를 해야 하나요?";
+  const lookup = day => {
+    const request = `${day} 기준 ${question}`;
+    const query = chatQuery(request, "all");
+    assert.deepEqual(query.externalCompanies, []);
+    return reviewDisclosureDecision(query, searchDisclosureLibrary(request));
+  };
+  const published = lookup("2026-03-11");
+  assert.match(published.title, /소각·보유·처분 절차/u);
+  assert.ok(published.details.some(({source}) => source?.url.endsWith("491790/download.do#page=18")));
+  assert.ok(lookup("2026-03-10").details.every(({source}) => !source?.url.includes("491790")));
+  assert.deepEqual(chatQuery("대상 회사: 법무부. 자기주식 보고서", "all").externalCompanies, ["법무부"]);
+});
+
 test("the electronic meeting notice comparison preserves the issuer and release sequence", () => {
   const answer = (date, text, company = "all") => {
     const request = `${date} 기준 ${text}`;
