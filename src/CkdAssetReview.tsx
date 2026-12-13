@@ -9,13 +9,14 @@ import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
 
-function AssetEvidence({source, label}: {source: ChatSource; label: string}) {
+function AssetEvidence({source,label,alternate}: {source: ChatSource; label: string; alternate?: ChatSource}) {
   return <details className="change-evidence">
     <summary aria-label={label + " 근거 보기"}>근거 보기</summary>
     <figure className="change-quotation">
       <figcaption><strong>{source.label}</strong></figcaption>
       <blockquote>{source.excerpt}</blockquote>
       <a className="change-source" href={source.url} target="_blank" rel="noreferrer">DART 원문 행</a>
+      {alternate && <a className="change-source" href={alternate.url} target="_blank" rel="noreferrer">{alternate.label}</a>}
     </figure>
   </details>;
 }
@@ -169,14 +170,14 @@ export default function CkdAssetReview() {
             <strong>{won(row.report.separate.valueWon)}</strong>
             {row.annual && approval && <small>{assetGapToElectronicMeetingThreshold(row.report.separate.valueWon) > 0n
               ? `2조원까지 ${won(assetGapToElectronicMeetingThreshold(row.report.separate.valueWon))}` : "2조원 기준 충족"}</small>}
-            <AssetEvidence source={row.report.separate.source} label={row.name + " 별도 자산총계"}/>
+            <AssetEvidence source={row.report.separate.source} label={row.name + " 별도 자산총계"} alternate={row.report.kindSource("separate")}/>
           </> : "미확인"}</td>
           <td>{row.report?.consolidated ? <>
             {won(row.report.consolidated.valueWon)}
-            <AssetEvidence source={row.report.consolidated.source} label={row.name + " 연결 자산총계"}/>
+            <AssetEvidence source={row.report.consolidated.source} label={row.name + " 연결 자산총계"} alternate={row.report.kindSource("consolidated")}/>
           </> : row.report?.noConsolidated ? <>
             공시상 해당사항 없음
-            <AssetEvidence source={row.report.noConsolidated} label={row.name + " 연결재무제표"}/>
+            <AssetEvidence source={row.report.noConsolidated} label={row.name + " 연결재무제표"} alternate={row.report.kindSource("noConsolidated")}/>
           </> : "미확인"}</td>
           <td>{row.annual ? approval ? <>
             {approval.date} 결산 승인

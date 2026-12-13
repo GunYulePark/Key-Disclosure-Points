@@ -11,6 +11,7 @@ import { DividendVersionTable } from "./DividendVersionTable";
 import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import {collectedRevisionQuery, revisionReviewHref} from "./revision-review";
+import {assetStatementAmendment} from "./group-assets";
 import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -276,7 +277,7 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
       <SourceLink href={detail.source.url} excerpt={detail.source.excerpt}
         alternative={detail.alternative}
         verifiedKindRow={verifiedDartRows && Boolean(detail.source.xpath && detail.source.sha256) &&
-          detail.source.url.startsWith("https://kind.krx.co.kr/external/") && detail.source.url.includes("#:~:text=")}
+          detail.source.url.startsWith("https://kind.krx.co.kr/external/") && /#[^#]*:~:text=/u.test(detail.source.url)}
         verifiedDartRow={verifiedDartRows && detail.source.url.startsWith("https://dart.fss.or.kr/") && !detail.source.url.endsWith("#att")}>
         {detail.source.label}
       </SourceLink>
@@ -423,6 +424,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);
   const traceIssuer = scope.kyongboSuspension && scope.suspensionIssuer ? chatCompanies[scope.suspensionIssuer]
     : scope.companies.length === 1 ? chatCompanies[scope.companies[0]] : undefined;
+  const requestedRevision = scope.receipts.length === 1 ? scope.receipts[0] : undefined;
+  const assetAmendment = scope.assetStatement && requestedRevision && decision?.details.some(detail => detail.source)
+    ? assetStatementAmendment(requestedRevision) : undefined;
+  const revisionReceipt = assetAmendment?.dartReceipt ?? requestedRevision;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));
   const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : decision?.title ?? (first
@@ -452,7 +457,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
             verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
-            onClick={() => onSelectReceipt(row.receipt)}>{row.title && `${row.title} · `}{row.publishedOn} · {row.receipt}</button>)}
+            onClick={() => onSelectReceipt(row.receipt)}>{row.title && `${row.title} · `}{row.publishedOn}{row.publishedAt && ` ${row.publishedAt}`} · {row.receipt}</button>)}
         </div>}
         {dated && scope.correctionHistory?.state === "choose" && <div className="chat-sources" role="group" aria-label="조회할 결산기">
           {scope.correctionHistory.fiscalYears.map(year => <button key={year} type="button" className="secondary"
@@ -469,11 +474,12 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {PublicCaseAnswerLinks && !dateError && decision && (scope.publicEvent || scope.kyongboFunding) &&
         <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : undefined}/></Suspense>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
-        !scope.externalCompanies.length && scope.receipts.length === 1 &&
-        (/정정|누락|첨부/u.test(question) || scope.publicEvent && isPublicEventAmendment(scope.receipts[0])) &&
-        <p className="chat-note"><a href={revisionReviewHref({receipt: scope.receipts[0],
+        !scope.externalCompanies.length && revisionReceipt && (scope.assetStatement ? assetAmendment :
+          /정정|누락|첨부/u.test(question) || scope.publicEvent && isPublicEventAmendment(revisionReceipt)) &&
+        <p className="chat-note"><a href={revisionReviewHref({receipt: revisionReceipt,
           ...(dated && {asOf: cutoff.date}), ...(scope.companies.length === 1 && {company: scope.companies[0]})})}>
-          접수 {scope.receipts[0]}의 정정 원문과 검토 기록 열기</a></p>}
+          {assetAmendment?.kindReceipt ? `KIND ${assetAmendment.kindReceipt}의 DART 대응 정정 검토 ${revisionReceipt} 열기`
+            : `접수 ${revisionReceipt}의 정정 원문과 검토 기록 열기`}</a></p>}
       {treasuryGroup && scope.treasuryGroupPeriod && scope.treasuryGroupThrough && <section className="chat-answer-body" aria-label="회사별 자기주식과 첨부 비교">
         <TreasuryCompanyTable period={scope.treasuryGroupPeriod} through={scope.treasuryGroupThrough}
           companies={scope.companies.map(id => chatCompanies[id])}/>

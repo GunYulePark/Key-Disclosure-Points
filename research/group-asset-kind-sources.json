@@ -1,0 +1,116 @@
+[
+  {
+    "company": "ckd",
+    "stockCode": "185750",
+    "dartReceipt": "20260515002659",
+    "kindReceipt": "20260515002893",
+    "publishedOn": "2026-05-15",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm",
+    "kindSha256": "fadc9a886c9f00bf864a8b35191fb3de86e3b9e765d11259c4e157d7bf361e34",
+    "kindPublishedAt": "16:49",
+    "kindTitle": "분기보고서(일반법인)(2026.03)"
+  },
+  {
+    "company": "hold",
+    "stockCode": "001630",
+    "dartReceipt": "20260515002752",
+    "kindReceipt": "20260515003023",
+    "publishedOn": "2026-05-15",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm",
+    "kindSha256": "578a079cd1f83c4b569fb7e54deed2dedd635f4e3a8111af93577f3d012debf7",
+    "kindPublishedAt": "17:00",
+    "kindTitle": "분기보고서(일반법인)(2026.03)"
+  },
+  {
+    "company": "kb",
+    "stockCode": "214390",
+    "dartReceipt": "20260515001275",
+    "kindReceipt": "20260515001425",
+    "publishedOn": "2026-05-15",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/05/15/001425/20260515003110/11013.htm",
+    "kindSha256": "df91d4efa40af4f07e087c7f5883b7e9fc6aae85f2755bab00f52eee22a8b4a6",
+    "kindPublishedAt": "15:18",
+    "kindTitle": "분기보고서(일반법인)(2026.03)"
+  },
+  {
+    "company": "ckd",
+    "stockCode": "185750",
+    "dartReceipt": "20260814003547",
+    "kindReceipt": "20260814002962",
+    "publishedOn": "2026-08-14",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm",
+    "kindSha256": "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8",
+    "kindPublishedAt": "16:43",
+    "kindTitle": "반기보고서(일반법인) (2026.06)"
+  },
+  {
+    "company": "hold",
+    "stockCode": "001630",
+    "dartReceipt": "20260814003989",
+    "kindReceipt": "20260814003437",
+    "publishedOn": "2026-08-14",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm",
+    "kindSha256": "6d2e533cd9023c6f788cd8e17d8ce35182dfeda8965736e343c9c0451a112edd",
+    "kindPublishedAt": "17:16",
+    "kindTitle": "반기보고서(일반법인) (2026.06)"
+  },
+  {
+    "company": "kb",
+    "stockCode": "214390",
+    "dartReceipt": "20260814003323",
+    "kindReceipt": "20260814002750",
+    "publishedOn": "2026-08-14",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm",
+    "kindSha256": "befa333570c13e236cc558aae75d900c7e79a55e383539842ef9bd106860cfb9",
+    "kindPublishedAt": "16:30",
+    "kindTitle": "반기보고서(일반법인)(2026.06)"
+  },
+  {
+    "company": "ckd",
+    "stockCode": "185750",
+    "dartReceipt": "20261022000303",
+    "kindReceipt": "20261022000386",
+    "publishedOn": "2026-10-22",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm",
+    "kindSha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
+    "kindPublishedAt": "15:41",
+    "kindTitle": "[정정]반기보고서(일반법인) (2026.06)",
+    "dartCorrectionSha256": "aa7fd95049cdd8d5347403d275ff48f0f81b75c835dd0dc9b2890b3c93e81c55"
+  },
+  {
+    "company": "ckd",
+    "stockCode": "185750",
+    "dartReceipt": "20261022000477",
+    "kindReceipt": "20261022000682",
+    "publishedOn": "2026-10-22",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm",
+    "kindSha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
+    "kindPublishedAt": "17:26",
+    "kindTitle": "[정정]반기보고서(일반법인) (2026.06)",
+    "dartCorrectionSha256": "fab275d6c49667a0b707de5987392432eaa65f5b9e3ccd4d83131c1461a3deab"
+  },
+  {
+    "company": "ckd",
+    "stockCode": "185750",
+    "dartReceipt": "20261022000500",
+    "kindReceipt": "20261022000721",
+    "publishedOn": "2026-10-22",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm",
+    "kindSha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
+    "kindPublishedAt": "17:46",
+    "kindTitle": "[정정]반기보고서(일반법인)(2026.06)",
+    "dartCorrectionSha256": "cc017dcbbcfa84849fdc9ba0abbb36223417f6a01885695ab0c213b95cf4bdee"
+  },
+  {
+    "company": "hold",
+    "stockCode": "001630",
+    "dartReceipt": "20261012000414",
+    "kindReceipt": "20261012000638",
+    "publishedOn": "2026-10-12",
+    "kindUrl": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm",
+    "kindSha256": "ae9a583e80d25c0c368f83de09cf64119ba8d00dfedc372318bad52912542baa",
+    "kindPublishedAt": "16:54",
+    "kindTitle": "[정정]반기보고서(일반법인)(2026.06)",
+    "dartCorrectionSha256": "00ae22d27497d2e44d15baea4273eccbb41f7fc795c143e1aa555c5a71ac234d"
+  }
+]

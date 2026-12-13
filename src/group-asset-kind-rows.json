@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "editions": [
+    {
+      "dartReceipt": "20260515002659",
+      "kindReceipt": "20260515002893",
+      "periodEnd": "2026-03-31",
+      "companyId": "ckd",
+      "publishedOn": "2026-05-15",
+      "publishedAt": "16:49",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#toc_19:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C831%2C801%2C116%2C098",
+          "sha256": "fadc9a886c9f00bf864a8b35191fb3de86e3b9e765d11259c4e157d7bf361e34",
+          "xpath": "/html/body/table[124]/tbody/tr[26]",
+          "excerpt": "자산총계 | 제 14 기 1분기말 | 1,831,801,116,098원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#toc_21:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C820%2C322%2C511%2C582",
+          "sha256": "fadc9a886c9f00bf864a8b35191fb3de86e3b9e765d11259c4e157d7bf361e34",
+          "xpath": "/html/body/table[776]/tbody/tr[28]",
+          "excerpt": "자산총계 | 제 14 기 1분기말 | 1,820,322,511,582원"
+        }
+      }
+    },
+    {
+      "dartReceipt": "20260515002752",
+      "kindReceipt": "20260515003023",
+      "periodEnd": "2026-03-31",
+      "companyId": "hold",
+      "publishedOn": "2026-05-15",
+      "publishedAt": "17:00",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#toc_19:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C678%2C938%2C506%2C638",
+          "sha256": "578a079cd1f83c4b569fb7e54deed2dedd635f4e3a8111af93577f3d012debf7",
+          "xpath": "/html/body/table[322]/tbody/tr[23]",
+          "excerpt": "자산총계 | 제 72 기 1분기말 | 1,678,938,506,638원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#toc_21:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,468%2C085%2C422%2C012",
+          "sha256": "578a079cd1f83c4b569fb7e54deed2dedd635f4e3a8111af93577f3d012debf7",
+          "xpath": "/html/body/table[406]/tbody/tr[19]",
+          "excerpt": "자산총계 | 제 72 기 1분기말 | 468,085,422,012원"
+        }
+      }
+    },
+    {
+      "dartReceipt": "20260515001275",
+      "kindReceipt": "20260515001425",
+      "periodEnd": "2026-03-31",
+      "companyId": "kb",
+      "publishedOn": "2026-05-15",
+      "publishedAt": "15:18",
+      "sources": {
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/05/15/001425/20260515003110/11013.htm#toc_21:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,339%2C067%2C019%2C246",
+          "sha256": "df91d4efa40af4f07e087c7f5883b7e9fc6aae85f2755bab00f52eee22a8b4a6",
+          "xpath": "/html/body/table[110]/tbody/tr[20]",
+          "excerpt": "자산총계 | 제 40 기 1분기말 | 339,067,019,246원"
+        },
+        "noConsolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/05/15/001425/20260515003110/11013.htm#toc_19:~:text=2.%20%EC%97%B0%EA%B2%B0%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C-,%ED%95%B4%EB%8B%B9%EC%82%AC%ED%95%AD%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+          "sha256": "df91d4efa40af4f07e087c7f5883b7e9fc6aae85f2755bab00f52eee22a8b4a6",
+          "xpath": "/html/body/p[348]",
+          "excerpt": "2. 연결재무제표 | 해당사항 없습니다."
+        }
+      }
+    },
+    {
+      "dartReceipt": "20260814003547",
+      "kindReceipt": "20260814002962",
+      "periodEnd": "2026-06-30",
+      "companyId": "ckd",
+      "publishedOn": "2026-08-14",
+      "publishedAt": "16:43",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#toc_19:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C866%2C182%2C332%2C736",
+          "sha256": "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8",
+          "xpath": "/html/body/table[125]/tbody/tr[26]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,866,182,332,736원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#toc_21:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C852%2C707%2C803%2C304",
+          "sha256": "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8",
+          "xpath": "/html/body/table[760]/tbody/tr[28]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,852,707,803,304원"
+        }
+      }
+    },
+    {
+      "dartReceipt": "20260814003989",
+      "kindReceipt": "20260814003437",
+      "periodEnd": "2026-06-30",
+      "companyId": "hold",
+      "publishedOn": "2026-08-14",
+      "publishedAt": "17:16",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#toc_19:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C748%2C595%2C626%2C179",
+          "sha256": "6d2e533cd9023c6f788cd8e17d8ce35182dfeda8965736e343c9c0451a112edd",
+          "xpath": "/html/body/table[323]/tbody/tr[24]",
+          "excerpt": "자산총계 | 제 72 기 반기말 | 1,748,595,626,179원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#toc_21:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,472%2C460%2C974%2C485",
+          "sha256": "6d2e533cd9023c6f788cd8e17d8ce35182dfeda8965736e343c9c0451a112edd",
+          "xpath": "/html/body/table[964]/tbody/tr[19]",
+          "excerpt": "자산총계 | 제 72 기 반기말 | 472,460,974,485원"
+        }
+      }
+    },
+    {
+      "dartReceipt": "20260814003323",
+      "kindReceipt": "20260814002750",
+      "periodEnd": "2026-06-30",
+      "companyId": "kb",
+      "publishedOn": "2026-08-14",
+      "publishedAt": "16:30",
+      "sources": {
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm#toc_21:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,367%2C568%2C218%2C131",
+          "sha256": "befa333570c13e236cc558aae75d900c7e79a55e383539842ef9bd106860cfb9",
+          "xpath": "/html/body/table[109]/tbody/tr[20]",
+          "excerpt": "자산총계 | 제 40 기 반기말 | 367,568,218,131원"
+        },
+        "noConsolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm#toc_19:~:text=2.%20%EC%97%B0%EA%B2%B0%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C-,%ED%95%B4%EB%8B%B9%EC%82%AC%ED%95%AD%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+          "sha256": "befa333570c13e236cc558aae75d900c7e79a55e383539842ef9bd106860cfb9",
+          "xpath": "/html/body/p[333]",
+          "excerpt": "2. 연결재무제표 | 해당사항 없습니다."
+        }
+      }
+    },
+    {
+      "dartReceipt": "20261022000303",
+      "kindReceipt": "20261022000386",
+      "periodEnd": "2026-06-30",
+      "companyId": "ckd",
+      "publishedOn": "2026-10-22",
+      "publishedAt": "15:41",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#toc_20:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C866%2C182%2C332%2C736",
+          "sha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
+          "xpath": "/html/body/table[154]/tbody/tr[26]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,866,182,332,736원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#toc_22:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C852%2C707%2C803%2C304",
+          "sha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
+          "xpath": "/html/body/table[789]/tbody/tr[28]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,852,707,803,304원"
+        }
+      }
+    },
+    {
+      "dartReceipt": "20261022000477",
+      "kindReceipt": "20261022000682",
+      "periodEnd": "2026-06-30",
+      "companyId": "ckd",
+      "publishedOn": "2026-10-22",
+      "publishedAt": "17:26",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#toc_20:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C866%2C182%2C332%2C736",
+          "sha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
+          "xpath": "/html/body/table[154]/tbody/tr[26]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,866,182,332,736원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#toc_22:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C852%2C707%2C803%2C304",
+          "sha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
+          "xpath": "/html/body/table[789]/tbody/tr[28]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,852,707,803,304원"
+        }
+      }
+    },
+    {
+      "dartReceipt": "20261022000500",
+      "kindReceipt": "20261022000721",
+      "periodEnd": "2026-06-30",
+      "companyId": "ckd",
+      "publishedOn": "2026-10-22",
+      "publishedAt": "17:46",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#toc_20:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C866%2C182%2C332%2C736",
+          "sha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
+          "xpath": "/html/body/table[154]/tbody/tr[26]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,866,182,332,736원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#toc_22:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C852%2C707%2C803%2C304",
+          "sha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
+          "xpath": "/html/body/table[789]/tbody/tr[28]",
+          "excerpt": "자산총계 | 제 14 기 반기말 | 1,852,707,803,304원"
+        }
+      }
+    },
+    {
+      "dartReceipt": "20261012000414",
+      "kindReceipt": "20261012000638",
+      "periodEnd": "2026-06-30",
+      "companyId": "hold",
+      "publishedOn": "2026-10-12",
+      "publishedAt": "16:54",
+      "sources": {
+        "consolidated": {
+          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#toc_20:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C748%2C595%2C626%2C179",
+          "sha256": "ae9a583e80d25c0c368f83de09cf64119ba8d00dfedc372318bad52912542baa",
+          "xpath": "/html/body/table[352]/tbody/tr[24]",
+          "excerpt": "자산총계 | 제 72 기 반기말 | 1,748,595,626,179원"
+        },
+        "separate": {
+          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#toc_22:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,472%2C460%2C974%2C485",
+          "sha256": "ae9a583e80d25c0c368f83de09cf64119ba8d00dfedc372318bad52912542baa",
+          "xpath": "/html/body/table[993]/tbody/tr[19]",
+          "excerpt": "자산총계 | 제 72 기 반기말 | 472,460,974,485원"
+        }
+      }
+    }
+  ]
+}

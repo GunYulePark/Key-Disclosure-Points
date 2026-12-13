@@ -68,6 +68,11 @@ test("interim assets use the requested published edition and require a same-day 
   assert.deepEqual(exact.map(row => row.text.split("원")[0]),["1,852,707,803,304","1,866,182,332,736"]);
   assert.ok(exact.every(row => row.source?.url.includes(`rcpNo=${receipts[1]}`)));
   assert.deepEqual(decide(`2026-10-22 기준 접수 ${receipts[1]} 별도·연결 자산총계`).details,exact);
+  const kind = decide("2026-10-22 기준 KIND 접수 20261022000682 별도·연결 자산총계").details;
+  assert.deepEqual(kind.map(row => row.text.split("원")[0]),exact.map(row => row.text.split("원")[0]));
+  assert.ok(kind.every(row => row.text.includes("17:26") && row.source?.url.includes("/000682/") && !row.alternative));
+  const kindChoices = decide(`2026-10-22 기준 ${prompt} KIND`).receiptChoices;
+  assert.deepEqual(kindChoices.map(({publishedAt}) => publishedAt),["15:41","17:26","17:46"]);
   const transaction = decide("2025-06-12 기준 종근당 2025년 시흥 배곧 연구부지 유형자산 취득의 자산총액과 2024년 말 연결 재무 기준, 자산총액 대비 비율을 알려줘.");
   assert.ok(transaction.details.some(row => row.text.includes("1,458,764,796,383원") && row.source?.url.includes("20250612800223")));
 });

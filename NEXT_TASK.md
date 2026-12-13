@@ -14,7 +14,7 @@
 4. 경보제약 공시의 송달일과 병원협회 안내의 항소심 집행정지 인용일, 약사회 안내의 본안 사건번호를 확인했다. 동시 제출된 두 3분기보고서의 심급 기재가 다른 이유와 실제 본안 결과는 공식 원문이 확보되면 갱신한다.
 5. 2024년 종근당 사업보고서의 연결 손익·연결과 별도 자본변동표, 정정신고 범위와 연결·별도 주석 8개 항목을 대조했다. 다른 주석의 값은 해당 절·기간과 원문에서 검증한 뒤 추가한다. 경보제약 당기순이익 차이의 구체적 조정 사유는 공식 근거가 확보되면 검토한다.
 6. 세 회사의 3월 26일 정기주총 안건표와 정관 변경 가결 행을 확인했다. 회사의 실제 보유·처분계획 승인이나 이후 이행을 뒷받침할 별도 공식 원문이 확보되면 갱신한다. [승인 근거 대조](#세-회사-자기주식-계획-승인-근거)
-7. 세 회사의 자산 2조원 검토에 2026년 1분기·반기와 반기 정정 DART 원문을 연결했다. 다음에는 같은 기간의 KIND 접수·원문 행을 대조한다. 2026년 말 실제 결산과 승인 결과는 공식 공시가 나오는 시점에 갱신한다. [분기·정정 검증](#세-회사-자산총계의-분기와-정정-판본)
+7. 세 회사의 자산 2조원 검토에 분기·반기와 반기 정정의 DART·KIND 원문을 연결했다. 2025년 결산·2026년 3분기의 대응 KIND 원문과 보고기간별 검색을 이어서 검증한다. 2026년 말 실제 결산과 승인 결과는 공식 공시가 나오는 시점에 갱신한다. [분기·정정 검증](#세-회사-자산총계의-분기와-정정-판본)
 
 ## 로컬 재현 순서
 
@@ -54,9 +54,13 @@ node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/treasury
 
 [자산 2조원 준비](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-assets)의 회사별 표에서 2025년 결산과 2026년 1분기·반기·3분기의 별도·연결 원문을 확인한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2026-10-22 기준 종근당 2026년 반기 별도·연결 자산총계 정정본`을 입력한다. 세 접수가 나오고, `20261022000477`을 고르면 그 판본의 두 공식 원문이 열린다. 조회일을 10월 21일로 바꾸면 해당 접수의 값은 미확인이다. [DART 지정 판본](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000477)
 
+질문 마지막에 `KIND`를 넣으면 접수 시각과 함께 세 KIND 판본을 고를 수 있다. 17:26 접수 `20261022000682`의 원문을 대조한 뒤 같은 화면의 **DART 대응 정정 검토** 링크를 누르면 기존 정정 검토 `20261022000477`을 같은 조회일로 연다. [KIND 지정 판본](https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#toc_22)
+
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 scripts/group_asset_evidence.py --cache .local/group-assets/official --output .local/group-assets/verified.json --refresh
+.\.venv\Scripts\python.exe -X utf8 scripts/group_asset_evidence.py --cache .local/group-assets/dart --output .local/group-assets/verified.json --refresh
+.\.venv\Scripts\python.exe -X utf8 scripts/group_asset_kind_evidence.py --output .local/group-assets/kind-verified.json --refresh
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/group-assets/frozen.json 4188 .local/acceptance-2026-12-13-pm/group-assets/baseline.json
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/asset-kind/frozen.json 4188 .local/acceptance-2026-12-13-pm/asset-kind/baseline.json
 ```
 
 ### 세 회사 공시 담당자의 인수 검증
