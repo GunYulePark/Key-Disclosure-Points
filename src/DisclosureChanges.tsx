@@ -6,6 +6,8 @@ import CorrectionConflictReview from "./CorrectionConflictReview";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import CkdAssetReview from "./CkdAssetReview";
+import {assetReviewLocation} from "./ckd-asset-review";
+import electronicGuide from "./electronic-agm-guide.json";
 import AgmVoteReview from "./AgmVoteReview";
 import CompensationReview from "./CompensationReview";
 import KyongboAnnualAuditCase, {annualAuditCheckedThrough, completeAnnualAuditDate} from "./KyongboAnnualAuditCase";
@@ -182,6 +184,9 @@ export default function DisclosureChanges() {
   const companyReview = hash === "#changes-treasury-three";
   const revisionLocation = __KDP_CENTRAL_PREVIEW__ ? revisionReviewLocation(hash) : undefined;
   const selected = disclosureChanges.find(change => route === `#changes-${change.id}`) ?? disclosureChanges[0];
+  const assetView = selected.id === "assets";
+  const assetScope = assetView ? assetReviewLocation(query) : null;
+  const notices = selected.notices?.filter(notice => !assetView || Boolean(assetScope && notice.date <= assetScope.asOf));
   const annualAudit = selected.id === "kb-annual-audit";
   const annualAuditAsOf = annualAudit ? annualAuditCutoff(
     route === hash ? undefined : hash.slice(route.length + 1), annualAuditCheckedThrough) : null;
@@ -255,10 +260,10 @@ export default function DisclosureChanges() {
         </ol> : <p role="status">조회 기준일까지 이 사례에서 확인한 공시 원문은 미확인입니다.</p>)}
       </section>}
 
-      {selected.notices && <section className="change-notice-section" aria-labelledby="change-notice-title">
+      {!!notices?.length && <section className="change-notice-section" aria-labelledby="change-notice-title">
         <h3 id="change-notice-title">기관 안내와 시행</h3>
         <ol className="change-notices">
-          {selected.notices.map(notice => <li key={notice.date}>
+          {notices.map(notice => <li key={notice.date}>
             <time dateTime={notice.date}>{notice.date.replaceAll("-", ".")}</time>
             <h4>{notice.title}</h4>
             <p>{notice.detail}</p>
@@ -267,7 +272,7 @@ export default function DisclosureChanges() {
         </ol>
       </section>}
 
-      {annualAudit ? <>
+      {assetView ? <CkdAssetReview scope={assetScope}/> : annualAudit ? <>
         <KyongboAnnualAuditCase asOf={annualAuditAsOf}/>
         {showCompleteAudit && <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>}
       </> : !comparisonVisible ? caseAsOf && timeline?.length && selected.comparisonPendingText
@@ -292,7 +297,6 @@ export default function DisclosureChanges() {
         </a></p>
       </>}
 
-      {selected.id === "assets" && <CkdAssetReview/>}
       {selected.id === "kb-suspension" && <p className="change-asset-note">
         <a href="#changes-kb-appeal-notices?asOf=2026-10-12">집행정지 결정일과 보험급여 기관 안내 대조</a>
       </p>}
@@ -316,7 +320,8 @@ export default function DisclosureChanges() {
         <KyongboFilingPairs event={selected.kyongboEvent} through={snapshot.asOf}/>
       </section>}
 
-      {selected.tasks && <section className="change-task-section" aria-labelledby="change-task-title">
+      {selected.tasks && (!assetView || assetScope && assetScope.asOf >= electronicGuide.announcedOn) &&
+        <section className="change-task-section" aria-labelledby="change-task-title">
         <h3 id="change-task-title">2조원 도달 시 준비사항</h3>
         <ul className="change-tasks">
           {selected.tasks.map(task => <li key={task.title}>
@@ -332,7 +337,7 @@ export default function DisclosureChanges() {
           receipts={timeline.flatMap(entry => entry.evidence.flatMap(source => source.receipt ?? []))}/>
       </Suspense>}
 
-      {(comparisonVisible || !timeline) && <footer className="change-follow-up">
+      {(comparisonVisible || !timeline) && (!assetView || assetScope) && <footer className="change-follow-up">
         <div><h3>담당자 확인</h3><p>{selected.followUp}</p></div>
         {__KDP_CENTRAL_PREVIEW__ && selected.reviewReceipt && <a href={revisionReviewHref({receipt: selected.reviewReceipt})}>
           이 정정 접수 검토<ArrowRight size={16} aria-hidden="true" />

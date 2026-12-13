@@ -10,14 +10,14 @@ import {publicEventRowForReceipt} from "../src/public-event-query.mjs";
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {annualAuditCutoff, compareAnnualAmounts} from "../src/filing-financial-comparison"; export {default as KyongboAnnualAuditCase} from "../src/KyongboAnnualAuditCase"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {assetReviewHref, assetReviewLocation, ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {annualAuditCutoff, compareAnnualAmounts} from "../src/filing-financial-comparison"; export {default as KyongboAnnualAuditCase} from "../src/KyongboAnnualAuditCase"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
 });
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
   buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody,
-  ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, annualAuditCutoff, compareAnnualAmounts,
+  assetReviewHref, assetReviewLocation, ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, annualAuditCutoff, compareAnnualAmounts,
   KyongboAnnualAuditCase, attachmentRecords} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
@@ -813,6 +813,17 @@ test("the annual asset fact uses the separate balance sheet and electronic-meeti
   assert.ok(!december.some(item => item.id.startsWith("merger-")));
   const effective = searchDisclosureLibrary("2027-01-01" + scope);
   assert.ok(effective.some(item => item.id === "electronic-meeting-act" && !item.upcoming));
+});
+
+test("the asset review URL can reopen a company and cutoff without silently substituting another scope", () => {
+  const scope = {company:"hold",asOf:"2026-03-25"};
+  const href = assetReviewHref(scope);
+  assert.equal(href,"#changes-assets?company=hold&asOf=2026-03-25");
+  assert.deepEqual(assetReviewLocation(href.split("?")[1]),scope);
+  assert.deepEqual(assetReviewLocation("company=kb&asOf=2026-12-13"),{company:"kb",asOf:"2026-12-13"});
+  assert.equal(assetReviewLocation("company=hold&company=kb&asOf=2026-03-25"),null);
+  assert.equal(assetReviewLocation("company=hold&asOf=2026-02-29"),null);
+  assert.equal(assetReviewLocation("company=toolgen&asOf=2026-03-25"),null);
 });
 
 test("merger law follows the resolution date and final forms must have been published by the knowledge cutoff", () => {

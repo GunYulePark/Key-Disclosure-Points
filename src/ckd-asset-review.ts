@@ -1,5 +1,23 @@
-import {groupAssetCheckedThrough, groupAssetEvidence} from "./group-assets";
+import {groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence} from "./group-assets";
 import {electronicAgmGuideAnnouncement, electronicAgmGuideSource} from "./electronic-agm-query.mjs";
+import type {ChatCompany} from "./disclosure-library";
+
+export const assetReviewPath = "#changes-assets";
+export type AssetReviewScope = {company:ChatCompany; asOf:string};
+
+export function assetReviewHref({company,asOf}:AssetReviewScope) {
+  return `${assetReviewPath}?${new URLSearchParams({company,asOf})}`;
+}
+
+export function assetReviewLocation(query?:string): AssetReviewScope | null {
+  const params = new URLSearchParams(query);
+  const company = params.get("company") ?? "ckd";
+  const asOf = params.get("asOf") ?? groupAssetCheckedThrough;
+  const day = new Date(asOf);
+  if (!Object.hasOwn(groupAssetCompanies,company) || params.getAll("company").length > 1 || params.getAll("asOf").length > 1 ||
+      !/^20\d{2}-\d{2}-\d{2}$/u.test(asOf) || !Number.isFinite(day.getTime()) || day.toISOString().slice(0,10) !== asOf) return null;
+  return {company:company as ChatCompany,asOf};
+}
 
 export const electronicMeetingThresholdWon = 2_000_000_000_000n;
 export function assetGapToElectronicMeetingThreshold(valueWon: bigint) {

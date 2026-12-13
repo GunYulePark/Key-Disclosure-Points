@@ -1,11 +1,16 @@
 import {useState} from "react";
 import KrxMarketThresholdReview from "./KrxMarketThresholdReview";
-import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeetingScenario} from "./ckd-asset-review";
+import {assetGapToElectronicMeetingThreshold, assetReviewHref, assetReviewPath, ckdAssetReview, ckdElectronicMeetingScenario,
+  type AssetReviewScope} from "./ckd-asset-review";
 import {groupAssetCheckedThrough,groupAssetCompanies,groupAssetEvidence,groupAssetPeriods,groupAssetReport,kindAssetApproval} from "./group-assets";
 import {boardSeatScenario, governanceFiling, governanceFilingDetails, governanceFilingPublishedOn} from "./governance-preparation";
 import {meetingNoticePriorDetails, meetingNoticeRequirements, priorMeetingNotice} from "./agm-meeting-notice";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
+import {revisionReviewHref} from "./revision-review";
+import electronicGuide from "./electronic-agm-guide.json";
+
+declare const __KDP_CENTRAL_PREVIEW__: boolean;
 
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
 
@@ -23,11 +28,12 @@ function AssetEvidence({source,label,alternate}: {source: ChatSource; label: str
 
 export function GroupAssetThresholdTable({asOf, company, onSelect}:
   {asOf: string; company: ChatCompany; onSelect: (company: ChatCompany) => void}) {
+  const guidanceAvailable = asOf >= electronicGuide.announcedOn;
   return <div className="change-conflict-table change-asset-table" role="region"
     aria-label="세 회사 전자주총 기준에 사용하는 별도 자산 비교" tabIndex={0}>
     <table>
       <thead><tr><th scope="col">제출회사</th><th scope="col">2025년 말 별도 자산</th>
-        <th scope="col">전자주총 기준 2조원까지</th><th scope="col">2026년 3분기 말 별도 자산</th></tr></thead>
+        <th scope="col">전자주총 기준 대조</th><th scope="col">2026년 3분기 말 별도 자산</th></tr></thead>
       <tbody>{(Object.keys(groupAssetCompanies) as ChatCompany[]).map(id => {
         const {annual, quarter, approval} = groupAssetEvidence(id, asOf);
         const gap = annual && approval ? assetGapToElectronicMeetingThreshold(annual.separate.valueWon) : undefined;
@@ -41,7 +47,8 @@ export function GroupAssetThresholdTable({asOf, company, onSelect}:
               {approval && <a href={approval.evidence.url} target="_blank" rel="noreferrer">{approval.date} 승인 행</a>}
             </div>
           </> : "미확인"}</td>
-          <td>{gap === undefined ? "결산 승인 미확인" : gap > 0n ? won(gap) : "2조원 기준 충족"}</td>
+          <td>{!guidanceAvailable ? "법무부의 별도 산정 기준 미확인" : gap === undefined ? "결산 승인 미확인" :
+            gap > 0n ? `2조원까지 ${won(gap)}` : "2조원 기준 충족"}</td>
           <td>{quarter ? <>
             {won(quarter.separate.valueWon)}
             <div className="change-conflict-links"><a href={quarter.separate.source.url} target="_blank" rel="noreferrer">DART 분기 원문</a></div>
@@ -64,7 +71,7 @@ function MeetingScenario({asOf}: {asOf: string}) {
     "invalid-approval": "2026년 말 결산 이후의 승인 정기주총일을 확인하세요.",
     "after-approval": `${approvedOn} 승인 정기주총 이후 첫 임시 또는 정기주총부터 전자주총을 준비합니다.`,
   };
-  if (asOf < "2026-11-25") return null;
+  if (asOf < electronicGuide.announcedOn) return null;
   return <details className="change-asset-scenario">
     <summary>2026년 결산에서 처음 2조원에 도달하는 경우</summary>
     <div className="change-review-fields">
@@ -143,9 +150,13 @@ function GovernancePreparationReview({company, asOf}: {company: ChatCompany; asO
   </section>;
 }
 
-export default function CkdAssetReview() {
-  const [company, setCompany] = useState<ChatCompany>("ckd");
-  const [asOf, setAsOf] = useState(groupAssetCheckedThrough);
+export default function CkdAssetReview({scope}: {scope:AssetReviewScope|null}) {
+  if (!scope) return <section className="change-conflict" aria-label="자산 검토 조회 조건">
+    <p role="status">조회 회사나 기준일이 올바르지 않습니다.</p><a href={assetReviewPath}>최근 확인 범위 보기</a>
+  </section>;
+  const {company,asOf} = scope;
+  const setCompany = (next:ChatCompany) => { window.location.hash = assetReviewHref({company:next,asOf}); };
+  const setAsOf = (next:string) => { window.location.hash = assetReviewHref({company,asOf:next || groupAssetCheckedThrough}); };
   const {approval} = groupAssetEvidence(company,asOf);
   const rows = groupAssetPeriods.map(row => ({...row,report:groupAssetReport(company,asOf,row.periodEnd)}));
   return <section className="change-conflict" aria-labelledby="ckd-asset-review-title">
@@ -157,18 +168,21 @@ export default function CkdAssetReview() {
       <label>제출회사<select value={company} onChange={event => setCompany(event.target.value as ChatCompany)}>
         {Object.entries(groupAssetCompanies).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select></label>
-      <label>공시 조회 기준일<input type="date" value={asOf} max={groupAssetCheckedThrough} onChange={event => setAsOf(event.target.value)}/></label>
+      <label>공시 조회 기준일<input type="date" value={asOf} onChange={event => setAsOf(event.target.value)}/></label>
     </div>
+    {asOf > groupAssetCheckedThrough && <p className="change-asset-note">회사 자산 자료는 {groupAssetCheckedThrough}까지 확인했습니다.</p>}
     <GroupAssetThresholdTable asOf={asOf} company={company} onSelect={setCompany}/>
     <h4 className="change-asset-detail-title">{groupAssetCompanies[company]} 별도·연결 원문 대조</h4>
     <div className="change-conflict-table change-asset-table" role="region" aria-label="결산과 분기의 별도 및 연결 자산총액" tabIndex={0}>
       <table><thead><tr><th scope="col">보고기간</th><th scope="col">별도·개별 자산총계</th><th scope="col">연결 자산총계</th><th scope="col">결산 승인과 활용</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.periodEnd}>
           <th scope="row">{row.name}<small>{row.periodEnd}</small>
-            {row.report && <small>DART {row.report.separate.edition === "amended" && "정정 "}{row.report.separate.receipt}</small>}</th>
+            {row.report && <small>DART {row.report.separate.edition === "amended" && "정정 "}{row.report.separate.receipt}</small>}
+            {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && row.report?.separate.edition === "amended" &&
+              <small><a href={revisionReviewHref({company,asOf,receipt:row.report.separate.receipt})}>이 정정 접수 검토</a></small>}</th>
           <td>{row.report ? <>
             <strong>{won(row.report.separate.valueWon)}</strong>
-            {row.annual && approval && <small>{assetGapToElectronicMeetingThreshold(row.report.separate.valueWon) > 0n
+            {row.annual && approval && asOf >= electronicGuide.announcedOn && <small>{assetGapToElectronicMeetingThreshold(row.report.separate.valueWon) > 0n
               ? `2조원까지 ${won(assetGapToElectronicMeetingThreshold(row.report.separate.valueWon))}` : "2조원 기준 충족"}</small>}
             <AssetEvidence source={row.report.separate.source} label={row.name + " 별도 자산총계"} alternate={row.report.kindSource("separate")}/>
           </> : "미확인"}</td>

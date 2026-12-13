@@ -11,7 +11,8 @@ import { DividendVersionTable } from "./DividendVersionTable";
 import { TreasuryCompanyTable } from "./TreasuryCompanyReview";
 import KyongboFilingPairs from "./KyongboFilingPairs";
 import {collectedRevisionQuery, revisionReviewHref} from "./revision-review";
-import {assetStatementAmendment,type AssetEditionComparison} from "./group-assets";
+import {assetStatementAmendment,groupAssetCheckedThrough,type AssetEditionComparison} from "./group-assets";
+import {assetReviewHref} from "./ckd-asset-review";
 import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -448,6 +449,9 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const assetAmendment = scope.assetStatement && requestedRevision && decision?.details.some(detail => detail.source)
     ? assetStatementAmendment(requestedRevision) : undefined;
   const revisionReceipt = assetAmendment?.dartReceipt ?? requestedRevision;
+  const assetGuideHref = !dateError && !scope.externalCompanies.length && !scope.receipts.length && scope.companies.length === 1 &&
+    (scope.electronicAgm && scope.electronicAgm.actual || scope.assetStatement) && decision?.details.some(detail => detail.source?.xpath)
+    ? assetReviewHref({company:scope.companies[0],asOf:dated ? cutoff.date : groupAssetCheckedThrough}) : undefined;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));
   const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : decision?.title ?? (first
@@ -494,6 +498,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected[0] &&
         <CorrectionComparisonTable filing={selected[0]} showLater={asksForLaterCorrectionEvidence(scope.cutoff.text)}/>}
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
+      {assetGuideHref && <p className="chat-note"><a href={assetGuideHref}>같은 회사·조회일의 자산 2조원 검토 열기</a></p>}
       {PublicCaseAnswerLinks && !dateError && decision && (scope.publicEvent || scope.kyongboFunding) &&
         <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : undefined}/></Suspense>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
