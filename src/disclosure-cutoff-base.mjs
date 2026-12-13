@@ -1,3 +1,5 @@
+import {correctedDisclosureIssuerText} from './disclosure-query-base.mjs';
+
 const dateSuffix = /^\s*(?:[을를]?\s*(?:(?:판단|검토|조회|검색)\s*)?기준(?:으로|일)?|당시|시점|현재|이후\s*(?:에\s*)?(?:공개|발표|게시|제출|공시|자료)|까지\s*(?:의\s*)?(?:공개|발표|게시|제출|공시|자료))/u;
 const incompleteDateSuffix = /^\s*(?:[을를]?\s*(?:(?:판단|검토|조회|검색)\s*)?기준(?:으로|일)?|당시|시점|현재)/u;
 const datePrefix = /(?:(?:판단|검토|조회|검색)\s*기준(?:일)?|(?:^|(?<=[.!?,;\n]))\s*기준일)\s*(?:은|는|이|을|[:=])?\s*$/u;
@@ -40,7 +42,7 @@ export function disclosureCutoff(text) {
         ? text.slice(endOf(neighbor), match.index) : text.slice(endOf(match), neighbor.index)))));
   if (!matches.length) {
     const explicit = /(?:판단|검토|조회|검색)\s*기준(?:일)?\s*(?:은|는|이|을|[:=]|\d|$)|(?:^|[.!?,;\n])\s*기준일\s*[:=]/u.test(text);
-    return {state: explicit ? "invalid" : "none", text};
+    return explicit ? {state:"invalid",text} : {state:"none",text:correctedDisclosureIssuerText(text)};
   }
   if (matches.some(match => incomplete.has(match))) {
     return {state: matches.length === 1 ? "invalid" : "ambiguous", text};
@@ -57,5 +59,5 @@ export function disclosureCutoff(text) {
     const to = dateSuffix.exec(right)?.[0].length ?? 0;
     reportText = left.slice(0, from) + " " + right.slice(to);
   }
-  return {state: "dated", date: dates[0], text: reportText};
+  return {state:"dated",date:dates[0],text:correctedDisclosureIssuerText(reportText)};
 }

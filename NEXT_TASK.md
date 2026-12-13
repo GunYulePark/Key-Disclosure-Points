@@ -18,6 +18,14 @@
 
 ## 로컬 재현 순서
 
+### 회사명을 정정하거나 접수로 지정할 때
+
+[공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-12-12 기준 종근당 말고 종근당홀딩스의 2025년 결산배당 확정 주당 배당금과 배당기준일을 확인해줘.`라고 입력한다. 홀딩스 원문만 선택한다. `종근당과 종근당홀딩스` 또는 `종근당 말고 종근당홀딩스도 함께`로 비교하면 두 회사를 조회한다. 회사와 접수번호가 다르면 미확인으로 남긴다.
+
+```powershell
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/issuer-scope/frozen.json 4188 .local/acceptance-2026-12-13-pm/issuer-scope/baseline.json
+```
+
 ### 종근당 배당 사례의 공개일 경계
 
 [12월 10일 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-dividend?asOf=2026-12-10)에서 2023년 기관 안내, 정관 승인과 2025년 결산 내역을 확인한다. 다음 날 [12월 11일 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-dividend?asOf=2026-12-11)에는 결산배당 기준일, 주총 의결권 기준일, 주식 보유 조건과 주당 배당금의 전후 표가 표시된다. 그날 공시의 내부 확인일과 공개일을 구분하고, 아직 정해지지 않은 새 배당기준일과 배당액을 확인한다. [금융위·법무부 안내](https://www.fsc.go.kr/no010101/79358)

@@ -13,7 +13,7 @@ const excludedGroupAliases = [
   ['종근당건강', /종근당\s*건강|\b(?:ckd|chong\s*kun\s*dang)[\s\-–‑]*health(?:care)?\b|\bckd[\s\-–‑]*건강/iu],
   ['종근당산업', /종근당\s*산업|\b(?:ckd|chong\s*kun\s*dang)[\s\-–‑]*industry\b|\bckd[\s\-–‑]*산업/iu],
 ];
-const referenceIssuer = /툴젠|\btoolgen\b|jw\s*중외|녹십자|한미\s*약품/iu;
+const referenceIssuer = /툴젠|\btoolgen\b|jw\s*중외(?:\s*제약)?|녹십자|한미\s*약품/iu;
 export const explicitDisclosureCompany = /(?:^|[.!?\n])\s*(?:대상\s*회사|회사명)\s*[:=：]\s*["“]?(?:(?:\(주\)|주식회사)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}|\d{6}(?!\d))/iu;
 export const meetingSubjectCompany = /^\s*(?:[.,]\s*)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가)?\s+(?=(?:(?:20\d{2}\s*년|올해|작년|내년)\s*)?(?:\d{1,2}\s*월\s*\d{1,2}\s*일\s*)?(?:결산\s*)?(?:(?:정기|임시)\s*)?(?:전자\s*)?(?:주총|주주총회))/iu;
 export const genericDisclosureSubject = /^(?:올해|작년|이번|다음|당사|우리|우리회사|대상회사|상장회사|상장사|기업|유가증권|코스피|코스닥|코넥스|공시|반기|분기|연간|사업|반기보고서|분기보고서|사업보고서|자기주식|자사주|정정|최초|기존|해당|타사|다른|일반)(?:의|은|는|이|가|도)?$/u;
@@ -45,6 +45,22 @@ export function disclosureIssuerMentions(question) {
     }
   }
   return {companies, mentions, remaining};
+}
+
+export function correctedDisclosureIssuerText(text) {
+  if (!/(?:이|가)\s*아니라|말고/u.test(text)) return text;
+  const leadingText = text.trimStart().replace(/^(?:입니다[.]\s*|[,，]\s*)/u,'');
+  const first = disclosureIssuerMentions(leadingText).mentions.find(mention => mention.index === 0);
+  const outside = [...excludedGroupAliases.map(([,pattern]) => pattern), referenceIssuer]
+    .map(pattern => pattern.exec(leadingText)).find(match => match?.index === 0);
+  const nameEnd = first?.end ?? outside?.[0].length;
+  if (!nameEnd) return text;
+  const replacement = /^\s*(?:(?:이|가)\s*아니라|말고)\s*[,，]?\s+/u.exec(leadingText.slice(nameEnd));
+  if (!replacement) return text;
+  const rest = leadingText.slice(nameEnd + replacement[0].length);
+  const target = disclosureIssuerMentions(rest).mentions.find(mention => mention.index === 0);
+  if (!target || target.company === first?.company || /^\s*(?:도|역시)(?=[\s,.?!]|$)/u.test(rest.slice(target.end))) return text;
+  return rest;
 }
 
 export function excludedGroupIssuers(question, {atStart = false} = {}) {

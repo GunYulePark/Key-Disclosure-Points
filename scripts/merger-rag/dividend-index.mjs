@@ -101,7 +101,7 @@ export async function loadDividendSearch(filename = store.path) {
     }
     if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
     const summary = {fingerprint, checkedThrough: corpus.checkedThrough, asOf, scope};
-    if (!scope.issuers.length || hasOutsideCorpusIssuer(question) || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
+    if (!scope.issuers.length || hasOutsideCorpusIssuer(cutoff.text) || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
       return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};
     }
     const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf &&

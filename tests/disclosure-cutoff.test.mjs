@@ -317,6 +317,25 @@ test("excluded affiliate names cannot inherit an issuer selected in the review w
   }
 });
 
+test("an explicit issuer correction rejects sources belonging to the company that was replaced", () => {
+  const day = "2026-12-12 기준 ";
+  const compare = "2025년 결산배당 확정 주당 배당금과 배당기준일을 확인해줘";
+  const holdings = chatQuery(day + "종근당 말고 종근당홀딩스의 " + compare,"all");
+  assert.deepEqual(holdings.companies,["hold"]);
+  assert.equal(holdings.cutoff.date,"2026-12-12");
+  const affiliate = chatQuery(day + "종근당바이오가 아니라 종근당의 " + compare,"all");
+  assert.deepEqual(affiliate.companies,["ckd"]);
+  assert.deepEqual(affiliate.externalCompanies,[]);
+  const separateDate = chatQuery("조회 기준일은 2026-12-12입니다. 종근당이 아니라 종근당홀딩스의 " + compare,"all");
+  assert.deepEqual(separateDate.companies,["hold"]);
+  const both = chatQuery(day + "종근당 말고 종근당홀딩스도 함께 " + compare,"all");
+  assert.deepEqual(new Set(both.companies),new Set(["ckd","hold"]));
+  const request = day + "종근당홀딩스가 아니라 종근당의 접수 20260402000110 정기주총결과 영문 원문 보여줘";
+  const answer = reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
+  assert.match(answer.title,/미확인/u);
+  assert.ok(answer.details.every(detail => !detail.source));
+});
+
 test("KOSPI domestic December issuers change facility and English disclosure balance sheets in different months", () => {
   const lookup = question => {
     const scope = chatQuery(question, "all");
