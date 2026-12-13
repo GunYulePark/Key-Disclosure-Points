@@ -7,7 +7,7 @@ import {revisionReviewReport} from "./revision-review-report";
 import RecentFilingCandidates from "./RecentFilingCandidates";
 import {revisionConflictEvidence} from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
-import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboInstitutionForRevision,
+import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboCoverageForRevision, kyongboInstitutionForRevision,
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
@@ -179,6 +179,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
   const suspensionFollowUp = showLaterEvidence && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
   const courtStatus = showLaterEvidence ? kyongboCourtForRevision(item.receipt, asOf) : [];
   const courtNotices = showLaterEvidence ? kyongboInstitutionForRevision(item.receipt, asOf) : [];
+  const coverage = showLaterEvidence ? kyongboCoverageForRevision(item.receipt, asOf) : [];
   const fundingFollowUp = showLaterEvidence ? kyongboFundingForRevision(item.receipt,asOf) : [];
   const trading = showLaterEvidence && item.company === "kb" ? kyongboTradingForRevision(item.receipt,asOf) : [];
   const inquiry = item.evidence.changes.some(change => change.scope === "inquiry_reference");
@@ -305,6 +306,20 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
           note:{label:"원문 발췌",text:row.source.excerpt},links:[{label:"기관 안내 원문 열기",url:row.source.url}]}}/>
       </div>))}
       {courtStatus.length === 0 && <p>항소심 본안 결과는 미확인입니다.</p>}
+    </section>}
+    {coverage.length > 0 && <section className="revision-unavailable" aria-label="급여중지 해제 연장 목록의 비교">
+      <h4>급여중지 해제 연장 목록의 비교</h4>
+      <div className="change-conflict-table" role="region" aria-label="병원협회 급여 목록의 전후 값" tabIndex={0}>
+        <table><thead><tr>{coverage.map(attachment => <th key={attachment.documentId} scope="col">
+          <time dateTime={attachment.publishedOn}>{attachment.publishedOn}</time> 공개 · {attachment.count}품목
+        </th>)}</tr></thead>
+          <tbody><tr>{coverage.map(attachment => <td key={attachment.documentId}>{attachment.rows.map(row => <div key={row.key}>
+            <p>{row.text}</p>
+            <EvidenceToggle label={row.label} preview={{title:row.source.label,location:`${row.source.sheet}!${row.source.range}`,
+              note:{label:"원문 발췌",text:row.source.excerpt},links:[{label:"공식 XLSX 열기",url:row.source.url},
+                {label:"대한병원협회 게시 공지",url:attachment.noticeUrl}]}}/>
+          </div>)}</td>)}</tr></tbody></table>
+      </div>
     </section>}
     {fundingFollowUp.length > 0 && <section className="revision-unavailable" aria-label="시설투자와 정책자금 후속 근거">
       <h4>시설투자와 정책자금 후속 근거</h4>

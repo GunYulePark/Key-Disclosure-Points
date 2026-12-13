@@ -6,10 +6,10 @@ import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import funding from "./kyongbo-facility-funding.json";
 import treasuryGuide from "./treasury-procedure-sources.json";
 import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
-import {kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
+import {kyongboCoverageAttachments,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import "./dividend-search.css";
 
-type SourcePosition = {xpath?:string;page?:number;question?:number};
+type SourcePosition = {xpath?:string;page?:number;question?:number;sheet?:string;range?:string};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
   authority?: "DART" | "KIND" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA"; publishedAt?: string; normalizedParagraphSha256?: string;
@@ -71,6 +71,7 @@ const policyMissingLabel: Record<string,string> = {
   court_company:"지정 회사의 기관 안내",
   court_notice:"조회 기준일까지 지정한 기관의 안내",
   court_merits:"항소심 본안 판결과 실제 종료일",
+  coverage_requested_attachment:"조회 기준일까지 요청한 기관·시점의 급여 첨부 목록",
 };
 
 function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string) {
@@ -87,10 +88,26 @@ function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string
     passage.text === proof.quote && passage.passageSha256 === proof.passageSha256;
 }
 
+function safeCoverageAttachment(passage: PassageSource, kind: TraceKind) {
+  const attachment = kyongboCoverageAttachments.find(item => item.documentId === passage.documentId);
+  if (kind !== "event" || !attachment || passage.receipt !== undefined || attachment.url !== passage.url ||
+      attachment.publishedOn !== passage.publishedOn || attachment.sha256 !== passage.sha256 ||
+      !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
+  const [row] = passage.verifiedRows;
+  const [location] = passage.locations;
+  const prior = attachment.rows.find(item => item.key === row.field);
+  return Boolean(prior && row.url === passage.url && row.label === prior.label && passage.text === prior.source.excerpt &&
+    passage.passageSha256 === prior.passageSha256 && row.sheet === prior.source.sheet && row.range === prior.source.range &&
+    location?.sheet === row.sheet && location.range === row.range);
+}
+
 function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if (!passage || passage.publishedOn > asOf || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
   if (passage.authority === "MOJ") return safeTreasuryGuide(passage,kind,asOf);
+  if (passage.authority === "KHA" && kyongboCoverageAttachments.some(item => item.documentId === passage.documentId)) {
+    return safeCoverageAttachment(passage,kind);
+  }
   if (kind !== "dividend") {
     if (!Array.isArray(passage.verifiedRows) || !passage.verifiedRows.every(row => typeof row?.field === "string" &&
         typeof row.xpath === "string" && typeof row.url === "string" && row.url.startsWith(passage.url + "#") && row.url.includes(":~:text=") &&
@@ -140,7 +157,7 @@ function rowLinks(passage: PassageSource) {
   const sources = Array.isArray(passage.verifiedRows)
     ? passage.verifiedRows
     : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor), label: undefined}));
-  const location = passage.authority === "MOJ" ? "PDF 원문" : "원문 행";
+  const location = passage.locations[0]?.sheet ? "XLSX 원본" : passage.authority === "MOJ" ? "PDF 원문" : "원문 행";
   return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} ${location}`, url}]));
 }
 
@@ -242,8 +259,9 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               const links = rowLinks(shown);
               const authority = shown.authority ?? "DART";
               const location = shown.locations[0];
+              const attachment = kyongboCoverageAttachments.find(item => item.documentId === shown.documentId);
               const agency = authority === "MOJ" ? "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
-                shown.documentId ? kyongboInstitutionNotices.find(row => row.documentId === shown.documentId)?.publisher : undefined;
+                attachment ? "대한병원협회 첨부" : kyongboInstitutionNotices.find(row => row.documentId === shown.documentId)?.publisher;
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
               <td>{passage.company}<small>{kind === "dividend"
@@ -252,11 +270,13 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               <td><time dateTime={shown.publishedOn}>{shown.publishedOn}{shown.publishedAt && ` ${shown.publishedAt}`}</time><small>{shown.receipt ?? agency}</small>
                 {passage.revision && passage.revision !== passage.receipt && <small>대조 접수 {passage.revision}</small>}</td>
               <td><EvidenceToggle label="원문 근거 보기" preview={{
-                title: passage.title, location: authority === "MOJ" ? `PDF ${location.page}쪽 · 문답 ${location.question}` :
+                title: passage.title, location: attachment ? `${location.sheet}!${location.range}` :
+                  authority === "MOJ" ? `PDF ${location.page}쪽 · 문답 ${location.question}` :
                   agency && location?.xpath ? location.xpath : `원문 행 ${shown.locations.length}개`,
                 note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
                 verifiedKindRow: authority === "KIND" && links.size > 0,
-                links: [...links.values(), {label: agency ? `${agency} 전체` : `선택 판본의 ${authority} 원문`, url: shown.url}],
+                links: [...links.values(), attachment ? {label:"대한병원협회 게시 공지",url:attachment.noticeUrl} :
+                  {label: agency ? `${agency} 전체` : `선택 판본의 ${authority} 원문`, url: shown.url}],
               }}/></td>
             </tr>;
             })}</tbody>

@@ -1,7 +1,7 @@
 import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttachmentMenuSource, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboInstitutionForRevision,
+import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboCoverageForRevision, kyongboInstitutionForRevision,
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
@@ -161,6 +161,19 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       for (const row of notice.rows) report.push(`- ${row.text}`, ...source(row.source.label,row.source));
     }
     report.push("- 항소심 본안 결과와 실제 종료일 · 미확인", "");
+  }
+  const coverage = inquiryMode === "full" ? kyongboCoverageForRevision(item.receipt,cutoff) : [];
+  if (coverage.length) {
+    report.push("## 급여중지 해제 연장 목록의 비교", "");
+    for (const attachment of coverage) {
+      report.push(`- ${attachment.publishedOn} 공개 · ${link("대한병원협회 게시 공지", attachment.noticeUrl)}`);
+      for (const row of attachment.rows) {
+        const {url,excerpt,sheet,range,sha256} = row.source;
+        report.push(`- ${plain(row.text)}`, `- ${link(row.label, url)}`, `  - 발췌 · ${plain(excerpt)}`,
+          `  - 위치 · ${plain(`${sheet}!${range}`)}`, `  - SHA-256 · ${sha256}`);
+      }
+    }
+    report.push("");
   }
   const fundingFollowUp = inquiryMode === "full" ? kyongboFundingForRevision(item.receipt,cutoff) : [];
   if (fundingFollowUp.length) {

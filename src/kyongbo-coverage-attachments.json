@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "sheet": "급여중지 해제",
+  "removedProduct": {"name": "가스칸정", "code": "665001940"},
+  "attachments": [
+    {
+      "documentId": "kha:422011",
+      "publishedOn": "2025-07-15",
+      "listDate": "2025-07-15",
+      "count": 23,
+      "title": "250715 급여중지 해제 연장 목록_경보제약(23품목).xlsx",
+      "noticeUrl": "https://www.kha.or.kr/kha_home/notice_list.do?articleNo=45258&mode=view",
+      "url": "https://www.kha.or.kr/kha_home/notice_list.do?articleNo=45258&attachNo=422011&mode=download",
+      "sha256": "d402a10c77bbeaed0224f182c70d8af44c2c2d5bced2f3e2ee5738df557f600c",
+      "rows": [
+        {
+          "key": "coverageBeforeCount",
+          "label": "2025년 급여중지 해제 연장 목록",
+          "range": "A1:K2",
+          "text": "2025-07-15 기준 급여중지 해제 연장 목록은 23품목입니다.",
+          "excerpt": "급여중지 해제 연장 대상 목록(총 23품목)",
+          "passageSha256": "413c6b8be6ec07da08edac3aaa5dcc2dc5907b67a97c331964737a7a09a37ed8"
+        },
+        {
+          "key": "coverageBeforeProduct",
+          "label": "2025년 첨부의 가스칸정 제품코드",
+          "range": "E9:G9",
+          "text": "2025-07-15 목록에 가스칸정(제품코드 665001940)이 포함돼 있습니다.",
+          "excerpt": "665001940 | 가스칸정",
+          "passageSha256": "0638a55e72dbe3e197cdd56fce0fbe5fb97a9f46b9777764387c1c3b80a5b2c0"
+        }
+      ]
+    },
+    {
+      "documentId": "kha:426884",
+      "publishedOn": "2026-10-06",
+      "listDate": "2026-09-01",
+      "count": 22,
+      "title": "261002 급여중지 해제 추가 연장 목록_경보제약(22품목).xlsx",
+      "noticeUrl": "https://www.kha.or.kr/kha_home/notice_list.do?articleNo=47617&mode=view",
+      "url": "https://www.kha.or.kr/kha_home/notice_list.do?articleNo=47617&attachNo=426884&mode=download",
+      "sha256": "71173448e445627fa8351a63a768858478ebd127dbbd6c68d7b28ae5d266207a",
+      "rows": [
+        {
+          "key": "coverageAfter",
+          "label": "2026년 급여중지 해제 추가 연장 목록과 제외 주석",
+          "range": "A1:O2",
+          "text": "2026-10-06 공개 첨부의 표 기준일은 2026-09-01이며 대상은 22품목입니다. 첨부 주석은 가스칸정이 2026-03-01부터 급여목록표에서 삭제됐다고 설명합니다.",
+          "excerpt": "급여중지 해제 연장 대상 목록(총 22품목)\n※ 기존 23개 품목 중 1품목인 가스칸정은 급여목록표 상 급여 삭제된 약제('26.3.1.~)",
+          "passageSha256": "7690809dbd23caf58c1ec38487a87fdcca74c9b3f35d88ae68dfc69c463261d9"
+        }
+      ]
+    }
+  ]
+}

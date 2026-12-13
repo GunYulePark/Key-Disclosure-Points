@@ -210,7 +210,17 @@ test("each institution notice reopens an earlier review of the same correction",
   const checked = saveRevisionNote(storage,item,courtNotice,"confirmed","결정일 확인","2026-10-06T03:00:00Z");
   assert.match(checked.followUpKey,/notice:kha-2026-10-06:/u);
   assert.doesNotMatch(checked.followUpKey,/kpa/u);
+  assert.match(checked.followUpKey,/attachment:kha:422011:[a-f0-9]{64}\|attachment:kha:426884:[a-f0-9]{64}/u);
+  const legacyNotice = {...checked,followUpKey:checked.followUpKey.split("|attachment:")[0]};
+  assert.equal(revisionWorkState(item,courtNotice,[legacyNotice],false).followUpPending,true);
+  assert.equal(revisionWorkState(item,courtNotice,revisionNotes(storage,item.receipt),false).followUpPending,false);
   assert.equal(revisionWorkState(item,docketNotice,[checked,first],false).followUpPending,true);
+  const attachmentReport = revisionReviewReport(item,courtNotice,{stale:false});
+  assert.match(attachmentReport,/급여중지 해제 연장 목록의 비교/u);
+  assert.match(attachmentReport,/급여중지 해제\\!E9:G9/u);
+  assert.match(attachmentReport,/attachNo=426884/u);
+  assert.doesNotMatch(revisionReviewReport(item,initial,{stale:false}),/attachNo=426884|665001940/u);
+  assert.doesNotMatch(revisionReviewReport(item,courtNotice,{stale:false,inquiryMode:"direct"}),/attachNo=426884/u);
   assert.doesNotMatch(revisionReviewReport(item,courtNotice,{stale:false}),/2026누331/u);
   assert.match(revisionReviewReport(item,docketNotice,{stale:false}),/2026누331/u);
 });

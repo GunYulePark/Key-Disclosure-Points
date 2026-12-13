@@ -1,7 +1,7 @@
 import type {chatQuery} from "./disclosure-library";
 import type {DisclosureDecision} from "./disclosure-decisions";
 import {revisionConflictEvidence} from "./correction-conflict";
-import {kyongboCourtForRevision, kyongboInstitutionForRevision, latestKyongboSuspension} from "./kyongbo-suspension-status";
+import {kyongboCourtForRevision, kyongboCoverageForRevision, kyongboInstitutionForRevision, latestKyongboSuspension} from "./kyongbo-suspension-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope} from "./revision-query-base.mjs";
@@ -87,11 +87,13 @@ function followUpReviewKey(item: FilingRevision, through: string) {
   const suspension = item.company === "kb" && latestKyongboSuspension(item.receipt, through);
   const court = kyongboCourtForRevision(item.receipt, through);
   const notices = kyongboInstitutionForRevision(item.receipt,through);
+  const coverage = kyongboCoverageForRevision(item.receipt,through);
   const funding = kyongboFundingForRevision(item.receipt,through);
-  if (suspension || court.length || notices.length || funding.length) return "periodic:" + [
+  if (suspension || court.length || notices.length || coverage.length || funding.length) return "periodic:" + [
     ...(suspension ? [`${suspension.receipt}:${suspension.sha256}`] : []),
     ...court.map(row => `${row.receipt}:${row.source.sha256}`),
     ...notices.map(notice => `notice:${notice.id}:${notice.contentSha256}`),
+    ...coverage.map(attachment => `attachment:${attachment.documentId}:${attachment.sha256}`),
     ...funding.map(entry => entry.key),
   ].join("|");
   const conflicts = revisionConflictEvidence(item, through);
@@ -486,7 +488,7 @@ export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key
           string(value.outcome) && Object.hasOwn(reviewNoteLabels,value.outcome) &&
           (value.inquiryKey === undefined || value.outcome === "confirmed" && string(value.inquiryKey) && value.inquiryKey.length <= 300) &&
           (value.followUpKey === undefined ? value.outcome !== "follow_up_confirmed" : value.outcome !== "follow_up" &&
-            string(value.followUpKey) && value.followUpKey.length <= 512) &&
+            string(value.followUpKey) && value.followUpKey.length <= 768) &&
           string(value.memo) && datetime(value.savedAt)) notes.push(value as ReviewNote);
     } catch {
       continue;

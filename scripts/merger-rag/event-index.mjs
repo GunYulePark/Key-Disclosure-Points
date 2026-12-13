@@ -17,8 +17,9 @@ import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {asksForKyongboFacilityFunding,kyongboFundingFilings,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {treasuryApprovalCompanies,treasuryApprovalOutsideScope,treasuryApprovalQuestion,treasuryApprovalScope} from '../../src/treasury-approval-query.mjs';
-import {asksForKyongboInstitutions,kyongboCourtStatus,kyongboInstitutionCanCompare,kyongboInstitutionNotices,kyongboInstitutionScope,
-  kyongboPermitCountEvidence,kyongboServiceEvidence} from '../../src/kyongbo-court-query.mjs';
+import {asksForKyongboCoverage,asksForKyongboInstitutions,kyongboCourtStatus,kyongboCoverageAttachments,kyongboCoverageScope,
+  kyongboInstitutionCanCompare,kyongboInstitutionNotices,kyongboInstitutionScope,kyongboPermitCountEvidence,
+  kyongboServiceEvidence} from '../../src/kyongbo-court-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {assetPositions,assetQuery,assetSearchScope} from './asset-retrieval.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
@@ -119,6 +120,15 @@ const noticePositions = kyongboInstitutionNotices.flatMap(notice => notice.rows.
   locations:[{xpath:source.xpath}],verifiedRows:[{field:key,label,url:source.url,xpath:source.xpath,excerpt:source.excerpt}],
 })));
 
+const coveragePositions = kyongboCoverageAttachments.flatMap(attachment => attachment.rows.map(({key,label,source,passageSha256}) => {
+  const {sheet,range,url,sha256,excerpt} = source;
+  return {id:`${attachment.documentId}:${key}`,documentId:attachment.documentId,authority:'KHA',
+    company:'대한병원협회',subject:disclosureCompanyNames.kb,subjectStockCode:disclosureStockCodes.kb,
+    publishedOn:attachment.publishedOn,periodEnd:null,title:attachment.title,report:label,field:key,filingRole:'coverage_attachment',
+    url,sha256,passageSha256,retrievalContext:`대한병원협회 · 경보제약 · ${label} · 표 기준 ${attachment.listDate} · ${attachment.publishedOn} 공개`,
+    locations:[{sheet,range}],verifiedRows:[{field:key,label,url,sheet,range,excerpt}]};
+}));
+
 const courtFilingPositions = [
   {field:'service',issuer:'kb',receipt:kyongboServiceEvidence.receipt,label:'법원 결정문 송달',source:kyongboServiceEvidence},
   {field:'permitCount',issuer:'kb',receipt:kyongboServiceEvidence.receipt,label:'영업정지금액 산정 품목',source:kyongboPermitCountEvidence},
@@ -155,7 +165,7 @@ function indexCorpus() {
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }));
   return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions,...meetingPositions,
-    ...assetPositions,...noticePositions,...courtFilingPositions]};
+    ...assetPositions,...noticePositions,...courtFilingPositions,...coveragePositions]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -281,6 +291,12 @@ function searchAssetStatements(query,summary,corpus,forQuery,diagnostics) {
 function searchKyongboNotices(query,summary,corpus,forQuery,diagnostics) {
   if (query.externalIssuer) return {...summary,state:'out_of_scope'};
   const {text,companies,asOf} = query;
+  if (asksForKyongboCoverage(text)) {
+    const {rows,unavailable} = kyongboCoverageScope(text,companies,asOf);
+    const fields = new Set(rows.map(row => row.key));
+    const eligible = corpus.chunks.filter(row => row.filingRole === 'coverage_attachment' && fields.has(row.field));
+    return rankSelectedPassages(query,summary,eligible,unavailable ? [unavailable] : [],forQuery,diagnostics,shortOriginal);
+  }
   const selection = kyongboInstitutionScope(text,companies,asOf,kyongboInstitutionCanCompare(text));
   const ids = new Set(selection.notices.map(notice => notice.documentId));
   const fields = new Set([selection.service && 'service',selection.permit && 'permitCount',
@@ -382,8 +398,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     assetTexts[authority] = verified.passages;
   }
   const courtTexts = await readSnapshot(court);
-  if (courtTexts?.schemaVersion !== 1 || !courtTexts.notices || !courtTexts.filings ||
-      Object.keys(courtTexts.notices).length !== noticePositions.length || Object.keys(courtTexts.filings).length !== courtFilingPositions.length) {
+  if (courtTexts?.schemaVersion !== 1 || !courtTexts.notices || !courtTexts.filings || !courtTexts.coverage ||
+      Object.keys(courtTexts.notices).length !== noticePositions.length || Object.keys(courtTexts.filings).length !== courtFilingPositions.length ||
+      Object.keys(courtTexts.coverage).length !== coveragePositions.length) {
     throw new Error('verified_court_notice_mismatch');
   }
   const corpus = {...referenceCorpus,chunks:referenceCorpus.chunks.map(chunk => {
@@ -392,6 +409,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (chunk.filingRole === 'asset_statement') return {...chunk,text:assetTexts[chunk.authority][`${chunk.receipt}:${chunk.field}`]};
     if (chunk.filingRole === 'court_notice') return {...chunk,text:courtTexts.notices[chunk.id]};
     if (chunk.filingRole === 'court_filing') return {...chunk,text:courtTexts.filings[chunk.field]};
+    if (chunk.filingRole === 'coverage_attachment') return {...chunk,text:courtTexts.coverage[chunk.id]};
     return chunk;
   })};
   validateEventCorpus(corpus);

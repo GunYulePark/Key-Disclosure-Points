@@ -5,6 +5,7 @@ import {performance} from 'node:perf_hooks';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import courtNotices from '../src/kyongbo-court-notices.json' with {type:'json'};
+import coverage from '../src/kyongbo-coverage-attachments.json' with {type:'json'};
 
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
@@ -28,11 +29,17 @@ function pdfPosition(value) {
     Number.isSafeInteger(value.page) && value.page > 0 && Number.isSafeInteger(value.question) && value.question > 0;
 }
 
+function sheetPosition(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 2 &&
+    typeof value.sheet === 'string' && value.sheet.trim() && typeof value.range === 'string' &&
+    /^[A-Z]{1,3}[1-9]\d*(?::[A-Z]{1,3}[1-9]\d*)?$/u.test(value.range);
+}
+
 function validTarget(tuple) {
   return Array.isArray(tuple) && tuple.length >= 2 && tuple.length <= 5 &&
     (receiptNumber.test(tuple[0]) || agencyDocument.test(tuple[0])) && typeof tuple[1] === 'string' &&
     (tuple[2] == null || typeof tuple[2] === 'string') &&
-    (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/') || pdfPosition(tuple[3])) &&
+    (tuple[3] == null || typeof tuple[3] === 'string' && tuple[3].startsWith('/html/') || pdfPosition(tuple[3]) || sheetPosition(tuple[3])) &&
     (tuple[4] == null || typeof tuple[4] === 'string' && officialRowIdentity(tuple[4]) === tuple[0]);
 }
 
@@ -54,6 +61,7 @@ function validateSuite({schemaVersion, cases}) {
           item.primary !== undefined && (typeof item.primary !== 'boolean' || answer.kind === 'revision_report' ||
             item.noCitation || !item.receipt && !item.url) ||
           item.receipt && !receiptNumber.test(item.receipt) ||
+          item.cell && (answer.kind === 'revision_report' || !item.url || !sheetPosition(item.cell)) ||
           item.xpath && (!item.receipt && !item.url || typeof item.xpath !== 'string' || !item.xpath.startsWith('/html/'))))) {
       throw new Error(`Invalid answer targets in ${id}.`);
     }
@@ -81,6 +89,8 @@ function officialRowReceipt(url) {
 function officialRowIdentity(url) {
   try {
     const source = new URL(url);
+    const attachment = coverage.attachments.find(item => item.url === source.href);
+    if (attachment) return attachment.documentId;
     if (source.origin === 'https://www.fsc.go.kr' && !source.search && !source.username && !source.password &&
         /^#:~:text=[^&]+/u.test(source.hash)) {
       const notice = /^\/no010101\/(\d+)$/u.exec(source.pathname);
@@ -113,7 +123,9 @@ function verifiedPassageRow(passage, [identity, field, role, position, expectedU
       ...row, url: row.anchor && passage.url + '#:~:text=' + encodeURIComponent(row.anchor),
     }));
   return rows.some(row => (!expectedUrl || row.url === expectedUrl) && officialRowIdentity(row.url) === identity &&
-    (pdfPosition(position) ? row.page === position.page && row.question === position.question &&
+    (sheetPosition(position) ? row.sheet === position.sheet && row.range === position.range &&
+      passage.locations.some(location => location.sheet === row.sheet && location.range === row.range)
+      : pdfPosition(position) ? row.page === position.page && row.question === position.question &&
       new URL(row.url).hash === `#page=${row.page}` && passage.locations.some(location => location.page === row.page && location.question === row.question)
       : typeof row.xpath === 'string' && (!position || row.xpath === position) && passage.locations.some(location => location.xpath === row.xpath)));
 }
@@ -230,10 +242,14 @@ function answerCase(engine, {question, asOf, answer}) {
     if (!item.noCitation && !item.receipt && !item.url) return [];
     return [details.some(detail => textMatches(detail, item) && (item.noCitation ? !sources(detail).length
       : (item.primary ? [detail.source].filter(Boolean) : sources(detail)).some(source => (!item.receipt || officialRowReceipt(source.url) === item.receipt && source.excerpt?.trim()) &&
-        (!item.url || item.url === source.url) && (!item.xpath || item.xpath === source.xpath))))];
+        (!item.url || item.url === source.url) && (!item.xpath || item.xpath === source.xpath) &&
+        (!item.cell || source.excerpt?.trim() && item.cell.sheet === source.sheet && item.cell.range === source.range))))];
   });
   const allLinks = [...details.flatMap(sources), ...(decision?.ruleSources ?? [])];
   const violations = allLinks.flatMap(source => {
+    const attachment = coverage.attachments.find(item => item.url === source.url);
+    if (attachment) return (answer.forbiddenReceipts ?? []).includes(attachment.documentId) || asOf && attachment.publishedOn > asOf
+      ? [attachment.documentId] : [];
     const receipt = officialRowReceipt(source.url) ?? new URL(source.url).searchParams.get('rcpNo');
     if (!receiptNumber.test(receipt)) return [];
     const publishedOn = `${receipt.slice(0, 4)}-${receipt.slice(4, 6)}-${receipt.slice(6, 8)}`;

@@ -1,5 +1,6 @@
 import status from './kyongbo-suspension-status.json' with {type:'json'};
 import institutional from './kyongbo-court-notices.json' with {type:'json'};
+import coverage from './kyongbo-coverage-attachments.json' with {type:'json'};
 import {reportTitlePeriods} from './disclosure-query-base.mjs';
 import {matchesRevisionPublication,revisionPublicationScope} from './revision-query-base.mjs';
 
@@ -15,8 +16,39 @@ export const kyongboInstitutionNotices = institutional.notices.map(notice => ({.
     excerpt:row.excerpt,sha256:notice.contentSha256},
 }))}));
 
+export const kyongboCoverageAttachments = coverage.attachments.map(attachment => ({...attachment,rows:attachment.rows.map(row => ({
+  ...row, source:{label:`대한병원협회 첨부 · ${coverage.sheet}!${row.range}`,url:attachment.url,excerpt:row.excerpt,
+    sha256:attachment.sha256,sheet:coverage.sheet,range:row.range},
+  alternative:{label:`대한병원협회 · ${attachment.publishedOn} 게시 공지`,url:attachment.noticeUrl},
+}))}));
+
+const namesRemovedProduct = text => /가스칸정|(?<!\d)665001940(?!\d)/u.test(text);
+const comparesCoverage = text => /23\s*(?:개\s*)?품목.{0,36}22\s*(?:개\s*)?품목|22\s*(?:개\s*)?품목.{0,36}23\s*(?:개\s*)?품목|빠진|줄어|줄었|제외|급여\s*삭제|두\s*목록/u.test(text);
+
+export function asksForKyongboCoverage(text) {
+  return /급여|보험|22\s*품목|23\s*품목/u.test(text) && (namesRemovedProduct(text) || /경보제약/u.test(text) &&
+    /첨부|별첨|엑셀|xlsx|제품\s*코드|품목\s*목록|급여\s*목록/u.test(text));
+}
+
+export function kyongboCoverageScope(text,companies,asOf) {
+  const outside = companies.some(company => company !== 'kb');
+  const otherIssuer = !/병원협회|병협/u.test(text) && /심평원|심사평가원|약사회|보건복지부|식약처|식품의약품안전처/u.test(text);
+  if (outside || otherIssuer) return {rows:[], unavailable:outside ? 'court_company' : 'coverage_requested_attachment'};
+  const compare = namesRemovedProduct(text) || comparesCoverage(text);
+  const asksBefore = /2025\s*년|23\s*(?:개\s*)?품목|기존\s*목록/u.test(text);
+  const asksAfter = /2026\s*년|22\s*(?:개\s*)?품목|추가\s*연장|급여\s*삭제/u.test(text);
+  const [before,after] = kyongboCoverageAttachments;
+  const wantsBefore = compare || asksBefore || !asksAfter && asOf < after.publishedOn;
+  const wantsAfter = compare || asksAfter || !asksBefore && asOf >= after.publishedOn;
+  const rows = [
+    ...(wantsBefore && asOf >= before.publishedOn ? compare ? before.rows : before.rows.slice(0,1) : []),
+    ...(wantsAfter && asOf >= after.publishedOn ? after.rows : []),
+  ];
+  return {rows, unavailable:!rows.length || wantsAfter && asOf < after.publishedOn ? 'coverage_requested_attachment' : undefined};
+}
+
 export function asksForKyongboInstitutions(text,receipts) {
-  return !receipts.length && (/2026누331|2025아1293/u.test(text) || /경보제약/u.test(text) &&
+  return !receipts.length && (asksForKyongboCoverage(text) || /2026누331|2025아1293/u.test(text) || /경보제약/u.test(text) &&
       /건강\s*보험|급여\s*중지|보건복지부|식약처|심사평가원|심평원|병원협회|병협|약사회|기관\s*(?:안내|공지|근거)|사건\s*번호/u.test(text) &&
       /급여|허가\s*취소|집행\s*정지|항소|소송|본안/u.test(text));
 }

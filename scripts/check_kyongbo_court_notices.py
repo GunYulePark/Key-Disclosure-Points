@@ -1,8 +1,13 @@
 """Recheck published Kyongbo notice excerpts at the registered HTML locations."""
 from argparse import ArgumentParser
+from datetime import date
 from hashlib import sha256
+from io import BytesIO
 import json
-from urllib.parse import parse_qs, urlsplit
+import re
+from urllib.parse import parse_qs, urljoin, urlsplit
+
+from openpyxl import load_workbook
 
 from check_public_citation_targets import canonical, locator_state, source_blocks
 from check_rag_parsing import local_path
@@ -21,6 +26,84 @@ NOTICE_IDS = {
     "대한병원협회": ("kha","articleNo"),
     "대한약사회": ("kpa","boardSeq"),
 }
+
+
+def verify_coverage_workbook(attachment, raw, sheet_name):
+    if sha256(raw).hexdigest() != attachment["sha256"]:
+        raise ValueError("coverage_workbook_changed")
+    workbook = load_workbook(BytesIO(raw), read_only=True, data_only=True)
+    try:
+        sheet = workbook[sheet_name]
+        if sheet.max_row > 128 or sheet.max_column > 32:
+            raise ValueError("coverage_table_dimensions_changed")
+        headers = next(sheet.iter_rows(min_row=3, max_row=3, values_only=True))
+        ordinal, code, name, company = (headers.index(title) for title in ("연번", "제품코드", "제품명", "업체명"))
+        products = {}
+        for row in sheet.iter_rows(min_row=4, values_only=True):
+            # The older workbook inserts one or more ingredient rows above the numbered product row.
+            if type(row[ordinal]) is not int:
+                continue
+            value = row[code]
+            if (row[ordinal] != len(products) + 1 or not re.fullmatch(r"[0-9]{9}", str(value)) or
+                    row[company] != "(주)경보제약" or not row[name] or str(value) in products):
+                raise ValueError("coverage_product_code_unverified")
+            products[str(value)] = row[name]
+        if len(products) != attachment["count"]:
+            raise ValueError("coverage_product_count_changed")
+        passages = {}
+        for proof in attachment["rows"]:
+            text = "\n".join(" | ".join(str(cell.value).strip() for cell in row if cell.value is not None)
+                             for row in sheet[proof["range"]])
+            if proof["excerpt"] not in text or sha256(text.encode()).hexdigest() != proof["passageSha256"]:
+                raise ValueError("coverage_cell_excerpt_changed: " + proof["key"])
+            passages[f"{attachment['documentId']}:{proof['key']}"] = text
+        day = date.fromisoformat(attachment["listDate"])
+        displayed_date = f"('{day.year % 100}.{day.month}.{day.day}. 기준)"
+        if not any(displayed_date in text for text in passages.values()):
+            raise ValueError("coverage_workbook_date_changed")
+        return products, passages
+    finally:
+        workbook.close()
+
+
+def verify_coverage_attachments(cache, refresh):
+    spec = json.loads((ROOT / "src/kyongbo-coverage-attachments.json").read_text(encoding="utf-8"))
+    if spec["schemaVersion"] != 1 or len(spec["attachments"]) != 2:
+        raise ValueError("coverage_workbook_schema_invalid")
+    passages = {}
+    products = []
+    host = PUBLISHERS["대한병원협회"]
+    for attachment in spec["attachments"]:
+        notice, download = (urlsplit(attachment[key]) for key in ("noticeUrl", "url"))
+        article, = parse_qs(notice.query).get("articleNo", [])
+        attach_id, = parse_qs(download.query).get("attachNo", [])
+        if (any(u.scheme != "https" or u.netloc != host or u.path != "/kha_home/notice_list.do" or u.fragment
+                for u in (notice, download)) or not article.isdecimal() or not attach_id.isdecimal() or
+                attachment["documentId"] != f"kha:{attach_id}" or
+                parse_qs(download.query) != {"articleNo": [article], "attachNo": [attach_id], "mode": ["download"]}):
+            raise ValueError("coverage_download_identity_unverified")
+        notice_path = cache / f"kha-coverage-{article}.html"
+        file_path = cache / f"kha-coverage-{attach_id}.xlsx"
+        html = fetch(attachment["noticeUrl"], allowed={host}) if refresh or not notice_path.is_file() else notice_path.read_bytes()
+        raw = fetch(attachment["url"], limit=512*1024, allowed={host}) if refresh or not file_path.is_file() else file_path.read_bytes()
+        root = parse_html(html)
+        date_node, = root.xpath("/html/body/div/div[3]/div/div[2]/div[2]/div[3]/div/div[1]/div[1]/div[1]/ul/li[2]/span")
+        links = [node for node in root.xpath("//a[@href]") if canonical(words(node)) == canonical(attachment["title"])]
+        target = urlsplit(urljoin(attachment["noticeUrl"], links[0].get("href"))) if len(links) == 1 else None
+        if (not target or target.scheme != download.scheme or target.netloc != host or target.path != download.path or
+                parse_qs(target.query) != parse_qs(download.query) or attachment["publishedOn"] not in words(date_node)):
+            raise ValueError("coverage_notice_attachment_changed")
+        rows, original = verify_coverage_workbook(attachment, raw, spec["sheet"])
+        products.append(rows)
+        passages.update(original)
+        notice_path.write_bytes(html)
+        file_path.write_bytes(raw)
+    before, after = products
+    removed = spec["removedProduct"]
+    if after.keys() - before.keys() or before.keys() - after.keys() != {removed["code"]} or \
+            not before[removed["code"]].startswith(removed["name"]) or any(before[code] != after[code] for code in after):
+        raise ValueError("coverage_product_comparison_changed")
+    return passages
 
 
 def verify_notice(notice, raw):
@@ -118,8 +201,10 @@ def main():
         total += len(notice["rows"])
     if args.output:
         files = verify_company_evidence(args.cache,args.refresh)
-        write_json(args.output,{"schemaVersion":1,"notices":passages,"filings":files})
+        coverage = verify_coverage_attachments(args.cache,args.refresh)
+        write_json(args.output,{"schemaVersion":1,"notices":passages,"filings":files,"coverage":coverage})
         print(f"Verified {len(files)} company filing locations linked to the notices")
+        print(f"Verified two coverage attachments, 45 product-code rows and {len(coverage)} cell ranges")
     print(f"Verified {len(spec['notices'])} Kyongbo institutional notices and {total} original locations")
 
 

@@ -41,7 +41,8 @@ import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-quer
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
-export type ChatSource = {label: string; url: string; excerpt?: string; xpath?: string; sha256?: string; navigationXPath?: string};
+export type ChatSource = {label: string; url: string; excerpt?: string; xpath?: string; sha256?: string; navigationXPath?: string;
+  sheet?: string; range?: string};
 export type ChatDetail = {label: string; text: string; source?: ChatSource; alternative?: ChatSource};
 type TreasuryFiling = {
   receipt: string; date: string; attachment: string; body?: string; sources: ChatSource[];
