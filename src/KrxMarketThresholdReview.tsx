@@ -5,6 +5,7 @@ import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishD
   krxEnglishTransitionText, krxFacilityRule, krxFinalEnglishRule,
   krxMarketAsset, krxMarketThresholdWon, krxReportedEnglish, krxThresholdScenario} from "./krx-market-threshold";
 import {krxEnglishStage} from "./krx-english-query.mjs";
+import {englishAgmEditions} from "./kind-english-agm.mjs";
 
 function Evidence({source}: {source: ChatSource}) {
   return <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>;
@@ -34,6 +35,7 @@ export default function KrxMarketThresholdReview({company, asOf}: {company: Chat
   const english = krxMarketAsset(company, asOf, "english");
   const investment = krxMarketAsset(company, asOf, "facility");
   const filed = krxReportedEnglish(company, asOf);
+  const englishMeeting = englishAgmEditions[company];
   const englishStage = krxEnglishStage(asOf);
   const rows = [
     {name: "영문공시", rule: "12월 결산법인 · 다음 해 5월 1일 갱신", data: english},
@@ -71,6 +73,10 @@ export default function KrxMarketThresholdReview({company, asOf}: {company: Chat
         </tr>)}</tbody>
       </table>
     </div>
+    {englishMeeting && englishMeeting.publishedOn <= asOf && <p>
+      {englishMeeting.meetingOn} 정기주총 결과 영문 공시 · {englishMeeting.publishedOn} {englishMeeting.publishedAt} KIND 접수 {englishMeeting.englishReceipt}{" "}
+      <Evidence source={englishMeeting.meetingSource}/>{" "}<Evidence source={{...englishMeeting.koreanAgenda,label:`KIND 국문 ${englishMeeting.koreanReceipt} 승인 행`}}/>
+    </p>}
     {filed && <p>{filed.publishedOn} 기업지배구조보고서의 영문공시 비율은 {filed.ratio}%입니다. {filed.detail} <Evidence source={filed.source}/></p>}
     <ul className="change-tasks">
       {asOf >= krxEnglishBylawOn && <li><h4>영문공시 제출기한</h4>

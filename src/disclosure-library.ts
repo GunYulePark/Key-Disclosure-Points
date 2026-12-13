@@ -39,6 +39,7 @@ import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, 
   kyongboReportingIssuer, meetingSubjectCompany, reportTitlePeriods} from "./disclosure-query-base.mjs";
 import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-query-base.mjs";
 import {electronicAgmCompanies, electronicAgmQuery} from "./electronic-agm-query.mjs";
+import {englishAgmQuestion} from "./kind-english-agm.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
@@ -203,6 +204,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const treasuryComparison = topics.has("treasury") &&
     /최초.{0,20}(?:와|과|및|대비)\s*정정|정정.{0,20}(?:와|과|및|대비)\s*최초|정정\s*전\s*(?:[·/→-]|과|및)?\s*후|최초본.{0,20}정정본.{0,12}(?:비교|변경|차이)/u.test(cutoff.text);
   const receipts = [...new Set(cutoff.text.match(/(?<!\d)\d{14}(?!\d)/gu) ?? [])];
+  const englishAgm = englishAgmQuestion(cutoff.text,receipts);
   const krxMarketReview = !receipts.length && !/정정표|정정\s*(?:본|공시|내역|항목|이력)/u.test(cutoff.text) && krxMarketTopic(cutoff.text);
   const correctionConflictLookup = asksForCorrectionConflict(cutoff.text, treasuryComparison ||
     /최초(?:본|\s*제출).{0,18}정정(?:본|\s*제출)/u.test(cutoff.text));
@@ -298,7 +300,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     kyongboSuspension, kyongboTrading, kyongboCourt, kyongboFunding, suspensionIssuer: directIssuer,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
-    krxMarketReview, agmVotes, meetingNotice, electronicAgm, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
+    krxMarketReview, englishAgm, agmVotes, meetingNotice, electronicAgm, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 

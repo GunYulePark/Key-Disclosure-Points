@@ -9,6 +9,7 @@ import electronicGuide from "./electronic-agm-guide.json";
 import englishRules from "./krx-english-rules.json";
 import coverageGazette from "./kyongbo-coverage-gazette.json";
 import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs";
+import {englishAgmEditions} from "./kind-english-agm.mjs";
 import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
 import {kyongboCoverageAttachments,kyongboGazetteProduct,kyongboGazetteRule,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import "./dividend-search.css";
@@ -71,6 +72,8 @@ const policyMissingLabel: Record<string,string> = {
   electronic_agm_guide_not_published:"조회 기준일까지 법무부 전자주총 가이드 게시",
   krx_english_notice_not_published:"조회 기준일까지 한국거래소 영문공시 규정 개정 통보",
   krx_english_third_stage:"2027년 3단계 영문공시 최종 시행 원문",
+  english_agm_receipt:"조회 기준일까지 지정 회사·접수의 영문 정기주총결과",
+  english_agm_item:"지정한 안건의 검증된 표결 수치",
   treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
   asset_edition:"지정 회사·보고기간·접수의 재무상태표",
   asset_amendment:"조회일까지 해당 보고기간의 정정 재무상태표",
@@ -154,12 +157,30 @@ function safeCoverageGazette(passage: PassageSource, kind: TraceKind) {
     passage.text === attachment.excerpt && passage.sha256 === attachment.sha256 && passage.passageSha256 === attachment.passageSha256;
 }
 
+function safeKindEnglishAgm(passage: PassageSource, kind: TraceKind) {
+  if (kind !== "event" || passage.documentId !== undefined || !Array.isArray(passage.verifiedRows) ||
+      passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
+  const [row] = passage.verifiedRows;
+  const korean = row?.field === "finance";
+  const edition = Object.values(englishAgmEditions).find(item => (korean ? item.koreanReceipt : item.englishReceipt) === passage.receipt);
+  if (!edition || passage.publishedOn !== (korean ? edition.meetingOn : edition.publishedOn) ||
+      passage.publishedAt !== (korean ? edition.koreanAt : edition.publishedAt)) return false;
+  const source = korean ? edition.koreanAgenda : row?.field === "meeting" ? edition.meetingSource :
+    row?.field === "agenda" ? edition.agendaSource : undefined;
+  return Boolean(source && passage.url === source.url.split("#")[0] && passage.sha256 === source.sha256 &&
+    row.xpath === source.xpath && row.url === source.url && row.label === source.label &&
+    passage.locations[0]?.xpath === source.xpath && passage.text === source.excerpt);
+}
+
 function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if (!passage || passage.publishedOn > asOf || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
   if (passage.authority === "MOJ") return passage.documentId === electronicGuide.guide.documentId
     ? safeElectronicAgmGuide(passage,kind) : safeTreasuryGuide(passage,kind,asOf);
   if (passage.authority === "KRX") return safeKrxEnglishRule(passage,kind);
+  if ((passage as Passage).filingRole === "english_agm") {
+    return passage.authority === "KIND" && safeKindEnglishAgm(passage,kind);
+  }
   if (passage.authority === "NHIS" || passage.documentId === coverageGazette.attachment.documentId) return safeCoverageGazette(passage,kind);
   if (passage.authority === "KHA" && kyongboCoverageAttachments.some(item => item.documentId === passage.documentId)) {
     return safeCoverageAttachment(passage,kind);

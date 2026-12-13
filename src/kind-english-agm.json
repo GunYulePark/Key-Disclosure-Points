@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "meetingOn": "2026-03-26",
+  "periodEnd": "2025-12-31",
+  "title": "Outcome of Annual Shareholders' Meeting",
+  "filings": {
+    "ckd": {
+      "englishName": "CHONGKUNDANG",
+      "englishReceipt": "20260401000500",
+      "publishedOn": "2026-04-01",
+      "publishedAt": "13:00",
+      "url": "https://engkind.krx.co.kr/external/2026/04/01/000500/20260401001160/91482.htm",
+      "sha256": "a3ea14e60b9a235b56328624457fa9379349f88320df52ca9de220888204c419",
+      "financeName": "Approval of the Financial Statements for the 13th Fiscal Year (January 1, 2025?December 31, 2025) (including the Statement of Appropriation of Retained Earnings) and partial amendment to the Articles of Incorporation",
+      "financeAnchor": "Approval of the Financial Statements for the 13th Fiscal Year",
+      "votes": ["71.9", "98.9", "1.1"]
+    },
+    "hold": {
+      "englishName": "CHONGKUNDANG HOLDINGS",
+      "englishReceipt": "20260402000110",
+      "publishedOn": "2026-04-02",
+      "publishedAt": "09:40",
+      "url": "https://engkind.krx.co.kr/external/2026/04/02/000110/20260331005894/91482.htm",
+      "sha256": "7c532e394ea6f5107a21ddbe45d61bd423bd41deae9c93afe24c8cfde0be5916",
+      "financeName": "Approval of the 71st term (2025.01.01-2025.12.31) financial statements (including the statement of disposition of retained earnings (draft))",
+      "financeAnchor": "Approval of the 71st term (2025.01.01-2025.12.31) financial statements",
+      "votes": ["64.2", "99.6", "0.4"]
+    }
+  }
+}

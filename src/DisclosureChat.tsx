@@ -278,7 +278,7 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
       <SourceLink href={detail.source.url} excerpt={detail.source.excerpt}
         alternative={detail.alternative}
         verifiedKindRow={verifiedDartRows && Boolean(detail.source.xpath && detail.source.sha256) &&
-          detail.source.url.startsWith("https://kind.krx.co.kr/external/") && /#[^#]*:~:text=/u.test(detail.source.url)}
+          /^https:\/\/(?:eng)?kind\.krx\.co\.kr\/external\//u.test(detail.source.url) && /#[^#]*:~:text=/u.test(detail.source.url)}
         verifiedDartRow={verifiedDartRows && detail.source.url.startsWith("https://dart.fss.or.kr/") && !detail.source.url.endsWith("#att")}>
         {detail.source.label}
       </SourceLink>
@@ -438,7 +438,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     (scope.topics.has("treasury") || scope.topics.has("treasury-disposal") || /교환권|교환\s*사채/u.test(question));
   const guideTrace = scope.treasuryTransition && !scope.receipts.length && !scope.externalCompanies.length && treasuryProcedureQuestion(cutoff.text).length > 0;
   const institutionTrace = scope.kyongboCourt === "institutions";
-  const eventTrace = scope.publicEvent || scope.kyongboFunding || scope.assetStatement || scope.electronicAgm || scope.krxMarketReview === "english" || institutionTrace || guideTrace ||
+  const eventTrace = scope.publicEvent || scope.kyongboFunding || scope.assetStatement || scope.electronicAgm || scope.englishAgm || scope.krxMarketReview === "english" || institutionTrace || guideTrace ||
     scope.treasuryApproval && !scope.externalCompanies.length;
   const revisionTrace = !scope.externalCompanies.length && scope.receipts.length === 1 &&
     !scope.treasuryExercise && !scope.treasuryRatio && !scope.treasuryTransition && !scope.annualDividend && !scope.ckd510Filing &&
@@ -480,7 +480,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
         {decision && !decision.editionComparison && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
-            verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
+            verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
             onClick={() => onSelectReceipt(row.compareTo ? `${row.compareTo}, ${row.receipt}` : row.receipt)}>

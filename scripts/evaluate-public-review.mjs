@@ -9,6 +9,7 @@ import coverage from '../src/kyongbo-coverage-attachments.json' with {type:'json
 import englishRules from '../src/krx-english-rules.json' with {type:'json'};
 import coverageGazette from '../src/kyongbo-coverage-gazette.json' with {type:'json'};
 import {krxEnglishDocument} from '../src/krx-english-query.mjs';
+import {englishAgmEditions} from '../src/kind-english-agm.mjs';
 import {kyongboGazetteRule} from '../src/kyongbo-court-query.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -19,6 +20,8 @@ const englishRulePages = new Map(Object.keys(englishRules.sections).map(field =>
   const {document,url} = krxEnglishDocument(field);
   return [url,document.documentId];
 }));
+const englishAgmRows = new Map(Object.values(englishAgmEditions).flatMap(edition =>
+  [edition.meetingSource,edition.agendaSource].map(source => [source.url,edition.englishReceipt])));
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const digest = /^[a-f0-9]{64}$/;
 
@@ -79,6 +82,7 @@ function validateSuite({schemaVersion, cases}) {
 }
 
 function officialRowReceipt(url) {
+  if (englishAgmRows.has(url)) return englishAgmRows.get(url);
   try {
     const source = new URL(url);
     if (source.username || source.password || !/^#[^#]*:~:text=[^&]+/.test(source.hash)) return;

@@ -21,6 +21,7 @@ import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishD
   krxEnglishNotice, krxEnglishProposal, krxEnglishSource, krxEnglishTransitionText, krxFacilityRule,
   krxFinalEnglishRule, krxMarketAsset, krxMarketThresholdThrough, krxMarketThresholdWon, krxReportedEnglish} from "./krx-market-threshold";
 import {krxEnglishFields,krxEnglishOutsideScope,krxEnglishStage,krxEnglishThirdStage} from "./krx-english-query.mjs";
+import {englishAgmReview} from "./kind-english-agm-review";
 import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteDetails, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
 import {governanceEvidenceThrough, governanceFiling, governanceFilingDetails, governancePreparationRules} from "./governance-preparation";
 import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-ratio";
@@ -111,6 +112,7 @@ function krxMarketDecision(query: Query): DisclosureDecision | undefined {
     ...(asOf >= krxEnglishBylawOn ? [krxEnglishNotice, krxFinalEnglishRule] : []),
   ];
   if (!company) return result("거래소 영문공시 · 개정과 적용 시점", krxEnglishRuleDetails(asOf, text), rules);
+  const englishMeeting = query.englishAgm && topic === "english" ? englishAgmReview(text,query.companies,query.receipts,asOf) : [];
   const {window, asset} = krxMarketAsset(company, asOf, topic);
   const specifiedFiscalYear = /\b(20\d{2})\s*년\s*(?:사업연도\s*)?(?:말|결산)/u.exec(text)?.[1];
   if (specifiedFiscalYear && window.periodEnd.slice(0, 4) !== specifiedFiscalYear) {
@@ -118,7 +120,7 @@ function krxMarketDecision(query: Query): DisclosureDecision | undefined {
   }
   const actual = asset && asOf <= krxMarketThresholdThrough;
   if (!actual || !asset) return result("미확인 · 적용 결산의 원문 부족", [{label: "결산기", text: window.periodEnd},
-    ...(topic === "english" ? krxEnglishRuleDetails(asOf,text) : [])], rules);
+    ...(topic === "english" ? krxEnglishRuleDetails(asOf,text) : []),...englishMeeting], rules);
   const large = asset.value >= krxMarketThresholdWon;
   const scope = asset.scope === "consolidated" ? "연결" : "개별";
   const details: ChatDetail[] = [{label: `적용 결산 · ${scope} 자산총계`, source: asset.source,
@@ -131,7 +133,7 @@ function krxMarketDecision(query: Query): DisclosureDecision | undefined {
   if (asOf >= krxEnglishApprovedOn) details.push(...krxEnglishRuleDetails(asOf, text));
   const report = krxReportedEnglish(company, asOf);
   if (report) details.push({label: "실제 영문공시 기록", text: `${report.publishedOn} 기업지배구조보고서의 영문공시 비율은 ${report.ratio}%입니다. ${report.detail}`, source: report.source});
-  return result("거래소 영문공시 · 적용 결산과 실제 제출", details, rules);
+  return result("거래소 영문공시 · 적용 결산과 실제 제출", [...details,...englishMeeting], rules);
 }
 
 function mergerDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
@@ -453,6 +455,13 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     return {title:"종근당 반기 자기주식보고서 첨부 확인", level:"review", evidenceIds:[],
       details:ckdTreasuryAttachmentDetails(query.ckdTreasuryAttachment, query.knowledgeDate)};
+  }
+  if (query.englishAgm && (query.krxMarketReview !== "english" || !/의무|2\s*조|결산\s*적용|적용\s*결산|시행세칙/u.test(query.cutoff.text))) {
+    if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;
+    const date = query.cutoff.state === "dated" ? query.cutoff.date : krxMarketThresholdThrough;
+    const details = englishAgmReview(query.cutoff.text,query.companies,query.receipts,date);
+    return {title:details.some(detail=>detail.source) ? "주총 결과의 국문·영문 공개 이력" : "미확인 · 지정한 영문 주총결과",
+      details,evidenceIds:[],level:"review"};
   }
   if (query.krxMarketReview) return krxMarketDecision(query);
   if (query.ckd510Filing) {

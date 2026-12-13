@@ -20,8 +20,8 @@ export function treasuryApprovalOutsideScope(text) {
   return Boolean(candidate && !genericDisclosureSubject.test(candidate) && !disclosureIssuerMentions(candidate).companies.length);
 }
 
-function withinRegisteredMeeting(text, asOf) {
-  if (asOf < meetings.meetingDate || /임시\s*(?:주총|주주총회)/u.test(text)) return false;
+export function registeredAnnualMeetingMatches(text, asOf) {
+  if (/임시\s*(?:주총|주주총회)/u.test(text)) return false;
   const nearMeeting = match => meeting.test(text.slice(Math.max(0,match.index - 12),match.index + match[0].length + 16));
   const dates = [...text.matchAll(dateToken)];
   const days = dates.filter(nearMeeting);
@@ -51,7 +51,7 @@ export function treasuryApprovalCompanies(text, companies, receipts) {
 }
 
 export function treasuryApprovalScope(text, companies, asOf, receipts) {
-  const meetingMatches = receipts.length <= 1 && withinRegisteredMeeting(text,asOf);
+  const meetingMatches = receipts.length <= 1 && asOf >= meetings.meetingDate && registeredAnnualMeetingMatches(text,asOf);
   const cycles = [...text.matchAll(/제\s*(\d+)\s*기/gu)].map(([,cycle]) => cycle);
   return companies.map(company => {
     const record = meetings.companies[company];
