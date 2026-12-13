@@ -59,7 +59,7 @@ def meeting_proofs(receipt, url, raw, registration, day):
                 for _, cells in agenda_cells)):
         raise ValueError("treasury_approval_agenda_coverage_or_plan_changed")
     originals = {"agenda": proof(url, raw, header, " | ".join(names[:4]), anchor=names[2]),
-                 "charter": rows[registration["charterAgenda"]]}
+                 "charter": rows[registration["charterAgenda"]],"finance": rows["1"]}
     blocks = source_blocks(root)
     for claim in originals.values():
         if locator_state(root, blocks, (claim["xpath"],), urlsplit(claim["url"]).fragment)["state"] != "matched":

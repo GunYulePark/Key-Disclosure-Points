@@ -1,5 +1,6 @@
 import snapshot from "./group-asset-rows.json";
 import kindSnapshot from "./group-asset-kind-rows.json";
+import annualMeetings from "./treasury-approval-meetings.json";
 import {dividendRowUrl, verifiedAnnualApproval} from "./dividend-review";
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 
@@ -29,7 +30,7 @@ function exactAmount(row: Amount) {
 
 function visibleAssetFilings(company: ChatCompany, asOf: string, periodEnd: string) {
   return snapshot.assets.filter(row => row.companyId === company && row.scope === "separate" &&
-    row.periodEnd === periodEnd && row.publishedOn <= asOf).sort((a,b) => a.receipt.localeCompare(b.receipt));
+    row.periodEnd === periodEnd && row.publishedOn <= asOf);
 }
 
 function assetReport(standalone?: Amount) {
@@ -57,6 +58,12 @@ export function groupAssetEvidence(company: ChatCompany, asOf: string) {
   const annual = groupAssetReport(company,asOf,periods.annual);
   const approval = annual ? verifiedAnnualApproval(company, periods.annual.slice(0, 4), asOf) : undefined;
   return {annual, approval, quarter:groupAssetReport(company,asOf,periods.quarter)};
+}
+
+export function kindAssetApproval(company: ChatCompany, approvalDate: string): ChatSource | undefined {
+  if (approvalDate !== annualMeetings.meetingDate) return;
+  const {finance,receipt} = annualMeetings.companies[company].KIND;
+  if (finance.state === "가결") return {...finance,label:`KIND 재무제표 승인 가결 행 · ${receipt}`};
 }
 
 export function assetStatementIssuer(receipts: string[]) {
@@ -93,7 +100,7 @@ export function assetStatementLookup(text: string, titlePeriods: string[], recei
   const wantsDart = /\bdart\b|금감원\s*(?:원문|접수)/iu.test(text);
   return {periodEnds:receipts.length && requestedPeriods.length > 1 ? [] : requestedPeriods.sort(),
     authority:wantsKind === wantsDart ? undefined : wantsKind ? "KIND" : "DART",
-    edition: /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : "original",
+    edition: /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : /최초|첫\s*제출/u.test(text) ? "original" : "registered",
     includeSeparate:separate || !consolidated, includeConsolidated:consolidated,
     asksApproval:/승인|가결|정기\s*주주총회|주총/u.test(text), asksComparison:/비교|대조|차이|증감|늘었|줄었/u.test(text)};
 }
@@ -114,10 +121,11 @@ export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<
       const mirror = kindByDart.get(row.receipt);
       return authority === "DART" || Boolean(mirror && mirror.publishedOn <= asOf);
     });
+    const ordered = [...visible].sort((a,b) => a.receipt.localeCompare(b.receipt));
     const choices = exact ? visible.filter(row => row.receipt === selected)
-      : lookup.edition === "latest" ? visible.filter(row => row.publishedOn === visible.at(-1)?.publishedOn)
-      : lookup.edition === "amended" ? visible.filter(row => row.edition === "amended")
-      : visible.filter(row => row.edition !== "amended").slice(0,1);
+      : lookup.edition === "latest" ? ordered.filter(row => row.publishedOn === ordered.at(-1)?.publishedOn)
+      : lookup.edition === "amended" ? ordered.filter(row => row.edition === "amended")
+      : lookup.edition === "original" ? ordered.filter(row => row.edition !== "amended").slice(0,1) : visible.slice(0,1);
     return {periodEnd,choices,report:assetReport(choices.length === 1 ? choices[0] : undefined)};
   });
   if (!multi && filed[0].choices.length > 1) return {details:[],receiptChoices:filed[0].choices.map(row => ({
@@ -141,10 +149,13 @@ export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<
         report.noConsolidated ? "공시상 연결재무제표 해당사항 없음" : "공시 원문에서 미확인",
       ...original(report.consolidated ? "consolidated" : "noConsolidated",report.consolidated?.source ?? report.noConsolidated)});
     const approval = fiscal && !receipts.length ? verifiedAnnualApproval(company,periodEnd.slice(0,4),asOf) : undefined;
+    const kindApproval = approval && kindAssetApproval(company,approval.date);
+    const supportedApproval = approval && (authority === "DART" || kindApproval);
     if (lookup.asksApproval && (fiscal || !multi)) details.push({label:label("주주총회 승인"),
-      text:approval ? `${approval.date} 정기주총 재무제표 승인 확인` :
+      text:supportedApproval ? `${approval.date} 정기주총 재무제표 승인 확인` :
         fiscal ? "조회 범위에서 주주총회 승인 여부는 미확인입니다." : "분기 수치는 별도 연말 결산의 주주총회 승인 근거가 아닙니다.",
-      source:approval?.evidence});
+      source:authority === "KIND" ? kindApproval : approval?.evidence,
+      alternative:!exact && !lookup.authority ? kindApproval : undefined});
     return details;
   });
   if (lookup.asksComparison && filed.length === 2) {

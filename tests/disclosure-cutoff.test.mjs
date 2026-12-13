@@ -73,6 +73,13 @@ test("interim assets use the requested published edition and require a same-day 
   assert.ok(kind.every(row => row.text.includes("17:26") && row.source?.url.includes("/000682/") && !row.alternative));
   const kindChoices = decide(`2026-10-22 기준 ${prompt} KIND`).receiptChoices;
   assert.deepEqual(kindChoices.map(({publishedAt}) => publishedAt),["15:41","17:26","17:46"]);
+  const earlyQuarter = decide("2026-11-16 기준 종근당 2026년 3분기 최초 분기보고서 별도 자산총계 KIND").details[0];
+  const laterQuarter = decide("2026-11-16 기준 종근당 2026년 3분기 정정본 별도 자산총계 KIND").details[0];
+  assert.equal(earlyQuarter.text.split("원")[0],laterQuarter.text.split("원")[0]);
+  assert.match(earlyQuarter.source.url,/\/002285\//u);
+  assert.match(laterQuarter.source.url,/\/002562\//u);
+  const approved = decide("2026-03-26 기준 종근당 2025년 결산 별도 자산총계와 주총 승인 여부 KIND 원문").details;
+  assert.match(approved.find(row => row.label === "주주총회 승인").source.url,/\/001137\//u);
   const transaction = decide("2025-06-12 기준 종근당 2025년 시흥 배곧 연구부지 유형자산 취득의 자산총액과 2024년 말 연결 재무 기준, 자산총액 대비 비율을 알려줘.");
   assert.ok(transaction.details.some(row => row.text.includes("1,458,764,796,383원") && row.source?.url.includes("20250612800223")));
 });

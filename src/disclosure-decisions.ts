@@ -315,7 +315,7 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     const asOf = query.knowledgeDate ?? groupAssetCheckedThrough;
     const lookup = query.assetStatement;
     const reports = query.companies.map(company => ({company,...assetStatementDetails(company,lookup,asOf,query.receipts)}));
-    if (reports.length === 1 && reports[0].receiptChoices) return {title:"자산총계 · 정정 접수 선택",level:"review",
+    if (reports.length === 1 && reports[0].receiptChoices) return {title:"자산총계 · 접수 선택",level:"review",
       evidenceIds:[],details:[],receiptChoices:reports[0].receiptChoices};
     const details = reports.flatMap(({company,details,receiptChoices}) => {
       const rows = receiptChoices ? [{label:"정정·최신 접수",text:`${receiptChoices.map(row => row.receipt).join(", ")} 중 하나를 지정해 주세요.`}] : details;

@@ -143,7 +143,8 @@
           "display": "1,873,783,806,096",
           "periodEnd": "2026-09-30"
         }
-      ]
+      ],
+      "edition": "amended"
     },
     {
       "companyId": "ckd",
@@ -167,7 +168,8 @@
           "display": "1,861,633,663,043",
           "periodEnd": "2026-09-30"
         }
-      ]
+      ],
+      "edition": "amended"
     },
     {
       "companyId": "hold",
@@ -688,6 +690,56 @@
           "row": 19,
           "display": "472,460,974,485",
           "periodEnd": "2026-06-30"
+        }
+      ]
+    },
+    {
+      "companyId": "ckd",
+      "scope": "consolidated",
+      "edition": "original",
+      "statement": "balance_sheet",
+      "section": "2-1. 연결 재무상태표",
+      "sectionPath": "/html/body/p[2]",
+      "contextPath": "/html/body/table[1]",
+      "tablePath": "/html/body/table[2]",
+      "tableIndex": 1,
+      "unit": "원",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=20&offset=451144&length=43939&dtd=dart4.xsd",
+      "sha256": "0e73f97980cf3484a444f6e7187f9d7836ef503a79b78a42c8fa8135003b5661",
+      "checks": [
+        {
+          "id": "ckd:2026-09-30:consolidated:20261116001990",
+          "path": "/html/body/table[2]/tbody/tr[27]/td[2]",
+          "cell": 1,
+          "header": "제 14 기 3분기말",
+          "row": 27,
+          "display": "1,873,783,806,096",
+          "periodEnd": "2026-09-30"
+        }
+      ]
+    },
+    {
+      "companyId": "ckd",
+      "scope": "separate",
+      "edition": "original",
+      "statement": "balance_sheet",
+      "section": "4-1. 재무상태표",
+      "sectionPath": "/html/body/p[2]",
+      "contextPath": "/html/body/table[1]",
+      "tablePath": "/html/body/table[2]",
+      "tableIndex": 1,
+      "unit": "원",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=59&offset=2713838&length=44267&dtd=dart4.xsd",
+      "sha256": "b49dca51384a6e1d4f4d26278ba2c1e4313bbcbba6b6eaca3060ab87a6468de7",
+      "checks": [
+        {
+          "id": "ckd:2026-09-30:separate:20261116001990",
+          "path": "/html/body/table[2]/tbody/tr[28]/td[2]",
+          "cell": 1,
+          "header": "제 14 기 3분기말",
+          "row": 28,
+          "display": "1,861,633,663,043",
+          "periodEnd": "2026-09-30"
         }
       ]
     }

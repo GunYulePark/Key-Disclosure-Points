@@ -1,7 +1,7 @@
 import {useState} from "react";
 import KrxMarketThresholdReview from "./KrxMarketThresholdReview";
 import {assetGapToElectronicMeetingThreshold, ckdAssetReview, ckdElectronicMeetingScenario} from "./ckd-asset-review";
-import {groupAssetCheckedThrough,groupAssetCompanies,groupAssetEvidence,groupAssetPeriods,groupAssetReport} from "./group-assets";
+import {groupAssetCheckedThrough,groupAssetCompanies,groupAssetEvidence,groupAssetPeriods,groupAssetReport,kindAssetApproval} from "./group-assets";
 import {boardSeatScenario, governanceFiling, governanceFilingDetails, governanceFilingPublishedOn} from "./governance-preparation";
 import {meetingNoticePriorDetails, meetingNoticeRequirements, priorMeetingNotice} from "./agm-meeting-notice";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
@@ -165,7 +165,7 @@ export default function CkdAssetReview() {
       <table><thead><tr><th scope="col">보고기간</th><th scope="col">별도·개별 자산총계</th><th scope="col">연결 자산총계</th><th scope="col">결산 승인과 활용</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.periodEnd}>
           <th scope="row">{row.name}<small>{row.periodEnd}</small>
-            {row.report && <small>DART {row.report.separate.receipt}</small>}</th>
+            {row.report && <small>DART {row.report.separate.edition === "amended" && "정정 "}{row.report.separate.receipt}</small>}</th>
           <td>{row.report ? <>
             <strong>{won(row.report.separate.valueWon)}</strong>
             {row.annual && approval && <small>{assetGapToElectronicMeetingThreshold(row.report.separate.valueWon) > 0n
@@ -181,7 +181,7 @@ export default function CkdAssetReview() {
           </> : "미확인"}</td>
           <td>{row.annual ? approval ? <>
             {approval.date} 결산 승인
-            <AssetEvidence source={approval.evidence} label={row.name + " 재무제표 승인"}/>
+            <AssetEvidence source={approval.evidence} label={row.name + " 재무제표 승인"} alternate={kindAssetApproval(company,approval.date)}/>
           </> : "결산 승인 미확인" : row.report ? "결산 전 준비 자료" : "분기 원문 미확인"}</td>
         </tr>)}</tbody>
       </table>
