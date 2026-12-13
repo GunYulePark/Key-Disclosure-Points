@@ -1,4 +1,5 @@
 import {groupAssetCheckedThrough, groupAssetEvidence} from "./group-assets";
+import {electronicAgmGuideAnnouncement, electronicAgmGuideSource} from "./electronic-agm-query.mjs";
 
 export const electronicMeetingThresholdWon = 2_000_000_000_000n;
 export function assetGapToElectronicMeetingThreshold(valueWon: bigint) {
@@ -11,8 +12,8 @@ export const ckdAssetReview = {
   annual: {...annual!.separate, url: annual!.separate.source.url},
   quarter: {...quarter!.separate, url: quarter!.separate.source.url},
   approval: {...approval!, url: approval!.evidence.url},
-  guideNotice: "https://www.moj.go.kr/bbs/moj/495/612621/artclView.do",
-  guide: "https://www.moj.go.kr/bbs/moj/495/502356/download.do#page=8",
+  guideNotice: electronicAgmGuideAnnouncement.url,
+  guide: electronicAgmGuideSource("approvalTiming").url,
 };
 
 export function ckdElectronicMeetingScenario(annualAmount: string, approvalOn: string) {

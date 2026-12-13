@@ -4,6 +4,7 @@ import {matchesCorrectionField} from "./correction-reference-cases";
 import {annualApprovalDate} from "./disclosure-cutoff";
 import {datedDisclosureEvidence, electronicMeetingRule, governanceRevision, mergerTransition} from "./disclosure-versions";
 import {nextAnnualDividendReference} from "./governance-dates";
+import {hasOutsideCorpusIssuer} from "./disclosure-query-base.mjs";
 import governance from "./governance-krx.json";
 import indicators from "./governance-indicators.json";
 import dividendEvidence from "./dividend-evidence.json";
@@ -32,6 +33,9 @@ import {kyongboFacilityFundingDetails} from "./kyongbo-facility-funding";
 import {asksForActualTreasuryApproval,treasuryProcedureDetails,treasuryProcedureQuestion} from "./treasury-procedure";
 import {treasuryApprovalDetails} from "./treasury-approval";
 import {publicEventCheckedThrough, publicEventDetails} from "./public-event-review";
+import {electronicAgmAssetLookup, electronicAgmConveningDecree, electronicAgmDecree, electronicAgmGuideAnnouncement, electronicAgmGuideSource,
+  type ElectronicAgmField, type ElectronicAgmQuery} from "./electronic-agm-query.mjs";
+import electronicGuide from "./electronic-agm-guide.json";
 
 export type DisclosureDecision = {
   title: string;
@@ -186,7 +190,8 @@ function meetingDecision(query: Query, sources: ChatEvidence[]): DisclosureDecis
     if (approval) details.push({label: "정기주총 승인", source: approval.evidence,
       text: approval.date + " 재무제표 승인. 확인된 결산의 별도 자산은 전자주총의 2조원 기준에 " +
         (annual.separate.valueWon >= electronicMeetingThresholdWon ? "해당합니다." : "미달합니다.")});
-    if (quarter) details.push({label: "2026년 3분기 별도 자산", text: `${quarter.separate.display}원 · 결산 전 준비 수치`, source: quarter.separate.source});
+    if (quarter && (!query.electronicAgm || query.electronicAgm.quarter)) details.push({label: "2026년 3분기 별도 자산",
+      text: `${quarter.separate.display}원 · 결산 전 준비 수치`, source: quarter.separate.source});
     if (/연결/u.test(query.cutoff.text)) {
       if (annual.consolidated) details.push({label: "2025년 말 연결 자산",
         text: `${annual.consolidated.display}원 · 법무부는 전자주총 의무 판단에 별도·개별 자산을 사용하도록 안내합니다.`, source: annual.consolidated.source});
@@ -219,6 +224,44 @@ function meetingDecision(query: Query, sources: ChatEvidence[]): DisclosureDecis
     detailActual, {label: "질문 속 가정", text: scenarioAmount + "으로 처음 2조 원에 도달하고 " + firstMeeting},
     {label: "준비", text: "최초 적용 회의의 소집공고와 원격 출석·질의·표결, 장애 대응을 준비하세요."},
   ]};
+}
+
+function electronicAgmRuleDetails(request: ElectronicAgmQuery, asOf: string): ChatDetail[] {
+  if (asOf < electronicGuide.decreePublishedOn) return [{label:"공포된 최종 시행령",text:"조회일까지 최종 시행령 공포 원문은 미확인입니다."}];
+  const statutes: ChatDetail[] = [];
+  if (request.fields.some(field => field !== "conveningNotice")) statutes.push({label:"시행령 공포와 시행",
+    text:`상법 시행령의 ${electronicGuide.decreePublishedOn} 공포판은 최근 사업연도 말 자산총액 2조원 이상 상장회사를 대상으로 정했습니다. 시행일은 ${electronicGuide.effectiveOn}입니다.`,source:electronicAgmDecree});
+  if (request.fields.includes("conveningNotice")) statutes.push({label:"시행령 소집통지 기재사항",
+    text:`${electronicGuide.decreePublishedOn} 공포한 상법 시행령 제42조의5는 전자주총 소집통지의 여섯 사항을 정했습니다. 시행일은 ${electronicGuide.effectiveOn}입니다.`,source:electronicAgmConveningDecree});
+  if (asOf < electronicGuide.announcedOn) return [...statutes,{label:"법무부 실무 해석",text:"조회일까지 법무부의 전자주주총회 가이드 공개는 미확인입니다."}];
+  const summaries: Record<ElectronicAgmField,string> = {
+    assetBasis:"법무부 가이드는 전자주총 의무의 2조원 기준에 상장회사 별도·개별 재무제표를 사용하도록 안내합니다.",
+    approvalTiming:"처음 2조원에 도달한 결산을 승인하는 정기주총 이후 첫 임시 또는 정기주총이 최초 적용 대상이라는 법무부 해석입니다.",
+    structuralChange:"법무부는 사업연도 중 합병·분할로 자산이 변동한 경우 직전 결산기말을 기준으로 안내합니다. 전년도 말에 2조원 이상인 회사가 신규상장하면 상장 후 바로 의무가 생긴다는 해석도 담고 있습니다.",
+    conveningNotice:"전자 개최 사실, 출석 방법과 시행령의 여섯 기재사항을 안내합니다. 사전 접수와 질의·발언 제한을 두는 경우에는 해당 절차와 기준을 기재합니다.",
+  };
+  return [{label:"법무부 가이드 공개",text:`${electronicGuide.announcedOn}에 법무부가 실무 가이드를 공개했습니다.`,source:electronicAgmGuideAnnouncement},
+    ...statutes,...request.fields.map(field => ({label:electronicGuide.sections[field].label,text:summaries[field],source:electronicAgmGuideSource(field)}))];
+}
+
+function electronicAgmDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (!query.electronicAgm || query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+  if (query.externalCompanies.length || hasOutsideCorpusIssuer(query.cutoff.text)) return {title:"미확인 · 지정 회사의 전자주총 근거",details:[{
+    label:"지정 회사와 결산",text:"지정 회사의 결산 원문과 전자주총 의무는 미확인입니다.",
+  }],level:"review",evidenceIds:[]};
+  const request = query.electronicAgm;
+  const asOf = query.knowledgeDate ?? groupAssetCheckedThrough;
+  const rules = electronicAgmRuleDetails(request,asOf);
+  const useCase = request.actual && query.companies.length === 1 && !request.authority &&
+    (!request.fiscalYears.some(year => year !== "2025") || request.hypothetical) && !request.fields.includes("conveningNotice");
+  const existing = useCase ? meetingDecision(query,sources) : undefined;
+  if (existing) return {...existing,details:[...existing.details,...rules]};
+  const lookup = electronicAgmAssetLookup(request,asOf);
+  const actual = request.actual ? query.companies.flatMap(company => {
+    const {details} = assetStatementDetails(company,lookup,asOf,[]);
+    return details.map(row => ({...row,label:query.companies.length > 1 ? `${groupAssetCompanies[company]} · ${row.label}` : row.label}));
+  }) : [];
+  return {title:"전자주총 적용 · 결산 원문과 법무부 안내",level:"review",evidenceIds:[],details:[...rules,...actual]};
 }
 
 function dividendDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
@@ -608,6 +651,6 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     return {title: "자기주식보고서 · 최초본과 정정본", level: "review", evidenceIds: [item.id],
       details: [], treasuryComparison: item.treasuryComparison} satisfies DisclosureDecision;
   }
-  return mergerDecision(query, sources) ?? meetingDecision(query, sources)
+  return mergerDecision(query, sources) ?? electronicAgmDecision(query, sources) ?? meetingDecision(query, sources)
     ?? dividendRecordDecision(query, sources) ?? dividendDecision(query, sources);
 }

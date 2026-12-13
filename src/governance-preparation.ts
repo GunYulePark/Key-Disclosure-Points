@@ -1,5 +1,6 @@
 import raw from "./governance-preparation-evidence.json";
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
+import {electronicAgmGuideSource} from "./electronic-agm-query.mjs";
 
 type Topic = "board" | "gender" | "voting" | "audit";
 type Filing = (typeof raw.companies)[ChatCompany];
@@ -15,7 +16,7 @@ const rules = {
   audit: {label: "상법 제542조의11 · 감사위원회 설치와 구성", url: "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974833"},
   auditMembership: {label: "상법 제415조의2 제2항 · 위원 수와 사외이사 비율", url: "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1028619175"},
   auditElection: {label: "상법 제542조의12 · 분리선임 및 의결권 제한", url: "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974751"},
-  electronic: {label: "법무부 · 전자주주총회 가이드라인 8쪽", url: "https://www.moj.go.kr/bbs/moj/495/502356/download.do#page=8"},
+  electronic: electronicAgmGuideSource("approvalTiming"),
 } satisfies Record<string, ChatSource>;
 
 export const governanceFilingPublishedOn = raw.publishedOn;

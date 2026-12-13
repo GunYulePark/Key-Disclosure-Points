@@ -2,19 +2,13 @@ import snapshot from "./agm-meeting-notice.json";
 import {electronicMeetingRule} from "./disclosure-versions";
 import {groupAssetCompanies} from "./group-assets";
 import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
+import {electronicAgmConveningDecree as decree, electronicAgmGuideAnnouncement, electronicAgmGuideSource} from "./electronic-agm-query.mjs";
+import electronicGuide from "./electronic-agm-guide.json";
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 
-const guideOn = "2026-11-25";
+const guideOn = electronicGuide.announcedOn;
 const legislation: ChatSource = {label: "상법 제542조의14 제5항",
   url: "https://www.law.go.kr/법령/상법/제542조의14", excerpt: "전자주주총회 개최 사실, 출석 방법, 시행령에서 정한 사항을 소집통지에 포함"};
-const decree: ChatSource = {label: "상법 시행령 제42조의5 · 2027.01.01 시행",
-  url: "https://www.law.go.kr/법령/상법 시행령/(20270101,36511,20260721)/제42조의5",
-  excerpt: "시행령 제42조의5 제1호부터 제6호까지의 소집통지 항목"};
-const guideAnnouncement: ChatSource = {label: "법무부 전자주주총회 가이드라인 배포 · 2026.11.25",
-  url: "https://www.moj.go.kr/bbs/moj/495/612621/artclView.do", excerpt: "작성일 2026.11.25 · 법무부 전자주주총회 가이드라인 배포"};
-const guide: ChatSource = {label: "법무부 가이드라인 인쇄 19쪽 · 소집통지 표",
-  url: "https://www.moj.go.kr/bbs/moj/495/502356/download.do#page=23",
-  excerpt: "소집통지 항목별 실무 예시 · PDF 23쪽"};
 
 const requirements: ChatDetail[] = [
   {label: "개최 사실과 출석 방법", text: "현장과 전자 방식으로 병행 개최한다는 점과 당일 전자출석 방법을 기재합니다.", source: legislation},
@@ -49,9 +43,11 @@ export function meetingNoticePriorDetails(notice: Notice): ChatDetail[] {
 
 export function meetingNoticeRequirements(asOf: string) {
   return {
-    guidance: asOf >= guideOn ? {label:"기관 공지", text:`${guideOn} 법무부가 공고 작성 예시를 담은 가이드를 배포했습니다.`, source:guideAnnouncement} : undefined,
+    guidance: asOf >= guideOn ? {label:"기관 공지", text:`${guideOn} 법무부가 공고 작성 예시를 담은 가이드를 배포했습니다.`, source:electronicAgmGuideAnnouncement} : undefined,
     requirements: asOf >= electronicMeetingRule.availableOn ? requirements : [],
-    examples: asOf >= guideOn ? {label:"법무부 실무 예시", text:"지원 환경, 인증 방법, 접속 대기, 장애 연락처 등 실제 주주가 접속할 수 있는 정보를 준비합니다.", source:guide} : undefined,
+    examples: asOf >= guideOn ? {label:"법무부 실무 예시", text:"지원 환경, 인증 방법, 접속 대기, 장애 연락처 등 실제 주주가 접속할 수 있는 정보를 준비합니다.",
+      source:electronicAgmGuideSource("conveningNotice"),alternative:{label:"법무부 가이드 게시문 첨부 PDF 23쪽",
+        url:new URL(electronicGuide.announcement.attachmentPath,electronicGuide.announcement.url).href + "#page=23"}} : undefined,
   };
 }
 

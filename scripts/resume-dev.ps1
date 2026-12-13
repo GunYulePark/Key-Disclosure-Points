@@ -125,6 +125,7 @@ await model.dispose();
             $verifiedDartAssets = '.local/event-search/dart-assets-verified.json'
             $verifiedKindAssets = '.local/event-search/kind-assets-verified.json'
             $verifiedCourt = '.local/event-search/court-notices-verified.json'
+            $verifiedElectronic = '.local/event-search/electronic-agm-verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
@@ -140,8 +141,10 @@ await model.dispose();
                 '--cache','.local/event-search/asset-kind-official','--dart-cache','.local/event-search/asset-dart-official','--passages-output',$verifiedKindAssets)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_kyongbo_court_notices.py',
                 '--cache','.local/event-search/court-official','--output',$verifiedCourt)
+            Invoke-DevCommand $python @('-X','utf8','scripts/check_electronic_agm_guide.py',
+                '--cache','.local/event-search/electronic-agm-official','--output',$verifiedElectronic)
             Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide,$verifiedMeetings,
-                $verifiedDartAssets,$verifiedKindAssets,$verifiedCourt)
+                $verifiedDartAssets,$verifiedKindAssets,$verifiedCourt,$verifiedElectronic)
         }
     }
     $failed = @()

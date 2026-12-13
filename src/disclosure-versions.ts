@@ -6,6 +6,8 @@ import mergerCases from "./merger-filing-cases.json";
 import merger from "../research/merger-rag/corpus.json";
 import {nextAnnualDividendReference} from "./governance-dates";
 import {groupAssetEvidence} from "./group-assets";
+import {electronicAgmDecree, electronicAgmGuideAnnouncement, electronicAgmGuideSource} from "./electronic-agm-query.mjs";
+import electronicGuide from "./electronic-agm-guide.json";
 
 const source = (label: string, url: string) => ({label, url});
 const dart = (receipt: string) => "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt;
@@ -13,15 +15,13 @@ const priorGovernance = {
   availableOn: "2025-12-08", effectiveOn: "2025-12-15", effectiveBefore: "2026-11-06",
 };
 export const governanceRevision = {availableOn: "2026-11-05", effectiveOn: priorGovernance.effectiveBefore};
-export const electronicMeetingRule = {availableOn: "2026-07-21", effectiveOn: "2027-01-01", showUpcoming: true};
+export const electronicMeetingRule = {availableOn: electronicGuide.decreePublishedOn, effectiveOn: electronicGuide.effectiveOn, showUpcoming: true};
 export const mergerTransition = {
   availableOn: "2026-09-08", effectiveOn: merger.effectiveOn,
   source: source("법률 제21908호 부칙 제1·2조 · 시행일과 이사회 결의 적용례", merger.sources.act.url),
 };
 const oldMerger = {availableOn: "2024-11-26", effectiveOn: "2024-11-26", effectiveBefore: merger.effectiveOn};
 const newMerger = {availableOn: merger.effectiveOn, effectiveOn: merger.effectiveOn};
-const meetingAct = source("상법 시행령 제42조의2 · 2027.01.01 시행",
-  "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20270101&joNo=004202&lsiSeq=288205&urlMode=lsInfoP");
 
 const ruleVersions: ChatEvidence[] = [
   {id: "governance-prior-dividend", kind: "rule", topic: "dividend", relatedTopics: ["governance"], ...priorGovernance,
@@ -49,14 +49,13 @@ const ruleVersions: ChatEvidence[] = [
     keywords: ["시행일", "2조", "의무"],
     text: "전자주주총회 제도 시행일은 2027년 1월 1일이다. 해당 제도에서 최근 사업연도 말 자산총액 2조 원 이상 상장회사는 병행 개최 의무 대상이다.",
     action: "정관의 개최방식, 소집통지, 전자 출석과 표결을 준비하세요.",
-    links: [meetingAct]},
+    links: [electronicAgmDecree]},
   {id: "electronic-meeting-first-agm", kind: "rule", topic: "electronic-meeting", relatedTopics: ["asset-threshold"], ...electronicMeetingRule,
-    availableOn: "2026-11-25", title: "별도 자산 2조 원 · 전자주총 최초 적용 회의", location: "법무부 가이드라인 PDF 8쪽 · 의무개최 대상 판단",
+    availableOn: electronicGuide.announcedOn, title: "별도 자산 2조 원 · 전자주총 최초 적용 회의", location: "법무부 가이드라인 PDF 8쪽 · 의무개최 대상 판단",
     keywords: ["별도", "최초", "승인", "첫", "2조"],
     text: "법무부는 별도·개별 자산을 사용하고, 처음 2조 원에 도달한 결산 재무제표를 승인한 정기주총 이후의 첫 주총부터 적용한다고 안내한다.",
     action: "분기 수치는 준비에 활용하고 확정 결산의 별도·개별 자산과 승인 주총일을 확보하세요. 그 이후 첫 주총 소집공고와 원격 출석·표결·장애 대응을 점검하세요.",
-    links: [source("법무부 가이드라인 PDF 8쪽 · 의무개최 대상 판단", "https://www.moj.go.kr/bbs/moj/495/502356/download.do#page=8"),
-      source("법무부 가이드라인 게시문", merger.sources.meeting.url), meetingAct]},
+    links: [electronicAgmGuideSource("approvalTiming"),electronicAgmGuideAnnouncement,electronicAgmDecree]},
   {id: "merger-final-form", kind: "rule", topic: "merger-fair-value", ...newMerger,
     title: "개정 회사합병 결정 · 공정가액 및 제38-44호",
     location: "법률 제21908호 부칙 제2·3조 · 별지 제38-44호 5·6·13·14·15번",

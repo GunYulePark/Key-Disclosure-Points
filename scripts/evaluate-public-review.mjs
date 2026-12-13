@@ -26,7 +26,8 @@ async function readLocal(path) {
 
 function pdfPosition(value) {
   return value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 2 &&
-    Number.isSafeInteger(value.page) && value.page > 0 && Number.isSafeInteger(value.question) && value.question > 0;
+    Number.isSafeInteger(value.page) && value.page > 0 && (Number.isSafeInteger(value.question) && value.question > 0 ||
+      typeof value.section === 'string' && value.section.trim());
 }
 
 function sheetPosition(value) {
@@ -125,8 +126,9 @@ function verifiedPassageRow(passage, [identity, field, role, position, expectedU
   return rows.some(row => (!expectedUrl || row.url === expectedUrl) && officialRowIdentity(row.url) === identity &&
     (sheetPosition(position) ? row.sheet === position.sheet && row.range === position.range &&
       passage.locations.some(location => location.sheet === row.sheet && location.range === row.range)
-      : pdfPosition(position) ? row.page === position.page && row.question === position.question &&
-      new URL(row.url).hash === `#page=${row.page}` && passage.locations.some(location => location.page === row.page && location.question === row.question)
+      : pdfPosition(position) ? row.page === position.page && row.question === position.question && row.section === position.section &&
+      new URL(row.url).hash === `#page=${row.page}` && passage.locations.some(location => location.page === row.page &&
+        location.question === row.question && location.section === row.section)
       : typeof row.xpath === 'string' && (!position || row.xpath === position) && passage.locations.some(location => location.xpath === row.xpath)));
 }
 

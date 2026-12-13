@@ -5,11 +5,12 @@ import {revisionUnconfirmedLabels} from "./revision-query-base.mjs";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import funding from "./kyongbo-facility-funding.json";
 import treasuryGuide from "./treasury-procedure-sources.json";
+import electronicGuide from "./electronic-agm-guide.json";
 import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
 import {kyongboCoverageAttachments,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import "./dividend-search.css";
 
-type SourcePosition = {xpath?:string;page?:number;question?:number;sheet?:string;range?:string};
+type SourcePosition = {xpath?:string;page?:number;question?:number;section?:string;sheet?:string;range?:string};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
   authority?: "DART" | "KIND" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA"; publishedAt?: string; normalizedParagraphSha256?: string;
@@ -64,6 +65,7 @@ const policyMissingLabel: Record<string,string> = {
   facility_execution:"실제 투자 집행과 준공",
   loan_execution:"대출 실행액·약정금리·실행일",
   treasury_guide_not_published:"조회 기준일까지 법무부 길라잡이 게시",
+  electronic_agm_guide_not_published:"조회 기준일까지 법무부 전자주총 가이드 게시",
   treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
   asset_edition:"지정 회사·보고기간·접수의 재무상태표",
   asset_meeting_approval:"결산 재무제표의 정기주총 승인",
@@ -88,6 +90,20 @@ function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string
     passage.text === proof.quote && passage.passageSha256 === proof.passageSha256;
 }
 
+function safeElectronicAgmGuide(passage: PassageSource, kind: TraceKind) {
+  const {guide,announcedOn,sections} = electronicGuide;
+  if (kind !== "event" || passage.documentId !== guide.documentId || passage.receipt !== undefined ||
+      passage.url !== guide.url || passage.publishedOn !== announcedOn || passage.sha256 !== guide.sha256 ||
+      !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
+  const [row] = passage.verifiedRows;
+  if (!row || !Object.hasOwn(sections,row.field)) return false;
+  const proof = sections[row.field as keyof typeof sections];
+  const [location] = passage.locations;
+  return location?.page === proof.page && location.section === proof.label && row.page === proof.page && row.section === proof.label &&
+    row.url === `${guide.url}#page=${proof.page}` && row.label === proof.label && passage.text === proof.quote &&
+    passage.passageSha256 === proof.passageSha256;
+}
+
 function safeCoverageAttachment(passage: PassageSource, kind: TraceKind) {
   const attachment = kyongboCoverageAttachments.find(item => item.documentId === passage.documentId);
   if (kind !== "event" || !attachment || passage.receipt !== undefined || attachment.url !== passage.url ||
@@ -104,7 +120,8 @@ function safeCoverageAttachment(passage: PassageSource, kind: TraceKind) {
 function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if (!passage || passage.publishedOn > asOf || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
-  if (passage.authority === "MOJ") return safeTreasuryGuide(passage,kind,asOf);
+  if (passage.authority === "MOJ") return passage.documentId === electronicGuide.guide.documentId
+    ? safeElectronicAgmGuide(passage,kind) : safeTreasuryGuide(passage,kind,asOf);
   if (passage.authority === "KHA" && kyongboCoverageAttachments.some(item => item.documentId === passage.documentId)) {
     return safeCoverageAttachment(passage,kind);
   }
@@ -260,7 +277,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               const authority = shown.authority ?? "DART";
               const location = shown.locations[0];
               const attachment = kyongboCoverageAttachments.find(item => item.documentId === shown.documentId);
-              const agency = authority === "MOJ" ? "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
+              const agency = authority === "MOJ" ? location?.section ? "법무부 전자주총 가이드" : "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
                 attachment ? "대한병원협회 첨부" : kyongboInstitutionNotices.find(row => row.documentId === shown.documentId)?.publisher;
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
@@ -271,7 +288,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
                 {passage.revision && passage.revision !== passage.receipt && <small>대조 접수 {passage.revision}</small>}</td>
               <td><EvidenceToggle label="원문 근거 보기" preview={{
                 title: passage.title, location: attachment ? `${location.sheet}!${location.range}` :
-                  authority === "MOJ" ? `PDF ${location.page}쪽 · 문답 ${location.question}` :
+                  authority === "MOJ" ? `PDF ${location.page}쪽 · ${location.section ?? `문답 ${location.question}`}` :
                   agency && location?.xpath ? location.xpath : `원문 행 ${shown.locations.length}개`,
                 note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
                 verifiedKindRow: authority === "KIND" && links.size > 0,

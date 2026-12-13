@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "announcedOn": "2026-11-25",
+  "decreePublishedOn": "2026-07-21",
+  "effectiveOn": "2027-01-01",
+  "announcement": {
+    "url": "https://www.moj.go.kr/bbs/moj/495/612621/artclView.do",
+    "attachmentPath": "/bbs/moj/495/502356/download.do",
+    "title": "법무부 「전자주주총회의 원활한 개최 및 운영을 위한 가이드라인」"
+  },
+  "guide": {
+    "documentId": "moj:502351",
+    "url": "https://www.immigration.go.kr/bbs/moj/182/502351/download.do",
+    "title": "법무부 전자주주총회의 원활한 개최 및 운영을 위한 가이드라인",
+    "sha256": "91433e4b329b771e6a0d6cd93306bda1b4d3bde7d60c99ced04a49d9a2114b04",
+    "pageCount": 44
+  },
+  "sections": {
+    "assetBasis": {
+      "page": 8,
+      "printedPage": 4,
+      "label": "별도·개별 자산 2조원 기준",
+      "start": "상장회사는 2027년 1월 1일부터",
+      "end": "상법 시행령 제42조의2의 “최근 사업연도 말 현재”",
+      "quote": "자산총액 2조원은 상장회사 별도(개별) 재무제표를 기준으로 한다.",
+      "passageSha256": "31b4e25ce3c502e343861e4985b234c81d022e4895aa9e2e9590767b94247ab7"
+    },
+    "approvalTiming": {
+      "page": 8,
+      "printedPage": 4,
+      "label": "최초 기준 충족 결산과 승인 이후 주총",
+      "start": "상법 시행령 제42조의2의 “최근 사업연도 말 현재”",
+      "end": "사업연도 중 합병·분할",
+      "quote": "그 이후 개최되는 임시주주총회 또는 차기 정기주주총회부터 위 의무가 적용",
+      "passageSha256": "13a33a1ab2308c3a9544590d4fe1adea7c2268f666f35c2b3b79f35f48a7075e"
+    },
+    "structuralChange": {
+      "page": 8,
+      "printedPage": 4,
+      "label": "사업연도 중 합병·분할과 신규상장",
+      "start": "사업연도 중 합병·분할",
+      "end": "3)결산기 말을 의미하며",
+      "quote": "상법 시행령의 문언에 따라 동일하게 직전 결산기말의 자산총액을 기준으로 판단한다.",
+      "passageSha256": "c40e69029c4ff1d811b4fb8321fb879c26a7d94d41f14288f5a9a54f7d988472"
+    },
+    "conveningNotice": {
+      "page": 23,
+      "printedPage": 19,
+      "label": "전자주총 소집통지의 기재사항과 예시",
+      "start": "전자주주총회를 개최할 때의 소집통지에는",
+      "end": "(2) 구체적 권고사항",
+      "quote": "전자주주총회를 개최한다는 뜻,② 출석 방법 및 ③ 시행령에 규정된 사항을 포함",
+      "passageSha256": "ed1f051e03a4f7a1cb9f7b7e9f765f1e9a2c460082f6c098aae0b2fc750edb06"
+    }
+  }
+}

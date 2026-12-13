@@ -38,6 +38,7 @@ import {asksForCkd510Filings} from "./ckd510-filing-review";
 import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, explicitDisclosureCompany, genericDisclosureSubject,
   kyongboReportingIssuer, meetingSubjectCompany, reportTitlePeriods} from "./disclosure-query-base.mjs";
 import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-query-base.mjs";
+import {electronicAgmCompanies, electronicAgmQuery} from "./electronic-agm-query.mjs";
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
@@ -267,6 +268,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes ? requestedNotice : undefined;
   const governancePreparation = !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes && !meetingNotice
     && governancePreparationQuestion(cutoff.text);
+  const electronicAgm = !governancePreparation && !krxMarketReview && !agmVotes && !treasuryApproval
+    ? electronicAgmQuery(cutoff.text,receipts) : undefined;
   const assetIssuer = !scopedCompanies.length && assetStatementIssuer(receipts);
   const assetCompanies = assetIssuer ? [assetIssuer] : scopedCompanies;
   const assetStatement = !externalCompanies.length && assetCompanies.length > 0 && !meetingLookup && !krxMarketReview &&
@@ -285,7 +288,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
       periods.length === 1 && periods[0] === "반기" && ckdTreasuryInitialQuestion(cutoff.text));
   const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
   const approvalIssuers = treasuryApproval && !externalCompanies.length ? treasuryApprovalCompanies(cutoff.text,scopedCompanies,receipts) : scopedCompanies;
-  return {companies: treasuryApproval ? approvalIssuers : assetStatement ? assetCompanies : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ? scopedCompanies : exactCompanies,
+  return {companies: treasuryApproval ? approvalIssuers : assetStatement ? assetCompanies : electronicAgm
+    ? electronicAgmCompanies(cutoff.text,scopedCompanies) : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ? scopedCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, ckdTreasuryAttachment, ckdTreasuryInitial, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,
@@ -294,7 +298,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     kyongboSuspension, kyongboTrading, kyongboCourt, kyongboFunding, suspensionIssuer: directIssuer,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
-    krxMarketReview, agmVotes, meetingNotice, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
+    krxMarketReview, agmVotes, meetingNotice, electronicAgm, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
