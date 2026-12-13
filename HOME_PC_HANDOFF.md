@@ -63,7 +63,7 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 같은 PC의 별도 클론을 `9539183`으로 갱신한 뒤 비어 있는 원문 저장 경로에서 DART와 KIND 자료를 다시 내려받았다. 업무 공시 74건·677행과 같은 인덱스 지문을 확인했다.
 
-2026년 12월 13일 별도 새 클론에서 `b08c3ce`의 `Setup`을 실행해 HTML 파서 설치와 Python 162개 테스트를 확인했다. 함께 검증한 별도 클론에서 원문 없이 배당 88개, 자기주식 38개, 정정 123개, 업무 공시와 금융위 보도자료를 포함한 인덱스 683개를 재현했다. 경보제약 정기보고서의 KIND 문단 두 곳을 추가로 확인한 개발판 업무 인덱스는 685개다.
+2026년 12월 13일 별도 새 클론에서 `b08c3ce`의 `Setup`을 실행해 HTML 파서 설치와 Python 162개 테스트를 확인했다. 이후 `f8d7404`에서 원문과 모델 캐시가 빈 상태로 `RestorePublicReview`를 실행했다. 배당 88개, 자기주식 38개, 정정 123개, 업무 공시·금융위 보도자료·경보제약 KIND 대응 문단을 포함한 검색 청크 685개를 확인했다. 업무 공시 인덱스 지문은 `1c8683488c9a08b30d06e2497080cbbc5f703ba3c04c26a57664fec16b221144`이다.
 
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 

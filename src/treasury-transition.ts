@@ -2,6 +2,7 @@ import raw from "./treasury-transition-evidence.json";
 import {treasuryExerciseDetails, treasuryExerciseEvidence} from "./treasury-exercise";
 import {treasuryRatioOriginals} from "./treasury-ratio";
 import {groupAssetCompanies} from "./group-assets";
+import {treasuryProcedureQuestion} from "./treasury-procedure";
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 
 type Proof = {url: string; excerpt: string};
@@ -29,7 +30,7 @@ export const treasuryTransitionSources = {
 } satisfies Record<string, ChatSource>;
 
 export function asksForTreasuryTransition(question: string) {
-  return /자기\s*주식|자사주|교환\s*사채|\beb\b/iu.test(question) &&
+  return treasuryProcedureQuestion(question).length > 0 || /자기\s*주식|자사주|교환\s*사채|\beb\b/iu.test(question) &&
     /소각\s*(?:기한|의무|언제)|언제.{0,10}소각|부칙|경과\s*조치|기산점|실제\s*처분(?:일|시점)/u.test(question);
 }
 

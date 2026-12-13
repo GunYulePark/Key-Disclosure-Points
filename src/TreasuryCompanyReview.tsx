@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryReviewPeriods, type TreasuryReviewPeriod} from "./treasury-filing-versions";
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionSources} from "./treasury-transition";
+import {treasuryProcedureDetails} from "./treasury-procedure";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import {groupAssetCompanies} from "./group-assets";
 import type {ChatCompany, ChatDetail} from "./disclosure-library";
@@ -36,10 +37,14 @@ function TransitionDetails({details}: {details: ChatDetail[]}) {
   return <dl className="treasury-transition-rows">{details.map(({label, text, source, alternative}) => <div key={label}>
     <dt>{label}</dt><dd>{text}
       {(source || alternative) && <div className="change-conflict-links">
-        {[source, alternative].flatMap(proof => !proof ? [] : [proof.excerpt
-          ? <EvidenceToggle key={proof.url} label={proof.label} preview={{title: proof.label, location: "DART 공시 원문",
-            verifiedDartRow: true, note: {label: "원문 발췌", text: proof.excerpt}, links: [{label: "DART 원문 열기", url: proof.url}]}}/>
-          : <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>])}
+        {[source, alternative].flatMap(proof => {
+          if (!proof) return [];
+          const dart = proof.url.startsWith("https://dart.fss.or.kr/");
+          return [proof.excerpt ? <EvidenceToggle key={proof.url} label={proof.label} preview={{title:proof.label,
+            location:dart ? "DART 공시 원문" : "법무부 공개 근거",verifiedDartRow:dart,
+            note:{label:"원문 발췌",text:proof.excerpt},links:[{label:dart ? "DART 원문 열기" : "법무부 PDF 해당 쪽 열기",url:proof.url}]}}/>
+            : <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>];
+        })}
       </div>}
     </dd>
   </div>)}</dl>;
@@ -54,6 +59,10 @@ function TreasuryTransitionPanel({period, through}: ReviewProps) {
   return <details className="change-compensation-check treasury-transition-review">
     <summary>자기주식 소각기한과 교환사채 경과조치</summary>
     <TransitionDetails details={[...notices, ...treasuryTransitionRule(through)]}/>
+    <details className="treasury-transition-guide">
+      <summary>법무부 자기주식 실무 문답</summary>
+      <EvidencePreviewScope><TransitionDetails details={treasuryProcedureDetails(through)}/></EvidencePreviewScope>
+    </details>
     <div className="change-review-fields">
       <label>소각기한 검토 회사<select value={company} onChange={event => {
         setCompany(event.target.value as ChatCompany);

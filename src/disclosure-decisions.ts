@@ -28,6 +28,7 @@ import {kyongboCourtDetails, kyongboCourtTimeline, kyongboInstitutionDetails, ky
 import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
 import {kyongboFacilityFundingDetails} from "./kyongbo-facility-funding";
+import {asksForActualTreasuryApproval,treasuryProcedureDetails,treasuryProcedureQuestion} from "./treasury-procedure";
 import {publicEventCheckedThrough, publicEventDetails} from "./public-event-review";
 
 export type DisclosureDecision = {
@@ -390,6 +391,9 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (externalCompanies.length || receipts.length > 1 || receipts.length && companies.length !== 1) {
       return unknown("대상 회사와 판본의 접수번호를 확인해 주세요.");
     }
+    const procedure = receipts.length ? [] : treasuryProcedureQuestion(question);
+    if (procedure.length) return {level:"review",evidenceIds:[],title:"자기주식 소각·보유·처분 절차",
+      details:treasuryProcedureDetails(asOf,procedure,companies.length > 0 && asksForActualTreasuryApproval(question))};
     if (!companies.length && !receipts.length) return {level: "review", evidenceIds: [], title: "상법 개정 · 자기주식 소각과 경과조치", details: treasuryTransitionRule(asOf)};
     const [period] = periods;
     const year = /\b(20\d{2})\s*년\s*(?:[1-4]\s*분기|반기|사업보고서)/u.exec(question)?.[1] ?? "2026";

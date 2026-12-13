@@ -26,6 +26,15 @@ node scripts/check-review-report-files.mjs 20261022000477 2026-12-12 "C:/받은 
 
 2026-12-13 Windows에서는 독립 Microsoft Edge 테스트 프로필에서 [종근당 17:26 정정판](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review/20261022000477?company=ckd)의 두 다운로드를 완료했다. 내려받은 파일의 원문 위치 3곳, 최초·정정의 DART 첨부 목록 주소, 메모 1개를 확인했다. 로컬 판정 결과는 `.local/acceptance-2026-12-13-pm/browser-test/received-with-attachment/verification.json`에 있다.
 
+### 법무부 자기주식 실무 문답 검증
+
+법무부의 3월 11일 게시와 PDF 문답 7개의 쪽수·발췌, 관련 상법 조문을 대조한다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-03-11 기준 자기주식보유처분계획이 주총에서 부결돼 정정하면 다시 이사회 결의가 필요한가요?`를 입력한다. 발표일과 문답 11의 PDF 18쪽, 상법 제393조 제1항을 열 수 있다. 날짜를 3월 10일로 바꾸면 법무부 게시가 미확인이다. [법무부 게시](https://www.moj.go.kr/bbs/moj/182/604236/artclView.do)
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/check_treasury_procedure_sources.py --cache .local/treasury-procedure/official
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/treasury-law/frozen.json 4188 .local/acceptance-2026-12-13-pm/treasury-law/baseline.json
+```
+
 ### 세 회사 공시 담당자의 인수 검증
 
 실제 업무 담당자가 개발판의 **공시 변경 사례**에서 아래 검토를 진행한다. 각 과제의 수행을 마친 후에 판정 기준과 대조한다. 검증용 메모를 사용하고, 인수 기록에는 회사, 조회일, 접수번호, 대조한 공개 원문 링크, 확인·보류 결과만 남긴다.

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "effectiveOn": "2026-03-06",
+  "announcedOn": "2026-03-11",
+  "statuteUrl": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&chrClsCd=010202&efYd=20260910&lsiSeq=273629",
+  "announcement": {
+    "url": "https://www.moj.go.kr/bbs/moj/182/604236/artclView.do",
+    "title": "정기주주총회를 대비하여 「개정 상법 길라잡이」 발표",
+    "titleXPath": "/html/body/div/div[1]/div[1]/strong",
+    "dateXPath": "/html/body/div/div[1]/div[2]/dl[1]/dd"
+  },
+  "guide": {
+    "url": "https://www.immigration.go.kr/bbs/moj/182/491790/download.do",
+    "sha256": "10c5c55ea65b5b40199fae3b37baa84bdbe230100f77594256effe28200c5865",
+    "pageCount": 24
+  },
+  "questions": {
+    "annualApproval": {
+      "number": 8, "page": 15, "printedPage": 11,
+      "label": "다년 보유·처분 계획의 연간 승인",
+      "quote": "매년 주주총회의 승인을",
+      "text": "수년의 일정을 한 번에 승인받았고 계획 내용이 같아도 매년 주주총회에서 승인받습니다.",
+      "statute": "상법 제341조의4 제3항",
+      "statuteAnchor": "매년 주주총회에서 승인받아야 한다."
+    },
+    "priorDisposal": {
+      "number": 9, "page": 16, "printedPage": 12,
+      "label": "시행 전 공시한 처분 결정의 후속 절차",
+      "quote": "개정 상법에서 정한 절차",
+      "text": "시행 전에 처분 결정을 공시했고 실제 처분은 시행 후로 넘어갔다면, 제341조의4 제2항의 사유를 확인하고 계획을 작성해 주주총회 승인을 받습니다.",
+      "statute": "상법 제341조의4 제2항",
+      "statuteAnchor": "자기주식보유처분계획을 작성하여 주주총회의 승인을 받은 때에는"
+    },
+    "directHoldingGrace": {
+      "number": 10, "page": 17, "printedPage": 13,
+      "label": "기존 직접취득 자기주식의 일반 유예",
+      "quote": "임시 또는 정기 주주총회",
+      "text": "시행 당시 보유한 기존 직접취득 주식의 일반 유예기간은 시행 후 1년 6개월입니다. 유예기간 안의 임시 또는 정기 주주총회에서 계획을 승인하면 승인 범위에서 계속 보유할 수 있습니다. 질권 설정과 기존 교환·상환사채에 해당하는 경우에는 부칙의 별도 기산점을 확인합니다.",
+      "statute": "법률 제21448호 부칙 제2조 제1항 제1호",
+      "statuteAnchor": "기존 직접취득 자기주식의 경우: 이 법 시행일부터 6개월이 경과한 날."
+    },
+    "boardResubmission": {
+      "number": 11, "page": 18, "printedPage": 14,
+      "label": "주총 미승인 후 정정하는 절차",
+      "quote": "이사회의 결의를 다시 거치는",
+      "text": "법무부는 보유·처분 계획을 정정할 때 다시 이사회 결의를 거치는 것이 상당하다고 설명합니다.",
+      "statute": "상법 제393조 제1항",
+      "statuteAnchor": "회사의 업무집행은 이사회의 결의로 한다."
+    },
+    "boardCancellation": {
+      "number": 12, "page": 19, "printedPage": 15,
+      "label": "자기주식 소각 결의",
+      "quote": "이사회의 결의에 따라",
+      "text": "자기주식 소각은 제343조 제1항 단서의 이사회 결의로 가능합니다. 소각만 하는 경우에는 보유·처분 계획에 대한 주총 승인 절차를 추가할 필요가 없다고 설명합니다.",
+      "statute": "상법 제343조 제1항 단서",
+      "statuteAnchor": "회사가 보유한 자기주식은 그 취득 사유에 관계없이"
+    },
+    "newExchangeBond": {
+      "number": 14, "page": 21, "printedPage": 17,
+      "label": "자기주식을 대상으로 하는 신규 사채",
+      "quote": "사채를 발행하는 것을 금지합니다",
+      "text": "제341조의3 제2항은 회사의 자기주식을 교환·상환 대상으로 하는 사채 발행을 금지합니다. 시행 전 발행한 사채의 관련 기존 직접취득 주식은 부칙의 별도 조건을 확인합니다.",
+      "statute": "상법 제341조의3 제2항",
+      "statuteAnchor": "자기주식으로 교환 또는 상환할 수 있는 사채를 발행할 수 없다."
+    },
+    "trustAfterEffective": {
+      "number": 16, "page": 23, "printedPage": 19,
+      "label": "시행 전 신탁계약에 따른 시행 후 취득",
+      "quote": "기존 간접취득 자기주식에",
+      "text": "계약을 시행 전에 체결했어도 시행 후 취득분에는 기존 간접취득 경과조치가 적용되지 않습니다. 기존 간접취득은 시행 전에 수탁자 명의로 취득해 시행 당시에도 수탁자가 보유한 주식으로 구분합니다.",
+      "statute": "법률 제21448호 부칙 제2조 제1항 제2호",
+      "statuteAnchor": "이 법 시행 이후 회사가 수탁자로부터 반환받은 날"
+    }
+  }
+}
