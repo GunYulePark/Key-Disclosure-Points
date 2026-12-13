@@ -50,7 +50,7 @@ def main():
         parser.exit(1, f"DART candidate output was not updated: {error}\n")
     print(f"{len(snapshot['candidates'])} DART candidates; {len(snapshot['failures'])} company queries failed")
     if not saved:
-        print("The last complete DART candidate list is still available.")
+        print("The saved DART candidate list was retained.")
     for row in snapshot["candidates"]:
         print(row["publishedOn"], COMPANIES[row["company"]][0], row["dartReceipt"], row["title"])
     for failure in snapshot["failures"]:

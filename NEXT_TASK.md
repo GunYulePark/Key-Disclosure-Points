@@ -18,6 +18,15 @@
 
 ## 로컬 재현 순서
 
+### 최근 공시 목록의 조회 범위 보존
+
+`./scripts/resume-dev.ps1 -Action RefreshRecentFilings -Through 2026-12-13`로 세 회사의 DART·KIND 최신 목록을 확인한다. [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-13)에서 두 기관의 **공시 후보**를 열고 종근당 12월 11일 배당 안내와 의결권 설정을 각각 확인한다. 과거일 조회는 콘솔에서 확인할 수 있다. 그 조회의 목록을 별도 파일로 남기려면 아래처럼 저장할 주소를 지정한다.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/scan_dart_review_candidates.py --through 2026-12-10 --output .local/candidate-history/dart-2026-12-10.json
+.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py --through 2026-12-10 --output .local/candidate-history/kind-2026-12-10.json
+```
+
 ### 세 회사의 영문 주총결과 및 국문 원문
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-12-13 기준 종근당과 종근당홀딩스 각각의 영문 공시와 국문 정기주총 결과의 제1호 안건 표결을 비교해줘.`를 입력하고 **검색 후보와 원문 위치**를 연다. 국문 2개와 영문 4개를 선택한다. **공식 원문 열기**로 해당 행을 연다. 같은 조건에서 홀딩스의 조회일을 4월 1일로 줄이면 국문 표결을 보여주고 영문 공개는 미확인이다. 경보제약의 등록 영문 정기주총결과도 미확인이다. [종근당 KIND 영문판](https://engkind.krx.co.kr/common/disclsviewer.do?method=search&acptNo=20260401000500&docno=&formProcsCd=070&language=english) · [홀딩스 KIND 영문판](https://engkind.krx.co.kr/common/disclsviewer.do?method=search&acptNo=20260402000110&docno=&formProcsCd=070&language=english)
@@ -271,7 +280,7 @@ node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/funding-
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-12-12 기준 종근당홀딩스 [정정]분기보고서(일반법인)(2026.09)의 XBRL 정오표 기재 여부`를 입력한다. 2026년 3분기의 원문은 미확인이다. 제목의 기간을 `(2023.09)`로 바꾸면 확인된 정정표와 정오표 미기재 설명을 볼 수 있다.
 
-`./scripts/resume-dev.ps1 -Action RefreshRecentFilings`로 세 회사의 최근 7일 DART·KIND 후보를 각각 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)에서 **새로 고침**을 누른다. 둘 중 하나가 실패하면 그 기관 이름이 출력된다. 화면에서 마지막 성공 목록과 최근 실패를 구분한다. 12월 11일 종근당 DART 후보를 열어 결산배당 사전 안내와 주총 의결권 기준일의 원문 행을 각각 확인한다. 특정 확인일을 재현하려면 `-Through 2026-12-12`를 붙인다.
+`./scripts/resume-dev.ps1 -Action RefreshRecentFilings`로 세 회사의 최근 7일 DART·KIND 후보를 각각 확인하고 [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review)에서 **새로 고침**을 누른다. 둘 중 하나가 실패하면 그 기관 이름이 출력된다. 화면에서 마지막 성공 목록과 최근 실패를 구분한다. 12월 11일 종근당 DART 후보를 열어 결산배당 사전 안내와 주총 의결권 기준일의 원문 행을 각각 확인한다. [과거 조회와 별도 저장 명령](#최근-공시-목록의-조회-범위-보존)
 
 이 문서의 개발판 링크를 같은 주소에서 확인하려면 `./scripts/resume-dev.ps1 -Action Pages -Port 4188`로 실행한다. Windows 브라우저에서 실제 메모 저장을 확인할 때는 개발판 서버를 실행 중인 이 PC에서 해당 주소를 연다.
 

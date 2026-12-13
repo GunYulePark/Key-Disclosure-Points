@@ -141,7 +141,7 @@ def main():
         parser.exit(1, f"KIND candidate output was not updated: {error}\n")
     print(f"{len(snapshot['candidates'])} KIND candidates for DART review; {len(snapshot['failures'])} company queries failed")
     if not saved:
-        print("The last complete KIND candidate list is still available.")
+        print("The saved KIND candidate list was retained.")
     for row in snapshot["candidates"]:
         print(row["publishedOn"], row["publishedAt"], COMPANIES[row["company"]][0], row["kindReceipt"], row["title"])
     for failure in snapshot["failures"]:

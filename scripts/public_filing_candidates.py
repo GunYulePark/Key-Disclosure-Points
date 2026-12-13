@@ -38,20 +38,20 @@ def save_candidates(path, snapshot):
             current = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(current, dict) or current.get("kind") != snapshot["kind"]:
                 raise ValueError("candidate_output_contains_other_data")
+            current_scope = {row["company"] for row in current["stats"] + current["failures"]}
+            attempted = {row["company"] for row in snapshot["stats"] + snapshot["failures"]}
+            last_checked = max(current["checkedAt"], current.get("refreshFailure", {}).get("checkedAt", ""))
+            if (not current_scope <= attempted or snapshot["checkedAt"] < last_checked
+                    or snapshot["through"] < current["through"]
+                    or snapshot["through"] == current["through"] and snapshot["start"] > current["start"]):
+                return False
             if snapshot["failures"] and not current.get("failures"):
-                checked = {row["company"] for row in current["stats"]}
-                attempted = {row["company"] for row in snapshot["stats"] + snapshot["failures"]}
-                last_failure = current.get("refreshFailure", {}).get("checkedAt", "")
-                # Keep the last complete list when a broader refresh fails; a test probe for an older interval does not affect it.
-                if (checked <= attempted and snapshot["checkedAt"] >= max(current["checkedAt"], last_failure)
-                        and (snapshot["through"] > current["through"] or
-                             snapshot["through"] == current["through"] and snapshot["start"] <= current["start"])):
-                    failure = {key: snapshot[key] for key in ("start", "through", "checkedAt")}
-                    failure["companies"] = [row["company"] for row in snapshot["failures"]]
-                    notices = [row["company"] for row in snapshot["failures"] if row.get("error") == "kind_service_notice"]
-                    if snapshot["kind"] == "kind-review-candidates" and notices:
-                        failure["serviceNoticeCompanies"] = notices
-                    write_json(path, {**current, "refreshFailure": failure})
+                failure = {key: snapshot[key] for key in ("start", "through", "checkedAt")}
+                failure["companies"] = [row["company"] for row in snapshot["failures"]]
+                notices = [row["company"] for row in snapshot["failures"] if row.get("error") == "kind_service_notice"]
+                if snapshot["kind"] == "kind-review-candidates" and notices:
+                    failure["serviceNoticeCompanies"] = notices
+                write_json(path, {**current, "refreshFailure": failure})
                 return False
         write_json(path, snapshot)
         return True

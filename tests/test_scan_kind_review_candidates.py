@@ -78,6 +78,27 @@ class KindCandidateTests(unittest.TestCase):
             self.assertTrue(save_candidates(path, partial))
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), partial)
 
+    def test_successful_historical_or_company_probe_cannot_replace_recent_company_lists(self):
+        current = {"start": "2026-12-07", "through": "2026-12-13", "checkedAt": "2026-12-13T11:00:00+09:00",
+                   "stats": [{"company": "ckd"}, {"company": "hold"}, {"company": "kb"}], "failures": [],
+                   "candidates": ["latest_filing"]}
+        for source in ("dart", "kind"):
+            with self.subTest(source=source), TemporaryDirectory() as folder:
+                path = Path(folder) / "snapshot.json"
+                initial = {**current, "kind": f"{source}-review-candidates"}
+                self.assertTrue(save_candidates(path, initial))
+                original = path.read_bytes()
+                attempt = {**initial, "checkedAt": "2026-12-14T08:00:00+09:00", "candidates": []}
+                probes = ({**attempt, "start": "2026-12-04", "through": "2026-12-10"},
+                          {**attempt, "start": "2026-12-13"}, {**attempt, "stats": [{"company": "ckd"}]},
+                          {**attempt, "through": "2026-12-14", "checkedAt": "2026-12-13T10:00:00+09:00"})
+                for probe in probes:
+                    self.assertFalse(save_candidates(path, probe))
+                    self.assertEqual(path.read_bytes(), original)
+                next_day = {**attempt, "start": "2026-12-08", "through": "2026-12-14", "candidates": ["next_filing"]}
+                self.assertTrue(save_candidates(path, next_day))
+                self.assertEqual(json.loads(path.read_text(encoding="utf-8")), next_day)
+
     def test_dart_list_keeps_receipt_days_and_independent_company_failures(self):
         day = date(2026, 12, 11)
         def collect(company, start, through):
