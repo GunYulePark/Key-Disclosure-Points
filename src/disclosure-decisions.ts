@@ -15,6 +15,7 @@ import {treasuryExerciseDetails} from "./treasury-exercise";
 import {assetEditionDetails, assetStatementDetails, groupAssetCheckedThrough, groupAssetCompanies, groupAssetEvidence,
   type AssetEditionComparison} from "./group-assets";
 import {electronicMeetingThresholdWon} from "./ckd-asset-review";
+import {assetThresholdPreparation} from "./asset-threshold-preparation";
 import {wonAmount} from "./milestone-review";
 import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishDeadlines,
   krxEnglishNotice, krxEnglishProposal, krxEnglishSource, krxEnglishTransitionText, krxFacilityRule,
@@ -539,9 +540,14 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (asset?.annual && asset.approval) actual.unshift({label: "전자주총의 승인 결산", source: asset.annual.separate.source,
       alternative: asset.approval.evidence, text: `2025년 말 별도·개별 ${asset.annual.separate.display}원. ${asset.approval.date} 승인.`});
     const checked = query.receipts.length ? {details: [], sources: []} : governancePreparationRules(governanceQuestion, date, filing);
-    const title = governanceQuestion.plan ? "자산 2조원 도달 가정 · 주총과 이사회 준비"
+    const market = governanceQuestion.completePlan && !query.receipts.length
+      ? assetThresholdPreparation(company,date).filter(row => row.key === "english" || row.key === "facility").map(row => ({
+        label:row.label + " · 적용 결산과 준비",text:`${row.current}. ${row.next}`,source:row.source,alternative:row.check,
+      })) : [];
+    const title = market.length ? "자산 2조원 도달 가정 · 기존 공시와 준비"
+      : governanceQuestion.plan ? "자산 2조원 도달 가정 · 주총과 이사회 준비"
       : filing ? "2026년 3분기 공개자료 · 이사회와 감사기구" : "미확인 · 지정 범위의 공시 근거";
-    return result(title, [...actual, ...checked.details], checked.sources);
+    return result(title, [...actual, ...checked.details, ...market], checked.sources);
   }
   if (query.agmVotes) {
     if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous") return;

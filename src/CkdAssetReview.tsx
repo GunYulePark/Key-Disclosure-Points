@@ -8,11 +8,31 @@ import {meetingNoticePriorDetails, meetingNoticeRequirements, priorMeetingNotice
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 import {revisionReviewHref} from "./revision-review";
+import {assetThresholdPreparation} from "./asset-threshold-preparation";
 import electronicGuide from "./electronic-agm-guide.json";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
 
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
+
+function AssetPreparationTable({company,asOf}: AssetReviewScope) {
+  return <section className="change-governance-prep" aria-labelledby="asset-preparation-title">
+    <h4 id="asset-preparation-title">{groupAssetCompanies[company]}의 현재 공시와 2조원 도달 시 준비</h4>
+    <div className="change-conflict-table change-threshold-table">
+      <table><thead><tr><th scope="col">업무</th><th scope="col">확인한 공시·적용 결산</th><th scope="col">기준을 충족할 때 준비할 사항</th></tr></thead>
+        <tbody>{assetThresholdPreparation(company,asOf).map(row => <tr key={row.key}>
+          <th scope="row">{row.label}</th>
+          <td><p>{row.current}</p>{row.source && <EvidenceToggle label={`${row.label} 회사 원문 보기`} preview={{
+            title:row.source.label,location:row.source.xpath ?? row.source.label,
+            note:row.source.excerpt ? {label:"원문 발췌",text:row.source.excerpt} : undefined,
+            links:[{label:"회사 공시 원문 열기",url:row.source.url}],
+          }}/>}</td>
+          <td><p>{row.next}</p>{row.check && <a href={row.check.url} target="_blank" rel="noreferrer">{row.check.label}</a>}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
+}
 
 function AssetEvidence({source,label,alternate}: {source: ChatSource; label: string; alternate?: ChatSource}) {
   return <details className="change-evidence">
@@ -171,6 +191,7 @@ export default function CkdAssetReview({scope}: {scope:AssetReviewScope|null}) {
       <label>공시 조회 기준일<input type="date" value={asOf} onChange={event => setAsOf(event.target.value)}/></label>
     </div>
     {asOf > groupAssetCheckedThrough && <p className="change-asset-note">회사 자산 자료는 {groupAssetCheckedThrough}까지 확인했습니다.</p>}
+    <AssetPreparationTable key={`preparation:${company}:${asOf}`} company={company} asOf={asOf}/>
     <GroupAssetThresholdTable asOf={asOf} company={company} onSelect={setCompany}/>
     <h4 className="change-asset-detail-title">{groupAssetCompanies[company]} 별도·연결 원문 대조</h4>
     <div className="change-conflict-table change-asset-table" role="region" aria-label="결산과 분기의 별도 및 연결 자산총액" tabIndex={0}>

@@ -160,6 +160,9 @@
 .change-filing-pairs td a { color: var(--change-deep); text-decoration: underline; }
 
 .change-asset-table table { min-width: 580px; }
+.change-threshold-table table { min-width: 0; table-layout: fixed; width: 100%; overflow-wrap: anywhere; }
+.change-threshold-table th:first-child { width: 20%; }
+.change-threshold-table td p { margin: 0 0 5px; }
 .change-governance-prep { margin-top: 16px; }
 .change-governance-prep h4 { margin: 0 0 5px; font-size: 15px; }
 .change-governance-prep > p { margin: 5px 0 9px; color: var(--change-muted); font-size: 13px; }

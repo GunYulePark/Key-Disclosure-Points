@@ -375,6 +375,21 @@ test("Kyongbo deletion cites the promulgated grace period and the separately dat
   assert.match(joined.details[1].source.url,/attachNo=422513/);
 });
 
+test("a broad asset-threshold question compares each obligation's fiscal basis and exact sources", () => {
+  const lookup = question => reviewDisclosureDecision(chatQuery(question,"all"),searchDisclosureLibrary(question));
+  const april = lookup("2026-04-30 기준 종근당홀딩스 자산 2조되면 뭐가 달라져?");
+  const english = april.details.find(row => row.label === "영문공시 · 적용 결산과 준비");
+  const facility = april.details.find(row => row.label === "신규시설투자 · 적용 결산과 준비");
+  assert.match(english.text,/2024-12-31 연결 자산 1,495,801,604,857원.*5월 1일/);
+  assert.match(english.source.url,/20250318007798/);
+  assert.match(english.alternative.url,/\/11649\/.+#page=3$/);
+  assert.match(facility.text,/2025-12-31 연결 자산 1,628,780,738,713원.*4월 1일/);
+  assert.match(facility.source.url,/20260318001530/);
+  const current = lookup("2026-12-11 기준 경보제약 자산 2조원이 되면 뭘 준비해야 해?");
+  assert.match(current.details.find(row => row.label === "영문공시 · 적용 결산과 준비").text,/개별 자산 319,537,836,305원/);
+  assert.match(current.details.find(row => row.label === "전자주총의 승인 결산").text,/2026-03-26 승인/);
+});
+
 test("a vote inquiry keeps the two denominators distinct and honors the selected receipt", () => {
   const question = "2026-06-01 기준 종근당 2025년 결산 주총 제4호 감사 선임 표결 분모와 찬성은?";
   const evaluate = (text, company = "all") => {

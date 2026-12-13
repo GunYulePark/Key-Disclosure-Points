@@ -450,7 +450,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     ? assetStatementAmendment(requestedRevision) : undefined;
   const revisionReceipt = assetAmendment?.dartReceipt ?? requestedRevision;
   const assetGuideHref = !dateError && !scope.externalCompanies.length && !scope.receipts.length && scope.companies.length === 1 &&
-    (scope.electronicAgm && scope.electronicAgm.actual || scope.assetStatement) && decision?.details.some(detail => detail.source?.xpath)
+    (scope.electronicAgm && scope.electronicAgm.actual || scope.assetStatement || scope.governancePreparation && scope.governancePreparation.completePlan) &&
+    decision?.details.some(detail => detail.source?.xpath)
     ? assetReviewHref({company:scope.companies[0],asOf:dated ? cutoff.date : groupAssetCheckedThrough}) : undefined;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));

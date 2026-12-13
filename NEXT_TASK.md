@@ -18,6 +18,14 @@
 
 ## 로컬 재현 순서
 
+### 자산 2조원 준비표의 업무별 적용 결산
+
+[홀딩스 4월 30일 준비표](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-assets?company=hold&asOf=2026-04-30)에서 영문공시 2024년 연결 `1,495,801,604,857원`, 신규시설투자 2025년 연결 `1,628,780,738,713원`, 전자주총 2025년 별도 `444,745,023,793원`과 결산 승인일을 대조한다. 5월 1일에는 영문공시 적용 결산이 2025년으로 바뀐다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-04-30 기준 종근당홀딩스 자산 2조되면 뭐가 달라져?`를 입력하면 같은 회사·날짜의 표를 열 수 있다.
+
+```powershell
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/asset-readiness/frozen.json 4188
+```
+
 ### 경보제약 가스칸정의 급여목록 삭제 고시
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-10-12 기준 경보제약 가스칸정 급여삭제 고시와 병원협회 23품목·22품목 두 목록, 실제 항소심 본안 결과와 종료일까지 확인`을 입력한다. 부칙 제2조와 `별지5_삭제('25.9.1.시행)~'26.2.28.`의 `B42:D42`를 연다. 8월 27일 발령, 9월 1일 시행, 2026년 2월 28일까지의 경과조치와 3월 1일 삭제를 구분한다. 법원의 실제 종료일은 미확인이다. [공식 고시](https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000263418) · [심사평가원 게시](https://www.hira.or.kr/rc/drug/insuadtcrtr/bbsView.do?brdBltNo=52960&brdScnBltNo=4&pgmid=HIRAA030069000400) · [대한병원협회 첨부 게시](https://www.kha.or.kr/kha_home/notice_list.do?articleNo=45528&mode=view)

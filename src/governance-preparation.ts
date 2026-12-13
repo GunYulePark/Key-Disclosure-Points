@@ -56,13 +56,13 @@ export function governanceFilingDetails(filing: Filing, topics: Set<Topic> = new
 }
 
 export function governancePreparationQuestion(text: string) {
-  const plan = /2\s*조\s*(?:원|이|에|\s|$)|대규모법인/u.test(text);
+  const plan = /2\s*조\s*(?:원|이|에|되|넘|면|도달|\s|$)|대규모법인/u.test(text);
   const topics = new Set<Topic>();
   if (/이사회\s*구성|독립\s*이사|사외\s*이사|후보추천위원회/u.test(text)) topics.add("board");
   if (/성별|여성\s*이사|남성\s*이사/u.test(text)) topics.add("gender");
   if (/집중\s*투표/u.test(text)) topics.add("voting");
   if (/감사위원회|감사위원.{0,8}분리\s*선임|상근\s*감사/u.test(text)) topics.add("audit");
-  const completePlan = plan && !topics.size && !/전자\s*(?:주총|주주총회)/u.test(text) && /해야|할\s*일|준비|뭘/u.test(text);
+  const completePlan = plan && !topics.size && !/전자\s*(?:주총|주주총회)/u.test(text) && /해야|할\s*일|준비|뭘|뭐가\s*달라|어떻게\s*달라/u.test(text);
   if (completePlan) {
     for (const topic of ["board", "gender", "voting", "audit"] as const) topics.add(topic);
   }
