@@ -321,6 +321,12 @@ function source(value: unknown, receipt: string, pathname = "/report/viewer.do")
     value.xpath.startsWith("/html/body/") && string(value.excerpt) && value.excerpt.length > 0;
 }
 
+export function revisionAttachmentMenuSource(original: RevisionSource): RevisionSource {
+  const url = new URL(original.url);
+  url.hash = "att";
+  return {...original,url:url.href};
+}
+
 function inquiryFollowUp(value: unknown, company: string, correction: string, through: string) {
   if (!object(value) || !string(value.request) || !receiptPattern.test(value.request) ||
       value.request.slice(0, 8) >= correction.replaceAll("-", "") || !Array.isArray(value.reports) || !value.reports.length ||

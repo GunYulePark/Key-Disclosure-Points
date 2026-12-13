@@ -378,7 +378,12 @@ test("an attachment published on a day with multiple corrections cannot confirm 
   assert.throws(() => parseRevisionSnapshot(snapshot), /invalid_revision_snapshot/);
   row.state = "unconfirmed";
   snapshot.items[0].state = "unconfirmed";
-  assert.equal(parseRevisionSnapshot(snapshot).items[0].evidence.changes[0].attachment.postedOn, "2026-11-16");
+  const parsed = parseRevisionSnapshot(snapshot);
+  assert.equal(parsed.items[0].evidence.changes[0].attachment.postedOn,"2026-11-16");
+  const exported = revisionReviewReport(parsed.items[0],parsed,{stale:false});
+  assert.ok(exported.includes(`[최초 첨부 목록](<${main(original)}#att>)`));
+  assert.ok(exported.includes(`[정정 접수의 첨부 목록](<${main(current)}#att>)`));
+  assert.match(exported,/동일일 정정 중 최초 첨부 접수 · 미확인/u);
 });
 
 test("a preceding event amendment has its own exact body receipt without a reporting period", () => {

@@ -123,13 +123,14 @@ function CkdTreasuryCorrectionList() {
     <div className="change-conflict-table" role="region" aria-label="종근당 10월 22일 정정본 원문" tabIndex={0}>
       <table><thead><tr><th scope="col">DART 접수번호</th><th scope="col">KIND 공시 시각</th><th scope="col">정정표 첨부 행</th><th scope="col">판본별 근거</th></tr></thead>
         <tbody>{versions.map(row => <tr key={row.receipt}>
-          <th scope="row">{row.receipt}</th><td><time dateTime={`2026-10-22T${row.kindTime}:00+09:00`}>{row.kindTime}</time></td>
+          <th scope="row">{row.receipt}
+            {__KDP_CENTRAL_PREVIEW__ && <a className="change-receipt-review" href={revisionReviewHref({receipt: row.receipt, company: "ckd"})}>이 접수 검토</a>}
+          </th><td><time dateTime={`2026-10-22T${row.kindTime}:00+09:00`}>{row.kindTime}</time></td>
           <td>미첨부 → 첨부</td>
           <td><ChangeEvidenceDetails context={`${row.receipt} 정정표와 본문`} sources={[
             {...row.correction,location:"정정표 첨부 행",alternative:row.correctionKind},
             {...row.body,location:"본문 I.4 교환권 행사 가능기간",alternative:row.bodyKind},
-          ]}/>
-          {__KDP_CENTRAL_PREVIEW__ && <a href={revisionReviewHref({receipt: row.receipt, company: "ckd"})}>이 접수 검토</a>}</td>
+          ]}/></td>
         </tr>)}</tbody>
       </table>
     </div>

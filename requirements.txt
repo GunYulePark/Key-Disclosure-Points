@@ -1,3 +1,4 @@
 pypdf==6.10.0
 olefile==0.47
 PyMuPDF==1.28.2
+lxml==6.1.1

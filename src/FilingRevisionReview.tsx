@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useState} from "react";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
-import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
+import {availableInquiryReports, loadRevisionSnapshot, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttachmentMenuSource, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionNotes, revisionReviewHref,
   previousRevisionReviews, relatedRevisionVersions, revisionSelection, revisionWorkState, saveRevisionNote,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionReviewLocation, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionReviewReport} from "./revision-review-report";
@@ -214,7 +214,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
           <th scope="row">{change.field}{change.state === "unconfirmed" && <p>변경 검증 미확인</p>}</th>
           <td>{change.attachment ? <>
             <p>조회일 기준 첨부 {change.attachment.initialCount}개</p>
-            <Original title="최초 접수의 첨부 목록" original={change.attachment.initialMenu} noteLabel="공개일 적용 결과"/>
+            <Original title="최초 접수의 첨부 목록" original={revisionAttachmentMenuSource(change.attachment.initialMenu)} noteLabel="공개일 적용 결과"/>
           </> : <>
             {change.initialBody && <p>{showsBodyExcerpt(change) ? short(change.initialBody.excerpt) :
               change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
@@ -226,7 +226,7 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
           <td>{change.attachment ? <>
             <p>{change.attachment.postedOn ? `첨부 게시일 ${change.attachment.postedOn}` : "조회일 기준 첨부 미확인"}</p>
             {change.attachment.sameDayAmbiguous && <p>첨부 목록은 누적 표시입니다. 동일일 정정 중 최초 반영 접수는 미확인입니다.</p>}
-            <Original title="정정 접수의 첨부 목록" original={change.attachment.currentMenu} noteLabel="공개일 적용 결과"/>
+            <Original title="정정 접수의 첨부 목록" original={revisionAttachmentMenuSource(change.attachment.currentMenu)} noteLabel="공개일 적용 결과"/>
             {change.attachment.viewer && <Original title={change.attachment.sameDayAmbiguous
               ? "당일 별도 게시 문서" : "자기주식 첨부 문서"} original={change.attachment.viewer}/>}
             {change.attachment.assetUrl && <p><a href={change.attachment.assetUrl} target="_blank" rel="noreferrer">

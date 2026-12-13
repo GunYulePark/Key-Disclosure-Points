@@ -1,4 +1,4 @@
-import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
+import {availableInquiryReports, matchingKindRevisionRow, reviewFilterNames, reviewNoteLabels, revisionAttachmentMenuSource, revisionAttemptMessage, revisionCompanyNames, revisionKindPublishedAt, revisionReviewHref, revisionWorkState,
   type FilingRevision, type InquiryFollowUpReport, type InquiryReviewMode, type ReviewNote, type RevisionSnapshot, type RevisionSource} from "./revision-review";
 import {revisionConflictEvidence} from "./correction-conflict";
 import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRevision, kyongboCourtUnconfirmed, kyongboInstitutionForRevision,
@@ -89,7 +89,8 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
       "- XBRL 세부 태그와 재무 수치의 전후 차이 · 미확인");
     if (change.attachment) {
       const proof = change.attachment;
-      report.push(...source("최초 첨부 목록", proof.initialMenu), ...source("정정 접수의 첨부 목록", proof.currentMenu));
+      report.push(...source("최초 첨부 목록", revisionAttachmentMenuSource(proof.initialMenu)),
+        ...source("정정 접수의 첨부 목록", revisionAttachmentMenuSource(proof.currentMenu)));
       report.push(proof.postedOn ? `- 첨부 게시일 · ${proof.postedOn}` : "- 첨부 게시일 · 미확인");
       if (proof.sameDayAmbiguous) report.push("- 동일일 정정 중 최초 첨부 접수 · 미확인");
       if (proof.viewer) report.push(...source(proof.sameDayAmbiguous ? "당일 별도 게시" : "첨부 원문", proof.viewer));
