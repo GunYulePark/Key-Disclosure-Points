@@ -453,6 +453,9 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     (scope.electronicAgm && scope.electronicAgm.actual || scope.assetStatement || scope.governancePreparation && scope.governancePreparation.completePlan) &&
     decision?.details.some(detail => detail.source?.xpath)
     ? assetReviewHref({company:scope.companies[0],asOf:dated ? cutoff.date : groupAssetCheckedThrough}) : undefined;
+  const dividendCaseHref = !dateError && scope.annualDividendThrough && scope.companies.length === 1 && scope.companies[0] === "ckd" &&
+    !scope.receipts.length && scope.annualDividend?.recordDate && scope.annualDividend.fiscalYears.some(year => year === "2025" || year === "2026")
+    ? `#changes-ckd-dividend?asOf=${scope.annualDividendThrough}` : undefined;
   const limited = !decision && (gemini?.plan?.insufficient || (first && (first.kind === "intake" || first.kind === "listing" ||
     first.kind === "example" || (dated && first.kind === "rule"))));
   const heading = dateError ? resolution === null ? "이사회 결의일 확인" : "판단 기준일 확인" : decision?.title ?? (first
@@ -500,6 +503,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         <CorrectionComparisonTable filing={selected[0]} showLater={asksForLaterCorrectionEvidence(scope.cutoff.text)}/>}
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {assetGuideHref && <p className="chat-note"><a href={assetGuideHref}>같은 회사·조회일의 자산 2조원 검토 열기</a></p>}
+      {dividendCaseHref && <p className="chat-note"><a href={dividendCaseHref}>같은 조회일의 종근당 배당 사례 열기</a></p>}
       {PublicCaseAnswerLinks && !dateError && decision && (scope.publicEvent || scope.kyongboFunding) &&
         <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : undefined}/></Suspense>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&

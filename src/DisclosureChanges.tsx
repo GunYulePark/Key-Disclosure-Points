@@ -92,7 +92,7 @@ function FilingChangeTable({comparison,id = "changed-items-title"}: {comparison:
           <th scope="row">{row.label}</th>
           {([row.before, row.after] as const).map((value, i) => <td key={comparison.editions[i]}>
             <p>{value.text}</p>
-            <ChangeEvidenceDetails context={`${row.label} ${comparison.editions[i]}`} sources={value.evidence}/>
+            {!!value.evidence.length && <ChangeEvidenceDetails context={`${row.label} ${comparison.editions[i]}`} sources={value.evidence}/>}
           </td>)}
         </tr>)}</tbody>
       </table>
@@ -187,7 +187,6 @@ export default function DisclosureChanges() {
   const selected = disclosureChanges.find(change => route === `#changes-${change.id}`) ?? disclosureChanges[0];
   const assetView = selected.id === "assets";
   const assetScope = assetView ? assetReviewLocation(query) : null;
-  const notices = selected.notices?.filter(notice => !assetView || Boolean(assetScope && notice.date <= assetScope.asOf));
   const annualAudit = selected.id === "kb-annual-audit";
   const annualAuditAsOf = annualAudit ? annualAuditCutoff(
     route === hash ? undefined : hash.slice(route.length + 1), annualAuditCheckedThrough) : null;
@@ -195,7 +194,19 @@ export default function DisclosureChanges() {
   const publicCaseLocation = selected.timeline ? publicCaseReviewLocation(query) : null;
   const caseAsOf = publicCaseLocation?.asOf ?? null;
   const timeline = selected.timeline?.filter(entry => caseAsOf && entry.date <= caseAsOf);
+  const notices = selected.notices?.filter(notice => assetView ? Boolean(assetScope && notice.date <= assetScope.asOf) :
+    !timeline || Boolean(caseAsOf && notice.date <= caseAsOf));
   const comparisonVisible = !timeline || Boolean(caseAsOf && selected.comparisonAvailableOn && caseAsOf >= selected.comparisonAvailableOn);
+  const isCkdDividend = selected.id === "ckd-dividend";
+  const briefHeading = annualAudit && !showCompleteAudit || isCkdDividend && !comparisonVisible;
+  const filingHistory = timeline?.length ? <ol className="change-notices">
+    {timeline.map(entry => <li key={entry.date + ":" + entry.title}>
+      <time dateTime={entry.publishedAt ? `${entry.date}T${entry.publishedAt}+09:00` : entry.date}>
+        {entry.date.replaceAll("-", ".")}{entry.publishedAt && " " + entry.publishedAt}</time>
+      <h4>{entry.title}</h4><p>{entry.detail}</p>
+      <ChangeEvidenceDetails context={entry.title} sources={entry.evidence}/>
+    </li>)}
+  </ol> : <p role="status">조회 기준일까지 이 사례에서 확인한 공시 원문은 미확인입니다.</p>;
   const stepCards = <ol className="change-steps">
     {selected.steps.map((step, index) => {
       const {label: stepLabel, icon: Icon} = steps[index];
@@ -237,29 +248,12 @@ export default function DisclosureChanges() {
       <header className="change-header">
         <div>
           <p>{selected.company}</p>
-          <h2 id="change-title">{annualAudit && !showCompleteAudit ? selected.topic : selected.title}</h2>
+          <h2 id="change-title">{briefHeading ? selected.topic : selected.title}</h2>
         </div>
         {(!annualAudit || showCompleteAudit) && comparisonVisible && <span className="change-status">{selected.status}</span>}
       </header>
 
       {selected.comparison && !timeline && <p className="change-issue">{selected.steps[0].detail}</p>}
-
-      {timeline && <section className="change-notice-section" aria-labelledby="public-filing-history-title">
-        <h3 id="public-filing-history-title">공시 진행 이력</h3>
-        <p><label>조회 기준일 <input type="date" value={caseAsOf ?? ""} max={publicEventCheckedThrough} onChange={event => {
-          const date = event.currentTarget.value;
-          window.location.hash = date ? publicCaseReviewHref(route,date,publicCaseLocation?.receipt) : route;
-        }}/></label></p>
-        {!caseAsOf && <p role="status">조회 기준일과 접수번호를 확인하세요. <a href={route}>최근 확인 범위 보기</a></p>}
-        {caseAsOf && (timeline.length ? <ol className="change-notices">
-          {timeline.map(entry => <li key={entry.date + ":" + entry.title}>
-            <time dateTime={entry.publishedAt ? `${entry.date}T${entry.publishedAt}+09:00` : entry.date}>
-              {entry.date.replaceAll("-", ".")}{entry.publishedAt && " " + entry.publishedAt}</time>
-            <h4>{entry.title}</h4><p>{entry.detail}</p>
-            <ChangeEvidenceDetails context={entry.title} sources={entry.evidence}/>
-          </li>)}
-        </ol> : <p role="status">조회 기준일까지 이 사례에서 확인한 공시 원문은 미확인입니다.</p>)}
-      </section>}
 
       {!!notices?.length && <section className="change-notice-section" aria-labelledby="change-notice-title">
         <h3 id="change-notice-title">기관 안내와 시행</h3>
@@ -271,6 +265,19 @@ export default function DisclosureChanges() {
             <ChangeEvidenceDetails context={notice.title} sources={notice.evidence} />
           </li>)}
         </ol>
+      </section>}
+
+      {timeline && <section className="change-notice-section" aria-labelledby="public-filing-history-title">
+        <h3 id="public-filing-history-title">공시 진행 이력</h3>
+        <p><label>조회 기준일 <input type="date" value={caseAsOf ?? ""} max={publicEventCheckedThrough} onChange={event => {
+          const date = event.currentTarget.value;
+          window.location.hash = date ? publicCaseReviewHref(route,date,publicCaseLocation?.receipt) : route;
+        }}/></label></p>
+        {!caseAsOf && <p role="status">조회 기준일과 접수번호를 확인하세요. <a href={route}>최근 확인 범위 보기</a></p>}
+        {caseAsOf && (isCkdDividend && comparisonVisible && timeline.length ? <details>
+          <summary>정관 변경과 공시 이력 {timeline.length}건</summary>
+          {filingHistory}
+        </details> : filingHistory)}
       </section>}
 
       {selected.id === "kb-appeal-notices" && caseAsOf && <KyongboGazetteEvidence asOf={caseAsOf}/>}
