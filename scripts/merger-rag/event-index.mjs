@@ -7,6 +7,7 @@ import catalog from '../../src/public-disclosure-events.json' with {type:'json'}
 import funding from '../../src/kyongbo-facility-funding.json' with {type:'json'};
 import treasuryGuide from '../../src/treasury-procedure-sources.json' with {type:'json'};
 import treasuryMeetings from '../../src/treasury-approval-meetings.json' with {type:'json'};
+import kyongboCourt from '../../src/kyongbo-suspension-status.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
@@ -16,6 +17,8 @@ import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {asksForKyongboFacilityFunding,kyongboFundingFilings,kyongboFundingNoticeId,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {treasuryApprovalCompanies,treasuryApprovalOutsideScope,treasuryApprovalQuestion,treasuryApprovalScope} from '../../src/treasury-approval-query.mjs';
+import {asksForKyongboInstitutions,kyongboCourtStatus,kyongboInstitutionCanCompare,kyongboInstitutionNotices,kyongboInstitutionScope,
+  kyongboPermitCountEvidence,kyongboServiceEvidence} from '../../src/kyongbo-court-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
 import {assetPositions,assetQuery,assetSearchScope} from './asset-retrieval.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
@@ -107,6 +110,30 @@ const meetingPositions = Object.entries(treasuryMeetings.companies).flatMap(([is
     locations:verifiedRows.map(({xpath}) => ({xpath})),verifiedRows};
 }));
 
+const noticePositions = kyongboInstitutionNotices.flatMap(notice => notice.rows.map(({key,label,source,passageSha256}) => ({
+  id:`${notice.documentId}:${key}`,documentId:notice.documentId,authority:notice.documentId.split(':')[0].toUpperCase(),
+  company:notice.publisher,subject:disclosureCompanyNames.kb,subjectStockCode:disclosureStockCodes.kb,
+  publishedOn:notice.date,periodEnd:null,title:notice.title,report:label,field:key,filingRole:'court_notice',
+  url:notice.url,sha256:notice.contentSha256,passageSha256,
+  retrievalContext:`${notice.publisher} · ${disclosureCompanyNames.kb} · ${label} · ${notice.date} 공개`,
+  locations:[{xpath:source.xpath}],verifiedRows:[{field:key,label,url:source.url,xpath:source.xpath,excerpt:source.excerpt}],
+})));
+
+const courtFilingPositions = [
+  {field:'service',issuer:'kb',receipt:kyongboServiceEvidence.receipt,label:'법원 결정문 송달',source:kyongboServiceEvidence},
+  {field:'permitCount',issuer:'kb',receipt:kyongboServiceEvidence.receipt,label:'영업정지금액 산정 품목',source:kyongboPermitCountEvidence},
+  ...kyongboCourtStatus.map(({issuer,receipt,source}) => ({field:`comparison:${issuer}`,issuer,receipt,source,label:'3분기보고서 소송 진행상황',
+    periodEnd:kyongboCourt.periodEnd})),
+].map(({field,issuer,receipt,label,source,periodEnd}) => {
+  const publishedOn = periodEnd ? kyongboCourt.publishedOn : kyongboCourt.correction.publishedOn;
+  const company = disclosureCompanyNames[issuer];
+  return {id:`${receipt}:court:${field}`,receipt,authority:'DART',company,stockCode:disclosureStockCodes[issuer],
+    title:periodEnd ? '3분기보고서 소송 진행상황' : '영업정지 기재정정',report:label,field,filingRole:'court_filing',
+    publishedOn,periodEnd:periodEnd ?? null,url:source.url.split('#',1)[0],sha256:source.sha256,passageSha256:kyongboCourt.courtPassageSha256[field],
+    retrievalContext:`${company} · ${label} · 경보제약 품목허가취소 및 집행정지 · ${publishedOn} 공개`,
+    locations:[{xpath:source.xpath}],verifiedRows:[{field,label,url:source.url,xpath:source.xpath,excerpt:source.excerpt}]};
+});
+
 function indexCorpus() {
   const filingChunks = catalog.filings.flatMap(filing => filing.rows.map(row => {
     const source = new URL(row.source.url);
@@ -127,7 +154,8 @@ function indexCorpus() {
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url,
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }));
-  return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions,...meetingPositions,...assetPositions]};
+  return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions,...meetingPositions,
+    ...assetPositions,...noticePositions,...courtFilingPositions]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -175,12 +203,13 @@ function queryScope(payload, checkedThrough) {
   const externalIssuer = hasOutsideCorpusIssuer(cutoff.text);
   const outside = externalIssuer || !companies.length && !scope.receipts.length;
   const fundingLookup = !outside && asksForKyongboFacilityFunding(cutoff.text);
+  const court = !fundingLookup && asksForKyongboInstitutions(cutoff.text,scope.receipts);
   const approval = !fundingLookup && treasuryApprovalQuestion(cutoff.text);
   const approvalOutside = approval && treasuryApprovalOutsideScope(cutoff.text);
   const guideTopics = externalIssuer || fundingLookup || scope.receipts.length ? [] : treasuryProcedureQuestion(cutoff.text);
-  const lookup = outside || fundingLookup || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
-  const asset = !lookup && !fundingLookup && !approval && !guideTopics.length ? assetQuery(cutoff.text,scope,companies) : undefined;
-  return {asOf,scope,companies,lookup,fundingLookup,guideTopics,approval,approvalOutside,asset,text:cutoff.text};
+  const lookup = outside || fundingLookup || court || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
+  const asset = !lookup && !fundingLookup && !court && !approval && !guideTopics.length ? assetQuery(cutoff.text,scope,companies) : undefined;
+  return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,text:cutoff.text};
 }
 
 function queryTerms(text) {
@@ -249,6 +278,19 @@ function searchAssetStatements(query,summary,corpus,forQuery,diagnostics) {
     row => matchingRows(row,proof => proof.field === fieldFor(row)));
 }
 
+function searchKyongboNotices(query,summary,corpus,forQuery,diagnostics) {
+  if (query.externalIssuer) return {...summary,state:'out_of_scope'};
+  const {text,companies,asOf} = query;
+  const selection = kyongboInstitutionScope(text,companies,asOf,kyongboInstitutionCanCompare(text));
+  const ids = new Set(selection.notices.map(notice => notice.documentId));
+  const fields = new Set([selection.service && 'service',selection.permit && 'permitCount',
+    selection.reports && 'comparison:kb',selection.reports && 'comparison:hold'].filter(Boolean));
+  const eligible = corpus.chunks.filter(row => ids.has(row.documentId) || row.filingRole === 'court_filing' && fields.has(row.field));
+  const unavailable = selection.state === 'issuer_unverified' ? ['court_company'] : selection.state === 'notice_unverified' ? ['court_notice'] :
+    selection.finalUnconfirmed ? ['court_merits'] : [];
+  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,shortOriginal);
+}
+
 export async function loadEventSearch(filename = eventIndexFile) {
   const {corpus,fingerprint,close,forQuery} = await store.open(filename);
   const byId = new Map(corpus.chunks.map(row => [row.id,row]));
@@ -257,6 +299,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const {asOf, scope, companies, lookup, text} = query;
     const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope, contextLimit:0, passages:[]};
     if (query.fundingLookup) return searchFacilityFunding(query,summary,corpus,forQuery,diagnostics);
+    if (query.court) return searchKyongboNotices(query,summary,corpus,forQuery,diagnostics);
     if (query.approval) return searchTreasuryApproval(query,summary,corpus,forQuery,diagnostics);
     if (query.guideTopics.length) {
       const {eligible,unavailable} = guideSelection(query,corpus);
@@ -316,9 +359,10 @@ export async function loadEventSearch(filename = eventIndexFile) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [eventPath,policyPath = '.local/event-search/funding-verified.json',guidePath = '.local/event-search/treasury-guide-verified.json',
     meetingPath = '.local/event-search/treasury-meetings-verified.json',dartAssetsPath = '.local/event-search/dart-assets-verified.json',
-    kindAssetsPath = '.local/event-search/kind-assets-verified.json',...extra] = process.argv.slice(2);
-  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets]');
-  const [events,policy,guide,meetings,dartAssets,kindAssets] = await Promise.all([eventPath,policyPath,guidePath,meetingPath,dartAssetsPath,kindAssetsPath].map(localCorpusPath));
+    kindAssetsPath = '.local/event-search/kind-assets-verified.json',courtPath = '.local/event-search/court-notices-verified.json',...extra] = process.argv.slice(2);
+  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets] [court]');
+  const [events,policy,guide,meetings,dartAssets,kindAssets,court] = await Promise.all(
+    [eventPath,policyPath,guidePath,meetingPath,dartAssetsPath,kindAssetsPath,courtPath].map(localCorpusPath));
   const readSnapshot = async filename => JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/u,''));
   if (!isDeepStrictEqual(await readSnapshot(events),catalog)) throw new Error('verified_event_snapshot_mismatch');
   if (!isDeepStrictEqual(await readSnapshot(policy),funding)) throw new Error('verified_funding_snapshot_mismatch');
@@ -337,10 +381,17 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     assetTexts[authority] = verified.passages;
   }
+  const courtTexts = await readSnapshot(court);
+  if (courtTexts?.schemaVersion !== 1 || !courtTexts.notices || !courtTexts.filings ||
+      Object.keys(courtTexts.notices).length !== noticePositions.length || Object.keys(courtTexts.filings).length !== courtFilingPositions.length) {
+    throw new Error('verified_court_notice_mismatch');
+  }
   const corpus = {...referenceCorpus,chunks:referenceCorpus.chunks.map(chunk => {
     if (chunk.authority === 'MOJ') return {...chunk,text:verifiedGuide.passages[chunk.field]};
     if (chunk.filingRole === 'treasury_approval_agm') return {...chunk,text:verifiedMeetings.passages[chunk.receipt]};
     if (chunk.filingRole === 'asset_statement') return {...chunk,text:assetTexts[chunk.authority][`${chunk.receipt}:${chunk.field}`]};
+    if (chunk.filingRole === 'court_notice') return {...chunk,text:courtTexts.notices[chunk.id]};
+    if (chunk.filingRole === 'court_filing') return {...chunk,text:courtTexts.filings[chunk.field]};
     return chunk;
   })};
   validateEventCorpus(corpus);

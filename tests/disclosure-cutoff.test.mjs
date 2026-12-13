@@ -57,6 +57,17 @@ test("a treasury approval question preserves the exact meeting receipt and withh
   assert.match(decide("툴젠의 올해 주총에서 자기주식보유처분계획이 승인됐나요?").details[0].text,/툴젠의 주총 승인 여부는 미확인/u);
 });
 
+test("the named institution has its own publication cutoff and jurisdiction", () => {
+  const decide = request => reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
+  const prompt = "경보제약의 품목 허가취소에 대한 식약처 공식 공지 원문";
+  assert.ok(decide(`2026-10-12 기준 ${prompt}`).details.every(row => !row.source));
+  const request = "경보제약 대한약사회 2026누331 본안 사건번호";
+  assert.ok(decide(`2026-10-11 기준 ${request}`).details.every(row => !row.source));
+  const published = decide(`2026-10-12 기준 ${request}`).details;
+  assert.ok(published.some(row => row.text.includes("2026누331") && row.source?.url.includes("boardSeq=227171")));
+  assert.ok(published.some(row => row.text.includes("항소심 본안 결과는 미확인") && !row.source));
+});
+
 test("interim assets use the requested published edition and require a same-day amendment choice", () => {
   const decide = request => reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
   const prompt = "종근당 2026년 반기 별도·연결 자산총계 정정본";

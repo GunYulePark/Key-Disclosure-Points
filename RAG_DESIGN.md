@@ -42,6 +42,15 @@ node scripts/evaluate-public-review.mjs .local/six-hour-qa-2026-12-13/kb-funding
 
 ## 경보제약의 기관 안내와 공시 날짜 대조
 
+심평원·대한병원협회·대한약사회 공지 5개 문단과 DART 4개 위치를 각각 구조 청크로 복원한다. 기관 공지의 게시일·문서 ID와 회사 공시의 접수·보고기간을 구분한다. 질문의 회사와 게시일을 적용하고, 기관을 지정하면 그 기관의 근거를 선택한다. 화면과 응답에서는 검증한 발췌를 표시한다. [심평원 잠정 안내](https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&brdScnBltNo=4&brdBltNo=11569&pageIndex=1&pageIndex2=1) · [병원협회 안내](https://www.kha.or.kr/kha_home/notice_list.do?articleNo=47617&mode=view) · [약사회 안내](https://kpanet.or.kr/board.cm?boardSeq=227171&menuCd=1002010000&tabYn=Y)
+
+공시 질문 `2026-10-12 기준 경보제약 대한약사회가 안내한 급여 대상과 회사가 공시한 허가취소 23개 품목 차이`에서 **검색 후보와 원문 위치**를 열면 약사회 22품목과 회사의 23개 산정 근거를 찾는다. 최종 본안 결과와 실제 효력정지 종료일은 미확인이다. 고정 12문항 중 근거가 있는 7개를 모두 검색했고, 5개는 근거를 선택하지 않았다. Top 5 Recall 0.8333, Top 20 Recall 1.0이다. 기관 이력과 회사 공시를 함께 물은 1건은 필요한 9개를 선택한다. 업무 인덱스는 775개, 지문은 `957d7b998fcf3ef9984255e438a227e3713e89aea26167dfe92fbec2976f350c`다.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/check_kyongbo_court_notices.py --cache .local/event-search/court-official --output .local/event-search/court-notices-verified.json --refresh
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/court-search/search-frozen.json 4188 .local/acceptance-2026-12-13-pm/court-search/search-baseline.json
+```
+
 건강보험심사평가원은 2025년 6월 20일 잠정 집행정지에 따른 급여중지 해제와 대전지방법원 `2025아1293`을 안내했다. 2026년 9월 30일 경보제약의 정정 공시는 항소심 결정문을 받은 날을 기재했다. 대한병원협회는 10월 6일 대전고등법원의 9월 29일 인용을, 대한약사회는 10월 12일 본안 사건번호 `2026누331`과 적용 22품목을 안내했다. 회사 공시가 보고한 허가취소 23개 품목과 범위를 구분한다. 본안 판결과 실제 효력정지 종료일은 미확인이다. [심사평가원 안내](https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&brdScnBltNo=4&brdBltNo=11569&pageIndex=1&pageIndex2=1) · [회사 정정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000336) · [병원협회 안내](https://www.kha.or.kr/kha_home/notice_list.do?articleNo=47617&mode=view) · [약사회 안내](https://kpanet.or.kr/board.cm?boardSeq=227171&menuCd=1002010000&tabYn=Y)
 
 공지 제목과 게시일, 문단의 XPath와 이동 위치를 검증한다. 지문은 변동 가능한 조회수와 페이지 공통 메뉴를 제외하고 해당 원문 문단·제목·등록일을 정규화해 계산한다. 후속 기관의 근거는 그 안내가 공개된 조회일에 사례, 답변, 정정 검토표에 포함한다. 지정 DART 접수의 판본만 묻는 질문은 해당 정정본의 송달일과 원문만 인용한다. 고정 질문은 1/10에서 10/10, 사실 15/15와 주 인용 8/8이다. 로컬 답변은 처음 99ms, 이후 1–8ms였고 외부 모델 호출은 0건이다.

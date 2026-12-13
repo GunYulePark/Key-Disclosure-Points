@@ -67,6 +67,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 `e878786`의 새 GitHub 클론에서 캐시 없이 `Setup`과 네 인덱스의 `RestorePublicReview`를 실행했다. 법무부 공식 PDF의 문답 7개를 포함한 업무 공시 청크 692개와 지문 `2de2648ce752c977d083e53c0df5cabe032551f51f053d43b4ac0e2e3fc31717`을 재현했다. 별도 로컬 서버에서 PDF 검색 10/10을 확인했다. PDF 원본과 문답 전문은 `.local`에 저장한다.
 
+`2f6b836`의 새 GitHub 클론에서도 공개 원문과 모델 캐시를 복사하지 않고 `Setup`과 `RestorePublicReview`를 완료했다. 배당 88개, 자기주식 38개, 정정 123개, 업무 공시 766개다. 자산 인덱스 포함 지문 `ee1cdcbdaf9c40d93879f6ebdfdd01c544187d543d7c9097b97c4343d32f808b`와 별도 서버의 자산 질문 16/16을 재현했다. 실제 집 PC와 중앙 DB viewer 인증은 별도 인수 항목이다.
+
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 
 DART 원문을 받는 동안 KIND 공시 목록을 확인할 수 있다. 공개 검토 복원으로 Python 의존성을 설치한 PC에서 `.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py`를 실행한다. 개발판의 최근 정정 검토에서 **KIND에서 찾은 공시 후보**를 연다. 종근당 12월 11일 배당 안내·의결권 설정에서 같은 공시의 두 기관 원문을 연다. [검증한 네 원문 행과 재검증 명령](RAG_DESIGN.md#연말-배당-안내와-의결권-공시의-로컬-수집)

@@ -50,5 +50,44 @@
       "xpath": "/html/body/table[2]/tbody/tr[19]",
       "excerpt": "10개 품목 허가 취소 | 집행정지 인용 및 품목허가 취소처분 취소소송 항소심 진행 중"
     }
+  },
+  "courtComparison": [
+    {
+      "issuer": "kb",
+      "company": "경보제약",
+      "receipt": "20261116001891",
+      "text": "집행정지 결정 및 2심 진행중",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=79&offset=1122706&length=4924&dtd=dart4.xsd#:~:text=%EC%97%98%EB%8F%84%EC%BD%94%ED%94%84%EC%BA%A1%EC%8A%90,2%EC%8B%AC%20%EC%A7%84%ED%96%89%EC%A4%91",
+        "xpath": "/html/body/table[1]/tbody/tr[3]",
+        "sha256": "a2248aad0b159706d640d8c7f73144f6a7ee86d1d875a74ae03847f9ce227dd2",
+        "excerpt": "대전청 행정처분에 대한 취소 소송(엘도코프캡슐 등 23개 품목) | 집행정지 결정 및 2심 진행중"
+      }
+    },
+    {
+      "issuer": "hold",
+      "company": "종근당홀딩스",
+      "receipt": "20261116002123",
+      "text": "집행정지 결정 및 1심 진행중",
+      "source": {
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=133&offset=2625547&length=13917&dtd=dart4.xsd#:~:text=%EC%97%98%EB%8F%84%EC%BD%94%ED%94%84%EC%BA%A1%EC%8A%90,1%EC%8B%AC%20%EC%A7%84%ED%96%89%EC%A4%91",
+        "xpath": "/html/body/table[3]/tbody/tr[3]",
+        "sha256": "924f24a11ffc81e7dff36ff225863eabd6288607726e6facea3472ada7bc67f3",
+        "excerpt": "대전청 행정처분에 대한 취소 소송(엘도코프캡슐 등 23개 품목) | 집행정지 결정 및 1심 진행중"
+      }
+    }
+  ],
+  "serviceExcerpt": "법원의 집행정지 인용이 결정되어 2026년 9월 30일 결정문을 송달받아 이를 최종 확인하였습니다.",
+  "permitCount": {
+    "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930000336&dcmNo=11596500&eleId=3&offset=7207&length=5919&dtd=dart4.xsd#:~:text=%ED%92%88%EB%AA%A9%28%EC%B4%9D23%EA%B0%9C%29%EC%9D%98%202024%EB%85%84%20%EC%97%B0%EA%B0%84%20%EB%A7%A4%EC%B6%9C%EC%95%A1%EC%9E%84",
+    "xpath": "/html/body/p[5]",
+    "sha256": "f6b26da47ff349165f2f1839862dc9fa5e2f8c631c4953c080057fbaffb0fcae",
+    "excerpt": "품목허가취소 처분에 해당하는 품목(총23개)의 2024년 연간 매출액임"
+  },
+  "courtPassageSha256": {
+    "service": "cf37c7fd887a8d4a1343b9d54aef8d3de5456942b2678c9de01b1dd65fea1564",
+    "permitCount": "4bd257ee1d98cbb0bbba7c9ea5c1d6f57bf907ca48aca345fbb88b523226b424",
+    "comparison:kb": "e3554ccdefa7c2450cd8692e62ad95bc642e630a991fd89e81cacb8c72300c5a",
+    "comparison:hold": "60b08a9887ba398329a566ff62c124ade8b66b8b27ca4598468b04afe34acc63"
   }
 }

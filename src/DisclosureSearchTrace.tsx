@@ -6,12 +6,13 @@ import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import funding from "./kyongbo-facility-funding.json";
 import treasuryGuide from "./treasury-procedure-sources.json";
 import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
+import {kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import "./dividend-search.css";
 
 type SourcePosition = {xpath?:string;page?:number;question?:number};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
-  authority?: "DART" | "KIND" | "FSC" | "MOJ"; publishedAt?: string; normalizedParagraphSha256?: string;
+  authority?: "DART" | "KIND" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA"; publishedAt?: string; normalizedParagraphSha256?: string;
   sha256?:string; passageSha256?:string;
   locations: SourcePosition[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | (SourcePosition & {field:string;url:string;label?:string})[];
@@ -67,6 +68,9 @@ const policyMissingLabel: Record<string,string> = {
   asset_edition:"지정 회사·보고기간·접수의 재무상태표",
   asset_meeting_approval:"결산 재무제표의 정기주총 승인",
   asset_scope_too_wide:"회사 수나 보고기간을 줄여 한 번에 대조할 원문 범위를 지정해 주세요.",
+  court_company:"지정 회사의 기관 안내",
+  court_notice:"조회 기준일까지 지정한 기관의 안내",
+  court_merits:"항소심 본안 판결과 실제 종료일",
 };
 
 function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string) {
@@ -108,6 +112,16 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
           Object.hasOwn(proofs,row.field) && proofs[row.field].url === row.url && proofs[row.field].label === row.label &&
           proofs[row.field].xpath === row.xpath && passage.normalizedParagraphSha256 === digests[proofs[row.field].xpath]) &&
         passage.text === passage.verifiedRows.map(row => proofs[row.field].excerpt).join("\n");
+    }
+    if (passage.authority === "HIRA" || passage.authority === "KHA" || passage.authority === "KPA") {
+      const notice = kyongboInstitutionNotices.find(row => row.documentId === passage.documentId);
+      if (!notice || kind !== "event" || passage.receipt !== undefined || notice.url !== passage.url || notice.date !== passage.publishedOn ||
+          notice.contentSha256 !== passage.sha256 || notice.documentId.split(":")[0].toUpperCase() !== passage.authority ||
+          !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
+      const [result] = passage.verifiedRows;
+      const original = notice.rows.find(row => row.key === result.field);
+      return Boolean(original && original.source.xpath === result.xpath && original.source.url === result.url &&
+        original.passageSha256 === passage.passageSha256 && original.source.excerpt === passage.text && original.label === result.label);
     }
     if (passage.documentId) return false;
     if (kind === "event" && passage.authority === "KIND") {
@@ -228,7 +242,8 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               const links = rowLinks(shown);
               const authority = shown.authority ?? "DART";
               const location = shown.locations[0];
-              const agency = authority === "MOJ" ? "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" : undefined;
+              const agency = authority === "MOJ" ? "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
+                shown.documentId ? kyongboInstitutionNotices.find(row => row.documentId === shown.documentId)?.publisher : undefined;
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>
               <td>{passage.company}<small>{kind === "dividend"

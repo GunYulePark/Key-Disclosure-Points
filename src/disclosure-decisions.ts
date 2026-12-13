@@ -26,6 +26,7 @@ import {ckdTreasuryAttachmentDetails, ckdTreasuryInitialDetails} from "./treasur
 import {kyongboCourtDetails, kyongboCourtTimeline, kyongboInstitutionDetails, kyongboSuspensionAvailable, kyongboSuspensionCorrectionDetails,
   kyongboSuspensionDetails, kyongboSuspensionReport} from "./kyongbo-suspension-status";
 import {matchesRevisionPublication, revisionPublicationScope} from "./revision-query-base.mjs";
+import {kyongboInstitutionCanCompare} from "./kyongbo-court-query.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
 import {kyongboFacilityFundingDetails} from "./kyongbo-facility-funding";
 import {asksForActualTreasuryApproval,treasuryProcedureDetails,treasuryProcedureQuestion} from "./treasury-procedure";
@@ -328,9 +329,7 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   if (query.kyongboCourt) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
     if (query.kyongboCourt === "institutions") {
-      const canCompareReports = (!query.year || query.year === "2026") && query.periods.every(period => period === "3분기") &&
-        query.titlePeriods.every(({periodEnd}) => periodEnd === kyongboSuspensionReport.periodEnd) &&
-        matchesRevisionPublication(kyongboSuspensionReport.publishedOn,revisionPublicationScope(query.cutoff.text));
+      const canCompareReports = kyongboInstitutionCanCompare(query.cutoff.text);
       const details = kyongboInstitutionDetails(query.cutoff.text,query.companies,query.knowledgeDate ?? publicEventCheckedThrough,canCompareReports);
       return {title:details.some(row => row.source) ? "경보제약 · 기관 안내와 회사 공시" : "미확인 · 기관 안내",
         level:"review",evidenceIds:[],details};

@@ -4,11 +4,12 @@ import {isAbsolute, relative, sep} from 'node:path';
 import {performance} from 'node:perf_hooks';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
+import courtNotices from '../src/kyongbo-court-notices.json' with {type:'json'};
 
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
 const receiptNumber = /^\d{14}$/;
-const agencyDocument = /^(?:fsc|moj):\d+$/;
+const agencyDocument = /^(?:fsc|moj|hira|kha|kpa):\d+$/;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const digest = /^[a-f0-9]{64}$/;
 
@@ -89,6 +90,11 @@ function officialRowIdentity(url) {
         /^#page=[1-9]\d*$/u.test(source.hash)) {
       const guide = /^\/bbs\/moj\/182\/(\d+)\/download\.do$/u.exec(source.pathname);
       if (guide) return `moj:${guide[1]}`;
+    }
+    if (!source.username && !source.password && /^#:~:text=[^&]+/u.test(source.hash)) {
+      source.hash = '';
+      const notice = courtNotices.notices.find(item => item.url === source.href);
+      if (notice) return notice.documentId;
     }
   } catch {
     return;
