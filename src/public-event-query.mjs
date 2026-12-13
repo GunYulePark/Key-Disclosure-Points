@@ -63,6 +63,12 @@ const kindByReceipt = new Map(kindSources.filings.flatMap(mirror => {
 }));
 export const publicEventKindReceipt = receipt => byReceipt.has(receipt) ? undefined : kindByReceipt.get(receipt);
 export const publicEventPairedDart = receipt => pairedDart.get(receipt);
+export function publicEventAlternateReceipt(filing) {
+  const dart = filing.dartReceipt;
+  if (dart && !byReceipt.has(dart) && pairedDart.get(dart)?.receipt === filing.receipt && filing.rows.some(row => row.dartSource)) return dart;
+  const mirror = kindByDartReceipt.get(filing.receipt);
+  if (mirror && publicEventKindReceipt(mirror.kindReceipt) === mirror) return mirror.kindReceipt;
+}
 export const resolvePublicEventReceipts = receipts => [...new Set(receipts.map(receipt =>
   publicEventKindReceipt(receipt)?.dartReceipt ?? publicEventPairedDart(receipt)?.receipt ?? receipt))];
 export const usesPairedDartReceipt = (filing, receipts) => Boolean(filing.dartReceipt &&

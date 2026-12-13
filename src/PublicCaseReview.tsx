@@ -1,5 +1,5 @@
 import {useEffect, useId, useState} from "react";
-import {caseRecordFundingNotice, caseRecordLabel, caseRecordSources, caseReviewOutcomes, earlierPublicCaseRecords, publicCaseRecordFilings, publicCaseRecordReport,
+import {caseRecordFundingNotice, caseRecordLabel, caseRecordSources, caseReviewOutcomes, earlierPublicCaseRecords, publicCaseReviewChoices, publicCaseRecordReport,
   publicCaseRecordScope, publicCaseReviewHref, readPublicCaseRecords, savePublicCaseRecord,
   type CaseReviewNote, type CaseReviewScope, type EventFiling} from "./public-case-record";
 import {kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
@@ -75,7 +75,8 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
       <ul>{filing.rows.map(row => <li key={row.key}><strong>{row.label}</strong><p>{row.source.excerpt}</p>
         <div className="revision-filing-links">{caseRecordSources(filing,row).map(proof =>
           <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>)}</div>
-      </li>)}</ul>
+      </li>)}{"selectedAuthority" in filing && filing.missingOriginals.map(label =>
+        <li key={label}><strong>{label}</strong> · 이 접수의 원문 위치 미확인</li>)}</ul>
     </details>
     {filing.topic === "kyongbo_facility_plan" && <details className="revision-report-preview">
       <summary>금융위원회 별도 공지</summary>
@@ -124,7 +125,7 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
 
 export default function PublicCaseReview({receipts,asOf,route,receipt}: {receipts:string[];asOf:string;route:string;receipt?:string}) {
   const inputId = useId();
-  const choices = publicCaseRecordFilings(receipts,asOf);
+  const choices = publicCaseReviewChoices(receipts,asOf);
   const filing = receipt ? choices.find(item => item.receipt === receipt) : choices[0];
   if (!filing && !receipt) return null;
   return <section className="change-notice-section" aria-label="담당자 공시 검토 기록">

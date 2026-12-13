@@ -42,6 +42,8 @@ node scripts/check-review-report-files.mjs 20261022000477 2026-12-12 "C:/받은 
 
 [홀딩스 회사채 자금 사용](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-hold-bond-offering?asOf=2026-11-16&receipt=20261116002123)에서 제4-2회 운영자금의 0을 열어 같은 DART·KIND 행을 확인한다. 조회일을 11월 15일로 바꾸거나 경보제약으로 질문하면 해당 실제 사용액은 미확인이다. [실제 자금 사용의 검증](RAG_DESIGN.md#홀딩스-회사채-발행-계획과-실제-자금-사용)
 
+[홀딩스 KIND 대응 접수](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-hold-bond-offering?asOf=2026-11-16&receipt=20261116002430)의 **선택한 접수의 원문**에서 이번 판본의 10곳과 타법인증권 취득자금의 계획 30,000백만원·실제 사용 0백만원을 확인한다. [홀딩스 검토 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue?company=hold&asOf=2026-11-16)에서 두 접수의 개별 상태를 확인하고 선택한 접수로 돌아온다.
+
 [사례 검토 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue)에서 경보제약과 조회일을 지정한다. 공급계약 해지 `20260410800707`의 현재 상태와 이전 조회일 링크를 확인하고 그 접수로 이동한다. [범위와 검증](RAG_DESIGN.md#세-회사의-사례-검토-목록)
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에서 `2025-03-18 기준 종근당홀딩스 2024년 결산 감사보고서 제출 KIND 20250318000944의 연결과 별도 당기순이익을 비교해줘`를 묻는다. 두 표의 KIND 행을 열고, 별도 법인세차감전순이익은 다른 항목인지 확인한다. [원문과 재검증](RAG_DESIGN.md#홀딩스-2024년-감사보고서의-kind-재무-행)

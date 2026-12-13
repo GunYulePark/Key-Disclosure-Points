@@ -14,6 +14,7 @@ export function publicEventKindRow(filing:Filing,row:Filing['rows'][number]): Ch
 export function requestedEventKindReceipt(filing:Filing,receipts:string[]): (typeof kindSources.filings)[number] | undefined;
 export function publicEventRowForReceipt(filing:Filing,row:Filing['rows'][number],receipts:string[]): ChatSource | undefined;
 export function publicEventPairedDart(receipt:string): Filing | undefined;
+export function publicEventAlternateReceipt(filing:Filing): string | undefined;
 export function usesPairedDartReceipt(filing:{receipt:string;dartReceipt?:string}, receipts:string[]): boolean;
 export function resolvePublicEventReceipts(receipts:string[]): string[];
 export function isPublicEventAmendment(receipt:string): boolean;

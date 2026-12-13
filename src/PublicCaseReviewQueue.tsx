@@ -2,15 +2,16 @@ import {useEffect, useState} from "react";
 import {disclosureChanges} from "./disclosure-changes";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {caseQueueFilters, caseRecordKindTime, caseReviewOutcomes, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
-  publicCaseRecordFilings, publicCaseReviewHref} from "./public-case-record";
+import {caseQueueFilters, caseRecordAuthority, caseReviewOutcomes, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
+  publicCaseRecordFilings, publicCaseReviewChoices, publicCaseReviewHref} from "./public-case-record";
 import type {ChatCompany} from "./disclosure-library";
 
 const statusLabel = {...caseReviewOutcomes,waiting:"검토 대기",earlier_review:"이전 조회일에 검토",evidence_updated:"원문 근거 재대조"};
 const priority = {follow_up:0,evidence_updated:1,waiting:2,earlier_review:3,confirmed:4};
 const queueCases = disclosureChanges.flatMap(item => item.timeline ? [{title:item.topic,route:`#changes-${item.id}`,
   receipts:item.timeline.flatMap(entry => entry.evidence.flatMap(source => source.receipt ?? []))}] : []);
-const caseByReceipt = new Map(queueCases.flatMap(item => item.receipts.map(receipt => [receipt,item] as const)));
+const caseByReceipt = new Map(queueCases.flatMap(item => publicCaseReviewChoices(item.receipts,publicEventCheckedThrough)
+  .map(filing => [filing.receipt,item] as const)));
 const queueReceipts = [...caseByReceipt.keys()];
 type QueueStatus = Awaited<ReturnType<typeof publicCaseQueueStatus>>;
 
@@ -81,14 +82,13 @@ export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIss
           const item = caseByReceipt.get(filing.receipt)!;
           const current = status?.get(filing.receipt);
           const recordedAsOf = current?.recordedAsOf;
-          const kindTime = caseRecordKindTime(filing);
           return <tr key={filing.receipt}>
             <th scope="row">{disclosureCompanyNames[filing.issuer as ChatCompany]}
               <div className="change-conflict-links"><a href={publicCaseReviewHref(item.route,asOf,filing.receipt)}
                 aria-label={`${filing.receipt} ${filing.title} 검토 열기`}>{filing.title}</a></div>
               {item.title !== filing.title && <small>{item.title}</small>}
             </th>
-            <td><time dateTime={filing.publishedOn}>{filing.publishedOn}</time>{kindTime && ` · KIND ${kindTime}`}
+            <td><time dateTime={filing.publishedOn}>{filing.publishedOn}</time>{` · ${caseRecordAuthority(filing)}`}
               <div>{filing.receipt}</div></td>
             <td>{current ? statusLabel[current.state] : status === null ? "기록 미확인" : "확인 중"}
               {recordedAsOf && recordedAsOf !== asOf && <div className="change-conflict-links">

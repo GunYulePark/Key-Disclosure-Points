@@ -3,12 +3,13 @@ import test from "node:test";
 import {build} from "esbuild";
 
 const {outputFiles} = await build({
-  stdin:{contents:'export * from "./src/public-case-record";',resolveDir:process.cwd()},
+  stdin:{contents:'export * from "./src/public-case-record"; export * from "./src/public-event-sources";',resolveDir:process.cwd()},
   bundle:true,write:false,platform:"node",format:"esm",
 });
 const {earlierPublicCaseRecords, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
   publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
-  readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport} =
+  readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport, publicCaseReviewChoices,
+  publicEventCandidateSource, publicEventKindCandidateSource} =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
 
 const direct = "20260410800707";
@@ -83,7 +84,8 @@ test("a review export includes only the selected receipt and adds its memo only 
   const included = publicCaseRecordReport(company,current,true,note);
   assert.ok(plain.includes(direct) && plain.includes("조회 기준일 · 2026-04-10"));
   assert.ok(plain.includes("https://dart.fss.or.kr/report/viewer.do?rcpNo=" + direct) && plain.includes("SHA-256"));
-  assert.ok(plain.includes("`/html/body/div/div/table/tbody/tr[3]`") && plain.includes("KIND 15:49"));
+  assert.match(plain,/`\/html\/body\/div\/div\/table\/tbody\/tr\[3\]`/u);
+  assert.match(plain,/\[KIND [^\n]+ · 15:49 · \d{14}\]/u);
   assert.ok(!plain.includes(subsidiary) && !plain.includes(exampleMemo));
   assert.ok(included.startsWith(plain) && included.includes("\n~~~~\n" + exampleMemo + "\n~~~~\n"));
   assert.ok(!publicCaseRecordReport(company,current,true,parentNote).includes("다른 회사의 메모"));
@@ -155,4 +157,43 @@ test("the policy funding review distinguishes DART receipts from the dated agenc
   assert.deepEqual(await publicCaseQueueStatus(storage,filing,"2026-08-28"),{state:"evidence_updated",recordedAsOf:"2026-08-27"});
   assert.deepEqual(earlierPublicCaseRecords(storage,current),[note]);
   assert.doesNotMatch(publicCaseRecordReport(filing,current,true,note),/테스트 기록/u);
+});
+
+test("selecting a KIND mirror keeps the exact official receipt, source positions and note", async () => {
+  const dartReceipt = "20261116002123";
+  const kindReceipt = "20261116002430";
+  const asOf = "2026-11-16";
+  assert.deepEqual(publicCaseReviewChoices([dartReceipt],"2026-11-15"),[]);
+  assert.ok(!publicCaseReviewChoices([direct],asOf).some(filing => filing.receipt === kindReceipt));
+  const [dart,kind] = publicCaseReviewChoices([dartReceipt,dartReceipt],asOf);
+  assert.deepEqual([dart.receipt,kind.receipt],[dartReceipt,kindReceipt]);
+  assert.equal(publicCaseReviewChoices([dartReceipt,kindReceipt],asOf).length,2);
+  assert.equal(kind.rows.length,10);
+  const kindScope = await publicCaseRecordScope(kind,asOf);
+  const dartScope = await publicCaseRecordScope(dart,asOf);
+  const storage = memoryStorage();
+  const note = await savePublicCaseRecord(storage,kindScope,"follow_up",exampleMemo,now);
+  const report = publicCaseRecordReport(kind,kindScope,true,note);
+  assert.match(report,/KIND 17:27 · 종근당홀딩스 · 20261116002430/u);
+  assert.match(report,/\/002430\/20261116005774\/11013\.htm#:~:text=/u);
+  assert.match(report,/`\/html\/body\/table\[537\]\/tbody\/tr\[3\]`/u);
+  assert.doesNotMatch(report,/dart\.fss\.or\.kr|20261116002123/u);
+  assert.deepEqual(readPublicCaseRecords(storage,dartScope),[]);
+  assert.doesNotMatch(publicCaseRecordReport(dart,dartScope,true,note),/테스트 기록/u);
+  assert.deepEqual(await publicCaseQueueStatus(storage,kind,asOf),{state:"follow_up",recordedAsOf:asOf});
+  const candidate = publicEventKindCandidateSource(kindReceipt,"hold",asOf,"17:27");
+  assert.equal(candidate.caseReceipt,kindReceipt);
+  assert.equal(publicEventKindCandidateSource(kindReceipt,"kb",asOf,"17:27"),undefined);
+});
+
+test("a paired DART receipt exposes only its official source instead of the KIND rows", async () => {
+  const dartReceipt = "20221025800193";
+  const asOf = "2022-10-25";
+  const [kind,dart] = publicCaseReviewChoices([prior],asOf);
+  assert.deepEqual([kind.receipt,dart.receipt],[prior,dartReceipt]);
+  const report = publicCaseRecordReport(dart,await publicCaseRecordScope(dart,asOf),false);
+  assert.match(report,/DART · 경보제약 · 20221025800193/u);
+  assert.match(report,/dart\.fss\.or\.kr\/report\/viewer\.do\?rcpNo=20221025800193/u);
+  assert.doesNotMatch(report,/kind\.krx\.co\.kr|20221025000193/u);
+  assert.equal(publicEventCandidateSource(dartReceipt,"kb",asOf).caseReceipt,dartReceipt);
 });

@@ -1,12 +1,21 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {publicEventDartSource,publicEventKindSource,publicEventKindTime} from "./public-event-sources";
+import {publicEventAlternateReceipt, publicEventKindReceipt, publicEventRowForReceipt, resolvePublicEventReceipts} from "./public-event-query.mjs";
+import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {kyongboFacilityPlanFilings, kyongboFundingNoticeEvidence, kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import manifest from "./public-disclosure-events.json";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 type Original = ChatSource & {xpath: string; sha256: string; excerpt: string};
-export type EventFiling = (typeof manifest.filings)[number] | (typeof kyongboFacilityPlanFilings)[number];
-const byReceipt = new Map<string,EventFiling>([...kyongboFacilityPlanFilings,...manifest.filings].map(filing => [filing.receipt,filing]));
+type CatalogFiling = (typeof manifest.filings)[number];
+type AlternateFiling = Pick<CatalogFiling,"receipt" | "issuer" | "subject" | "topic" | "title" | "periodEnd" | "publishedOn"> & {
+  publishedAt?:string;
+  rows:{key:string;label:string;value:string;source:Original}[];
+  selectedAuthority:"DART" | "KIND";
+  missingOriginals:string[];
+};
+export type EventFiling = CatalogFiling | AlternateFiling | (typeof kyongboFacilityPlanFilings)[number];
+const byReceipt = new Map([...kyongboFacilityPlanFilings,...manifest.filings].map(filing => [filing.receipt,filing]));
+const alternateFilings = new Map<string,AlternateFiling>();
 const recordPrefix = "kdp.public-case-review.v1.";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const receiptPattern = /^\d{14}$/u;
@@ -65,28 +74,61 @@ export function publicCaseQueueHref(location: Partial<QueueLocation> = {}) {
   return `#changes-review-queue${params.size ? `?${params}` : ""}`;
 }
 
+function resolveReviewFiling(receipt: string): EventFiling | undefined {
+  const existing = byReceipt.get(receipt) ?? alternateFilings.get(receipt);
+  if (existing) return existing;
+  const [canonical] = resolvePublicEventReceipts([receipt]);
+  const filing = byReceipt.get(canonical);
+  if (!filing || filing.topic === "kyongbo_facility_plan" || publicEventAlternateReceipt(filing) !== receipt) return;
+  const mirror = publicEventKindReceipt(receipt);
+  const missingOriginals: string[] = [];
+  const rows = filing.rows.flatMap(row => {
+    const source = publicEventRowForReceipt(filing,row,[receipt]);
+    if (!source?.xpath || !source.sha256 || !source.excerpt) {
+      missingOriginals.push(row.label);
+      return [];
+    }
+    return [{key:row.key,label:row.label,value:row.value,source:{...source,xpath:source.xpath,sha256:source.sha256,excerpt:source.excerpt}}];
+  });
+  const alternate: AlternateFiling = {...filing,receipt,rows,missingOriginals,selectedAuthority:mirror ? "KIND" : "DART",
+    title:mirror?.kindTitle ?? filing.title,publishedAt:mirror?.kindPublishedAt};
+  alternateFilings.set(receipt,alternate);
+  return alternate;
+}
+
 export function publicCaseRecordFilings(receipts: string[], asOf: string) {
   if (!validDate(asOf) || asOf > manifest.checkedThrough) return [];
   return [...new Set(receipts)].flatMap(receipt => {
-    const filing = byReceipt.get(receipt);
+    const filing = resolveReviewFiling(receipt);
     return filing && filing.publishedOn <= asOf && filing.rows.length ? [filing] : [];
   }).sort((a,b) => b.publishedOn.localeCompare(a.publishedOn) ||
     (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.receipt.localeCompare(a.receipt));
 }
 
+export function publicCaseReviewChoices(receipts: string[], asOf: string) {
+  const choices = publicCaseRecordFilings(receipts,asOf).flatMap(filing => {
+    const alternate = filing.topic !== "kyongbo_facility_plan" && !("selectedAuthority" in filing)
+      ? publicEventAlternateReceipt(filing) : undefined;
+    return alternate ? [filing,...publicCaseRecordFilings([alternate],asOf)] : [filing];
+  });
+  return [...new Set(choices)];
+}
+
 export function caseRecordLabel(filing: EventFiling) {
   const company = disclosureCompanyNames[filing.issuer as ChatCompany];
   const subject = filing.issuer === filing.subject ? company : `${company} · 자회사 ${disclosureCompanyNames[filing.subject as ChatCompany]}`;
-  const time = caseRecordKindTime(filing);
-  return [filing.publishedOn,time && "KIND " + time,subject,filing.receipt,filing.title].filter(Boolean).join(" · ");
+  return [filing.publishedOn,caseRecordAuthority(filing),subject,filing.receipt,filing.title].filter(Boolean).join(" · ");
 }
 
-export function caseRecordKindTime(filing: EventFiling) {
-  if (filing.topic !== "kyongbo_facility_plan") return publicEventKindTime(filing);
+export function caseRecordAuthority(filing: EventFiling) {
+  const authority = "selectedAuthority" in filing ? filing.selectedAuthority :
+    "primaryAuthority" in filing && filing.primaryAuthority === "KIND" ? "KIND" : "DART";
+  if (authority === "KIND" && filing.publishedAt) return `KIND ${filing.publishedAt}`;
+  return authority;
 }
 
 export function caseRecordSources(filing: EventFiling, row: EventFiling["rows"][number]): Original[] {
-  if (filing.topic === "kyongbo_facility_plan") return [row.source];
+  if (filing.topic === "kyongbo_facility_plan" || "selectedAuthority" in filing) return [row.source];
   const alternate = publicEventDartSource(row) ?? publicEventKindSource(filing,row);
   return [row.source,...(alternate?.xpath && alternate.sha256 && alternate.excerpt ? [{
     ...alternate,xpath:alternate.xpath,sha256:alternate.sha256,excerpt:alternate.excerpt,
@@ -106,6 +148,7 @@ export async function publicCaseRecordScope(filing: EventFiling, asOf: string): 
   const notice = caseRecordFundingNotice(filing,asOf);
   const identity = JSON.stringify([filing.issuer,filing.subject,filing.receipt,filing.publishedOn,filing.periodEnd ?? null,
     filing.rows.map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
+    ...("selectedAuthority" in filing ? [[filing.selectedAuthority,filing.missingOriginals]] : []),
     ...(notice ? [notice] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
   const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
@@ -158,7 +201,7 @@ export async function publicCaseQueueStatus(storage: RecordReader, filing: Event
 }
 
 export async function savePublicCaseRecord(storage: Pick<Storage,"setItem">, scope: CaseReviewScope, outcome: Outcome, memo: string, savedAt: string) {
-  const filing = byReceipt.get(scope.receipt);
+  const filing = resolveReviewFiling(scope.receipt);
   if (!filing || !publicCaseRecordFilings([scope.receipt],scope.asOf).includes(filing) || !digestPattern.test(scope.fingerprint) ||
       !Object.hasOwn(caseReviewOutcomes,outcome) || memo.length > 1000 || !validTime(savedAt)) throw new Error("invalid_public_case_record");
   if ((await publicCaseRecordScope(filing,scope.asOf)).fingerprint !== scope.fingerprint) throw new Error("public_case_evidence_changed");
@@ -187,6 +230,9 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
       lines.push(`  - [${inline(proof.label)}](<${proof.url}>)`,
         `  - 위치 · \`${proof.xpath}\``, `  - SHA-256 · ${proof.sha256}`);
     }
+  }
+  if ("selectedAuthority" in filing) for (const label of filing.missingOriginals) {
+    lines.push(`- ${inline(label)} · 이 접수의 원문 위치 미확인`);
   }
   if (filing.topic === "kyongbo_facility_plan") {
     const notice = caseRecordFundingNotice(filing,scope.asOf);

@@ -84,7 +84,7 @@ test("historical land acquisition candidates attach evidence only to the verifie
   assert.match(ckd,/000223\/20250416000085\/91379\.htm.*94%2C884%2C666%2C000/);
   assert.match(ckd,/유형자산 취득가액\(원\)/);
   assert.doesNotMatch(ckd,/20250612000224|원문 행 대조 대기/);
-  assert.match(ckd,/href="#changes-ckd-bay-investment\?asOf=2025-06-12&amp;receipt=20250612800223"/);
+  assert.match(ckd,/href="#changes-ckd-bay-investment\?asOf=2025-06-12&amp;receipt=20250612000223"/);
   const hold = render(parseKindCandidates(kind),{company:"hold",asOf:"2025-06-12"});
   assert.match(hold,/000224\/20250612000723\/91379\.htm.*94%2C884%2C666%2C000/);
   assert.doesNotMatch(hold,/20250612000223|원문 행 대조 대기/);
@@ -93,12 +93,12 @@ test("historical land acquisition candidates attach evidence only to the verifie
   assert.doesNotMatch(wrongTime,/20250416000085|94%2C884%2C666%2C000/);
 });
 
-test("a KIND trust-result candidate opens its own original and the pinned canonical case", () => {
+test("a KIND trust-result candidate opens its own original and pins that KIND receipt in the case", () => {
   const result = {company:"ckd",kindReceipt:"20250124000306",publishedOn:"2025-01-24",publishedAt:"13:29",title:"신탁계약해지결과보고서"};
   const snapshot = {...successful,start:"2025-01-22",through:"2025-01-24",candidates:[result]};
   const html = render(parseKindCandidates(snapshot),{company:"ckd"});
   assert.match(html,/kind\.krx\.co\.kr\/external\/2025\/01\/24\/000306\/20250124000975\/00693\.htm.*14%2C999%2C884%2C200/);
-  assert.match(html,/href="#changes-ckd-treasury-trust\?asOf=2025-01-24&amp;receipt=20250124000375"/);
+  assert.match(html,/href="#changes-ckd-treasury-trust\?asOf=2025-01-24&amp;receipt=20250124000306"/);
   assert.doesNotMatch(html,/원문 행 대조 대기/);
   assert.doesNotMatch(render(parseKindCandidates(snapshot),{company:"ckd",asOf:"2025-01-23"}),/20250124000306|20250124000375/);
   const wrongTime = render(parseKindCandidates({...snapshot,candidates:[{...result,publishedAt:"13:28"}]}),{company:"ckd"});

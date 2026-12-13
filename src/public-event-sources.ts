@@ -76,7 +76,7 @@ function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: stri
   if (!original?.xpath || !original.excerpt) return;
   return {label:row.label, url:original.url, location:original.xpath, excerpt:original.excerpt,
     primaryAuthority:alternateRequested ? editionReceipt === filing.dartReceipt ? "DART" : "KIND" : filing.primaryAuthority ?? "DART",
-    alternative:alternateRequested ? row.source : row.alternative, caseReceipt:receipt, caseLink:holdAuditCase.has(receipt)
+    alternative:alternateRequested ? row.source : row.alternative, caseReceipt:editionReceipt, caseLink:holdAuditCase.has(receipt)
       ? {href:"#changes-hold-audit-followup",label:"감사 전 공시와 감사보고서 제출 대조",timeline:true}
       : filing.topic !== "marketing_approval" || amendedApproval ? caseLinks[filing.topic] : undefined};
 }
