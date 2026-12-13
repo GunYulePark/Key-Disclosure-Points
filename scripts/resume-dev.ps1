@@ -122,6 +122,8 @@ await model.dispose();
             $verifiedFunding = '.local/event-search/funding-verified.json'
             $verifiedGuide = '.local/event-search/treasury-guide-verified.json'
             $verifiedMeetings = '.local/event-search/treasury-meetings-verified.json'
+            $verifiedDartAssets = '.local/event-search/dart-assets-verified.json'
+            $verifiedKindAssets = '.local/event-search/kind-assets-verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
@@ -131,7 +133,11 @@ await model.dispose();
                 '--cache','.local/event-search/treasury-guide-official','--output',$verifiedGuide)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_treasury_approval_meetings.py',
                 '--cache','.local/event-search/treasury-approval-official','--passages-output',$verifiedMeetings)
-            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide,$verifiedMeetings)
+            Invoke-DevCommand $python @('-X','utf8','scripts/group_asset_evidence.py',
+                '--cache','.local/event-search/asset-dart-official','--passages-output',$verifiedDartAssets)
+            Invoke-DevCommand $python @('-X','utf8','scripts/group_asset_kind_evidence.py',
+                '--cache','.local/event-search/asset-kind-official','--dart-cache','.local/event-search/asset-dart-official','--passages-output',$verifiedKindAssets)
+            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide,$verifiedMeetings,$verifiedDartAssets,$verifiedKindAssets)
         }
     }
     $failed = @()

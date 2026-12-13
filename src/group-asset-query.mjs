@@ -1,0 +1,68 @@
+import snapshot from './group-asset-rows.json' with {type:'json'};
+import kindSnapshot from './group-asset-kind-rows.json' with {type:'json'};
+import {disclosureCompanyNames,disclosureQueryScope} from './disclosure-query-base.mjs';
+
+export const kindByDart = new Map(kindSnapshot.editions.map(edition => [edition.dartReceipt,edition]));
+export const kindByReceipt = new Map(kindSnapshot.editions.map(edition => [edition.kindReceipt,edition]));
+
+export function visibleAssetFilings(company, asOf, periodEnd) {
+  return snapshot.assets.filter(row => row.companyId === company && row.scope === "separate" &&
+    row.periodEnd === periodEnd && row.publishedOn <= asOf);
+}
+
+export function assetStatementIssuer(receipts) {
+  if (receipts.length !== 1) return;
+  const mirror = kindByReceipt.get(receipts[0]);
+  if (mirror) return mirror.companyId;
+  const registered = snapshot.assets.find(row => row.receipt === receipts[0]);
+  return registered?.companyId;
+}
+
+export function assetStatementLookup(text, titlePeriods, receipts) {
+  if (!/자산\s*(?:총계|총액)/u.test(text) || /2\s*조|대규모\s*법인|도달|가정|의무/u.test(text)) return;
+  const annual = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업연도\s*)?(?:말|결산|12\s*월\s*31\s*일)/gu)]
+    .map(([,year]) => `${year}-12-31`);
+  const quarter = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*([1-3])\s*분기/gu)]
+    .map(([,year,number]) => `${year}-${{1:"03-31",2:"06-30",3:"09-30"}[number]}`);
+  const half = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:반기|상반기)/gu)].map(([,year]) => `${year}-06-30`);
+  const identified = receipts.length === 1 ? kindByReceipt.get(receipts[0]) : undefined;
+  const numbered = identified ? [identified.periodEnd]
+    : receipts.length === 1 ? snapshot.assets.filter(row => row.receipt === receipts[0]).map(row => row.periodEnd) : [];
+  const exactDates = [...text.matchAll(/(?<!\d)(20\d{2})[-./](12[-./]31|09[-./]30|06[-./]30|03[-./]31)(?!\d)/gu)]
+    .map(([,year,day]) => `${year}-${day.replace(/[./]/u,"-")}`);
+  const requestedPeriods = [...new Set([...annual, ...quarter, ...half, ...titlePeriods, ...numbered, ...exactDates])];
+  const separate = /별도|개별/u.test(text);
+  const consolidated = /연결/u.test(text);
+  const wantsKind = /\bkind\b|거래소\s*(?:원문|접수)/iu.test(text);
+  const wantsDart = /\bdart\b|금감원\s*(?:원문|접수)/iu.test(text);
+  return {issuerPeriods:disclosureQueryScope(text).issuerPeriods, periodEnds:receipts.length && requestedPeriods.length > 1 ? [] : requestedPeriods.sort(),
+    authority:wantsKind === wantsDart ? undefined : wantsKind ? "KIND" : "DART",
+    edition: /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : /최초|첫\s*제출/u.test(text) ? "original" : "registered",
+    includeSeparate:separate || !consolidated, includeConsolidated:consolidated,
+    asksApproval:/승인|가결|정기\s*주주총회|주총/u.test(text), asksComparison:/비교|대조|차이|증감|늘었|줄었/u.test(text)};
+}
+
+export function assetFilingChoices(company, lookup, asOf, receipts) {
+  const exact = receipts[0];
+  const pinnedKind = exact && kindByReceipt.get(exact);
+  const authority = exact ? pinnedKind ? "KIND" : "DART" : lookup.authority ?? "DART";
+  if (!lookup.periodEnds.length || receipts.length > 1 || exact && lookup.authority && lookup.authority !== authority) {
+    return {authority,exact,periods:[]};
+  }
+  const selected = pinnedKind ? pinnedKind.dartReceipt : exact;
+  const pairedPeriod = lookup.issuerPeriods?.[disclosureCompanyNames[company]];
+  const periodEnds = pairedPeriod && lookup.periodEnds.includes(pairedPeriod) ? [pairedPeriod] : lookup.periodEnds;
+  const periods = periodEnds.map(periodEnd => {
+    const visible = visibleAssetFilings(company,asOf,periodEnd).filter(row => {
+      const mirror = kindByDart.get(row.receipt);
+      return authority === "DART" || Boolean(mirror && mirror.publishedOn <= asOf);
+    });
+    const ordered = [...visible].sort((a,b) => a.receipt.localeCompare(b.receipt));
+    const choices = exact ? visible.filter(row => row.receipt === selected)
+      : lookup.edition === "latest" ? ordered.filter(row => row.publishedOn === ordered.at(-1)?.publishedOn)
+      : lookup.edition === "amended" ? ordered.filter(row => row.edition === "amended")
+      : lookup.edition === "original" ? ordered.filter(row => row.edition !== "amended").slice(0,1) : visible.slice(0,1);
+    return {periodEnd,choices};
+  });
+  return {authority,exact,periods};
+}

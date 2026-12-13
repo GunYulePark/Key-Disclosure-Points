@@ -80,6 +80,8 @@ test("interim assets use the requested published edition and require a same-day 
   assert.match(laterQuarter.source.url,/\/002562\//u);
   const approved = decide("2026-03-26 기준 종근당 2025년 결산 별도 자산총계와 주총 승인 여부 KIND 원문").details;
   assert.match(approved.find(row => row.label === "주주총회 승인").source.url,/\/001137\//u);
+  const paired = decide("2026-08-14 기준 종근당 2026년 1분기와 종근당홀딩스 2026년 반기의 별도 자산총계를 각각 확인").details;
+  assert.deepEqual(paired.map(row => new URL(row.source.url).searchParams.get("rcpNo")),["20260814003989","20260515002659"]);
   const transaction = decide("2025-06-12 기준 종근당 2025년 시흥 배곧 연구부지 유형자산 취득의 자산총액과 2024년 말 연결 재무 기준, 자산총액 대비 비율을 알려줘.");
   assert.ok(transaction.details.some(row => row.text.includes("1,458,764,796,383원") && row.source?.url.includes("20250612800223")));
 });

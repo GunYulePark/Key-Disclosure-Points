@@ -64,6 +64,9 @@ const policyMissingLabel: Record<string,string> = {
   loan_execution:"대출 실행액·약정금리·실행일",
   treasury_guide_not_published:"조회 기준일까지 법무부 길라잡이 게시",
   treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
+  asset_edition:"지정 회사·보고기간·접수의 재무상태표",
+  asset_meeting_approval:"결산 재무제표의 정기주총 승인",
+  asset_scope_too_wide:"회사 수나 보고기간을 줄여 한 번에 대조할 원문 범위를 지정해 주세요.",
 };
 
 function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string) {

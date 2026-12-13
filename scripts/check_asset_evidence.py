@@ -35,6 +35,14 @@ def node_at(root, path):
     return found[0]
 
 
+def asset_table_passage(table, row, unit):
+    headers = [text(cell) for cell in table.xpath("./thead/tr/th|./thead/tr/td")]
+    values = [text(cell) for cell in row.xpath("./th|./td")]
+    if len(headers) != len(values) or len(values) < 2 or any(not heading for heading in headers[1:]):
+        raise ValueError("asset_retrieval_columns_unverified")
+    return "\n".join((f"(단위 : {unit})", " | ".join(headers), " | ".join(values)))
+
+
 def source_receipt(url):
     validate_url(url, ASSET_HOSTS)
     location = urlsplit(url)

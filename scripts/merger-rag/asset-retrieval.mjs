@@ -1,0 +1,80 @@
+import assets from '../../src/group-asset-rows.json' with {type:'json'};
+import kindAssets from '../../src/group-asset-kind-rows.json' with {type:'json'};
+import approvals from '../../src/treasury-approval-meetings.json' with {type:'json'};
+import {disclosureCompanyNames,disclosureIssuerMentions,disclosureStockCodes,explicitDisclosureCompany,
+  genericDisclosureSubject,hasOutsideCorpusIssuer,reportTitlePeriods} from '../../src/disclosure-query-base.mjs';
+import {assetFilingChoices,assetStatementIssuer,assetStatementLookup,kindByDart} from '../../src/group-asset-query.mjs';
+
+const fieldNames = {separate:'별도 자산총계',consolidated:'연결 자산총계',noConsolidated:'연결재무제표 해당사항 없음'};
+const dateLabels = {'03-31':'1분기','06-30':'반기','09-30':'3분기','12-31':'결산'};
+const referenceByFiling = new Map(assets.assets.map(record => [`${record.receipt}:${record.scope}`,record]));
+const textFragment = (url,phrase) => `${url}#:~:text=${encodeURIComponent(phrase)}`;
+
+function position(record, source, authority, field) {
+  const {receipt,companyId,periodEnd,publishedOn,publishedAt,header,unit} = record;
+  const url = source.url.split('#',1)[0];
+  const company = disclosureCompanyNames[companyId];
+  const report = `${header ? `${header} · ` : ''}${fieldNames[field]}`;
+  const title = `${periodEnd.slice(0,4)}년 ${dateLabels[periodEnd.slice(5)]} 재무상태표`;
+  return {id:`${receipt}:asset:${field}`,receipt,authority,company,stockCode:disclosureStockCodes[companyId],
+    title,report,field,filingRole:'asset_statement',periodEnd,publishedOn,...(publishedAt && {publishedAt}),url,
+    sha256:source.sha256,passageSha256:source.passageSha256,
+    retrievalContext:`${company} · ${title} · ${periodEnd} · ${report}${unit ? ` · 단위 ${unit}` : ''} · ${publishedOn} 공개`,
+    locations:[{xpath:source.xpath}],verifiedRows:[{field,label:fieldNames[field],url:source.url,xpath:source.xpath,excerpt:source.excerpt}]};
+}
+
+export const assetPositions = [
+  ...assets.assets.map(row => position(row,{...row,xpath:row.rowPath,
+    excerpt:`자산총계 | ${row.header} | ${row.display}${row.unit}`,url:row.rowUrl ?? textFragment(row.url,'자산총계')},'DART',row.scope)),
+  ...assets.consolidatedNotApplicable.map(row => position(row,{...row,xpath:row.path,url:textFragment(row.url,'해당사항 없습니다.')},'DART','noConsolidated')),
+  ...kindAssets.editions.flatMap(edition => Object.entries(edition.sources).map(([field,source]) => position({
+    ...referenceByFiling.get(`${edition.dartReceipt}:${field}`),...edition,receipt:edition.kindReceipt,
+  },source,'KIND',field))),
+];
+
+export function assetQuery(text, scope, explicitCompanies) {
+  const periods = reportTitlePeriods(text);
+  const lookup = assetStatementLookup(text,periods.flatMap(row => row.periodEnd ?? []),scope.receipts);
+  if (!lookup || periods.some(row => !row.periodEnd)) return;
+  const explicit = explicitDisclosureCompany.exec(text)?.[1];
+  if (hasOutsideCorpusIssuer(text) || explicit && !genericDisclosureSubject.test(explicit) && !disclosureIssuerMentions(explicit).companies.length) {
+    return {lookup,companies:[],outside:true};
+  }
+  const issuer = assetStatementIssuer(scope.receipts);
+  const companies = explicitCompanies.length ? explicitCompanies : issuer ? [issuer] :
+    /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(text) && !scope.receipts.length ? Object.keys(disclosureCompanyNames) : [];
+  return {lookup,companies,outside:!companies.length};
+}
+
+export function assetSearchScope({lookup,companies},{asOf,scope},corpus) {
+  const ids = new Map();
+  const unavailable = new Set();
+  const ambiguous = [];
+  for (const company of companies) {
+    const {authority,periods,exact} = assetFilingChoices(company,lookup,asOf,scope.receipts);
+    if (!periods.length) unavailable.add('asset_edition');
+    for (const {periodEnd,choices} of periods) {
+      const selected = choices.length === 1 ? choices[0] : undefined;
+      if (!selected) {
+        unavailable.add('asset_edition');
+        if (choices.length > 1) ambiguous.push(...choices.map(row => {
+          const kind = authority === 'KIND' ? kindByDart.get(row.receipt) : undefined;
+          return {receipt:kind?.kindReceipt ?? row.receipt,publishedOn:row.publishedOn,company:disclosureCompanyNames[company]};
+        }));
+        continue;
+      }
+      const receipt = authority === 'KIND' ? kindByDart.get(selected.receipt).kindReceipt : selected.receipt;
+      if (lookup.includeSeparate) ids.set(`${receipt}:asset:separate`,'separate');
+      if (lookup.includeConsolidated) {
+        ids.set(`${receipt}:asset:consolidated`,'consolidated');
+        ids.set(`${receipt}:asset:noConsolidated`,'noConsolidated');
+      }
+      if (lookup.asksApproval && periodEnd === `${approvals.fiscalYear}-12-31`) {
+        if (exact || asOf < approvals.meetingDate) unavailable.add('asset_meeting_approval');
+        else ids.set(`${approvals.companies[company][authority].receipt}:agenda`,'finance');
+      }
+    }
+  }
+  const eligible = corpus.chunks.filter(row => ids.has(row.id));
+  return {eligible,unavailable:[...unavailable],ambiguous,fieldFor:row => ids.get(row.id)};
+}

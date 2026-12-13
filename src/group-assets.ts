@@ -1,7 +1,8 @@
 import snapshot from "./group-asset-rows.json";
-import kindSnapshot from "./group-asset-kind-rows.json";
 import annualMeetings from "./treasury-approval-meetings.json";
 import {dividendRowUrl, verifiedAnnualApproval} from "./dividend-review";
+import {assetFilingChoices,assetStatementLookup,kindByDart,kindByReceipt,visibleAssetFilings} from "./group-asset-query.mjs";
+export {assetStatementIssuer,assetStatementLookup} from "./group-asset-query.mjs";
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 
 export const groupAssetCompanies = {ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약"};
@@ -16,8 +17,6 @@ export const groupAssetPeriods = [
 
 type Amount = (typeof snapshot.assets)[number];
 type AssetField = "separate" | "consolidated" | "noConsolidated";
-const kindByDart = new Map(kindSnapshot.editions.map(edition => [edition.dartReceipt,edition]));
-const kindByReceipt = new Map(kindSnapshot.editions.map(edition => [edition.kindReceipt,edition]));
 const assetFieldLabels = {separate:"별도 자산총계",consolidated:"연결 자산총계",noConsolidated:"연결재무제표 해당사항 없음"};
 
 function exactAmount(row: Amount) {
@@ -26,11 +25,6 @@ function exactAmount(row: Amount) {
     url: row.rowUrl ?? dividendRowUrl(row.url, "자산총계"), excerpt: `자산총계 | ${row.header} | ${row.display}${row.unit}`,
     xpath:row.rowPath, sha256:row.sha256,
   } satisfies ChatSource};
-}
-
-function visibleAssetFilings(company: ChatCompany, asOf: string, periodEnd: string) {
-  return snapshot.assets.filter(row => row.companyId === company && row.scope === "separate" &&
-    row.periodEnd === periodEnd && row.publishedOn <= asOf);
 }
 
 function assetReport(standalone?: Amount) {
@@ -66,14 +60,6 @@ export function kindAssetApproval(company: ChatCompany, approvalDate: string): C
   if (finance.state === "가결") return {...finance,label:`KIND 재무제표 승인 가결 행 · ${receipt}`};
 }
 
-export function assetStatementIssuer(receipts: string[]) {
-  if (receipts.length !== 1) return;
-  const mirror = kindByReceipt.get(receipts[0]);
-  if (mirror) return mirror.companyId as ChatCompany;
-  const registered = snapshot.assets.find(row => row.receipt === receipts[0]);
-  return registered?.companyId as ChatCompany | undefined;
-}
-
 export function assetStatementAmendment(receipt: string) {
   const mirror = kindByReceipt.get(receipt);
   const dartReceipt = mirror?.dartReceipt ?? receipt;
@@ -81,53 +67,13 @@ export function assetStatementAmendment(receipt: string) {
   return {dartReceipt,kindReceipt:mirror?.kindReceipt};
 }
 
-export function assetStatementLookup(text: string, titlePeriods: string[], receipts: string[]) {
-  if (!/자산\s*(?:총계|총액)/u.test(text) || /2\s*조|대규모\s*법인|도달|가정|의무/u.test(text)) return;
-  const annual = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업연도\s*)?(?:말|결산|12\s*월\s*31\s*일)/gu)]
-    .map(([,year]) => `${year}-12-31`);
-  const quarter = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*([1-3])\s*분기/gu)]
-    .map(([,year,number]) => `${year}-${({1:"03-31",2:"06-30",3:"09-30"} as Record<string,string>)[number]}`);
-  const half = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:반기|상반기)/gu)].map(([,year]) => `${year}-06-30`);
-  const identified = receipts.length === 1 ? kindByReceipt.get(receipts[0]) : undefined;
-  const numbered = identified ? [identified.periodEnd]
-    : receipts.length === 1 ? snapshot.assets.filter(row => row.receipt === receipts[0]).map(row => row.periodEnd) : [];
-  const exactDates = [...text.matchAll(/(?<!\d)(20\d{2})[-./](12[-./]31|09[-./]30|06[-./]30|03[-./]31)(?!\d)/gu)]
-    .map(([,year,day]) => `${year}-${day.replace(/[./]/u,"-")}`);
-  const requestedPeriods = [...new Set([...annual, ...quarter, ...half, ...titlePeriods, ...numbered, ...exactDates])];
-  const separate = /별도|개별/u.test(text);
-  const consolidated = /연결/u.test(text);
-  const wantsKind = /\bkind\b|거래소\s*(?:원문|접수)/iu.test(text);
-  const wantsDart = /\bdart\b|금감원\s*(?:원문|접수)/iu.test(text);
-  return {periodEnds:receipts.length && requestedPeriods.length > 1 ? [] : requestedPeriods.sort(),
-    authority:wantsKind === wantsDart ? undefined : wantsKind ? "KIND" : "DART",
-    edition: /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : /최초|첫\s*제출/u.test(text) ? "original" : "registered",
-    includeSeparate:separate || !consolidated, includeConsolidated:consolidated,
-    asksApproval:/승인|가결|정기\s*주주총회|주총/u.test(text), asksComparison:/비교|대조|차이|증감|늘었|줄었/u.test(text)};
-}
-
 export function assetStatementDetails(company: ChatCompany, lookup: NonNullable<ReturnType<typeof assetStatementLookup>>, asOf: string, receipts: string[]) {
-  const multi = lookup.periodEnds.length > 1;
+  const {authority,exact,periods:filings} = assetFilingChoices(company,lookup,asOf,receipts);
+  const multi = filings.length > 1;
   const missing = "조회일과 보고기간·접수번호에 해당하는 원문 근거는 미확인입니다.";
-  const exact = receipts[0];
-  const pinnedKind = exact && kindByReceipt.get(exact);
-  const authority = exact ? pinnedKind ? "KIND" : "DART" : lookup.authority ?? "DART";
-  if (!lookup.periodEnds.length || receipts.length > 1 || exact && lookup.authority && lookup.authority !== authority) {
-    return {details:[{label:"지정 보고기간의 자산총계",text:missing}]};
-  }
-  const selected = pinnedKind ? pinnedKind.dartReceipt : exact;
+  if (!filings.length) return {details:[{label:"지정 보고기간의 자산총계",text:missing}]};
   const showReceipt = (row: Amount) => authority === "KIND" ? kindByDart.get(row.receipt)!.kindReceipt : row.receipt;
-  const filed = lookup.periodEnds.map(periodEnd => {
-    const visible = visibleAssetFilings(company,asOf,periodEnd).filter(row => {
-      const mirror = kindByDart.get(row.receipt);
-      return authority === "DART" || Boolean(mirror && mirror.publishedOn <= asOf);
-    });
-    const ordered = [...visible].sort((a,b) => a.receipt.localeCompare(b.receipt));
-    const choices = exact ? visible.filter(row => row.receipt === selected)
-      : lookup.edition === "latest" ? ordered.filter(row => row.publishedOn === ordered.at(-1)?.publishedOn)
-      : lookup.edition === "amended" ? ordered.filter(row => row.edition === "amended")
-      : lookup.edition === "original" ? ordered.filter(row => row.edition !== "amended").slice(0,1) : visible.slice(0,1);
-    return {periodEnd,choices,report:assetReport(choices.length === 1 ? choices[0] : undefined)};
-  });
+  const filed = filings.map(filing => ({...filing,report:assetReport(filing.choices.length === 1 ? filing.choices[0] : undefined)}));
   if (!multi && filed[0].choices.length > 1) return {details:[],receiptChoices:filed[0].choices.map(row => ({
     receipt:showReceipt(row),publishedOn:row.publishedOn,title:`${authority} ${row.edition === "amended" ? "기재정정" : "접수"}`,
     publishedAt:authority === "KIND" ? kindByDart.get(row.receipt)?.publishedAt : undefined,

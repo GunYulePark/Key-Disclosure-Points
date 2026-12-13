@@ -17,6 +17,7 @@ import {asksForKyongboFacilityFunding,kyongboFundingFilings,kyongboFundingNotice
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {treasuryApprovalCompanies,treasuryApprovalOutsideScope,treasuryApprovalQuestion,treasuryApprovalScope} from '../../src/treasury-approval-query.mjs';
 import {candidateLimit} from './disclosure-hybrid.mjs';
+import {assetPositions,assetQuery,assetSearchScope} from './asset-retrieval.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 
@@ -92,11 +93,11 @@ const guidePositions = Object.entries(treasuryGuide.questions).map(([field,proof
 });
 
 const meetingPositions = Object.entries(treasuryMeetings.companies).flatMap(([issuer,record]) => ['DART','KIND'].map(authority => {
-  const {receipt,agenda,charter,agendaSha256,publishedAt} = record[authority];
+  const {receipt,agenda,charter,finance,agendaSha256,publishedAt} = record[authority];
   const company = disclosureCompanyNames[issuer];
   const periodEnd = `${treasuryMeetings.fiscalYear}-12-31`;
   const publishedOn = treasuryMeetings.meetingDate;
-  const verifiedRows = [[agenda,'agenda','전체 안건 표 머리글'],[charter,'charter','정관 변경 가결 행']]
+  const verifiedRows = [[agenda,'agenda','전체 안건 표 머리글'],[charter,'charter','정관 변경 가결 행'],[finance,'finance','재무제표 승인 가결 행']]
     .map(([row,field,label]) => ({field,label,url:row.url,xpath:row.xpath,excerpt:row.excerpt}));
   return {id:`${receipt}:agenda`,company,stockCode:disclosureStockCodes[issuer],receipt,periodEnd,publishedOn,authority,
     ...(publishedAt && {publishedAt}),
@@ -126,7 +127,7 @@ function indexCorpus() {
       verifiedRows:[{field:row.key,label:row.label,xpath:row.source.xpath,url:row.source.url,
         ...(row.source.navigationXPath && {navigationXPath:row.source.navigationXPath})}]};
   }));
-  return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions,...meetingPositions]};
+  return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(),...guidePositions,...meetingPositions,...assetPositions]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -178,7 +179,8 @@ function queryScope(payload, checkedThrough) {
   const approvalOutside = approval && treasuryApprovalOutsideScope(cutoff.text);
   const guideTopics = externalIssuer || fundingLookup || scope.receipts.length ? [] : treasuryProcedureQuestion(cutoff.text);
   const lookup = outside || fundingLookup || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
-  return {asOf,scope,companies,lookup,fundingLookup,guideTopics,approval,approvalOutside,text:cutoff.text};
+  const asset = !lookup && !fundingLookup && !approval && !guideTopics.length ? assetQuery(cutoff.text,scope,companies) : undefined;
+  return {asOf,scope,companies,lookup,fundingLookup,guideTopics,approval,approvalOutside,asset,text:cutoff.text};
 }
 
 function queryTerms(text) {
@@ -220,6 +222,11 @@ function shortOriginal(row) {
   return {...row,text:row.verifiedRows.map(proof => proof.excerpt).join('\n')};
 }
 
+function matchingRows(row, wanted) {
+  const verifiedRows = row.verifiedRows.filter(wanted);
+  return shortOriginal({...row,verifiedRows,locations:verifiedRows.map(({xpath}) => ({xpath}))});
+}
+
 function searchTreasuryApproval(query,summary,corpus,forQuery,diagnostics) {
   if (query.approvalOutside) return {...summary,state:'out_of_scope'};
   const {text,asOf,scope,companies} = query;
@@ -229,7 +236,17 @@ function searchTreasuryApproval(query,summary,corpus,forQuery,diagnostics) {
   const {eligible,unavailable} = guideSelection(query,corpus);
   eligible.push(...corpus.chunks.filter(chunk => chunk.filingRole === 'treasury_approval_agm' && receipts.has(chunk.receipt)));
   if (!meetings.length || meetings.some(({visible}) => !visible)) unavailable.push('treasury_agenda');
-  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,shortOriginal);
+  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,row => row.filingRole === 'treasury_approval_agm'
+    ? matchingRows(row,proof => proof.field !== 'finance') : shortOriginal(row));
+}
+
+function searchAssetStatements(query,summary,corpus,forQuery,diagnostics) {
+  if (query.asset.outside) return {...summary,state:'out_of_scope'};
+  const {eligible,unavailable,ambiguous,fieldFor} = assetSearchScope(query.asset,query,corpus);
+  if (!eligible.length && ambiguous.length) return {...summary,state:'choose_revision',choices:ambiguous};
+  if (eligible.length > candidateLimit) return {...summary,state:'no_evidence',unavailable:['asset_scope_too_wide']};
+  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,
+    row => matchingRows(row,proof => proof.field === fieldFor(row)));
 }
 
 export async function loadEventSearch(filename = eventIndexFile) {
@@ -245,6 +262,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
       const {eligible,unavailable} = guideSelection(query,corpus);
       return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,shortOriginal);
     }
+    if (query.asset) return searchAssetStatements(query,summary,corpus,forQuery,diagnostics);
     if (!lookup) return {...summary,state:'out_of_scope'};
     const {state,filings,basisMismatches = [],supplementary = []} = eventFilingScope(lookup,companies,scope.receipts,asOf);
     if (state === 'no_evidence') return {...summary,state};
@@ -297,9 +315,10 @@ export async function loadEventSearch(filename = eventIndexFile) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [eventPath,policyPath = '.local/event-search/funding-verified.json',guidePath = '.local/event-search/treasury-guide-verified.json',
-    meetingPath = '.local/event-search/treasury-meetings-verified.json',...extra] = process.argv.slice(2);
-  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [.local/<verified-funding>.json] [.local/<verified-guide>.json] [.local/<verified-meetings>.json]');
-  const [events,policy,guide,meetings] = await Promise.all([eventPath,policyPath,guidePath,meetingPath].map(localCorpusPath));
+    meetingPath = '.local/event-search/treasury-meetings-verified.json',dartAssetsPath = '.local/event-search/dart-assets-verified.json',
+    kindAssetsPath = '.local/event-search/kind-assets-verified.json',...extra] = process.argv.slice(2);
+  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets]');
+  const [events,policy,guide,meetings,dartAssets,kindAssets] = await Promise.all([eventPath,policyPath,guidePath,meetingPath,dartAssetsPath,kindAssetsPath].map(localCorpusPath));
   const readSnapshot = async filename => JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/u,''));
   if (!isDeepStrictEqual(await readSnapshot(events),catalog)) throw new Error('verified_event_snapshot_mismatch');
   if (!isDeepStrictEqual(await readSnapshot(policy),funding)) throw new Error('verified_funding_snapshot_mismatch');
@@ -309,9 +328,19 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const verifiedMeetings = await readSnapshot(meetings);
   if (verifiedMeetings?.schemaVersion !== 1 || !verifiedMeetings.passages ||
       Object.keys(verifiedMeetings.passages).length !== meetingPositions.length) throw new Error('verified_treasury_meeting_mismatch');
+  const assetTexts = {};
+  for (const [authority,path] of [['DART',dartAssets],['KIND',kindAssets]]) {
+    const verified = await readSnapshot(path);
+    if (verified?.schemaVersion !== 1 || !verified.passages ||
+        Object.keys(verified.passages).length !== assetPositions.filter(row => row.authority === authority).length) {
+      throw new Error('verified_asset_snapshot_mismatch');
+    }
+    assetTexts[authority] = verified.passages;
+  }
   const corpus = {...referenceCorpus,chunks:referenceCorpus.chunks.map(chunk => {
     if (chunk.authority === 'MOJ') return {...chunk,text:verifiedGuide.passages[chunk.field]};
     if (chunk.filingRole === 'treasury_approval_agm') return {...chunk,text:verifiedMeetings.passages[chunk.receipt]};
+    if (chunk.filingRole === 'asset_statement') return {...chunk,text:assetTexts[chunk.authority][`${chunk.receipt}:${chunk.field}`]};
     return chunk;
   })};
   validateEventCorpus(corpus);

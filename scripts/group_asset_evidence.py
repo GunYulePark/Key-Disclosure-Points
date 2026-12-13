@@ -9,12 +9,12 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from check_asset_evidence import source_receipt, verify_source
+from check_asset_evidence import asset_table_passage, source_receipt, verify_source
 from check_rag_parsing import local_path
 from check_public_citation_targets import locator_state, source_blocks
 from collector import COMPANIES, ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
-from disclosure_revision_review import parse_html, proof
+from disclosure_revision_review import parse_html, proof, words
 
 
 MANIFEST = ROOT / "research" / "group-asset-sources.json"
@@ -27,7 +27,7 @@ def cached_html(cache, filename, url, refresh):
     return fetch(url, allowed={"dart.fss.or.kr"}) if refresh or not path.is_file() else path.read_bytes()
 
 
-def build_snapshot(specification, cache, refresh=False):
+def build_snapshot(specification, cache, refresh=False, passages=None):
     from lxml import html
 
     cache.mkdir(parents=True, exist_ok=True)
@@ -73,10 +73,14 @@ def build_snapshot(specification, cache, refresh=False):
             raise ValueError("duplicate_group_asset_row")
         assets[key] = {name: fact[name] for name in ("companyId", "companyName", "periodEnd", "scope", "unit", "display",
                                                    "scaledWon", "url", "sha256", "rowPath", "header", "headerPath")}
-        assets[key].update(receipt=receipt, publishedOn=published)
+        root = parse_html(raw)
+        row, = root.xpath(fact["rowPath"])
+        table, = root.xpath(spec["tablePath"])
+        passage = asset_table_passage(table,row,fact["unit"])
+        assets[key].update(receipt=receipt, publishedOn=published, passageSha256=sha256(passage.encode("utf-8")).hexdigest())
+        if passages is not None:
+            passages[f"{receipt}:{fact['scope']}"] = passage
         if edition := spec.get("edition"):
-            root = parse_html(raw)
-            row, = root.xpath(fact["rowPath"])
             source = proof(spec["url"], raw, row, fact["display"], anchor="자산총계", end=fact["display"])
             if locator_state(root, source_blocks(root), (source["xpath"],), urlsplit(source["url"]).fragment)["state"] != "matched":
                 raise ValueError("group_asset_amount_location_unverified")
@@ -94,7 +98,11 @@ def build_snapshot(specification, cache, refresh=False):
             raise ValueError("ambiguous_group_asset_consolidated_status")
         if (standalone := assets.get(key[:3] + ("separate",))) is None or standalone.get("edition") != spec.get("edition"):
             raise ValueError("group_asset_consolidated_receipt_mismatch")
-        absence[key] = {**spec, "publishedOn": published, "excerpt": "2. 연결재무제표 | 해당사항 없습니다."}
+        passage = "2. 연결재무제표\n" + words(location)
+        if passages is not None:
+            passages[f"{receipt}:noConsolidated"] = passage
+        absence[key] = {**spec, "publishedOn": published, "excerpt": "2. 연결재무제표 | 해당사항 없습니다.",
+                        "passageSha256":sha256(passage.encode("utf-8")).hexdigest()}
         originals[spec["sha256"]] = raw
 
     scope = {key[:3] for key in assets}
@@ -115,11 +123,16 @@ def build_snapshot(specification, cache, refresh=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=local_path)
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--passages-output", type=local_path)
     parser.add_argument("--refresh", action="store_true")
     options = parser.parse_args()
-    data = build_snapshot(json.loads(MANIFEST.read_text(encoding="utf-8")), options.cache, options.refresh)
-    write_json(options.output, data)
+    passages = {}
+    data = build_snapshot(json.loads(MANIFEST.read_text(encoding="utf-8")), options.cache, options.refresh, passages)
+    if options.output:
+        write_json(options.output, data)
+    if options.passages_output:
+        write_json(options.passages_output,{"schemaVersion":1,"passages":passages})
     print(f"Verified {len(data['assets'])} exact asset cells and {len(data['consolidatedNotApplicable'])} reported absences")
 
 

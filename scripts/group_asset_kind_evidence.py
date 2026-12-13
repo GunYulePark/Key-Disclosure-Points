@@ -8,7 +8,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from check_asset_evidence import verify_source
+from check_asset_evidence import asset_table_passage, verify_source
 from check_public_citation_targets import locator_state, source_blocks
 from check_rag_parsing import local_path
 from collector import ROOT, decode, fetch, write_json
@@ -89,7 +89,7 @@ def amount_proof(entry, dart, kind, raw, blocks, cache, refresh):
         raise ValueError("kind_asset_scaled_amount_differs")
     excerpt = f"자산총계 | {dart['header']} | {dart['display']}{dart['unit']}"
     hit = proof(entry["kindUrl"],raw,row,excerpt,anchor="자산총계",end=dart["display"])
-    return checked_link(hit,anchor,kind,blocks)
+    return checked_link(hit,anchor,kind,blocks), asset_table_passage(table,row,dart["unit"])
 
 
 def checked_link(hit, anchor, root, blocks):
@@ -107,10 +107,10 @@ def absence_proof(entry, absent, kind, raw, blocks, cache, refresh):
     if words(row) != words(dart) or words(row) != "해당사항 없습니다.":
         raise ValueError("kind_asset_consolidated_absence_differs")
     hit = proof(entry["kindUrl"],raw,row,absent["excerpt"],anchor=words(row),prefix=words(section))
-    return checked_link(hit,anchor,kind,blocks)
+    return checked_link(hit,anchor,kind,blocks), words(section) + "\n" + words(row)
 
 
-def build_snapshot(cache, dart_cache, refresh):
+def build_snapshot(cache, dart_cache, refresh, passages=None):
     expected = load("research/group-asset-kind-sources.json")
     dart = load("src/group-asset-rows.json")
     listings = {}
@@ -132,9 +132,14 @@ def build_snapshot(cache, dart_cache, refresh):
             raise ValueError("kind_asset_dart_edition_unverified")
         compare_correction(entry,root,dart_cache,refresh)
         blocks = source_blocks(root)
-        sources = {row["scope"]:amount_proof(entry,row,root,raw,blocks,dart_cache,refresh) for row in original_rows}
+        fragments = {row["scope"]:amount_proof(entry,row,root,raw,blocks,dart_cache,refresh) for row in original_rows}
         if absent:
-            sources["noConsolidated"] = absence_proof(entry,absent[0],root,raw,blocks,dart_cache,refresh)
+            fragments["noConsolidated"] = absence_proof(entry,absent[0],root,raw,blocks,dart_cache,refresh)
+        sources = {}
+        for field, (source,passage) in fragments.items():
+            sources[field] = {**source,"passageSha256":sha256(passage.encode("utf-8")).hexdigest()}
+            if passages is not None:
+                passages[f"{receipt}:{field}"] = passage
         output.append({"dartReceipt":original,"kindReceipt":receipt,"periodEnd":period,"companyId":entry["company"],
                        "publishedOn":entry["publishedOn"],"publishedAt":entry["kindPublishedAt"],"sources":sources})
     return {"schemaVersion":1,"editions":output}
@@ -145,15 +150,19 @@ def main():
     parser.add_argument("--cache", type=local_path, default=ROOT / ".local/group-assets/kind")
     parser.add_argument("--dart-cache", type=local_path, default=ROOT / ".local/group-assets/dart")
     parser.add_argument("--output", type=local_path)
+    parser.add_argument("--passages-output", type=local_path)
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     args.dart_cache.mkdir(parents=True, exist_ok=True)
-    snapshot = build_snapshot(args.cache,args.dart_cache,args.refresh)
+    passages = {}
+    snapshot = build_snapshot(args.cache,args.dart_cache,args.refresh,passages)
     if args.output:
         write_json(args.output,snapshot)
     if (ROOT / "src/group-asset-kind-rows.json").exists() and snapshot != load("src/group-asset-kind-rows.json"):
         raise ValueError("kind_asset_snapshot_changed")
+    if args.passages_output:
+        write_json(args.passages_output,{"schemaVersion":1,"passages":passages})
     print(f"Verified {len(snapshot['editions'])} KIND editions with their DART rows and reporting periods")
 
 

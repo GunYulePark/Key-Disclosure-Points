@@ -418,7 +418,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const treasuryTrace = !scope.treasuryTransition && !scope.ckdTreasuryAttachment && !scope.ckdTreasuryInitial && !scope.externalCompanies.length && (scope.companies.length > 0 || scope.treasuryGroupLookup) &&
     (scope.topics.has("treasury") || scope.topics.has("treasury-disposal") || /교환권|교환\s*사채/u.test(question));
   const guideTrace = scope.treasuryTransition && !scope.receipts.length && !scope.externalCompanies.length && treasuryProcedureQuestion(cutoff.text).length > 0;
-  const eventTrace = scope.publicEvent || scope.kyongboFunding || guideTrace || scope.treasuryApproval && !scope.externalCompanies.length;
+  const eventTrace = scope.publicEvent || scope.kyongboFunding || scope.assetStatement || guideTrace || scope.treasuryApproval && !scope.externalCompanies.length;
   const revisionTrace = !scope.externalCompanies.length && scope.receipts.length === 1 &&
     !scope.treasuryExercise && !scope.treasuryRatio && !scope.treasuryTransition && !scope.annualDividend && !scope.ckd510Filing &&
     /정정표|정정\s*(?:내역|항목|공시|전후)|정정본/u.test(question);

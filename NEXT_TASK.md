@@ -14,7 +14,7 @@
 4. 경보제약 공시의 송달일과 병원협회 안내의 항소심 집행정지 인용일, 약사회 안내의 본안 사건번호를 확인했다. 동시 제출된 두 3분기보고서의 심급 기재가 다른 이유와 실제 본안 결과는 공식 원문이 확보되면 갱신한다.
 5. 2024년 종근당 사업보고서의 연결 손익·연결과 별도 자본변동표, 정정신고 범위와 연결·별도 주석 8개 항목을 대조했다. 다른 주석의 값은 해당 절·기간과 원문에서 검증한 뒤 추가한다. 경보제약 당기순이익 차이의 구체적 조정 사유는 공식 근거가 확보되면 검토한다.
 6. 세 회사의 3월 26일 정기주총 안건표와 정관 변경 가결 행을 확인했다. 회사의 실제 보유·처분계획 승인이나 이후 이행을 뒷받침할 별도 공식 원문이 확보되면 갱신한다. [승인 근거 대조](#세-회사-자기주식-계획-승인-근거)
-7. 세 회사의 자산 2조원 검토에 2025년 결산과 승인 결의, 2026년 1분기·반기·3분기의 DART·KIND 원문을 연결했다. 이 자료를 보고기간·판본별 로컬 검색으로 검증한다. 2026년 말 실제 결산과 승인 결과는 공식 공시가 나오면 갱신한다. [분기·정정 검증](#세-회사-자산총계의-분기와-정정-판본)
+7. 세 회사의 자산 2조원 검토에 2025년 결산과 승인 결의, 2026년 1분기·반기·3분기의 DART·KIND 원문과 로컬 검색을 연결했다. 2026년 말 실제 결산과 승인 결과는 공식 공시가 나오면 갱신한다. [분기·정정 검증](#세-회사-자산총계의-분기와-정정-판본)
 
 ## 로컬 재현 순서
 
@@ -60,12 +60,15 @@ node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/treasury
 
 `2026-03-26 기준 종근당 2025년 결산 별도 자산총계와 주총 승인 여부 KIND 원문`에서 사업보고서와 정기주총 결과를 각각 연다. 조회일을 3월 25일로 바꾸면 승인 근거는 미확인이다. 3분기에서는 KIND 최초 `20261116002285`와 정정 `20261116002562`의 접수와 표를 각각 확인한다. [KIND 결산 승인 가결 행](https://kind.krx.co.kr/external/2026/03/26/001137/20260326002996/91482.htm)
 
+`2026-05-15 기준 세 회사 2026년 1분기 별도·연결 자산총계를 각각 확인`하고 **검색 후보와 원문 위치 → 후보 검색 실행**을 선택한다. 경보제약의 연결재무제표 해당사항 없음 위치를 포함해 필요한 근거 6개를 확인한다. `RestorePublicReview`가 자산 행과 관련 승인 원문을 포함한 인덱스를 복원한다.
+
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 scripts/group_asset_evidence.py --cache .local/group-assets/dart --output .local/group-assets/verified.json --refresh
 .\.venv\Scripts\python.exe -X utf8 scripts/group_asset_kind_evidence.py --output .local/group-assets/kind-verified.json --refresh
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/group-assets/frozen.json 4188 .local/acceptance-2026-12-13-pm/group-assets/baseline.json
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/asset-kind/frozen.json 4188 .local/acceptance-2026-12-13-pm/asset-kind/baseline.json
 node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/asset-kind/full-period-approval-frozen.json 4188 .local/acceptance-2026-12-13-pm/asset-kind/full-period-approval-baseline.json
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/asset-kind/search-frozen.json 4188 .local/acceptance-2026-12-13-pm/asset-kind/search-baseline.json
 ```
 
 ### 세 회사 공시 담당자의 인수 검증
