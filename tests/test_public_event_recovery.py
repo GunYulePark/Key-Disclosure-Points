@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,10 +12,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from collector import CollectionError
 from check_kyongbo_facility_funding import verify_agency
+from check_form_revisions import refresh_review
 from prepare_public_event_evidence import build_snapshot
 
 
 class PublicEventRecoveryTest(unittest.TestCase):
+    def test_form_refresh_retains_the_last_verified_documents_after_an_official_source_failure(self):
+        before = {"checkedThrough":"2026-12-12","versions":[{"id":"prior"}],"pending":[]}
+        after = {**before,"checkedThrough":"2026-12-14"}
+        with TemporaryDirectory() as directory:
+            cache = Path(directory)
+            target = cache / "snapshot.json"
+            target.write_text(json.dumps(before),encoding="utf-8")
+            with patch("check_form_revisions.fetch",side_effect=CollectionError("official_source_unavailable")):
+                with self.assertRaisesRegex(CollectionError,"official_source_unavailable"):
+                    refresh_review(cache,target,date(2026,12,14),True)
+            pending = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(pending["versions"],before["versions"])
+            self.assertEqual(pending["checkedThrough"],before["checkedThrough"])
+            self.assertEqual(pending["lastFailure"]["requestedThrough"],"2026-12-14")
+            self.assertEqual(pending["lastFailure"]["reason"],"source_unavailable")
+            with (patch("check_form_revisions.fetch",return_value=b"listing"), patch("check_form_revisions.parse_board"),
+                  patch("check_form_revisions.build_review",return_value=after)):
+                refresh_review(cache,target,date(2026,12,14),True)
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8")),after)
+
     def test_funding_republication_is_used_when_only_the_fsc_endpoint_is_unavailable(self):
         root = Path(__file__).resolve().parents[1]
         agency = json.loads((root / 'src/kyongbo-facility-funding.json').read_text(encoding='utf-8'))['agency']

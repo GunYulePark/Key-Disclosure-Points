@@ -11,9 +11,11 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qs, urlsplit
 
 from check_rag_parsing import local_path
-from collector import BOARDS, KST, ROOT, decode, fetch, parse_board
+from collector import BOARDS, CollectionError, KST, ROOT, decode, fetch, parse_board
+from disclosure_revision_review import snapshot_lock
 
 MANIFEST = ROOT / "research" / "form-revision-sources.json"
+BUNDLED_REVIEW = ROOT / "src" / "form-revision-audit.json"
 NOTICE_TITLE = re.compile(r"기업공시서식\s*작성기준\s*\(\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*시행\s*\)")
 CLAUSE = re.compile(r"^\s*제(\d+(?:-\d+)+)조\(([^)]*)\)")
 CHAPTER = re.compile(r"^\s*제\s*\d+\s*[장절]\s*")
@@ -113,6 +115,35 @@ def publish(snapshot, target: Path):
         pending.unlink(missing_ok=True)
 
 
+def refresh_review(cache, target, through, refresh):
+    listing = cache / "general.html"
+    cutoff = through.isoformat()
+    with snapshot_lock(target):
+        path = target if target.is_file() else BUNDLED_REVIEW
+        previous = json.loads(path.read_text(encoding="utf-8"))
+        prior_failure = previous.get("lastFailure", {})
+        try:
+            raw = fetch(BOARDS["general"][1], allowed={"dart.fss.or.kr"}) if refresh else listing.read_bytes()
+            rows = parse_board(decode(raw), "general")
+            manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+            checked = build_review(manifest,rows,cache,refresh,cutoff)
+        except (CollectionError, KeyError, ValueError) as error:
+            if refresh:
+                if cutoff >= max(previous["checkedThrough"],prior_failure.get("requestedThrough", "")):
+                    failure = {"requestedThrough":cutoff, "attemptedAt":datetime.now(KST).isoformat(timespec="seconds"),
+                               "reason":"source_unavailable" if str(error) == "official_source_unavailable" else "verification_failed"}
+                    publish({**previous,"lastFailure":failure},target)
+            raise
+        if target.is_file() and cutoff < previous["checkedThrough"]:
+            return previous
+        if prior_failure.get("requestedThrough", "") > cutoff:
+            checked["lastFailure"] = prior_failure
+        if refresh:
+            listing.write_bytes(raw)
+        publish(checked,target)
+    return checked
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=local_path)
@@ -123,14 +154,10 @@ def main():
     if args.through > datetime.now(KST).date():
         parser.error("--through must be a past or current date in Korea")
     args.cache.mkdir(parents=True, exist_ok=True)
-    listing = args.cache / "general.html"
-    raw = fetch(BOARDS["general"][1], allowed={"dart.fss.or.kr"}) if args.refresh else listing.read_bytes()
-    rows = parse_board(decode(raw), "general")
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    checked = build_review(manifest, rows, args.cache, args.refresh, args.through.isoformat())
-    if args.refresh:
-        listing.write_bytes(raw)
-    publish(checked, args.output)
+    try:
+        checked = refresh_review(args.cache,args.output,args.through,args.refresh)
+    except (CollectionError, KeyError, OSError, ValueError) as error:
+        parser.exit(1,f"FSS form review could not be refreshed: {error}\n")
     print(f"Verified {len(checked['versions'])} FSS publications; {len(checked['pending'])} pending document reviews")
 
 

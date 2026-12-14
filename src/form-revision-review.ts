@@ -4,7 +4,8 @@ type FormFile = {url: string; sha256: string};
 type FormClause = {title: string; page: number; endPage: number; textSha256: string; change: string};
 type FormNotice = {id: string; title: string; publishedOn: string; effectiveOn: string; url: string};
 type FormVersion = FormNotice & {topic: string; files: Record<"summary" | "redline" | "text", FormFile>; sections: Record<string, FormClause>};
-export type FormReview = {checkedThrough: string; versions: FormVersion[]; pending: FormNotice[]};
+type FormReviewFailure = {requestedThrough:string;attemptedAt:string;reason:"source_unavailable"|"verification_failed"};
+export type FormReview = {checkedThrough: string; versions: FormVersion[]; pending: FormNotice[];lastFailure?:FormReviewFailure};
 export const bundledFormReview: FormReview = audit;
 
 const date = /^(20\d{2})-\d{2}-\d{2}$/u;
@@ -20,6 +21,9 @@ function validNotice(item: FormNotice) {
 export function validFormReview(input: unknown): input is FormReview {
   const review = input as FormReview | undefined;
   return !!review && date.test(review.checkedThrough) && Array.isArray(review.versions) && Array.isArray(review.pending) &&
+    (review.lastFailure === undefined || !!review.lastFailure && date.test(review.lastFailure.requestedThrough) &&
+      /^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/u.test(review.lastFailure.attemptedAt) &&
+      ["source_unavailable","verification_failed"].includes(review.lastFailure.reason)) &&
     review.pending.every(validNotice) && review.versions.every(version => validNotice(version) &&
       typeof version.topic === "string" && ["summary", "redline", "text"].every(key => {
         const file = version.files?.[key as keyof FormVersion["files"]];
