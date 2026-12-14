@@ -1,4 +1,5 @@
 import type {ChatDetail, ChatEvidence, ChatSource, TreasuryComparison, chatQuery} from "./disclosure-library";
+import {ckdCpReviewDetails} from "./ckd-cp-review";
 import {asksForLaterCorrectionEvidence, correctionComparisonStatus} from "./correction-conflict";
 import {matchesCorrectionField} from "./correction-reference-cases";
 import {annualApprovalDate} from "./disclosure-cutoff";
@@ -363,6 +364,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.cpReview) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+    return {...ckdCpReviewDetails({text:query.cutoff.text, companies:query.companies,
+      outsideCompany:Boolean(query.externalCompanies.length), receipts:query.receipts, asOf:query.knowledgeDate}),
+      level:"review",evidenceIds:[]};
+  }
   if (query.kindTreasury) {
     const {selected,choices,rows} = query.kindTreasury;
     if (choices.length) return {title:"당시 공개된 KIND 정정본",level:"review",evidenceIds:[],details:[],

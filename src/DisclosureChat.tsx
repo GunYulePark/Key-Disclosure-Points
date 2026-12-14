@@ -504,7 +504,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {decision?.governanceComparison && <GovernanceEditions details={decision.details} {...decision.governanceComparison}/>}
         {decision && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
-            verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.kindTreasury || scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
+            verifiedDartRows={scope.cpReview || scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.kindTreasury || scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
             onClick={() => onSelectReceipt(row.compareTo ? `${row.compareTo}, ${row.receipt}` : row.receipt)}>
@@ -575,7 +575,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
-    scope?.publicEvent || scope?.compensation || scope?.ckd510Filing);
+    scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

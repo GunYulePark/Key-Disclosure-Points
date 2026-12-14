@@ -243,6 +243,11 @@
 .change-cp-review .change-step:last-child p { flex: 0; }
 .change-cp-review blockquote { margin: 0; font-size: 14px; line-height: 1.65; }
 .change-cp-review .change-notice-section { padding-top: 18px; }
+.change-cp-status dl { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 10px; }
+.change-cp-status dl > div { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.change-cp-status dd { margin: 0; font-weight: 700; }
+.change-cp-history { margin-top: 14px; }
+.change-cp-history summary { cursor: pointer; font-weight: 650; }
 .change-source { display: inline-flex; align-items: center; gap: 3px; color: var(--change-deep); font-size: 12px; font-weight: 650; }
 .change-source-alternative { margin-inline-start: 9px; }
 .change-evidence { align-self: stretch; min-width: 0; }

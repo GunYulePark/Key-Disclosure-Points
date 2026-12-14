@@ -43,6 +43,9 @@ import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, 
 import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-query-base.mjs";
 import {electronicAgmCompanies, electronicAgmQuery} from "./electronic-agm-query.mjs";
 import {englishAgmQuestion} from "./kind-english-agm.mjs";
+import {cpReviewQuestion} from "./ckd-cp-review";
+
+declare const __KDP_CENTRAL_PREVIEW__: boolean;
 
 export const chatCompanies = disclosureCompanyNames;
 export type ChatCompany = keyof typeof chatCompanies;
@@ -129,11 +132,13 @@ function mentionsCompany(text: string, name: string) {
 }
 
 const reportSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+|dart에서\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:에서|의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년\s*(?:도\s*)?)?(?:(?:[1-4]\s*분기|반기|사업|기업지배구조|지배구조)\s*보고서|자기주식(?:보고서|[\s은이])|자사주(?:보고서|[\s은이])))/iu;
+const cpSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년(?:도)?\s*)?(?:cp(?=$|[^\da-z])|공정거래\s*자율준수))/iu;
 const publicAuthority = /^(?:법무부|금융위원회|금융위|금융감독원|금감원|한국거래소|거래소)$/u;
 
 function externalCompanyScope(text: string, agmVotes: boolean) {
   const explicit = explicitDisclosureCompany.exec(text);
-  const match = explicit ?? reportSubject.exec(text) ?? (agmVotes ? meetingSubjectCompany.exec(text) : null);
+  const match = explicit ?? reportSubject.exec(text) ?? (cpReviewQuestion(text) ? cpSubject.exec(text) : null)
+    ?? (agmVotes ? meetingSubjectCompany.exec(text) : null);
   if (match && !genericDisclosureSubject.test(match[1]) && (explicit || !publicAuthority.test(match[1]))) {
     const subject = match[1];
     const key = normalized(subject);
@@ -297,6 +302,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
       !receipts.length && exactCompanies.length === 1 && exactCompanies[0] === "ckd" && year === "2026" && !/하반기/u.test(cutoff.text) &&
       periods.length === 1 && periods[0] === "반기" && ckdTreasuryInitialQuestion(cutoff.text));
   const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
+  const cpReview = (typeof __KDP_CENTRAL_PREVIEW__ === "undefined" || __KDP_CENTRAL_PREVIEW__) && cpReviewQuestion(cutoff.text);
   const approvalIssuers = treasuryApproval && !externalCompanies.length ? treasuryApprovalCompanies(cutoff.text,scopedCompanies,receipts) : scopedCompanies;
   return {companies: treasuryApproval ? approvalIssuers : assetStatement ? assetCompanies : electronicAgm
     ? electronicAgmCompanies(cutoff.text,scopedCompanies) : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ? scopedCompanies : exactCompanies,
@@ -309,7 +315,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, annualDividendMinute, kindTreasury, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
     krxMarketReview, englishAgm, agmVotes, meetingNotice, electronicAgm, governancePreparation,governanceMinute:timedGovernance?.minute,
-    assetStatement, publicEvent, compensation, ckd510Filing,
+    assetStatement, publicEvent, compensation, ckd510Filing, cpReview,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -527,7 +533,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
     const original = treasuryFact(history, history.initial.date);
     return original ? [original] : [];
   }
-  if (query.krxMarketReview || query.agmVotes || query.meetingNotice || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment || query.kyongboSuspension || query.kyongboTrading || query.kyongboCourt || query.kyongboFunding || query.assetStatement || query.publicEvent ||
+  if (query.cpReview || query.krxMarketReview || query.agmVotes || query.meetingNotice || query.treasuryRatio || query.treasuryTransition || query.compensation || query.ckd510Filing || query.ckdTreasuryAttachment || query.kyongboSuspension || query.kyongboTrading || query.kyongboCourt || query.kyongboFunding || query.assetStatement || query.publicEvent ||
       query.governancePreparation && !query.governancePreparation.completePlan) return [];
   const cutoff = query.knowledgeDate;
   const receipts = new Set(query.receipts);

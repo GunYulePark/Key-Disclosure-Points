@@ -1,5 +1,6 @@
 import {publicCaseQueueHref,publicCaseReviewHref} from "./public-case-record";
 import {revisionReviewHref} from "./revision-review";
+import {ckdCpFilings, ckdCpSources} from "./ckd-cp-review";
 
 const asOfTreasury = "2026-10-22";
 const bondRoute = "#changes-hold-bond-offering";
@@ -34,11 +35,7 @@ const reviews = [
   },
 ];
 
-const cpFiling = "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260722800459&dcmNo=11489477&eleId=0&offset=0&length=0&dtd=HTML";
-const cpKind = "https://kind.krx.co.kr/external/2026/07/22/000459/20260720000060/99752.htm";
-const cpRules = "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000258072";
-const cpFollowUp = "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm";
-const cpApplication = "#:~:text=" + encodeURIComponent("CP 등급평가 신청");
+const {firstQuarter,summerNotice,correctedQuarter,previousNotice} = ckdCpFilings;
 
 function CkdCpReview() {
   return <>
@@ -50,6 +47,19 @@ function CkdCpReview() {
         </div>
         <span className="change-status">차기 안내공시 보완 후보</span>
       </header>
+      <section className="change-notice-section change-cp-status" aria-labelledby="ckd-cp-status">
+        <h3 id="ckd-cp-status">2026년 12월 14일 공개자료 대조</h3>
+        <dl>
+          <div><dt>3월 평가 신청</dt><dd>확인</dd></div>
+          <div><dt>2026년 지정·평가등급</dt><dd>미확인</dd></div>
+          <div><dt>종근당 지정 유효기간</dt><dd>미확인</dd></div>
+        </dl>
+        <p>한국공정거래조정원은 12월 17일 15시 평가증 수여식·포럼을 예고했습니다. 평가등급 등 관련 기사·홍보자료는 당일 18시 이후 배포하도록 안내했습니다.</p>
+        <div className="change-conflict-links">
+          <a href={ckdCpSources.forum} target="_blank" rel="noreferrer">조정원 행사 및 배포 안내</a>
+          <a href={ckdCpSources.ftcPress} target="_blank" rel="noreferrer">공정위 평가증 보도자료 조회</a>
+        </div>
+      </section>
       <ol className="change-steps">
         <li className="change-step">
           <h3>기관 공지·시행일</h3>
@@ -59,34 +69,50 @@ function CkdCpReview() {
         <li className="change-step">
           <h3>적용 조문</h3>
           <p>제12조에 따라 2026년 평가에는 2025년 1월 1일~12월 31일 운영 실적을 사용합니다. 부칙 제2조에 따라 제19조·제20조의 A등급 혜택 제외 규정은 2026년 평가부터 적용됩니다.</p>
+          <p>제17조의 일반 기준은 신청 다음 해 1월 1일부터 2년입니다. 2026년 신청에 적용하면 2027년 1월 1일~2028년 12월 31일입니다. 종근당의 실제 기간은 서면 통보나 제22조에 따른 평가증 기재를 대조해야 합니다.</p>
           <div className="change-conflict-links">
-            <a href={cpRules + "#:~:text=" + encodeURIComponent("제12조(평가기준)")} target="_blank" rel="noreferrer">고시 제12조</a>
-            <a href={cpRules + "#:~:text=" + encodeURIComponent("A등급 혜택 미부여에 따른 경과조치")} target="_blank" rel="noreferrer">고시 부칙 제2조</a>
+            <a href={ckdCpSources.rule + "#:~:text=" + encodeURIComponent("제12조(평가기준)")} target="_blank" rel="noreferrer">고시 제12조</a>
+            <a href={ckdCpSources.periodRule} target="_blank" rel="noreferrer">고시 제17조</a>
+            <a href={ckdCpSources.certificateRule} target="_blank" rel="noreferrer">고시 제22조</a>
+            <a href={ckdCpSources.rule + "#:~:text=" + encodeURIComponent("A등급 혜택 미부여에 따른 경과조치")} target="_blank" rel="noreferrer">고시 부칙 제2조</a>
           </div>
         </li>
         <li className="change-step">
           <h3>당시 공시 원문</h3>
           <p>2. 주요내용 → Ⅰ. 상반기 운영 실적 → 5. 대외 인증 및 활동 → 1) 항목에 <q>CP 등급평가 신청</q>이라고 기재했습니다.</p>
           <div className="change-conflict-links">
-            <a href={cpFiling + cpApplication} target="_blank" rel="noreferrer">DART 원문 해당 문구</a>
-            <a href={cpKind + cpApplication} target="_blank" rel="noreferrer">KIND 동일 문구</a>
+            <a href={summerNotice.dart.source.url} target="_blank" rel="noreferrer">DART 원문 해당 문구</a>
+            <a href={summerNotice.kind.source.url} target="_blank" rel="noreferrer">KIND 동일 문구</a>
           </div>
         </li>
         <li className="change-step">
           <h3>보완 위치와 문구 초안</h3>
-          <p>차기 CP 안내공시의 같은 항목에 평가연도와 평가 대상 기간을 적습니다.</p>
+          <p>차기 CP 안내공시의 ‘대외 인증 및 활동’에 반영할 초안입니다.</p>
           <blockquote>당사는 2026년 3월 공정거래 자율준수평가를 신청했습니다. 평가 대상은 2025년 1월 1일부터 12월 31일까지의 CP 운영 실적입니다.</blockquote>
+          <p>초안 검토 메모 · 2026년 평가 결과, 지정 시작일 및 종료일은 미확인.</p>
         </li>
       </ol>
       <section className="change-notice-section" aria-labelledby="ckd-cp-unknown">
         <h3 id="ckd-cp-unknown">후속 공시와 미확인 항목</h3>
-        <p>2026년 12월 14일까지 DART·KIND의 종근당 공시 목록과 원문 판본을 대조한 결과, 같은 안내공시의 정정 접수는 확인되지 않았습니다. 11월 16일 3분기보고서는 3월 평가 신청과 2024년 AA 등급 이력을 각각 기재했습니다.</p>
-        <p><strong>미확인</strong> · 2026년 평가 결과, 지정 유효기간, 실제 혜택 적용 여부, 기존 안내공시의 정정 의무.</p>
+        <p>5월 15일 1분기보고서는 3월 신청을 기재했고 11월 16일 정정 3분기보고서에도 같은 신청과 2024년 AA 이력이 나옵니다. 7월 22일~12월 14일 DART·KIND 목록에서 해당 안내공시의 정정 접수와 2026년 결과를 담은 후속 공시는 미확인입니다.</p>
+        <p>우수기업 명단은 지정 여부를, 회사별 결과나 평가증은 등급을 확인하는 데 사용합니다. 유효기간은 시작일과 종료일이 모두 명시된 근거를 대조한 뒤 반영합니다. 실제 혜택 적용과 기존 공시 정정 의무는 별도 근거가 필요합니다.</p>
         <div className="change-conflict-links">
           <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260722800459" target="_blank" rel="noreferrer">DART 접수·판본 보기</a>
-          <a href={cpFollowUp + "#:~:text=" + encodeURIComponent("공정거래위원회 CP 등급평가 신청")} target="_blank" rel="noreferrer">3분기보고서 신청 이력</a>
-          <a href={cpFollowUp + "#:~:text=" + encodeURIComponent("6회 연속 AA등급 획득")} target="_blank" rel="noreferrer">3분기보고서 2024년 등급 이력</a>
+          <a href={firstQuarter.dart.source.url} target="_blank" rel="noreferrer">1분기보고서의 신청 행 · DART</a>
+          <a href={correctedQuarter.dart.source.url} target="_blank" rel="noreferrer">3분기 정정본의 신청 행 · DART</a>
+          <a href={correctedQuarter.kind.source.url} target="_blank" rel="noreferrer">같은 신청 행 · KIND</a>
+          <a href={ckdCpSources.dartQuarterHistory} target="_blank" rel="noreferrer">3분기 정정본의 2024년 등급 행 · DART</a>
         </div>
+        <details className="change-cp-history">
+          <summary>2024년 평가의 발표와 후속 공시 대조</summary>
+          <p>공정위는 2024년 12월 12일 우수기업 명단에 종근당을 올렸습니다. 종근당이 공개한 평가증 제2024-1030호에는 AA와 2025년 1월 1일~2026년 12월 31일이 기재돼 있습니다. 2025년 1월 23일 후속 안내공시에도 2024년 AA 획득이 기재됐습니다.</p>
+          <div className="change-conflict-links">
+            <a href={ckdCpSources.designation2024} target="_blank" rel="noreferrer">공정위 우수기업 명단 8쪽</a>
+            <a href={previousNotice.kind.source.url} target="_blank" rel="noreferrer">KIND 후속 공시의 AA 기재</a>
+            <a href={ckdCpSources.certificate2024} target="_blank" rel="noreferrer">평가증 이미지</a>
+            <a href={ckdCpSources.companyCertificates} target="_blank" rel="noreferrer">종근당 인증·수상 페이지</a>
+          </div>
+        </details>
       </section>
     </article>
   </>;

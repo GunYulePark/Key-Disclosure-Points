@@ -18,7 +18,7 @@ def category(title):
         return "dividend"
     if plain.startswith(("주주명부폐쇄", "주주총회소집공고", "주주총회소집결의", "정기주주총회결과", "임시주주총회결과")):
         return "shareholders"
-    if plain.startswith("기타경영사항(자율공시)"):
+    if plain.startswith(("기타경영사항(자율공시)", "공정거래자율준수프로그램운영현황")):
         return "notice"
     if "자기주식" in plain or plain.startswith(("신탁계약에의한취득상황보고서", "신탁계약해지결과보고서")):
         return "treasury"
