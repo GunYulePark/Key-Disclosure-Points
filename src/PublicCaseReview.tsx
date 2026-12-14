@@ -1,5 +1,5 @@
 import {useEffect, useId, useState} from "react";
-import {caseRecordFundingNotice,caseRecordFundingReference,caseRecordLabel,caseRecordSources,caseReviewOutcomes,earlierPublicCaseRecords,publicCaseReviewChoices,publicCaseRecordReport,
+import {caseRecordAuthority,caseRecordFundingNotice,caseRecordFundingReference,caseRecordLabel,caseRecordSources,caseReviewCounterpart,caseReviewOutcomes,earlierPublicCaseRecords,publicCaseReviewChoices,publicCaseRecordReport,
   publicCaseRecordScope, publicCaseReviewHref, readPublicCaseRecords, savePublicCaseRecord,
   type CaseReviewNote, type CaseReviewScope, type EventFiling} from "./public-case-record";
 import {kyongboFacilityFunding,kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
@@ -13,12 +13,14 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
   const [scope,setScope] = useState<CaseReviewScope>();
   const [notes,setNotes] = useState<CaseReviewNote[]>([]);
   const [earlier,setEarlier] = useState<CaseReviewNote[]>([]);
-  const [memo,setMemo] = useState("");
+  const [draft,setDraft] = useState<string>();
   const [status,setStatus] = useState("");
   const [memoSelection,setMemoSelection] = useState<string>();
   const [working,setWorking] = useState(false);
   const [download,setDownload] = useState<{url:string;report:string}>();
   const current = notes.find(note => note.fingerprint === scope?.fingerprint);
+  const savedMemo = current?.memo ?? "";
+  const memo = draft ?? savedMemo;
   const includeMemo = Boolean(current?.memo && current.id === memoSelection);
   const report = scope && publicCaseRecordReport(filing,scope,includeMemo,current);
   const notice = caseRecordFundingNotice(filing,asOf);
@@ -32,7 +34,6 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
       const found = readPublicCaseRecords(localStorage,scoped);
       setNotes(found);
       setEarlier(earlierPublicCaseRecords(localStorage,scoped));
-      setMemo(found.find(note => note.fingerprint === scoped.fingerprint)?.memo ?? "");
       setScope(scoped);
     }).catch(() => { if (active) setStatus("이 브라우저에서 검토 기록을 불러오지 못했습니다."); });
     return () => { active = false; };
@@ -60,9 +61,9 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
     if (!scope || working) return;
     setWorking(true);
     try {
-      const note = await savePublicCaseRecord(localStorage,scope,outcome,memo,new Date().toISOString());
+      await savePublicCaseRecord(localStorage,scope,outcome,memo,new Date().toISOString());
       setNotes(readPublicCaseRecords(localStorage,scope));
-      setMemo(note.memo);
+      setDraft(undefined);
       setStatus("이 브라우저에 검토를 기록했습니다.");
     } catch {
       setStatus("검토를 기록하지 못했습니다. 브라우저 저장 설정을 확인하세요.");
@@ -105,7 +106,8 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
     </details>}
     <div className="revision-record">
       <label htmlFor={labelId}>검토 메모</label>
-      <textarea id={labelId} maxLength={1000} rows={3} value={memo} disabled={!scope || working} onChange={event => setMemo(event.target.value)}/>
+      <textarea id={labelId} maxLength={1000} rows={3} value={memo} disabled={!scope || working}
+        onChange={event => setDraft(event.target.value === savedMemo ? undefined : event.target.value)}/>
       <div className="revision-actions">
         <button type="button" disabled={!scope || working} onClick={() => void save("confirmed")}>원문 대조 완료 기록</button>
         <button type="button" className="secondary" disabled={!scope || working} onClick={() => void save("follow_up")}>추가 확인으로 기록</button>
@@ -141,6 +143,7 @@ export default function PublicCaseReview({receipts,asOf,route,receipt}: {receipt
   const inputId = useId();
   const choices = publicCaseReviewChoices(receipts,asOf);
   const filing = receipt ? choices.find(item => item.receipt === receipt) : choices[0];
+  const counterpart = filing && caseReviewCounterpart(filing,choices);
   if (!filing && !receipt) return null;
   return <section className="change-notice-section" aria-label="담당자 공시 검토 기록">
     <h3>공시 검토 기록</h3>
@@ -153,6 +156,8 @@ export default function PublicCaseReview({receipts,asOf,route,receipt}: {receipt
       </select>
     </label>}
     <p>조회 기준일 <time dateTime={asOf}>{asOf}</time> · 이 브라우저에 저장</p>
+    {counterpart && <p><a href={publicCaseReviewHref(route,asOf,counterpart.receipt)}>
+      {caseRecordAuthority(counterpart)} 대응 접수 {counterpart.receipt} 열기</a></p>}
     {filing ? <SelectedFilingReview key={filing.receipt + ":" + asOf} filing={filing} asOf={asOf} route={route}/>
       : <p role="status">조회 범위에서 지정 접수 {receipt}의 원문은 미확인입니다.</p>}
   </section>;

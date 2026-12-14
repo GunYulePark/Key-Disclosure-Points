@@ -1,5 +1,6 @@
 import {ckdTreasuryBody, ckdTreasuryBodySources} from "./disclosure-changes";
 import type {ChatDetail, ChatSource} from "./disclosure-library";
+import {matchingKindRevisionRow, type FilingRevision} from "./revision-review";
 import treasury from "./treasury-attachment-results.json";
 import signedAttachment from "./treasury-kind-attachment.json";
 
@@ -52,6 +53,23 @@ function correctionVersion(receipt: string, entry: NonNullable<ReturnType<typeof
 export function ckdTreasuryCorrectionVersions() {
   return [...sectionsByReceipt].map(([receipt, entry]) => correctionVersion(receipt, entry))
     .sort((a,b) => a.kindTime.localeCompare(b.kindTime));
+}
+
+export function treasuryRevisionKindLinks(item: FilingRevision, asOf?: string) {
+  const version = sectionsByReceipt.get(item.receipt);
+  if (!version || item.company !== "ckd" || item.publishedOn !== ckdTreasuryCorrectionDate ||
+      asOf && asOf < item.publishedOn) return;
+  const kindReceipt = `20261022${version.kindSuffix}`;
+  const attachment = item.evidence.changes.find(change => change.scope === "treasury_attachment" &&
+    matchingKindRevisionRow(change.table)?.kindReceipt === kindReceipt)?.attachment;
+  if (!attachment) return;
+  const {bodyKind, menuKind} = correctionVersion(item.receipt,version);
+  return {
+    body:bodyKind,
+    menu:menuKind,
+    separateAttachment:attachment.postedOn === signedAttachment.postedOn && attachment.assetSha256 === signedAttachment.imageSha256
+      ? ckdTreasuryKindDocument : undefined,
+  };
 }
 
 export function treasuryCorrectionFields(receipt: string): ChatDetail[] | undefined {

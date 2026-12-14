@@ -115,14 +115,23 @@ export function publicCaseRecordFilings(receipts: string[], asOf: string) {
     (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.receipt.localeCompare(a.receipt));
 }
 
+function pairedReceipt(receipt: string) {
+  const event = eventReceipts.get(receipt);
+  return event ? publicEventAlternateReceipt(event) : kyongboFundingMirrorReceipt(receipt) ?? annualDividendReviewMirror(receipt);
+}
+
 export function publicCaseReviewChoices(receipts: string[], asOf: string) {
   const choices = publicCaseRecordFilings(receipts,asOf).flatMap(filing => {
-    const event = eventReceipts.get(filing.receipt);
-    const alternate = event ? publicEventAlternateReceipt(event) :
-      kyongboFundingMirrorReceipt(filing.receipt) ?? annualDividendReviewMirror(filing.receipt);
+    const alternate = pairedReceipt(filing.receipt);
     return alternate ? [filing,...publicCaseRecordFilings([alternate],asOf)] : [filing];
   });
   return [...new Set(choices)];
+}
+
+export function caseReviewCounterpart(filing: EventFiling, choices: EventFiling[]) {
+  const alternate = pairedReceipt(filing.receipt);
+  return choices.find(choice => choice.receipt !== filing.receipt &&
+    (choice.receipt === alternate || pairedReceipt(choice.receipt) === filing.receipt));
 }
 
 export function caseRecordLabel(filing: EventFiling) {

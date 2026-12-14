@@ -3,10 +3,10 @@ import test from "node:test";
 import {build} from "esbuild";
 
 const {outputFiles} = await build({
-  stdin:{contents:'export * from "./src/public-case-record"; export * from "./src/public-event-sources"; export * from "./src/public-case-catalog";',resolveDir:process.cwd()},
+  stdin:{contents:'export * from "./src/public-case-record"; export * from "./src/public-event-sources"; export * from "./src/public-case-catalog"; export {facilityFundingComparison} from "./src/disclosure-changes";',resolveDir:process.cwd()},
   bundle:true,write:false,platform:"node",format:"esm",
 });
-const {earlierPublicCaseRecords, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueMatches, publicCaseQueueStatus,
+const {caseReviewCounterpart, earlierPublicCaseRecords, facilityFundingComparison, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueMatches, publicCaseQueueStatus,
   publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
   readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport, publicCaseReviewChoices,
   publicEventCandidateSource, publicEventKindCandidateSource, publicCaseLinksForSources} =
@@ -45,6 +45,43 @@ test("a prior review reopens its original receipt and cutoff", () => {
   assert.equal(publicCaseReviewLocation(`asOf=${published}&receipt=${direct}&receipt=${subsidiary}`),null);
   assert.equal(publicCaseReviewLocation(`asOf=2026-02-30&receipt=${direct}`),null);
   assert.equal(publicCaseReviewLocation(`asOf=${published}&receipt=invalid`),null);
+});
+
+test("the counterpart link preserves the cutoff and matches the exact filing period", () => {
+  const route = "#changes-kb-facility-funding";
+  const half = "20260814003323";
+  const quarter = "20261116001891";
+  const august = "2026-08-28";
+  const november = "2026-11-16";
+  const choicesInAugust = publicCaseReviewChoices([half,quarter],august);
+  const [quarterDart,quarterKind,halfDart,halfKind] = publicCaseReviewChoices([half,quarter],november);
+  assert.deepEqual(choicesInAugust,[halfDart,halfKind]);
+  assert.equal(caseReviewCounterpart(quarterDart,choicesInAugust),undefined);
+  assert.equal(caseReviewCounterpart(quarterDart,[quarterDart,quarterKind,halfDart,halfKind]),quarterKind);
+  assert.equal(caseReviewCounterpart(halfKind,[quarterDart,quarterKind,halfDart,halfKind]),halfDart);
+  const counterpart = caseReviewCounterpart(halfDart,choicesInAugust);
+  assert.equal(counterpart.receipt,"20260814002750");
+  assert.equal(publicCaseReviewHref(route,august,counterpart.receipt),
+    `${route}?asOf=2026-08-28&receipt=20260814002750`);
+});
+
+test("the facility comparison uses the selected period and authority", () => {
+  const half = "20260814003323";
+  const quarter = "20261116001891";
+  const quarterKind = "20261116002174";
+  const august = facilityFundingComparison("2026-08-28",half);
+  const november = facilityFundingComparison("2026-11-16",quarterKind);
+  assert.equal(facilityFundingComparison("2026-08-27",half),undefined);
+  assert.match(august.editions[0],/DART 반기보고서 · 20260814003323/u);
+  assert.match(august.rows[0].before.evidence[0].url,/rcpNo=20260814003323/u);
+  assert.match(november.editions[0],/KIND.*20261116002174/u);
+  assert.match(november.rows[0].before.evidence[0].url,/kind\.krx\.co\.kr.*002174.*11013\.htm/u);
+  assert.deepEqual(november.rows[0].after,august.rows[0].after);
+  assert.equal(facilityFundingComparison("2026-11-16").editions[0],facilityFundingComparison("2026-11-16",quarter).editions[0]);
+  const unavailable = facilityFundingComparison("2026-11-15",quarter);
+  assert.match(unavailable.editions[0],/20261116001891/u);
+  assert.match(unavailable.rows[0].before.text,/미확인/u);
+  assert.deepEqual(unavailable.rows[0].before.evidence,[]);
 });
 
 test("a queue link preserves the selected issuer, date and review filter", () => {

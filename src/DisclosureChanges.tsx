@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileCheck, FileText } from "lucide-react";
-import { disclosureChanges, featuredChanges, type ChangeEvidence, type FilingComparison } from "./disclosure-changes";
+import { disclosureChanges, facilityFundingComparison, featuredChanges, type ChangeEvidence, type FilingComparison } from "./disclosure-changes";
 import { registeredCorrectionConflict } from "./correction-conflict";
 import CorrectionConflictReview from "./CorrectionConflictReview";
 import TreasuryCompanyReview from "./TreasuryCompanyReview";
@@ -202,6 +202,8 @@ export default function DisclosureChanges() {
   const notices = selected.notices?.filter(notice => assetView ? Boolean(assetScope && notice.date <= assetScope.asOf) :
     !timeline || Boolean(caseAsOf && notice.date <= caseAsOf));
   const comparisonVisible = !timeline || Boolean(caseAsOf && selected.comparisonAvailableOn && caseAsOf >= selected.comparisonAvailableOn);
+  const comparison = selected.id === "kb-facility-funding" && caseAsOf
+    ? facilityFundingComparison(caseAsOf,publicCaseLocation?.receipt) : selected.comparison;
   const isCkdDividend = selected.id === "ckd-dividend";
   const briefHeading = annualAudit && !showCompleteAudit || isCkdDividend && !comparisonVisible;
   const filingHistory = timeline?.length ? <ol className="change-notices">
@@ -249,6 +251,8 @@ export default function DisclosureChanges() {
   return <div className="disclosure-changes">
     <div className="change-case-return">
       <a href="#changes">대표 사례</a>
+      {PublicReviewHandoff && (revisionLocation || selected.id === "hold-bond-offering" || selected.id === "kb-facility-funding") &&
+        <a href="#changes-review-handoff">담당자 인수 검토</a>}
       <details key={route} className="change-case-switcher" open={selected.reference || undefined}>
         <summary>다른 공시 사례</summary>{topics}
       </details>
@@ -264,7 +268,7 @@ export default function DisclosureChanges() {
         {(!annualAudit || showCompleteAudit) && comparisonVisible && <span className="change-status">{selected.status}</span>}
       </header>
 
-      {selected.comparison && !timeline && <p className="change-issue">{selected.steps[0].detail}</p>}
+      {comparison && !timeline && <p className="change-issue">{selected.steps[0].detail}</p>}
 
       {!!notices?.length && <section className="change-notice-section" aria-labelledby="change-notice-title">
         <h3 id="change-notice-title">기관 안내와 시행</h3>
@@ -297,8 +301,8 @@ export default function DisclosureChanges() {
         <KyongboAnnualAuditCase asOf={annualAuditAsOf}/>
         {showCompleteAudit && <details className="change-case-details"><summary>공시 검토 상세</summary>{stepCards}</details>}
       </> : !comparisonVisible ? caseAsOf && timeline?.length && selected.comparisonPendingText
-        ? <p className="change-issue">{selected.comparisonPendingText}</p> : null : selected.comparison ? <>
-        <FilingChangeTable comparison={selected.comparison}/>
+        ? <p className="change-issue">{selected.comparisonPendingText}</p> : null : comparison ? <>
+        <FilingChangeTable comparison={comparison}/>
         {caseAsOf && selected.followUpComparison && caseAsOf >= selected.followUpComparison.availableOn &&
           <FilingChangeTable comparison={selected.followUpComparison.table} id="follow-up-changed-items-title"/>}
         {selected.equityComparison && <FilingChangeTable comparison={selected.equityComparison} id="equity-changed-items-title"/>}

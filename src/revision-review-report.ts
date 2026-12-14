@@ -5,6 +5,7 @@ import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRe
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
+import {treasuryRevisionKindLinks} from "./treasury-correction-receipts";
 
 function plain(value: string) {
   return value.replace(/\s+/gu, " ").replace(/[\\`*_{}[\]<>!~|&]/gu, char => `\\${char}`).trim();
@@ -13,7 +14,7 @@ function plain(value: string) {
 const link = (label: string, url: string) => `[${plain(label)}](<${url}>)`;
 const stateLabel = {verified_addition: "추가 확인", verified_update: "변경 확인", verified_attachment: "첨부 게시 확인", unconfirmed: "미확인"};
 
-function source(label: string, original?: RevisionSource | null) {
+function source(label: string, original?: RevisionSource | null, alternative?: {label: string; url: string}) {
   if (!original) return [`- ${label} · 미확인`];
   const kind = matchingKindRevisionRow(original);
   return [
@@ -23,6 +24,7 @@ function source(label: string, original?: RevisionSource | null) {
     `  - SHA-256 · ${original.sha256}`,
     ...(kind ? [`  - ${link(`KIND 같은 판본의 원문 ${kind.kindReceipt}`, kind.kindUrl)}`,
       `  - KIND 위치 · ${plain(kind.kindXPath)}`, `  - KIND SHA-256 · ${kind.kindSha256}`] : []),
+    ...(alternative ? [`  - ${link(alternative.label, alternative.url)}`] : []),
   ];
 }
 
@@ -62,6 +64,7 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
   const attempt = revisionAttemptMessage(snapshot);
   const previous = evidence.prior?.receipt !== evidence.initialReceipt ? evidence.prior : undefined;
   const time = revisionKindPublishedAt(item);
+  const treasuryLinks = treasuryRevisionKindLinks(item,cutoff);
   const report = [
     `# ${revisionCompanyNames[item.company]} ${plain(item.title)} 정정 검토`, "",
     `- 정정 접수 · ${item.receipt} (${item.publishedOn})`,
@@ -90,13 +93,14 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     if (change.attachment) {
       const proof = change.attachment;
       report.push(...source("최초 첨부 목록", revisionAttachmentMenuSource(proof.initialMenu)),
-        ...source("정정 접수의 첨부 목록", revisionAttachmentMenuSource(proof.currentMenu)));
+        ...source("정정 접수의 첨부 목록", revisionAttachmentMenuSource(proof.currentMenu), treasuryLinks?.menu));
       report.push(proof.postedOn ? `- 첨부 게시일 · ${proof.postedOn}` : "- 첨부 게시일 · 미확인");
       if (proof.sameDayAmbiguous) report.push("- 동일일 정정 중 최초 첨부 접수 · 미확인");
-      if (proof.viewer) report.push(...source(proof.sameDayAmbiguous ? "당일 별도 게시" : "첨부 원문", proof.viewer));
+      if (proof.viewer) report.push(...source(proof.sameDayAmbiguous ? "당일 별도 게시" : "첨부 원문", proof.viewer, treasuryLinks?.separateAttachment));
       if (proof.assetUrl && proof.assetSha256) report.push(`- ${link("첨부 이미지 원문", proof.assetUrl)} · SHA-256 ${proof.assetSha256}`);
     } else {
-      report.push(...source(previous ? "직전 공시 본문" : "최초 공시 본문", change.initialBody), ...source("정정 공시 본문", change.correctedBody));
+      report.push(...source(previous ? "직전 공시 본문" : "최초 공시 본문", change.initialBody),
+        ...source("정정 공시 본문", change.correctedBody, change.scope === "treasury_body" ? treasuryLinks?.body : undefined));
     }
     for (const row of change.supportingRows ?? []) {
       report.push(`- ${plain(row.label)}`);

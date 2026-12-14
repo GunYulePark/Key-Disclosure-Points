@@ -11,7 +11,7 @@ import publicEvents from "./public-disclosure-events.json";
 import {publicEventRow} from "./public-event-sources";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import {kyongboInstitutionNotices, kyongboPermitCountEvidence, kyongboServiceEvidence} from "./kyongbo-suspension-status";
-import {kyongboFacilityFunding} from "./kyongbo-facility-funding";
+import {kyongboFacilityFunding, kyongboFacilityPlanFilings} from "./kyongbo-facility-funding";
 import {kyongboFundingAgency} from "./kyongbo-facility-query.mjs";
 import type {ChatCompany} from "./disclosure-library";
 
@@ -186,16 +186,26 @@ const facilityFundingTimeline: ChangeNotice[] = [
     evidence:[fundingAgencyRow("meeting","1. 승인 개요"),fundingAgencyRow("approval","6. 경보제약 자금지원"),
       fundingAgencyRow("request","6. 경보제약 대출 신청"),fundingAgencyRow("scope","6. 전체 공장 투자금액")]},
 ].sort((a,b) => a.date.localeCompare(b.date));
-const facilityFundingComparison: FilingComparison = {
-  title:"회사 투자계획과 금융위 보도자료의 금액",
-  editions:["2026.08.14 경보제약 반기보고서", "2026.08.28 금융위원회 보도자료"],
-  rows:[
-    {label:"공장 투자금액",before:{text:"960억원 · 회사의 투자계획",evidence:facilityFundingTimeline[0].evidence},
-      after:{text:"406억원 · 보도자료의 전체 공장 투자금액 표기",evidence:[fundingAgencyRow("scope","6. 전체 공장 투자금액")]}},
-    {label:"정책자금 신청과 지원",before:{text:"반기보고서의 해당 문단에서 미확인",evidence:[]},after:{
-      text:"자금지원 승인 · 대출 신청금액 200억원",evidence:[fundingAgencyRow("approval","6. 자금지원"),fundingAgencyRow("request","6. 대출 신청")]}},
-  ],
-};
+export function facilityFundingComparison(asOf: string, receipt?: string): FilingComparison | undefined {
+  if (asOf < fundingAgency.publishedOn) return;
+  const filings = kyongboFacilityPlanFilings.filter(filing => filing.publishedOn <= asOf);
+  const filing = receipt ? filings.find(filing => filing.receipt === receipt) :
+    filings.filter(filing => filing.primaryAuthority === "DART").at(-1);
+  const plan = filing?.rows[0];
+  return {
+    title:"회사 투자계획과 금융위 보도자료의 금액",
+    editions:[filing ? `${filing.publishedOn} · ${filing.primaryAuthority} ${filing.title} · ${filing.receipt}` :
+      receipt ? `지정 접수 ${receipt}` : "회사 공시", `${fundingAgency.publishedOn} 금융위원회 보도자료`],
+    rows:[
+      {label:"공장 투자금액",before:filing && plan ? {text:`${plan.value} · 회사의 투자계획`,
+        evidence:[{...plan.source,location:`${filing.periodEnd} 기준 · 3. 원재료 및 생산설비`}]} :
+        {text:"조회 범위에서 해당 접수의 원문은 미확인",evidence:[]},
+        after:{text:"406억원 · 보도자료의 전체 공장 투자금액 표기",evidence:[fundingAgencyRow("scope","6. 전체 공장 투자금액")]}},
+      {label:"정책자금 신청과 지원",before:{text:plan ? "회사 공시의 해당 문단에서 미확인" : "조회 범위에서 미확인",evidence:[]},after:{
+        text:"자금지원 승인 · 대출 신청금액 200억원",evidence:[fundingAgencyRow("approval","6. 자금지원"),fundingAgencyRow("request","6. 대출 신청")]}},
+    ],
+  };
+}
 
 const ckdLandReceipt = "20250612800223";
 const holdLandReceipt = "20250612800224";
@@ -1339,14 +1349,13 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     topic:"경보제약 시설투자와 정책자금",
     company:"경보제약",
     title:"공장 투자금액과 정책자금의 근거 대조",
-    status:"회사와 금융위의 원문 금액 확인",
+    status:"회사 투자계획과 정책자금",
     event:true,
     timeline:facilityFundingTimeline,
-    comparison:facilityFundingComparison,
     comparisonAvailableOn:fundingAgency.publishedOn,
     comparisonPendingText:"조회 기준일까지 금융위 홈페이지 게시는 미확인입니다.",
     steps:[
-      {title:"회사 공시의 투자계획",detail:"경보제약은 반기와 3분기보고서의 생산설비 항목에 960억원을 기재했다."},
+      {title:"회사 공시의 투자계획",detail:"선택한 보고서의 생산설비 항목에서 공장 투자계획과 보고기간을 확인한다."},
       {title:"기관 보도자료 확인",detail:"금융위는 8월 27일의 자금지원 승인을 설명하고, 대출 신청금액 200억원을 기재했다."},
       {title:"금액의 포함 범위",detail:"회사 공시 960억원과 금융위 자료 406억원에 어떤 시설·비용이 각각 포함되는지는 미확인이다."},
       {title:"실행과 준공 근거",detail:"대출 실행액·금리·실행일과 공장의 실제 투자 집행액·준공은 미확인이다."},

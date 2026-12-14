@@ -12,6 +12,7 @@ import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRe
   kyongboSuspensionFields, kyongboSuspensionReport, kyongboSuspensionSource, latestKyongboSuspension, type SuspensionField} from "./kyongbo-suspension-status";
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
+import {treasuryRevisionKindLinks} from "./treasury-correction-receipts";
 import "./filing-revision-review.css";
 
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
@@ -19,15 +20,18 @@ const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
 });
 const short = (value: string) => value.length > 120 ? value.slice(0, 120) + "…" : value;
 
-function Original({title, original, noteLabel = "원문 발췌"}: {title: string; original?: RevisionSource | null; noteLabel?: string}) {
+function Original({title, original, alternative, noteLabel = "원문 발췌"}: {
+  title: string; original?: RevisionSource | null; alternative?: {label: string; url: string}; noteLabel?: string;
+}) {
   if (!original) return <span>미확인</span>;
   const kind = matchingKindRevisionRow(original);
+  const counterpart = alternative ?? (kind && {label: "KIND 같은 판본의 원문 열기", url: kind.kindUrl});
   const menu = original.url.endsWith("#att");
   return <EvidenceToggle label={title} preview={{
     title, location: menu ? "DART 첨부선택 메뉴" : original.xpath, verifiedDartRow: !menu,
     note: {label: noteLabel, text: original.excerpt},
     links: [{label: "DART 원문 열기", url: original.url},
-      ...(kind ? [{label: "KIND 같은 판본의 원문 열기", url: kind.kindUrl}] : [])],
+      ...(counterpart ? [counterpart] : [])],
   }}/>;
 }
 
@@ -36,11 +40,13 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   family: FilingRevision[]; previousReviews: ReturnType<typeof previousRevisionReviews>; onSaved: () => void;
 }) {
   const {current, followUpNote, earlier, mayConfirm, mayConfirmFollowUp, status, followUpPending, followUpKey} = revisionWorkState(item, snapshot, notes, stale);
-  const [memo, setMemo] = useState(followUpNote?.memo ?? current?.memo ?? "");
+  const [draft, setDraft] = useState<string>();
   const [memoSelection, setMemoSelection] = useState<string>();
   const [message, setMessage] = useState("");
   const [reportFile, setReportFile] = useState<{content:string; url:string}>();
   const cutoff = asOf ?? snapshot.through;
+  const savedMemo = followUpNote?.memo ?? current?.memo ?? "";
+  const memo = draft ?? savedMemo;
   const memoIds = [current, followUpNote].flatMap(note => note?.memo ? [note.id] : []);
   const memoVersion = !historical && memoIds.length ? [cutoff, ...memoIds].join(":") : undefined;
   const includeMemo = memoVersion !== undefined && memoVersion === memoSelection;
@@ -63,6 +69,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
     if (historical || outcome === "confirmed" && !mayConfirm || outcome === "follow_up_confirmed" && !mayConfirmFollowUp) return;
     try {
       saveRevisionNote(localStorage, item, snapshot, outcome, memo, new Date().toISOString());
+      setDraft(undefined);
       setMessage("이 브라우저에 기록했습니다.");
       onSaved();
     } catch {
@@ -113,10 +120,10 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
       <pre aria-label="검토표 원문" tabIndex={0}>{reportContent}</pre>
     </details>}
     {historical ? <p className="chat-note"><a href={revisionReviewHref({company: item.company, receipt: item.receipt})}>
-      현재 조회 범위에서 이 접수의 검토 기록 열기</a></p> : <section className="revision-record" aria-label="담당자 확인 기록">
+      이 접수의 검토 기록 열기 · 조회 기준일 {snapshot.through}</a></p> : <section className="revision-record" aria-label="담당자 확인 기록">
       <label htmlFor={currentId + "-memo"}>검토 메모</label>
       <textarea id={currentId + "-memo"} value={memo} maxLength={1000} rows={3}
-        onChange={event => setMemo(event.target.value)}/>
+        onChange={event => setDraft(event.target.value === savedMemo ? undefined : event.target.value)}/>
       <div className="revision-actions">
         <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>
           {followUpKey && mayConfirm ? "정정·후속 공시 원문 대조 완료 기록" : "정정 원문 대조 완료 기록"}
@@ -175,6 +182,7 @@ export function InquiryReceiptEvidence({item, report, mode}: {item: FilingRevisi
 export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvidence}: {
   item: FilingRevision; asOf?: string; inquiryMode?: InquiryReviewMode; showLaterEvidence?: boolean;
 }) {
+  const treasuryLinks = treasuryRevisionKindLinks(item,asOf);
   const comparison = item.evidence.prior?.receipt !== item.evidence.initialReceipt ? item.evidence.prior : undefined;
   const suspension = item.evidence.changes.some(change => change.scope === "business_suspension");
   const suspensionFollowUp = showLaterEvidence && suspension && item.company === "kb" && latestKyongboSuspension(item.receipt, asOf);
@@ -229,9 +237,11 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
           <td>{change.attachment ? <>
             <p>{change.attachment.postedOn ? `첨부 게시일 ${change.attachment.postedOn}` : "조회일 기준 첨부 미확인"}</p>
             {change.attachment.sameDayAmbiguous && <p>첨부 목록은 누적 표시입니다. 동일일 정정 중 최초 반영 접수는 미확인입니다.</p>}
-            <Original title="정정 접수의 첨부 목록" original={revisionAttachmentMenuSource(change.attachment.currentMenu)} noteLabel="공개일 적용 결과"/>
+            <Original title="정정 접수의 첨부 목록" original={revisionAttachmentMenuSource(change.attachment.currentMenu)}
+              alternative={treasuryLinks?.menu} noteLabel="공개일 적용 결과"/>
             {change.attachment.viewer && <Original title={change.attachment.sameDayAmbiguous
-              ? "당일 별도 게시 문서" : "자기주식 첨부 문서"} original={change.attachment.viewer}/>}
+              ? "당일 별도 게시 문서" : "자기주식 첨부 문서"} original={change.attachment.viewer}
+              alternative={treasuryLinks?.separateAttachment}/>}
             {change.attachment.assetUrl && <p><a href={change.attachment.assetUrl} target="_blank" rel="noreferrer">
               {change.attachment.sameDayAmbiguous ? "게시 이미지 원문" : "첨부 이미지 원문"}
             </a></p>}
@@ -240,7 +250,8 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
               change.scope === "treasury_body" ? "자기주식 검토 대상 절" :
               change.correctedBody.hasBody ? "주석 본문 확인" : "주석 제목만 기재"}</p>}
             <Original title={showsBodyExcerpt(change) ? "정정 후 본문 행" :
-              change.scope === "treasury_body" ? "정정 주식의 총수 등" : "정정 주석 원문"} original={change.correctedBody}/>
+              change.scope === "treasury_body" ? "정정 주식의 총수 등" : "정정 주석 원문"} original={change.correctedBody}
+              alternative={change.scope === "treasury_body" ? treasuryLinks?.body : undefined}/>
           </>}
           </td>
           <td><p>{change.scope === "business_suspension" ? change.reason :

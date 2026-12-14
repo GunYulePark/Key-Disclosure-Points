@@ -4,6 +4,7 @@ import {build} from "esbuild";
 import {disclosureCutoff} from "../src/disclosure-cutoff-base.mjs";
 import {revisionPublicationScope} from "../src/revision-query-base.mjs";
 import kindRows from "../src/revision-kind-rows.json" with {type: "json"};
+import signedAttachment from "../src/treasury-kind-attachment.json" with {type: "json"};
 
 const {outputFiles} = await build({
   stdin: {contents: 'export * from "./src/revision-review"; export * from "./src/revision-review-report";', resolveDir: process.cwd()},
@@ -128,6 +129,31 @@ test("a portable review keeps its cutoff, exact original links, fingerprint and 
   assert.doesNotMatch(revisionReviewReport(item, snapshot, {stale: false, note, includeMemo: true, asOf: "2026-11-16"}), /example\.invalid|저장 시각/);
   assert.doesNotMatch(revisionReviewReport(item, snapshot, {stale: false, note: {...note, fingerprint: "c".repeat(64)}, includeMemo: true}), /example\.invalid/);
   assert.throws(() => revisionReviewReport(item, snapshot, {stale: false, asOf: "2026-11-15"}), /scope_invalid/);
+});
+
+test("the treasury review export links only the selected KIND body and its cumulative menu", () => {
+  const snapshot = report();
+  const [item] = snapshot.items;
+  const receipt = "20261022000500";
+  const table = kindRows.find(row => row.dartReceipt === receipt);
+  const [body] = item.evidence.changes;
+  Object.assign(item,{receipt,publishedOn:"2026-10-22"});
+  const attachment = {initialMenu:{...proof(first),url:main(first)},currentMenu:{...proof(receipt),url:main(receipt)},
+    postedOn:signedAttachment.postedOn,sameDayAmbiguous:true,viewer:proof(signedAttachment.dartReceipt),assetSha256:signedAttachment.imageSha256};
+  item.evidence.changes = [
+    {...body,scope:"treasury_attachment",table:{...proof(receipt),sha256:table.dartSha256,xpath:table.dartXPath},attachment},
+    {...body,scope:"treasury_body",correctedBody:proof(receipt)},
+  ];
+  const current = revisionReviewReport(item,snapshot,{stale:false});
+  assert.match(current,/11012\.htm#toc_8/u);
+  assert.match(current,/disclsviewer\.do\?method=search&acptno=20261022000721/u);
+  assert.ok(current.includes(signedAttachment.kindBodyUrl));
+  assert.match(current,/동일일 정정 중 최초 첨부 접수 · 미확인/u);
+  assert.doesNotMatch(current,/20261022000682/u);
+  attachment.assetSha256 = "f".repeat(64);
+  assert.ok(!revisionReviewReport(item,snapshot,{stale:false}).includes(signedAttachment.kindBodyUrl));
+  item.evidence.changes[0].table.sha256 = "c".repeat(64);
+  assert.doesNotMatch(revisionReviewReport(item,snapshot,{stale:false}),/20261022000721|11012\.htm#toc_8/u);
 });
 
 test("a separately filed inquiry reply reopens the follow-up check without replacing the correction note", () => {
