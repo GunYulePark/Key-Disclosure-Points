@@ -97,13 +97,33 @@
       "error": "source_or_processing_failed",
       "updatedAt": "2026-12-11T21:06:32+09:00",
       "analysisDate": "2026-12-11"
+    },
+    "filing-20260814003547-8e0ac9ee84eb": {
+      "id": "filing-20260814003547-8e0ac9ee84eb",
+      "title": "반기보고서 (2026.06)",
+      "signature": "4869c7096fb8b6e54f7810dff16a71415e8a99d014d27a9649239369da6d3619",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-14T19:45:20+09:00",
+      "analysisDate": "2026-12-14"
+    },
+    "baseline-june-diff": {
+      "id": "baseline-june-diff",
+      "title": "6.30 개정 신구조문대비표",
+      "signature": "0532de990dda16c957e2d15bfb17c16ca4157f9e8c1ecfdb60ed999e19564915",
+      "status": "failed",
+      "error": "gemini_transport_or_json_error",
+      "updatedAt": "2026-12-14T19:46:12+09:00",
+      "analysisDate": "2026-12-14",
+      "totalChunks": 7,
+      "completedChunks": 0
     }
   },
   "cache": {},
   "ledger": {
     "2026-12": {
-      "reservedUSD": 0.1625,
-      "calls": 3,
+      "reservedUSD": 0.218,
+      "calls": 4,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -115,6 +135,10 @@
         },
         "2026-12-10": {
           "reservedUSD": 0.0574,
+          "calls": 1
+        },
+        "2026-12-14": {
+          "reservedUSD": 0.0555,
           "calls": 1
         }
       }
@@ -141,12 +165,19 @@
       "status": "failed",
       "reservedUSD": 0.0574,
       "error": "gemini_http_503"
+    },
+    {
+      "at": "2026-12-14T19:46:26+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0555,
+      "error": "gemini_transport_or_json_error"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-11T21:05:41+09:00",
+  "lastAttemptAt": "2026-12-14T19:45:20+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -164,5 +195,5 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20260814003547-8e0ac9ee84eb"
+  "nextTaskId": "baseline-lecture"
 }
