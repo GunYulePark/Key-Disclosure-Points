@@ -77,3 +77,31 @@ class PublicEventRecoveryTest(unittest.TestCase):
             snapshot = build_snapshot(manifest, cache, restore=True)
             self.assertEqual(calls, [(receipts[1], False), (receipts[1], True)])
             self.assertEqual([record["receipt"] for record in snapshot["filings"]], receipts)
+
+    def test_restore_keeps_verified_dart_mirrors_when_a_later_kind_filing_is_unavailable(self):
+        receipts = ["20260326000003", "20260326000004"]
+        filings = [{"receipt": receipt, "issuer": "ckd", "subject": "ckd", "topic": "value_plan", "kind": {}}
+                   for receipt in receipts]
+        manifest = {"schemaVersion": 1, "checkedThrough": "2026-03-26", "filings": filings}
+        unavailable = True
+
+        def verify_kind(filing, cache, published, listing, refresh, restore, read_original):
+            receipt = filing["receipt"]
+            read_original(receipt + "-pair.html", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt, receipt)
+            if unavailable and receipt == receipts[1]:
+                raise CollectionError("official_source_unavailable")
+            return filing
+
+        with (TemporaryDirectory() as directory, patch("prepare_public_event_evidence.fetch", return_value=b"official mirror") as fetch,
+              patch("prepare_public_event_evidence.kind_event_filing", side_effect=verify_kind),
+              patch("prepare_public_event_evidence.sleep")):
+            cache = Path(directory)
+            with self.assertRaisesRegex(CollectionError,"official_source_unavailable"):
+                build_snapshot(manifest,cache,restore=True)
+            self.assertEqual((cache / f"{receipts[0]}-pair.html").read_bytes(),b"official mirror")
+            self.assertFalse((cache / f"{receipts[1]}-pair.html").exists())
+            unavailable = False
+            fetch.reset_mock()
+            snapshot = build_snapshot(manifest,cache,restore=True)
+            self.assertEqual(snapshot["filings"],filings)
+            self.assertEqual(fetch.call_count,1)

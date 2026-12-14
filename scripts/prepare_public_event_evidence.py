@@ -663,6 +663,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             raise ValueError("event_bonus_issue_scope_invalid")
         if "kind" in filing:
             results.append(kind_event_filing(filing, cache, published, kind_listing, refresh, restore, read_original))
+            if restore:
+                for path, raw in latest_sources.items():
+                    save_original(path, raw)
+                latest_sources.clear()
             continue
         main_url = DART + "/dsaf001/main.do?rcpNo=" + receipt
         main, main_path = read_original(receipt + "-main.html", main_url, receipt)
