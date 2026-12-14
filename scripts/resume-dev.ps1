@@ -150,6 +150,8 @@ await model.dispose();
                 '--cache','.local/event-search/asset-dart-official','--passages-output',$verifiedDartAssets)
             Invoke-DevCommand $python @('-X','utf8','scripts/group_asset_kind_evidence.py',
                 '--cache','.local/event-search/asset-kind-official','--dart-cache','.local/event-search/asset-dart-official','--passages-output',$verifiedKindAssets)
+            Invoke-DevCommand $python @('-X','utf8','scripts/check_treasury_kind_rows.py','--corrections',
+                '--cache','.local/event-search/asset-kind-official')
             Invoke-DevCommand $python @('-X','utf8','scripts/check_kyongbo_court_notices.py',
                 '--cache','.local/event-search/court-official','--output',$verifiedCourt)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_electronic_agm_guide.py',

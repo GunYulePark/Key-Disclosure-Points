@@ -1,0 +1,20 @@
+{
+  "section": "toc_8",
+  "basis": {
+    "dateXPath": "/html/body/table[47]/tbody/tr",
+    "headerXPath": "/html/body/table[48]/thead/tr[1]",
+    "periodEnd": "2026-06-30"
+  },
+  "rows": {
+    "stock": {
+      "xpath": "/html/body/table[48]/tbody/tr[7]",
+      "excerpt": "총계 보통주 626,712 4.54",
+      "value": "보통주 626,712주 · 발행주식총수 대비 4.54%"
+    },
+    "exercise": {
+      "xpath": "/html/body/p[106]",
+      "excerpt": "권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일 입니다.",
+      "value": "2025-11-14~2030-09-14"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {candidateLimit} from './disclosure-hybrid.mjs';
@@ -9,6 +10,7 @@ import {disclosureCompanyNames, hasOutsideCorpusIssuer, kyongboReportingIssuer} 
 import {acceptsInquiryFollowUpTopic, asksForLatestRevision, inquiryFollowUpIntent, inquiryFollowUpIssuer,
   kyongboSuspensionLookup, matchesRevisionPublication, revisionFilingTopic, revisionPublicationScope, unsupportedRevisionClaims} from '../../src/revision-query-base.mjs';
 import suspensionReport from '../../src/kyongbo-suspension-status.json' with {type:'json'};
+import {kindTreasuryCorrectionReview} from '../../src/treasury-kind-corrections.mjs';
 
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const followUpFields = new Set(['inquiry_followup','inquiry_followup_link','inquiry_followup_amount','inquiry_followup_amount_limit']);
@@ -269,7 +271,9 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
         (payload.snapshotFingerprint !== undefined && (typeof payload.snapshotFingerprint !== 'string' ||
           !/^[a-f0-9]{64}$/.test(payload.snapshotFingerprint))) ||
         (payload.issuer !== undefined && !Object.hasOwn(issuers,payload.issuer))) throw new Error('invalid_revision_query');
-    const cutoff = disclosureCutoff(payload.question.normalize('NFKC').trim());
+    const query = payload.question.normalize('NFKC').trim();
+    const kindTreasury = kindTreasuryCorrectionReview(query,payload.asOf ?? corpus.checkedThrough,payload.issuer);
+    const cutoff = kindTreasury?.cutoff ?? disclosureCutoff(query);
     if (cutoff.state === 'invalid' || cutoff.state === 'ambiguous' ||
         (cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf)) throw new Error('invalid_revision_query');
     const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? corpus.checkedThrough;
@@ -278,10 +282,22 @@ export async function loadRevisionSearch(filename = revisionIndexFile) {
     if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
     const company = kyongboReportingIssuer(question);
     if (company) scope.issuers = [disclosureCompanyNames[company]];
-    const summary = {asOf, checkedThrough:corpus.checkedThrough, fingerprint, scope};
+    const summary = {asOf,...(kindTreasury?.minute && {asOfMinute:kindTreasury.minute}),checkedThrough:corpus.checkedThrough,fingerprint,scope};
     const empty = {contextLimit:0, passages:[]};
     if (payload.snapshotFingerprint && payload.snapshotFingerprint !== fingerprint) {
       return {...summary,...empty,state:'stale_snapshot'};
+    }
+    if (kindTreasury) {
+      const {choices,selected,rows} = kindTreasury;
+      if (choices.length) return {...summary,...empty,state:'choose_revision',
+        choices:choices.map(({receipt,publishedOn,publishedAt}) => ({receipt,publishedOn,publishedAt,company:kindTreasury.company}))};
+      if (!selected) return {...summary,...empty,state:'no_evidence'};
+      const {receipt,publishedOn,publishedAt,sha256,title,url} = selected;
+      const passages = rows.map((row,index) => ({id:createHash('sha256').update(`${receipt}:${sha256}:${row.xpath}`).digest('hex').slice(0,24),
+        receipt,publishedOn,publishedAt,sha256,title,url,company:kindTreasury.company,periodEnd:'2026-06-30',authority:'KIND',role:row.role,
+        field:row.field,report:row.label,text:row.excerpt,rank:index+1,selected:true,locations:[{xpath:row.xpath,section:row.section}],
+        verifiedRows:[{field:row.field,label:row.label,xpath:row.xpath,url:row.url,section:row.section}]}));
+      return {...summary,state:'evidence',contextLimit:passages.length,passages,unavailable:['actual_treasury_attachment']};
     }
     if ((!scope.issuers.length && !scope.receipts.length) || hasOutsideCorpusIssuer(question)) {
       return {...summary,...empty,state:'out_of_scope'};

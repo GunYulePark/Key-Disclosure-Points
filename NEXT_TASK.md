@@ -18,6 +18,16 @@
 
 ## 로컬 재현 순서
 
+### 종근당 KIND 공개 시각과 정정 본문
+
+[공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-10-22 17:26 기준 종근당 2026년 반기보고서 KIND 자기주식 정정 이력을 확인해줘.`를 입력한다. 15:41과 17:26 두 판본이 선택지에 표시된다. `2026-10-22 17:46 기준 종근당 2026년 반기보고서 KIND 20261022000682 자기주식 정정 본문만 확인해줘.`에서는 지정한 17:26 판본의 두 본문 근거를 대조한다. 링크는 I.4 절을 열고, 검토 화면에서 상세 합계 행·권리 기간의 HTML 경로를 보여준다. 최초 첨부 접수는 미확인이다. `2026-12-11 16:25 기준 종근당 2026년 결산배당과 주총 의결권 기준일 공시를 확인해줘.`와 같은 질문을 17:24 기준으로 각각 실행한다. 17:24부터 그날 배당 안내가 함께 표시된다.
+
+```powershell
+.\scripts\resume-dev.ps1 -Action RestorePublicReview
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-14/timed-dividend/frozen.json 4188
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-14/timed-revisions/frozen.json 4188
+```
+
 ### 경보제약 정책자금의 기관별 게시일과 원문 복원
 
 [8월 27일 반기 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-27&receipt=20260814003323)에서 산업통상부의 406억원·200억원 문단과 회사의 960억원 원문을 연다. 금융위 홈페이지 게시는 그날 조회에서 미확인이다. [8월 28일 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-28&receipt=20260814003323)에는 금융위 보도자료와 정책브리핑에 게시된 같은 PDF가 표시된다. 실제 대출 실행·공장 준공을 확인할 후속 원문이 확보되면 갱신한다.

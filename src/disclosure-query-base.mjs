@@ -156,6 +156,11 @@ export function disclosureQueryScope(question) {
     ...(pairs.length && pairs.length === issuers.length && {issuerPeriods: Object.fromEntries(pairs)})};
 }
 
+export function annualDividendTopic(text, voteOnly = false) {
+  return (/배당/u.test(text) || voteOnly && /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text)) &&
+    !/(?:분기|중간|주식)\s*배당|기업\s*지배\s*구조|핵심지표|예측\s*가능성|6\s*주\s*전|정정|시행|요건|의무|절차|어떤.{0,6}공시|공시.{0,6}(?:해야|필요)|정관/u.test(text);
+}
+
 export function dividendNoticeIntents(text, exactNotice = false) {
   const noticeDate = /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일|공시.{0,14}확인\s*일.{0,12}접수\s*일/u.test(text) ||
     exactNotice && /확인\s*일/u.test(text);

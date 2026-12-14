@@ -9,6 +9,9 @@ const dateJoin = /^\s*(?:과|와|및|또는|부터|에서|[·,~～])\s*$/u;
 const timeAfterDate = /^(?:[Tt]\s*|\s*,?\s*)(?:(?:오전|오후)\s*)?(?:\d{1,2}\s*:\s*\d{2}(?:\s*:\s*\d{2}(?:\.\d+)?)?|\d{1,2}\s*시(?:\s*(?:\d{1,2}\s*분|반))?)(?!\d)(?:\s*(?:Z|KST|UTC|[+-]\d{2}:?\d{2}))?/iu;
 const timeCutoffSuffix = /^\s*(?:까지|이전|이후|보다\s*전)/u;
 const timeCutoffPrefix = /(?:판단|검토|조회|검색)\s*기준\s*(?:시각|시간)\s*(?:은|는|이|을|[:=])?\s*$/u;
+const minuteAfterDate = /^(?:T\s*|\s+)([01]?\d|2[0-3])\s*:\s*([0-5]\d)(?:\s*(?:KST|\+09:?00))?/iu;
+const unsupportedMinuteSuffix = /^\s*(?:[+\-:.]\s*\d|\d|(?:UTC|GMT|JST|Z)\b)/iu;
+const directionalMinuteSuffix = /^\s*(?:이전|이후|보다\s*전)/u;
 
 export function calendarDate([, year, koreanMonth, koreanDay, , numericMonth, numericDay]) {
   const date = [year, (koreanMonth ?? numericMonth).padStart(2, "0"),
@@ -60,4 +63,19 @@ export function disclosureCutoff(text) {
     reportText = left.slice(0, from) + " " + right.slice(to);
   }
   return {state:"dated",date:dates[0],text:correctedDisclosureIssuerText(reportText)};
+}
+
+export function minuteDisclosureCutoff(text) {
+  const candidates = [...text.matchAll(dateToken)].flatMap(match => {
+    const position = match.index + match[0].length;
+    const time = minuteAfterDate.exec(text.slice(position));
+    if (!time) return [];
+    const tail = text.slice(position + time[0].length);
+    if (unsupportedMinuteSuffix.test(tail) || directionalMinuteSuffix.test(tail)) return [];
+    return [{day:calendarDate(match),remaining:text.slice(0,position) + tail,minute:`${time[1].padStart(2,'0')}:${time[2]}`}];
+  });
+  if (candidates.length !== 1) return;
+  const {day,remaining,minute} = candidates[0];
+  const cutoff = disclosureCutoff(remaining);
+  if (cutoff.state === 'dated' && cutoff.date === day) return {cutoff,minute};
 }

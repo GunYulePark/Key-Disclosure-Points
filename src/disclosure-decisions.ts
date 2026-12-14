@@ -361,6 +361,19 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.kindTreasury) {
+    const {selected,choices,rows} = query.kindTreasury;
+    if (choices.length) return {title:"당시 공개된 KIND 정정본",level:"review",evidenceIds:[],details:[],
+      receiptChoices:choices.map(({receipt,publishedOn,publishedAt}) => ({receipt,publishedOn,publishedAt,title:"KIND"}))};
+    if (!selected) return {title:"미확인 · 지정한 시점의 KIND 정정본",level:"review",evidenceIds:[],
+      details:[{label:"원문 공개 여부",text:"조회 조건에서 해당 KIND 정정본은 미확인입니다."}]};
+    return {title:`KIND 정정본 · ${selected.receipt}`,level:"review",evidenceIds:[],details:[
+      {label:"KIND 공개 시각",text:`${selected.publishedOn} ${selected.publishedAt} (한국시간)`},
+      ...rows.map(row => ({label:row.label,text:row.text,source:{label:row.section ? `KIND 원문 I.4 · ${row.label}` : row.label,
+        url:row.url,xpath:row.xpath,excerpt:row.excerpt,sha256:selected.sha256}})),
+      {label:"실제 최초 첨부 접수와 시각",text:"미확인 · 정정표에는 첨부 기재가 있고 첨부 메뉴는 누적 목록입니다."},
+    ]};
+  }
   if (query.kyongboFunding) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     const details = kyongboFacilityFundingDetails(query.cutoff.text,query.companies,query.receipts,query.knowledgeDate ?? publicEventCheckedThrough);

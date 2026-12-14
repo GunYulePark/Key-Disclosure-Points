@@ -12,6 +12,7 @@ import {krxEnglishDocument} from '../src/krx-english-query.mjs';
 import {englishAgmEditions} from '../src/kind-english-agm.mjs';
 import {kyongboGazetteRule} from '../src/kyongbo-court-query.mjs';
 import {kyongboFundingAgency} from '../src/kyongbo-facility-query.mjs';
+import {kindTreasuryCorrectionSource} from '../src/treasury-kind-corrections.mjs';
 
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
@@ -90,14 +91,16 @@ function officialRowReceipt(url) {
   if (englishAgmRows.has(url)) return englishAgmRows.get(url);
   try {
     const source = new URL(url);
-    if (source.username || source.password || !/^#[^#]*:~:text=[^&]+/.test(source.hash)) return;
+    if (source.username || source.password) return;
     if (source.origin === 'https://dart.fss.or.kr' && source.pathname === '/report/viewer.do') {
       const receipt = source.searchParams.getAll('rcpNo').join(',');
-      if (receiptNumber.test(receipt)) return receipt;
+      if (receiptNumber.test(receipt) && /^#[^#]*:~:text=[^&]+/.test(source.hash)) return receipt;
     }
     if (source.origin === 'https://kind.krx.co.kr' && !source.search) {
       const parts = source.pathname.match(/^\/external\/(\d{4})\/(\d{2})\/(\d{2})\/(\d{6})\/\d{14}\/\d{5}\.htm$/);
-      if (parts) return parts.slice(1).join('');
+      const receipt = parts?.slice(1).join('');
+      const treasuryEdition = kindTreasuryCorrectionSource(receipt);
+      if (receipt && (/^#[^#]*:~:text=[^&]+/.test(source.hash) || treasuryEdition && `${treasuryEdition.url}#toc_8` === source.href)) return receipt;
     }
   } catch {
     return;

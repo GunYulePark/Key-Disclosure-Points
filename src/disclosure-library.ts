@@ -18,7 +18,9 @@ import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQues
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dividendVersionEvidence, jwDividendCheckedOn, jwDividendOriginal, type DividendVersionEvidence } from "./dividend-version-comparison";
-import { disclosureCutoff, mergerResolution } from "./disclosure-cutoff";
+import {mergerResolution} from "./disclosure-cutoff";
+import {dividendKindCutoff} from "./dividend-kind-cutoff.mjs";
+import {kindTreasuryCorrectionReview} from "./treasury-kind-corrections.mjs";
 import { datedAssetEvidence, datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 import {assetStatementIssuer,assetStatementLookup,groupAssetCheckedThrough} from "./group-assets";
 import {treasuryCheckedThrough, treasuryCompanyReview, treasuryFilingAt, type TreasuryHistory, type TreasuryReviewPeriod, type TreasuryVersion} from "./treasury-filing-versions";
@@ -158,7 +160,10 @@ const stopWords = new Set(["공시", "관련", "질문", "자료", "정보", "�
 
 export function chatQuery(question: string, requested: ChatCompany | "all") {
   const plain = question.normalize("NFKC").toLowerCase();
-  const cutoff = disclosureCutoff(plain);
+  const kindTreasury = kindTreasuryCorrectionReview(plain,treasuryCheckedThrough,requested === "all" ? undefined : chatCompanies[requested]);
+  const timedDividend = dividendKindCutoff(plain);
+  const {minute:annualDividendMinute,company:timedDividendCompany} = timedDividend;
+  const cutoff = kindTreasury?.cutoff ?? timedDividend.cutoff;
   const agmVotes = asksForAgmVotes(cutoff.text);
   const requestedNotice = meetingNoticeLookup(cutoff.text);
   const treasuryApproval = treasuryApprovalQuestion(cutoff.text);
@@ -246,7 +251,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     ? periods[0] === "반기" ? "2026-06-30" : periods[0] === "3분기" ? "2026-09-30" : undefined : undefined;
   const treasuryGroupThrough = treasuryGroupLookup && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : treasuryCheckedThrough : undefined;
-  const exactCompanies = companies.length || externalCompanies.length || requested === "all" ? companies : [requested];
+  const exactCompanies = companies.length || externalCompanies.length ? companies : requested !== "all" ? [requested] :
+    timedDividendCompany ? [timedDividendCompany] : companies;
   const kindAttachmentOnly = receipts.length === 1 && receipts[0] === ckdTreasuryKindReceipt;
   const ckdTreasuryAttachment = !externalCompanies.length && (!periods.length || periods.length === 1 && periods[0] === "반기") &&
     (!year || year === "2026") && (kindAttachmentOnly ? exactCompanies.every(item => item === "ckd")
@@ -255,7 +261,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const scopedCompanies = !exactCompanies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)
     ? Object.keys(chatCompanies) as ChatCompany[] : exactCompanies;
   const annualDividend = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup
-    ? annualDividendLookup(cutoff.text) : undefined;
+    ? annualDividendLookup(cutoff.text,Boolean(annualDividendMinute)) : undefined;
   const annualDividendThrough = annualDividend && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : dividendReviewedThrough : undefined;
   const agmCharter = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup
@@ -299,7 +305,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     correctionIssuer, pairedKyongboEvent, pairedKyongboPublications, pairedKyongboThrough: cutoff.state === "dated" ? cutoff.date : snapshot.asOf,
     kyongboSuspension, kyongboTrading, kyongboCourt, kyongboFunding, suspensionIssuer: directIssuer,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
-    annualDividend, annualDividendThrough, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
+    annualDividend, annualDividendThrough, annualDividendMinute, kindTreasury, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
     krxMarketReview, englishAgm, agmVotes, meetingNotice, electronicAgm, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
@@ -508,7 +514,7 @@ export function correctionReceiptEvidence(query: ReturnType<typeof chatQuery>, r
 
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []): ChatEvidence[] {
   const query = chatQuery(question, company);
-  if (query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
+  if (query.kindTreasury || query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
     query.titlePeriods.some(period => !period.periodEnd)) return [];
   if (query.ckdTreasuryInitial) {
     if (query.companies.some(company => company !== "ckd") || query.year && query.year !== "2026" ||
@@ -562,7 +568,7 @@ export function searchDisclosureLibrary(question: string, company: ChatCompany |
     }));
   }
   if (query.annualDividend && query.annualDividendThrough) {
-    return annualDividendEvidence(query.annualDividend, query.companies, query.annualDividendThrough, query.receipts);
+    return annualDividendEvidence(query.annualDividend,query.companies,query.annualDividendThrough,query.receipts,query.annualDividendMinute);
   }
   if (query.agmCharter && query.agmCharterThrough) {
     return agmCharterEvidence(query.agmCharter, query.companies, query.agmCharterThrough, query.receipts);

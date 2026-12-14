@@ -289,6 +289,40 @@ test("an intraday lookup cannot use a later filing from the same day", () => {
   assert.equal(chatQuery(`공시 접수 시각 2026-10-22 17:46의 ${subject}`, "all").cutoff.state, "none");
 });
 
+test("a timestamped dividend disclosure stays within the verified KIND company, minute and receipt", () => {
+  const lateReceipt = "20261211001260";
+  const subject = "종근당 2026년 결산배당과 의결권 기준일 공시";
+  const look = time => searchDisclosureLibrary(`2026-12-11 ${time} 기준 ${subject}`);
+  assert.deepEqual(look("16:24"), []);
+  assert.ok(links(look("16:25")).some(url => /\/000885\//u.test(url)));
+  assert.ok(links(look("17:23")).every(url => !/\/001260\//u.test(url)));
+  assert.ok(links(look("17:24 KST")).some(url => /\/001260\//u.test(url)));
+  assert.equal(chatQuery(`2026-12-11T17:24+09:00 기준 KIND 접수 ${lateReceipt}의 결산배당 안내`,"all").annualDividendMinute,"17:24");
+  for (const invalid of ["17:24:00", "17:24 UTC", "17:24+08:00", "17:24 이전", "24:00"]) {
+    assert.equal(chatQuery(`조회 기준일은 2026-12-11 ${invalid}. ${subject}`,"all").cutoff.state,"invalid");
+  }
+  const dart = `2026-12-11 17:24 기준 DART의 ${subject}`;
+  assert.equal(chatQuery(dart,"all").cutoff.state,"invalid");
+  assert.deepEqual(searchDisclosureLibrary(dart),[]);
+});
+
+test("a verified KIND correction preserves its exact edition and the actual I.4 section", () => {
+  const decide = question => reviewDisclosureDecision(chatQuery(question,"all"),searchDisclosureLibrary(question));
+  const subject = "종근당 2026년 반기보고서 KIND 자기주식보고서 정정";
+  assert.match(decide(`2026-10-22 15:40 기준 ${subject}`).details[0].text,/미확인/u);
+  const beforeSecond = decide(`2026-10-22 17:25 기준 ${subject} 최신본`);
+  assert.match(beforeSecond.title,/20261022000386/u);
+  const choices = decide(`2026-10-22 17:26 기준 ${subject} 이력`).receiptChoices;
+  assert.deepEqual(choices.map(({receipt,publishedAt}) => [receipt,publishedAt]),[["20261022000386","15:41"],["20261022000682","17:26"]]);
+  const exact = decide(`2026-10-22 17:46 기준 ${subject} KIND 20261022000682 본문만`);
+  const evidence = exact.details.flatMap(row => row.source ? [row.source] : []);
+  assert.deepEqual(evidence.map(row => row.xpath),["/html/body/table[48]/tbody/tr[7]","/html/body/p[106]"]);
+  assert.ok(evidence.every(row => row.url.includes("/000682/") && row.url.endsWith("#toc_8")));
+  assert.match(exact.details.at(-1).text,/미확인/u);
+  assert.match(decide(`2026-10-22 17:25 기준 ${subject} KIND 20261022000682`).details[0].text,/미확인/u);
+  assert.match(decide("2026-10-22 17:46 기준 경보제약 KIND 20261022000682 자기주식 정정").details[0].text,/미확인/u);
+});
+
 test("a dividend notice confirmation and a question about the board date produce separate answers", () => {
   const question = "2026년 12월 11일 기준 185750의 2026년 결산배당 안내 공시 결정(확인)일이 배당을 결의한 이사회 날짜와 같은지 확인해줘.";
   const decision = reviewDisclosureDecision(chatQuery(question, "all"), searchDisclosureLibrary(question));

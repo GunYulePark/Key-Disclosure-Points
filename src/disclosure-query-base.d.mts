@@ -25,3 +25,4 @@ export function disclosureQueryScope(question: string): {
   issuerPeriods?: Record<string, string>;
 };
 export function dividendNoticeIntents(text: string, exactNotice?: boolean): {rights:boolean; noticeDate:boolean; noticeReceiptDate:boolean; noticeDeadline:boolean};
+export function annualDividendTopic(text:string,voteOnly?:boolean):boolean;

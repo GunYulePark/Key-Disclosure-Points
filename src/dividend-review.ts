@@ -1,7 +1,7 @@
 import snapshot from "./dividend-review-rows.json";
 import kindMirrors from "./dividend-kind-rows.json";
 import {dividendFiscalYears} from "./dividend-fiscal-years.mjs";
-import {asksForDividendApproval, disclosureQueryScope, dividendNoticeIntents} from "./disclosure-query-base.mjs";
+import {annualDividendTopic,asksForDividendApproval,disclosureQueryScope,dividendNoticeIntents} from "./disclosure-query-base.mjs";
 import type {ChatCompany, ChatDetail, ChatEvidence, ChatSource} from "./disclosure-library";
 
 type Role = "record" | "decision" | "result" | "vote" | "notice";
@@ -41,9 +41,8 @@ export type AnnualDividendLookup = {
   boardDate: boolean; plannedMeeting: boolean; noticeDate: boolean; noticeReceiptDate: boolean; noticeDeadline: boolean;
 };
 
-export function annualDividendLookup(text: string): AnnualDividendLookup | undefined {
-  if (!/배당/u.test(text) ||
-      /(?:분기|중간|주식)\s*배당|기업\s*지배\s*구조|핵심지표|예측\s*가능성|6\s*주\s*전|정정|시행|요건|의무|절차|어떤.{0,6}공시|공시.{0,6}(?:해야|필요)|정관/u.test(text)) return;
+export function annualDividendLookup(text: string, timed = false): AnnualDividendLookup | undefined {
+  if (!annualDividendTopic(text,timed)) return;
   const fiscalYears = dividendFiscalYears(text);
   const {fiscalCycles = [], issuerDividendPeriods: issuerPeriods, issuerDividendCycles: issuerCycles, receipts} = disclosureQueryScope(text);
   const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
@@ -64,7 +63,7 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
     plannedMeeting: /(?:주총|주주총회)\s*예정\s*(?:일|날짜)/u.test(text),
     noticeDate, noticeReceiptDate, noticeDeadline,
   };
-  if (!fiscalYears.length && !fiscalCycles.length && !asks.perShare && !asks.total && !asks.approval && !asks.payment &&
+  if (!timed && !fiscalYears.length && !fiscalCycles.length && !asks.perShare && !asks.total && !asks.approval && !asks.payment &&
       !asks.boardDate && !asks.plannedMeeting && !asks.noticeDate && !asks.noticeDeadline && !asks.votePurpose) return;
   const scope = {fiscalYears, fiscalCycles, issuerPeriods, issuerCycles};
   if (!Object.values(asks).some(Boolean)) {
@@ -191,11 +190,12 @@ export function verifiedAnnualCashDividend(company: ChatCompany, fiscalYear: str
 }
 
 export function annualDividendEvidence(
-  lookup: AnnualDividendLookup, companies: ChatCompany[], through: string, receipts: string[],
+  lookup: AnnualDividendLookup, companies: ChatCompany[], through: string, receipts: string[], minute?: string,
 ): ChatEvidence[] {
   if (receipts.length > 1) return [];
   const exact = receipts.length ? dividendEdition(receipts[0]) : undefined;
-  const editions: DividendEdition[] = receipts.length ? exact ? [exact] : [] : filings;
+  const editions: DividendEdition[] = receipts.length ? exact ? [exact] : [] : minute ? kindMirrors.filings.flatMap(mirror =>
+    dividendEdition(mirror.kindReceipt) ?? []) : filings;
   return companies.flatMap(company => {
     const years = companyFiscalYears(lookup, company);
     const cycles = companyFiscalCycles(lookup, company);
@@ -203,7 +203,8 @@ export function annualDividendEvidence(
       (years.length === 0 || years.includes(filing.fiscalYear)) &&
       (cycles.length === 0 || filing.fiscalCycle && cycles.includes(filing.fiscalCycle)) &&
       (!receipts.length || filing.receipt === receipts[0]));
-    const publicVersions = scope.filter(filing => filing.publishedOn <= through);
+    const publicVersions = scope.filter(filing => filing.publishedOn <= through && (!minute || filing.kindPublishedAt &&
+      (filing.publishedOn < through || filing.kindPublishedAt <= minute)));
     if (!years.length && !cycles.length && new Set(publicVersions.map(filing => filing.fiscalYear)).size > 1) return [];
     return publicVersions.map(filing => ({
       id: `annual-dividend-${filing.receipt}`, title: roleNames[filing.role], kind: "fact", topic: "dividend",

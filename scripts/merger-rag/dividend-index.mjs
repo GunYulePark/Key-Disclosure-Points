@@ -4,8 +4,8 @@ import {candidateLimit} from './disclosure-hybrid.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import {disclosureQueryScope, matchesDisclosureScope} from './disclosure-query-scope.mjs';
 import {annualDividendPartitions, interleaveDividendCandidates, rankAnnualDividendEvidence} from './dividend-retrieval.mjs';
-import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
-import {hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
+import {dividendKindCutoff} from '../../src/dividend-kind-cutoff.mjs';
+import {disclosureCompanyNames,hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
 import kindMirrors from '../../src/dividend-kind-rows.json' with {type:'json'};
 
 const indexTag = 'public-annual-dividend';
@@ -101,7 +101,7 @@ export async function loadDividendSearch(filename = store.path) {
       throw new Error('invalid_dividend_query');
     }
     const question = payload.question.trim();
-    const cutoff = disclosureCutoff(question.normalize('NFKC'));
+    const {cutoff,minute,company:timedCompany} = dividendKindCutoff(question.normalize('NFKC'));
     if (cutoff.state === 'ambiguous' || cutoff.state === 'invalid' ||
         (cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf)) throw new Error('invalid_dividend_query');
     const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? corpus.checkedThrough;
@@ -110,12 +110,14 @@ export async function loadDividendSearch(filename = store.path) {
       scope.issuers = Object.keys(issuerIds);
     }
     if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
-    const summary = {fingerprint, checkedThrough: corpus.checkedThrough, asOf, scope};
-    if (!scope.issuers.length || hasOutsideCorpusIssuer(cutoff.text) || !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
+    if (!scope.issuers.length && timedCompany) scope.issuers = [disclosureCompanyNames[timedCompany]];
+    const summary = {fingerprint, checkedThrough: corpus.checkedThrough, asOf,...(minute && {asOfMinute:minute}), scope};
+    if (!scope.issuers.length || hasOutsideCorpusIssuer(cutoff.text) || !minute && !/배당/u.test(question) || /정정|분기\s*배당|중간\s*배당/u.test(question)) {
       return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};
     }
-    const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf &&
-      (scope.receipts.length > 0 || chunk.kindPublishedAt === undefined) &&
+    const withinMinute = chunk => minute ? chunk.kindPublishedAt && (chunk.publishedOn < asOf || chunk.kindPublishedAt <= minute) :
+      scope.receipts.length > 0 || chunk.kindPublishedAt === undefined;
+    const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf && withinMinute(chunk) &&
       matchesDisclosureScope(chunk, scope, {strictPeriod: true}));
     if (!eligible.length) return {...summary, state: 'no_evidence', contextLimit: 5, passages: []};
     if (!scope.periodEnds.length && !scope.fiscalCycles?.length && !scope.receipts.length &&
@@ -129,7 +131,7 @@ export async function loadDividendSearch(filename = store.path) {
     const candidates = groups.length ? interleaveDividendCandidates(groups)
       : (await rank(eligible.map(chunk => chunk.id))).hybrid;
     const {ranking, status, contextLimit = status === 'no_published_rows' ? 0 : 5, unavailable = []} =
-      rankAnnualDividendEvidence(candidates, question, scope, eligible);
+      rankAnnualDividendEvidence(candidates, question, scope, eligible,Boolean(minute));
     const passages = ranking.slice(0, candidateLimit).map(({id, score}, i) => {
       const chunk = byId.get(id);
       const {company, filingRole, title, receipt, periodEnd, publishedOn, kindPublishedAt, url, sha256, text, locations, annualValues, verifiedRows} = chunk;

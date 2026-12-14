@@ -12,6 +12,7 @@ import coverageGazette from "./kyongbo-coverage-gazette.json";
 import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs";
 import {englishAgmEditions} from "./kind-english-agm.mjs";
 import {kyongboCoverageAttachments,kyongboGazetteProduct,kyongboGazetteRule,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
+import {kindTreasuryCorrectionRows,kindTreasuryCorrectionSource} from "./treasury-kind-corrections.mjs";
 import "./dividend-search.css";
 
 type SourcePosition = {xpath?:string;page?:number;question?:number;section?:string;sheet?:string;range?:string};
@@ -27,7 +28,7 @@ type Passage = PassageSource & {
   periodEnd: string | null; selected: boolean; revision?: string; requestedSource?: PassageSource;
 };
 type SearchTrace = {
-  checkedThrough: string; asOf: string;
+  checkedThrough: string; asOf: string; asOfMinute?: string;
   state: "evidence" | "no_evidence" | "no_verified_fact" | "out_of_scope" | "ambiguous_period" | "choose_revision" | "stale_snapshot";
   refresh: "current" | "previous"; contextLimit: number; passages: Passage[]; unavailable?: string[];
   choices?: {receipt: string; publishedOn: string; publishedAt?: string; company: string; compareTo?:string}[];
@@ -188,6 +189,18 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if (passage.authority === "KHA" && kyongboCoverageAttachments.some(item => item.documentId === passage.documentId)) {
     return safeCoverageAttachment(passage,kind);
   }
+  if (kind === "revision" && passage.authority === "KIND" && passage.receipt) {
+    const edition = kindTreasuryCorrectionSource(passage.receipt);
+    const verifiedRows = passage.verifiedRows;
+    return Boolean(edition && !passage.documentId && passage.url === edition.url && passage.sha256 === edition.sha256 &&
+      passage.publishedAt === edition.publishedAt && passage.publishedOn === edition.publishedOn &&
+      Array.isArray(verifiedRows) && verifiedRows.length === 1 && passage.locations.length === 1 &&
+      kindTreasuryCorrectionRows(edition.receipt).some(row => {
+        const [verified] = verifiedRows;
+        return verified.field === row.field && verified.url === row.url && verified.xpath === row.xpath &&
+          verified.section === row.section && passage.locations[0].xpath === row.xpath && passage.locations[0].section === row.section && passage.text === row.excerpt;
+      }));
+  }
   if (kind !== "dividend") {
     if (!Array.isArray(passage.verifiedRows) || !passage.verifiedRows.every(row => typeof row?.field === "string" &&
         typeof row.xpath === "string" && typeof row.url === "string" && row.url.startsWith(passage.url + "#") && row.url.includes(":~:text=") &&
@@ -242,7 +255,8 @@ function rowLinks(passage: PassageSource) {
   const sources = Array.isArray(passage.verifiedRows)
     ? passage.verifiedRows
     : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor), label: undefined}));
-  const location = passage.locations[0]?.sheet ? "XLSX 원본" : passage.locations[0]?.page ? "PDF 원문" : "원문 행";
+  const location = passage.locations[0]?.sheet ? "XLSX 원본" : passage.locations[0]?.page ? "PDF 원문" :
+    passage.locations[0]?.section && passage.authority === "KIND" ? "원문 절" : "원문 행";
   return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} ${location}`, url}]));
 }
 
@@ -257,8 +271,8 @@ function safeRegistry(result: SearchTrace, kind: TraceKind) {
 type TraceKind = "dividend" | "treasury" | "revision" | "event";
 const kindLabel: Record<TraceKind, string> = {dividend: "결산배당", treasury: "자기주식", revision: "정정 공시", event: "투자·계약·실적 등 공개 공시"};
 
-export default function DisclosureSearchTrace({question, asOf, issuer, kind = "dividend", snapshotFingerprint}:
-  {question: string; asOf?: string; issuer?: string; kind?: TraceKind; snapshotFingerprint?: string}) {
+export default function DisclosureSearchTrace({question, asOf, asOfMinute, issuer, kind = "dividend", snapshotFingerprint}:
+  {question: string; asOf?: string; asOfMinute?: string; issuer?: string; kind?: TraceKind; snapshotFingerprint?: string}) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"idle" | "running" | "failed" | "ready">("idle");
   const [trace, setTrace] = useState<SearchTrace>();
@@ -273,7 +287,9 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
     }).then(async response => {
       if (!response.ok) throw new Error("disclosure_search_unavailable");
       const result: SearchTrace = await response.json();
-      if (!Array.isArray(result.passages) || result.passages.length > 20 ||
+      if (result.asOfMinute !== asOfMinute || !Array.isArray(result.passages) || result.passages.length > 20 ||
+          asOfMinute && result.passages.some(passage => passage.authority !== "KIND" || !passage.publishedAt ||
+            passage.publishedOn === result.asOf && passage.publishedAt > asOfMinute) ||
           !result.passages.every(passage => safePassage(passage,kind,result.asOf) && (!passage.requestedSource ||
             (kind === "event" && passage.requestedSource.authority === "KIND" &&
              passage.requestedSource.publishedOn === passage.publishedOn && safePassage(passage.requestedSource,kind,result.asOf)))) || !safeRegistry(result,kind)) {
@@ -287,7 +303,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
       if (!controller.signal.aborted) setStatus("failed");
     });
     return () => controller.abort();
-  }, [question, asOf, issuer, kind, attempt, snapshotFingerprint]);
+  }, [question, asOf, asOfMinute, issuer, kind, attempt, snapshotFingerprint]);
   const missing = kind === "revision" ? trace?.unavailable?.filter((claim): claim is keyof typeof revisionUnconfirmedLabels =>
     Object.hasOwn(revisionUnconfirmedLabels, claim)).map(claim => revisionUnconfirmedLabels[claim]) ?? [] : [];
   const missingTreasury = kind === "treasury" ? (trace?.unavailable ?? []).flatMap(slot => {
@@ -305,7 +321,7 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
     {status === "running" && <p role="status">보고기간과 조회일을 적용해 원문 근거를 검색하고 있습니다.</p>}
     {status === "failed" && <p role="status">이 개발판에서 로컬 검색 결과를 불러오지 못했습니다.</p>}
     {status === "ready" && trace && <>
-      <p>조회 기준일 <time dateTime={trace.asOf}>{trace.asOf}</time> ·
+      <p>조회 기준일 <time dateTime={trace.asOf}>{trace.asOf}</time>{trace.asOfMinute && ` ${trace.asOfMinute} (한국시간)`} ·
         저장 자료 확인일 <time dateTime={trace.checkedThrough}>{trace.checkedThrough}</time></p>
       {trace.refresh === "previous" && <p>마지막으로 검증한 인덱스를 검색했습니다.</p>}
       {trace.state === "stale_snapshot" && <p>정정 수집본이 갱신됐습니다. 같은 질문을 다시 제출해 근거를 확인하세요.</p>}
@@ -362,9 +378,9 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               <td><EvidenceToggle label="원문 근거 보기" preview={{
                 title: passage.title, location: attachment ? `${location.sheet}!${location.range}` :
                   location?.page ? `PDF ${location.page}쪽 · ${location.section ?? `문답 ${location.question}`}` :
-                  agency && location?.xpath ? location.xpath : `원문 행 ${shown.locations.length}개`,
+                  location?.xpath ?? `원문 행 ${shown.locations.length}개`,
                 note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
-                verifiedKindRow: authority === "KIND" && links.size > 0,
+                verifiedKindRow: authority === "KIND" && links.size > 0 && !location?.section,
                 links: [...links.values(), authority === "NHIS" ? {label:"국가법령정보센터 고시",url:coverageGazette.article.gazetteUrl} :
                   authority === "KRX" ? {label:"한국거래소 개정 통보",url:englishRules.notice.url} :
                   attachment ? {label:"대한병원협회 게시 공지",url:attachment.noticeUrl} :

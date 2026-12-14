@@ -11,7 +11,10 @@ from urllib.parse import urlsplit
 from lxml import html
 
 from check_rag_parsing import local_path
-from collector import decode, plain, validate_url
+from check_public_citation_targets import canonical,locator_state,source_blocks
+from collector import ROOT, decode, plain, validate_url
+from disclosure_revision_review import words
+from public_kind_mirrors import verified_kind_body
 from treasury_holdings import compact, stock_count
 
 
@@ -65,11 +68,59 @@ def verify_issue(spec, cache):
             'classMismatch': mismatch, 'issue': issue}
 
 
+def verify_corrections(cache, refresh):
+    spec = json.loads((ROOT / 'src/treasury-kind-correction-body.json').read_text(encoding='utf-8'))
+    registry = json.loads((ROOT / 'src/revision-kind-rows.json').read_text(encoding='utf-8'))
+    day = '2026-10-22'
+    rows = [row for row in registry if row['kindReceipt'].startswith(day.replace('-', '')) and
+            '/11012.htm#' in row['kindUrl'] and row['kindPublishedAt']]
+    sources = json.loads((ROOT / 'research/group-asset-kind-sources.json').read_text(encoding='utf-8'))
+    mirrors = {row['kindReceipt']: row for row in sources if row['company'] == 'ckd' and row['publishedOn'] == day}
+    if len(mirrors) != 3 or set(mirrors) != {row['kindReceipt'] for row in rows}:
+        raise ValueError('kind_treasury_correction_set_unverified')
+    cache.mkdir(parents=True, exist_ok=True)
+    listing = {}
+    for receipt, mirror in mirrors.items():
+        edition = [row for row in rows if row['kindReceipt'] == receipt]
+        if len(edition) != 2 or any(row['kindSha256'] != mirror['kindSha256'] or row['kindPublishedAt'] != mirror['kindPublishedAt'] or
+                                    row['kindUrl'].split('#')[0] != mirror['kindUrl'] or row['dartReceipt'] != mirror['dartReceipt']
+                                    for row in edition):
+            raise ValueError('kind_treasury_correction_pair_mismatch')
+        file = verified_kind_body(mirror, cache, listing, refresh, verify_listing=True)
+        raw = file.read_bytes()
+        if sha256(raw).hexdigest() != mirror['kindSha256']:
+            raise ValueError('source_digest_changed')
+        root = html.fromstring(decode(raw), parser=html.HTMLParser(no_network=True))
+        blocks = source_blocks(root)
+        for proof in edition:
+            result = locator_state(root, blocks, (proof['kindXPath'],), urlsplit(proof['kindUrl']).fragment)
+            if result['state'] != 'matched':
+                raise ValueError('kind_treasury_correction_row_unverified')
+        section = set(stock_body(root, spec['section']))
+        basis, header = (root.xpath(spec['basis'][key])[0] for key in ('dateXPath','headerXPath'))
+        period = date.fromisoformat(spec['basis']['periodEnd'])
+        if compact(words(basis)) != f'(기준일:{period:%Y년%m월%d일})(단위:주,%)' or '발행주식총수대비비중' not in compact(words(header)):
+            raise ValueError('kind_treasury_correction_basis_unverified')
+        for proof in spec['rows'].values():
+            node, = root.xpath(proof['xpath'])
+            if (not any(ancestor in section for ancestor in (node,*node.iterancestors())) or
+                    canonical(proof['excerpt']) not in canonical(words(node))):
+                raise ValueError('kind_treasury_correction_body_unverified')
+    return len(mirrors)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('manifest', type=local_path)
+    parser.add_argument('manifest', type=local_path, nargs='?')
     parser.add_argument('--cache', required=True, type=local_path)
+    parser.add_argument('--corrections', action='store_true')
+    parser.add_argument('--refresh', action='store_true')
     args = parser.parse_args()
+    if args.corrections:
+        print(f'Verified the correction table and exact I.4 body rows for {verify_corrections(args.cache,args.refresh)} KIND editions')
+        return
+    if not args.manifest:
+        parser.error('provide a manifest or choose --corrections')
     manifest = json.loads(args.manifest.read_text(encoding='utf-8'))
     print(json.dumps([verify_issue(spec, args.cache) for spec in manifest], ensure_ascii=False, indent=2))
 

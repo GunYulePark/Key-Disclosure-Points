@@ -82,10 +82,10 @@ function evidenceChoices(request, filings, comparative) {
   return [...record, ...distinct.values()];
 }
 
-export function rankAnnualDividendEvidence(ranking, question, scope, eligible) {
+export function rankAnnualDividendEvidence(ranking, question, scope, eligible, timed = false) {
   const text = question.normalize('NFKC');
   if (!scope.issuers.length ||
-      !/배당/u.test(text) || /정정|중간\s*배당|분기\s*배당|지배\s*구조/u.test(text)) {
+      !timed && !/배당/u.test(text) || /정정|중간\s*배당|분기\s*배당|지배\s*구조/u.test(text)) {
     return {ranking, status: 'outside_scope'};
   }
   const exactNotice = scope.receipts.length === 1 && eligible.some(chunk => chunk.filingRole === 'notice');
