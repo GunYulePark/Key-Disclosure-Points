@@ -54,7 +54,9 @@ class KindCandidateTests(unittest.TestCase):
             path = Path(folder) / "snapshot.json"
             self.assertTrue(save_candidates(path, complete))
             self.assertFalse(save_candidates(path, incomplete))
-            retained = {**complete, "refreshFailure": failure}
+            retained = {**complete, "refreshFailure": failure, "companySnapshots": {
+                "hold": {**{key: failure[key] for key in ("start", "through", "checkedAt")},
+                         "stats": {"company": "hold"}, "candidates": []}}}
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), retained)
             for probe in ({**incomplete, "start": "2026-10-22", "through": "2026-10-22"},
                           {**incomplete, "stats": []}, {**incomplete, "start": "2026-12-12"},
@@ -78,6 +80,37 @@ class KindCandidateTests(unittest.TestCase):
             self.assertTrue(save_candidates(path, partial))
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), partial)
 
+    def test_partial_runs_keep_the_last_success_for_each_company(self):
+        baseline = {"kind": "kind-review-candidates", "start": "2026-12-04", "through": "2026-12-10",
+                    "checkedAt": "2026-12-10T19:00:00+09:00", "candidates": [], "failures": [],
+                    "stats": [{"company": company} for company in ("ckd", "hold", "kb")]}
+        new_row = {"company": "ckd", "kindReceipt": "20261211001260", "publishedOn": "2026-12-11",
+                   "publishedAt": "17:24", "title": "기타 경영사항(자율공시)", "category": "notice"}
+        first_partial = {**baseline, "start": "2026-12-05", "through": "2026-12-11", "checkedAt": "2026-12-11T18:15:00+09:00",
+                         "stats": [{"company": "ckd"}, {"company": "kb"}], "candidates": [new_row],
+                         "failures": [{"company": "hold", "error": "kind_source_unavailable"}]}
+        second_partial = {**first_partial, "start": "2026-12-06", "through": "2026-12-12", "checkedAt": "2026-12-12T10:00:00+09:00",
+                          "stats": [{"company": "hold"}, {"company": "kb"}], "candidates": [],
+                          "failures": [{"company": "ckd", "error": "kind_source_unavailable"}]}
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "snapshot.json"
+            self.assertTrue(save_candidates(path, baseline))
+            self.assertFalse(save_candidates(path, first_partial))
+            self.assertFalse(save_candidates(path, second_partial))
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual({key: stored[key] for key in baseline}, baseline)
+            self.assertEqual(stored["refreshFailure"]["companies"], ["ckd"])
+            self.assertEqual(stored["companySnapshots"]["ckd"]["through"], "2026-12-11")
+            self.assertEqual(stored["companySnapshots"]["ckd"]["candidates"], [new_row])
+            self.assertEqual(stored["companySnapshots"]["hold"]["through"], "2026-12-12")
+            self.assertEqual(stored["companySnapshots"]["hold"]["candidates"], [])
+            self.assertFalse(save_candidates(path, {**first_partial, "checkedAt": "2026-12-12T10:10:00+09:00"}))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), stored)
+
+            recovered = {**second_partial,"stats":baseline["stats"],"failures":[],"candidates":[new_row]}
+            self.assertTrue(save_candidates(path, recovered))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), recovered)
+
     def test_successful_historical_or_company_probe_cannot_replace_recent_company_lists(self):
         current = {"start": "2026-12-07", "through": "2026-12-13", "checkedAt": "2026-12-13T11:00:00+09:00",
                    "stats": [{"company": "ckd"}, {"company": "hold"}, {"company": "kb"}], "failures": [],
@@ -98,6 +131,21 @@ class KindCandidateTests(unittest.TestCase):
                 next_day = {**attempt, "start": "2026-12-08", "through": "2026-12-14", "candidates": ["next_filing"]}
                 self.assertTrue(save_candidates(path, next_day))
                 self.assertEqual(json.loads(path.read_text(encoding="utf-8")), next_day)
+
+    def test_narrower_collection_cannot_discard_companies_added_by_partial_collection(self):
+        first = {"kind": "kind-review-candidates", "start": "2026-12-05", "through": "2026-12-11",
+                 "checkedAt": "2026-12-11T17:00:00+09:00", "candidates": [],
+                 "stats": [{"company": "ckd"}], "failures": []}
+        partial = {**first, "checkedAt": "2026-12-11T18:00:00+09:00", "stats": [{"company": "ckd"}, {"company": "hold"}],
+                   "failures": [{"company": "kb", "error": "kind_source_unavailable"}]}
+        narrower = {**first, "checkedAt": "2026-12-11T19:00:00+09:00"}
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "snapshot.json"
+            self.assertTrue(save_candidates(path, first))
+            self.assertFalse(save_candidates(path, partial))
+            saved = path.read_bytes()
+            self.assertFalse(save_candidates(path, narrower))
+            self.assertEqual(path.read_bytes(), saved)
 
     def test_dart_list_keeps_receipt_days_and_independent_company_failures(self):
         day = date(2026, 12, 11)

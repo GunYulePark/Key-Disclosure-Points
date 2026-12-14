@@ -46,6 +46,32 @@ test("a scoped KIND outage retains the audited rows and marks their separate ref
     /invalid_filing_refresh_failure_scope/);
 });
 
+test("a successful company can show a new filing while another company's view keeps its previous coverage", () => {
+  const notice = {company:"ckd",kindReceipt:"20261211001260",publishedOn:"2026-12-11",publishedAt:"17:24",title:"기타 경영사항(자율공시)"};
+  const baseline = {...successful,start:"2026-12-04",through:"2026-12-10",checkedAt:"2026-12-10T19:00:00+09:00",candidates:[]};
+  const range = {start:"2026-12-05",through:"2026-12-11",checkedAt:"2026-12-11T18:15:00+09:00"};
+  const companySnapshots = {ckd:{...range,stats:{company:"ckd"},candidates:[notice]}};
+  const attempt = {...range,companies:["hold"]};
+  const list = parseKindCandidates({...baseline,refreshFailure:attempt,companySnapshots});
+  const joined = render(list,{});
+  assert.match(joined,/회사별 공시 목록 확인 범위/);
+  assert.match(joined,/20261211001260/);
+  assert.match(joined,/종근당홀딩스의 KIND 목록을 확인하지 못했습니다/);
+  const ckd = render(list,{company:"ckd",asOf:"2026-12-11"});
+  assert.match(ckd,/20261211001260/);
+  assert.doesNotMatch(ckd,/조회 실패/);
+  const historical = render(list,{company:"ckd",asOf:"2026-12-04"});
+  assert.match(historical,/찾은 검토 후보가 없습니다/);
+  assert.doesNotMatch(historical,/20261211001260|조회 실패/);
+  const later = parseKindCandidates({...baseline,companySnapshots,refreshFailure:{...attempt,through:"2026-12-12",
+    checkedAt:"2026-12-12T10:00:00+09:00",companies:["ckd"]}});
+  const retained = render(later,{company:"ckd"});
+  assert.match(retained,/20261211001260/);
+  assert.match(retained,/종근당의 KIND 목록을 확인하지 못했습니다/);
+  assert.throws(() => parseKindCandidates({...baseline,refreshFailure:attempt,companySnapshots:{hold:{...companySnapshots.ckd,
+    stats:{company:"hold"}}}}),/invalid_filing_candidate_scope/);
+});
+
 test("DART candidates keep registered dividend and voting evidence scoped to the exact receipt and posting day", () => {
   const notice = {company:"ckd",dartReceipt:"20261211801260",publishedOn:"2026-12-11",title:"기타경영사항(자율공시)",category:"notice"};
   const vote = {...notice,dartReceipt:"20261211800885",title:"주주명부폐쇄기간또는기준일설정",category:"shareholders"};

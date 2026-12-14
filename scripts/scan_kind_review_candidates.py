@@ -108,6 +108,7 @@ def scan_company(company, first, last, request):
 
 
 def scan(first, last, companies, request=kind_page):
+    checked_at = datetime.now(KST).isoformat(timespec="microseconds")
     stats, rows, failures = [], [], []
     for company in companies:
         try:
@@ -118,7 +119,7 @@ def scan(first, last, companies, request=kind_page):
         stats.append({"company": company, "listed": total, "pageHashes": hashes})
         rows.extend(candidates)
     return {"schemaVersion": 1, "kind": SNAPSHOT_KIND, "start": first.isoformat(), "through": last.isoformat(),
-            "checkedAt": datetime.now(KST).isoformat(timespec="seconds"),
+            "checkedAt": checked_at,
             "stats": stats, "failures": failures, "candidates": sorted(
                 rows, key=lambda row: (row["publishedOn"], row["publishedAt"], row["kindReceipt"]), reverse=True)}
 
@@ -141,7 +142,7 @@ def main():
         parser.exit(1, f"KIND candidate output was not updated: {error}\n")
     print(f"{len(snapshot['candidates'])} KIND candidates for DART review; {len(snapshot['failures'])} company queries failed")
     if not saved:
-        print("The saved KIND candidate list was retained.")
+        print("The saved KIND list remains available, with successful company results from eligible refreshes.")
     for row in snapshot["candidates"]:
         print(row["publishedOn"], row["publishedAt"], COMPANIES[row["company"]][0], row["kindReceipt"], row["title"])
     for failure in snapshot["failures"]:

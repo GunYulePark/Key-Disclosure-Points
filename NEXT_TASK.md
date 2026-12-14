@@ -53,6 +53,8 @@ node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/paid-han
 
 `./scripts/resume-dev.ps1 -Action RefreshRecentFilings -Through 2026-12-13`로 세 회사의 DART·KIND 최신 목록을 확인한다. [최근 정정 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-13)에서 두 기관의 **공시 후보**를 열고 종근당 12월 11일 배당 안내와 의결권 설정을 각각 확인한다. 과거일 조회는 콘솔에서 확인할 수 있다. 그 조회의 목록을 별도 파일로 남기려면 아래처럼 저장할 주소를 지정한다.
 
+조회가 일부 실패하면 실패한 회사의 마지막 확인일과 새 조회 실패를 본다. 같은 기관에서 다른 회사의 목록을 확인했다면 그 회사의 새 접수가 표시된다. 세 회사 조회가 다시 성공한 뒤 **새로 고침**을 누르면 실패 표시가 사라진다.
+
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 scripts/scan_dart_review_candidates.py --through 2026-12-10 --output .local/candidate-history/dart-2026-12-10.json
 .\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py --through 2026-12-10 --output .local/candidate-history/kind-2026-12-10.json

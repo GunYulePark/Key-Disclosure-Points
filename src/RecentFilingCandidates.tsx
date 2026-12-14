@@ -11,8 +11,10 @@ type Company = FilingRevision["company"];
 type Source = "DART" | "KIND";
 type FilingCandidate = {company: Company; receipt: string; publishedOn: string; publishedAt?: string; title: string; category?: string};
 type CollectionRange = {start: string; through: string; checkedAt: string};
+type CheckedList = CollectionRange & {candidates: FilingCandidate[]};
 type FilingCandidates = CollectionRange & {source: Source; candidates: FilingCandidate[]; checkedCompanies: Company[];
   failures: Company[]; serviceNoticeCompanies: Company[];
+  companySnapshots: Partial<Record<Company,CheckedList>>;
   refreshFailure?: CollectionRange & {companies: Company[]; serviceNoticeCompanies: Company[]}};
 const sourceConfig = {DART:{kind:"dart-review-candidates", receipt:"dartReceipt"}, KIND:{kind:"kind-review-candidates", receipt:"kindReceipt"}};
 
@@ -32,26 +34,13 @@ function collectionRange(value: Record<string, unknown>): CollectionRange {
   return {start, through, checkedAt};
 }
 
-export function parseFilingCandidates(value: unknown, source: Source): FilingCandidates {
-  const config = sourceConfig[source];
-  if (!record(value) || value.schemaVersion !== 1 || value.kind !== config.kind ||
-    !Array.isArray(value.candidates) || !Array.isArray(value.stats) || !Array.isArray(value.failures)) {
-    throw new Error("invalid_filing_candidates");
-  }
-  const range = collectionRange(value);
-  const {start, through} = range;
-  const checkedCompanies = value.stats.map(row => row?.company);
-  const failures = value.failures.map(row => row?.company);
-  const serviceNoticeCompanies = source === "KIND" ? value.failures.filter(row => row?.error === "kind_service_notice").map(row => row.company) : [];
-  const statuses = [...checkedCompanies, ...failures];
-  if (!statuses.length || !statuses.every(company) || new Set(statuses).size !== statuses.length) {
-    throw new Error("invalid_filing_candidate_scope");
-  }
-  const candidates = value.candidates.map((row): FilingCandidate => {
-    const receipt = row?.[config.receipt];
-    const publishedAt = typeof row?.publishedAt === "string" ? row.publishedAt : undefined;
-    if (!record(row) || !company(row.company) || !checkedCompanies.includes(row.company) || !date(row.publishedOn) || row.publishedOn < start ||
-        row.publishedOn > through || typeof receipt !== "string" || !/^[0-9]{14}$/.test(receipt) ||
+function parseCandidateRows(rows: unknown[], source: Source, range: CollectionRange, companies: Company[]) {
+  const candidates = rows.map((row): FilingCandidate => {
+    if (!record(row)) throw new Error("invalid_filing_candidate_scope");
+    const receipt = row[sourceConfig[source].receipt];
+    const publishedAt = typeof row.publishedAt === "string" ? row.publishedAt : undefined;
+    if (!company(row.company) || !companies.includes(row.company) || !date(row.publishedOn) || row.publishedOn < range.start ||
+        row.publishedOn > range.through || typeof receipt !== "string" || !/^[0-9]{14}$/.test(receipt) ||
         receipt.slice(0, 8) !== row.publishedOn.replaceAll("-", "") ||
         (source === "KIND" ? !publishedAt || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(publishedAt) : row.publishedAt !== undefined) ||
         typeof row.title !== "string" || !row.title.trim() || row.title.length > 300 ||
@@ -59,16 +48,33 @@ export function parseFilingCandidates(value: unknown, source: Source): FilingCan
     return {company:row.company, receipt, publishedOn:row.publishedOn, publishedAt, title:row.title, category:row.category};
   });
   if (new Set(candidates.map(row => row.receipt)).size !== candidates.length) throw new Error("invalid_filing_candidate_scope");
+  return candidates;
+}
+
+export function parseFilingCandidates(value: unknown, source: Source): FilingCandidates {
+  if (!record(value) || value.schemaVersion !== 1 || value.kind !== sourceConfig[source].kind ||
+      !Array.isArray(value.candidates) || !Array.isArray(value.stats) || !Array.isArray(value.failures)) {
+    throw new Error("invalid_filing_candidates");
+  }
+  const range = collectionRange(value);
+  const checkedCompanies = value.stats.map(row => row?.company);
+  const failures = value.failures.map(row => row?.company);
+  const serviceNoticeCompanies = source === "KIND" ? value.failures.filter(row => row?.error === "kind_service_notice").map(row => row.company) : [];
+  const statuses = [...checkedCompanies, ...failures];
+  if (!statuses.length || !statuses.every(company) || new Set(statuses).size !== statuses.length) {
+    throw new Error("invalid_filing_candidate_scope");
+  }
+  const candidates = parseCandidateRows(value.candidates,source,range,checkedCompanies);
   let refreshFailure: FilingCandidates["refreshFailure"];
   if (value.refreshFailure !== undefined) {
     const attempt = value.refreshFailure;
-    if (failures.length || !record(attempt) || !Array.isArray(attempt.companies) || !attempt.companies.length ||
+    if (!record(attempt) || !Array.isArray(attempt.companies) || !attempt.companies.length ||
       !attempt.companies.every(company) || new Set(attempt.companies).size !== attempt.companies.length) {
       throw new Error("invalid_filing_refresh_failure");
     }
     const attemptedRange = collectionRange(attempt);
-    if (attemptedRange.checkedAt < range.checkedAt || attemptedRange.through < through ||
-      attemptedRange.through === through && attemptedRange.start > start) throw new Error("invalid_filing_refresh_failure_scope");
+    if (attemptedRange.checkedAt < range.checkedAt || attemptedRange.through < range.through ||
+        attemptedRange.through === range.through && attemptedRange.start > range.start) throw new Error("invalid_filing_refresh_failure_scope");
     const noticeCompanies = attempt.serviceNoticeCompanies ?? [];
     const failed = attempt.companies;
     if (!Array.isArray(noticeCompanies) || noticeCompanies.length && source !== "KIND" ||
@@ -76,42 +82,82 @@ export function parseFilingCandidates(value: unknown, source: Source): FilingCan
         new Set(noticeCompanies).size !== noticeCompanies.length) throw new Error("invalid_filing_service_notice_scope");
     refreshFailure = {...attemptedRange, companies:failed, serviceNoticeCompanies:noticeCompanies};
   }
-  return {...range, source, candidates, checkedCompanies, failures, serviceNoticeCompanies, refreshFailure};
+  const companySnapshots: FilingCandidates["companySnapshots"] = {};
+  if (value.companySnapshots !== undefined) {
+    if (!record(value.companySnapshots) || !refreshFailure) throw new Error("invalid_company_filing_snapshots");
+    const receiptOwners = new Map(candidates.map(row => [row.receipt,row.company]));
+    for (const [issuer, item] of Object.entries(value.companySnapshots)) {
+      if (!company(issuer) || !record(item) || !record(item.stats) || item.stats.company !== issuer || !Array.isArray(item.candidates)) {
+        throw new Error("invalid_company_filing_snapshot");
+      }
+      const coverage = collectionRange(item);
+      if (coverage.checkedAt < range.checkedAt || coverage.checkedAt > refreshFailure.checkedAt ||
+          coverage.through < range.through || coverage.through > refreshFailure.through) {
+        throw new Error("invalid_company_filing_snapshot_range");
+      }
+      const rows = parseCandidateRows(item.candidates,source,coverage,[issuer]);
+      for (const row of rows) {
+        if ((receiptOwners.get(row.receipt) ?? issuer) !== issuer) throw new Error("conflicting_filing_candidate_company");
+        receiptOwners.set(row.receipt,issuer);
+      }
+      companySnapshots[issuer] = {...coverage,candidates:rows};
+    }
+  }
+  return {...range, source, candidates, checkedCompanies, failures, serviceNoticeCompanies, refreshFailure, companySnapshots};
 }
 
 export function FilingCandidateList({list, location, revisions = []}: {
   list: FilingCandidates; location: RevisionReviewLocation; revisions?: readonly FilingRevision[];
 }) {
-  if (location.receipt || location.asOf && location.asOf < list.start) return null;
-  const inCompany = (issuer: Company) => !location.company || issuer === location.company;
-  const rows = list.candidates.filter(row => inCompany(row.company) &&
-    (!location.asOf || row.publishedOn <= location.asOf));
+  if (location.receipt) return null;
+  const issuers = location.company ? [location.company] : Object.keys(revisionCompanyNames) as Company[];
+  const inCompany = (issuer: Company) => issuers.includes(issuer);
+  const cutoff = location.asOf;
+  if (cutoff && cutoff < list.start && issuers.every(issuer => cutoff < (list.companySnapshots[issuer]?.start ?? list.start))) return null;
+  const checked = new Map<Company,CheckedList>();
+  for (const issuer of issuers) {
+    const latest = list.companySnapshots[issuer];
+    if (latest && (!cutoff || cutoff >= latest.start)) checked.set(issuer,latest);
+    else if (list.checkedCompanies.includes(issuer) && (!cutoff || cutoff >= list.start)) {
+      checked.set(issuer,{...list,candidates:list.candidates.filter(row => row.company === issuer)});
+    }
+  }
+  const firstRange = checked.values().next().value;
+  const mixedCoverage = firstRange && [...checked.values()].some(entry =>
+    entry.start !== firstRange.start || entry.through !== firstRange.through || entry.checkedAt !== firstRange.checkedAt);
+  const rows = [...checked.values()].flatMap(item => item.candidates.filter(row => !cutoff || row.publishedOn <= cutoff))
+    .sort((left,right) => right.publishedOn.localeCompare(left.publishedOn) || (right.publishedAt ?? "").localeCompare(left.publishedAt ?? "") ||
+      right.receipt.localeCompare(left.receipt));
   const refresh = list.refreshFailure && (!location.asOf || list.refreshFailure.through <= location.asOf)
     ? list.refreshFailure : undefined;
   const failedCompanies = (refresh?.companies ?? list.failures).filter(inCompany);
   const noticeCompanies = (refresh?.serviceNoticeCompanies ?? list.serviceNoticeCompanies).filter(inCompany);
-  const coveredThrough = location.asOf && location.asOf < list.through ? location.asOf : list.through;
-  const hasCoverage = list.checkedCompanies.some(inCompany);
-  const missingScope = (Object.keys(revisionCompanyNames) as Company[]).some(issuer =>
-    inCompany(issuer) && !list.checkedCompanies.includes(issuer) && !failedCompanies.includes(issuer));
-  const afterCoverage = Boolean(location.asOf && location.asOf > list.through);
+  const requestedThrough = cutoff ?? refresh?.through;
+  const missingScope = issuers.some(issuer => !checked.has(issuer) && !failedCompanies.includes(issuer));
+  const staleCompanies = requestedThrough ? [...checked].filter(([,entry]) => requestedThrough > entry.through).map(([issuer]) => issuer) : [];
+  const afterCoverage = staleCompanies.length > 0;
+  const showCount = rows.length > 0 || (checked.size > 0 && !failedCompanies.length && !missingScope && !afterCoverage);
   const verified = list.source === "KIND" ? revisions.flatMap(item => item.evidence.changes.flatMap(({table}) => {
     const original = matchingKindRevisionRow(table);
     return original?.dartReceipt === item.receipt ? [{item, original}] : [];
   })) : [];
+  const coverageText = ({start,through,checkedAt}: CollectionRange) => <>
+    <time dateTime={start}>{start}</time> ~ <time dateTime={cutoff && cutoff < through ? cutoff : through}>{cutoff && cutoff < through ? cutoff : through}</time>
+    {" · 확인한 목록 "}<time dateTime={checkedAt}>{checkedTime.format(new Date(checkedAt))}</time></>;
   return <details className="revision-filing-candidates">
-    <summary>{list.source}에서 찾은 공시 후보{hasCoverage ? ` (${rows.length})` : ""}
+    <summary>{list.source}에서 찾은 공시 후보{showCount ? ` (${rows.length})` : ""}
       {failedCompanies.length ? " · 조회 실패" : missingScope || afterCoverage ? " · 조회 범위 확인" : ""}</summary>
-    {hasCoverage && <p><time dateTime={list.start}>{list.start}</time> ~ <time dateTime={coveredThrough}>{coveredThrough}</time>
-      {" · 확인한 목록 "}<time dateTime={list.checkedAt}>{checkedTime.format(new Date(list.checkedAt))}</time></p>}
+    {firstRange && !mixedCoverage && <p>{coverageText(firstRange)}</p>}
+    {mixedCoverage && <ul aria-label="회사별 공시 목록 확인 범위">{[...checked].map(([issuer,entry]) =>
+      <li key={issuer}>{revisionCompanyNames[issuer]} · {coverageText(entry)}</li>)}</ul>}
     {failedCompanies.length > 0 && <p role="status">{failedCompanies.map(issuer => revisionCompanyNames[issuer]).join("·")}의 {list.source} 목록을 확인하지 못했습니다.
       {" 조회 기간 "}<time dateTime={refresh?.start ?? list.start}>{refresh?.start ?? list.start}</time> ~{" "}
       <time dateTime={refresh?.through ?? list.through}>{refresh?.through ?? list.through}</time>
       {" · 확인 시도 "}<time dateTime={refresh?.checkedAt ?? list.checkedAt}>{checkedTime.format(new Date(refresh?.checkedAt ?? list.checkedAt))}</time>
-      {refresh && hasCoverage ? ". 마지막으로 확인한 목록을 표시합니다." : "."}</p>}
+      {failedCompanies.some(issuer => checked.has(issuer)) ? ". 마지막으로 확인한 목록을 표시합니다." : "."}</p>}
     {noticeCompanies.length > 0 && <p>{noticeCompanies.map(issuer => revisionCompanyNames[issuer]).join("·")}의 조회가 거래소 서비스 안내 주소로 연결됐습니다.</p>}
     {missingScope && <p>선택한 회사 중 이 조회에서 확인하지 않은 회사가 있습니다.</p>}
-    {afterCoverage && <p>마지막으로 확인한 목록이 조회 기준일까지의 공시를 포함하지 않습니다.</p>}
+    {afterCoverage && <p>{staleCompanies.map(issuer => revisionCompanyNames[issuer]).join("·")}은(는) 선택한 범위 끝까지의 공시 목록이 미확인입니다.</p>}
     {rows.length > 0 ? <ul>{rows.map(row => {
       const match = verified.find(({item, original}) => original.kindReceipt === row.receipt &&
         item.company === row.company && item.publishedOn === row.publishedOn &&
@@ -128,7 +174,7 @@ export function FilingCandidateList({list, location, revisions = []}: {
       const kindUrl = match?.original.kindUrl ?? (kindOriginal ? evidence?.url : undefined);
       const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : kindUrl ??
         `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`;
-      const caseDate = location.asOf ?? coveredThrough;
+      const caseDate = cutoff ?? checked.get(row.company)!.through;
       const caseCutoff = caseDate <= publicEventCheckedThrough ? caseDate : publicEventCheckedThrough;
       const dividendCase = annual && publicCaseRoutes.get(row.receipt);
       const caseHref = dividendCase ? publicCaseReviewHref(dividendCase.route,caseCutoff,row.receipt) :

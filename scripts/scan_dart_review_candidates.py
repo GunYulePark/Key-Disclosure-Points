@@ -13,6 +13,7 @@ SNAPSHOT_KIND = "dart-review-candidates"
 
 def scan(first, last, companies, collect=collect_filings):
     start, through = first.isoformat(), last.isoformat()
+    checked_at = datetime.now(KST).isoformat(timespec="microseconds")
     stats, failures, candidates = [], [], []
     for company in companies:
         try:
@@ -28,7 +29,7 @@ def scan(first, last, companies, collect=collect_filings):
                 candidates.append({"company": company, "dartReceipt": row["receipt_no"], "publishedOn": row["received_date"],
                                    "title": row["title"], "category": label})
     return {"schemaVersion": 1, "kind": SNAPSHOT_KIND, "start": start, "through": through,
-            "checkedAt": datetime.now(KST).isoformat(timespec="seconds"), "stats": stats, "failures": failures,
+            "checkedAt": checked_at, "stats": stats, "failures": failures,
             "candidates": sorted(candidates, key=lambda row: row["dartReceipt"], reverse=True)}
 
 
@@ -50,7 +51,7 @@ def main():
         parser.exit(1, f"DART candidate output was not updated: {error}\n")
     print(f"{len(snapshot['candidates'])} DART candidates; {len(snapshot['failures'])} company queries failed")
     if not saved:
-        print("The saved DART candidate list was retained.")
+        print("The saved DART list remains available, with successful company results from eligible refreshes.")
     for row in snapshot["candidates"]:
         print(row["publishedOn"], COMPANIES[row["company"]][0], row["dartReceipt"], row["title"])
     for failure in snapshot["failures"]:
