@@ -11,10 +11,33 @@ test('a notice uses the publication date independently of the report period', ()
   const published = kyongboFundingScope(question,['kb'],[],'2026-08-28');
   assert.deepEqual(earlier.plans.map(plan => plan.receipt),[half]);
   assert.deepEqual(earlier.agencyFields,[]);
-  assert.deepEqual(earlier.unavailable,['agency_notice']);
+  assert.deepEqual(earlier.industryFields,['scope']);
+  assert.deepEqual(earlier.unavailable,['agency_notice','funding_scope']);
   assert.deepEqual(published.plans.map(plan => plan.periodEnd),['2026-06-30']);
   assert.deepEqual(published.agencyFields,['scope']);
   assert.deepEqual(published.unavailable,['funding_scope']);
+});
+
+test('the two official publications use their respective public posting dates', () => {
+  const question = '경보제약 국민성장펀드의 산업통상부 참고자료와 금융위 홈페이지 게시일';
+  const before = kyongboFundingScope(question,['kb'],[],'2026-08-26');
+  const industry = kyongboFundingScope(question,['kb'],[],'2026-08-27');
+  const both = kyongboFundingScope(question,['kb'],[],'2026-08-28');
+  assert.deepEqual(before.agencyFields,[]);
+  assert.deepEqual(before.industryFields,[]);
+  assert.deepEqual(before.unavailable,['agency_notice','industry_notice']);
+  const industryOnly = kyongboFundingScope('경보제약 국민성장펀드 산업통상부 참고자료의 공장 투자금액 406억원과 대출 신청액',
+    ['kb'],[],'2026-08-26');
+  assert.deepEqual(industryOnly.plans,[]);
+  assert.deepEqual(industryOnly.unavailable,['industry_notice']);
+  assert.deepEqual(industry.agencyFields,[]);
+  assert.deepEqual(industry.industryFields,['meeting']);
+  assert.deepEqual(industry.unavailable,['agency_notice']);
+  assert.deepEqual(both.agencyFields,['meeting']);
+  assert.deepEqual(both.industryFields,['meeting']);
+  const selected = kyongboFundingScope(question,['kb'],[half],'2026-08-28');
+  assert.deepEqual(selected.agencyFields,[]);
+  assert.deepEqual(selected.industryFields,[]);
 });
 
 test('an exact periodic receipt excludes announcement claims and later reports', () => {

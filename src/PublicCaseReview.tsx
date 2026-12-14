@@ -1,8 +1,8 @@
 import {useEffect, useId, useState} from "react";
-import {caseRecordFundingNotice, caseRecordLabel, caseRecordSources, caseReviewOutcomes, earlierPublicCaseRecords, publicCaseReviewChoices, publicCaseRecordReport,
+import {caseRecordFundingNotice,caseRecordFundingReference,caseRecordLabel,caseRecordSources,caseReviewOutcomes,earlierPublicCaseRecords,publicCaseReviewChoices,publicCaseRecordReport,
   publicCaseRecordScope, publicCaseReviewHref, readPublicCaseRecords, savePublicCaseRecord,
   type CaseReviewNote, type CaseReviewScope, type EventFiling} from "./public-case-record";
-import {kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
+import {kyongboFacilityFunding,kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import "./filing-revision-review.css";
 
 const koreanTime = new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"});
@@ -22,6 +22,7 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
   const includeMemo = Boolean(current?.memo && current.id === memoSelection);
   const report = scope && publicCaseRecordReport(filing,scope,includeMemo,current);
   const notice = caseRecordFundingNotice(filing,asOf);
+  const reference = caseRecordFundingReference(filing,asOf);
   const usageBasis = filing.rows.find(row => row.key === "useBasis");
 
   useEffect(() => {
@@ -88,9 +89,19 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
         <ul>{notice.proofs.map(proof => <li key={proof.url}>
           <a href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a><p>{proof.excerpt}</p>
         </li>)}</ul>
-        <a href={notice.pdf.url} target="_blank" rel="noreferrer">금융위원회 보도자료 PDF {notice.pdf.companyPage}쪽</a>
+        <div className="revision-filing-links">
+          <a href={notice.pdf.url} target="_blank" rel="noreferrer">금융위원회 보도자료 PDF {notice.pdf.companyPage}쪽</a>
+          <a href={`${kyongboFacilityFunding.agency.fscRepublication.pdfUrl}#page=${notice.pdf.companyPage}`} target="_blank" rel="noreferrer">
+            정책브리핑에 게시된 같은 PDF {notice.pdf.companyPage}쪽</a>
+        </div>
       </> : <p>조회 기준일까지 금융위 홈페이지 게시는 미확인입니다.</p>}
       <p>{kyongboFundingUnconfirmed}</p>
+    </details>}
+    {reference && <details className="revision-report-preview">
+      <summary>산업통상부 참고자료 · {reference.publishedOn}</summary>
+      <ul>{reference.proofs.map(proof => <li key={proof.url}>
+        <a href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a><p>{proof.excerpt}</p></li>)}</ul>
+      <a href={reference.pdf.url} target="_blank" rel="noreferrer">산업통상부 참고자료 PDF {reference.pdf.companyPage}쪽</a>
     </details>}
     <div className="revision-record">
       <label htmlFor={labelId}>검토 메모</label>

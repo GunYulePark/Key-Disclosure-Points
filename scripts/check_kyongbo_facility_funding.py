@@ -11,7 +11,7 @@ from pypdf import PdfReader
 
 from check_public_citation_targets import canonical, locator_state, source_blocks
 from check_rag_parsing import local_path
-from collector import ROOT, decode, fetch, write_json
+from collector import ROOT, CollectionError, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
 from disclosure_revision_review import parse_html, words
 from dividend_candidates import content_sources
@@ -31,6 +31,86 @@ def verify_row(proof, root, blocks):
     if canonical(proof["excerpt"]) not in canonical(words(node)) or locator_state(
             root, blocks, (location,), urlsplit(proof["url"]).fragment)["state"] != "matched":
         raise ValueError(f"facility_funding_original_unverified: {proof['label']}")
+
+
+def verify_notice_rows(root, proofs, paragraphs):
+    blocks = source_blocks(root)
+    if set(paragraphs) != {row['xpath'] for row in proofs.values()}:
+        raise ValueError('facility_funding_agency_paragraph_scope_invalid')
+    for location, digest in paragraphs.items():
+        node, = root.xpath(location)
+        if sha256(canonical(words(node)).encode('utf-8')).hexdigest() != digest:
+            raise ValueError('facility_funding_agency_paragraph_changed')
+    for proof in proofs.values():
+        verify_row(proof, root, blocks)
+
+
+def verify_republication(cache, name, edition, agency, refresh):
+    url = edition['url']
+    source = read_source(cache, name + '.html', url, urlsplit(url).hostname, refresh)
+    root = parse_html(source.read_bytes())
+    published, = root.xpath(edition['publicationXPath'])
+    if words(published).replace('.', '-') != edition['publishedOn']:
+        raise ValueError('facility_funding_republication_date_unverified')
+    if 'publisherXPath' in edition:
+        publisher, = root.xpath(edition['publisherXPath'])
+        if words(publisher) != '금융위원회' or edition['publishedOn'] != agency['publishedOn']:
+            raise ValueError('facility_funding_republication_publisher_unverified')
+    paragraphs = edition['paragraphs']
+    proofs = {field: {**proof, 'xpath': paragraphs['meeting' if field == 'meeting' else 'company']['xpath'],
+                      'url': url + '#' + urlsplit(proof['url']).fragment} for field, proof in agency['proofs'].items()}
+    verify_notice_rows(root, proofs, {row['xpath']: row['sha256'] for row in paragraphs.values()})
+
+
+def verify_notice_pdf(path, pdf):
+    if sha256(path.read_bytes()).hexdigest() != pdf['sha256']:
+        raise ValueError('facility_funding_pdf_changed')
+    pages = PdfReader(path).pages
+    company = ''.join(pages[pdf['companyPage']-1].extract_text().split())
+    if not all(term in company for term in ('경보제약', '200억원의대출', '406억원')):
+        raise ValueError('facility_funding_pdf_location_unverified')
+    if 'distributionPage' in pdf:
+        distribution = ''.join(pages[pdf['distributionPage']-1].extract_text().split())
+        if '2026.8.27.' not in distribution or '배포' not in distribution:
+            raise ValueError('facility_funding_pdf_distribution_unverified')
+
+
+def verify_agency(cache, agency, refresh):
+    reference = agency['industryReference']
+    verify_republication(cache, 'motir-172135', reference, agency, refresh)
+    industry_pdf = reference['pdf']
+    verify_notice_pdf(read_source(cache, 'motir-172135.pdf', industry_pdf['url'], 'www.motir.go.kr', refresh), industry_pdf)
+
+    republication = agency['fscRepublication']
+    url = agency['proofs']['request']['url'].split('#')[0]
+    direct = True
+    try:
+        original = read_source(cache, 'fsc-87609.html', url, 'www.fsc.go.kr', refresh)
+    except CollectionError as error:
+        if str(error) != 'official_source_unavailable':
+            raise
+        direct = False
+    if direct:
+        root = parse_html(original.read_bytes())
+        published, = root.xpath('/html/body/div/main/div/div[3]/div/div[1]/div[2]/span[1]')
+        if words(published) != agency['publishedOn'] or any(not row['url'].startswith(url + '#') for row in agency['proofs'].values()):
+            raise ValueError('facility_funding_agency_date_unverified')
+        verify_notice_rows(root, agency['proofs'], agency['htmlParagraphSha256'])
+    else:
+        verify_republication(cache, 'korea-156775847', republication, agency, refresh)
+
+    pdf = agency['pdf']
+    downloaded = None
+    if direct:
+        try:
+            downloaded = read_source(cache, 'fsc-87609.pdf', pdf['url'], 'www.fsc.go.kr', refresh)
+        except CollectionError as error:
+            if str(error) != 'official_source_unavailable':
+                raise
+    if downloaded is None:
+        downloaded = read_source(cache, 'korea-156775847.pdf', republication['pdfUrl'], 'www.korea.kr', refresh)
+    verify_notice_pdf(downloaded, pdf)
+    return 'fsc' if direct else 'korea'
 
 
 def verify_report_period(header, expected):
@@ -74,32 +154,7 @@ def main():
     spec = json.loads((ROOT / "src/kyongbo-facility-funding.json").read_text(encoding="utf-8"))
     if spec["schemaVersion"] != 1 or spec["company"] != "kb":
         raise ValueError("facility_funding_scope_invalid")
-    agency = spec["agency"]
-    url = agency["proofs"]["request"]["url"].split("#")[0]
-    raw = read_source(args.cache, "fsc-87609.html", url, "www.fsc.go.kr", args.refresh)
-    root = parse_html(raw.read_bytes())
-    published_label, = root.xpath('/html/body/div/main/div/div[3]/div/div[1]/div[2]/span[1]')
-    if words(published_label) != agency["publishedOn"] or any(not row["url"].startswith(url + "#") for row in agency["proofs"].values()):
-        raise ValueError("facility_funding_agency_date_unverified")
-    institution_blocks = source_blocks(root)
-    paragraph_hashes = agency["htmlParagraphSha256"]
-    if set(paragraph_hashes) != {row["xpath"] for row in agency["proofs"].values()}:
-        raise ValueError("facility_funding_agency_paragraph_scope_invalid")
-    for location, digest in paragraph_hashes.items():
-        node, = root.xpath(location)
-        if sha256(canonical(words(node)).encode("utf-8")).hexdigest() != digest:
-            raise ValueError("facility_funding_agency_paragraph_changed")
-    for row in agency["proofs"].values():
-        verify_row(row, root, institution_blocks)
-    pdf = agency["pdf"]
-    notice_pdf = read_source(args.cache, "fsc-87609.pdf", pdf["url"], "www.fsc.go.kr", args.refresh)
-    if sha256(notice_pdf.read_bytes()).hexdigest() != pdf["sha256"]:
-        raise ValueError("facility_funding_pdf_changed")
-    pages = PdfReader(notice_pdf).pages
-    content = lambda number: "".join(pages[number - 1].extract_text().split())
-    if not all(term in content(pdf["distributionPage"]) for term in ("2026.8.27.", "배포")) or not all(
-            term in content(pdf["companyPage"]) for term in ("경보제약", "200억원의대출", "406억원")):
-        raise ValueError("facility_funding_pdf_location_unverified")
+    finance_source = verify_agency(args.cache, spec['agency'], args.refresh)
     kind_listings = {}
     for plan in [*spec["decisions"], *spec["plans"]]:
         receipt, proof = plan["receipt"], plan["source"]
@@ -132,8 +187,8 @@ def main():
         if "periodEnd" in plan:
             verify_kind_plan(plan, filing, args.cache, kind_listings, args.refresh)
     if args.output:
-        write_json(args.output, spec)
-    print("Verified FSC notice and PDF, four DART investment passages, and two KIND mirrors with matching reporting periods")
+        write_json(args.output, {'spec': spec, 'financeSource': finance_source})
+    print(f"Verified finance notice ({finance_source}), industry reference and PDFs, four DART passages and two KIND mirrors")
 
 
 if __name__ == "__main__":

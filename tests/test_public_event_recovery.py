@@ -1,3 +1,4 @@
+import json
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,10 +10,34 @@ from urllib.parse import parse_qs, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from collector import CollectionError
+from check_kyongbo_facility_funding import verify_agency
 from prepare_public_event_evidence import build_snapshot
 
 
 class PublicEventRecoveryTest(unittest.TestCase):
+    def test_funding_republication_is_used_when_only_the_fsc_endpoint_is_unavailable(self):
+        root = Path(__file__).resolve().parents[1]
+        agency = json.loads((root / 'src/kyongbo-facility-funding.json').read_text(encoding='utf-8'))['agency']
+
+        def read(cache, name, url, host, refresh):
+            if host == 'www.fsc.go.kr':
+                raise CollectionError('official_source_unavailable')
+            return cache / name
+
+        with (TemporaryDirectory() as directory, patch('check_kyongbo_facility_funding.read_source', side_effect=read),
+              patch('check_kyongbo_facility_funding.verify_republication') as republished,
+              patch('check_kyongbo_facility_funding.verify_notice_pdf') as pdf):
+            cache = Path(directory)
+            self.assertEqual(verify_agency(cache,agency,False),'korea')
+            self.assertEqual([call.args[1] for call in republished.call_args_list],['motir-172135','korea-156775847'])
+            pdf.assert_any_call(cache / 'korea-156775847.pdf', agency['pdf'])
+
+        with (TemporaryDirectory() as directory, patch('check_kyongbo_facility_funding.read_source', side_effect=read),
+              patch('check_kyongbo_facility_funding.verify_republication', side_effect=[None,ValueError('changed_paragraph')]),
+              patch('check_kyongbo_facility_funding.verify_notice_pdf')):
+            with self.assertRaisesRegex(ValueError,'changed_paragraph'):
+                verify_agency(Path(directory),agency,False)
+
     def test_restore_can_resume_after_a_later_viewer_fails(self):
         receipts = ["20260326000001", "20260326000002"]
         sources = {}

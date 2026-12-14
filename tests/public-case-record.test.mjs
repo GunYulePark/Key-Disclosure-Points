@@ -143,7 +143,11 @@ test("the policy funding review distinguishes DART receipts from the dated agenc
   assert.notEqual(before.fingerprint,current.fingerprint);
   const old = publicCaseRecordReport(filing,before,false);
   assert.match(old,/금융위 홈페이지 게시는 미확인/u);
-  assert.doesNotMatch(old,/406억원|www\.fsc\.go\.kr/u);
+  assert.match(old,/산업통상부 참고자료/u);
+  assert.match(old,/406억원/u);
+  assert.doesNotMatch(old,/www\.fsc\.go\.kr/u);
+  const priorIndustryPublication = publicCaseRecordReport(filing,await publicCaseRecordScope(filing,"2026-08-26"),false);
+  assert.doesNotMatch(priorIndustryPublication,/406억원|www\.motir\.go\.kr|www\.fsc\.go\.kr/u);
   const report = publicCaseRecordReport(filing,current,false);
   assert.match(report,/960억원/u);
   assert.match(report,new RegExp(`viewer\\.do\\?rcpNo=${halfYear}`,"u"));

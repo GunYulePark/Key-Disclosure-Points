@@ -11,17 +11,22 @@ import coverageGazette from '../src/kyongbo-coverage-gazette.json' with {type:'j
 import {krxEnglishDocument} from '../src/krx-english-query.mjs';
 import {englishAgmEditions} from '../src/kind-english-agm.mjs';
 import {kyongboGazetteRule} from '../src/kyongbo-court-query.mjs';
+import {kyongboFundingAgency} from '../src/kyongbo-facility-query.mjs';
 
 const root = new URL('../', import.meta.url);
 const kinds = ['dividend', 'treasury', 'revision', 'event'];
 const receiptNumber = /^\d{14}$/;
-const agencyDocument = /^(?:(?:fsc|moj|hira|kha|kpa|nhis):\d+|krx:\d+:\d+)$/;
+const agencyDocument = /^(?:(?:fsc|moj|hira|kha|kpa|nhis|motir|korea):\d+|krx:\d+:\d+)$/;
 const englishRulePages = new Map(Object.keys(englishRules.sections).map(field => {
   const {document,url} = krxEnglishDocument(field);
   return [url,document.documentId];
 }));
 const englishAgmRows = new Map(Object.values(englishAgmEditions).flatMap(edition =>
   [edition.meetingSource,edition.agendaSource].map(source => [source.url,edition.englishReceipt])));
+const fundingNoticeRows = new Map(['fsc','motir','korea'].flatMap(edition => {
+  const {documentId,publishedOn,proofs} = kyongboFundingAgency(edition);
+  return Object.values(proofs).map(row => [row.url,{documentId,publishedOn}]);
+}));
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const digest = /^[a-f0-9]{64}$/;
 
@@ -100,6 +105,7 @@ function officialRowReceipt(url) {
 }
 
 function officialRowIdentity(url) {
+  if (fundingNoticeRows.has(url)) return fundingNoticeRows.get(url).documentId;
   try {
     const source = new URL(url);
     if (source.href === coverageGazette.attachment.url) return coverageGazette.attachment.documentId;
@@ -264,6 +270,9 @@ function answerCase(engine, {question, asOf, answer}) {
   });
   const allLinks = [...details.flatMap(sources), ...(decision?.ruleSources ?? [])];
   const violations = allLinks.flatMap(source => {
+    const fundingNotice = fundingNoticeRows.get(source.url);
+    if (fundingNotice) return (answer.forbiddenReceipts ?? []).includes(fundingNotice.documentId) || asOf && fundingNotice.publishedOn > asOf
+      ? [fundingNotice.documentId] : [];
     const gazette = source.url === coverageGazette.attachment.url ? coverageGazette.attachment :
       source.url === kyongboGazetteRule.source.url ? {...coverageGazette.article,publishedOn:coverageGazette.publishedOn} : undefined;
     if (gazette) return (answer.forbiddenReceipts ?? []).includes(gazette.documentId) || asOf && gazette.publishedOn > asOf

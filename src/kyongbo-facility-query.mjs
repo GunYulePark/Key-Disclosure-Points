@@ -18,9 +18,26 @@ export function kyongboFundingMirrorReceipt(receipt) {
 
 export const kyongboFundingNoticeId = 'fsc:87609';
 const fscFundingNotice = /금융위(?:원회)?.{0,20}(?:정책\s*자금|대출|자금\s*지원)/u;
+const industryNotice = /산업통상(?:자원)?부|산업부/u;
+
+export function kyongboFundingAgency(edition) {
+  const {agency} = funding;
+  if (edition === 'fsc') return {documentId:kyongboFundingNoticeId,publishedOn:agency.publishedOn,
+    publisher:'금융위원회',authority:'FSC',proofs:agency.proofs,paragraphs:agency.htmlParagraphSha256};
+  const industry = edition === 'motir';
+  const version = industry ? agency.industryReference : agency.fscRepublication;
+  const label = industry ? '산업통상부 참고자료' : '금융위 정책브리핑 전재본';
+  const proofs = Object.fromEntries(Object.entries(agency.proofs).map(([field,proof]) => [field,{
+    ...proof,label:proof.label.replace('금융위',label),url:version.url + new URL(proof.url).hash,
+    xpath:version.paragraphs[field === 'meeting' ? 'meeting' : 'company'].xpath,
+  }]));
+  return {documentId:version.documentId,publishedOn:version.publishedOn,publisher:industry ? '산업통상부' : '금융위원회',
+    authority:industry ? 'MOTIR' : 'FSC',proofs,paragraphs:Object.fromEntries(Object.values(version.paragraphs).map(row => [row.xpath,row.sha256]))};
+}
 
 export function asksForKyongboFacilityFunding(text) {
-  return (/국민\s*성장\s*펀드|첨단\s*전략\s*산업\s*기금|406\s*억/u.test(text) || fscFundingNotice.test(text)) &&
+  return (/국민\s*성장\s*펀드|첨단\s*전략\s*산업\s*기금|406\s*억/u.test(text) || fscFundingNotice.test(text) ||
+      industryNotice.test(text) && /대출|정책\s*자금|자금\s*지원/u.test(text)) &&
     /경보제약|adc|시설.{0,6}투자|공장|설비|406\s*억/iu.test(text);
 }
 
@@ -34,7 +51,7 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
     (companies.length === 1 || /자회사|종속회사/u.test(text));
   const receiptMatches = !companies.length && receipts.some(receipt => byReceipt.has(receipt));
   if (!companyMatches && !receiptMatches) {
-    return {companyMatches:false,plans:[],missingReceipts:[],agencyFields:[],unavailable:['company_scope']};
+    return {companyMatches:false,plans:[],missingReceipts:[],agencyFields:[],industryFields:[],unavailable:['company_scope']};
   }
 
   const {periodEnds,invalidReportTitlePeriod} = disclosureQueryScope(text);
@@ -46,8 +63,11 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
     (!periodEnds.length || row.periodEnd && periodEnds.includes(row.periodEnd)) &&
     (!report || row.title === report) && (!decisionOnly || !row.periodEnd));
   const firstDecision = decisionOnly && /최초/u.test(text);
-  const planRequested = Boolean(receipts.length || report || periodEnds.length ||
-    /(?:공장|시설)\s*투자|투자\s*(?:금액|계획)|960\s*억|준공|완공|투자.{0,10}집행/u.test(text));
+  const namedIndustry = industryNotice.test(text);
+  const namedFinance = /금융위/u.test(text);
+  const companyOriginal = /DART|KIND|회사\s*공시|공시한\s*(?:투자|공장|시설)|960\s*억|준공|완공|투자.{0,10}집행/iu.test(text);
+  const planRequested = Boolean(receipts.length || report || periodEnds.length || companyOriginal ||
+    !namedIndustry && !namedFinance && /(?:공장|시설)\s*투자|투자\s*(?:금액|계획)/u.test(text));
   const plans = !planRequested ? [] : receipts.length ? choices : firstDecision ? choices.slice(0,1) : choices.slice(-1);
   const missingReceipts = receipts.filter(receipt => !plans.some(row => row.receipt === receipt));
 
@@ -58,21 +78,28 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
   const wantsDate = /심의\s*일|배포\s*일|게시\s*일|발표\s*일|언제.{0,12}공개|공개.{0,20}시점/u.test(text);
   const wantsLoanRequest = /대출\s*신청/u.test(text);
   const wantsApproval = /지원\s*승인|자금.{0,8}승인/u.test(text);
-  const agencyRequested = !receipts.length && !invalidReportTitlePeriod && (!planRequested || wantsScope || wantsDate || asksLoan || fscFundingNotice.test(text));
   const agencyPublished = asOf >= funding.agency.publishedOn;
-  const agencyFields = !agencyRequested || !agencyPublished ? [] : [
+  const industryPublished = asOf >= funding.agency.industryReference.publishedOn;
+  const industryRequested = namedIndustry || !namedFinance && !agencyPublished && industryPublished;
+  const financeRequested = !namedIndustry || namedFinance;
+  const agencyRequested = !receipts.length && !invalidReportTitlePeriod &&
+    (!planRequested || wantsScope || wantsDate || asksLoan || fscFundingNotice.test(text) || industryRequested);
+  const fields = [
     ...(wantsDate ? ['meeting'] : []),
     ...(wantsScope ? ['scope'] : []),
     ...(!wantsDate && (asksLoan || !wantsScope) || wantsApproval ? ['approval'] : []),
     ...(!wantsDate && (asksLoan || !wantsScope) || wantsLoanRequest ? ['request'] : []),
   ];
+  const agencyFields = agencyRequested && financeRequested && agencyPublished ? fields : [];
+  const industryFields = agencyRequested && industryRequested && industryPublished ? fields : [];
   const unavailable = [
     ...(planRequested && !plans.length ? ['company_plan'] : []),
     ...(missingReceipts.length ? ['requested_original_missing'] : []),
-    ...(agencyRequested && !agencyPublished ? ['agency_notice'] : []),
-    ...(agencyFields.includes('scope') && plans.length ? ['funding_scope'] : []),
+    ...(agencyRequested && financeRequested && !agencyPublished ? ['agency_notice'] : []),
+    ...(agencyRequested && industryRequested && !industryPublished ? ['industry_notice'] : []),
+    ...((agencyFields.includes('scope') || industryFields.includes('scope')) && plans.length ? ['funding_scope'] : []),
     ...(actualFacility ? ['facility_execution'] : []),
     ...(actualLoan ? ['loan_execution'] : []),
   ];
-  return {companyMatches:true,plans,missingReceipts,agencyFields,unavailable};
+  return {companyMatches:true,plans,missingReceipts,agencyFields,industryFields,unavailable};
 }

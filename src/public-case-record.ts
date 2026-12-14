@@ -1,7 +1,7 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventAlternateReceipt, publicEventKindReceipt, publicEventRowForReceipt, resolvePublicEventReceipts} from "./public-event-query.mjs";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
-import {kyongboFacilityPlanFilings, kyongboFundingNoticeEvidence, kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
+import {kyongboFacilityFunding,kyongboFacilityPlanFilings,kyongboFundingIndustryEvidence,kyongboFundingNoticeEvidence,kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import {kyongboFundingMirrorReceipt} from "./kyongbo-facility-query.mjs";
 import {annualDividendReviewEdition,annualDividendReviewMirror} from "./dividend-review";
 import manifest from "./public-disclosure-events.json";
@@ -151,6 +151,10 @@ export function caseRecordFundingNotice(filing: EventFiling, asOf: string) {
   if (filing.topic === "kyongbo_facility_plan") return kyongboFundingNoticeEvidence(asOf);
 }
 
+export function caseRecordFundingReference(filing: EventFiling, asOf: string) {
+  if (filing.topic === "kyongbo_facility_plan") return kyongboFundingIndustryEvidence(asOf);
+}
+
 function evidenceIdentity(original: Original) {
   return [original.url,original.xpath,original.navigationXPath ?? "",original.sha256,original.excerpt];
 }
@@ -158,11 +162,12 @@ function evidenceIdentity(original: Original) {
 export async function publicCaseRecordScope(filing: EventFiling, asOf: string): Promise<CaseReviewScope> {
   if (!publicCaseRecordFilings([filing.receipt],asOf).includes(filing)) throw new Error("invalid_public_case_scope");
   const notice = caseRecordFundingNotice(filing,asOf);
+  const reference = !notice && caseRecordFundingReference(filing,asOf);
   const identity = JSON.stringify([filing.issuer,filing.subject,filing.receipt,filing.publishedOn,filing.periodEnd ?? null,
     // The table heading describes the same pinned original represented by the existing usage rows.
     filing.rows.filter(row => row.key !== "useBasis").map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
     ...("selectedAuthority" in filing ? [[filing.selectedAuthority,filing.missingOriginals]] : []),
-    ...(notice ? [notice] : [])]);
+    ...(notice ? [notice] : reference ? [reference] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
   const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
   return {receipt:filing.receipt,asOf,fingerprint};
@@ -267,8 +272,18 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
           `  - 위치 · \`${proof.xpath}\``, `  - 정규화한 원문 문단 SHA-256 · ${proof.paragraphSha256}`);
       }
       lines.push(`- [금융위원회 보도자료 PDF ${notice.pdf.companyPage}쪽](<${notice.pdf.url}>)`,
-        `  - PDF SHA-256 · ${notice.pdf.sha256}`);
+        `  - PDF SHA-256 · ${notice.pdf.sha256}`,
+        `- [정책브리핑에 게시된 같은 PDF ${notice.pdf.companyPage}쪽](<${kyongboFacilityFunding.agency.fscRepublication.pdfUrl}#page=${notice.pdf.companyPage}>)`);
     } else lines.push("- 조회 기준일까지 금융위 홈페이지 게시는 미확인입니다.");
+    const reference = caseRecordFundingReference(filing,scope.asOf);
+    if (reference) {
+      lines.push("", "## 산업통상부 참고자료", "", `- 공개일 · ${reference.publishedOn}`);
+      for (const proof of reference.proofs) {
+        lines.push(`- [${inline(proof.label)}](<${proof.url}>)`, `  - 발췌 · ${inline(proof.excerpt)}`,
+          `  - 위치 · \`${proof.xpath}\``, `  - 정규화한 원문 문단 SHA-256 · ${proof.paragraphSha256}`);
+      }
+      lines.push(`- [산업통상부 참고자료 PDF ${reference.pdf.companyPage}쪽](<${reference.pdf.url}>)`, `  - PDF SHA-256 · ${reference.pdf.sha256}`);
+    }
     lines.push(`- ${kyongboFundingUnconfirmed}`);
   }
   if (includeMemo && current?.memo) {

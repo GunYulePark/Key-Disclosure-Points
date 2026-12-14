@@ -12,6 +12,7 @@ import {publicEventRow} from "./public-event-sources";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import {kyongboInstitutionNotices, kyongboPermitCountEvidence, kyongboServiceEvidence} from "./kyongbo-suspension-status";
 import {kyongboFacilityFunding} from "./kyongbo-facility-funding";
+import {kyongboFundingAgency} from "./kyongbo-facility-query.mjs";
 import type {ChatCompany} from "./disclosure-library";
 
 export type ChangeEvidence = { label: string; location: string; excerpt: string; url: string;
@@ -169,12 +170,17 @@ const healthCoverageComparison: FilingComparison = {
 };
 
 const fundingAgency = kyongboFacilityFunding.agency;
+const industryFunding = kyongboFundingAgency("motir");
+const financeReprint = kyongboFundingAgency("korea");
 const fundingAgencyRow = (key: keyof typeof fundingAgency.proofs, location: string) =>
-  ({...fundingAgency.proofs[key],location:`${fundingAgency.publishedOn} 게시 · ${location}`});
+  ({...fundingAgency.proofs[key],location:`${fundingAgency.publishedOn} 게시 · ${location}`,alternative:financeReprint.proofs[key]});
 const facilityFundingTimeline: ChangeNotice[] = [
   ...kyongboFacilityFunding.plans.map(plan => ({date:plan.publishedOn,title:`경보제약 ${plan.title}`,
     detail:`${plan.periodEnd} 기준 생산설비 항목에서 960억원 투자를 계획한다고 기재했다.`,
     evidence:[{...plan.source,receipt:plan.receipt,location:`접수 ${plan.receipt} · 3. 원재료 및 생산설비`}]})),
+  {date:industryFunding.publishedOn,title:"산업통상부의 국민성장펀드 참고자료",
+    detail:"8월 27일 참고자료에 경보제약의 자금지원 승인, 대출 신청금액 200억원과 전체 공장 투자금액 406억원이 기재됐다.",
+    evidence:[industryFunding.proofs.scope,industryFunding.proofs.request].map(source => ({...source,location:source.xpath}))},
   {date:fundingAgency.publishedOn,title:"금융위원회의 정책자금 승인 발표",
     detail:"8월 27일 기금운용심의회의 경보제약 자금지원 승인을 8월 28일 홈페이지에 게시했다. 대출 신청금액 200억원, 전체 공장 투자금액 406억원으로 기재했다.",
     evidence:[fundingAgencyRow("meeting","1. 승인 개요"),fundingAgencyRow("approval","6. 경보제약 자금지원"),

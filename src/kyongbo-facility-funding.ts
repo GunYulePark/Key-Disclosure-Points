@@ -1,5 +1,5 @@
 import funding from "./kyongbo-facility-funding.json";
-import {kyongboFundingFilings, kyongboFundingScope} from "./kyongbo-facility-query.mjs";
+import {kyongboFundingAgency,kyongboFundingFilings,kyongboFundingScope} from "./kyongbo-facility-query.mjs";
 import type {ChatDetail} from "./disclosure-library";
 
 export const kyongboFacilityFunding = funding;
@@ -24,6 +24,14 @@ export function kyongboFundingNoticeEvidence(asOf:string) {
 
 export const kyongboFundingUnconfirmed = "두 투자금액의 포함 범위, 실제 대출 실행과 투자 집행·준공은 미확인입니다.";
 
+export function kyongboFundingIndustryEvidence(asOf:string) {
+  const source = kyongboFundingAgency("motir");
+  if (asOf < source.publishedOn) return;
+  const {pdf} = funding.agency.industryReference;
+  return {publishedOn:source.publishedOn,proofs:Object.values(source.proofs).map(proof => ({...proof,paragraphSha256:source.paragraphs[proof.xpath]})),
+    pdf:{...pdf,url:`${pdf.url}#page=${pdf.companyPage}`}};
+}
+
 export function kyongboFundingForRevision(receipt:string, asOf?:string) {
   if (receipt !== "20260202800827" && receipt !== "20260202800837") return [];
   return [
@@ -40,18 +48,28 @@ export function kyongboFundingForRevision(receipt:string, asOf?:string) {
 }
 
 export function kyongboFacilityFundingDetails(text:string, companies:string[], receipts:string[], asOf:string): ChatDetail[] {
-  const {companyMatches,plans,missingReceipts,agencyFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
+  const {companyMatches,plans,missingReceipts,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
   if (!companyMatches) return [{label:"제출회사",text:"해당 제출회사의 정책자금 근거는 미확인입니다."}];
   const {agency} = funding;
+  const financeReprint = kyongboFundingAgency("korea");
+  const industry = kyongboFundingAgency("motir");
   const agencyDetails: Record<keyof typeof agency.proofs,ChatDetail> = {
     meeting:{label:"심의일과 게시일",text:`기금운용심의회는 ${agency.decidedOn} 개최됐습니다. 금융위 홈페이지 게시일은 ${agency.publishedOn}입니다.`,source:agency.proofs.meeting},
     scope:{label:"금융위 보도자료의 전체 공장 투자금액 표기",text:"406억원",source:agency.proofs.scope},
     approval:{label:"기금 자금지원",text:"기금운용심의회가 경보제약 자금지원을 승인했습니다.",source:agency.proofs.approval},
     request:{label:"대출 신청금액",text:"첨단전략산업기금에 200억원 대출을 신청했다고 금융위가 기재했습니다.",source:agency.proofs.request},
   };
+  const industryDetails: Record<keyof typeof agency.proofs,ChatDetail> = {
+    meeting:{label:"산업통상부 참고자료 게시일",text:`산업통상부 게시일은 ${industry.publishedOn}입니다. 기금운용심의회 개최일은 ${agency.decidedOn}입니다.`,source:industry.proofs.meeting},
+    scope:{label:"산업통상부 참고자료의 전체 공장 투자금액 표기",text:"406억원",source:industry.proofs.scope},
+    approval:{label:"산업통상부 참고자료의 자금지원",text:"기금운용심의회가 경보제약 자금지원을 승인했다고 게재했습니다.",source:industry.proofs.approval},
+    request:{label:"산업통상부 참고자료의 대출 신청금액",text:"첨단전략산업기금에 200억원 대출을 신청했다고 게재했습니다.",source:industry.proofs.request},
+  };
   return [
-    ...agencyFields.map(field => agencyDetails[field]),
+    ...industryFields.map(field => industryDetails[field]),
+    ...agencyFields.map(field => ({...agencyDetails[field],alternative:financeReprint.proofs[field]})),
     ...(unavailable.includes("agency_notice") ? [{label:"금융위원회 보도자료",text:"조회 기준일까지 금융위 홈페이지 게시는 미확인입니다."}] : []),
+    ...(unavailable.includes("industry_notice") ? [{label:"산업통상부 참고자료",text:"조회 기준일까지 산업통상부 게시는 미확인입니다."}] : []),
     ...plans.map(row => ({label:`${row.authority} 경보제약 ${row.title}의 투자계획`,
       text:`${row.amount} 투자계획 · ${row.periodEnd ? `${row.periodEnd} 기준 · ` : ""}${row.publishedOn} 공개 · 접수 ${row.receipt}`,source:row.source})),
     ...(unavailable.includes("company_plan") ? [{label:"회사 공시의 투자계획",text:"요청한 보고기간의 투자계획 원문은 미확인입니다."}] : []),

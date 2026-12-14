@@ -14,6 +14,33 @@
       "distributionPage": 1,
       "companyPage": 12
     },
+    "fscRepublication": {
+      "documentId": "korea:156775847",
+      "url": "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156775847",
+      "publishedOn": "2026-08-28",
+      "publicationXPath": "/html/body/main/section[2]/div[1]/div[1]/div[1]/span[1]",
+      "publisherXPath": "/html/body/main/section[2]/div[1]/div[1]/div[1]/span[2]",
+      "paragraphs": {
+        "meeting": {"xpath": "/html/body/main/section[2]/div[1]/div[2]/div/p[6]", "sha256": "1f3eb871cf10ef3ba31bdd62ff5e9f41ded539a298033593ea4fe3c34a649fb7"},
+        "company": {"xpath": "/html/body/main/section[2]/div[1]/div[2]/div/p[153]", "sha256": "dc6d3dda562c272b6868b8f9e9bc5a85bf7843b0011a1e7aa7fb77a2d2e1dc6b"}
+      },
+      "pdfUrl": "https://www.korea.kr/common/download.do?fileId=198532077&tblKey=GMN"
+    },
+    "industryReference": {
+      "documentId": "motir:172135",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172135/view",
+      "publishedOn": "2026-08-27",
+      "publicationXPath": "/html/body/div[2]/section/section/article/div[1]/div[2]/ul/li[4]/span",
+      "paragraphs": {
+        "meeting": {"xpath": "/html/body/div[2]/section/section/article/div[1]/div[3]/p[6]", "sha256": "6b04019b27f476f88378617dfbea6d6a038bfe492b80a6d61dcdd6a542fd506d"},
+        "company": {"xpath": "/html/body/div[2]/section/section/article/div[1]/div[3]/p[138]", "sha256": "dc6d3dda562c272b6868b8f9e9bc5a85bf7843b0011a1e7aa7fb77a2d2e1dc6b"}
+      },
+      "pdf": {
+        "url": "https://www.motir.go.kr/attach/down/095a2dda9c864e1d90d751f7668a1117/fc65da34355d98d8c4b0389b30a69b57/9a9db098b587ee18b321c826f3707a49",
+        "sha256": "8a0db59f82cb572effbe5bf8f88cc885322770c09742542b042b8b1e80454109",
+        "companyPage": 12
+      }
+    },
     "proofs": {
       "request": {
         "label": "금융위 · 경보제약 대출 신청",

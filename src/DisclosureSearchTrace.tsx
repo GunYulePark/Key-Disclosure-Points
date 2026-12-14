@@ -3,7 +3,7 @@ import {dividendRowUrl} from "./dividend-review";
 import {EvidenceToggle} from "./EvidencePreview";
 import {revisionUnconfirmedLabels} from "./revision-query-base.mjs";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
-import funding from "./kyongbo-facility-funding.json";
+import {kyongboFundingAgency,kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
 import treasuryGuide from "./treasury-procedure-sources.json";
 import electronicGuide from "./electronic-agm-guide.json";
 import englishRules from "./krx-english-rules.json";
@@ -11,14 +11,13 @@ import dividendMirrors from "./dividend-kind-rows.json";
 import coverageGazette from "./kyongbo-coverage-gazette.json";
 import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs";
 import {englishAgmEditions} from "./kind-english-agm.mjs";
-import {kyongboFundingNoticeId} from "./kyongbo-facility-query.mjs";
 import {kyongboCoverageAttachments,kyongboGazetteProduct,kyongboGazetteRule,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import "./dividend-search.css";
 
 type SourcePosition = {xpath?:string;page?:number;question?:number;section?:string;sheet?:string;range?:string};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
-  authority?: "DART" | "KIND" | "KRX" | "FSC" | "MOJ" | "HIRA" | "KHA" | "KPA" | "NHIS"; publishedAt?: string; normalizedParagraphSha256?: string;
+  authority?: "DART" | "KIND" | "KRX" | "FSC" | "MOTIR" | "MOJ" | "HIRA" | "KHA" | "KPA" | "NHIS"; publishedAt?: string; normalizedParagraphSha256?: string;
   sha256?:string; passageSha256?:string;
   locations: SourcePosition[];
   verifiedRows: Record<string, {xpath: string; anchor: string}> | (SourcePosition & {field:string;url:string;label?:string})[];
@@ -66,6 +65,7 @@ const policyMissingLabel: Record<string,string> = {
   company_scope:"지정 제출회사의 정책자금 원문",
   company_plan:"요청한 보고기간의 회사 투자계획",
   agency_notice:"조회 기준일까지 금융위 홈페이지 게시",
+  industry_notice:"조회 기준일까지 산업통상부 참고자료 게시",
   funding_scope:"공시와 보도자료의 투자금액 범위",
   facility_execution:"실제 투자 집행과 준공",
   loan_execution:"대출 실행액·약정금리·실행일",
@@ -198,16 +198,15 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   try {
     const url = new URL(passage.url);
     if (url.hash || url.username || url.password) return false;
-    if (passage.authority === "FSC") {
-      const {agency} = funding;
-      const digests: Record<string,string> = agency.htmlParagraphSha256;
+    if (passage.authority === "FSC" || passage.authority === "MOTIR") {
+      const agency = kyongboFundingAgency(passage.authority === "MOTIR" ? "motir" : passage.documentId === kyongboFundingNoticeId ? "fsc" : "korea");
       const proofs: Record<string,{label:string;url:string;xpath:string;excerpt:string}> = agency.proofs;
-      return kind === "event" && passage.documentId === kyongboFundingNoticeId && passage.receipt === undefined &&
+      return kind === "event" && passage.documentId === agency.documentId && passage.receipt === undefined &&
         passage.publishedOn === agency.publishedOn && passage.publishedOn <= asOf &&
         passage.url === agency.proofs.request.url.split("#")[0] && Array.isArray(passage.verifiedRows) &&
         passage.verifiedRows.length > 0 && passage.locations.length === 1 && passage.verifiedRows.every(row =>
           Object.hasOwn(proofs,row.field) && proofs[row.field].url === row.url && proofs[row.field].label === row.label &&
-          proofs[row.field].xpath === row.xpath && passage.normalizedParagraphSha256 === digests[proofs[row.field].xpath]) &&
+          proofs[row.field].xpath === row.xpath && passage.normalizedParagraphSha256 === agency.paragraphs[proofs[row.field].xpath]) &&
         passage.text === passage.verifiedRows.map(row => proofs[row.field].excerpt).join("\n");
     }
     if (passage.authority === "HIRA" || passage.authority === "KHA" || passage.authority === "KPA") {
@@ -349,7 +348,9 @@ export default function DisclosureSearchTrace({question, asOf, issuer, kind = "d
               const attachment = shown.documentId === coverageGazette.attachment.documentId ? coverageGazette.attachment :
                 kyongboCoverageAttachments.find(item => item.documentId === shown.documentId);
               const agency = authority === "NHIS" ? "보건복지부 고시 제2025-150호" : authority === "KRX" ? "한국거래소 개정 통보" :
-                authority === "MOJ" ? location?.section ? "법무부 전자주총 가이드" : "법무부 길라잡이" : authority === "FSC" ? "금융위원회 보도자료" :
+                authority === "MOJ" ? location?.section ? "법무부 전자주총 가이드" : "법무부 길라잡이" :
+                authority === "FSC" ? shown.documentId === kyongboFundingNoticeId ? "금융위원회 보도자료" : "금융위 보도자료 · 정책브리핑" :
+                authority === "MOTIR" ? "산업통상부 참고자료" :
                 attachment ? "대한병원협회 첨부" : kyongboInstitutionNotices.find(row => row.documentId === shown.documentId)?.publisher;
               return <tr key={passage.id}>
               <th scope="row">{passage.rank}{passage.selected && <small>선택 문맥</small>}</th>

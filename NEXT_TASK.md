@@ -18,6 +18,15 @@
 
 ## 로컬 재현 순서
 
+### 경보제약 정책자금의 기관별 게시일과 원문 복원
+
+[8월 27일 반기 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-27&receipt=20260814003323)에서 산업통상부의 406억원·200억원 문단과 회사의 960억원 원문을 연다. 금융위 홈페이지 게시는 그날 조회에서 미확인이다. [8월 28일 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-28&receipt=20260814003323)에는 금융위 보도자료와 정책브리핑에 게시된 같은 PDF가 표시된다. 실제 대출 실행·공장 준공을 확인할 후속 원문이 확보되면 갱신한다.
+
+```powershell
+.\scripts\resume-dev.ps1 -Action RestorePublicReview
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-14/funding-fallback/frozen-search.json 4188
+```
+
 ### 종근당 배당안내와 의결권 접수별 검토
 
 [최근 공시 후보](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-14)의 DART·KIND 목록에서 12월 11일 두 공시를 각각 연다. [KIND 배당 안내](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-dividend?asOf=2026-12-12&receipt=20261211001260)에서 확인일과 향후 공시 계획의 원문을 연다. [KIND 의결권 기준일](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-dividend?asOf=2026-12-12&receipt=20261211000885)에서는 12월 31일 기준일과 설정 사유를 대조한다. 배당의 확정일과 금액은 후속 공식 공시를 확보할 때 검토한다.
