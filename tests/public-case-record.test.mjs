@@ -6,7 +6,7 @@ const {outputFiles} = await build({
   stdin:{contents:'export * from "./src/public-case-record"; export * from "./src/public-event-sources"; export * from "./src/public-case-catalog";',resolveDir:process.cwd()},
   bundle:true,write:false,platform:"node",format:"esm",
 });
-const {earlierPublicCaseRecords, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
+const {earlierPublicCaseRecords, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueMatches, publicCaseQueueStatus,
   publicCaseRecordFilings, publicCaseRecordScope, publicCaseReviewHref, publicCaseReviewLocation,
   readPublicCaseRecords, savePublicCaseRecord, publicCaseRecordReport, publicCaseReviewChoices,
   publicEventCandidateSource, publicEventKindCandidateSource, publicCaseLinksForSources} =
@@ -119,7 +119,7 @@ test("the queue shows only the dated status and distinguishes altered evidence",
   const scope = await publicCaseRecordScope(company,published);
   const fresh = await savePublicCaseRecord(storage,scope,"follow_up",exampleMemo,now);
   assert.deepEqual(await publicCaseQueueStatus(storage,company,published),{state:"follow_up",recordedAsOf:published});
-  assert.deepEqual(await publicCaseQueueStatus(storage,company,later),{state:"earlier_review",recordedAsOf:published});
+  assert.deepEqual(await publicCaseQueueStatus(storage,company,later),{state:"earlier_follow_up",recordedAsOf:published});
   assert.deepEqual(await publicCaseQueueStatus(storage,parent,later),{state:"waiting"});
   await savePublicCaseRecord(storage,await publicCaseRecordScope(company,"2026-04-12"),"confirmed",exampleMemo,now);
   const changed = {...fresh,fingerprint:"0".repeat(64),savedAt:"2026-12-13T04:01:00.000Z"};
@@ -170,6 +170,22 @@ test("the policy funding review distinguishes DART receipts from the dated agenc
   assert.match(kindReport,/`\/html\/body\/p\[110\]`/u);
   assert.match(kindReport,/발췌 · [^\n]*960억원/u);
   assert.doesNotMatch(kindReport,/dart\.fss\.or\.kr|20260814003323/u);
+});
+
+test("a newer save for an older cutoff does not replace a more recent evidence review", async () => {
+  const [filing] = publicCaseRecordFilings(["20260814003323"],"2026-08-29");
+  const oldScope = await publicCaseRecordScope(filing,"2026-08-27");
+  const newScope = await publicCaseRecordScope(filing,"2026-08-28");
+  const storage = memoryStorage();
+  await savePublicCaseRecord(storage,newScope,"confirmed","8월 28일 금융위 근거 대조",now);
+  await savePublicCaseRecord(storage,oldScope,"follow_up","공지 전의 조회 기록","2026-12-13T04:01:00.000Z");
+  const later = await publicCaseQueueStatus(storage,filing,"2026-08-29");
+  assert.deepEqual(later,{state:"earlier_review",recordedAsOf:"2026-08-28"});
+  assert.equal(publicCaseQueueMatches("pending",later.state),false);
+  assert.equal(publicCaseQueueMatches("follow_up","earlier_follow_up"),true);
+  assert.equal(publicCaseQueueMatches("pending","earlier_follow_up"),true);
+  assert.equal(publicCaseQueueMatches("evidence_updated","evidence_updated"),true);
+  assert.deepEqual(await publicCaseQueueStatus(storage,filing,"2026-08-27"),{state:"follow_up",recordedAsOf:"2026-08-27"});
 });
 
 test("selecting a KIND mirror keeps the exact official receipt, source positions and note", async () => {
@@ -226,4 +242,30 @@ test("answer citations enter the review for the exact authority and cutoff", () 
   assert.deepEqual(publicCaseLinksForSources([source],"2026-11-15"),[]);
   assert.deepEqual(publicCaseLinksForSources([{...source,xpath:"/html/body/p[98]"}],asOf),[]);
   assert.deepEqual(publicCaseLinksForSources([{...source,sha256:"0".repeat(64)}],asOf),[]);
+});
+
+test("the two December dividend notices keep their own receipt and only their verified rows", async () => {
+  const dartNotice = "20261211801260";
+  const dartVote = "20261211800885";
+  const kindNotice = "20261211001260";
+  const kindVote = "20261211000885";
+  const date = "2026-12-11";
+  assert.deepEqual(publicCaseReviewChoices([dartNotice,dartVote],"2026-12-10"),[]);
+  const choices = publicCaseReviewChoices([dartNotice,dartVote],date);
+  assert.deepEqual(choices.map(filing => filing.receipt),[dartNotice,kindNotice,dartVote,kindVote]);
+  const [notice] = publicCaseRecordFilings([kindNotice],date);
+  const [vote] = publicCaseRecordFilings([kindVote],date);
+  const noticeScope = await publicCaseRecordScope(notice,date);
+  const voteScope = await publicCaseRecordScope(vote,date);
+  const storage = memoryStorage();
+  const note = await savePublicCaseRecord(storage,noticeScope,"follow_up",exampleMemo,now);
+  assert.deepEqual(readPublicCaseRecords(storage,voteScope),[]);
+  const report = publicCaseRecordReport(notice,noticeScope,false,note);
+  assert.match(report,/KIND 17:24 · 종근당 · 20261211001260/u);
+  assert.match(report,/2026-12-10/u);
+  assert.match(report,/주총 의결권 기준일 · 이 접수의 원문 위치 미확인/u);
+  assert.doesNotMatch(report,/dart\.fss\.or\.kr|20261211801260|20261211000885|500원|테스트 기록/u);
+  assert.match(publicCaseRecordReport(vote,voteScope,false),/2026-12-31/u);
+  assert.deepEqual(publicCaseLinksForSources([notice.rows[0].source],date).map(link => link.href),
+    [`#changes-ckd-dividend?asOf=${date}&receipt=${kindNotice}`]);
 });

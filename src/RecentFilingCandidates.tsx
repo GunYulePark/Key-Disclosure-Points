@@ -3,6 +3,7 @@ import {EvidenceToggle} from "./EvidencePreview";
 import {annualDividendCandidateSource, annualDividendKindCandidateSource} from "./dividend-review";
 import {publicEventCandidateSource, publicEventKindCandidateSource} from "./public-event-sources";
 import {publicCaseReviewHref} from "./public-case-record";
+import {publicCaseRoutes} from "./public-case-catalog";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {matchingKindRevisionRow, revisionCompanyNames, revisionReviewHref, type FilingRevision, type RevisionReviewLocation} from "./revision-review";
 
@@ -128,8 +129,10 @@ export function FilingCandidateList({list, location, revisions = []}: {
       const url = dart ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${row.receipt}` : kindUrl ??
         `https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=${row.receipt}&docno=`;
       const caseDate = location.asOf ?? coveredThrough;
-      const caseHref = event?.caseLink?.timeline ? publicCaseReviewHref(event.caseLink.href,
-        caseDate <= publicEventCheckedThrough ? caseDate : publicEventCheckedThrough,event.caseReceipt) : event?.caseLink?.href;
+      const caseCutoff = caseDate <= publicEventCheckedThrough ? caseDate : publicEventCheckedThrough;
+      const dividendCase = annual && publicCaseRoutes.get(row.receipt);
+      const caseHref = dividendCase ? publicCaseReviewHref(dividendCase.route,caseCutoff,row.receipt) :
+        event?.caseLink?.timeline ? publicCaseReviewHref(event.caseLink.href,caseCutoff,event.caseReceipt) : event?.caseLink?.href;
       return <li key={row.receipt}>
         <a href={url} target="_blank" rel="noreferrer">{row.title}</a>
         <span>{revisionCompanyNames[row.company]} · <time dateTime={row.publishedAt ? `${row.publishedOn}T${row.publishedAt}+09:00` : row.publishedOn}>
@@ -140,8 +143,8 @@ export function FilingCandidateList({list, location, revisions = []}: {
           verifiedDartRow:!kindOriginal, verifiedKindRow:kindOriginal,
           note:{label:"원문 발췌",text:evidence.excerpt},links:[{label:`${kindOriginal ? "KIND" : "DART"} 원문 행 열기`,url:evidence.url},
             ...(evidence.alternative ? [{label:`${kindOriginal ? "DART" : "KIND"} 같은 공시의 원문 행 열기`,url:evidence.alternative.url}] : [])]}}/>}
-        {caseHref && event?.caseLink && <a href={caseHref}>
-          {event.caseLink.label}</a>}
+        {caseHref && <a href={caseHref}>{dividendCase ? "배당과 의결권 기준일 비교·검토" : event?.caseLink?.label}</a>}
+        {caseHref && (dividendCase || event?.caseLink?.timeline) && caseCutoff < caseDate && <span>사례 원문 확인 범위 {caseCutoff}까지</span>}
         {!reviewed && !evidence && <span>{row.category === "correction" ? "DART 정정 검토 연결 대기" : "원문 행 대조 대기"}</span>}
       </li>;
     })}</ul> : <p>{failedCompanies.length || missingScope || afterCoverage ? "선택 범위의 후보 건수는 미확인입니다."

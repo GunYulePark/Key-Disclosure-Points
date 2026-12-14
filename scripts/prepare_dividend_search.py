@@ -8,6 +8,7 @@ from pathlib import Path
 
 from collector import COMPANIES, decode, write_json
 from check_disclosure_chunks import html_group
+from check_dividend_kind_rows import verified_editions
 from check_rag_parsing import local_path
 from disclosure_chunks import chunk_id, covers, fixed_chunks, origin_id, structure_chunks
 from dividend_review_rows import VOTE_MONTH_DAY_HEADERS, build_snapshot
@@ -40,10 +41,10 @@ def table_groups(root):
                                "headers": header_count, "before": []})
 
 
-def readings(version, cache, method, size):
+def readings(version, original, method, size):
     from lxml import html
 
-    raw = (cache / (version["receipt"] + ".html")).read_bytes()
+    raw = original.read_bytes()
     root = html.fromstring(decode(raw), parser=html.HTMLParser(no_network=True))
     groups = list(table_groups(root))
     parts = {part.id: part for group in groups for part in (*group.context, *group.body)}
@@ -65,13 +66,18 @@ def readings(version, cache, method, size):
     receipt, digest = version["receipt"], version["sha256"]
     fiscal_year, date = version["fiscalYear"], version["publishedOn"]
     title = f"{issuer[0]} {fiscal_year}년 결산 {FILING_TITLES[version['role']]} · {date} · 접수번호 {receipt}"
+    authority = {"kindPublishedAt": version["kindPublishedAt"]} if "kindPublishedAt" in version else {}
+    if authority:
+        title += f" · KIND {version['kindPublishedAt']}"
     for spans in chunks:
         supported = {key: version["fields"][key] for key, required in whole_fields.items() if covers(spans, required)}
+        if authority and not supported:
+            continue
         yield {
             "id": chunk_id(receipt, digest, method, spans), "source": receipt,
             "url": version["url"], "sha256": digest, "title": title, "company": issuer[0],
             "stockCode": STOCK_CODES[version["companyId"]], "corporationCode": issuer[1],
-            "receipt": receipt, "publishedOn": date,
+            "receipt": receipt, "publishedOn": date, **authority,
             "periodEnd": fiscal_year + "-12-31", "fiscalCycle": version["fiscalCycle"], "filingRole": version["role"],
             "annualValues": {key: row["value"] for key, row in supported.items()},
             "verifiedRows": {key: {"xpath": row.get("supportingRows", [row["xpath"]])[0], "anchor": row["anchor"]}
@@ -109,6 +115,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--cache", required=True, type=local_path)
+    parser.add_argument("--kind-cache", type=local_path, help="Include the verified KIND versions in the same local index")
+    parser.add_argument("--refresh-kind", action="store_true", help="Recheck the official KIND listing and selected HTML")
     parser.add_argument("--questions", type=local_path, help="Optional separate QA input for a local retrieval experiment")
     parser.add_argument("--output", required=True, type=local_path)
     parser.add_argument("--size", type=int, default=512)
@@ -116,17 +124,21 @@ def main():
     args = parser.parse_args()
     if args.size < 1:
         parser.error("--size must be positive")
+    if args.refresh_kind and not args.kind_cache:
+        parser.error("--refresh-kind requires --kind-cache")
     sources = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     snapshot = build_snapshot(sources, cache=args.cache)
-    chunks = [chunk for version in snapshot["versions"]
-              for chunk in readings(version, args.cache, args.method, args.size)]
+    originals = [(version, args.cache / (version["receipt"] + ".html")) for version in snapshot["versions"]]
+    if args.kind_cache:
+        originals.extend(verified_editions(args.kind_cache, args.cache, args.refresh_kind, snapshot["versions"]))
+    chunks = [chunk for version, original in originals for chunk in readings(version, original, args.method, args.size)]
     if not args.questions:
         write_json(args.output, {"schemaVersion": 1, "kind": "public-annual-dividend",
                                  "checkedThrough": snapshot["checkedThrough"], "chunks": chunks})
         print(f"Prepared {len(chunks)} public chunks for the local search index")
         return
     questions = json.loads(args.questions.read_text(encoding="utf-8"))
-    examples = list(bind_questions(questions, snapshot["versions"], chunks))
+    examples = list(bind_questions(questions, (version for version, _ in originals), chunks))
     write_json(args.output, {"chunks": chunks, "questions": examples})
     lost = sum(group[0].startswith("unpreserved-") for example in examples for group in example["groups"])
     print(f"Prepared {len(chunks)} chunks, {len(examples)} questions, {lost} unpreserved evidence groups")

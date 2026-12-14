@@ -6,6 +6,7 @@ import {disclosureQueryScope, matchesDisclosureScope} from './disclosure-query-s
 import {annualDividendPartitions, interleaveDividendCandidates, rankAnnualDividendEvidence} from './dividend-retrieval.mjs';
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
+import kindMirrors from '../../src/dividend-kind-rows.json' with {type:'json'};
 
 const indexTag = 'public-annual-dividend';
 const issuerIds = {'종근당':'185750', '종근당홀딩스':'001630', '경보제약':'214390'};
@@ -13,7 +14,8 @@ const roles = new Set(['record','decision','result','vote','notice']);
 const fields = new Set(['recordDate','decisionDate','recordNotice','perShare','totalWon','plannedMeeting','pendingApproval',
   'voteDate','voteMonthDay','votePurpose','meetingDate','approval','priorNotice','noticeConfirmationDate','noticeRights','noticeDeadline']);
 const chunkKeys = new Set(['id','source','url','sha256','title','company','stockCode','corporationCode','receipt',
-  'publishedOn','periodEnd','fiscalCycle','filingRole','annualValues','text','locations','verifiedRows']);
+  'publishedOn','kindPublishedAt','periodEnd','fiscalCycle','filingRole','annualValues','text','locations','verifiedRows']);
+const kindByReceipt = new Map(kindMirrors.filings.map(mirror => [mirror.kindReceipt,mirror]));
 const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const text = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max;
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -34,6 +36,13 @@ function exactViewer(url, receipt) {
   }
 }
 
+function exactOriginal(chunk) {
+  if (chunk.kindPublishedAt === undefined) return exactViewer(chunk.url,chunk.receipt);
+  const mirror = kindByReceipt.get(chunk.receipt);
+  return Boolean(mirror && mirror.kindUrl === chunk.url && mirror.kindSha256 === chunk.sha256 &&
+    mirror.stockCode === chunk.stockCode && mirror.publishedOn === chunk.publishedOn && mirror.kindPublishedAt === chunk.kindPublishedAt);
+}
+
 function pinnedRow(row) {
   return object(row) && row.kind === 'html-row' && /^[a-f\d]{24}$/.test(row.spanId) &&
     text(row.xpath, 300) && row.xpath.startsWith('/html/body/') && text(row.table, 300) &&
@@ -52,7 +61,7 @@ export function validateDividendCorpus(corpus) {
   for (const chunk of corpus.chunks) {
     if (!object(chunk) || Object.keys(chunk).some(key => !chunkKeys.has(key)) ||
         !/^[a-f\d]{24}$/.test(chunk.id) || seen.has(chunk.id) ||
-        !/^[\d]{14}$/.test(chunk.receipt) || chunk.source !== chunk.receipt || !exactViewer(chunk.url, chunk.receipt) ||
+        !/^[\d]{14}$/.test(chunk.receipt) || chunk.source !== chunk.receipt || !exactOriginal(chunk) ||
         !sha(chunk.sha256) || !Object.hasOwn(issuerIds, chunk.company) || issuerIds[chunk.company] !== chunk.stockCode ||
         !/^\d{8}$/.test(chunk.corporationCode) || !date(chunk.publishedOn) || !date(chunk.periodEnd) ||
         !/^\d{1,4}$/.test(chunk.fiscalCycle) ||
@@ -63,11 +72,12 @@ export function validateDividendCorpus(corpus) {
         !Array.isArray(chunk.locations) || !chunk.locations.length || !chunk.locations.every(pinnedRow) ||
         chunk.locations.length !== chunk.text.split('\n').length || !object(chunk.verifiedRows) ||
         Object.entries(chunk.verifiedRows).some(([field, row]) => !Object.hasOwn(chunk.annualValues, field) ||
-          !object(row) || !text(row.anchor, 140) || !chunk.locations.some(location => location.xpath === row.xpath))) {
+          !object(row) || !text(row.anchor, 140) || !chunk.locations.some(location => location.xpath === row.xpath) ||
+          chunk.kindPublishedAt !== undefined && kindByReceipt.get(chunk.receipt)?.fields[field] !== row.xpath)) {
       throw new Error('invalid_public_dividend_chunk');
     }
     const source = [chunk.company, chunk.stockCode, chunk.corporationCode, chunk.sha256, chunk.periodEnd,
-      chunk.fiscalCycle, chunk.filingRole, chunk.url].join('\0');
+      chunk.fiscalCycle, chunk.filingRole, chunk.url, chunk.kindPublishedAt].join('\0');
     if (lineage.has(chunk.receipt) && lineage.get(chunk.receipt) !== source) throw new Error('conflicting_public_dividend_receipt');
     lineage.set(chunk.receipt, source);
     seen.add(chunk.id);
@@ -105,6 +115,7 @@ export async function loadDividendSearch(filename = store.path) {
       return {...summary, state: 'out_of_scope', contextLimit: 5, passages: []};
     }
     const eligible = corpus.chunks.filter(chunk => chunk.publishedOn <= asOf &&
+      (scope.receipts.length > 0 || chunk.kindPublishedAt === undefined) &&
       matchesDisclosureScope(chunk, scope, {strictPeriod: true}));
     if (!eligible.length) return {...summary, state: 'no_evidence', contextLimit: 5, passages: []};
     if (!scope.periodEnds.length && !scope.fiscalCycles?.length && !scope.receipts.length &&
@@ -121,9 +132,9 @@ export async function loadDividendSearch(filename = store.path) {
       rankAnnualDividendEvidence(candidates, question, scope, eligible);
     const passages = ranking.slice(0, candidateLimit).map(({id, score}, i) => {
       const chunk = byId.get(id);
-      const {company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text, locations, annualValues, verifiedRows} = chunk;
+      const {company, filingRole, title, receipt, periodEnd, publishedOn, kindPublishedAt, url, sha256, text, locations, annualValues, verifiedRows} = chunk;
       return {id, rank: i + 1, score, company, filingRole, title, receipt, periodEnd, publishedOn, url, sha256, text,
-        locations, annualValues, verifiedRows, selected: i < contextLimit};
+        ...(kindPublishedAt && {authority:'KIND',publishedAt:kindPublishedAt}), locations, annualValues, verifiedRows, selected: i < contextLimit};
     });
     const state = !passages.length ? 'no_evidence' : contextLimit ? 'evidence' : 'no_verified_fact';
     return {...summary, state, contextLimit, eligibleCount: eligible.length,

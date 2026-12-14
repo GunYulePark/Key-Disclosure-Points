@@ -504,7 +504,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {assetGuideHref && <p className="chat-note"><a href={assetGuideHref}>같은 회사·조회일의 자산 2조원 검토 열기</a></p>}
       {dividendCaseHref && <p className="chat-note"><a href={dividendCaseHref}>같은 조회일의 종근당 배당 사례 열기</a></p>}
-      {PublicCaseAnswerLinks && !dateError && decision && (scope.publicEvent || scope.kyongboFunding) &&
+      {PublicCaseAnswerLinks && !dateError && decision && (scope.publicEvent || scope.kyongboFunding || scope.annualDividend && scope.receipts.length === 1) &&
         <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : undefined}/></Suspense>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
         !scope.externalCompanies.length && revisionReceipt && (scope.assetStatement ? assetAmendment :

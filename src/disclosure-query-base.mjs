@@ -156,12 +156,14 @@ export function disclosureQueryScope(question) {
     ...(pairs.length && pairs.length === issuers.length && {issuerPeriods: Object.fromEntries(pairs)})};
 }
 
-export function dividendNoticeIntents(text) {
-  const noticeDate = /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일|공시.{0,14}확인\s*일.{0,12}접수\s*일/u.test(text);
+export function dividendNoticeIntents(text, exactNotice = false) {
+  const noticeDate = /(?:안내\s*공시|사전\s*안내)(?:의)?\s*(?:결정\s*)?(?:\(\s*확인\s*\)|확인)\s*일|공시.{0,14}확인\s*일.{0,12}접수\s*일/u.test(text) ||
+    exactNotice && /확인\s*일/u.test(text);
   return {
     rights: /배당.{0,16}권리|보유.{0,18}배당|주식\s*보유.{0,23}조건/u.test(text),
     noticeDate,
     noticeReceiptDate: noticeDate && /접수\s*(?:일|날짜|시점)|공개\s*(?:일|날짜|시점)/u.test(text),
-    noticeDeadline: /기준일(?:을|의)?[^.?!]{0,16}(?:언제\s*공시|(?:공시|공개)\s*(?:예정|기한|시점))/u.test(text),
+    noticeDeadline: /기준일(?:을|의)?[^.?!]{0,16}(?:언제\s*공시|(?:공시|공개)\s*(?:예정|기한|시점))/u.test(text) ||
+      exactNotice && /공시\s*(?:예정|시점|기한)/u.test(text),
   };
 }

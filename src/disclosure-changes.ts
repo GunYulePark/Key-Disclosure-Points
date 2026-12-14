@@ -57,7 +57,7 @@ function evidence(label: string, location: string, excerpt: string, url: string)
 
 function dividendEvidence(receipt: string, field: Parameters<typeof annualDividendRow>[1], location: string) {
   const row = annualDividendRow(receipt, field);
-  return row?.excerpt ? [{...evidence(row.label, location, row.excerpt, row.url), alternative:annualDividendKindRow(receipt,field)}] : [];
+  return row?.excerpt ? [{...evidence(row.label, location, row.excerpt, row.url),receipt,alternative:annualDividendKindRow(receipt,field)}] : [];
 }
 
 function publicCaseEvidence(receipt: string, field: string, suffix = "") {

@@ -2,10 +2,10 @@ import {contextSize} from './disclosure-candidates.mjs';
 import {allocateEvidence} from './disclosure-version-rows.mjs';
 import {asksForDividendApproval,dividendNoticeIntents} from '../../src/disclosure-query-base.mjs';
 
-function requestedFields(text) {
+function requestedFields(text, exactNotice) {
   const asksApproval = asksForDividendApproval(text);
   const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
-  const {rights,noticeDate,noticeDeadline} = dividendNoticeIntents(text);
+  const {rights,noticeDate,noticeDeadline} = dividendNoticeIntents(text,exactNotice);
   const request = {
     recordDate: rights || /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text),
     rights,
@@ -88,7 +88,8 @@ export function rankAnnualDividendEvidence(ranking, question, scope, eligible) {
       !/배당/u.test(text) || /정정|중간\s*배당|분기\s*배당|지배\s*구조/u.test(text)) {
     return {ranking, status: 'outside_scope'};
   }
-  const request = requestedFields(text);
+  const exactNotice = scope.receipts.length === 1 && eligible.some(chunk => chunk.filingRole === 'notice');
+  const request = requestedFields(text,exactNotice);
   const choices = scope.issuers.flatMap(issuer => {
     const own = eligible.filter(chunk => chunk.company === issuer && chunk.filingRole);
     const availablePeriods = [...new Set(own.map(chunk => chunk.periodEnd))];

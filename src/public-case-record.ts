@@ -3,6 +3,7 @@ import {publicEventAlternateReceipt, publicEventKindReceipt, publicEventRowForRe
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {kyongboFacilityPlanFilings, kyongboFundingNoticeEvidence, kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import {kyongboFundingMirrorReceipt} from "./kyongbo-facility-query.mjs";
+import {annualDividendReviewEdition,annualDividendReviewMirror} from "./dividend-review";
 import manifest from "./public-disclosure-events.json";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
@@ -25,10 +26,12 @@ const digestPattern = /^[a-f0-9]{64}$/u;
 const idPattern = /^[a-f0-9-]{36}$/u;
 
 export const caseReviewOutcomes = {confirmed:"원문 대조 완료", follow_up:"추가 확인 필요"};
-export const caseQueueFilters = {all:"전체 상태", pending:"검토할 접수", follow_up:"추가 확인 필요", confirmed:"현재 조회일 확인 완료"};
+export const caseQueueFilters = {all:"전체 상태", pending:"검토할 접수", follow_up:"추가 확인 필요",
+  evidence_updated:"원문 근거 재대조", confirmed:"현재 조회일 확인 완료"};
 type QueueFilter = keyof typeof caseQueueFilters;
 type QueueLocation = {asOf: string; company: ChatCompany | "all"; filter: QueueFilter};
 type Outcome = keyof typeof caseReviewOutcomes;
+type QueueState = Outcome | "waiting" | "earlier_review" | "earlier_follow_up" | "evidence_updated";
 export type CaseReviewNote = {id:string;receipt:string;asOf:string;fingerprint:string;outcome:Outcome;memo:string;savedAt:string};
 export type CaseReviewScope = Pick<CaseReviewNote,"receipt" | "asOf" | "fingerprint">;
 
@@ -79,6 +82,11 @@ export function publicCaseQueueHref(location: Partial<QueueLocation> = {}) {
 function resolveReviewFiling(receipt: string): EventFiling | undefined {
   const existing = eventReceipts.get(receipt) ?? fundingReceipts.get(receipt) ?? alternateFilings.get(receipt);
   if (existing) return existing;
+  const dividend = annualDividendReviewEdition(receipt);
+  if (dividend) {
+    alternateFilings.set(receipt,dividend);
+    return dividend;
+  }
   const [canonical] = resolvePublicEventReceipts([receipt]);
   const filing = eventReceipts.get(canonical);
   if (!filing || publicEventAlternateReceipt(filing) !== receipt) return;
@@ -110,7 +118,8 @@ export function publicCaseRecordFilings(receipts: string[], asOf: string) {
 export function publicCaseReviewChoices(receipts: string[], asOf: string) {
   const choices = publicCaseRecordFilings(receipts,asOf).flatMap(filing => {
     const event = eventReceipts.get(filing.receipt);
-    const alternate = event ? publicEventAlternateReceipt(event) : kyongboFundingMirrorReceipt(filing.receipt);
+    const alternate = event ? publicEventAlternateReceipt(event) :
+      kyongboFundingMirrorReceipt(filing.receipt) ?? annualDividendReviewMirror(filing.receipt);
     return alternate ? [filing,...publicCaseRecordFilings([alternate],asOf)] : [filing];
   });
   return [...new Set(choices)];
@@ -182,7 +191,7 @@ function readFilingRecords(storage: RecordReader, receipt: string) {
       continue;
     }
   }
-  return notes.sort((a,b) => b.savedAt.localeCompare(a.savedAt));
+  return notes.sort((a,b) => b.asOf.localeCompare(a.asOf) || b.savedAt.localeCompare(a.savedAt));
 }
 
 export function readPublicCaseRecords(storage: RecordReader, scope: CaseReviewScope) {
@@ -201,7 +210,16 @@ export async function publicCaseQueueStatus(storage: RecordReader, filing: Event
   if (current) return {state:current.outcome,recordedAsOf:current.asOf} as const;
   const [previous] = visible;
   if (!previous) return {state:"waiting"} as const;
-  return {state:previous.fingerprint === scope.fingerprint ? "earlier_review" : "evidence_updated",recordedAsOf:previous.asOf} as const;
+  const state = previous.fingerprint !== scope.fingerprint ? "evidence_updated" :
+    previous.outcome === "follow_up" ? "earlier_follow_up" : "earlier_review";
+  return {state,recordedAsOf:previous.asOf} as const;
+}
+
+export function publicCaseQueueMatches(filter: QueueFilter, state: QueueState) {
+  if (filter === "all") return true;
+  if (filter === "pending") return state !== "confirmed" && state !== "earlier_review";
+  if (filter === "follow_up") return state === "follow_up" || state === "earlier_follow_up";
+  return state === filter;
 }
 
 export async function savePublicCaseRecord(storage: Pick<Storage,"setItem">, scope: CaseReviewScope, outcome: Outcome, memo: string, savedAt: string) {

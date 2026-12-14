@@ -24,6 +24,14 @@ const roleNames: Record<Role, string> = {
 };
 const noticeRowNames: Partial<Record<Field,string>> = {noticeConfirmationDate:"공시 확인일 행",noticeRights:"주식 보유 조건",
   noticeDeadline:"배당기준일 공시 예정"};
+const reviewFieldNames: Record<Field,string> = {
+  recordDate:"배당기준일",decisionDate:"이사회 결정일",recordNotice:"기준일 공지",perShare:"보통주 1주당 배당금",totalWon:"배당금 총액",
+  plannedMeeting:"주총 예정일",pendingApproval:"주총 승인 전 참고사항",voteDate:"주총 의결권 기준일",voteMonthDay:"의결권 기준일 원문 표기",
+  votePurpose:"의결권 기준일 설정 사유",meetingDate:"실제 주총일",approval:"주총 승인 결과",priorNotice:"배당기준일 결정 예정",
+  noticeConfirmationDate:"공시 확인일",noticeRights:"주식 보유 조건",noticeDeadline:"배당기준일 공시 예정",
+};
+
+type DividendEdition = AnnualDividendFiling & {kindPublishedAt?: string; kindTitle?: string; missingOriginals?: string[]};
 
 export type AnnualDividendLookup = {
   fiscalYears: string[]; fiscalCycles: string[];
@@ -37,10 +45,11 @@ export function annualDividendLookup(text: string): AnnualDividendLookup | undef
   if (!/배당/u.test(text) ||
       /(?:분기|중간|주식)\s*배당|기업\s*지배\s*구조|핵심지표|예측\s*가능성|6\s*주\s*전|정정|시행|요건|의무|절차|어떤.{0,6}공시|공시.{0,6}(?:해야|필요)|정관/u.test(text)) return;
   const fiscalYears = dividendFiscalYears(text);
-  const {fiscalCycles = [], issuerDividendPeriods: issuerPeriods, issuerDividendCycles: issuerCycles} = disclosureQueryScope(text);
+  const {fiscalCycles = [], issuerDividendPeriods: issuerPeriods, issuerDividendCycles: issuerCycles, receipts} = disclosureQueryScope(text);
   const proposedRecordDate = /이사회\s*안|배당\s*결정\s*공시/u.test(text);
   const voteDate = /의결권(?:을)?[^.?!]{0,14}기준일/u.test(text);
-  const {rights,noticeDate,noticeReceiptDate,noticeDeadline} = dividendNoticeIntents(text);
+  const notice = receipts.length === 1 && dividendEdition(receipts[0])?.role === "notice";
+  const {rights,noticeDate,noticeReceiptDate,noticeDeadline} = dividendNoticeIntents(text,notice);
   const asks = {
     recordDate: rights || /배당(?:의|은|는|에서)?\s*기준일|권리\s*기준일|배당(?:을)?\s*받(?:을|는)\s*주주/u.test(text) ||
       !voteDate && /[,·/]\s*기준일|과\s*기준일|배당(?:금|안)?(?:의)?\s*기준일/u.test(text),
@@ -75,19 +84,60 @@ function companyFiscalCycles(lookup: AnnualDividendLookup, company: ChatCompany)
 export function dividendRowUrl(url: string, anchor?: string) {
   return anchor ? url + "#:~:text=" + encodeURIComponent(anchor).replaceAll("-", "%2D") : url;
 }
-function proof(filing: AnnualDividendFiling, row: Row): ChatSource {
-  return {label: `DART ${roleNames[filing.role]} · ${filing.receipt}`,
+function proof(filing: DividendEdition, row: Row) {
+  const authority = filing.kindPublishedAt ? `KIND ${roleNames[filing.role]} · ${filing.kindPublishedAt}` : `DART ${roleNames[filing.role]}`;
+  return {label: `${authority} · ${filing.receipt}`,
     url: dividendRowUrl(filing.url, row.anchor), excerpt: row.text, xpath:row.xpath, sha256:filing.sha256};
+}
+
+function dividendMirror(filing: AnnualDividendFiling) {
+  return kindMirrors.filings.find(item => item.dartReceipt === filing.receipt && item.dartSha256 === filing.sha256 &&
+    item.company === filing.companyId && item.publishedOn === filing.publishedOn);
 }
 
 function kindProof(filing: AnnualDividendFiling, field: Field): ChatSource | undefined {
   const row = filing.fields[field];
-  const mirror = kindMirrors.filings.find(item => item.dartReceipt === filing.receipt && item.dartSha256 === filing.sha256 &&
-    item.company === filing.companyId && item.publishedOn === filing.publishedOn);
+  const mirror = dividendMirror(filing);
   const xpath = mirror && (mirror.fields as Partial<Record<Field,string>>)[field];
   if (!row?.anchor || !mirror || !xpath) return;
   return {label:`KIND ${roleNames[filing.role]} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
     url:dividendRowUrl(mirror.kindUrl,row.anchor), excerpt:row.text, xpath, sha256:mirror.kindSha256};
+}
+
+function dividendEdition(receipt: string): DividendEdition | undefined {
+  const direct = filings.find(filing => filing.receipt === receipt);
+  if (direct) return direct;
+  const mirror = kindMirrors.filings.find(item => item.kindReceipt === receipt);
+  const filing = mirror && filings.find(row => row.receipt === mirror.dartReceipt);
+  if (!mirror || !filing || dividendMirror(filing) !== mirror) return;
+  const fields: DividendEdition["fields"] = {};
+  const missingOriginals: string[] = [];
+  for (const key of Object.keys(filing.fields) as Field[]) {
+    const row = filing.fields[key];
+    const xpath = kindProof(filing,key)?.xpath;
+    if (row && xpath) fields[key] = {...row,xpath};
+    else missingOriginals.push(reviewFieldNames[key]);
+  }
+  return {...filing,receipt,url:mirror.kindUrl,sha256:mirror.kindSha256,fields,kindPublishedAt:mirror.kindPublishedAt,
+    kindTitle:mirror.kindTitle,missingOriginals};
+}
+
+export function annualDividendReviewEdition(receipt: string) {
+  const filing = dividendEdition(receipt);
+  if (!filing) return;
+  const issuer = filing.companyId;
+  const rows = (Object.keys(filing.fields) as Field[]).flatMap(key => {
+    const row = filing.fields[key];
+    return row?.anchor ? [{key,label:reviewFieldNames[key],value:row.text,source:proof(filing,row)}] : [];
+  });
+  return {receipt,issuer,subject:issuer,publishedOn:filing.publishedOn,publishedAt:filing.kindPublishedAt,
+    periodEnd:undefined,topic:"annual_dividend",title:`${filing.fiscalYear}년 결산 · ${filing.kindTitle ?? roleNames[filing.role]}`,
+    rows,selectedAuthority: filing.kindPublishedAt ? "KIND" as const : "DART" as const,missingOriginals:filing.missingOriginals ?? []};
+}
+
+export function annualDividendReviewMirror(receipt: string) {
+  const filing = filings.find(candidate => candidate.receipt === receipt);
+  return filing && dividendMirror(filing)?.kindReceipt;
 }
 
 export function annualDividendRow(receipt: string, field: Field) {
@@ -144,10 +194,12 @@ export function annualDividendEvidence(
   lookup: AnnualDividendLookup, companies: ChatCompany[], through: string, receipts: string[],
 ): ChatEvidence[] {
   if (receipts.length > 1) return [];
+  const exact = receipts.length ? dividendEdition(receipts[0]) : undefined;
+  const editions: DividendEdition[] = receipts.length ? exact ? [exact] : [] : filings;
   return companies.flatMap(company => {
     const years = companyFiscalYears(lookup, company);
     const cycles = companyFiscalCycles(lookup, company);
-    const scope = filings.filter(filing => filing.companyId === company &&
+    const scope = editions.filter(filing => filing.companyId === company &&
       (years.length === 0 || years.includes(filing.fiscalYear)) &&
       (cycles.length === 0 || filing.fiscalCycle && cycles.includes(filing.fiscalCycle)) &&
       (!receipts.length || filing.receipt === receipts[0]));
@@ -158,7 +210,7 @@ export function annualDividendEvidence(
       company: companyNames[company], date: filing.publishedOn, availableOn: filing.publishedOn,
       reportYear: filing.fiscalYear, dividendFiling: filing,
       text: Object.values(filing.fields).map(row => row.text).join("\n"),
-      links: [{label: `DART · 접수 ${filing.receipt}`, url: filing.url}],
+      links: [{label: `${filing.kindPublishedAt ? "KIND" : "DART"} · 접수 ${filing.receipt}`, url: filing.url}],
     }));
   });
 }

@@ -88,6 +88,7 @@ await model.dispose();
     $stages = [ordered]@{
         'annual dividend' = {
             $cache = '.local/annual-dividend-originals'
+            $kindCache = '.local/dividend-kind-mirrors'
             $corpus = '.local/dividend-search/corpus.json'
             $manifest = Get-Content -Raw -Encoding utf8 -LiteralPath 'research/dividend-review-sources.json' | ConvertFrom-Json
             $missing = $manifest.versions | Where-Object {
@@ -97,8 +98,16 @@ await model.dispose();
                 '--output','.local/dividend-search/verified-rows.json')
             if ($missing) { $restoreArgs += '--refresh' }
             Invoke-DevCommand $python $restoreArgs
-            Invoke-DevCommand $python @('-X','utf8','scripts/prepare_dividend_search.py',
-                '--manifest','research/dividend-review-sources.json','--cache',$cache,'--output',$corpus)
+            $mirrors = Get-Content -Raw -Encoding utf8 -LiteralPath 'src/dividend-kind-rows.json' | ConvertFrom-Json
+            $missingKind = $mirrors.filings | Where-Object {
+                $receipt = $_.kindReceipt
+                $files = @("$($_.company)-$($_.publishedOn)-listing.html") + @('viewer','contents','body').ForEach({"$receipt-$_.html"})
+                @($files | Where-Object { -not (Test-Path -LiteralPath (Join-Path $kindCache $_) -PathType Leaf) }).Count -gt 0
+            }
+            $prepareArgs = @('-X','utf8','scripts/prepare_dividend_search.py',
+                '--manifest','research/dividend-review-sources.json','--cache',$cache,'--kind-cache',$kindCache,'--output',$corpus)
+            if ($missingKind) { $prepareArgs += '--refresh-kind' }
+            Invoke-DevCommand $python $prepareArgs
             Invoke-DevCommand node @('scripts/merger-rag/dividend-index.mjs',$corpus)
         }
         'treasury stock' = {

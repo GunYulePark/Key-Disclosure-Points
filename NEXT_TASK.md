@@ -18,6 +18,17 @@
 
 ## 로컬 재현 순서
 
+### 종근당 배당안내와 의결권 접수별 검토
+
+[최근 공시 후보](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-14)의 DART·KIND 목록에서 12월 11일 두 공시를 각각 연다. [KIND 배당 안내](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-dividend?asOf=2026-12-12&receipt=20261211001260)에서 확인일과 향후 공시 계획의 원문을 연다. [KIND 의결권 기준일](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-dividend?asOf=2026-12-12&receipt=20261211000885)에서는 12월 31일 기준일과 설정 사유를 대조한다. 배당의 확정일과 금액은 후속 공식 공시를 확보할 때 검토한다.
+
+```powershell
+.\scripts\resume-dev.ps1 -Action RestorePublicReview
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-14/dividend-receipts/frozen-retrieval.json 4188
+```
+
+앞서 대조한 접수는 [사례 검토 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue)에서 조회일과 대조 상태를 확인한다. 원문이나 연결 근거가 바뀌면 **원문 근거 재대조**로 찾을 수 있다. 더 과거의 기록을 뒤늦게 저장해도 최근 조회일의 기록을 덮어쓰지 않는다.
+
 ### 회사명을 정정하거나 접수로 지정할 때
 
 [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-12-12 기준 종근당 말고 종근당홀딩스의 2025년 결산배당 확정 주당 배당금과 배당기준일을 확인해줘.`라고 입력한다. 홀딩스 원문만 선택한다. `종근당과 종근당홀딩스` 또는 `종근당 말고 종근당홀딩스도 함께`로 비교하면 두 회사를 조회한다. 회사와 접수번호가 다르면 미확인으로 남긴다.

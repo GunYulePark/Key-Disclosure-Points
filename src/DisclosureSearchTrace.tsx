@@ -7,6 +7,7 @@ import funding from "./kyongbo-facility-funding.json";
 import treasuryGuide from "./treasury-procedure-sources.json";
 import electronicGuide from "./electronic-agm-guide.json";
 import englishRules from "./krx-english-rules.json";
+import dividendMirrors from "./dividend-kind-rows.json";
 import coverageGazette from "./kyongbo-coverage-gazette.json";
 import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs";
 import {englishAgmEditions} from "./kind-english-agm.mjs";
@@ -220,6 +221,12 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
         original.passageSha256 === passage.passageSha256 && original.source.excerpt === passage.text && original.label === result.label);
     }
     if (passage.documentId) return false;
+    if (kind === "dividend" && passage.authority === "KIND") {
+      const mirror = dividendMirrors.filings.find(item => item.kindReceipt === passage.receipt);
+      return Boolean(mirror && mirror.kindUrl === passage.url && mirror.kindSha256 === passage.sha256 &&
+        mirror.publishedOn === passage.publishedOn && mirror.kindPublishedAt === passage.publishedAt &&
+        Object.entries(passage.verifiedRows).every(([field,row]) => (mirror.fields as Record<string,string | undefined>)[field] === row.xpath));
+    }
     if (kind === "event" && passage.authority === "KIND") {
       const parts = url.pathname.match(/^\/external\/(\d{4})\/(\d{2})\/(\d{2})\/(\d{6})\/\d{14}\/\d{5}\.htm$/);
       return url.origin === "https://kind.krx.co.kr" && !url.search && Boolean(parts &&

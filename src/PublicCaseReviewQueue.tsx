@@ -1,13 +1,14 @@
 import {useEffect, useState} from "react";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {caseQueueFilters, caseRecordAuthority, caseReviewOutcomes, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueStatus,
+import {caseQueueFilters, caseRecordAuthority, caseReviewOutcomes, publicCaseQueueHref, publicCaseQueueLocation, publicCaseQueueMatches, publicCaseQueueStatus,
   publicCaseRecordFilings, publicCaseReviewHref} from "./public-case-record";
 import {publicCaseReceipts,publicCaseRoutes} from "./public-case-catalog";
 import type {ChatCompany} from "./disclosure-library";
 
-const statusLabel = {...caseReviewOutcomes,waiting:"검토 대기",earlier_review:"이전 조회일에 검토",evidence_updated:"원문 근거 재대조"};
-const priority = {follow_up:0,evidence_updated:1,waiting:2,earlier_review:3,confirmed:4};
+const statusLabel = {...caseReviewOutcomes,waiting:"검토 대기",earlier_review:"이전 조회일에 검토",earlier_follow_up:"이전 조회일의 추가 확인 필요",
+  evidence_updated:"원문 근거 재대조"};
+const priority = {follow_up:0,earlier_follow_up:0,evidence_updated:1,waiting:2,earlier_review:3,confirmed:4};
 type QueueStatus = Awaited<ReturnType<typeof publicCaseQueueStatus>>;
 
 export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIssuer?: ChatCompany;query?:string}) {
@@ -48,7 +49,7 @@ export default function PublicCaseReviewQueue({initialIssuer,query}: {initialIss
     .sort((a,b) => (priority[status?.get(a.receipt)?.state ?? "waiting"] - priority[status?.get(b.receipt)?.state ?? "waiting"]));
   const shown = filter === "all" ? filings : !status ? [] : filings.filter(filing => {
     const state = status.get(filing.receipt)?.state;
-    return filter === "pending" ? Boolean(state && state !== "confirmed") : state === filter;
+    return state && publicCaseQueueMatches(filter,state);
   });
 
   return <section className="change-case-browser" aria-labelledby="public-case-queue-title">

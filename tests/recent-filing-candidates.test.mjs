@@ -54,13 +54,23 @@ test("DART candidates keep registered dividend and voting evidence scoped to the
   assert.match(html,/DART에서 찾은 공시 후보 \(2\)/);
   assert.match(html,/배당기준일 사전 안내 원문/);
   assert.match(html,/주총 의결권 기준일 설정 원문/);
+  assert.match(html,/href="#changes-ckd-dividend\?asOf=2026-12-12&amp;receipt=20261211801260"/);
+  assert.match(html,/href="#changes-ckd-dividend\?asOf=2026-12-12&amp;receipt=20261211800885"/);
   assert.doesNotMatch(html,/2026-12-11T|원문 행 대조 대기/);
   assert.doesNotMatch(render(parseFilingCandidates(dart,"DART"),{asOf:"2026-12-10"}),/DART에서 찾은 공시 후보|20261211801260/);
   const wrong = render(parseFilingCandidates({...dart,candidates:[{...notice,company:"hold"}]},"DART"),{company:"hold"});
   assert.match(wrong,/원문 행 대조 대기/);
-  assert.doesNotMatch(wrong,/배당기준일 사전 안내 원문/);
+  assert.doesNotMatch(wrong,/배당기준일 사전 안내 원문|changes-ckd-dividend/);
   assert.throws(() => parseFilingCandidates({...dart,candidates:[{...notice,publishedAt:"16:25"}]},"DART"),/invalid_filing_candidate_scope/);
   assert.throws(() => parseFilingCandidates(dart,"KIND"),/invalid_filing_candidates/);
+});
+
+test("the verified KIND vote candidate links to its own review only at the matched publication time", () => {
+  const list = parseKindCandidates(successful);
+  assert.match(render(list,{company:"ckd",asOf:"2026-12-11"}),
+    /href="#changes-ckd-dividend\?asOf=2026-12-11&amp;receipt=20261211000885"/);
+  const wrongTime = { ...successful,candidates:[{...successful.candidates[0],publishedAt:"16:24"}] };
+  assert.doesNotMatch(render(parseKindCandidates(wrongTime),{company:"ckd"}),/changes-ckd-dividend/);
 });
 
 test("a failed first scan and an unchecked company cannot be displayed as zero confirmed rows", () => {
