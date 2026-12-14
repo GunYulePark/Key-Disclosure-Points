@@ -192,6 +192,7 @@ export function facilityFundingComparison(asOf: string, receipt?: string): Filin
   const filing = receipt ? filings.find(filing => filing.receipt === receipt) :
     filings.filter(filing => filing.primaryAuthority === "DART").at(-1);
   const plan = filing?.rows[0];
+  const board = filing?.rows.find(row => row.key === "boardResolution");
   return {
     title:"회사 투자계획과 금융위 보도자료의 금액",
     editions:[filing ? `${filing.publishedOn} · ${filing.primaryAuthority} ${filing.title} · ${filing.receipt}` :
@@ -201,7 +202,9 @@ export function facilityFundingComparison(asOf: string, receipt?: string): Filin
         evidence:[{...plan.source,location:`${filing.periodEnd} 기준 · 3. 원재료 및 생산설비`}]} :
         {text:"조회 범위에서 해당 접수의 원문은 미확인",evidence:[]},
         after:{text:"406억원 · 보도자료의 전체 공장 투자금액 표기",evidence:[fundingAgencyRow("scope","6. 전체 공장 투자금액")]}},
-      {label:"정책자금 신청과 지원",before:{text:plan ? "회사 공시의 해당 문단에서 미확인" : "조회 범위에서 미확인",evidence:[]},after:{
+      {label:"회사 이사회와 기관 승인",before:board ? {text:`${board.value} · 신규 약정 안건`,
+        evidence:[{...board.source,location:"VI. 이사회 등 회사의 기관에 관한 사항 · 중요 의결사항"}]} :
+        {text:plan ? "선택한 회사 공시의 이사회 결의는 미확인" : "조회 범위에서 미확인",evidence:[]},after:{
         text:"자금지원 승인 · 대출 신청금액 200억원",evidence:[fundingAgencyRow("approval","6. 자금지원"),fundingAgencyRow("request","6. 대출 신청")]}},
     ],
   };
@@ -1358,7 +1361,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
       {title:"회사 공시의 투자계획",detail:"선택한 보고서의 생산설비 항목에서 공장 투자계획과 보고기간을 확인한다."},
       {title:"기관 보도자료 확인",detail:"금융위는 8월 27일의 자금지원 승인을 설명하고, 대출 신청금액 200억원을 기재했다."},
       {title:"금액의 포함 범위",detail:"회사 공시 960억원과 금융위 자료 406억원에 어떤 시설·비용이 각각 포함되는지는 미확인이다."},
-      {title:"실행과 준공 근거",detail:"대출 실행액·금리·실행일과 공장의 실제 투자 집행액·준공은 미확인이다."},
+      {title:"신규 약정 안건과 실행 근거",detail:"선택한 공시에서 이사회 결의를 대조한다. 실제 약정서 체결일·계약금액, 대출 실행액·금리·실행일과 공장 준공은 미확인이다."},
     ],
     followUp:"회사 공시와 금융위 자료의 금액을 각각 기록하고, 실제 투자 집행과 대출 실행은 후속 원문을 대조한다.",
     detailHref:"#chat",

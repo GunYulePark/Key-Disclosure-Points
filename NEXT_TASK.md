@@ -279,6 +279,8 @@ node scripts/build.mjs --dev-preview
 
 [경보제약 시설투자와 정책자금](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-28&receipt=20260814003323)에서 금융위 406억원과 회사 960억원의 원문을 연다. 8월 27일에는 금융위 홈페이지 게시가 미확인이다. 같은 반기 접수에서 기록한 뒤 [8월 28일 사례 검토 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue?company=kb&asOf=2026-08-28&review=pending)을 열면 새 기관 원문을 재대조할 수 있다. 11월 16일부터 별도 3분기 접수로 검토한다. [검증과 재현](RAG_DESIGN.md#경보제약의-시설투자와-금융위-정책자금)
 
+[11월 16일 3분기 DART 판본](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-11-16&receipt=20261116001891)에서 이사회 9월 16일 신규 약정 가결 행을 연다. 같은 날짜 [KIND 판본](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-11-16&receipt=20261116002174)에서는 KIND 원문 행을 확인한다. 11월 15일과 반기 접수에서는 회사 이사회 결의가 미확인이다. 계약서 체결, 실제 대출 집행과 준공 근거가 별도로 공개되면 원문 위치를 대조한다.
+
 [종근당 최근 후보](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-12-12)에서 12월 11일 배당 안내의 KIND 원문과 대응 DART를 연다. 업무 공시의 사례 링크에는 확인된 접수와 조회일이 남는다.
 
 [경보제약 집행정지와 기관 안내](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-appeal-notices?asOf=2026-10-12)에서 9월 29일 결정과 9월 30일 송달, 허가취소 23개 품목과 급여 22품목을 비교한다. 10월 5일과 6일에 결정일 표시, 10월 12일에 본안 사건번호가 나오고 판결 결과는 미확인인지 확인한다. [검증 절차](RAG_DESIGN.md#경보제약의-기관-안내와-공시-날짜-대조)

@@ -141,5 +141,27 @@
         "sha256": "b0b122d80520178645c1c3eb63937a4df65fae61821a38670b3730637e5f4cc0"
       }
     }
-  ]
+  ],
+  "boardResolution": {
+    "decidedOn": "2026-09-16",
+    "publishedOn": "2026-11-16",
+    "periodEnd": "2026-09-30",
+    "outcome": "가결",
+    "proofs": {
+      "20261116001891": {
+        "label": "DART 경보제약 3분기보고서 · 이사회 중요 의결사항",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=68&offset=862801&length=27381&dtd=dart4.xsd#:~:text=%2726.09.16,%EA%B0%80%EA%B2%B0",
+        "xpath": "/html/body/table[1]/tbody/tr[12]",
+        "sha256": "f4e8bc51a068243b6c6d93fca6233d03d6c379e5052ca41337e4b8be794708cf",
+        "excerpt": "산업은행 국민성장펀드 첨단전략산업기금 신규 약정의 건"
+      },
+      "20261116002174": {
+        "label": "KIND 경보제약 3분기보고서 · 이사회 중요 의결사항",
+        "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#:~:text=%2726.09.16,%EA%B0%80%EA%B2%B0",
+        "xpath": "/html/body/table[212]/tbody/tr[12]",
+        "sha256": "bcc1d6ef0c5936fcecd07286d358ac4de91a0092c45bfb280e24b53aa9a86a2c",
+        "excerpt": "산업은행 국민성장펀드 첨단전략산업기금 신규 약정의 건"
+      }
+    }
+  }
 }

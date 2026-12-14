@@ -18,7 +18,7 @@ import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, 
 import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, publicEventRowForReceipt,
   requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
-import {asksForKyongboFacilityFunding,kyongboFundingAgency,kyongboFundingFilings,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
+import {asksForKyongboFacilityFunding,kyongboFundingAgency,kyongboFundingBoardFilings,kyongboFundingFilings,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {treasuryApprovalCompanies,treasuryApprovalOutsideScope,treasuryApprovalQuestion,treasuryApprovalScope} from '../../src/treasury-approval-query.mjs';
 import {asksForKyongboCoverage,asksForKyongboGazette,asksForKyongboInstitutions,kyongboCourtStatus,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,
@@ -97,7 +97,16 @@ function fundingChunks(financeSource) {
         text:verifiedRows.map(row => row.excerpt).join('\n'),retrievalContext:`${publisher} · ${company} · ${report} · ${publishedOn} 공개`};
     });
   });
-  return [...filings,...notices];
+  const boardRows = kyongboFundingBoardFilings.map(({receipt,displayTitle,periodEnd,publishedOn,publishedAt,decidedOn,outcome,authority,source}) => {
+    const field = 'boardResolution';
+    const label = '이사회 신규 약정 안건';
+    return {id:`${receipt}:${field}`,...companyFields,receipt,title:displayTitle,report:label,field,publishedOn,
+      url:source.url.split('#',1)[0],periodEnd,filingRole:'facility_periodic',authority,...(publishedAt && {publishedAt}),
+      text:source.excerpt,sha256:source.sha256,
+      retrievalContext:`${company} · ${periodEnd} 3분기 · ${decidedOn} 이사회 ${outcome} · ${publishedOn} 공개`,
+      locations:[{xpath:source.xpath}],verifiedRows:[{field,label,url:source.url,xpath:source.xpath}]};
+  });
+  return [...filings,...notices,...boardRows];
 }
 
 const guidePositions = Object.entries(treasuryGuide.questions).map(([field,proof]) => {
@@ -294,7 +303,10 @@ function validateEventCorpus(value) {
   const cp = chunks.filter(chunk => chunk?.filingRole === 'cp_filing');
   if (cp.length && !isDeepStrictEqual(cp,cpPositions)) throw new Error(invalidCorpus);
   const existing = chunks.filter(chunk => chunk?.filingRole !== 'cp_filing');
-  if (!eventCorpora.some(reference => isDeepStrictEqual({...value,chunks:existing},reference))) throw new Error(invalidCorpus);
+  const hasBoard = existing.some(chunk => chunk?.field === 'boardResolution' && chunk.filingRole === 'facility_periodic');
+  if (!eventCorpora.some(reference => isDeepStrictEqual({...value,chunks:existing},hasBoard ? reference : {
+    ...reference, chunks:reference.chunks.filter(chunk => chunk.field !== 'boardResolution' || chunk.filingRole !== 'facility_periodic'),
+  }))) throw new Error(invalidCorpus);
   return value;
 }
 const store = localPublicIndex('event',validateEventCorpus,[invalidCorpus]);
@@ -350,13 +362,17 @@ async function rankSelectedPassages(query,summary,eligible,unavailable,forQuery,
 
 function searchFacilityFunding(query,summary,corpus,forQuery,diagnostics) {
   const {asOf,scope,companies,text} = query;
-  const {plans,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
+  const {plans,boardFilings,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
   const receipts = new Set(plans.map(plan => plan.receipt));
+  const boardReceipts = new Set(boardFilings.map(plan => plan.receipt));
   const fields = {FSC:new Set(agencyFields),MOTIR:new Set(industryFields)};
   const eligible = corpus.chunks.filter(chunk => chunk.filingRole === 'policy_notice'
     ? chunk.publishedOn <= asOf && chunk.verifiedRows.some(row => fields[chunk.authority].has(row.field))
-    : receipts.has(chunk.receipt) && chunk.field === 'facilityPlan');
-  const missing = industryFields.length && !eligible.some(chunk => chunk.authority === 'MOTIR') ? [...unavailable,'industry_notice'] : unavailable;
+    : receipts.has(chunk.receipt) && chunk.field === 'facilityPlan' ||
+      boardReceipts.has(chunk.receipt) && chunk.field === 'boardResolution');
+  const missing = [...unavailable,
+    ...(industryFields.length && !eligible.some(chunk => chunk.authority === 'MOTIR') ? ['industry_notice'] : []),
+    ...(boardReceipts.size && !eligible.some(chunk => chunk.field === 'boardResolution') ? ['board_resolution'] : [])];
   return rankSelectedPassages(query,summary,eligible,missing,forQuery,diagnostics,row => {
     if (row.filingRole !== 'policy_notice') return row;
     const verifiedRows = row.verifiedRows.filter(proof => fields[row.authority].has(proof.field));

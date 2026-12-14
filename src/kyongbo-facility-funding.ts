@@ -1,15 +1,18 @@
 import funding from "./kyongbo-facility-funding.json";
-import {kyongboFundingAgency,kyongboFundingFilings,kyongboFundingScope} from "./kyongbo-facility-query.mjs";
+import {kyongboFundingAgency,kyongboFundingBoardForReceipt,kyongboFundingFilings,kyongboFundingMirrorReceipt,kyongboFundingScope} from "./kyongbo-facility-query.mjs";
 import type {ChatDetail} from "./disclosure-library";
 
 export const kyongboFacilityFunding = funding;
 
-export const kyongboFacilityPlanFilings = kyongboFundingFilings.filter(plan => plan.periodEnd).map(plan => ({
-  receipt:plan.receipt, title:plan.displayTitle, periodEnd:plan.periodEnd ?? undefined, publishedOn:plan.publishedOn,
-  publishedAt:plan.publishedAt, primaryAuthority:plan.authority,
-  issuer:"kb" as const, subject:"kb" as const, topic:"kyongbo_facility_plan" as const,
-  rows:[{key:"facilityPlan",label:"공장 투자계획",value:plan.amount,source:plan.source}],
-}));
+export const kyongboFacilityPlanFilings = kyongboFundingFilings.filter(plan => plan.periodEnd).map(plan => {
+  const board = kyongboFundingBoardForReceipt(plan.receipt,plan.publishedOn);
+  return {receipt:plan.receipt, title:plan.displayTitle, periodEnd:plan.periodEnd ?? undefined, publishedOn:plan.publishedOn,
+    publishedAt:plan.publishedAt, primaryAuthority:plan.authority,
+    issuer:"kb" as const, subject:"kb" as const, topic:"kyongbo_facility_plan" as const,
+    rows:[{key:"facilityPlan",label:"공장 투자계획",value:plan.amount,source:plan.source},
+      ...(board ? [{key:"boardResolution",label:"이사회 신규 약정 안건",
+        value:`${board.decidedOn} ${board.outcome}`,source:board.source}] : [])]};
+});
 
 export function kyongboFundingNoticeEvidence(asOf:string) {
   const {agency} = funding;
@@ -22,7 +25,7 @@ export function kyongboFundingNoticeEvidence(asOf:string) {
   };
 }
 
-export const kyongboFundingUnconfirmed = "두 투자금액의 포함 범위, 실제 대출 실행과 투자 집행·준공은 미확인입니다.";
+export const kyongboFundingUnconfirmed = "두 투자금액의 포함 범위, 실제 대출 실행과 투자 집행·준공은 미확인입니다. 실제 약정서 체결일과 계약금액도 미확인입니다.";
 
 export function kyongboFundingIndustryEvidence(asOf:string) {
   const source = kyongboFundingAgency("motir");
@@ -48,7 +51,7 @@ export function kyongboFundingForRevision(receipt:string, asOf?:string) {
 }
 
 export function kyongboFacilityFundingDetails(text:string, companies:string[], receipts:string[], asOf:string): ChatDetail[] {
-  const {companyMatches,plans,missingReceipts,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
+  const {companyMatches,plans,boardFilings,missingReceipts,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
   if (!companyMatches) return [{label:"제출회사",text:"해당 제출회사의 정책자금 근거는 미확인입니다."}];
   const {agency} = funding;
   const financeReprint = kyongboFundingAgency("korea");
@@ -72,10 +75,16 @@ export function kyongboFacilityFundingDetails(text:string, companies:string[], r
     ...(unavailable.includes("industry_notice") ? [{label:"산업통상부 참고자료",text:"조회 기준일까지 산업통상부 게시는 미확인입니다."}] : []),
     ...plans.map(row => ({label:`${row.authority} 경보제약 ${row.title}의 투자계획`,
       text:`${row.amount} 투자계획 · ${row.periodEnd ? `${row.periodEnd} 기준 · ` : ""}${row.publishedOn} 공개 · 접수 ${row.receipt}`,source:row.source})),
+    ...boardFilings.map(row => ({label:"이사회 신규 약정 안건",
+      text:`산업은행 국민성장펀드 첨단전략산업기금 신규 약정 안건이 ${row.decidedOn} 이사회에서 ${row.outcome}됐습니다. 이 내용은 ${row.publishedOn} 공시됐습니다.`,
+      source:row.source,
+      ...(!receipts.length && {alternative:kyongboFundingBoardForReceipt(kyongboFundingMirrorReceipt(row.receipt) ?? "",asOf)?.source})})),
+    ...(unavailable.includes("board_resolution") ? [{label:"이사회 신규 약정 안건",text:"조회 범위에서 회사 이사회의 안건과 결의는 미확인입니다."}] : []),
     ...(unavailable.includes("company_plan") ? [{label:"회사 공시의 투자계획",text:"요청한 보고기간의 투자계획 원문은 미확인입니다."}] : []),
     ...missingReceipts.map(receipt => ({label:`접수 ${receipt}`,text:"지정 접수의 투자계획 원문은 미확인입니다."})),
     ...(unavailable.includes("funding_scope") ? [{label:"금액 범위 대조",text:"두 금액의 포함 범위와 대체 여부는 미확인입니다."}] : []),
     ...(unavailable.includes("loan_execution") ? [{label:"대출 집행 확인",text:"실제 대출 실행액·약정금리·실행일은 미확인입니다."}] : []),
+    ...(unavailable.includes("loan_execution") ? [{label:"계약 체결 확인",text:"실제 약정서 체결일과 계약금액은 미확인입니다."}] : []),
     ...(unavailable.includes("facility_execution") ? [{label:"공장 실제 진행",text:"실제 투자 집행액과 준공은 미확인입니다."}] : []),
   ];
 }

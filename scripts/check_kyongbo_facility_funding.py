@@ -127,7 +127,19 @@ def dart_cover(plan, filing_nodes, cache, refresh):
     return read_source(cache, plan["receipt"] + "-cover.html", viewer_url(cover), "dart.fss.or.kr", refresh)
 
 
-def verify_kind_plan(plan, dart, cache, listings, refresh):
+def verify_board_resolution(raw, proof, board):
+    if sha256(raw).hexdigest() != proof["sha256"]:
+        raise ValueError("facility_funding_board_document_changed")
+    root = parse_html(raw)
+    verify_row(proof, root, source_blocks(root))
+    row, = root.xpath(proof["xpath"])
+    cells = [words(cell) for cell in row.xpath("./td")]
+    if (len(cells) < 4 or cells[1] != date.fromisoformat(board["decidedOn"]).strftime("'%y.%m.%d")
+            or proof["excerpt"] not in cells[2] or cells[3] != board["outcome"] or board["outcome"] != "가결"):
+        raise ValueError("facility_funding_board_vote_unverified")
+
+
+def verify_kind_plan(plan, dart, cache, listings, refresh, board):
     mirror = {**plan["kind"], "company": "kb", "stockCode": "214390", "publishedOn": plan["publishedOn"]}
     receipt = mirror["kindReceipt"]
     required = [f"{receipt}-{part}.html" for part in ("viewer", "contents", "body")]
@@ -142,6 +154,11 @@ def verify_kind_plan(plan, dart, cache, listings, refresh):
     source = plan["source"]
     verify_mirrored_row(dart, kind, source_blocks(kind), source["xpath"], mirror["xpath"],
                         urlsplit(source["url"]).fragment, "facilityPlan")
+    if board:
+        proof = board["proofs"][receipt]
+        if proof["url"].split("#")[0] != mirror["kindUrl"]:
+            raise ValueError("facility_funding_kind_board_wrong_edition")
+        verify_board_resolution(raw, proof, board)
 
 
 def main():
@@ -154,6 +171,11 @@ def main():
     spec = json.loads((ROOT / "src/kyongbo-facility-funding.json").read_text(encoding="utf-8"))
     if spec["schemaVersion"] != 1 or spec["company"] != "kb":
         raise ValueError("facility_funding_scope_invalid")
+    board = spec["boardResolution"]
+    quarter, = [plan for plan in spec["plans"] if plan["periodEnd"] == board["periodEnd"]]
+    if (quarter["publishedOn"] != board["publishedOn"] or not board["decidedOn"] < board["periodEnd"] < board["publishedOn"]
+            or set(board["proofs"]) != {quarter["receipt"], quarter["kind"]["kindReceipt"]}):
+        raise ValueError("facility_funding_board_scope_invalid")
     finance_source = verify_agency(args.cache, spec['agency'], args.refresh)
     kind_listings = {}
     for plan in [*spec["decisions"], *spec["plans"]]:
@@ -185,10 +207,17 @@ def main():
         filing = parse_html(original)
         verify_row(proof, filing, source_blocks(filing))
         if "periodEnd" in plan:
-            verify_kind_plan(plan, filing, args.cache, kind_listings, args.refresh)
+            verify_kind_plan(plan, filing, args.cache, kind_listings, args.refresh, board if plan is quarter else None)
+        if plan is quarter:
+            resolution = board["proofs"][receipt]
+            board_url = resolution["url"].split("#")[0]
+            if board_url not in {viewer_url(node) for node in filing_nodes if node["text"] == "1. 이사회에 관한 사항"}:
+                raise ValueError("facility_funding_board_section_unverified")
+            raw = read_source(args.cache, resolution["sha256"] + ".html", board_url, "dart.fss.or.kr", args.refresh).read_bytes()
+            verify_board_resolution(raw, resolution, board)
     if args.output:
         write_json(args.output, {'spec': spec, 'financeSource': finance_source})
-    print(f"Verified finance notice ({finance_source}), industry reference and PDFs, four DART passages and two KIND mirrors")
+    print(f"Verified finance notice ({finance_source}), four DART investment passages, two KIND mirrors and the board resolution in both editions")
 
 
 if __name__ == "__main__":

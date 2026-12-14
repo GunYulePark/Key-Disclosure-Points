@@ -74,6 +74,7 @@ const policyMissingLabel: Record<string,string> = {
   funding_scope:"공시와 보도자료의 투자금액 범위",
   facility_execution:"실제 투자 집행과 준공",
   loan_execution:"대출 실행액·약정금리·실행일",
+  board_resolution:"조회 기준일까지 회사가 공시한 신규 약정 이사회 결의",
   treasury_guide_not_published:"조회 기준일까지 법무부 길라잡이 게시",
   electronic_agm_guide_not_published:"조회 기준일까지 법무부 전자주총 가이드 게시",
   krx_english_notice_not_published:"조회 기준일까지 한국거래소 영문공시 규정 개정 통보",
