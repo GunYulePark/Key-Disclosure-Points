@@ -263,10 +263,13 @@ node --test tests/public-case-record.test.mjs tests/revision-review.test.mjs
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 scripts/scan_ckd_cp_followup.py
+.\scripts\resume-dev.ps1 -Action RestorePublicReview
 node scripts/build.mjs --dev-preview
 ```
 
 조회 결과는 `.local/cp-followup/latest.json`에 저장한다. 기관 목록이나 평가증 이미지가 달라지면 새 후보를 열고 기존과 비교한다. 공시 챗봇에서 `2026-12-14 기준 종근당 2026년 CP 평가 결과와 지정 유효기간이 발표됐나요?`를 입력한다. 2024년 평가의 AA와 2025-01-01~2026-12-31은 별도 질문에서 확인한다. 5월 14일과 15일을 나누어 1분기보고서 신청 행의 공개일 경계를 재현한다. 결과 발표를 확인하면 개발 브랜치의 검토 자료와 고정 평가를 갱신한다. 담당자 인수 확인이 공개 공시 검토 진척 90%의 기준이다.
+
+공시 챗봇 답변 아래에서 검색 후보, 실제 채택 행과 보류 항목을 확인한다. 현재 등록된 CP 공시 4건의 원문은 복원 작업에서 DART·KIND 각각 검증한다. 인증 이미지·기관 일반 기준은 사례의 원문 링크에서 확인한다. 새 등급 발표는 기업명과 평가연도가 일치하는 원문을, 유효기간은 시작일·종료일이 적힌 원문을 대조한 뒤 갱신한다.
 
 [종근당 무상증자 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-bonus?asOf=2025-05-15&receipt=20250515001363)에서 13,174,420주와 13,802,780주를 대조한다. 조회 기준일을 2025년 1월 16일에서 17일로 바꾸면 거래소 추가상장 공지와 회사의 상장 예정일 표가 표시된다. 5월 14일에는 분기보고서의 주식총수와 단주 매입이 미확인이다. [근거와 재현](RAG_DESIGN.md#종근당-무상증자의-권배락과-실제-주식-발행)
 

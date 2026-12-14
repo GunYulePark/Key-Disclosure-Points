@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "issuer": "ckd",
+  "stockCode": "185750",
+  "checkedThrough": "2026-12-14",
+  "filings": {
+    "firstQuarter": {
+      "year": "2026",
+      "publishedOn": "2026-05-15",
+      "label": "1분기보고서의 신청 이력",
+      "text": "2026년 3월 신청을 기재했습니다.",
+      "dart": {
+        "receipt": "20260515002659",
+        "source": {
+          "label": "DART 1분기보고서 · 준법지원인 활동",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002659&dcmNo=11387501&eleId=117&offset=4610185&length=16826&dtd=dart4.xsd#:~:text=%EA%B3%B5%EC%A0%95%EA%B1%B0%EB%9E%98%EC%9C%84%EC%9B%90%ED%9A%8C%20CP%20%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%EC%8B%A0%EC%B2%AD",
+          "xpath": "/html/body/table[6]/tbody/tr[10]",
+          "excerpt": "3월 공정거래위원회 CP 등급평가 신청",
+          "sha256": "c3a51db213128e75e452530b17bd195fdbadbd1132087eb262f9ce078d4e714b"
+        }
+      },
+      "kind": {
+        "receipt": "20260515002893",
+        "source": {
+          "label": "KIND 1분기보고서 · 준법지원인 활동",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#:~:text=%EA%B3%B5%EC%A0%95%EA%B1%B0%EB%9E%98%EC%9C%84%EC%9B%90%ED%9A%8C%20CP%20%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%EC%8B%A0%EC%B2%AD",
+          "xpath": "/html/body/table[1502]/tbody/tr[10]",
+          "excerpt": "3월 공정거래위원회 CP 등급평가 신청",
+          "sha256": "fadc9a886c9f00bf864a8b35191fb3de86e3b9e765d11259c4e157d7bf361e34"
+        },
+        "publishedAt": "16:49"
+      },
+      "filingTitle": "분기보고서",
+      "periodEnd": "2026-03-31",
+      "field": "cp_application"
+    },
+    "summerNotice": {
+      "year": "2026",
+      "publishedOn": "2026-07-22",
+      "label": "7월 CP 안내공시",
+      "text": "CP 등급평가 신청을 기재했습니다.",
+      "dart": {
+        "receipt": "20260722800459",
+        "source": {
+          "label": "DART CP 안내공시 · 대외 인증 및 활동",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260722800459&dcmNo=11489477&eleId=0&offset=0&length=0&dtd=HTML#:~:text=CP%20%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%EC%8B%A0%EC%B2%AD",
+          "xpath": "/html/body/div/div/table/tbody/tr[2]",
+          "excerpt": "CP 등급평가 신청",
+          "sha256": "a70fa2bf3b824e744299b2473b5f01896482002efce5e8bed1ae6394111bc8b0"
+        }
+      },
+      "kind": {
+        "receipt": "20260722000459",
+        "source": {
+          "label": "KIND CP 안내공시 · 대외 인증 및 활동",
+          "url": "https://kind.krx.co.kr/external/2026/07/22/000459/20260720000060/99752.htm#:~:text=CP%20%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%EC%8B%A0%EC%B2%AD",
+          "xpath": "/html/body/div/div/table/tbody/tr[2]",
+          "excerpt": "CP 등급평가 신청",
+          "sha256": "8cd84baa05c94b82579a70c5d0b5bddfbdaedfec79b5840c6deaa2c62dba4a0e"
+        },
+        "publishedAt": "15:21"
+      },
+      "filingTitle": "공정거래자율준수프로그램운영현황(안내공시)",
+      "periodEnd": null,
+      "field": "cp_application"
+    },
+    "correctedQuarter": {
+      "year": "2026",
+      "publishedOn": "2026-11-16",
+      "label": "정정 3분기보고서의 신청 이력",
+      "text": "2026년 3월 신청을 기재했습니다.",
+      "dart": {
+        "receipt": "20261116002243",
+        "source": {
+          "label": "DART 정정 3분기보고서 · 준법지원인 활동",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=117&offset=5261194&length=25910&dtd=dart4.xsd#:~:text=%EA%B3%B5%EC%A0%95%EA%B1%B0%EB%9E%98%EC%9C%84%EC%9B%90%ED%9A%8C%20CP%20%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%EC%8B%A0%EC%B2%AD",
+          "xpath": "/html/body/table[6]/tbody/tr[18]",
+          "excerpt": "3월 공정거래위원회 CP 등급평가 신청",
+          "sha256": "b90244fa0a12c27e5462316ad997ea6a8eec1b208632534d719d11dbc195eb7c"
+        }
+      },
+      "kind": {
+        "receipt": "20261116002562",
+        "source": {
+          "label": "KIND 정정 3분기보고서 · 준법지원인 활동",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#:~:text=%EA%B3%B5%EC%A0%95%EA%B1%B0%EB%9E%98%EC%9C%84%EC%9B%90%ED%9A%8C%20CP%20%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%EC%8B%A0%EC%B2%AD",
+          "xpath": "/html/body/table[1518]/tbody/tr[18]",
+          "excerpt": "3월 공정거래위원회 CP 등급평가 신청",
+          "sha256": "e370c962e25f3c28b788079f12bb731723910c9ed67361afa2f3a8e8395c6c49"
+        },
+        "publishedAt": "17:58"
+      },
+      "filingTitle": "분기보고서",
+      "periodEnd": "2026-09-30",
+      "field": "cp_application"
+    },
+    "previousNotice": {
+      "year": "2024",
+      "publishedOn": "2025-01-23",
+      "label": "2024년 평가등급",
+      "text": "2024년 CP 평가에서 AA 등급을 받았습니다.",
+      "dart": {
+        "receipt": "20250123800202",
+        "source": {
+          "label": "DART 2025년 1월 안내공시 · 2024년 하반기 운영 실적",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250123800202&dcmNo=10274255&eleId=0&offset=0&length=0&dtd=HTML#:~:text=CP%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%E2%80%98AA%EB%93%B1%EA%B8%89%E2%80%99%20%ED%9A%8D%EB%93%9D",
+          "xpath": "/html/body/div/div/table/tbody/tr[2]",
+          "excerpt": "CP등급평가 ‘AA등급’ 획득",
+          "sha256": "4b2c7c91480715af69bd7fc5ba29c456ad77134ff6368fe64d794b6c54f0a673"
+        }
+      },
+      "kind": {
+        "receipt": "20250123000202",
+        "source": {
+          "label": "KIND 2025년 1월 안내공시 · 2024년 하반기 운영 실적",
+          "url": "https://kind.krx.co.kr/external/2025/01/23/000202/20250120000781/99752.htm#:~:text=CP%EB%93%B1%EA%B8%89%ED%8F%89%EA%B0%80%20%E2%80%98AA%EB%93%B1%EA%B8%89%E2%80%99%20%ED%9A%8D%EB%93%9D",
+          "xpath": "/html/body/div/div/table/tbody/tr[2]",
+          "excerpt": "CP등급평가 ‘AA등급’ 획득",
+          "sha256": "fd6d931aaf20b182db99760409b77ea8945323603bce5b7320336da0bd2be01f"
+        },
+        "publishedAt": "13:14"
+      },
+      "filingTitle": "공정거래자율준수프로그램운영현황(안내공시)",
+      "periodEnd": null,
+      "field": "cp_grade"
+    }
+  }
+}

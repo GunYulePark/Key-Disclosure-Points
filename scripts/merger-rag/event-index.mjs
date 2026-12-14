@@ -11,6 +11,7 @@ import electronicGuide from '../../src/electronic-agm-guide.json' with {type:'js
 import englishRules from '../../src/krx-english-rules.json' with {type:'json'};
 import kyongboCourt from '../../src/kyongbo-suspension-status.json' with {type:'json'};
 import coverageGazette from '../../src/kyongbo-coverage-gazette.json' with {type:'json'};
+import cpRegistry from '../../src/ckd-cp-filings.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
@@ -30,6 +31,7 @@ import {electronicAgmAssetLookup,electronicAgmCompanies,electronicAgmQuery} from
 import {krxEnglishDocument,krxEnglishFields,krxEnglishOutsideScope,krxEnglishQuestion,krxEnglishThirdStage} from '../../src/krx-english-query.mjs';
 import {englishAgmEditions,englishAgmQuestion,englishAgmScope} from '../../src/kind-english-agm.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
+import {ckdCpCheckedThrough, cpFilingSelection, cpReviewQuestion} from '../../src/ckd-cp-query.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
 import governance from '../../src/governance-preparation-evidence.json' with {type:'json'};
 import governanceRegistry from '../../src/governance-verified-editions.json' with {type:'json'};
@@ -270,6 +272,17 @@ const dartOnlyCorpora = [referenceCorpus,republicationCorpus].map(reference => (
 const priorCorpora = [referenceCorpus,republicationCorpus].map(reference =>
   ({...reference,chunks:reference.chunks.filter(chunk => chunk.filingRole !== 'governance_filing')}));
 const priorCorpus = {...priorCorpora[0],chunks:priorCorpora[0].chunks.filter(chunk => chunk.authority !== 'MOTIR')};
+const cpPositions = Object.values(cpRegistry.filings).flatMap(filing => ['dart','kind'].map(authority => {
+  const {receipt, publishedAt, source} = filing[authority];
+  const {url, label, excerpt, xpath, sha256} = source;
+  const company = disclosureCompanyNames[cpRegistry.issuer];
+  return {id:`${receipt}:${filing.field}`,receipt,company,stockCode:cpRegistry.stockCode,authority:authority.toUpperCase(),
+    ...(publishedAt && {publishedAt}),title:filing.filingTitle,report:filing.label,field:filing.field,filingRole:'cp_filing',
+    assessmentYear:filing.year,periodEnd:filing.periodEnd,publishedOn:filing.publishedOn,url:url.split('#',1)[0],
+    text:excerpt,sha256,retrievalContext:`${company} · CP 공정거래 자율준수평가 · ${filing.year}년 평가 · ${filing.label}`,
+    locations:[{xpath}],verifiedRows:[{field:filing.field,label,url,xpath}]};
+}));
+const eventCorpora = [referenceCorpus,republicationCorpus,...dartOnlyCorpora,...priorCorpora,priorCorpus];
 function validateEventCorpus(value) {
   if (!Array.isArray(value?.chunks)) throw new Error(invalidCorpus);
   const chunks = value.chunks.map(chunk => {
@@ -278,8 +291,10 @@ function validateEventCorpus(value) {
     if (typeof text !== 'string' || createHash('sha256').update(text).digest('hex') !== metadata.passageSha256) throw new Error(invalidCorpus);
     return metadata;
   });
-  if (![referenceCorpus,republicationCorpus,...dartOnlyCorpora,...priorCorpora,priorCorpus].some(reference =>
-    isDeepStrictEqual({...value,chunks},reference))) throw new Error(invalidCorpus);
+  const cp = chunks.filter(chunk => chunk?.filingRole === 'cp_filing');
+  if (cp.length && !isDeepStrictEqual(cp,cpPositions)) throw new Error(invalidCorpus);
+  const existing = chunks.filter(chunk => chunk?.filingRole !== 'cp_filing');
+  if (!eventCorpora.some(reference => isDeepStrictEqual({...value,chunks:existing},reference))) throw new Error(invalidCorpus);
   return value;
 }
 const store = localPublicIndex('event',validateEventCorpus,[invalidCorpus]);
@@ -296,7 +311,8 @@ function queryScope(payload, checkedThrough) {
   const cutoff = timedGovernance?.cutoff ?? standard;
   if (cutoff.state === 'invalid' || cutoff.state === 'ambiguous' ||
       cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf) throw new Error(invalidQuery);
-  const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? checkedThrough;
+  const cpReview = cpReviewQuestion(cutoff.text);
+  const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? (cpReview ? ckdCpCheckedThrough : checkedThrough);
   const scope = disclosureQueryScope(cutoff.text);
   if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
   const companies = scope.issuers.map(issuer => issuerCodes[issuer]);
@@ -313,7 +329,7 @@ function queryScope(payload, checkedThrough) {
   const governance = governancePreparationQuestion(cutoff.text);
   const lookup = outside || fundingLookup || court || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
   const asset = !lookup && !fundingLookup && !court && !approval && !guideTopics.length ? assetQuery(cutoff.text,scope,companies) : undefined;
-  return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,electronicAgm,english,englishAgm,governance,
+  return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,electronicAgm,english,englishAgm,governance,cpReview,
     governanceMinute:timedGovernance?.minute,
     text:cutoff.text};
 }
@@ -353,6 +369,26 @@ function guideSelection(query,corpus) {
   const eligible = corpus.chunks.filter(chunk => chunk.authority === 'MOJ' && chunk.publishedOn <= asOf && guideTopics.includes(chunk.field));
   const unavailable = guideTopics.length && asOf < treasuryGuide.announcedOn ? ['treasury_guide_not_published'] : [];
   return {eligible,unavailable};
+}
+
+function searchCpFilings(query, summary, corpus, forQuery, diagnostics) {
+  const {text, companies, scope, asOf} = query;
+  const selection = cpFilingSelection(text,companies,scope.receipts,asOf);
+  if (selection.state === 'out_of_scope') return {...summary,state:'out_of_scope'};
+  const current = {...summary,checkedThrough:ckdCpCheckedThrough};
+  if (selection.state === 'no_evidence') return {...current,state:'no_evidence',unavailable:['cp_filing_scope']};
+  const receipts = new Set(selection.filings.map(filing => selection.receipt ?? filing.dart.receipt));
+  const eligible = corpus.chunks.filter(chunk => chunk.filingRole === 'cp_filing' && receipts.has(chunk.receipt));
+  const unavailable = [];
+  if (selection.year === '2026') {
+    if (!selection.filings.length) unavailable.push('cp_application_missing');
+    if (/결과|등급을|등급은|우수기업|지정|발표/u.test(text)) unavailable.push('cp_current_result');
+    if (/기간|유효|만료/u.test(text)) unavailable.push('cp_current_validity');
+  }
+  if (receipts.size && !eligible.length) {
+    return {...summary,state:'no_evidence',unavailable:['cp_index_unavailable',...unavailable]};
+  }
+  return rankSelectedPassages(query,current,eligible,unavailable,forQuery,diagnostics,row => row);
 }
 
 function shortOriginal(row) {
@@ -491,6 +527,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const query = queryScope(payload,corpus.checkedThrough);
     const {asOf, scope, companies, lookup, text} = query;
     const summary = {asOf,...(query.governanceMinute && {asOfMinute:query.governanceMinute}),checkedThrough:corpus.checkedThrough, fingerprint, scope, contextLimit:0, passages:[]};
+    if (query.cpReview) return searchCpFilings(query,summary,corpus,forQuery,diagnostics);
     if (query.governanceMinute) return searchGovernanceFiling(query,summary,corpus,forQuery,diagnostics);
     if (query.englishAgm) return searchKindEnglishAgm(query,summary,corpus,forQuery,diagnostics);
     if (query.fundingLookup) return searchFacilityFunding(query,summary,corpus,forQuery,diagnostics);
@@ -555,15 +592,22 @@ export async function loadEventSearch(filename = eventIndexFile) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const argumentsAfterScript = process.argv.slice(2);
+  const cpFlags = argumentsAfterScript.filter(value => value.startsWith('--cp='));
   const [eventPath,policyPath = '.local/event-search/funding-verified.json',guidePath = '.local/event-search/treasury-guide-verified.json',
     meetingPath = '.local/event-search/treasury-meetings-verified.json',dartAssetsPath = '.local/event-search/dart-assets-verified.json',
     kindAssetsPath = '.local/event-search/kind-assets-verified.json',courtPath = '.local/event-search/court-notices-verified.json',
     electronicPath = '.local/event-search/electronic-agm-verified.json',englishPath = '.local/event-search/krx-english-verified.json',
-    englishAgmPath = '.local/event-search/english-agm-verified.json',governancePath,kindGovernancePath,...extra] = process.argv.slice(2);
-  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets] [court] [electronicAgm] [krxEnglish] [englishAgm] [governance] [governanceKind]');
+    englishAgmPath = '.local/event-search/english-agm-verified.json',governancePath,kindGovernancePath,...extra] =
+      argumentsAfterScript.filter(value => !value.startsWith('--cp='));
+  if (!eventPath || extra.length || cpFlags.length > 1) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets] [court] [electronicAgm] [krxEnglish] [englishAgm] [governance] [governanceKind] [--cp=.local/<verified-cp>.json]');
   const [events,policy,guide,meetings,dartAssets,kindAssets,court,electronic,english,englishAgm] = await Promise.all(
     [eventPath,policyPath,guidePath,meetingPath,dartAssetsPath,kindAssetsPath,courtPath,electronicPath,englishPath,englishAgmPath].map(localCorpusPath));
   const readSnapshot = async filename => JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/u,''));
+  const verifiedCp = cpFlags.length > 0;
+  if (verifiedCp && !isDeepStrictEqual(await readSnapshot(await localCorpusPath(cpFlags[0].slice(5))),cpRegistry)) {
+    throw new Error('verified_cp_filings_mismatch');
+  }
   const verifiedGovernance = governancePath && await readSnapshot(await localCorpusPath(governancePath));
   if (verifiedGovernance && !isDeepStrictEqual(verifiedGovernance,governance)) throw new Error('verified_governance_snapshot_mismatch');
   const verifiedKindGovernance = kindGovernancePath && await readSnapshot(await localCorpusPath(kindGovernancePath));
@@ -633,6 +677,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (chunk.filingRole === 'coverage_attachment') return {...chunk,text:courtTexts.coverage[chunk.id]};
     return chunk;
   })};
+  if (verifiedCp) corpus.chunks.push(...cpPositions);
   validateEventCorpus(corpus);
   const destination = resolve(dirname(eventIndexFile),'corpus.json');
   await mkdir(dirname(destination),{recursive:true});

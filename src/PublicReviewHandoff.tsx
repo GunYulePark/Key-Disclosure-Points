@@ -1,6 +1,8 @@
 import {publicCaseQueueHref,publicCaseReviewHref} from "./public-case-record";
 import {revisionReviewHref} from "./revision-review";
-import {ckdCpFilings, ckdCpSources} from "./ckd-cp-review";
+import {ckdCpSources} from "./ckd-cp-review";
+import {ckdCpFilings} from "./ckd-cp-query.mjs";
+import CkdCpFollowUp from "./CkdCpFollowUp";
 
 const asOfTreasury = "2026-10-22";
 const bondRoute = "#changes-hold-bond-offering";
@@ -112,6 +114,10 @@ function CkdCpReview() {
             <a href={ckdCpSources.certificate2024} target="_blank" rel="noreferrer">평가증 이미지</a>
             <a href={ckdCpSources.companyCertificates} target="_blank" rel="noreferrer">종근당 인증·수상 페이지</a>
           </div>
+        </details>
+        <details className="change-cp-history">
+          <summary>후속 원문 후보와 조회 상태</summary>
+          <CkdCpFollowUp/>
         </details>
       </section>
     </article>

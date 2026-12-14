@@ -43,7 +43,7 @@ import {disclosureCompanyNames, disclosureIssuerMentions, excludedGroupIssuers, 
 import {kyongboSuspensionLookup, revisionPublicationScope} from "./revision-query-base.mjs";
 import {electronicAgmCompanies, electronicAgmQuery} from "./electronic-agm-query.mjs";
 import {englishAgmQuestion} from "./kind-english-agm.mjs";
-import {cpReviewQuestion} from "./ckd-cp-review";
+import {cpReviewQuestion} from "./ckd-cp-query.mjs";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
 
@@ -132,13 +132,11 @@ function mentionsCompany(text: string, name: string) {
 }
 
 const reportSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+|dart에서\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:에서|의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년\s*(?:도\s*)?)?(?:(?:[1-4]\s*분기|반기|사업|기업지배구조|지배구조)\s*보고서|자기주식(?:보고서|[\s은이])|자사주(?:보고서|[\s은이])))/iu;
-const cpSubject = /^\s*(?:[.,]\s*)?(?:혹시\s+)?(?:\(주\)\s*)?([a-z가-힣][a-z가-힣0-9&-]{1,39}?)\s*(?:의|은|는|이|가|도)?\s+(?=(?:20\d{2}\s*년(?:도)?\s*)?(?:cp(?=$|[^\da-z])|공정거래\s*자율준수))/iu;
 const publicAuthority = /^(?:법무부|금융위원회|금융위|금융감독원|금감원|한국거래소|거래소)$/u;
 
 function externalCompanyScope(text: string, agmVotes: boolean) {
   const explicit = explicitDisclosureCompany.exec(text);
-  const match = explicit ?? reportSubject.exec(text) ?? (cpReviewQuestion(text) ? cpSubject.exec(text) : null)
-    ?? (agmVotes ? meetingSubjectCompany.exec(text) : null);
+  const match = explicit ?? reportSubject.exec(text) ?? (agmVotes ? meetingSubjectCompany.exec(text) : null);
   if (match && !genericDisclosureSubject.test(match[1]) && (explicit || !publicAuthority.test(match[1]))) {
     const subject = match[1];
     const key = normalized(subject);

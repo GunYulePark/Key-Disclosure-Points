@@ -457,7 +457,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     (scope.topics.has("treasury") || scope.topics.has("treasury-disposal") || /교환권|교환\s*사채/u.test(question));
   const guideTrace = scope.treasuryTransition && !scope.receipts.length && !scope.externalCompanies.length && treasuryProcedureQuestion(cutoff.text).length > 0;
   const institutionTrace = scope.kyongboCourt === "institutions";
-  const eventTrace = scope.publicEvent || scope.kyongboFunding || scope.assetStatement || scope.electronicAgm || scope.englishAgm || scope.krxMarketReview === "english" || institutionTrace || guideTrace || scope.governancePreparation ||
+  const eventTrace = scope.cpReview || scope.publicEvent || scope.kyongboFunding || scope.assetStatement || scope.electronicAgm || scope.englishAgm || scope.krxMarketReview === "english" || institutionTrace || guideTrace || scope.governancePreparation ||
     scope.treasuryApproval && !scope.externalCompanies.length;
   const revisionTrace = scope.kindTreasury || !scope.externalCompanies.length && scope.receipts.length === 1 &&
     !scope.treasuryExercise && !scope.treasuryRatio && !scope.treasuryTransition && !scope.annualDividend && !scope.ckd510Filing &&

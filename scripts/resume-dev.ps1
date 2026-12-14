@@ -139,6 +139,7 @@ await model.dispose();
             $verifiedEnglishAgm = '.local/event-search/english-agm-verified.json'
             $verifiedGovernance = '.local/event-search/governance-verified.json'
             $verifiedKindGovernance = '.local/event-search/governance-kind-verified.json'
+            $verifiedCp = '.local/event-search/ckd-cp-verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
@@ -178,6 +179,12 @@ await model.dispose();
                     Write-Warning "DART governance evidence could not be restored. Other verified events are available. $($_.Exception.Message)"
                 }
             }
+            try {
+                Invoke-DevCommand $python @('-X','utf8','scripts/verify_ckd_cp_filings.py','--out',$verifiedCp)
+            } catch {
+                Write-Warning "Jongkundang CP sources could not be rechecked. $($_.Exception.Message)"
+            }
+            if (Test-Path -LiteralPath $verifiedCp -PathType Leaf) { $eventArguments += "--cp=$verifiedCp" }
             Invoke-DevCommand node $eventArguments
         }
     }

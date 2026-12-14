@@ -248,6 +248,7 @@
 .change-cp-status dd { margin: 0; font-weight: 700; }
 .change-cp-history { margin-top: 14px; }
 .change-cp-history summary { cursor: pointer; font-weight: 650; }
+.change-cp-sources { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding-left: 18px; }
 .change-source { display: inline-flex; align-items: center; gap: 3px; color: var(--change-deep); font-size: 12px; font-weight: 650; }
 .change-source-alternative { margin-inline-start: 9px; }
 .change-evidence { align-self: stretch; min-width: 0; }

@@ -12,6 +12,10 @@ const port=requestedPort?Number(requestedPort.slice('--port='.length)):mergerRag
 if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Use a local port from 1024 to 65535.');
 const handlePilot=mergerRag?(await import('./merger-rag/http.mjs')).mergerRagHandler('http://127.0.0.1:'+port):null;
 const localSearchHandlers=new Map();
+const localSnapshots=new Map([
+ [base+'data/form-revision-review.json','../.local/form-revision-review/snapshot.json'],
+ [base+'data/ckd-cp-followup.json','../.local/cp-followup/latest.json'],
+]);
 const localSearchFactories={
  dividend:async()=>(await import('./merger-rag/dividend-http.mjs')).dividendSearchHandler(port),
  treasury:async()=>{
@@ -61,9 +65,10 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- if(devPreview&&pathname===base+'data/form-revision-review.json'){
+ const localSnapshot=devPreview&&localSnapshots.get(pathname);
+ if(localSnapshot){
   try{
-   const body=await readFile(new URL('../.local/form-revision-review/snapshot.json',import.meta.url));
+   const body=await readFile(new URL(localSnapshot,import.meta.url));
    res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
    res.end(body);
   }catch{res.writeHead(404);res.end();}

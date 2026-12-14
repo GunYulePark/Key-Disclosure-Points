@@ -63,6 +63,8 @@ const fieldLabel: Record<string, string> = {
   inquiry_followup_amount: "공소장 기재 혐의금액", inquiry_followup_amount_limit: "혐의금액 확정 여부",
   suspension_order: "3분기보고서의 집행정지 인용 일자", suspension_group_13: "13개 품목 처분의 항소 진행 상황",
   suspension_group_10: "10개 품목 처분의 항소 진행 상황",
+  cp_application: "CP 평가 신청",
+  cp_grade: "CP 평가등급",
 };
 const policyMissingLabel: Record<string,string> = {
   company_scope:"지정 제출회사의 정책자금 원문",
@@ -91,6 +93,11 @@ const policyMissingLabel: Record<string,string> = {
   coverage_requested_attachment:"조회 기준일까지 요청한 기관·시점의 급여 첨부 목록",
   coverage_gazette_unpublished:"조회 기준일까지 보건복지부 급여목록 삭제 고시 원문",
   coverage_gazette_product_unpublished:"조회 기준일까지 가스칸정의 별지 5 제품 행",
+  cp_filing_scope:"지정 평가연도·조회일·접수의 회사 원문",
+  cp_application_missing:"조회 기준일까지 공개된 CP 신청 공시",
+  cp_current_result:"2026년 CP 지정·평가등급",
+  cp_current_validity:"2026년 CP 평가증의 실제 유효기간",
+  cp_index_unavailable:"로컬 CP 원문 검색 인덱스",
 };
 
 function safeTreasuryGuide(passage: PassageSource, kind: TraceKind, asOf: string) {
