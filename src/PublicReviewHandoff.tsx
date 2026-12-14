@@ -5,13 +5,14 @@ import {ckdCpCheckedThrough, ckdCpFilings} from "./ckd-cp-query.mjs";
 import CkdCpFollowUp from "./CkdCpFollowUp";
 import {ckdTreasuryCorrectionDate, ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
 import {kyongboFacilityFunding} from "./kyongbo-facility-funding";
+import {kyongboFundingAgency} from "./kyongbo-facility-query.mjs";
 
 const bondRoute = "#changes-hold-bond-offering";
 const fundingRoute = "#changes-kb-facility-funding";
 const bondReceipt = "20261116002430";
 const bondDate = "2026-11-16";
 const [bondFiling] = publicCaseRecordFilings([bondReceipt],bondDate);
-const bondRow = bondFiling?.rows.find(row => row.key === "useAcquisition42");
+const bondRows = bondFiling?.rows.filter(row => row.key === "useOperations42" || row.key === "useAcquisition42") ?? [];
 const treasuryVersions = ckdTreasuryCorrectionVersions().filter(version => ["20261022000477","20261022000500"].includes(version.receipt));
 const {agency:fundingAgency, boardResolution:fundingBoard} = kyongboFacilityFunding;
 const [facilityHalf,facilityQuarter] = kyongboFacilityFunding.plans;
@@ -37,8 +38,8 @@ const reviews = [
       {label:"11월 16일 접수 검토",href:publicCaseReviewHref(bondRoute,bondDate,bondReceipt)},
       {label:"11월 15일 기준 조회",href:publicCaseReviewHref(bondRoute,"2026-11-15",bondReceipt)},
     ],
-    check:"9월 30일 기준 타법인증권 취득 계획 30,000백만원·실제 사용 0백만원을 확인하세요.",
-    sources:bondRow ? [{label:"KIND 공모자금 사용내역 행",href:bondRow.source.url}] : [],
+    check:"9월 30일 기준 운영자금 15,000백만원, 타법인증권 취득 30,000백만원 계획과 각각의 사용액 0백만원을 확인하세요.",
+    sources:bondRows.map(row => ({label:row.label,href:row.source.url})),
     unknown:"11월 15일 조회의 3분기 사용액",
   },
   {
@@ -49,9 +50,10 @@ const reviews = [
       {label:"8월 28일 기준 반기",href:publicCaseReviewHref(fundingRoute,"2026-08-28",facilityHalf.receipt)},
       {label:"11월 16일 3분기",href:publicCaseReviewHref(fundingRoute,facilityQuarter.publishedOn,facilityQuarter.receipt)},
     ],
-    check:"회사 계획 960억원, 금융위 자료의 406억원·신청액 200억원, 3분기 이사회 가결을 각각 확인하세요.",
+    check:"회사 계획 960억원, 8월 27·28일 기관 자료의 406억원·신청액 200억원, 3분기 이사회 가결을 확인하세요.",
     sources:[
       {label:"DART 반기 투자계획",href:facilityHalf.source.url},
+      {label:"산업통상부 8월 27일 참고자료",href:kyongboFundingAgency("motir").proofs.scope.url},
       {label:"금융위 8월 28일 보도자료",href:fundingAgency.proofs.scope.url},
       {label:"DART 3분기 이사회 행",href:fundingBoard.proofs["20261116001891"].url},
     ],
