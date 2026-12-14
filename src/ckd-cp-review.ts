@@ -7,6 +7,7 @@ const viewer = "https://dart.fss.or.kr/report/viewer.do?";
 
 export const ckdCpSources = {
   rule: cpRule,
+  assessmentRule: cpRule + fragment("제12조(평가기준)"),
   periodRule: cpRule + fragment("평가신청 다음연도 1월 1일부터 2년"),
   certificateRule: cpRule + fragment("평가연도, 평가등급, 유효기간이 기재된"),
   forum: "https://www.kofair.or.kr/home/board/brdDetail.do?menu_cd=000043&num=2362" + fragment("18시 이후 배포"),
@@ -18,6 +19,8 @@ export const ckdCpSources = {
     fragment("6회 연속 AA등급 획득"),
 } as const;
 export const ckdCpPreviousCertificateSha256 = "2c0a4199c29a9726dd3b50e129f7d51ff165332f0fff0305e7908f188a1d828f";
+export const ckdCpDraft = "당사는 2026년 3월 공정거래 자율준수평가를 신청했습니다. 평가 대상은 2025년 1월 1일부터 12월 31일까지의 CP 운영 실적입니다.";
+export const ckdCpUnconfirmed = "2026년 평가 결과, 지정 시작일 및 종료일은 미확인입니다.";
 
 const unknown = (label: string): ChatDetail => ({label,text:"해당 조회 범위에서 확인되는 원문 근거는 미확인입니다."});
 

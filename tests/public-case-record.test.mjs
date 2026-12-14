@@ -65,6 +65,30 @@ test("the counterpart link preserves the cutoff and matches the exact filing per
     `${route}?asOf=2026-08-28&receipt=20260814002750`);
 });
 
+test("the CP draft review keeps the selected receipt and its saved memo together", async () => {
+  const dart = "20260722800459";
+  const kind = "20260722000459";
+  const asOf = "2026-12-14";
+  const storage = memoryStorage();
+  const [filing,mirror] = publicCaseReviewChoices([dart],asOf);
+  assert.deepEqual([filing.receipt,mirror.receipt],[dart,kind]);
+  assert.equal(caseReviewCounterpart(filing,[filing,mirror]),mirror);
+  assert.deepEqual(publicCaseReviewChoices([dart],"2026-07-21"),[]);
+  assert.deepEqual(publicCaseReviewChoices([dart],"2026-12-15"),[]);
+
+  const scope = await publicCaseRecordScope(filing,asOf);
+  const other = await publicCaseRecordScope(mirror,asOf);
+  const note = await savePublicCaseRecord(storage,scope,"follow_up",exampleMemo,"2026-12-14T04:00:00.000Z");
+  assert.deepEqual(readPublicCaseRecords(storage,scope),[note]);
+  assert.deepEqual(readPublicCaseRecords(storage,other),[]);
+  const report = publicCaseRecordReport(filing,scope,true,note);
+  assert.match(report,/rcpNo=20260722800459/u);
+  assert.match(report,/차기 CP 안내공시의 대외 인증 및 활동/u);
+  assert.match(report,/지정 시작일 및 종료일은 미확인/u);
+  assert.ok(report.includes(exampleMemo));
+  assert.doesNotMatch(publicCaseRecordReport(mirror,other,true,note),/테스트 기록|rcpNo=20260722800459/u);
+});
+
 test("the facility comparison uses the selected period and authority", () => {
   const half = "20260814003323";
   const quarter = "20261116001891";

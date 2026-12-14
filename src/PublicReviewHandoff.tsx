@@ -1,7 +1,7 @@
-import {publicCaseQueueHref,publicCaseReviewHref} from "./public-case-record";
+import {ckdCpRecordRoute,publicCaseQueueHref,publicCaseReviewHref} from "./public-case-record";
 import {revisionReviewHref} from "./revision-review";
-import {ckdCpSources} from "./ckd-cp-review";
-import {ckdCpFilings} from "./ckd-cp-query.mjs";
+import {ckdCpDraft, ckdCpSources, ckdCpUnconfirmed} from "./ckd-cp-review";
+import {ckdCpCheckedThrough, ckdCpFilings} from "./ckd-cp-query.mjs";
 import CkdCpFollowUp from "./CkdCpFollowUp";
 
 const asOfTreasury = "2026-10-22";
@@ -73,7 +73,7 @@ function CkdCpReview() {
           <p>제12조에 따라 2026년 평가에는 2025년 1월 1일~12월 31일 운영 실적을 사용합니다. 부칙 제2조에 따라 제19조·제20조의 A등급 혜택 제외 규정은 2026년 평가부터 적용됩니다.</p>
           <p>제17조의 일반 기준은 신청 다음 해 1월 1일부터 2년입니다. 2026년 신청에 적용하면 2027년 1월 1일~2028년 12월 31일입니다. 종근당의 실제 기간은 서면 통보나 제22조에 따른 평가증 기재를 대조해야 합니다.</p>
           <div className="change-conflict-links">
-            <a href={ckdCpSources.rule + "#:~:text=" + encodeURIComponent("제12조(평가기준)")} target="_blank" rel="noreferrer">고시 제12조</a>
+            <a href={ckdCpSources.assessmentRule} target="_blank" rel="noreferrer">고시 제12조</a>
             <a href={ckdCpSources.periodRule} target="_blank" rel="noreferrer">고시 제17조</a>
             <a href={ckdCpSources.certificateRule} target="_blank" rel="noreferrer">고시 제22조</a>
             <a href={ckdCpSources.rule + "#:~:text=" + encodeURIComponent("A등급 혜택 미부여에 따른 경과조치")} target="_blank" rel="noreferrer">고시 부칙 제2조</a>
@@ -90,8 +90,9 @@ function CkdCpReview() {
         <li className="change-step">
           <h3>보완 위치와 문구 초안</h3>
           <p>차기 CP 안내공시의 ‘대외 인증 및 활동’에 반영할 초안입니다.</p>
-          <blockquote>당사는 2026년 3월 공정거래 자율준수평가를 신청했습니다. 평가 대상은 2025년 1월 1일부터 12월 31일까지의 CP 운영 실적입니다.</blockquote>
-          <p>초안 검토 메모 · 2026년 평가 결과, 지정 시작일 및 종료일은 미확인.</p>
+          <blockquote>{ckdCpDraft}</blockquote>
+          <p>{ckdCpUnconfirmed}</p>
+          <a className="change-source" href={publicCaseReviewHref(ckdCpRecordRoute,ckdCpCheckedThrough,summerNotice.dart.receipt)}>검토 기록과 검토표 열기</a>
         </li>
       </ol>
       <section className="change-notice-section" aria-labelledby="ckd-cp-unknown">

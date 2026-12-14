@@ -14,7 +14,8 @@ import CompensationReview from "./CompensationReview";
 import KyongboAnnualAuditCase, {annualAuditCheckedThrough, completeAnnualAuditDate} from "./KyongboAnnualAuditCase";
 import {annualAuditCutoff} from "./filing-financial-comparison";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {publicCaseQueueHref, publicCaseReviewHref, publicCaseReviewLocation} from "./public-case-record";
+import {ckdCpRecordRoute, publicCaseQueueHref, publicCaseReviewHref, publicCaseReviewLocation} from "./public-case-record";
+import {ckdCpCheckedThrough, ckdCpFilings} from "./ckd-cp-query.mjs";
 import {ckdTreasuryCorrectionVersions, ckdTreasuryKindDocument, ckdTreasuryPostedDocument} from "./treasury-correction-receipts";
 import signedTreasuryAttachment from "./treasury-kind-attachment.json";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
@@ -241,6 +242,20 @@ export default function DisclosureChanges() {
   if ((handoff || cpReview) && PublicReviewHandoff) return <div className="disclosure-changes">
     <Suspense fallback={<p role="status">인수 검토를 여는 중입니다.</p>}><PublicReviewHandoff cpReview={cpReview}/></Suspense>
   </div>;
+
+  if (route === ckdCpRecordRoute && PublicCaseReview) {
+    const location = publicCaseReviewLocation(query,ckdCpCheckedThrough);
+    return <div className="disclosure-changes">
+      <div className="change-case-return"><a href="#changes-ckd-cp-review">종근당 CP 안내공시 보완 사례</a></div>
+      <article className="change-overview">
+        <header className="change-header"><h2>종근당 CP 안내공시의 검토 기록</h2></header>
+        {location ? <Suspense fallback={<p role="status">검토 기록을 여는 중입니다.</p>}>
+          <PublicCaseReview receipts={[ckdCpFilings.summerNotice.dart.receipt]} asOf={location.asOf} route={route}
+            receipt={location.receipt ?? ckdCpFilings.summerNotice.dart.receipt}/>
+        </Suspense> : <p className="change-notice-section" role="status">조회 기준일 또는 접수번호를 확인해 주세요.</p>}
+      </article>
+    </div>;
+  }
 
   if (queue && PublicCaseReviewQueue) return <div className="disclosure-changes">
     <div className="change-case-return"><a href="#changes">대표 사례</a><a href={revisionReviewHref({company:issuer})}>최근 정정 검토</a>

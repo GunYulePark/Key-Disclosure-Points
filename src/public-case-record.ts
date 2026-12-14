@@ -6,6 +6,8 @@ import {kyongboFundingMirrorReceipt} from "./kyongbo-facility-query.mjs";
 import {annualDividendReviewEdition,annualDividendReviewMirror} from "./dividend-review";
 import manifest from "./public-disclosure-events.json";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
+import {ckdCpCheckedThrough, ckdCpFilings} from "./ckd-cp-query.mjs";
+import {ckdCpDraft, ckdCpSources, ckdCpUnconfirmed} from "./ckd-cp-review";
 
 type Original = ChatSource & {xpath: string; sha256: string; excerpt: string};
 type CatalogFiling = (typeof manifest.filings)[number];
@@ -19,6 +21,15 @@ export type EventFiling = CatalogFiling | AlternateFiling | (typeof kyongboFacil
 const eventReceipts = new Map(manifest.filings.map(filing => [filing.receipt,filing]));
 const fundingReceipts = new Map(kyongboFacilityPlanFilings.map(filing => [filing.receipt,filing]));
 const alternateFilings = new Map<string,AlternateFiling>();
+const cpNotice = ckdCpFilings.summerNotice;
+const cpFilingEditions = new Map<string,AlternateFiling>((["dart","kind"] as const).map(authority => {
+  const {receipt,source} = cpNotice[authority];
+  return [receipt,{receipt,issuer:"ckd",subject:"ckd",topic:"cp_notice",title:cpNotice.filingTitle,
+    publishedOn:cpNotice.publishedOn,selectedAuthority:authority === "dart" ? "DART" : "KIND",
+    ...(authority === "kind" && {publishedAt:cpNotice.kind.publishedAt}),missingOriginals:[],
+    rows:[{key:cpNotice.field,label:cpNotice.label,value:"CP 등급평가 신청",source}]}];
+}));
+export const ckdCpRecordRoute = "#changes-ckd-cp-record";
 const recordPrefix = "kdp.public-case-review.v1.";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const receiptPattern = /^\d{14}$/u;
@@ -43,12 +54,12 @@ function validDate(value: string) {
   return datePattern.test(value) && validTime(value + "T00:00:00.000Z");
 }
 
-export function publicCaseReviewLocation(query: string | undefined) {
+export function publicCaseReviewLocation(query: string | undefined, checkedThrough = manifest.checkedThrough) {
   const params = new URLSearchParams(query);
-  const asOf = params.get("asOf") ?? manifest.checkedThrough;
+  const asOf = params.get("asOf") ?? checkedThrough;
   const receipt = params.get("receipt") ?? undefined;
   if ([...params.keys()].some(key => key !== "asOf" && key !== "receipt") || params.getAll("asOf").length > 1 ||
-      params.getAll("receipt").length > 1 || !validDate(asOf) || asOf > manifest.checkedThrough ||
+      params.getAll("receipt").length > 1 || !validDate(asOf) || asOf > checkedThrough ||
       receipt !== undefined && !receiptPattern.test(receipt)) return null;
   return {asOf,receipt};
 }
@@ -80,7 +91,7 @@ export function publicCaseQueueHref(location: Partial<QueueLocation> = {}) {
 }
 
 function resolveReviewFiling(receipt: string): EventFiling | undefined {
-  const existing = eventReceipts.get(receipt) ?? fundingReceipts.get(receipt) ?? alternateFilings.get(receipt);
+  const existing = eventReceipts.get(receipt) ?? fundingReceipts.get(receipt) ?? cpFilingEditions.get(receipt) ?? alternateFilings.get(receipt);
   if (existing) return existing;
   const dividend = annualDividendReviewEdition(receipt);
   if (dividend) {
@@ -107,15 +118,17 @@ function resolveReviewFiling(receipt: string): EventFiling | undefined {
 }
 
 export function publicCaseRecordFilings(receipts: string[], asOf: string) {
-  if (!validDate(asOf) || asOf > manifest.checkedThrough) return [];
+  if (!validDate(asOf)) return [];
   return [...new Set(receipts)].flatMap(receipt => {
     const filing = resolveReviewFiling(receipt);
-    return filing && filing.publishedOn <= asOf && filing.rows.length ? [filing] : [];
+    const checkedThrough = cpFilingEditions.has(receipt) ? ckdCpCheckedThrough : manifest.checkedThrough;
+    return filing && filing.publishedOn <= asOf && asOf <= checkedThrough && filing.rows.length ? [filing] : [];
   }).sort((a,b) => b.publishedOn.localeCompare(a.publishedOn) ||
     (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.receipt.localeCompare(a.receipt));
 }
 
 function pairedReceipt(receipt: string) {
+  if (cpFilingEditions.has(receipt)) return receipt === cpNotice.dart.receipt ? cpNotice.kind.receipt : cpNotice.dart.receipt;
   const event = eventReceipts.get(receipt);
   return event ? publicEventAlternateReceipt(event) : kyongboFundingMirrorReceipt(receipt) ?? annualDividendReviewMirror(receipt);
 }
@@ -168,15 +181,23 @@ function evidenceIdentity(original: Original) {
   return [original.url,original.xpath,original.navigationXPath ?? "",original.sha256,original.excerpt];
 }
 
+function cpRecordDraft(filing: EventFiling) {
+  if (filing.topic !== "cp_notice") return;
+  const authority = filing.receipt === cpNotice.kind.receipt ? "kind" : "dart";
+  return {draft:ckdCpDraft,missing:ckdCpUnconfirmed,
+    application:ckdCpFilings.firstQuarter[authority].source,rule:ckdCpSources.assessmentRule};
+}
+
 export async function publicCaseRecordScope(filing: EventFiling, asOf: string): Promise<CaseReviewScope> {
   if (!publicCaseRecordFilings([filing.receipt],asOf).includes(filing)) throw new Error("invalid_public_case_scope");
   const notice = caseRecordFundingNotice(filing,asOf);
   const reference = !notice && caseRecordFundingReference(filing,asOf);
+  const cp = cpRecordDraft(filing);
   const identity = JSON.stringify([filing.issuer,filing.subject,filing.receipt,filing.publishedOn,filing.periodEnd ?? null,
     // The table heading describes the same pinned original represented by the existing usage rows.
     filing.rows.filter(row => row.key !== "useBasis").map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
     ...("selectedAuthority" in filing ? [[filing.selectedAuthority,filing.missingOriginals]] : []),
-    ...(notice ? [notice] : reference ? [reference] : [])]);
+    ...(notice ? [notice] : reference ? [reference] : cp ? [cp] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
   const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
   return {receipt:filing.receipt,asOf,fingerprint};
@@ -270,6 +291,12 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
   }
   if ("selectedAuthority" in filing) for (const label of filing.missingOriginals) {
     lines.push(`- ${inline(label)} · 이 접수의 원문 위치 미확인`);
+  }
+  const cp = cpRecordDraft(filing);
+  if (cp) {
+    lines.push("", "## 차기 CP 안내공시의 대외 인증 및 활동", "", `> ${cp.draft}`, "",
+      `- ${cp.missing}`, `- [${inline(cp.application.label)}](<${cp.application.url}>)`,
+      `- [공정거래위원회 고시 제12조](<${cp.rule}>)`);
   }
   if (filing.topic === "kyongbo_facility_plan") {
     const notice = caseRecordFundingNotice(filing,scope.asOf);
