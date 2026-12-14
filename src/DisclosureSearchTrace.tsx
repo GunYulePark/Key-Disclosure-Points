@@ -13,6 +13,9 @@ import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs"
 import {englishAgmEditions} from "./kind-english-agm.mjs";
 import {kyongboCoverageAttachments,kyongboGazetteProduct,kyongboGazetteRule,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import {kindTreasuryCorrectionRows,kindTreasuryCorrectionSource} from "./treasury-kind-corrections.mjs";
+import governance from "./governance-preparation-evidence.json";
+import {governanceFields} from "./governance-query.mjs";
+import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import "./dividend-search.css";
 
 type SourcePosition = {xpath?:string;page?:number;question?:number;section?:string;sheet?:string;range?:string};
@@ -176,6 +179,20 @@ function safeKindEnglishAgm(passage: PassageSource, kind: TraceKind) {
     passage.locations[0]?.xpath === source.xpath && passage.text === source.excerpt);
 }
 
+function safeGovernanceFiling(passage:Passage,kind:TraceKind) {
+  if (kind !== "event" || passage.authority !== "DART" || passage.documentId || passage.publishedOn !== governance.publishedOn ||
+      passage.periodEnd !== governance.periodEnd || !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 ||
+      passage.locations.length !== 1) return false;
+  const [row] = passage.verifiedRows;
+  const company = (Object.keys(governance.companies) as (keyof typeof governance.companies)[]).find(id =>
+    disclosureCompanyNames[id] === passage.company && governance.companies[id].receipt === passage.receipt);
+  if (!company || !Object.hasOwn(governanceFields,row.field)) return false;
+  const field = row.field as keyof typeof governanceFields;
+  const source = governance.companies[company][field];
+  return passage.url === source.url.split("#")[0] && passage.sha256 === source.sha256 && passage.text === source.excerpt &&
+    row.label === governanceFields[field].label && row.url === source.url && row.xpath === source.xpath && passage.locations[0].xpath === source.xpath;
+}
+
 function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if (!passage || passage.publishedOn > asOf || !passage.documentId && (typeof passage.receipt !== "string" || !/^\d{14}$/.test(passage.receipt)) ||
       !Array.isArray(passage.locations) || typeof passage.text !== "string" || !passage.verifiedRows) return false;
@@ -185,6 +202,7 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
   if ((passage as Passage).filingRole === "english_agm") {
     return passage.authority === "KIND" && safeKindEnglishAgm(passage,kind);
   }
+  if ((passage as Passage).filingRole === "governance_filing") return safeGovernanceFiling(passage as Passage,kind);
   if (passage.authority === "NHIS" || passage.documentId === coverageGazette.attachment.documentId) return safeCoverageGazette(passage,kind);
   if (passage.authority === "KHA" && kyongboCoverageAttachments.some(item => item.documentId === passage.documentId)) {
     return safeCoverageAttachment(passage,kind);

@@ -443,6 +443,25 @@ test("a broad asset-threshold question compares each obligation's fiscal basis a
   assert.match(current.details.find(row => row.label === "전자주총의 승인 결산").text,/2026-03-26 승인/);
 });
 
+test("governance lookup binds the DART row to the selected issuer, authority, period and publication date", () => {
+  const decide = text => reviewDisclosureDecision(chatQuery(text,"all"),searchDisclosureLibrary(text));
+  const exact = decide("2026-11-16 기준 DART 20261116002123 2026년 3분기 이사회 성별은?").details[0];
+  assert.match(exact.text,/남 4명·여 0명/u);
+  assert.equal(exact.source.xpath,"/html/body/table[2]");
+  assert.match(exact.source.excerpt,/남 \| 기타비상무이사/u);
+  for (const question of [
+    "2026-11-15 기준 종근당홀딩스 2026년 3분기 이사회 성별",
+    "2026-12-14 기준 종근당홀딩스 2025년 3분기 이사회 성별과 2조원 도달 시 준비",
+    "2026-12-14 기준 종근당홀딩스 분기보고서 (2026.06)의 이사회 성별",
+    "2026-12-14 기준 종근당홀딩스 2026년 3분기 KIND 이사회 성별",
+    "2026-12-14 기준 경보제약 DART 20261116002123 이사회 성별",
+  ]) {
+    const response = decide(question);
+    assert.match(response.details[0].text,/미확인/u,question);
+    assert.ok(!response.details.some(row => row.source?.url.includes("rcpNo=20261116")),question);
+  }
+});
+
 test("a vote inquiry keeps the two denominators distinct and honors the selected receipt", () => {
   const question = "2026-06-01 기준 종근당 2025년 결산 주총 제4호 감사 선임 표결 분모와 찬성은?";
   const evaluate = (text, company = "all") => {

@@ -32,11 +32,12 @@ def only(items, error):
     return selected[0]
 
 
-def original(url, path, expected_hash, refresh):
-    raw = fetch(url, allowed=DART) if refresh else path.read_bytes()
+def original(url, path, expected_hash, refresh, restore):
+    fetched = refresh or (restore and not path.is_file())
+    raw = fetch(url, allowed=DART) if fetched else path.read_bytes()
     if sha256(raw).hexdigest() != expected_hash:
         raise ValueError(f"governance_source_version_changed: {path.name}")
-    if refresh:
+    if fetched:
         path.write_bytes(raw)
     return raw
 
@@ -79,6 +80,7 @@ def executive_evidence(url, raw, period):
     if period_kr not in words(basis) or words(heading) not in {"가. 임원 현황", "가. 임원의 현황"}:
         raise ValueError("governance_executive_period_changed")
     role_counts, genders, names = Counter(), Counter(), set()
+    excerpt = [f"{words(heading)} · {words(basis)}", "성별 | 등기임원여부"]
     for row in table.xpath('./tbody/tr'):
         name, gender, _, _, role, *_ = row_cells(row)
         if role in {"미등기", "감사"}:
@@ -88,9 +90,10 @@ def executive_evidence(url, raw, period):
         names.add(name)
         role_counts[role] += 1
         genders[gender] += 1
+        excerpt.append(f"{gender} | {role}")
     return {"inside": role_counts["사내이사"], "other": role_counts["기타비상무이사"],
             "independent": role_counts["독립이사"], "men": genders["남"], "women": genders["여"],
-            **proof(url, raw, table, f"{words(heading)} · {words(basis)}\n성별 | 등기임원여부", anchor=words(heading))}
+            **proof(url, raw, table, "\n".join(excerpt), anchor=words(heading))}
 
 
 def audit_evidence(url, raw, period, published):
@@ -120,7 +123,7 @@ def voting_evidence(url, raw):
             **proof(url, raw, row, " | ".join(row_cells(head)) + "\n" + " | ".join(row_cells(row)), anchor="도입여부")}
 
 
-def build_snapshot(manifest, main_cache, cache, refresh=False):
+def build_snapshot(manifest, main_cache, cache, refresh=False, restore=False):
     period = date.fromisoformat(manifest["periodEnd"])
     published = date.fromisoformat(manifest["publishedOn"])
     checked = date.fromisoformat(manifest["reviewedThrough"])
@@ -134,7 +137,7 @@ def build_snapshot(manifest, main_cache, cache, refresh=False):
         if company in companies or not re.fullmatch(published.strftime('%Y%m%d') + r'\d{6}', receipt):
             raise ValueError("governance_receipt_invalid")
         main_url = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt
-        main = original(main_url, main_cache / f"{receipt}-main.html", filing["mainSha256"], refresh)
+        main = original(main_url, main_cache / f"{receipt}-main.html", filing["mainSha256"], refresh, restore)
         title = parse_html(main).xpath("normalize-space(//title)")
         if title != COMPANIES[company][0] + "/분기보고서/" + published.strftime('%Y.%m.%d'):
             raise ValueError("governance_wrong_issuer_or_period")
@@ -144,7 +147,7 @@ def build_snapshot(manifest, main_cache, cache, refresh=False):
             ref = only((item for item in refs if item["rcpNo"] == receipt and item["text"] == label),
                        "governance_main_section_ambiguous")
             url = viewer_url(ref)
-            sections[key] = (url, original(url, cache / f"{receipt}-{key}.html", filing["sections"][key], refresh))
+            sections[key] = (url, original(url, cache / f"{receipt}-{key}.html", filing["sections"][key], refresh, restore))
         board = board_evidence(*sections["board"])
         executives = executive_evidence(*sections["executives"], period)
         if board["independent"] != executives["independent"] or board["total"] != executives["inside"] + executives["other"] + executives["independent"]:
@@ -164,10 +167,12 @@ def main():
     parser.add_argument("--main-cache", required=True, type=local_path)
     parser.add_argument("--cache", required=True, type=local_path)
     parser.add_argument("--output", required=True, type=local_path)
-    parser.add_argument("--refresh", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--refresh", action="store_true")
+    mode.add_argument("--restore", action="store_true")
     options = parser.parse_args()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    snapshot = build_snapshot(manifest, options.main_cache, options.cache, options.refresh)
+    snapshot = build_snapshot(manifest, options.main_cache, options.cache, options.refresh, options.restore)
     write_json(options.output, snapshot)
     print(f"Verified 4 DART sections in each of {len(snapshot['companies'])} quarterly filings")
 

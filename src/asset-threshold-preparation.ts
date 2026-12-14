@@ -2,17 +2,20 @@ import type {ChatCompany,ChatSource} from "./disclosure-library";
 import {electronicAgmGuideSource} from "./electronic-agm-query.mjs";
 import electronicGuide from "./electronic-agm-guide.json";
 import {groupAssetEvidence} from "./group-assets";
-import {boardSeatScenario,governanceFiling,governanceFilingDetails} from "./governance-preparation";
+import {boardCompositionRule,boardSeatScenario,governanceElectionEffectiveOn,governanceElectionLawOn,governanceElectionNoticeOn,governanceFiling,
+  governanceFilingDetails,governanceGenderRuleOn,governanceRuleSource} from "./governance-preparation";
 import {krxEnglishBylawOn,krxEnglishSource,krxFacilityRule,krxMarketAsset,krxMarketThresholdWon} from "./krx-market-threshold";
 import {krxEnglishStage} from "./krx-english-query.mjs";
 
 type AssetPreparationRow = {
-  key: "agm"|"board"|"audit"|"english"|"facility";
+  key: "agm"|"board"|"gender"|"voting"|"audit"|"english"|"facility";
   label:string;
   current:string;
   next:string;
   source?:ChatSource;
   check?:ChatSource;
+  notice?:ChatSource;
+  transition?:ChatSource;
 };
 
 function krxAssetBasis({asset,window}: ReturnType<typeof krxMarketAsset>) {
@@ -25,7 +28,10 @@ export function assetThresholdPreparation(company:ChatCompany,asOf:string): Asse
   const {annual,approval} = groupAssetEvidence(company,asOf);
   const filing = governanceFiling(company,asOf);
   const board = filing && boardSeatScenario(filing.board.total,filing.board.independent);
-  const governance = filing ? governanceFilingDetails(filing,new Set(["board","audit"])) : [];
+  const governance = filing ? governanceFilingDetails(filing) : [];
+  const electionNotice = asOf >= governanceElectionNoticeOn ? governanceRuleSource("electionNotice") : undefined;
+  const electionTransition = asOf >= governanceElectionLawOn ? governanceRuleSource("election") : undefined;
+  const electionEffective = asOf >= governanceElectionEffectiveOn;
   const english = krxMarketAsset(company,asOf,"english");
   const facility = krxMarketAsset(company,asOf,"facility");
   const englishStage = krxEnglishStage(asOf);
@@ -46,12 +52,23 @@ export function assetThresholdPreparation(company:ChatCompany,asOf:string): Asse
         "조회일까지 등록된 이사회 구성 원문 미확인",source:governance.find(item=>item.label === "이사회 구성")?.source,
       next:asOf >= "2026-07-23" ? `독립이사 3명 이상 및 과반, 후보추천위원회 구성을 검토합니다.${board ? ` 현재 정원 기준으로 독립이사 최소 ${board.minimum}명입니다.` : ""}` :
         "조회일 이후 독립이사 개정 기준의 적용 시점을 확인합니다.",
-      check:asOf >= "2026-09-10" ? {label:"상법 제542조의8",url:"https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031757345"} : undefined},
+      check:asOf >= "2026-07-23" ? boardCompositionRule(asOf) : undefined},
+    {key:"gender",label:"이사회 성별",current:filing ? `2026년 3분기 공시 · 등기이사 남 ${filing.executives.men}명·여 ${filing.executives.women}명` :
+        "조회일까지 등록된 등기이사 현황 미확인",source:governance.find(item=>item.label === "이사회 성별")?.source,
+      next:asOf >= governanceGenderRuleOn ? "최근 사업연도 말 자산 기준을 충족하는 경우, 선임 후 이사회에 두 성이 포함되는지 확인합니다." :
+        "조회일에 적용되는 이사회 성별 기준을 확인합니다.",
+      check:asOf >= governanceGenderRuleOn ? governanceRuleSource("gender") : undefined},
+    {key:"voting",label:"집중투표",current:filing ? "2026년 3분기 공시 · 집중투표제 배제, 전자투표 도입" :
+        "조회일까지 등록된 투표제도 원문 미확인",source:governance.find(item=>item.label === "투표제도")?.source,
+      next:electionEffective ? "2026년 9월 10일 이후 첫 이사 선임 주총 소집부터 정관 배제 조항을 점검합니다. 두 명 이상 선임 안건의 주주 청구 요건을 확인합니다." :
+        electionTransition ? "공포된 개정법의 2026년 9월 10일 시행에 맞춰 정관과 첫 이사 선임 소집공고를 준비합니다." :
+          "조회일의 집중투표 규정과 정관상 배제 조항을 확인합니다.",
+      notice:electionNotice,transition:electionTransition,check:electionEffective ? governanceRuleSource("cumulative") : undefined},
     {key:"audit",label:"감사위원회",current:filing ? `2026년 3분기보고서의 ${filing.audit.observedOn} 기준 · 감사위원회 미설치, 상근감사 ${filing.audit.standingAuditors}명` :
         "조회일까지 등록된 감사기구 원문 미확인",source:governance.find(item=>item.label === "감사기구")?.source,
-      next:asOf >= "2026-09-10" ? "감사위원회 설치 안건과 감사위원 2명의 분리선임을 준비합니다. 정관상 인원과 의결권 제한을 확인합니다." :
+      next:electionEffective ? "감사위원회 설치 안건과 감사위원 2명의 분리선임을 준비합니다. 정관상 인원과 의결권 제한을 확인합니다." :
         "조회일의 감사위원회 설치와 분리선임 요건을 확인합니다.",
-      check:asOf >= "2026-09-10" ? {label:"상법 제542조의11 · 감사위원회",url:"https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026974833"} : undefined},
+      notice:electionNotice,check:asOf >= governanceElectionLawOn ? governanceRuleSource("auditElection") : undefined},
     {key:"english",label:"영문공시",current:hasEnglishNotice ? `${krxAssetBasis(english)}${englishStatus ? ` · ${englishStatus}` : ""}` :
         "조회일까지 거래소의 2단계 개정 통보 미확인",
       source:hasEnglishNotice ? english.asset?.source : undefined,

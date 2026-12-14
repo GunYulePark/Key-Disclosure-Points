@@ -31,6 +31,8 @@ import {krxEnglishDocument,krxEnglishFields,krxEnglishOutsideScope,krxEnglishQue
 import {englishAgmEditions,englishAgmQuestion,englishAgmScope} from '../../src/kind-english-agm.mjs';
 import {eventEvidencePlan} from './event-evidence-fields.mjs';
 import {localCorpusPath, localPublicIndex} from './local-public-index.mjs';
+import governance from '../../src/governance-preparation-evidence.json' with {type:'json'};
+import {governanceCompanyForReceipt,governanceFields,governanceFiling,governancePreparationQuestion} from '../../src/governance-query.mjs';
 
 const invalidQuery = 'invalid_event_query';
 const invalidCorpus = 'invalid_event_corpus';
@@ -205,6 +207,20 @@ const courtFilingPositions = [
     locations:[{xpath:source.xpath}],verifiedRows:[{field,label,url:source.url,xpath:source.xpath,excerpt:source.excerpt}]};
 });
 
+const governancePositions = Object.entries(governance.companies).flatMap(([issuer,filing]) => {
+  const company = disclosureCompanyNames[issuer];
+  const {receipt} = filing;
+  const {publishedOn,periodEnd} = governance;
+  return Object.entries(governanceFields).map(([field,{label}]) => {
+    const {url,xpath,sha256,excerpt} = filing[field];
+    return {id:`${receipt}:governance:${field}`,receipt,authority:'DART',company,stockCode:disclosureStockCodes[issuer],
+      title:'2026년 3분기보고서',report:label,field,filingRole:'governance_filing',periodEnd,publishedOn,
+      url:url.split('#')[0],sha256,passageSha256:createHash('sha256').update(excerpt).digest('hex'),
+      retrievalContext:`${company} · ${periodEnd} 3분기 · ${label} · ${publishedOn} 공개`,
+      locations:[{xpath}],verifiedRows:[{field,label,xpath,url}]};
+  });
+});
+
 function indexCorpus(financeSource) {
   const filingChunks = catalog.filings.flatMap(filing => filing.rows.map(row => {
     const source = new URL(row.source.url);
@@ -227,7 +243,7 @@ function indexCorpus(financeSource) {
   }));
   return {schemaVersion:1,checkedThrough:catalog.checkedThrough,chunks:[...filingChunks,...fundingChunks(financeSource),...guidePositions,...meetingPositions,
     ...assetPositions,...noticePositions,...courtFilingPositions,...coveragePositions,...electronicGuidePositions,...englishRulePositions,...gazettePositions,
-    ...englishAgmPositions]};
+    ...englishAgmPositions,...governancePositions]};
 }
 
 function passageForReceipt(chunk, receipts, kindProof) {
@@ -247,7 +263,9 @@ function passageForReceipt(chunk, receipts, kindProof) {
 
 const referenceCorpus = indexCorpus('fsc');
 const republicationCorpus = indexCorpus('korea');
-const priorCorpus = {...referenceCorpus,chunks:referenceCorpus.chunks.filter(chunk => chunk.authority !== 'MOTIR')};
+const priorCorpora = [referenceCorpus,republicationCorpus].map(reference =>
+  ({...reference,chunks:reference.chunks.filter(chunk => chunk.filingRole !== 'governance_filing')}));
+const priorCorpus = {...priorCorpora[0],chunks:priorCorpora[0].chunks.filter(chunk => chunk.authority !== 'MOTIR')};
 function validateEventCorpus(value) {
   if (!Array.isArray(value?.chunks)) throw new Error(invalidCorpus);
   const chunks = value.chunks.map(chunk => {
@@ -256,7 +274,8 @@ function validateEventCorpus(value) {
     if (typeof text !== 'string' || createHash('sha256').update(text).digest('hex') !== metadata.passageSha256) throw new Error(invalidCorpus);
     return metadata;
   });
-  if (![referenceCorpus,republicationCorpus,priorCorpus].some(reference => isDeepStrictEqual({...value,chunks},reference))) throw new Error(invalidCorpus);
+  if (![referenceCorpus,republicationCorpus,...priorCorpora,priorCorpus].some(reference =>
+    isDeepStrictEqual({...value,chunks},reference))) throw new Error(invalidCorpus);
   return value;
 }
 const store = localPublicIndex('event',validateEventCorpus,[invalidCorpus]);
@@ -284,9 +303,10 @@ function queryScope(payload, checkedThrough) {
   const electronicAgm = electronicAgmQuery(cutoff.text,scope.receipts);
   const english = krxEnglishQuestion(cutoff.text,scope.receipts);
   const englishAgm = englishAgmQuestion(cutoff.text,scope.receipts);
+  const governance = governancePreparationQuestion(cutoff.text);
   const lookup = outside || fundingLookup || court || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
   const asset = !lookup && !fundingLookup && !court && !approval && !guideTopics.length ? assetQuery(cutoff.text,scope,companies) : undefined;
-  return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,electronicAgm,english,englishAgm,
+  return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,electronicAgm,english,englishAgm,governance,
     text:cutoff.text};
 }
 
@@ -359,6 +379,17 @@ function searchAssetStatements(query,summary,corpus,forQuery,diagnostics) {
   if (eligible.length > candidateLimit) return {...summary,state:'no_evidence',unavailable:['asset_scope_too_wide']};
   return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,
     row => matchingRows(row,proof => proof.field === fieldFor(row)));
+}
+
+function searchGovernanceFiling(query,summary,corpus,forQuery,diagnostics) {
+  const {asOf,companies,scope,externalIssuer,governance:request} = query;
+  const company = companies[0] ?? governanceCompanyForReceipt(scope.receipts);
+  if (externalIssuer || companies.length > 1 || !company && !scope.receipts.length) return {...summary,state:'out_of_scope'};
+  const filing = company && request.releasedPeriod && request.dartOriginal && governanceFiling(company,asOf,scope.receipts);
+  if (!filing) return {...summary,state:'no_evidence',unavailable:['governance_filing']};
+  const eligible = corpus.chunks.filter(chunk => chunk.filingRole === 'governance_filing' && chunk.receipt === filing.receipt &&
+    (request.topics.has(governanceFields[chunk.field].topic) || chunk.field === 'executives' && request.topics.has('board')));
+  return rankSelectedPassages(query,summary,eligible,eligible.length ? [] : ['governance_filing'],forQuery,diagnostics,row => row);
 }
 
 function searchElectronicAgm(query,summary,corpus,forQuery,diagnostics) {
@@ -457,6 +488,7 @@ export async function loadEventSearch(filename = eventIndexFile) {
     }
     if (query.electronicAgm) return searchElectronicAgm(query,summary,corpus,forQuery,diagnostics);
     if (query.english) return searchKrxEnglishRules(query,summary,corpus,forQuery,diagnostics);
+    if (query.governance) return searchGovernanceFiling(query,summary,corpus,forQuery,diagnostics);
     if (query.asset) return searchAssetStatements(query,summary,corpus,forQuery,diagnostics);
     if (!lookup) return {...summary,state:'out_of_scope'};
     const {state,filings,basisMismatches = [],supplementary = []} = eventFilingScope(lookup,companies,scope.receipts,asOf);
@@ -513,11 +545,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     meetingPath = '.local/event-search/treasury-meetings-verified.json',dartAssetsPath = '.local/event-search/dart-assets-verified.json',
     kindAssetsPath = '.local/event-search/kind-assets-verified.json',courtPath = '.local/event-search/court-notices-verified.json',
     electronicPath = '.local/event-search/electronic-agm-verified.json',englishPath = '.local/event-search/krx-english-verified.json',
-    englishAgmPath = '.local/event-search/english-agm-verified.json',...extra] = process.argv.slice(2);
-  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets] [court] [electronicAgm] [krxEnglish] [englishAgm]');
+    englishAgmPath = '.local/event-search/english-agm-verified.json',governancePath,...extra] = process.argv.slice(2);
+  if (!eventPath || extra.length) throw new Error('Usage: node scripts/merger-rag/event-index.mjs .local/<verified-events>.json [funding] [guide] [meetings] [dartAssets] [kindAssets] [court] [electronicAgm] [krxEnglish] [englishAgm] [governance]');
   const [events,policy,guide,meetings,dartAssets,kindAssets,court,electronic,english,englishAgm] = await Promise.all(
     [eventPath,policyPath,guidePath,meetingPath,dartAssetsPath,kindAssetsPath,courtPath,electronicPath,englishPath,englishAgmPath].map(localCorpusPath));
   const readSnapshot = async filename => JSON.parse((await readFile(filename,'utf8')).replace(/^\uFEFF/u,''));
+  const verifiedGovernance = governancePath && await readSnapshot(await localCorpusPath(governancePath));
+  if (verifiedGovernance && !isDeepStrictEqual(verifiedGovernance,governance)) throw new Error('verified_governance_snapshot_mismatch');
   if (!isDeepStrictEqual(await readSnapshot(events),catalog)) throw new Error('verified_event_snapshot_mismatch');
   const verifiedFunding = await readSnapshot(policy);
   if (!isDeepStrictEqual(verifiedFunding?.spec,funding) || !['fsc','korea'].includes(verifiedFunding.financeSource)) {
@@ -561,8 +595,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       Object.keys(courtTexts.coverage).length !== coveragePositions.length || Object.keys(courtTexts.gazette).length !== gazettePositions.length) {
     throw new Error('verified_court_notice_mismatch');
   }
-  const verifiedCorpus = verifiedFunding.financeSource === 'korea' ? republicationCorpus : referenceCorpus;
+  const useRepublication = verifiedFunding.financeSource === 'korea';
+  const verifiedCorpus = verifiedGovernance ? (useRepublication ? republicationCorpus : referenceCorpus) : priorCorpora[Number(useRepublication)];
   const corpus = {...verifiedCorpus,chunks:verifiedCorpus.chunks.map(chunk => {
+    if (chunk.filingRole === 'governance_filing') {
+      const filing = verifiedGovernance.companies[issuerCodes[chunk.company]];
+      return {...chunk,text:filing[chunk.field].excerpt};
+    }
     if (chunk.filingRole === 'english_agm') return {...chunk,text:verifiedEnglishAgm.passages[`${chunk.receipt}:${chunk.field}`]};
     if (chunk.filingRole === 'coverage_gazette') return {...chunk,text:courtTexts.gazette[chunk.field]};
     if (chunk.filingRole === 'krx_english_rule') return {...chunk,text:verifiedEnglish.passages[chunk.field]};

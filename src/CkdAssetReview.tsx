@@ -16,9 +16,9 @@ declare const __KDP_CENTRAL_PREVIEW__: boolean;
 const won = (value: bigint) => value.toLocaleString("ko-KR") + "원";
 
 function AssetPreparationTable({company,asOf}: AssetReviewScope) {
-  return <section className="change-governance-prep" aria-labelledby="asset-preparation-title">
+  return <EvidencePreviewScope><section className="change-governance-prep" aria-labelledby="asset-preparation-title">
     <h4 id="asset-preparation-title">{groupAssetCompanies[company]}의 현재 공시와 2조원 도달 시 준비</h4>
-    <div className="change-conflict-table change-threshold-table">
+    <div className="change-conflict-table change-threshold-table" role="region" aria-label="현재 공시와 자산 2조원 도달 시 준비" tabIndex={0}>
       <table><thead><tr><th scope="col">업무</th><th scope="col">확인한 공시·적용 결산</th><th scope="col">기준을 충족할 때 준비할 사항</th></tr></thead>
         <tbody>{assetThresholdPreparation(company,asOf).map(row => <tr key={row.key}>
           <th scope="row">{row.label}</th>
@@ -27,11 +27,12 @@ function AssetPreparationTable({company,asOf}: AssetReviewScope) {
             note:row.source.excerpt ? {label:"원문 발췌",text:row.source.excerpt} : undefined,
             links:[{label:"회사 공시 원문 열기",url:row.source.url}],
           }}/>}</td>
-          <td><p>{row.next}</p>{row.check && <a href={row.check.url} target="_blank" rel="noreferrer">{row.check.label}</a>}</td>
+          <td><p>{row.next}</p><div className="change-conflict-links">{[row.notice,row.transition,row.check].flatMap(source => source ?
+            [<a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>] : [])}</div></td>
         </tr>)}</tbody>
       </table>
     </div>
-  </section>;
+  </section></EvidencePreviewScope>;
 }
 
 function AssetEvidence({source,label,alternate}: {source: ChatSource; label: string; alternate?: ChatSource}) {

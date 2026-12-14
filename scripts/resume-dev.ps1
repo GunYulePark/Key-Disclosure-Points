@@ -137,6 +137,7 @@ await model.dispose();
             $verifiedElectronic = '.local/event-search/electronic-agm-verified.json'
             $verifiedEnglish = '.local/event-search/krx-english-verified.json'
             $verifiedEnglishAgm = '.local/event-search/english-agm-verified.json'
+            $verifiedGovernance = '.local/event-search/governance-verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
@@ -160,8 +161,16 @@ await model.dispose();
                 '--cache','.local/event-search/krx-english-official','--output',$verifiedEnglish)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_kind_english_agm.py',
                 '--cache','.local/event-search/english-agm-official','--output',$verifiedEnglishAgm)
-            Invoke-DevCommand node @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide,$verifiedMeetings,
+            $eventArguments = @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide,$verifiedMeetings,
                 $verifiedDartAssets,$verifiedKindAssets,$verifiedCourt,$verifiedElectronic,$verifiedEnglish,$verifiedEnglishAgm)
+            try {
+                Invoke-DevCommand $python @('-X','utf8','scripts/governance_preparation_evidence.py','--restore',
+                    '--main-cache','.local/event-search/governance-official','--cache','.local/event-search/governance-official','--output',$verifiedGovernance)
+                $eventArguments += $verifiedGovernance
+            } catch {
+                Write-Warning "Governance evidence could not be restored. Other verified events are available. $($_.Exception.Message)"
+            }
+            Invoke-DevCommand node $eventArguments
         }
     }
     $failed = @()

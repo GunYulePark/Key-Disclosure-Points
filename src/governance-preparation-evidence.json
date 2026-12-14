@@ -22,7 +22,7 @@
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=121&offset=5362707&length=69818&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EC%9E%84%EC%9B%90%EC%9D%98%20%ED%98%84%ED%99%A9",
         "sha256": "0b4c1941fa1307c3386dfbc85b7b1f62d9879fbf8e876ca439982b28a0228506",
         "xpath": "/html/body/table[2]",
-        "excerpt": "가. 임원의 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부"
+        "excerpt": "가. 임원의 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부\n남 | 사내이사\n남 | 사내이사\n남 | 사내이사\n여 | 사내이사\n남 | 독립이사\n남 | 독립이사"
       },
       "nomination": {
         "committee": false,
@@ -68,7 +68,7 @@
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=127&offset=2441351&length=45129&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EC%9E%84%EC%9B%90%20%ED%98%84%ED%99%A9",
         "sha256": "f9c73b3344ba15183dd57fd4aa7509ad463f0e117ab1d243bc599e2b9716ba6d",
         "xpath": "/html/body/table[2]",
-        "excerpt": "가. 임원 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부"
+        "excerpt": "가. 임원 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부\n남 | 사내이사\n남 | 기타비상무이사\n남 | 독립이사\n남 | 독립이사"
       },
       "nomination": {
         "committee": false,
@@ -114,7 +114,7 @@
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=73&offset=966582&length=48065&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EC%9E%84%EC%9B%90%20%ED%98%84%ED%99%A9",
         "sha256": "0c2462ce00a9052b6475b7e2a0130f4253e7eade2cc417146dcda1eae277b264",
         "xpath": "/html/body/table[2]",
-        "excerpt": "가. 임원 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부"
+        "excerpt": "가. 임원 현황 · (기준일 : 2026년 09월 30일 ) (단위 : 주)\n성별 | 등기임원여부\n남 | 사내이사\n남 | 사내이사\n남 | 사내이사\n남 | 독립이사\n남 | 독립이사"
       },
       "nomination": {
         "committee": false,
