@@ -87,6 +87,13 @@ test("the CP draft review keeps the selected receipt and its saved memo together
   assert.match(report,/지정 시작일 및 종료일은 미확인/u);
   assert.ok(report.includes(exampleMemo));
   assert.doesNotMatch(publicCaseRecordReport(mirror,other,true,note),/테스트 기록|rcpNo=20260722800459/u);
+  for (const edition of [filing,mirror]) {
+    const {source} = edition.rows[0];
+    assert.deepEqual(publicCaseLinksForSources([source],asOf).map(link => link.href),
+      [`#changes-ckd-cp-record?asOf=${asOf}&receipt=${edition.receipt}`]);
+    assert.deepEqual(publicCaseLinksForSources([source],"2026-07-21"),[]);
+    assert.deepEqual(publicCaseLinksForSources([{...source,sha256:"0".repeat(64)}],asOf),[]);
+  }
 });
 
 test("the facility comparison uses the selected period and authority", () => {

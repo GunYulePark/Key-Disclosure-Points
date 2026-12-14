@@ -1,43 +1,66 @@
-import {ckdCpRecordRoute,publicCaseQueueHref,publicCaseReviewHref} from "./public-case-record";
+import {ckdCpRecordRoute,publicCaseQueueHref,publicCaseRecordFilings,publicCaseReviewHref} from "./public-case-record";
 import {revisionReviewHref} from "./revision-review";
 import {ckdCpDraft, ckdCpSources, ckdCpUnconfirmed} from "./ckd-cp-review";
 import {ckdCpCheckedThrough, ckdCpFilings} from "./ckd-cp-query.mjs";
 import CkdCpFollowUp from "./CkdCpFollowUp";
+import {ckdTreasuryCorrectionDate, ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
+import {kyongboFacilityFunding} from "./kyongbo-facility-funding";
 
-const asOfTreasury = "2026-10-22";
 const bondRoute = "#changes-hold-bond-offering";
 const fundingRoute = "#changes-kb-facility-funding";
 const bondReceipt = "20261116002430";
-const facilityHalf = "20260814003323";
+const bondDate = "2026-11-16";
+const [bondFiling] = publicCaseRecordFilings([bondReceipt],bondDate);
+const bondRow = bondFiling?.rows.find(row => row.key === "useAcquisition42");
+const treasuryVersions = ckdTreasuryCorrectionVersions().filter(version => ["20261022000477","20261022000500"].includes(version.receipt));
+const {agency:fundingAgency, boardResolution:fundingBoard} = kyongboFacilityFunding;
+const [facilityHalf,facilityQuarter] = kyongboFacilityFunding.plans;
 const reviews = [
   {
     company:"종근당",title:"자기주식보고서 정정",
-    task:"두 판본의 정정표·본문·첨부를 열고, 10월 22일 게시와 최초 첨부 접수 미확인을 구분하세요.",
-    links:[
-      {label:"10월 22일 KIND 17:26의 DART 대응본",href:revisionReviewHref({company:"ckd",asOf:asOfTreasury,receipt:"20261022000477"})},
-      {label:"10월 22일 KIND 17:46의 DART 대응본",href:revisionReviewHref({company:"ckd",asOf:asOfTreasury,receipt:"20261022000500"})},
-    ],
+    selection:"10월 22일 DART 대응 접수 · 시각은 KIND 공개 기준",
+    receipts:treasuryVersions.map(version => ({label:`${version.kindTime} · ${version.receipt}`,
+      href:revisionReviewHref({company:"ckd",asOf:ckdTreasuryCorrectionDate,receipt:version.receipt})})),
+    check:"두 판본의 정정표·본문 I.4와 첨부 메뉴의 10월 22일 게시를 대조하세요.",
+    sources:treasuryVersions.flatMap(version => [
+      {label:`${version.kindTime} 정정표`,href:version.correction.url},
+      {label:`${version.kindTime} 본문 I.4`,href:version.body.url},
+      {label:`${version.kindTime} 첨부 메뉴`,href:version.menu.url},
+    ]),
+    unknown:"최초로 실제 첨부한 접수와 시각",
+    record:"정정 화면에서 ‘이 접수의 검토 기록 열기’를 누르세요.",
   },
   {
     company:"종근당홀딩스",title:"제4-2회 회사채 자금 사용",
-    task:"11월 16일 원문에서 타법인증권 조달 30,000백만원·사용 0원을 확인하세요. 11월 15일 조회는 미확인입니다.",
-    links:[
-      {label:"11월 16일 KIND 3분기 접수",href:publicCaseReviewHref(bondRoute,"2026-11-16",bondReceipt)},
-      {label:"11월 15일에 같은 접수 조회",href:publicCaseReviewHref(bondRoute,"2026-11-15",bondReceipt)},
+    selection:`KIND 3분기 ${bondReceipt}`,
+    receipts:[
+      {label:"11월 16일 접수 검토",href:publicCaseReviewHref(bondRoute,bondDate,bondReceipt)},
+      {label:"11월 15일 기준 조회",href:publicCaseReviewHref(bondRoute,"2026-11-15",bondReceipt)},
     ],
+    check:"9월 30일 기준 타법인증권 취득 계획 30,000백만원·실제 사용 0백만원을 확인하세요.",
+    sources:bondRow ? [{label:"KIND 공모자금 사용내역 행",href:bondRow.source.url}] : [],
+    unknown:"11월 15일 조회의 3분기 사용액",
   },
   {
     company:"경보제약",title:"시설투자와 정책자금",
-    task:"회사 투자계획 960억원과 8월 27·28일 기관 자료의 406억원·대출 신청 200억원을 대조하세요. 실제 대출·집행과 준공은 미확인입니다.",
-    links:[
-      {label:"8월 27일 기준 반기보고서",href:publicCaseReviewHref(fundingRoute,"2026-08-27",facilityHalf)},
-      {label:"8월 28일 기준 반기보고서",href:publicCaseReviewHref(fundingRoute,"2026-08-28",facilityHalf)},
-      {label:"11월 16일 DART 3분기 접수",href:publicCaseReviewHref(fundingRoute,"2026-11-16","20261116001891")},
+    selection:`DART 반기 ${facilityHalf.receipt} · 3분기 ${facilityQuarter.receipt}`,
+    receipts:[
+      {label:"8월 27일 기준 반기",href:publicCaseReviewHref(fundingRoute,"2026-08-27",facilityHalf.receipt)},
+      {label:"8월 28일 기준 반기",href:publicCaseReviewHref(fundingRoute,"2026-08-28",facilityHalf.receipt)},
+      {label:"11월 16일 3분기",href:publicCaseReviewHref(fundingRoute,facilityQuarter.publishedOn,facilityQuarter.receipt)},
     ],
+    check:"회사 계획 960억원, 금융위 자료의 406억원·신청액 200억원, 3분기 이사회 가결을 각각 확인하세요.",
+    sources:[
+      {label:"DART 반기 투자계획",href:facilityHalf.source.url},
+      {label:"금융위 8월 28일 보도자료",href:fundingAgency.proofs.scope.url},
+      {label:"DART 3분기 이사회 행",href:fundingBoard.proofs["20261116001891"].url},
+    ],
+    unknown:"8월 27일 금융위 홈페이지 게시, 두 투자금액의 포함 범위, 실제 대출·집행·준공",
   },
 ];
 
 const {firstQuarter,summerNotice,correctedQuarter,previousNotice} = ckdCpFilings;
+const cpRecordHref = publicCaseReviewHref(ckdCpRecordRoute,ckdCpCheckedThrough,summerNotice.dart.receipt);
 
 function CkdCpReview() {
   return <>
@@ -92,7 +115,7 @@ function CkdCpReview() {
           <p>차기 CP 안내공시의 ‘대외 인증 및 활동’에 반영할 초안입니다.</p>
           <blockquote>{ckdCpDraft}</blockquote>
           <p>{ckdCpUnconfirmed}</p>
-          <a className="change-source" href={publicCaseReviewHref(ckdCpRecordRoute,ckdCpCheckedThrough,summerNotice.dart.receipt)}>검토 기록과 검토표 열기</a>
+          <a className="change-source" href={cpRecordHref}>검토 기록과 검토표 열기</a>
         </li>
       </ol>
       <section className="change-notice-section" aria-labelledby="ckd-cp-unknown">
@@ -132,14 +155,26 @@ export default function PublicReviewHandoff({cpReview}: {cpReview?:boolean}) {
     <section className="change-case-browser" aria-labelledby="public-review-handoff-title">
       <header className="change-featured-header">
         <h2 id="public-review-handoff-title">세 회사 공시 인수 검토</h2>
-        <a href="#changes-ckd-cp-review">새 사례 · 종근당 CP 안내공시</a>
+        <div className="change-conflict-links">
+          <a href="#changes-ckd-cp-review">종근당 CP 사례</a>
+          <a href={cpRecordHref}>종근당 CP 검토표</a>
+        </div>
       </header>
-      <p>회사별 원문과 아래 기준을 확인하세요. 검토 메모를 저장하고 새로고침한 뒤 같은 접수에서 다시 읽히면 인수 확인입니다.</p>
-      <div className="change-featured-grid">{reviews.map(({company,title,task,links}) =>
+      <p>접수와 원문을 확인한 후 검토 메모를 입력하고 <strong>추가 확인으로 기록</strong>을 누르세요. 새로고침해 같은 접수와 조회일에 메모가 남아 있는지 확인하세요.</p>
+      <div className="change-featured-grid">{reviews.map(({company,title,selection,receipts,check,sources,unknown,record}) =>
         <article key={company} className="change-featured-case">
           <header><p>{company}</p><h3>{title}</h3></header>
-          <p>{task}</p>
-          <div className="change-conflict-links">{links.map(({label,href}) => <a href={href} key={href}>{label}</a>)}</div>
+          <dl>
+            <div><dt>접수 선택</dt><dd>{selection}
+              <div className="change-conflict-links">{receipts.map(({label,href}) => <a href={href} key={href}>{label}</a>)}</div>
+            </dd></div>
+            <div><dt>원문 대조</dt><dd>{check}
+              <div className="change-conflict-links">{sources.map(({label,href}) =>
+                <a href={href} key={href} target="_blank" rel="noreferrer">{label}</a>)}</div>
+            </dd></div>
+            <div><dt>미확인</dt><dd>{unknown}</dd></div>
+            {record && <div><dt>메모 저장 위치</dt><dd>{record}</dd></div>}
+          </dl>
         </article>)}</div>
     </section>
   </>;

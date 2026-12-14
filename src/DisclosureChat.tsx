@@ -15,6 +15,7 @@ import {assetStatementAmendment,groupAssetCheckedThrough,type AssetEditionCompar
 import {assetReviewHref} from "./ckd-asset-review";
 import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
+import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -449,7 +450,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
     (!comparison || (item.id !== comparison.initial.receipt && item.id !== comparison.corrected?.receipt)));
   const dated = cutoff.state === "dated";
   const publishedMinute = scope.kindTreasury?.minute ?? scope.annualDividendMinute ?? scope.governanceMinute;
-  const publishedThrough = scope.kindTreasury?.asOf ?? scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
+  const cpThrough = scope.cpReview ? ckdCpCheckedThrough : undefined;
+  const publishedThrough = cpThrough ?? scope.kindTreasury?.asOf ?? scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
     scope.exerciseThrough ?? knowledgeDate;
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
   const treasuryGroup = !scope.treasuryTransition && scope.treasuryGroupPeriod && scope.treasuryGroupThrough && !dateError;
@@ -525,8 +527,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {assetGuideHref && <p className="chat-note"><a href={assetGuideHref}>같은 회사·조회일의 자산 2조원 검토 열기</a></p>}
       {dividendCaseHref && <p className="chat-note"><a href={dividendCaseHref}>같은 조회일의 종근당 배당 사례 열기</a></p>}
-      {PublicCaseAnswerLinks && !dateError && !scope.annualDividendMinute && decision && (scope.publicEvent || scope.kyongboFunding || scope.annualDividend && scope.receipts.length === 1) &&
-        <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : undefined}/></Suspense>}
+      {PublicCaseAnswerLinks && !dateError && !scope.annualDividendMinute && decision && (scope.cpReview || scope.publicEvent || scope.kyongboFunding || scope.annualDividend && scope.receipts.length === 1) &&
+        <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : cpThrough}/></Suspense>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
         !scope.externalCompanies.length && !scope.kindTreasury && revisionReceipt && (scope.assetStatement ? assetAmendment :
           /정정|누락|첨부/u.test(question) || scope.publicEvent && isPublicEventAmendment(revisionReceipt)) &&
