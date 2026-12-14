@@ -255,6 +255,8 @@ node --test tests/public-case-record.test.mjs tests/revision-review.test.mjs
 
 ### 세 회사의 공개 사례 재현
 
+[종근당 CP 안내공시 보완 사례](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-cp-review)에서 개정 발표·시행일, 적용 조문, 원문과 차기 안내공시 초안을 차례로 연다. 7월 안내공시의 신청 문구와 11월 3분기보고서의 신청 시점을 대조한다. 2024년 AA 이력과 2026년 평가 결과 미확인을 구분하고, 이후 안내공시나 평가증이 공개되면 보완 판단을 갱신한다.
+
 [종근당 무상증자 검토](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-ckd-bonus?asOf=2025-05-15&receipt=20250515001363)에서 13,174,420주와 13,802,780주를 대조한다. 조회 기준일을 2025년 1월 16일에서 17일로 바꾸면 거래소 추가상장 공지와 회사의 상장 예정일 표가 표시된다. 5월 14일에는 분기보고서의 주식총수와 단주 매입이 미확인이다. [근거와 재현](RAG_DESIGN.md#종근당-무상증자의-권배락과-실제-주식-발행)
 
 [경보제약의 4월 11일 추가 확인 목록](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-queue?company=kb&asOf=2026-04-11&review=follow_up)에서 이전에 해당 날짜로 기록한 접수를 연다. 뒤로 가면 조건이 복원된다. 브라우저에 기록이 없으면 실제 기록이 있는 날짜와 상태를 지정하거나 전체 상태에서 확인한다.

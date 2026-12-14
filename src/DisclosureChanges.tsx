@@ -186,6 +186,7 @@ export default function DisclosureChanges() {
   const [route, query] = hash.split("?");
   const queue = route === "#changes-review-queue";
   const handoff = hash === "#changes-review-handoff";
+  const cpReview = hash === "#changes-ckd-cp-review";
   const featured = route === "#changes" || route === "#changes-overview";
   const companyReview = hash === "#changes-treasury-three";
   const revisionLocation = __KDP_CENTRAL_PREVIEW__ ? revisionReviewLocation(hash) : undefined;
@@ -237,8 +238,8 @@ export default function DisclosureChanges() {
     </section>
   </div>;
 
-  if (handoff && PublicReviewHandoff) return <div className="disclosure-changes">
-    <Suspense fallback={<p role="status">인수 검토를 여는 중입니다.</p>}><PublicReviewHandoff/></Suspense>
+  if ((handoff || cpReview) && PublicReviewHandoff) return <div className="disclosure-changes">
+    <Suspense fallback={<p role="status">인수 검토를 여는 중입니다.</p>}><PublicReviewHandoff cpReview={cpReview}/></Suspense>
   </div>;
 
   if (queue && PublicCaseReviewQueue) return <div className="disclosure-changes">

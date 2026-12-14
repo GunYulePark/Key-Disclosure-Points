@@ -240,6 +240,9 @@
 .change-step h3 { font-size: 17px; line-height: 1.45; letter-spacing: -.045em; }
 .change-step:last-child h3 { color: var(--change-deep); }
 .change-step p { flex: 1; color: var(--change-muted); font-size: 13px; line-height: 1.65; }
+.change-cp-review .change-step:last-child p { flex: 0; }
+.change-cp-review blockquote { margin: 0; font-size: 14px; line-height: 1.65; }
+.change-cp-review .change-notice-section { padding-top: 18px; }
 .change-source { display: inline-flex; align-items: center; gap: 3px; color: var(--change-deep); font-size: 12px; font-weight: 650; }
 .change-source-alternative { margin-inline-start: 9px; }
 .change-evidence { align-self: stretch; min-width: 0; }
