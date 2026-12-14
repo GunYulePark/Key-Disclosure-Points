@@ -2,6 +2,10 @@
   "periodEnd": "2026-09-30",
   "publishedOn": "2026-11-16",
   "reviewedThrough": "2026-12-12",
+  "ckdInitial": {
+    "receipt": "20261116001990",
+    "mainSha256": "bb1754b5c4a171d87eb2d9105e6c143afc23cc3600751d8c88ea074f24953e93"
+  },
   "filings": [
     {
       "companyId": "ckd",

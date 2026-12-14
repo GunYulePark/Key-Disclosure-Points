@@ -304,6 +304,24 @@ function AssetEditions({comparison}: {comparison:AssetEditionComparison}) {
   </>;
 }
 
+function GovernanceEditions({details,before,after}: {details:ChatDetail[];before:string;after:string}) {
+  return <div className="change-conflict-table" role="region" aria-label="최초·정정 지배구조 원문 대조" tabIndex={0}>
+    <table><thead><tr><th scope="col">항목과 대조 결과</th><th scope="col">최초본<small>{before}</small></th>
+      <th scope="col">정정본<small>{after}</small></th></tr></thead>
+      <tbody>{details.map(row => <tr key={row.label}>
+        <th scope="row">{row.label}<p>{row.text}</p></th>
+        {([row.source,row.alternative] as const).map((source,index) => <td key={index}>
+          {source ? <SourceLink href={source.url} excerpt={source.excerpt} location={source.xpath}
+            verifiedKindRow={source.url.startsWith("https://kind.krx.co.kr/")}
+            verifiedDartRow={source.url.startsWith("https://dart.fss.or.kr/")}>
+            {source.label}
+          </SourceLink> : "미확인"}
+        </td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
 function CorrectionComparisonTable({filing, headingRef, showLater}: {filing: ChatEvidence; headingRef?: Ref<HTMLHeadingElement>; showLater?: boolean}) {
   const comparisons = filing.correctionComparisons;
   if (!comparisons?.length) return null;
@@ -430,7 +448,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const supplemental = sources.filter(item => !main.includes(item) &&
     (!comparison || (item.id !== comparison.initial.receipt && item.id !== comparison.corrected?.receipt)));
   const dated = cutoff.state === "dated";
-  const publishedMinute = scope.kindTreasury?.minute ?? scope.annualDividendMinute;
+  const publishedMinute = scope.kindTreasury?.minute ?? scope.annualDividendMinute ?? scope.governanceMinute;
   const publishedThrough = scope.kindTreasury?.asOf ?? scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
     scope.exerciseThrough ?? knowledgeDate;
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
@@ -450,7 +468,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const assetAmendment = scope.assetStatement && requestedRevision && decision?.details.some(detail => detail.source)
     ? assetStatementAmendment(requestedRevision) : undefined;
   const revisionReceipt = assetAmendment?.dartReceipt ?? requestedRevision;
-  const assetGuideHref = !dateError && !scope.externalCompanies.length && !scope.receipts.length && scope.companies.length === 1 &&
+  const assetGuideHref = !dateError && !scope.governanceMinute && !scope.externalCompanies.length && !scope.receipts.length && scope.companies.length === 1 &&
     (scope.electronicAgm && scope.electronicAgm.actual || scope.assetStatement || scope.governancePreparation && scope.governancePreparation.completePlan) &&
     decision?.details.some(detail => detail.source?.xpath)
     ? assetReviewHref({company:scope.companies[0],asOf:dated ? cutoff.date : groupAssetCheckedThrough}) : undefined;
@@ -483,7 +501,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
           : "회사명, 공시 제목, 접수번호 또는 찾으려는 조항을 추가해 보세요."}</p>}
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
-        {decision && !decision.editionComparison && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
+        {decision?.governanceComparison && <GovernanceEditions details={decision.details} {...decision.governanceComparison}/>}
+        {decision && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
           <DecisionDetails details={decision.details}
             verifiedDartRows={scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.kindTreasury || scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">

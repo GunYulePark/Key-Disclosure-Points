@@ -13,8 +13,7 @@ import {krxEnglishDocument, type KrxEnglishField} from "./krx-english-query.mjs"
 import {englishAgmEditions} from "./kind-english-agm.mjs";
 import {kyongboCoverageAttachments,kyongboGazetteProduct,kyongboGazetteRule,kyongboInstitutionNotices} from "./kyongbo-court-query.mjs";
 import {kindTreasuryCorrectionRows,kindTreasuryCorrectionSource} from "./treasury-kind-corrections.mjs";
-import governance from "./governance-preparation-evidence.json";
-import {governanceFields} from "./governance-query.mjs";
+import {governanceEditionForReceipt,governanceFields} from "./governance-query.mjs";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import "./dividend-search.css";
 
@@ -180,15 +179,15 @@ function safeKindEnglishAgm(passage: PassageSource, kind: TraceKind) {
 }
 
 function safeGovernanceFiling(passage:Passage,kind:TraceKind) {
-  if (kind !== "event" || passage.authority !== "DART" || passage.documentId || passage.publishedOn !== governance.publishedOn ||
-      passage.periodEnd !== governance.periodEnd || !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 ||
-      passage.locations.length !== 1) return false;
+  const edition = passage.receipt && governanceEditionForReceipt(passage.receipt);
+  if (kind !== "event" || !edition || passage.authority !== edition.authority || passage.documentId ||
+      passage.company !== disclosureCompanyNames[edition.company] || passage.publishedOn !== edition.publishedOn ||
+      passage.publishedAt !== edition.publishedAt || passage.periodEnd !== edition.periodEnd ||
+      !Array.isArray(passage.verifiedRows) || passage.verifiedRows.length !== 1 || passage.locations.length !== 1) return false;
   const [row] = passage.verifiedRows;
-  const company = (Object.keys(governance.companies) as (keyof typeof governance.companies)[]).find(id =>
-    disclosureCompanyNames[id] === passage.company && governance.companies[id].receipt === passage.receipt);
-  if (!company || !Object.hasOwn(governanceFields,row.field)) return false;
+  if (!Object.hasOwn(governanceFields,row.field)) return false;
   const field = row.field as keyof typeof governanceFields;
-  const source = governance.companies[company][field];
+  const source = edition.filing[field];
   return passage.url === source.url.split("#")[0] && passage.sha256 === source.sha256 && passage.text === source.excerpt &&
     row.label === governanceFields[field].label && row.url === source.url && row.xpath === source.xpath && passage.locations[0].xpath === source.xpath;
 }

@@ -445,21 +445,34 @@ test("a broad asset-threshold question compares each obligation's fiscal basis a
 
 test("governance lookup binds the DART row to the selected issuer, authority, period and publication date", () => {
   const decide = text => reviewDisclosureDecision(chatQuery(text,"all"),searchDisclosureLibrary(text));
-  const exact = decide("2026-11-16 기준 DART 20261116002123 2026년 3분기 이사회 성별은?").details[0];
+  const exact = decide("2026-11-16 기준 DART 20261116002123 2026년 3분기 이사회 성별은?").details.find(row => row.label === "이사회 성별");
   assert.match(exact.text,/남 4명·여 0명/u);
   assert.equal(exact.source.xpath,"/html/body/table[2]");
   assert.match(exact.source.excerpt,/남 \| 기타비상무이사/u);
+  const kind = decide("2026-12-14 기준 종근당홀딩스 2026년 3분기 KIND 이사회 성별").details.find(row => row.label === "이사회 성별");
+  assert.match(kind.source.url,/\/002430\//u);
   for (const question of [
     "2026-11-15 기준 종근당홀딩스 2026년 3분기 이사회 성별",
     "2026-12-14 기준 종근당홀딩스 2025년 3분기 이사회 성별과 2조원 도달 시 준비",
     "2026-12-14 기준 종근당홀딩스 분기보고서 (2026.06)의 이사회 성별",
-    "2026-12-14 기준 종근당홀딩스 2026년 3분기 KIND 이사회 성별",
     "2026-12-14 기준 경보제약 DART 20261116002123 이사회 성별",
   ]) {
     const response = decide(question);
     assert.match(response.details[0].text,/미확인/u,question);
     assert.ok(!response.details.some(row => row.source?.url.includes("rcpNo=20261116")),question);
   }
+});
+
+test("a governance comparison cites both verified editions only after the KIND amendment is public", () => {
+  const ask = minute => `2026-11-16 ${minute} 기준 종근당 2026년 3분기 KIND 최초·정정본의 이사회 구성, 성별, 감사위원회 설치와 집중투표를 비교해줘.`;
+  const answer = time => reviewDisclosureDecision(chatQuery(ask(time),"all"),searchDisclosureLibrary(ask(time)));
+  const partial = answer("17:57").details;
+  assert.match(partial.at(-1).text,/미확인/u);
+  assert.ok(partial.filter(row => row.source).every(row => row.source.url.includes("/002285/")));
+  const verified = answer("17:58").details;
+  assert.equal(verified.length,5);
+  assert.ok(verified.every(row => row.text.includes("기재가 같습니다") && row.source.url.includes("/002285/") && row.alternative.url.includes("/002562/")));
+  assert.equal(chatQuery(ask("17:58").replace("KIND","DART"),"all").cutoff.state,"invalid");
 });
 
 test("a vote inquiry keeps the two denominators distinct and honors the selected receipt", () => {

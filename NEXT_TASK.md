@@ -18,6 +18,16 @@
 
 ## 로컬 재현 순서
 
+### 세 회사 지배구조의 KIND 접수와 판본 비교
+
+[공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-11-16 17:58 기준 종근당 2026년 3분기 KIND 최초·정정본의 이사회 구성, 성별, 감사위원회 설치와 집중투표를 비교해줘.`를 입력한다. 최초 17:09의 `20261116002285`와 정정 17:58의 `20261116002562` 열에서 각각 원문을 확인한다. 17:57로 조회하면 최초본의 원문과 정정 비교의 미확인만 표시된다. KIND `20261116002430`은 홀딩스, `20261116002174`는 경보제약의 접수다. 다른 회사나 분기를 지정하면 원문을 표시하지 않는다.
+
+```powershell
+.\scripts\resume-dev.ps1 -Action RestorePublicReview
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-14/governance-mirrors/frozen.json 4188
+node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-14/governance-mirrors/comparison-frozen.json 4188
+```
+
 ### 세 회사 자산 2조원 준비와 지배구조 검색
 
 [홀딩스의 자산 2조원 준비표](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-assets?company=hold&asOf=2026-12-14)에서 이사회 성별의 **회사 원문 보기**를 열면 3분기보고서의 등록 이사 행과 DART 원문으로 이동할 수 있다. 집중투표와 감사위원회 행에서 법무부 공지와 상법을 연다. [공시 질문](http://127.0.0.1:4188/Key-Disclosure-Points/#chat)에 `2026-11-16 기준 DART 20261116002123 2026년 3분기 이사회 성별은?`을 입력한다. 발췌, 접수와 위치를 확인하고 11월 15일 또는 2025년 3분기를 지정해 미확인으로 표시되는지 대조한다.

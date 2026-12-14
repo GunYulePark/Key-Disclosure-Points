@@ -4,7 +4,7 @@ import {electronicAgmGuideSource} from "./electronic-agm-query.mjs";
 import {governanceFields,governancePreparationQuestion,type GovernanceTopic} from "./governance-query.mjs";
 export {governanceFiling,governancePreparationQuestion} from "./governance-query.mjs";
 
-type Filing = (typeof raw.companies)[ChatCompany];
+type Filing = (typeof raw.companies)[ChatCompany] & {authority?:"DART"|"KIND"};
 type Original = {url:string;excerpt:string;xpath:string;sha256:string};
 const rules = {
   announced: {label: "법무부 · 2025.07.15 상법 개정 의결", url: "https://www.moj.go.kr/bbs/moj/182/597096/artclView.do"},
@@ -37,7 +37,7 @@ export const governanceEvidenceThrough = raw.reviewedThrough;
 export const governanceReportingPeriod = raw.periodEnd;
 
 function exactSource(filing:Filing, {url,excerpt,xpath,sha256}:Original, section:string): ChatSource {
-  return {url,excerpt,xpath,sha256,label:`DART ${section} · ${filing.receipt}`};
+  return {url,excerpt,xpath,sha256,label:`${filing.authority ?? "DART"} ${section} · ${filing.receipt}`};
 }
 
 export function boardSeatScenario(total: number, currentIndependent: number) {

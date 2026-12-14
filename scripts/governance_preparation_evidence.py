@@ -7,11 +7,15 @@ from datetime import date
 from hashlib import sha256
 import json
 import re
+from urllib.parse import urlsplit
 
+from check_public_citation_targets import canonical, locator_state, source_blocks
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
 from disclosure_revision_review import parse_html, proof, row_cells, words
+from group_asset_kind_evidence import report_period
+from public_kind_mirrors import verified_kind_body
 
 
 MANIFEST = ROOT / "research" / "governance-preparation-sources.json"
@@ -23,6 +27,7 @@ SECTION_NAMES = {
     "executives": "1. 임원 및 직원 등의 현황",
 }
 DIRECTOR_ROLES = {"사내이사", "기타비상무이사", "독립이사"}
+FIELD_SECTIONS = {"board":"board", "executives":"executives", "nomination":"board", "audit":"audit", "voting":"agm"}
 
 
 def only(items, error):
@@ -123,6 +128,23 @@ def voting_evidence(url, raw):
             **proof(url, raw, row, " | ".join(row_cells(head)) + "\n" + " | ".join(row_cells(row)), anchor="도입여부")}
 
 
+def dart_sections(company, filing, published, main_cache, cache, refresh, restore):
+    receipt = filing["receipt"]
+    main_url = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt
+    main = original(main_url, main_cache / f"{receipt}-main.html", filing["mainSha256"], refresh, restore)
+    title = parse_html(main).xpath("normalize-space(//title)")
+    if title != COMPANIES[company][0] + "/분기보고서/" + published.strftime('%Y.%m.%d'):
+        raise ValueError("governance_wrong_issuer_or_period")
+    refs = nodes(decode(main))
+    sections = {}
+    for key, label in SECTION_NAMES.items():
+        ref = only((item for item in refs if item["rcpNo"] == receipt and item["text"] == label),
+                   "governance_main_section_ambiguous")
+        url = viewer_url(ref)
+        sections[key] = (url, original(url, cache / f"{receipt}-{key}.html", filing["sections"][key], refresh, restore))
+    return sections
+
+
 def build_snapshot(manifest, main_cache, cache, refresh=False, restore=False):
     period = date.fromisoformat(manifest["periodEnd"])
     published = date.fromisoformat(manifest["publishedOn"])
@@ -136,18 +158,7 @@ def build_snapshot(manifest, main_cache, cache, refresh=False, restore=False):
         company, receipt = filing["companyId"], filing["receipt"]
         if company in companies or not re.fullmatch(published.strftime('%Y%m%d') + r'\d{6}', receipt):
             raise ValueError("governance_receipt_invalid")
-        main_url = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt
-        main = original(main_url, main_cache / f"{receipt}-main.html", filing["mainSha256"], refresh, restore)
-        title = parse_html(main).xpath("normalize-space(//title)")
-        if title != COMPANIES[company][0] + "/분기보고서/" + published.strftime('%Y.%m.%d'):
-            raise ValueError("governance_wrong_issuer_or_period")
-        refs = nodes(decode(main))
-        sections = {}
-        for key, label in SECTION_NAMES.items():
-            ref = only((item for item in refs if item["rcpNo"] == receipt and item["text"] == label),
-                       "governance_main_section_ambiguous")
-            url = viewer_url(ref)
-            sections[key] = (url, original(url, cache / f"{receipt}-{key}.html", filing["sections"][key], refresh, restore))
+        sections = dart_sections(company, filing, published, main_cache, cache, refresh, restore)
         board = board_evidence(*sections["board"])
         executives = executive_evidence(*sections["executives"], period)
         if board["independent"] != executives["independent"] or board["total"] != executives["inside"] + executives["other"] + executives["independent"]:
@@ -162,19 +173,87 @@ def build_snapshot(manifest, main_cache, cache, refresh=False, restore=False):
             "reviewedThrough": checked.isoformat(), "companies": companies}
 
 
+def kind_governance_rows(mirror, dart, parsed, kind_raw):
+    root = parse_html(kind_raw)
+    blocks = source_blocks(root)
+    if report_period(root) != dart["periodEnd"]:
+        raise ValueError("kind_governance_period_mismatch")
+    sources = {}
+    for field, part in FIELD_SECTIONS.items():
+        source = dart["fields"][field]
+        original_node, = parsed[part].xpath(source["xpath"])
+        selector = {"executives":"table", "audit":"p", "nomination":"p"}.get(field, "table/tbody/tr")
+        expected = canonical(words(original_node))
+        match = only((node for node in root.xpath("/html/body/" + selector) if canonical(words(node)) == expected),
+                     f"kind_governance_location_ambiguous: {field}")
+        section, = match.xpath('ancestor-or-self::*[parent::body][1]/preceding-sibling::h3[@id][1]')
+        heading, = section.xpath('following-sibling::*[1]')
+        if words(heading) != SECTION_NAMES[part]:
+            raise ValueError(f"kind_governance_section_mismatch: {field}")
+        anchor = {"board":words(match), "executives":"등기임원여부", "nomination":source["excerpt"],
+                  "audit":"감사위원회를 별도로 설치하고 있지 아니하며", "voting":"도입여부"}[field]
+        target = proof(mirror["kindUrl"], kind_raw, match, source["excerpt"], anchor=anchor)
+        if locator_state(root, blocks, (target["xpath"],), urlsplit(target["url"]).fragment)["state"] != "matched":
+            raise ValueError(f"kind_governance_text_target_unverified: {field}")
+        sources[field] = {"xpath":target["xpath"], "url":target["url"].replace("#:~:", "#" + section.get("id") + ":~:", 1)}
+    return sources
+
+
+def build_kind_snapshot(manifest, snapshot, main_cache, cache, kind_cache, refresh, restore):
+    published = date.fromisoformat(snapshot["publishedOn"])
+    mirrors = json.loads((ROOT / "research/group-asset-kind-sources.json").read_text(encoding="utf-8"))
+    specs = [(item["companyId"],item,False) for item in manifest["filings"]]
+    ckd = only((item for company,item,_ in specs if company == "ckd"), "governance_ckd_unverified")
+    specs.append(("ckd",{**ckd,**manifest["ckdInitial"]},True))
+    editions = []
+    listings = {}
+    for company, filing, initial in specs:
+        receipt = filing["receipt"]
+        current = snapshot["companies"][company]
+        sections = dart_sections(company, filing, published, main_cache, cache, refresh, restore)
+        fields = {field:{**current[field], "url":sections[part][0] + '#' + urlsplit(current[field]["url"]).fragment}
+                  for field,part in FIELD_SECTIONS.items()}
+        if any(sha256(sections[part][1]).hexdigest() != current[field]["sha256"] for field,part in FIELD_SECTIONS.items()):
+            raise ValueError("governance_dart_field_changed")
+        mirror = only((item for item in mirrors if item["company"] == company and item["dartReceipt"] == receipt
+                       and item["publishedOn"] == snapshot["publishedOn"]), "kind_governance_mirror_missing")
+        kind_receipt = mirror["kindReceipt"]
+        needed = [f"{kind_receipt}-{part}.html" for part in ("viewer","contents","body")]
+        needed.append(f"{company}-{mirror['publishedOn']}-listing.html")
+        renew = refresh or (restore and not all((kind_cache / item).is_file() for item in needed))
+        raw = verified_kind_body(mirror, kind_cache, listings, renew, verify_listing=True).read_bytes()
+        if sha256(raw).hexdigest() != mirror["kindSha256"]:
+            raise ValueError("kind_governance_source_changed")
+        sources = kind_governance_rows(mirror,{"periodEnd":snapshot["periodEnd"],"fields":fields},
+                                       {part:parse_html(section[1]) for part,section in sections.items()},raw)
+        record = {key:mirror[key] for key in ("company","dartReceipt","kindReceipt","kindUrl","kindSha256","kindPublishedAt","publishedOn")}
+        editions.append({**record,"edition":"initial" if initial or not mirror.get("dartCorrectionSha256") else "amended",
+                         "sources":sources, **({"dartSources":{key:field["url"] for key,field in fields.items()}} if initial else {})})
+    return {"schemaVersion":1,"periodEnd":snapshot["periodEnd"],"editions":editions}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--main-cache", required=True, type=local_path)
     parser.add_argument("--cache", required=True, type=local_path)
     parser.add_argument("--output", required=True, type=local_path)
+    parser.add_argument("--kind-cache", type=local_path)
+    parser.add_argument("--kind-output", type=local_path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--refresh", action="store_true")
     mode.add_argument("--restore", action="store_true")
     options = parser.parse_args()
+    if bool(options.kind_cache) != bool(options.kind_output):
+        parser.error("provide both --kind-cache and --kind-output")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     snapshot = build_snapshot(manifest, options.main_cache, options.cache, options.refresh, options.restore)
     write_json(options.output, snapshot)
     print(f"Verified 4 DART sections in each of {len(snapshot['companies'])} quarterly filings")
+    if options.kind_cache:
+        options.kind_cache.mkdir(parents=True, exist_ok=True)
+        kind = build_kind_snapshot(manifest, snapshot, options.main_cache, options.cache, options.kind_cache,options.refresh,options.restore)
+        write_json(options.kind_output, kind)
+        print(f"Verified 5 KIND locations in each of {len(kind['editions'])} quarterly filings")
 
 
 if __name__ == "__main__":

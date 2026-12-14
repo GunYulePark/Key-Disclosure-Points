@@ -138,6 +138,7 @@ await model.dispose();
             $verifiedEnglish = '.local/event-search/krx-english-verified.json'
             $verifiedEnglishAgm = '.local/event-search/english-agm-verified.json'
             $verifiedGovernance = '.local/event-search/governance-verified.json'
+            $verifiedKindGovernance = '.local/event-search/governance-kind-verified.json'
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
@@ -163,12 +164,19 @@ await model.dispose();
                 '--cache','.local/event-search/english-agm-official','--output',$verifiedEnglishAgm)
             $eventArguments = @('scripts/merger-rag/event-index.mjs',$verified,$verifiedFunding,$verifiedGuide,$verifiedMeetings,
                 $verifiedDartAssets,$verifiedKindAssets,$verifiedCourt,$verifiedElectronic,$verifiedEnglish,$verifiedEnglishAgm)
+            $governanceArguments = @('-X','utf8','scripts/governance_preparation_evidence.py','--restore',
+                '--main-cache','.local/event-search/governance-official','--cache','.local/event-search/governance-official','--output',$verifiedGovernance)
             try {
-                Invoke-DevCommand $python @('-X','utf8','scripts/governance_preparation_evidence.py','--restore',
-                    '--main-cache','.local/event-search/governance-official','--cache','.local/event-search/governance-official','--output',$verifiedGovernance)
-                $eventArguments += $verifiedGovernance
+                Invoke-DevCommand $python ($governanceArguments + @('--kind-cache','.local/event-search/asset-kind-official','--kind-output',$verifiedKindGovernance))
+                $eventArguments += @($verifiedGovernance,$verifiedKindGovernance)
             } catch {
-                Write-Warning "Governance evidence could not be restored. Other verified events are available. $($_.Exception.Message)"
+                Write-Warning "KIND governance evidence could not be restored. $($_.Exception.Message)"
+                try {
+                    Invoke-DevCommand $python $governanceArguments
+                    $eventArguments += $verifiedGovernance
+                } catch {
+                    Write-Warning "DART governance evidence could not be restored. Other verified events are available. $($_.Exception.Message)"
+                }
             }
             Invoke-DevCommand node $eventArguments
         }

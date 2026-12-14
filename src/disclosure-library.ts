@@ -32,6 +32,7 @@ import {asksForExerciseDates, exerciseCheckedThrough, treasuryExerciseEvidence} 
 import {krxMarketTopic} from "./krx-market-threshold";
 import {asksForAgmVotes} from "./agm-vote";
 import {governancePreparationQuestion} from "./governance-preparation";
+import {governanceKindCutoff} from "./governance-query.mjs";
 import {asksForDeemedRatio} from "./treasury-ratio-query-base.mjs";
 import {compensationQuestion} from "./compensation-review";
 import {asksForTreasuryTransition} from "./treasury-transition";
@@ -163,7 +164,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const kindTreasury = kindTreasuryCorrectionReview(plain,treasuryCheckedThrough,requested === "all" ? undefined : chatCompanies[requested]);
   const timedDividend = dividendKindCutoff(plain);
   const {minute:annualDividendMinute,company:timedDividendCompany} = timedDividend;
-  const cutoff = kindTreasury?.cutoff ?? timedDividend.cutoff;
+  const timedGovernance = governanceKindCutoff(plain,timedDividend.cutoff);
+  const cutoff = kindTreasury?.cutoff ?? timedGovernance?.cutoff ?? timedDividend.cutoff;
   const agmVotes = asksForAgmVotes(cutoff.text);
   const requestedNotice = meetingNoticeLookup(cutoff.text);
   const treasuryApproval = treasuryApprovalQuestion(cutoff.text);
@@ -306,7 +308,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     kyongboSuspension, kyongboTrading, kyongboCourt, kyongboFunding, suspensionIssuer: directIssuer,
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, annualDividendMinute, kindTreasury, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
-    krxMarketReview, englishAgm, agmVotes, meetingNotice, electronicAgm, governancePreparation, assetStatement, publicEvent, compensation, ckd510Filing,
+    krxMarketReview, englishAgm, agmVotes, meetingNotice, electronicAgm, governancePreparation,governanceMinute:timedGovernance?.minute,
+    assetStatement, publicEvent, compensation, ckd510Filing,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 

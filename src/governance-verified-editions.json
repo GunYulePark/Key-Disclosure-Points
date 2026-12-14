@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "periodEnd": "2026-09-30",
+  "editions": [
+    {
+      "company": "ckd",
+      "dartReceipt": "20261116002243",
+      "kindReceipt": "20261116002562",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm",
+      "kindSha256": "e370c962e25f3c28b788079f12bb731723910c9ed67361afa2f3a8e8395c6c49",
+      "kindPublishedAt": "17:58",
+      "publishedOn": "2026-11-16",
+      "edition": "amended",
+      "sources": {
+        "board": {
+          "xpath": "/html/body/table[1509]/tbody/tr",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_38:~:text=6%202%20%2D%20%2D%20%2D"
+        },
+        "executives": {
+          "xpath": "/html/body/table[1540]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_43:~:text=%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%EC%97%AC%EB%B6%80"
+        },
+        "nomination": {
+          "xpath": "/html/body/p[612]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_38:~:text=%EC%9D%B4%EC%82%AC%ED%9A%8C%20%EB%82%B4%EC%97%90%20%EC%9C%84%EC%9B%90%ED%9A%8C%EB%8A%94%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%EB%90%98%EC%96%B4%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4."
+        },
+        "audit": {
+          "xpath": "/html/body/p[648]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_39:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0"
+        },
+        "voting": {
+          "xpath": "/html/body/table[1521]/tbody/tr[1]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_40:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80"
+        }
+      }
+    },
+    {
+      "company": "hold",
+      "dartReceipt": "20261116002123",
+      "kindReceipt": "20261116002430",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm",
+      "kindSha256": "7163dcf240833eb46bdf30aa515c594e085691de0e445df05e89a878880eef50",
+      "kindPublishedAt": "17:27",
+      "publishedOn": "2026-11-16",
+      "edition": "initial",
+      "sources": {
+        "board": {
+          "xpath": "/html/body/table[590]/tbody/tr",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_37:~:text=4%202%202%20%2D%20%2D"
+        },
+        "executives": {
+          "xpath": "/html/body/table[615]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_42:~:text=%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%EC%97%AC%EB%B6%80"
+        },
+        "nomination": {
+          "xpath": "/html/body/p[983]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_37:~:text=%EB%8F%85%EB%A6%BD%EC%9D%B4%EC%82%AC%ED%9B%84%EB%B3%B4%EC%B6%94%EC%B2%9C%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4."
+        },
+        "audit": {
+          "xpath": "/html/body/p[1007]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_38:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0"
+        },
+        "voting": {
+          "xpath": "/html/body/table[600]/tbody/tr[1]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_39:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80"
+        }
+      }
+    },
+    {
+      "company": "kb",
+      "dartReceipt": "20261116001891",
+      "kindReceipt": "20261116002174",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm",
+      "kindSha256": "bcc1d6ef0c5936fcecd07286d358ac4de91a0092c45bfb280e24b53aa9a86a2c",
+      "kindPublishedAt": "16:58",
+      "publishedOn": "2026-11-16",
+      "edition": "initial",
+      "sources": {
+        "board": {
+          "xpath": "/html/body/table[216]/tbody/tr",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_37:~:text=5%202%201%20%2D%20%2D"
+        },
+        "executives": {
+          "xpath": "/html/body/table[244]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_42:~:text=%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%EC%97%AC%EB%B6%80"
+        },
+        "nomination": {
+          "xpath": "/html/body/p[512]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_37:~:text=%EB%8F%85%EB%A6%BD%EC%9D%B4%EC%82%AC%ED%9B%84%EB%B3%B4%EC%B6%94%EC%B2%9C%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4."
+        },
+        "audit": {
+          "xpath": "/html/body/p[527]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_38:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0"
+        },
+        "voting": {
+          "xpath": "/html/body/table[225]/tbody/tr[1]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_39:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80"
+        }
+      }
+    },
+    {
+      "company": "ckd",
+      "dartReceipt": "20261116001990",
+      "kindReceipt": "20261116002285",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm",
+      "kindSha256": "c9e64abd90c1cf97805c40e8c90f1d2b73879d41af7099c3c7627c540449303f",
+      "kindPublishedAt": "17:09",
+      "publishedOn": "2026-11-16",
+      "edition": "initial",
+      "sources": {
+        "board": {
+          "xpath": "/html/body/table[1499]/tbody/tr",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_37:~:text=6%202%20%2D%20%2D%20%2D"
+        },
+        "executives": {
+          "xpath": "/html/body/table[1530]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_42:~:text=%EB%93%B1%EA%B8%B0%EC%9E%84%EC%9B%90%EC%97%AC%EB%B6%80"
+        },
+        "nomination": {
+          "xpath": "/html/body/p[591]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_37:~:text=%EC%9D%B4%EC%82%AC%ED%9A%8C%20%EB%82%B4%EC%97%90%20%EC%9C%84%EC%9B%90%ED%9A%8C%EB%8A%94%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%EB%90%98%EC%96%B4%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4."
+        },
+        "audit": {
+          "xpath": "/html/body/p[627]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_38:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0"
+        },
+        "voting": {
+          "xpath": "/html/body/table[1511]/tbody/tr[1]",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_39:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80"
+        }
+      },
+      "dartSources": {
+        "board": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=114&offset=5183019&length=36362&dtd=dart4.xsd#:~:text=%EB%8F%85%EB%A6%BD%28%EC%82%AC%EC%99%B8%29%EC%9D%B4%EC%82%AC%2A%20%EC%88%98",
+        "executives": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=119&offset=5320898&length=69818&dtd=dart4.xsd#:~:text=%EA%B0%80.%20%EC%9E%84%EC%9B%90%EC%9D%98%20%ED%98%84%ED%99%A9",
+        "nomination": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=114&offset=5183019&length=36362&dtd=dart4.xsd#:~:text=%EC%9D%B4%EC%82%AC%ED%9A%8C%20%EB%82%B4%EC%97%90%20%EC%9C%84%EC%9B%90%ED%9A%8C%EB%8A%94%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%EB%90%98%EC%96%B4%20%EC%9E%88%EC%A7%80%20%EC%95%8A%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+        "audit": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=115&offset=5219385&length=25910&dtd=dart4.xsd#:~:text=%EA%B0%90%EC%82%AC%EC%9C%84%EC%9B%90%ED%9A%8C%EB%A5%BC%20%EB%B3%84%EB%8F%84%EB%A1%9C%20%EC%84%A4%EC%B9%98%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EB%A9%B0",
+        "voting": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=116&offset=5245299&length=37771&dtd=dart4.xsd#:~:text=%EB%8F%84%EC%9E%85%EC%97%AC%EB%B6%80"
+      }
+    }
+  ]
+}

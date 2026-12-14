@@ -23,8 +23,8 @@ import {krxEnglishAdoption, krxEnglishApprovedOn, krxEnglishBylawOn, krxEnglishD
 import {krxEnglishFields,krxEnglishOutsideScope,krxEnglishStage,krxEnglishThirdStage} from "./krx-english-query.mjs";
 import {englishAgmReview} from "./kind-english-agm-review";
 import {agmVoteAdoption, agmVoteAnnounced, agmVoteCheckedThrough, agmVoteDecided, agmVoteDetails, agmVoteEffective, agmVoteProposal, agmVoteRule} from "./agm-vote";
-import {governanceEvidenceThrough, governanceFiling, governanceFilingDetails, governancePreparationRules} from "./governance-preparation";
-import {governanceCompanyForReceipt} from "./governance-query.mjs";
+import {governanceEvidenceThrough,governanceFilingDetails,governancePreparationRules} from "./governance-preparation";
+import {governanceCompanyForReceipt,governanceSelection} from "./governance-query.mjs";
 import {treasuryRatioCheckedThrough, treasuryRatioDetails} from "./treasury-ratio";
 import {compensationCheckedThrough, compensationDetails, compensationRuleDetails, compensationRuleSources} from "./compensation-review";
 import {treasuryTransitionReview, treasuryTransitionRule, treasuryTransitionThrough} from "./treasury-transition";
@@ -50,6 +50,7 @@ export type DisclosureDecision = {
   ruleSources?: ChatSource[];
   receiptChoices?: {receipt: string; publishedOn: string; publishedAt?: string; title?: string; compareTo?: string}[];
   editionComparison?: AssetEditionComparison;
+  governanceComparison?: {before:string; after:string};
   treasuryComparison?: TreasuryComparison;
   level: "priority" | "review";
 };
@@ -555,15 +556,36 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (query.externalCompanies.length || !company || query.companies.length > 1) return result("미확인 · 제출회사 범위", [
       {label: "조회 범위", text: "지정한 회사의 원문은 미확인입니다. 종근당·종근당홀딩스·경보제약 중 확인할 회사 한 곳을 지정해 주세요."},
     ]);
-    const filing = governanceQuestion.releasedPeriod && governanceQuestion.dartOriginal ? governanceFiling(company,date,query.receipts) : undefined;
+    const selected = governanceSelection(governanceQuestion,query.companies,query.receipts,date,query.governanceMinute);
+    if (selected.state === "choose_revision") return {...result("조회 기준일까지 공개된 지배구조 공시 판본",[]),
+      receiptChoices:selected.editions.map(({receipt,authority,edition,publishedOn,publishedAt}) => ({receipt,publishedOn,publishedAt,
+        title:`${authority} ${edition === "initial" ? "최초본" : "정정본"}`}))};
+    const edition = selected.editions.at(-1);
+    const filing = edition?.filing;
     const actual = filing ? governanceFilingDetails(filing, governanceQuestion.topics) : [{label: "공시 근거",
       text: "지정한 회사·기간·접수의 이사회와 감사기구 원문은 조회 기준일까지 미확인입니다."}];
-    const asset = governanceQuestion.completePlan && governanceQuestion.releasedPeriod && governanceQuestion.dartOriginal && !query.receipts.length
+    if (edition && (edition.publishedAt || query.receipts.length || governanceQuestion.compare)) {
+      actual.unshift({label:"공시 판본",text:`${edition.authority} ${edition.edition === "initial" ? "최초본" : "정정본"} · ${edition.receipt} · ${edition.publishedOn}${edition.publishedAt ? ` ${edition.publishedAt} (한국시간)` : ""}`});
+    }
+    if (edition && selected.editions.length > 1) {
+      const prior = selected.editions[0];
+      const previous = governanceFilingDetails(prior.filing,governanceQuestion.topics);
+      const comparison = governanceFilingDetails(edition.filing,governanceQuestion.topics).map(row => {
+        const before = previous.find(item => item.label === row.label);
+        return {...row,text:before?.text === row.text ? `${row.text} 최초본과 정정본의 확인한 원문 기재가 같습니다.` :
+          `최초본 ${before?.text ?? "미확인"} / 정정본 ${row.text}`,source:before?.source,alternative:row.source};
+      });
+      const description = ({receipt,publishedOn,publishedAt}:typeof edition) => `${publishedOn}${publishedAt ? ` ${publishedAt}` : ""} · ${receipt}`;
+      return {...result(`${prior.authority} 최초·정정 지배구조 대조`,comparison),
+        governanceComparison:{before:description(prior),after:description(edition)}};
+    }
+    if (governanceQuestion.compare && edition) actual.push({label:"최초·정정 대조",text:"미확인 · 조회 시점까지 확인한 한 판본의 원문을 표시합니다."});
+    const asset = governanceQuestion.completePlan && governanceQuestion.releasedPeriod && governanceQuestion.authority === "DART" && !query.receipts.length
       ? groupAssetEvidence(company,date) : undefined;
     if (asset?.annual && asset.approval) actual.unshift({label: "전자주총의 승인 결산", source: asset.annual.separate.source,
       alternative: asset.approval.evidence, text: `2025년 말 별도·개별 ${asset.annual.separate.display}원. ${asset.approval.date} 승인.`});
     const checked = query.receipts.length ? {details: [], sources: []} : governancePreparationRules(governanceQuestion, date, filing);
-    const market = governanceQuestion.completePlan && governanceQuestion.releasedPeriod && governanceQuestion.dartOriginal && !query.receipts.length
+    const market = governanceQuestion.completePlan && governanceQuestion.releasedPeriod && governanceQuestion.authority === "DART" && !query.receipts.length
       ? assetThresholdPreparation(company,date).filter(row => row.key === "english" || row.key === "facility").map(row => ({
         label:row.label + " · 적용 결산과 준비",text:`${row.current}. ${row.next}`,source:row.source,alternative:row.check,
       })) : [];
