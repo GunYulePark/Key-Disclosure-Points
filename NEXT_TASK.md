@@ -228,6 +228,8 @@ node scripts/evaluate-public-review.mjs .local/acceptance-2026-12-13-pm/asset-ki
 
 실제 업무 담당자가 개발판의 **공시 변경 사례**에서 아래 검토를 진행한다. 각 과제의 수행을 마친 후에 판정 기준과 대조한다. 검증용 메모를 사용하고, 인수 기록에는 회사, 조회일, 접수번호, 대조한 공개 원문 링크, 확인·보류 결과만 남긴다.
 
+[세 회사 공시 인수 화면](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-review-handoff)에서 과제의 날짜와 접수를 바로 열 수 있다. 각 접수의 기존 검토 기록 화면에서 수행하고 인수 결과는 실제 담당자가 확인한다.
+
 [종근당 정정 이력](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-revision-review?company=ckd&asOf=2026-10-22) · [종근당홀딩스 회사채](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-hold-bond-offering?asOf=2026-11-16) · [경보제약 시설투자·정책자금](http://127.0.0.1:4188/Key-Disclosure-Points/#changes-kb-facility-funding?asOf=2026-08-27)
 
 | 담당자 과제 | 판정 기준 |

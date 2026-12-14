@@ -27,6 +27,7 @@ declare const __KDP_CENTRAL_PREVIEW__: boolean;
 const FilingRevisionReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./FilingRevisionReview")) : null;
 const PublicCaseReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicCaseReview")) : null;
 const PublicCaseReviewQueue = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicCaseReviewQueue")) : null;
+const PublicReviewHandoff = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicReviewHandoff")) : null;
 
 const steps = [
   { label: "이슈", icon: CircleAlert },
@@ -62,7 +63,10 @@ function FeaturedChanges() {
   return <section className="change-featured" aria-labelledby="change-featured-title">
     <header className="change-featured-header">
       <h2 id="change-featured-title">세 회사 대표 공시 사례</h2>
-      <a href="#changes-assets">자산 2조원 도달 시 준비<ArrowRight size={15} aria-hidden="true" /></a>
+      <div className="change-case-return">
+        {PublicReviewHandoff && <a href="#changes-review-handoff">담당자 인수 검토</a>}
+        <a href="#changes-assets">자산 2조원 도달 시 준비<ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
     </header>
     <div className="change-featured-grid">
       {featuredChanges.map(item => <article className="change-featured-case" key={item.company}>
@@ -181,6 +185,7 @@ export default function DisclosureChanges() {
   const [issuer, setIssuer] = useState<ChatCompany>();
   const [route, query] = hash.split("?");
   const queue = route === "#changes-review-queue";
+  const handoff = hash === "#changes-review-handoff";
   const featured = route === "#changes" || route === "#changes-overview";
   const companyReview = hash === "#changes-treasury-three";
   const revisionLocation = __KDP_CENTRAL_PREVIEW__ ? revisionReviewLocation(hash) : undefined;
@@ -230,8 +235,14 @@ export default function DisclosureChanges() {
     </section>
   </div>;
 
+  if (handoff && PublicReviewHandoff) return <div className="disclosure-changes">
+    <Suspense fallback={<p role="status">인수 검토를 여는 중입니다.</p>}><PublicReviewHandoff/></Suspense>
+  </div>;
+
   if (queue && PublicCaseReviewQueue) return <div className="disclosure-changes">
-    <div className="change-case-return"><a href="#changes">대표 사례</a><a href={revisionReviewHref({company:issuer})}>최근 정정 검토</a></div>
+    <div className="change-case-return"><a href="#changes">대표 사례</a><a href={revisionReviewHref({company:issuer})}>최근 정정 검토</a>
+      {PublicReviewHandoff && <a href="#changes-review-handoff">담당자 인수 검토</a>}
+    </div>
     <Suspense fallback={<p role="status">검토 목록을 여는 중입니다.</p>}><PublicCaseReviewQueue initialIssuer={issuer} query={query}/></Suspense>
   </div>;
 
