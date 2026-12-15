@@ -76,7 +76,7 @@ function FactView({ f }: { f: Finding }) {
   if(f.id === "CKD-OWNERSHIP") { const fact=f.facts as any;return <><div className="comparison"><div><small>직전 · 합산 보유</small><b>5,542,063주</b><span>40.15%</span></div><ChevronRight size={20}/><div><small>이번 · 합산 보유</small><b>5,542,063주</b><span>40.15% · 합계 불변</span></div></div><div className="table-scroll"><table><thead><tr><th>성명</th><th>변경 전</th><th>증감</th><th>변경 후</th></tr></thead><tbody>{fact.changes.map((c:any)=><tr key={c.name}><td>{c.name}</td><td>{c.before.toLocaleString()}</td><td className={c.delta<0?"red":"teal"}>{c.delta>0?"+":""}{c.delta.toLocaleString()}</td><td>{c.after.toLocaleString()}</td></tr>)}</tbody></table></div><p className="hint">거래일 2026.10.02 · 6월 말·9월 말 이후의 변동입니다.</p></>; }
   const pairs: Record<string,string[]> = {
     "CKD-TREASURY-EXEMPTION":["종근당 반기보고서의 생략 근거","현행 서식의 작성 조건","EB 처분간주 0% · 1% 미만","미교환 EB 주식도 별도 행 포함"],
-    "HOLD-BASELINE":["2026.08.14 최초본","2026.10.12 정정본","자기주식보고서 미첨부","첨부 추가 · 상세표 변경"],
+    "HOLD-BASELINE":["2026.08.14 최초본","2026.10.12 정정본","최초 첨부 미확인","정정표에 미첨부 → 첨부 기재"],
     "HOLD-TOTAL":["요약표 보통주","상세표 합계 행","249,303주","보통주 ‘-’ / 우선주 249,303주"],
     "HOLD-DATE":["권리행사 기간 · 추가 첨부","본문 계속보유 사유","2030.09.23","2030.09.30"],
     "HOLD-YEAR":["확인한 표기 ①","확인한 표기 ②","202년 10월","202년 12월"],

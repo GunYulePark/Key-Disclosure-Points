@@ -24,7 +24,7 @@ type Holdings = {
 const stateLabels: Record<string, string> = {
   attached: "첨부 확인",
   correction_candidate: "정정 검토",
-  historical_missing: "당시 첨부 누락",
+  historical_missing: "최초 첨부 미확인",
   needs_evidence: "추가 확인 필요",
   no_holding: "기준일 보유 없음",
   quarter_exempt: "분기 첨부 예외",
@@ -49,7 +49,7 @@ const classCounts = (counts: Record<string, number | undefined>) =>
 
 function FilingVersion({ label, version, historical }: { label: string; version: Version; historical?: boolean }) {
   const status = historical && version.state === "correction_candidate"
-    ? "당시 첨부 누락"
+    ? "최초 첨부 미확인"
     : stateLabels[version.state] ?? stateLabels.needs_evidence;
 
   return <div className="treasury-pilot-version">
@@ -96,7 +96,7 @@ function HoldingEvidence({ evidence }: { evidence: Holdings }) {
 export default function TreasuryAttachmentPilot() {
   return <section id="treasury-attachment-pilot" className="treasury-pilot" aria-labelledby="treasury-pilot-heading">
     <h4 id="treasury-pilot-heading">자기주식보고서 첨부 비교</h4>
-    <p>최초 접수일과 최신 정정본을 DART 첨부 게시일에 대조했습니다.</p>
+    <p>최초 접수일과 후속 첨부 게시일을 대조했습니다. 당시 접수의 첨부 목록이 확보되면 최초 첨부 여부를 확인할 수 있습니다.</p>
     <ul className="treasury-pilot-cases">
       {result.cases.map(item => {
         const revised = item.initial.receipt !== item.latest.receipt;

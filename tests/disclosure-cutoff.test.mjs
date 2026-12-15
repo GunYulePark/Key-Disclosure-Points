@@ -608,13 +608,13 @@ test("three-company half-year treasury review distinguishes the reporting date a
 
   const first = compare("2026-08-14");
   assert.deepEqual(first.map(item => item.id), ["20260814003547", "20260814003989", "20260814003323"]);
-  assert.ok(first.slice(0, 2).every(item => item.text.includes("당시 미첨부")));
+  assert.ok(first.slice(0, 2).every(item => item.text.includes("첨부 여부 미확인")));
   assert.match(first[2].text, /자기주식 0주.*미보유/u);
   assert.ok(first[2].links.some(source => source.excerpt?.includes("해당사항 없습니다")));
   assert.ok(!links(first).some(url => url.includes("/90287.htm")));
 
   const october12 = compare("2026-10-12");
-  assert.match(october12[0].text, /626,712주.*당시 미첨부/u);
+  assert.match(october12[0].text, /626,712주.*첨부 여부 미확인/u);
   assert.match(october12[1].text, /249,303주.*첨부 확인.*2026-10-12/u);
   assert.ok(links(october12).some(url => url.includes("20261012001537/90287.htm")));
   assert.ok(!links(october12).some(url => url.includes("20261022001095/90287.htm")));
@@ -920,12 +920,12 @@ test("initial filing uses the original stock section and excludes the subsequent
   const findings = on("2026년 8월 14일");
   const first = findings[0];
   assert.equal(first.date, "2026-08-14");
-  assert.match(first.decision.title, /미첨부/);
-  assert.match(first.action, /우선 조치/);
+  assert.match(first.decision.title, /첨부 여부 미확인/);
+  assert.match(first.action, /미첨부가 확인되면 정정 제출을 검토/);
   assert.ok(links([first]).some(url => url.includes("rcpNo=20260814003989&dcmNo=11539320")));
   assert.ok(!links(findings).some(url => /20261012000414|11610445|^#/.test(url)));
   assert.ok(!findings.some(item => /우선주|교환사채 권리행사 종료일/.test(item.action ?? "")));
-  assert.ok(on("2026-10-11").some(item => item.decision?.title.includes("미첨부")));
+  assert.ok(on("2026-10-11").some(item => item.decision?.title.includes("첨부 여부 미확인")));
 });
 
 test("correction and attachment are visible on their filing day, with remaining body checks", () => {
@@ -1066,7 +1066,7 @@ test("a requested CKD half-year comparison connects both receipts, body versions
   const at = date => decide(date + " " + subject).treasuryComparison;
   const before = at("2026-10-21");
   assert.equal(before.initial.receipt, initialReceipt);
-  assert.match(before.initial.attachment, /미첨부/);
+  assert.equal(before.initial.attachment, "첨부 여부 미확인");
   assert.match(before.initial.body, /626,712주.*상세 기재는 생략/);
   assert.equal(before.corrected, undefined);
   assert.equal(before.correctionTable, undefined);
@@ -1100,7 +1100,7 @@ test("a CKD original-only attachment question stays on the initial filing even a
   for (const date of ["2026-08-14", "2026-10-22", "2026-12-12"]) {
     const answer = decide(date + " " + question);
     assert.match(answer.title, /최초본/u);
-    assert.match(answer.details[1].text, /당시 미첨부.*게시일.*누적 목록/u);
+    assert.match(answer.details[1].text, /당시 첨부 여부 미확인.*게시일.*누적 목록/u);
     assert.equal(answer.details[2].text, "626,712주");
     assert.match(answer.details[3].text, /상세 기재는 생략/u);
     assert.ok(answer.details.filter(detail => detail.source).every(detail => /rcpNo=20260814003547/u.test(detail.source.url)));

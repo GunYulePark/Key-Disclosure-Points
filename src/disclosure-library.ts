@@ -373,7 +373,7 @@ const commonChecks: ChatEvidence[] = common.flatMap(group => [
 const treasuryStateLabels: Record<string, string> = {
   reflected: "정정본에 자기주식보고서 첨부 확인", quarter_exempt: "분기 자기주식보고서 첨부 예외",
   attached: "자기주식보고서 첨부 확인", no_holding: "자기주식 보유 없음",
-  correction_candidate: "제출본에 자기주식보고서 미첨부", needs_evidence: "첨부 여부 판단 보류",
+  correction_candidate: "첨부 대상 · 접수 당시 첨부 여부 미확인", needs_evidence: "첨부 여부 판단 보류",
 };
 
 function treasuryBody(source?: {url: string; sha256: string} | null) {
@@ -401,13 +401,12 @@ function treasuryComparisonFor(item: TreasuryHistory, selected: TreasuryHistory[
 }
 
 function treasuryFiling(version: TreasuryVersion, stockSource?: TreasuryHistory["holdings"]["stockSource"],
-                        filingEvidence: Pick<TreasuryVersion, "state" | "attachment"> = version): TreasuryFiling {
+                        filingEvidence: Pick<TreasuryVersion, "attachment"> = version): TreasuryFiling {
   const observedAttachment = filingEvidence.attachment;
   const attachment = version.listingSha256 && observedAttachment && observedAttachment.postedOn <= version.date ? observedAttachment : null;
-  const missing = version.listingSha256 && !observedAttachment && ["correction_candidate", "historical_missing"].includes(filingEvidence.state);
   const body = treasuryBody(stockSource);
   return {receipt: version.receipt, date: version.date,
-    attachment: attachment ? "첨부 확인 · 게시일 " + attachment.postedOn : missing ? "당시 미첨부" : "첨부 여부 미확인",
+    attachment: attachment ? "첨부 확인 · 게시일 " + attachment.postedOn : "첨부 여부 미확인",
     body: body && ckdTreasuryBody[body].text,
     sources: [
       link("DART 첨부선택 메뉴 · 누적 목록", version.url + "#att"),
@@ -431,7 +430,7 @@ function treasuryFact(item: TreasuryHistory, cutoff?: string, compare = false): 
 
   let action: string;
   if (state === "correction_candidate") {
-    action = (period === "반기" ? "반기말" : "결산기말") + " 자기주식을 보유해 첨부 대상입니다. 우선 조치 · 자기주식보고서를 준비해 정정 제출을 검토하세요.";
+    action = (period === "반기" ? "반기말" : "결산기말") + " 자기주식을 보유해 첨부 대상입니다. 접수 당시 첨부 목록을 확인하고 미첨부가 확인되면 정정 제출을 검토하세요.";
   } else if (state === "reflected" || state === "attached") {
     action = "첨부 확인 · 첨부 누락만을 이유로 다시 정정할 필요는 없습니다.";
   } else if (state === "quarter_exempt") {

@@ -132,12 +132,11 @@ export function ckdTreasuryInitialDetails(asOf?: string): ChatDetail[] {
   const bodyVerified = initialAsOf?.stockSource?.sha256 === body.sha256 && initialAsOf.stockSource.url === body.url;
   const sharesVerified = bodyVerified && initialAsOf.shares === 626712;
   const [countSource, omittedSource] = ckdTreasuryBodySources("initial");
-  const missing = initial.listingSha256 && !initialAsOf?.attachment && initialAsOf?.state === "correction_candidate";
   return [
     {label:"최초 접수",text:`${initial.date} · ${initial.receipt}`},
-    {label:"최초 제출 당시 첨부",text:missing
-      ? "당시 미첨부. DART 첨부선택 메뉴는 게시일이 붙은 누적 목록입니다."
-      : "첨부 상태 미확인.",
+    {label:"최초 제출 당시 첨부",text:initial.listingSha256
+      ? "당시 첨부 여부 미확인. DART 첨부선택 메뉴는 게시일이 붙은 누적 목록입니다."
+      : "첨부 여부 미확인.",
       source:initial.listingSha256 ? {label:"DART 최초 접수 · 현재 첨부선택 메뉴",url:initial.url + "#att"} : undefined},
     {label:"주식총수 표의 자기주식수",text:sharesVerified ? "626,712주" : "미확인", source:sharesVerified ? countSource : undefined},
     {label:"상세 자기주식 보유현황",text:bodyVerified ? "‘바. 자기주식 보유현황’의 상세 기재는 생략했습니다." : "미확인",

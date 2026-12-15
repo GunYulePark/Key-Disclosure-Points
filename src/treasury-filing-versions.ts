@@ -72,10 +72,10 @@ export function treasuryCompanyReview(period: TreasuryReviewPeriod, through: str
     const attachment = visibleAttachment ? "첨부 확인"
       : state === "quarter_exempt" ? "분기 첨부 예외"
       : state === "no_holding" ? "자기주식 미보유"
-      : state === "correction_candidate" || state === "historical_missing" ? "당시 미첨부" : "미확인";
+      : "첨부 여부 미확인";
     const followUp = visibleAttachment
       ? item.company === "종근당홀딩스" ? "정정표와 본문의 주식 종류·행사 종료일을 대조합니다." : "보유현황과 날인 첨부를 대조합니다."
-      : state === "correction_candidate" ? "첨부 보고서 준비와 정정 제출을 검토합니다."
+      : state === "correction_candidate" ? "접수 당시 첨부 목록을 확인하고 미첨부가 확인되면 정정을 검토합니다."
       : state === "quarter_exempt" ? "본문 보유현황을 확인합니다."
       : state === "no_holding" ? "다음 결산 또는 반기 말의 보유 여부를 다시 확인합니다."
       : "같은 접수의 첨부 목록을 확인합니다.";
