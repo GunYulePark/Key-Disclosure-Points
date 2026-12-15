@@ -1352,7 +1352,7 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     comparison:ckdSubsidiaryComparison,
     comparisonAvailableOn:"2026-11-16",
-    comparisonPendingText:"조회 기준일까지 이 보고서의 최초·정정 주석을 대조할 수 없습니다.",
+    comparisonPendingText:"조회 기준까지 공개된 정정본의 별도 주석 11은 미확인입니다.",
     stepLabels:["정정 계기","최초 공시","정정 본문","담당자 확인"],
     steps:[
       {title:"정정표에서 누락 범위를 확인",detail:"정정 항목은 별도 재무제표 주석 11 종속기업투자입니다.",evidence:subsidiaryCorrection},

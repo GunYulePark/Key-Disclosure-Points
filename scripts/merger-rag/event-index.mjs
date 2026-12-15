@@ -276,7 +276,8 @@ function passageForReceipt(chunk, receipts, kindProof) {
     location.hash = '';
     return {...passage, requestedSource:{receipt,authority:'KIND',publishedOn:chunk.publishedOn,publishedAt,
       url:location.href,text:source.excerpt,locations:[{xpath:source.xpath}],
-      verifiedRows:[{field:chunk.field,label:chunk.report,xpath:source.xpath,url:source.url}]}};
+      verifiedRows:[{field:chunk.field,label:source.navigationXPath ? source.label : chunk.report,xpath:source.xpath,url:source.url,
+        ...(source.navigationXPath && {navigationXPath:source.navigationXPath})}]}};
   }
   if (!dartAlternative || !usesPairedDartReceipt({receipt:chunk.receipt,dartReceipt},receipts)) return passage;
   const {publishedAt, ...common} = passage;

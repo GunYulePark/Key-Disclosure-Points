@@ -85,6 +85,13 @@ test("a subsidiary note export keeps original absence and amended amounts in the
   assert.doesNotMatch(revised,/rcpNo=20261116001990/u);
   const [position] = publicCaseLinksForSources([amended.rows.find(row => row.key === "subsidiaryPosition:4").source],asOf);
   assert.equal(position.href,`#changes-ckd-subsidiary-note?asOf=${asOf}&receipt=${corrected}`);
+  const beforePublication = publicCaseReviewChoices([original,corrected],asOf,"17:57");
+  assert.deepEqual(beforePublication.map(filing => filing.receipt),["20261116002285"]);
+  const [kindCorrection] = publicCaseReviewChoices([original,corrected],asOf,"17:58");
+  const proof = kindCorrection.rows.find(row => row.key === "subsidiaryPosition:4").source;
+  assert.deepEqual(publicCaseLinksForSources([proof],asOf,"17:57"),[]);
+  assert.equal(publicCaseLinksForSources([proof],asOf,"17:58")[0].href,
+    "#changes-ckd-subsidiary-note?asOf=2026-11-16&receipt=20261116002562&at=17%3A58");
 });
 
 test("the counterpart link preserves the cutoff and matches the exact filing period", () => {

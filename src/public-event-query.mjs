@@ -54,8 +54,9 @@ export function publicEventKindRow(filing,row) {
   const link = mirror.fields[row.key];
   if (!link || (typeof link === 'string' ? mirror.dartSha256 : link.dartSha256) !== row.source.sha256) return;
   const fragment = (typeof link === 'string' ? undefined : link.kindFragment) ?? new URL(row.source.url).hash;
-  if (!fragment.startsWith('#:~:text=')) return;
-  return {label:`KIND ${row.director ? row.director.name + " · " : ""}${row.label} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
+  if (!/^#(?:[\w-]+)?:~:text=/u.test(fragment)) return;
+  const noteHeading = row.investment && typeof link !== 'string' && link.navigationXPath ? ' · 주석 11부터 열기' : '';
+  return {label:`KIND ${row.director ? row.director.name + " · " : ""}${row.label} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}${noteHeading}`,
     url:mirror.kindUrl + fragment, xpath:typeof link === 'string' ? link : link.xpath,
     sha256:mirror.kindSha256,excerpt:row.source.excerpt,
     ...(typeof link !== 'string' && link.navigationXPath && {navigationXPath:link.navigationXPath})};

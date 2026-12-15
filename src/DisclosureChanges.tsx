@@ -201,14 +201,24 @@ export default function DisclosureChanges() {
   const annualAuditAsOf = annualAudit ? annualAuditCutoff(
     route === hash ? undefined : hash.slice(route.length + 1), annualAuditCheckedThrough) : null;
   const showCompleteAudit = annualAuditAsOf && completeAnnualAuditDate && annualAuditAsOf >= completeAnnualAuditDate;
-  const publicCaseLocation = selected.timeline ? publicCaseReviewLocation(query) : null;
+  const minuteSupported = selected.id === "ckd-subsidiary-note";
+  const publicCaseLocation = selected.timeline ? publicCaseReviewLocation(query,publicEventCheckedThrough,minuteSupported) : null;
   const caseAsOf = publicCaseLocation?.asOf ?? null;
-  const timeline = selected.timeline?.filter(entry => caseAsOf && entry.date <= caseAsOf);
+  const caseMinute = publicCaseLocation?.at;
+  const datedTimeline = selected.timeline?.filter(entry => caseAsOf && entry.date <= caseAsOf);
+  const timeline = datedTimeline?.filter(entry => !caseMinute || entry.date !== caseAsOf || entry.publishedAt && entry.publishedAt <= caseMinute);
+  const revealedEvidence = (sources:ChangeEvidence[]) => caseMinute ? sources.flatMap(source =>
+    source.alternative && new URL(source.alternative.url).hostname === "kind.krx.co.kr" ?
+      [{...source,...source.alternative,location:source.alternative.label,alternative:undefined}] : []) : sources;
   const notices = selected.notices?.filter(notice => assetView ? Boolean(assetScope && notice.date <= assetScope.asOf) :
     !timeline || Boolean(caseAsOf && notice.date <= caseAsOf));
-  const comparisonVisible = !timeline || Boolean(caseAsOf && selected.comparisonAvailableOn && caseAsOf >= selected.comparisonAvailableOn);
-  const comparison = selected.id === "kb-facility-funding" && caseAsOf
+  const comparisonVisible = !timeline || Boolean(caseAsOf && selected.comparisonAvailableOn && caseAsOf >= selected.comparisonAvailableOn &&
+    (!caseMinute || timeline.length === datedTimeline?.length));
+  const registeredComparison = selected.id === "kb-facility-funding" && caseAsOf
     ? facilityFundingComparison(caseAsOf,publicCaseLocation?.receipt) : selected.comparison;
+  const comparison = caseMinute && registeredComparison ? {...registeredComparison,rows:registeredComparison.rows.map(row => ({
+    ...row,before:{...row.before,evidence:revealedEvidence(row.before.evidence)},after:{...row.after,evidence:revealedEvidence(row.after.evidence)},
+  }))} : registeredComparison;
   const isCkdDividend = selected.id === "ckd-dividend";
   const briefHeading = annualAudit && !showCompleteAudit || isCkdDividend && !comparisonVisible;
   const filingHistory = timeline?.length ? <ol className="change-notices">
@@ -216,7 +226,7 @@ export default function DisclosureChanges() {
       <time dateTime={entry.publishedAt ? `${entry.date}T${entry.publishedAt}+09:00` : entry.date}>
         {entry.date.replaceAll("-", ".")}{entry.publishedAt && " " + entry.publishedAt}</time>
       <h4>{entry.title}</h4><p>{entry.detail}</p>
-      <ChangeEvidenceDetails context={entry.title} sources={entry.evidence}/>
+      <ChangeEvidenceDetails context={entry.title} sources={revealedEvidence(entry.evidence)}/>
     </li>)}
   </ol> : <p role="status">조회 기준일까지 이 사례에서 확인한 공시 원문은 미확인입니다.</p>;
   const stepCards = <ol className="change-steps">
@@ -227,7 +237,7 @@ export default function DisclosureChanges() {
         <div className="change-step-label"><Icon size={17} aria-hidden="true" />{label}</div>
         <h3>{step.title}</h3>
         <p>{step.detail}</p>
-        {step.evidence && <ChangeEvidenceDetails context={label} sources={step.evidence} />}
+        {step.evidence && <ChangeEvidenceDetails context={label} sources={revealedEvidence(step.evidence)} />}
       </li>;
     })}
   </ol>;
@@ -313,7 +323,12 @@ export default function DisclosureChanges() {
           const date = event.currentTarget.value;
           window.location.hash = date ? publicCaseReviewHref(route,date,publicCaseLocation?.receipt) : route;
         }}/></label></p>
+        {minuteSupported && <div className="change-conflict-links" aria-label="당시 공개된 KIND 공시">
+          {selected.timeline?.map(entry => entry.publishedAt && <a key={entry.title} aria-current={caseAsOf === entry.date && caseMinute === entry.publishedAt ? "true" : undefined}
+            href={publicCaseReviewHref(route,entry.date,undefined,entry.publishedAt)}>{entry.publishedAt} 공개 범위</a>)}
+        </div>}
         {!caseAsOf && <p role="status">조회 기준일과 접수번호를 확인하세요. <a href={route}>최근 확인 범위 보기</a></p>}
+        {caseMinute && <p>KIND 조회 시각 {caseMinute} (한국시간)</p>}
         {caseAsOf && (isCkdDividend && comparisonVisible && timeline.length ? <details>
           <summary>정관 변경과 공시 이력 {timeline.length}건</summary>
           {filingHistory}
@@ -383,7 +398,7 @@ export default function DisclosureChanges() {
       </section>}
 
       {PublicCaseReview && caseAsOf && timeline && <Suspense fallback={<p role="status">검토 기록을 여는 중입니다.</p>}>
-        <PublicCaseReview key={selected.id + caseAsOf} asOf={caseAsOf} route={route} receipt={publicCaseLocation?.receipt}
+        <PublicCaseReview key={selected.id + caseAsOf} asOf={caseAsOf} at={caseMinute} route={route} receipt={publicCaseLocation?.receipt}
           receipts={timeline.flatMap(entry => entry.evidence.flatMap(source => source.receipt ?? []))}/>
       </Suspense>}
 

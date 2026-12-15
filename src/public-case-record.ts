@@ -34,6 +34,7 @@ export const ckdCpRecordRoute = "#changes-ckd-cp-record";
 const recordPrefix = "kdp.public-case-review.v1.";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const clockPattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
+const timedReviewTopics = new Set(["director_change","separate_investment_note"]);
 const receiptPattern = /^\d{14}$/u;
 const digestPattern = /^[a-f0-9]{64}$/u;
 const idPattern = /^[a-f0-9-]{36}$/u;
@@ -130,7 +131,7 @@ export function publicCaseRecordFilings(receipts: string[], asOf: string, at?:st
     const filing = resolveReviewFiling(receipt);
     const checkedThrough = cpFilingEditions.has(receipt) ? ckdCpCheckedThrough : manifest.checkedThrough;
     if (!filing || filing.publishedOn > asOf || asOf > checkedThrough || !filing.rows.length) return [];
-    if (at && (filing.topic !== "director_change" || !caseRecordAuthority(filing).startsWith("KIND ") ||
+    if (at && (!timedReviewTopics.has(filing.topic) || !caseRecordAuthority(filing).startsWith("KIND ") ||
         !filing.publishedAt || filing.publishedOn === asOf && filing.publishedAt > at)) return [];
     return [filing];
   }).sort((a,b) => b.publishedOn.localeCompare(a.publishedOn) ||
@@ -324,6 +325,7 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
     for (const proof of caseRecordSources(filing,row)) {
       lines.push(`  - [${inline(proof.label)}](<${proof.url}>)`,
         `  - 발췌 · ${inline(proof.excerpt)}`, `  - 위치 · \`${proof.xpath}\``, `  - SHA-256 · ${proof.sha256}`);
+      if (proof.navigationXPath && proof.navigationXPath !== proof.xpath) lines.push(`  - 링크 시작 위치 · \`${proof.navigationXPath}\``);
     }
     if (row.key === "useBasis") lines.push("  - 공모자금 사용내역의 비교 열 · 조달금액, 사용금액", "");
   }

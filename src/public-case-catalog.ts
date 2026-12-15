@@ -40,9 +40,10 @@ export function publicCaseLinksForSources(sources: ChatSource[], asOf = publicEv
         citation.xpath === source.xpath && citation.sha256 === source.sha256))) return [];
     const company = disclosureCompanyNames[filing.issuer as ChatCompany];
     const limit = recordDate === asOf ? "" : ` · ${recordDate} 확인 범위`;
+    const route = recordTime && filing.topic === "director_change" ? directorRecordRoute : item.route;
     return [{id:filing.receipt,publishedOn:filing.publishedOn,publishedAt:filing.publishedAt ?? "",
       label:`${company} · ${caseRecordAuthority(filing)} · ${filing.receipt} 검토 열기${limit}`,
-      href:publicCaseReviewHref(recordTime ? directorRecordRoute : item.route,recordDate,filing.receipt,recordTime)}];
+      href:publicCaseReviewHref(route,recordDate,filing.receipt,recordTime)}];
   }).sort((a,b) => b.publishedOn.localeCompare(a.publishedOn) || b.publishedAt.localeCompare(a.publishedAt) ||
     b.id.localeCompare(a.id)).map(({id,label,href}) => ({id,label,href}));
 }

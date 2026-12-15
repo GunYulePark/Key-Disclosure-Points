@@ -68,8 +68,16 @@ def verified_kind_body(mirror, cache, listing, refresh, *, verify_listing=False)
 def verifies_kind_location(root, blocks, xpath, fragment, navigation_xpath=None):
     if navigation_xpath is not None:
         positions = {position: index for index, (position, _) in enumerate(blocks)}
-        if xpath not in positions or navigation_xpath not in positions or abs(positions[xpath] - positions[navigation_xpath]) > 8:
+        if xpath not in positions or navigation_xpath not in positions:
             return False
+        distance = positions[xpath] - positions[navigation_xpath]
+        if abs(distance) > 8:
+            heading, = root.xpath(navigation_xpath)
+            row, = root.xpath(xpath)
+            following = heading.getnext()
+            if not (8 < distance <= 16 and heading.tag == "p" and following is not None and following.tag == "table" and
+                    following in row.iterancestors()):
+                return False
     target = navigation_xpath or xpath
     return locator_state(root, blocks, (target,), fragment)["state"] == "matched"
 
