@@ -1,6 +1,199 @@
 {
-  "sections": ["3-4-2", "7-3-6", "9-2-1", "12-2-1", "2-1-3"],
+  "sections": [
+    "3-4-2",
+    "7-3-6",
+    "9-2-1",
+    "12-2-1",
+    "2-1-3"
+  ],
   "versions": [
+    {
+      "notice": "general-439",
+      "publishedOn": "2026-02-27",
+      "effectiveOn": "2026-03-01",
+      "topic": "주주총회 의안별 표결결과 공개 확대",
+      "headingCount": 351,
+      "changed": [],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "9bb67ae3362d52d0c5fdd715ac1c093b4d26c473dac6894719f532c961476c76"
+        },
+        {
+          "number": 3,
+          "sha256": "b958ad3bb9cd5f7187c9928710926b75bada1beb9bb59293c645373aa77329ba"
+        },
+        {
+          "number": 4,
+          "sha256": "34b0d0b090bb4e0dd3d6bd27a8f1ff6a07006320100a14652306535d1e1b28ab"
+        }
+      ]
+    },
+    {
+      "notice": "general-440",
+      "publishedOn": "2026-03-11",
+      "effectiveOn": "2026-03-17",
+      "topic": "기업성장집합투자기구(BDC) 서식",
+      "headingCount": 351,
+      "changed": [],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "f64a3effcbbd3a04d83ba78569c9fd9c2e7cb894f5d09994d7777b515078460a"
+        },
+        {
+          "number": 3,
+          "sha256": "1626f008079889958cf95ee595d079531c6c3da89896e10ec15e58b0e40ac50f"
+        },
+        {
+          "number": 4,
+          "sha256": "3c21857f0ee158451853aa18c5bd4869ef35cad25eb657953e23e49f5834e299"
+        }
+      ]
+    },
+    {
+      "notice": "general-442",
+      "publishedOn": "2026-03-31",
+      "effectiveOn": "2026-04-01",
+      "topic": "타깃데이트펀드(TDF) 투자전략 공시",
+      "headingCount": 351,
+      "changed": [],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "d17a285aa6af73e29961b2d6160c8d69ccf8401fcef0f4ce5a9c309e452aeef4"
+        },
+        {
+          "number": 3,
+          "sha256": "03510f98d37884bc29373175fe395fded822c1de5ca5412d74e30604daef4996"
+        },
+        {
+          "number": 4,
+          "sha256": "d08f82c6d8ac94b82bf3b235de707fdc0a88d09492800043f31f1c75e2bd0826"
+        }
+      ]
+    },
+    {
+      "notice": "general-443",
+      "publishedOn": "2026-04-27",
+      "effectiveOn": "2026-05-01",
+      "topic": "임원 보수와 회사 성과·주식기준보상 공시",
+      "headingCount": 351,
+      "changed": [
+        "9-2-1"
+      ],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "5fc1d1a22d17163dec8e34ee61fd6bdca8ad64660e04a7b1c87f97b3c4181589"
+        },
+        {
+          "number": 3,
+          "sha256": "c08e0b53502c101dbe1dbdda5bd6f97e5889a93af4ab9e3c2cc6be7a75b6911c"
+        },
+        {
+          "number": 4,
+          "sha256": "5c2d8f147dd31caaf67fd92f4978e56656eee9e3309b3d443c66de786ecfc6bb"
+        }
+      ]
+    },
+    {
+      "notice": "general-444",
+      "publishedOn": "2026-06-30",
+      "effectiveOn": "2026-06-30",
+      "topic": "자기주식 개정과 자기주식보고서",
+      "headingCount": 351,
+      "changed": [
+        "3-4-2",
+        "9-2-1"
+      ],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "e6aa91d9dd4927b6fdf30b57e76c9bcb49f7f7a16bfb83394fcf9d600f60df29"
+        },
+        {
+          "number": 3,
+          "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356"
+        },
+        {
+          "number": 4,
+          "sha256": "16533362aa5c8e27ad0eff073f1b0bff9cb52af2808be9e8bb4e21c7f181ddbd"
+        }
+      ]
+    },
+    {
+      "notice": "general-446",
+      "publishedOn": "2026-07-23",
+      "effectiveOn": "2026-07-23",
+      "topic": "상장회사 독립이사 명칭과 관련 서식",
+      "headingCount": 351,
+      "changed": [
+        "2-1-3",
+        "3-4-2",
+        "9-2-1"
+      ],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "708b01d8466b56797f6227588100daf6f26dd43d52a7412cf978c78a448e3bb3"
+        },
+        {
+          "number": 3,
+          "sha256": "1da5e6a079189698546fe826c352b8a94e129a8ff650f5fd6858fbd17dc965e7"
+        },
+        {
+          "number": 4,
+          "sha256": "72b7a9cab509d94abe8ec66b1aad13eab2791c70df0b89126c4cbff7cd7e6806"
+        }
+      ]
+    },
+    {
+      "notice": "general-447",
+      "publishedOn": "2026-07-27",
+      "effectiveOn": "2026-07-28",
+      "topic": "소액공모 한도 확대와 투자 유의사항",
+      "headingCount": 351,
+      "changed": [],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "e8ea69b94bdbaf82e634ff7a50a06ef01656530f9dfd795fb26a1c503a4f2af9"
+        },
+        {
+          "number": 3,
+          "sha256": "61afe44b8b06946e8327632b5aa09536f54da0411f27e5248ee65a4f29bb5b64"
+        },
+        {
+          "number": 4,
+          "sha256": "776ffceab05c35be0523045235a91c848ffe8cae1e24cf29c9a8414b5c6ef42e"
+        }
+      ]
+    },
+    {
+      "notice": "general-448",
+      "publishedOn": "2026-08-03",
+      "effectiveOn": "2026-08-03",
+      "topic": "종속회사 중복상장 관련 주주보호 공시",
+      "headingCount": 352,
+      "changed": [
+        "9-2-1"
+      ],
+      "attachments": [
+        {
+          "number": 1,
+          "sha256": "1594d05b8bd20a1c4e272ceccdac059c7be18c19deb1517081bf6b416d834de3"
+        },
+        {
+          "number": 3,
+          "sha256": "2509d5d496b179d3bda85cf912c440e9da2dfdc095d59e5cf85ca29387b796c1"
+        },
+        {
+          "number": 4,
+          "sha256": "bbc744d4bc537b48a2607ff3d96956c2a3c4ffc112267cc045a40cd97ac02033"
+        }
+      ]
+    },
     {
       "notice": "general-450",
       "publishedOn": "2026-09-30",
@@ -9,9 +202,18 @@
       "headingCount": 353,
       "changed": [],
       "attachments": [
-        {"number": 1, "sha256": "a4134b47cf3a19b94e4ce718c6273e9276d190938e80999dc1044e217b85869b"},
-        {"number": 3, "sha256": "4db9cd0ae1ce7382b0bb8816dd52750075a943fc315e4e9652a116e521563197"},
-        {"number": 4, "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b"}
+        {
+          "number": 1,
+          "sha256": "a4134b47cf3a19b94e4ce718c6273e9276d190938e80999dc1044e217b85869b"
+        },
+        {
+          "number": 3,
+          "sha256": "4db9cd0ae1ce7382b0bb8816dd52750075a943fc315e4e9652a116e521563197"
+        },
+        {
+          "number": 4,
+          "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b"
+        }
       ]
     },
     {
@@ -20,11 +222,22 @@
       "effectiveOn": "2026-11-13",
       "topic": "IPO 사전수요조사 및 코너스톤 투자자",
       "headingCount": 353,
-      "changed": ["2-1-3"],
+      "changed": [
+        "2-1-3"
+      ],
       "attachments": [
-        {"number": 1, "sha256": "0c7e7ffe2658c6c228f63824b96ae065b10f0c6a5b16f3e8976ad548c8dc977c"},
-        {"number": 3, "sha256": "910765085ce73e0b22d2c617294ce854f58ee9e317d734677a5ae338961bf850"},
-        {"number": 4, "sha256": "69b8d7a8d69cb0f353032dbf75877a5470ba83651031f4847acda14034b112f8"}
+        {
+          "number": 1,
+          "sha256": "0c7e7ffe2658c6c228f63824b96ae065b10f0c6a5b16f3e8976ad548c8dc977c"
+        },
+        {
+          "number": 3,
+          "sha256": "910765085ce73e0b22d2c617294ce854f58ee9e317d734677a5ae338961bf850"
+        },
+        {
+          "number": 4,
+          "sha256": "69b8d7a8d69cb0f353032dbf75877a5470ba83651031f4847acda14034b112f8"
+        }
       ]
     },
     {
@@ -33,7 +246,9 @@
       "effectiveOn": "2026-12-09",
       "topic": "합병 등 조직개편의 산정근거·이사회 검토·이해관계 공시",
       "headingCount": 360,
-      "changed": ["12-2-1"],
+      "changed": [
+        "12-2-1"
+      ],
       "introduced": {
         "12-2-3": "61f19146ece5f15cdfbe67dcda06df521fb655ee15b32ba8ff8d5c5362ac914e",
         "12-2-4": "83c539ed5a168ef6226c35e5a1a04db01e0a063540ad6b6829d5c0d9b496d8a7",
@@ -44,21 +259,71 @@
         "12-11-1": "ff2ce45ec1be2ebf4e4365b660344873366683b750d418d35c7915e0d69a4ad8"
       },
       "tables": {
-        "12-2-3": [{"page":269,"table":1,"marker":"주당순자산가치","unit":"원"}],
-        "12-2-4": [{"page":270,"table":0,"marker":"합병법인","unit":"원"}],
-        "12-2-6": [{"page":273,"table":0,"marker":"예측치","unit":"백만원, %"}],
+        "12-2-3": [
+          {
+            "page": 269,
+            "table": 1,
+            "marker": "주당순자산가치",
+            "unit": "원"
+          }
+        ],
+        "12-2-4": [
+          {
+            "page": 270,
+            "table": 0,
+            "marker": "합병법인",
+            "unit": "원"
+          }
+        ],
+        "12-2-6": [
+          {
+            "page": 273,
+            "table": 0,
+            "marker": "예측치",
+            "unit": "백만원, %"
+          }
+        ],
         "12-11-1": [
-          {"page":290,"table":0,"marker":"회사와의관계"},
-          {"page":290,"table":1,"marker":"거래금액"},
-          {"page":290,"table":2,"marker":"행사금액"},
-          {"page":290,"table":3,"marker":"실제근무기간"},
-          {"page":291,"table":0,"marker":"합병후예상지분율"}
+          {
+            "page": 290,
+            "table": 0,
+            "marker": "회사와의관계"
+          },
+          {
+            "page": 290,
+            "table": 1,
+            "marker": "거래금액"
+          },
+          {
+            "page": 290,
+            "table": 2,
+            "marker": "행사금액"
+          },
+          {
+            "page": 290,
+            "table": 3,
+            "marker": "실제근무기간"
+          },
+          {
+            "page": 291,
+            "table": 0,
+            "marker": "합병후예상지분율"
+          }
         ]
       },
       "attachments": [
-        {"number": 1, "sha256": "302ddd3e517dbc1c8ba85e40286d0be91b406a6e7a1a145123764396d6d59445"},
-        {"number": 3, "sha256": "596aaf538d848e0a965656fddf8d24c5768a02d71d632e4686c14020392ccfa0"},
-        {"number": 4, "sha256": "aad320bdcc2239cc4e942c5a07df06d000342177823ef81386fb04ea4f7ff2eb"}
+        {
+          "number": 1,
+          "sha256": "302ddd3e517dbc1c8ba85e40286d0be91b406a6e7a1a145123764396d6d59445"
+        },
+        {
+          "number": 3,
+          "sha256": "596aaf538d848e0a965656fddf8d24c5768a02d71d632e4686c14020392ccfa0"
+        },
+        {
+          "number": 4,
+          "sha256": "aad320bdcc2239cc4e942c5a07df06d000342177823ef81386fb04ea4f7ff2eb"
+        }
       ]
     }
   ]

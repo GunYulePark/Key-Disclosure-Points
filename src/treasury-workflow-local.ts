@@ -1,7 +1,8 @@
 import {matchingKindRevisionRow, parseRevisionSnapshot, revisionKindPublishedAt, type FilingRevision} from "./revision-review";
 import {ckdTreasuryBody} from "./disclosure-changes";
 import {ckdTreasuryCorrectionDate,ckdTreasuryCorrectionVersions,ckdTreasuryInitialReceipt} from "./treasury-correction-receipts";
-import {treasuryWorkflowSearchTargets, type TreasuryLawObservation, type TreasuryWorkflowObservation, type TreasuryWorkflowQuery,
+import {bundledFormReview,formReviewAt} from "./form-revision-review";
+import {treasuryWorkflowSearchTargets, type TreasuryFormObservation, type TreasuryLawObservation, type TreasuryWorkflowObservation, type TreasuryWorkflowQuery,
   type TreasuryWorkflowSearchObservation, type TreasuryWorkflowSearchTarget} from "./treasury-review-workflow";
 
 const registeredCorrections = ckdTreasuryCorrectionVersions();
@@ -22,6 +23,10 @@ type LawPassage = {selected:boolean;documentId:string;article:string;paragraph:n
   text:string;articleDigest:string;sha256:string;xpath:string;url:string};
 type LawEdition = {id:string;future:boolean;effectiveOn:string;noticeUrl:string;articles:{code:string;digest:string}[]};
 type LawResponse = {asOf:string;checkedThrough:string;state:string;refresh:string;editions:LawEdition[];passages:LawPassage[]};
+type FormPassage = {documentId:string;selected:boolean;article:string;page:number;url:string;text:string;
+  sha256:string;sectionDigest:string;pdf?:{boxes:unknown[]}};
+type FormResponse = {asOf:string;checkedThrough:string;state:string;refresh:string;editions:{id:string;effectiveOn:string}[];
+  passages:FormPassage[]};
 
 async function reviewApplicableLaw(asOf:string, endpoint:URL, signal:AbortSignal, request:typeof fetch):Promise<TreasuryLawObservation> {
   try {
@@ -51,6 +56,35 @@ async function reviewApplicableLaw(asOf:string, endpoint:URL, signal:AbortSignal
     return {state:"matched",asOf,checkedThrough:result.checkedThrough,editionId:edition.id,effectiveOn:edition.effectiveOn,
       articleDigest:article.digest,source:{label:"국가법령정보센터 · 제176조의2 제6항",url:cited.href,excerpt:passage.text,
         xpath:passage.xpath,sha256:passage.sha256}};
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return {state:"unavailable"};
+  }
+}
+
+async function reviewApplicableForm(asOf:string,endpoint:URL,signal:AbortSignal,request:typeof fetch):Promise<TreasuryFormObservation> {
+  try {
+    const response = await request(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal,
+      body:JSON.stringify({question:`${asOf} 기준 금감원 기업공시서식 작성기준 제3-4-2조 미교환 교환사채 별도 행 원문`})});
+    if (!response.ok) return {state:"unavailable"};
+    const result = await response.json() as FormResponse | null;
+    if (result?.state === "outside_snapshot" || result?.refresh === "previous") return {state:"unavailable"};
+    const expected = formReviewAt(bundledFormReview,asOf).active;
+    const official = expected?.sections["3-4-2"];
+    if (result?.asOf !== asOf || !/^\d{4}-\d{2}-\d{2}$/u.test(result.checkedThrough) || result.checkedThrough < asOf ||
+        result.state !== "evidence" || !expected || !official || !Array.isArray(result.editions) ||
+        result.editions.length !== 1 || result.editions[0].id !== expected.id ||
+        result.editions[0].effectiveOn !== expected.effectiveOn || !Array.isArray(result.passages) || result.passages.length > 20)
+      return {state:"unverified"};
+    const proof = result.passages.find(row => row?.selected && row.documentId===expected.id && row.article==="3-4-2" &&
+      row.sectionDigest===official.textSha256 && row.sha256===expected.files.text.sha256 && Number.isSafeInteger(row.page) &&
+      row.page>=official.page && row.page<=official.endPage && row.url===expected.files.text.url+"#page="+row.page &&
+      typeof row.text==="string" && /교환청구되지않은.{0,200}별도의행/.test(row.text.replace(/\s/gu,"")) &&
+      Array.isArray(row.pdf?.boxes) && row.pdf.boxes.length>0);
+    if (!proof) return {state:"unverified"};
+    return {state:"matched",asOf,effectiveOn:expected.effectiveOn,source:{
+      label:`금감원 ${expected.effectiveOn} 시행본 · 제3-4-2조 PDF ${proof.page}쪽`,url:proof.url,
+      sha256:proof.sha256,excerpt:proof.text}};
   } catch (error) {
     if (signal.aborted) throw error;
     return {state:"unavailable"};
@@ -142,6 +176,7 @@ export async function collectTreasuryWorkflowEvidence(query: TreasuryWorkflowQue
   const targets = treasuryWorkflowSearchTargets(query);
   if (!targets.length) return {searches:[], revisions:[]};
   const law = reviewApplicableLaw(targets[0].asOf,new URL("api/statutory-rule-search",base),signal,request);
+  const form = reviewApplicableForm(targets[0].asOf,new URL("api/form-rule-search",base),signal,request);
   const snapshot = targets.some(target => !target.initial)
     ? reviewRevisionSnapshot(query,targets,new URL("data/disclosure-revisions.json",base),signal,request)
     : Promise.resolve({revisions:[]});
@@ -151,6 +186,6 @@ export async function collectTreasuryWorkflowEvidence(query: TreasuryWorkflowQue
     for (const target of targets) searches.push(await searchDartRows(target,endpoint,signal,request));
     return searches;
   };
-  const [searches,revisions,rule] = await Promise.all([searchAll(),snapshot,law]);
-  return {searches,...revisions,law:rule};
+  const [searches,revisions,rule,formProof] = await Promise.all([searchAll(),snapshot,law,form]);
+  return {searches,...revisions,law:rule,form:formProof};
 }

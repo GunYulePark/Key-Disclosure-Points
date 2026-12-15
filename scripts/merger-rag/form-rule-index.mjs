@@ -165,8 +165,8 @@ export async function loadFormRuleSearch(filename = formRuleIndexFile) {
     const chosen = new Set([...best,...extra]);
     const ordered = [...chosen,...ranking.map(row => row.id).filter(id => !chosen.has(id))].slice(0,candidateLimit);
     const passages = ordered.map((id,index) => {
-      const {title,text,article,page,documentId,sourceUrl,sha256,locations,pdf,kind,tableUnit} = byId.get(id);
-      return {id,rank:index+1,selected:chosen.has(id),title,text,article,page,documentId,sha256,locations,pdf,kind,tableUnit,url:sourceUrl + "#page=" + page};
+      const {title,text,article,page,documentId,sourceUrl,sha256,sectionDigest,locations,pdf,kind,tableUnit} = byId.get(id);
+      return {id,rank:index+1,selected:chosen.has(id),title,text,article,page,documentId,sha256,sectionDigest,locations,pdf,kind,tableUnit,url:sourceUrl + "#page=" + page};
     });
     const missing = [];
     const entries = selected.map(edition => {

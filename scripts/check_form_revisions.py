@@ -8,11 +8,11 @@ import json
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from check_rag_parsing import local_path
 from collector import BOARDS, CollectionError, KST, ROOT, decode, fetch, parse_board
-from disclosure_revision_review import snapshot_lock
+from disclosure_revision_review import parse_html, snapshot_lock, words
 
 MANIFEST = ROOT / "research" / "form-revision-sources.json"
 BUNDLED_REVIEW = ROOT / "src" / "form-revision-audit.json"
@@ -20,6 +20,7 @@ NOTICE_TITLE = re.compile(r"기업공시서식\s*작성기준\s*\(\s*(\d{4})\.\s
 CLAUSE = re.compile(r"^\s*제(\d+(?:-\d+)+)조\(([^)]*)\)")
 CHAPTER = re.compile(r"^\s*제\s*\d+\s*[장절]\s*")
 PAGE_NUMBER = re.compile(r"^\s*-\s*\d+\s*-\s*$")
+DETAIL_FILE = re.compile(r"getFSSFileUrl\('([a-f0-9]{32})'\s*,\s*'(\d+)\s*'\)")
 
 
 def official_notice(row):
@@ -28,6 +29,32 @@ def official_notice(row):
         return None
     return {"id": row["id"], "title": row["title"], "publishedOn": row["date"],
             "effectiveOn": date(*(int(item) for item in title.groups())).isoformat(), "url": row["url"]}
+
+
+def archived_notice(spec, cache: Path, refresh):
+    identifier = spec["notice"]
+    if not re.fullmatch(r"general-\d+",identifier):
+        raise ValueError("form_archive_invalid_notice")
+    url = "https://dart.fss.or.kr/info/selectGuide.do?seqno="+identifier.removeprefix("general-")
+    filename = cache/f"{identifier}-notice.html"
+    raw = fetch(url,allowed={"dart.fss.or.kr"}) if refresh else filename.read_bytes()
+    document = parse_html(raw)
+    title = [node for node in document.xpath('//th[contains(@class,"bg_head")]') if NOTICE_TITLE.fullmatch(words(node))]
+    posted = document.xpath('//th[normalize-space(.)="등록일"]/following-sibling::td[1]')
+    if len(title)!=1 or len(posted)!=1:
+        raise ValueError("form_archive_detail_structure")
+    attachments = []
+    for link in document.xpath('//a[contains(@onclick,"getFSSFileUrl")]'):
+        match = DETAIL_FILE.search(link.get("onclick"))
+        if match:
+            params = urlencode({"atchFileId":match[1],"fileSn":match[2]})
+            attachments.append({"url":"https://www.fss.or.kr/fss/cmmn/file/fileDown.do?"+params})
+    if not attachments:
+        raise ValueError("form_archive_attachments_missing")
+    if refresh:
+        filename.write_bytes(raw)
+    return {"id":identifier,"title":words(title[0]),"date":words(posted[0]).replace(".","-"),
+            "url":url,"attachments":attachments}
 
 
 def file_proofs(spec, row, cache, refresh):
@@ -112,7 +139,7 @@ def build_review(manifest, rows, cache, refresh, cutoff):
     reviewed = set(manifest["sections"])
     earlier_headings = set()
     for spec in selected:
-        row = sources[spec["notice"]]
+        row = sources.get(spec["notice"]) or archived_notice(spec,cache,refresh)
         notice = official_notice(row)
         if not notice or any(notice[key] != spec[key] for key in ("publishedOn", "effectiveOn")):
             raise ValueError(f"form_notice_mismatch: {spec['notice']}")

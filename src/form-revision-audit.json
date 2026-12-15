@@ -1,6 +1,478 @@
 {
-  "checkedThrough": "2026-12-15",
+  "checkedThrough": "2026-12-16",
   "versions": [
+    {
+      "id": "general-439",
+      "title": "기업공시서식 작성기준(2026.3.1. 시행)",
+      "publishedOn": "2026-02-27",
+      "effectiveOn": "2026-03-01",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=439",
+      "topic": "주주총회 의안별 표결결과 공개 확대",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=5a18151049174dd4bebf7de57f8bb2eb&fileSn=1",
+          "sha256": "9bb67ae3362d52d0c5fdd715ac1c093b4d26c473dac6894719f532c961476c76"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=5a18151049174dd4bebf7de57f8bb2eb&fileSn=3",
+          "sha256": "b958ad3bb9cd5f7187c9928710926b75bada1beb9bb59293c645373aa77329ba"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=5a18151049174dd4bebf7de57f8bb2eb&fileSn=4",
+          "sha256": "34b0d0b090bb4e0dd3d6bd27a8f1ff6a07006320100a14652306535d1e1b28ab"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "b1f1f7c15d6f946f4d153dd3c388a14e2a050e97ae7150777168e7146a4feba8",
+          "change": "baseline"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "3631c5eca15f4286f3ed6e8509d3f669768706c7ba4507c8565005c16189442e",
+          "change": "baseline"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "baseline"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 205,
+          "textSha256": "d47cfba8e2260313570d8ca789aabf68264e25a1a3622c9fad9c6254c7c6187e",
+          "change": "baseline"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 256,
+          "endPage": 258,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "baseline"
+        }
+      }
+    },
+    {
+      "id": "general-440",
+      "title": "기업공시서식 작성기준(2026.3.17. 시행)",
+      "publishedOn": "2026-03-11",
+      "effectiveOn": "2026-03-17",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=440",
+      "topic": "기업성장집합투자기구(BDC) 서식",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=36c4907513d44737b6f10a34cea01eaf&fileSn=1",
+          "sha256": "f64a3effcbbd3a04d83ba78569c9fd9c2e7cb894f5d09994d7777b515078460a"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=36c4907513d44737b6f10a34cea01eaf&fileSn=3",
+          "sha256": "1626f008079889958cf95ee595d079531c6c3da89896e10ec15e58b0e40ac50f"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=36c4907513d44737b6f10a34cea01eaf&fileSn=4",
+          "sha256": "3c21857f0ee158451853aa18c5bd4869ef35cad25eb657953e23e49f5834e299"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "b1f1f7c15d6f946f4d153dd3c388a14e2a050e97ae7150777168e7146a4feba8",
+          "change": "same"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "3631c5eca15f4286f3ed6e8509d3f669768706c7ba4507c8565005c16189442e",
+          "change": "same"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "same"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 205,
+          "textSha256": "d47cfba8e2260313570d8ca789aabf68264e25a1a3622c9fad9c6254c7c6187e",
+          "change": "same"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 256,
+          "endPage": 258,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "same"
+        }
+      }
+    },
+    {
+      "id": "general-442",
+      "title": "기업공시서식 작성기준(2026.4.1. 시행)",
+      "publishedOn": "2026-03-31",
+      "effectiveOn": "2026-04-01",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=442",
+      "topic": "타깃데이트펀드(TDF) 투자전략 공시",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=8279bdf8f2c744f2a210ebd6f10fffcc&fileSn=1",
+          "sha256": "d17a285aa6af73e29961b2d6160c8d69ccf8401fcef0f4ce5a9c309e452aeef4"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=8279bdf8f2c744f2a210ebd6f10fffcc&fileSn=3",
+          "sha256": "03510f98d37884bc29373175fe395fded822c1de5ca5412d74e30604daef4996"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=8279bdf8f2c744f2a210ebd6f10fffcc&fileSn=4",
+          "sha256": "d08f82c6d8ac94b82bf3b235de707fdc0a88d09492800043f31f1c75e2bd0826"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "b1f1f7c15d6f946f4d153dd3c388a14e2a050e97ae7150777168e7146a4feba8",
+          "change": "same"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "3631c5eca15f4286f3ed6e8509d3f669768706c7ba4507c8565005c16189442e",
+          "change": "same"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "same"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 205,
+          "textSha256": "d47cfba8e2260313570d8ca789aabf68264e25a1a3622c9fad9c6254c7c6187e",
+          "change": "same"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 256,
+          "endPage": 258,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "same"
+        }
+      }
+    },
+    {
+      "id": "general-443",
+      "title": "기업공시서식 작성기준(2026.5.1. 시행)",
+      "publishedOn": "2026-04-27",
+      "effectiveOn": "2026-05-01",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=443",
+      "topic": "임원 보수와 회사 성과·주식기준보상 공시",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4f6a4647bbc745e8b1b3c4335023047c&fileSn=1",
+          "sha256": "5fc1d1a22d17163dec8e34ee61fd6bdca8ad64660e04a7b1c87f97b3c4181589"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4f6a4647bbc745e8b1b3c4335023047c&fileSn=3",
+          "sha256": "c08e0b53502c101dbe1dbdda5bd6f97e5889a93af4ab9e3c2cc6be7a75b6911c"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4f6a4647bbc745e8b1b3c4335023047c&fileSn=4",
+          "sha256": "5c2d8f147dd31caaf67fd92f4978e56656eee9e3309b3d443c66de786ecfc6bb"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "b1f1f7c15d6f946f4d153dd3c388a14e2a050e97ae7150777168e7146a4feba8",
+          "change": "same"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "3631c5eca15f4286f3ed6e8509d3f669768706c7ba4507c8565005c16189442e",
+          "change": "same"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "same"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 212,
+          "textSha256": "74e7266dc8db74f67411c948f4d5469b6b9b81721aa7f442a630f92f9e4512b4",
+          "change": "changed"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 264,
+          "endPage": 266,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "same"
+        }
+      }
+    },
+    {
+      "id": "general-444",
+      "title": "기업공시서식 작성기준(2026.6.30. 시행)",
+      "publishedOn": "2026-06-30",
+      "effectiveOn": "2026-06-30",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=444",
+      "topic": "자기주식 개정과 자기주식보고서",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=1",
+          "sha256": "e6aa91d9dd4927b6fdf30b57e76c9bcb49f7f7a16bfb83394fcf9d600f60df29"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3",
+          "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=4",
+          "sha256": "16533362aa5c8e27ad0eff073f1b0bff9cb52af2808be9e8bb4e21c7f181ddbd"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "b1f1f7c15d6f946f4d153dd3c388a14e2a050e97ae7150777168e7146a4feba8",
+          "change": "same"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "e700393dff73eee9b55ddb1e4f05298ea6352a6bcc89e87779c157793c5765d3",
+          "change": "changed"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "same"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 212,
+          "textSha256": "5bd5b5fe80d652d07df1388c6e0776d5566a222d41a2033f8109c96967977970",
+          "change": "changed"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 264,
+          "endPage": 266,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "same"
+        }
+      }
+    },
+    {
+      "id": "general-446",
+      "title": "기업공시서식 작성기준(2026.7.23. 시행)",
+      "publishedOn": "2026-07-23",
+      "effectiveOn": "2026-07-23",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=446",
+      "topic": "상장회사 독립이사 명칭과 관련 서식",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4ad64d903c034757b5c0905479ba9781&fileSn=1",
+          "sha256": "708b01d8466b56797f6227588100daf6f26dd43d52a7412cf978c78a448e3bb3"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4ad64d903c034757b5c0905479ba9781&fileSn=3",
+          "sha256": "1da5e6a079189698546fe826c352b8a94e129a8ff650f5fd6858fbd17dc965e7"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4ad64d903c034757b5c0905479ba9781&fileSn=4",
+          "sha256": "72b7a9cab509d94abe8ec66b1aad13eab2791c70df0b89126c4cbff7cd7e6806"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "bb24c8808b0284648c0826e539d4dc6fe9dd85b2802f62fdfebcc9e5cc2b7663",
+          "change": "changed"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "79d8caccb828c1654c36510df4cfc965bb3b9d668872561d38249302fb3f17e6",
+          "change": "changed"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "same"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 212,
+          "textSha256": "ae06171d925bd1e2515d10e5465212c6f58054d2ae83e8d528e5c18c6a1616df",
+          "change": "changed"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 264,
+          "endPage": 266,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "same"
+        }
+      }
+    },
+    {
+      "id": "general-447",
+      "title": "기업공시서식 작성기준(2026.7.28. 시행)",
+      "publishedOn": "2026-07-27",
+      "effectiveOn": "2026-07-28",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=447",
+      "topic": "소액공모 한도 확대와 투자 유의사항",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=153c97493dfd475e84e7a3a4e74eb9f2&fileSn=1",
+          "sha256": "e8ea69b94bdbaf82e634ff7a50a06ef01656530f9dfd795fb26a1c503a4f2af9"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=153c97493dfd475e84e7a3a4e74eb9f2&fileSn=3",
+          "sha256": "61afe44b8b06946e8327632b5aa09536f54da0411f27e5248ee65a4f29bb5b64"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=153c97493dfd475e84e7a3a4e74eb9f2&fileSn=4",
+          "sha256": "776ffceab05c35be0523045235a91c848ffe8cae1e24cf29c9a8414b5c6ef42e"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "bb24c8808b0284648c0826e539d4dc6fe9dd85b2802f62fdfebcc9e5cc2b7663",
+          "change": "same"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "79d8caccb828c1654c36510df4cfc965bb3b9d668872561d38249302fb3f17e6",
+          "change": "same"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "same"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 212,
+          "textSha256": "ae06171d925bd1e2515d10e5465212c6f58054d2ae83e8d528e5c18c6a1616df",
+          "change": "same"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 264,
+          "endPage": 266,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "same"
+        }
+      }
+    },
+    {
+      "id": "general-448",
+      "title": "기업공시서식 작성기준(2026.8.3. 시행)",
+      "publishedOn": "2026-08-03",
+      "effectiveOn": "2026-08-03",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=448",
+      "topic": "종속회사 중복상장 관련 주주보호 공시",
+      "files": {
+        "summary": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a6301cbd601e44768e3947a00879fa2a&fileSn=1",
+          "sha256": "1594d05b8bd20a1c4e272ceccdac059c7be18c19deb1517081bf6b416d834de3"
+        },
+        "redline": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a6301cbd601e44768e3947a00879fa2a&fileSn=3",
+          "sha256": "2509d5d496b179d3bda85cf912c440e9da2dfdc095d59e5cf85ca29387b796c1"
+        },
+        "text": {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=a6301cbd601e44768e3947a00879fa2a&fileSn=4",
+          "sha256": "bbc744d4bc537b48a2607ff3d96956c2a3c4ffc112267cc045a40cd97ac02033"
+        }
+      },
+      "sections": {
+        "2-1-3": {
+          "title": "공모가격결정",
+          "page": 26,
+          "endPage": 32,
+          "textSha256": "bb24c8808b0284648c0826e539d4dc6fe9dd85b2802f62fdfebcc9e5cc2b7663",
+          "change": "same"
+        },
+        "3-4-2": {
+          "title": "자기주식",
+          "page": 90,
+          "endPage": 94,
+          "textSha256": "79d8caccb828c1654c36510df4cfc965bb3b9d668872561d38249302fb3f17e6",
+          "change": "same"
+        },
+        "7-3-6": {
+          "title": "주주총회의사록요약",
+          "page": 183,
+          "endPage": 184,
+          "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
+          "change": "same"
+        },
+        "9-2-1": {
+          "title": "이사・감사의보수현황등",
+          "page": 200,
+          "endPage": 212,
+          "textSha256": "1537f5ceacb49314a13b78be09068e502ce9dc6c3d4ec87beaaf31091fa1bc4b",
+          "change": "changed"
+        },
+        "12-2-1": {
+          "title": "합병등가액",
+          "page": 264,
+          "endPage": 266,
+          "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
+          "change": "same"
+        }
+      }
+    },
     {
       "id": "general-450",
       "title": "기업공시서식 작성기준(2026.9.30. 시행)",
@@ -28,35 +500,35 @@
           "page": 26,
           "endPage": 32,
           "textSha256": "bb24c8808b0284648c0826e539d4dc6fe9dd85b2802f62fdfebcc9e5cc2b7663",
-          "change": "baseline"
+          "change": "same"
         },
         "3-4-2": {
           "title": "자기주식",
           "page": 90,
           "endPage": 94,
           "textSha256": "79d8caccb828c1654c36510df4cfc965bb3b9d668872561d38249302fb3f17e6",
-          "change": "baseline"
+          "change": "same"
         },
         "7-3-6": {
           "title": "주주총회의사록요약",
           "page": 183,
           "endPage": 184,
           "textSha256": "c0d6d3927fe906fb6347d2f71b5da3ac9b5e55f3c4dd2382a3332861f1b16927",
-          "change": "baseline"
+          "change": "same"
         },
         "9-2-1": {
           "title": "이사・감사의보수현황등",
           "page": 200,
           "endPage": 212,
           "textSha256": "1537f5ceacb49314a13b78be09068e502ce9dc6c3d4ec87beaaf31091fa1bc4b",
-          "change": "baseline"
+          "change": "same"
         },
         "12-2-1": {
           "title": "합병등가액",
           "page": 264,
           "endPage": 266,
           "textSha256": "4b1a6a948b8b7fb7c3087769e4eb0784200f43b7aba264c6aeb64addb06abcac",
-          "change": "baseline"
+          "change": "same"
         }
       }
     },
