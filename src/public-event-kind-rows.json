@@ -5,6 +5,22 @@
       "company": "ckd",
       "stockCode": "185750",
       "publishedOn": "2025-03-26",
+      "kindPublishedAt": "13:30",
+      "kindReceipt": "20250326000523",
+      "kindTitle": "정기주주총회결과",
+      "kindUrl": "https://kind.krx.co.kr/external/2025/03/26/000523/20250324000556/91482.htm",
+      "kindSha256": "e66d84b5425d171aee27c74f5e53f5561baa71d3ad0a97e69820fb249a917e73",
+      "dartReceipt": "20250326800523",
+      "dartSha256": "33d7dcc04f8ecb4627b744dd27f4ad00b93df8b90c6b4f3e214852ece46956bd",
+      "fields": {
+        "directorResolution:1": "/html/body/div/div/table/tbody/tr[37]",
+        "directorResolution:2": "/html/body/div/div/table/tbody/tr[37]"
+      }
+    },
+    {
+      "company": "ckd",
+      "stockCode": "185750",
+      "publishedOn": "2025-03-26",
       "kindPublishedAt": "14:01",
       "kindReceipt": "20250326000729",
       "kindTitle": "독립이사의선임ㆍ해임또는중도퇴임에관한신고",
@@ -35,6 +51,22 @@
       "company": "hold",
       "stockCode": "001630",
       "publishedOn": "2026-03-26",
+      "kindPublishedAt": "17:49",
+      "kindReceipt": "20260326003185",
+      "kindTitle": "정기주주총회결과",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/03/26/003185/20260326006226/91482.htm",
+      "kindSha256": "ee3c8b1bc7f2d59067a76b8b198f477e87c0b4b92ceac6f8ede3951e342245c6",
+      "dartReceipt": "20260326803185",
+      "dartSha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+      "fields": {
+        "directorResolution:1": "/html/body/div/div/table[2]/tbody/tr[5]",
+        "directorResolution:2": "/html/body/div/div/table[2]/tbody/tr[6]"
+      }
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "publishedOn": "2026-03-26",
       "kindPublishedAt": "17:50",
       "kindReceipt": "20260326003382",
       "kindTitle": "독립이사의선임ㆍ해임또는중도퇴임에관한신고",
@@ -58,6 +90,21 @@
         "directorTotalTenure:2": "/html/body/table[4]/tbody/tr[2]",
         "directorFormerRole:2": "/html/body/table[4]/tbody/tr[2]",
         "directorCurrentRole:2": "/html/body/table[4]/tbody/tr[2]"
+      }
+    },
+    {
+      "company": "kb",
+      "stockCode": "214390",
+      "publishedOn": "2024-03-26",
+      "kindPublishedAt": "17:34",
+      "kindReceipt": "20240326001574",
+      "kindTitle": "정기주주총회결과",
+      "kindUrl": "https://kind.krx.co.kr/external/2024/03/26/001574/20240320000232/91482.htm",
+      "kindSha256": "2210bf0cbe718cb017fd0e2f829b6a98264b628a9818e01969f81f5e1914bcc6",
+      "dartReceipt": "20240326801574",
+      "dartSha256": "6866cdbe9a6683df58ae4e500137b7fed1a2579067144c3bf685bfdca631ec02",
+      "fields": {
+        "directorResolution:1": "/html/body/div/div/table/tbody/tr[37]"
       }
     },
     {

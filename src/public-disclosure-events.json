@@ -1595,6 +1595,50 @@
       ]
     },
     {
+      "receipt": "20250326800523",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "director_change",
+      "role": "director_agm_result",
+      "title": "정기주주총회결과",
+      "directorNotice": "20250326000471",
+      "publishedOn": "2025-03-26",
+      "rows": [
+        {
+          "key": "directorResolution:1",
+          "label": "정기주총 사외이사 의결 결과",
+          "value": "제 2-2호 의안 · 사외이사 후보 창동신 · 원안대로 승인",
+          "source": {
+            "label": "DART 종근당 · 창동신 · 정기주총 사외이사 의결 결과",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326800523&dcmNo=10460099&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EC%B0%BD%EB%8F%99%EC%8B%A0",
+            "excerpt": "제 2-2호 의안 · 사외이사 후보 창동신 · 원안대로 승인",
+            "sha256": "33d7dcc04f8ecb4627b744dd27f4ad00b93df8b90c6b4f3e214852ece46956bd",
+            "xpath": "/html/body/div/div/table/tbody/tr[37]"
+          },
+          "director": {
+            "name": "창동신",
+            "status": "원안대로 승인"
+          }
+        },
+        {
+          "key": "directorResolution:2",
+          "label": "정기주총 사외이사 의결 결과",
+          "value": "제 2-3호 의안 · 사외이사 후보 정준호 · 원안대로 승인",
+          "source": {
+            "label": "DART 종근당 · 정준호 · 정기주총 사외이사 의결 결과",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326800523&dcmNo=10460099&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EC%A0%95%EC%A4%80%ED%98%B8",
+            "excerpt": "제 2-3호 의안 · 사외이사 후보 정준호 · 원안대로 승인",
+            "sha256": "33d7dcc04f8ecb4627b744dd27f4ad00b93df8b90c6b4f3e214852ece46956bd",
+            "xpath": "/html/body/div/div/table/tbody/tr[37]"
+          },
+          "director": {
+            "name": "정준호",
+            "status": "원안대로 승인"
+          }
+        }
+      ]
+    },
+    {
       "receipt": "20250326000471",
       "issuer": "ckd",
       "subject": "ckd",
@@ -1837,6 +1881,50 @@
       ]
     },
     {
+      "receipt": "20260326803185",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "director_change",
+      "role": "director_agm_result",
+      "title": "정기주주총회결과",
+      "directorNotice": "20260326001463",
+      "publishedOn": "2026-03-26",
+      "rows": [
+        {
+          "key": "directorResolution:1",
+          "label": "정기주총 사외이사 의결 결과",
+          "value": "3-1 · 사외이사 중임의 건(후보 나승용, 임기 2년) · 가결",
+          "source": {
+            "label": "DART 종근당홀딩스 · 나승용 · 정기주총 사외이사 의결 결과",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%A4%91%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%ED%9B%84%EB%B3%B4%20%EB%82%98%EC%8A%B9%EC%9A%A9%2C%20%EC%9E%84%EA%B8%B0%202%EB%85%84%29",
+            "excerpt": "3-1 · 사외이사 중임의 건(후보 나승용, 임기 2년) · 가결",
+            "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+          },
+          "director": {
+            "name": "나승용",
+            "status": "가결"
+          }
+        },
+        {
+          "key": "directorResolution:2",
+          "label": "정기주총 사외이사 의결 결과",
+          "value": "3-2 · 사외이사 중임의 건(후보 조정희, 임기 2년) · 가결",
+          "source": {
+            "label": "DART 종근당홀딩스 · 조정희 · 정기주총 사외이사 의결 결과",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326803185&dcmNo=11185258&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EC%A4%91%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%ED%9B%84%EB%B3%B4%20%EC%A1%B0%EC%A0%95%ED%9D%AC%2C%20%EC%9E%84%EA%B8%B0%202%EB%85%84%29",
+            "excerpt": "3-2 · 사외이사 중임의 건(후보 조정희, 임기 2년) · 가결",
+            "sha256": "fc5a98acb83d1f9753eb43a9fed0d78bc045ebd63abae8c2dd96ebac7244e5f0",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[6]"
+          },
+          "director": {
+            "name": "조정희",
+            "status": "가결"
+          }
+        }
+      ]
+    },
+    {
       "receipt": "20260326001463",
       "issuer": "hold",
       "subject": "hold",
@@ -2058,6 +2146,34 @@
           "director": {
             "name": "조정희",
             "status": "재선임"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20240326801574",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "director_change",
+      "role": "director_agm_result",
+      "title": "정기주주총회결과",
+      "directorNotice": "20240326001027",
+      "publishedOn": "2024-03-26",
+      "rows": [
+        {
+          "key": "directorResolution:1",
+          "label": "정기주총 사외이사 의결 결과",
+          "value": "제3-3호 의안 · 사외이사 후보 유태현 · 원안대로 승인",
+          "source": {
+            "label": "DART 경보제약 · 유태현 · 정기주총 사외이사 의결 결과",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240326801574&dcmNo=9766890&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EC%9C%A0%ED%83%9C%ED%98%84",
+            "excerpt": "제3-3호 의안 · 사외이사 후보 유태현 · 원안대로 승인",
+            "sha256": "6866cdbe9a6683df58ae4e500137b7fed1a2579067144c3bf685bfdca631ec02",
+            "xpath": "/html/body/div/div/table/tbody/tr[37]"
+          },
+          "director": {
+            "name": "유태현",
+            "status": "원안대로 승인"
           }
         }
       ]

@@ -47,6 +47,31 @@ test("a prior review reopens its original receipt and cutoff", () => {
   assert.equal(publicCaseReviewLocation(`asOf=${published}&receipt=invalid`),null);
 });
 
+test("a minute-specific director review shows only KIND filings already public", async () => {
+  const route = "#changes-director-review";
+  const asOf = "2026-03-26";
+  const agenda = "20260326003185";
+  const notice = "20260326003382";
+  const receipts = ["20260326803185","20260326001463"];
+  const [filing] = publicCaseReviewChoices(receipts,asOf,"17:49");
+  assert.deepEqual(publicCaseReviewChoices(receipts,asOf,"17:48"),[]);
+  assert.deepEqual(publicCaseReviewChoices(receipts,asOf,"17:49").map(row => row.receipt),[agenda]);
+  assert.deepEqual(publicCaseReviewChoices(receipts,asOf,"17:50").map(row => row.receipt),[notice,agenda]);
+  const href = publicCaseReviewHref(route,asOf,agenda,"17:49");
+  assert.equal(href,`${route}?asOf=${asOf}&receipt=${agenda}&at=17%3A49`);
+  const query = href.split("?")[1];
+  assert.equal(publicCaseReviewLocation(query),null);
+  assert.deepEqual(publicCaseReviewLocation(query,undefined,true),{asOf,receipt:agenda,at:"17:49"});
+  assert.equal(publicCaseReviewLocation(query + "&at=17%3A50",undefined,true),null);
+  assert.deepEqual(publicCaseLinksForSources([filing.rows[0].source],asOf,"17:48"),[]);
+  assert.deepEqual(publicCaseLinksForSources([filing.rows[0].source],asOf,"17:49").map(link => link.href),[href]);
+  const scope = await publicCaseRecordScope(filing,asOf);
+  const report = publicCaseRecordReport(filing,scope,false,undefined,"17:49");
+  assert.match(report,/KIND 조회 시각 · 17:49/u);
+  assert.match(report,/총 재직기간은 이 접수에서 미확인/u);
+  assert.throws(() => publicCaseRecordReport(filing,scope,false,undefined,"17:48"),/invalid_public_case_report_scope/u);
+});
+
 test("the counterpart link preserves the cutoff and matches the exact filing period", () => {
   const route = "#changes-kb-facility-funding";
   const half = "20260814003323";

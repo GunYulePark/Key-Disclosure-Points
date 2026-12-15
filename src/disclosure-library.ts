@@ -14,7 +14,7 @@ import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-s
 import {kyongboCourtLookup} from "./kyongbo-suspension-status";
 import {asksForKyongboFacilityFunding} from "./kyongbo-facility-query.mjs";
 import {publicEventLookup} from "./public-event-review";
-import {asksForDirectorFiling, asksForGroupDirectorFiling, asksForTrustSigningFiling, publicEventKindCutoff} from "./public-event-query.mjs";
+import {asksForDirectorFiling, asksForDirectorWorkflow, asksForGroupDirectorFiling, asksForTrustSigningFiling, publicEventKindCutoff} from "./public-event-query.mjs";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
@@ -173,8 +173,9 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const timedEvent = publicEventKindCutoff(plain,standardCutoff);
   const timedGovernance = governanceKindCutoff(plain,timedDividend.cutoff);
   const cutoff = kindTreasury?.cutoff ?? timedEvent?.cutoff ?? timedGovernance?.cutoff ?? timedDividend.cutoff;
-  const agmVotes = asksForAgmVotes(cutoff.text);
-  const requestedNotice = meetingNoticeLookup(cutoff.text);
+  const directorWorkflow = asksForDirectorWorkflow(cutoff.text);
+  const agmVotes = !directorWorkflow && asksForAgmVotes(cutoff.text);
+  const requestedNotice = directorWorkflow ? undefined : meetingNoticeLookup(cutoff.text);
   const treasuryApproval = treasuryApprovalQuestion(cutoff.text);
   const externalCompanies = externalCompanyScope(cutoff.text, agmVotes || !!requestedNotice || treasuryApproval);
   const {companies, remaining} = disclosureIssuerMentions(cutoff.text);
@@ -269,11 +270,11 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     ? ckdTreasuryAttachmentLookup(cutoff.text,kindAttachmentOnly,cutoff.state === "dated" ? cutoff.date : undefined) : undefined;
   const scopedCompanies = !exactCompanies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)
     ? Object.keys(chatCompanies) as ChatCompany[] : exactCompanies;
-  const annualDividend = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup && !asksForTrustSigningFiling(cutoff.text)
+  const annualDividend = !directorWorkflow && !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup && !asksForTrustSigningFiling(cutoff.text)
     ? annualDividendLookup(cutoff.text,Boolean(annualDividendMinute)) : undefined;
   const annualDividendThrough = annualDividend && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : dividendReviewedThrough : undefined;
-  const agmCharter = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup
+  const agmCharter = !directorWorkflow && !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup
     ? agmCharterLookup(cutoff.text) : undefined;
   const agmCharterThrough = agmCharter && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : charterEvidence.checkedThrough : undefined;

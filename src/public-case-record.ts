@@ -32,6 +32,7 @@ const cpFilingEditions = new Map<string,AlternateFiling>((["dart","kind"] as con
 export const ckdCpRecordRoute = "#changes-ckd-cp-record";
 const recordPrefix = "kdp.public-case-review.v1.";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
+const clockPattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const receiptPattern = /^\d{14}$/u;
 const digestPattern = /^[a-f0-9]{64}$/u;
 const idPattern = /^[a-f0-9-]{36}$/u;
@@ -54,19 +55,22 @@ function validDate(value: string) {
   return datePattern.test(value) && validTime(value + "T00:00:00.000Z");
 }
 
-export function publicCaseReviewLocation(query: string | undefined, checkedThrough = manifest.checkedThrough) {
+export function publicCaseReviewLocation(query: string | undefined, checkedThrough = manifest.checkedThrough, minuteSupported = false) {
   const params = new URLSearchParams(query);
   const asOf = params.get("asOf") ?? checkedThrough;
   const receipt = params.get("receipt") ?? undefined;
-  if ([...params.keys()].some(key => key !== "asOf" && key !== "receipt") || params.getAll("asOf").length > 1 ||
-      params.getAll("receipt").length > 1 || !validDate(asOf) || asOf > checkedThrough ||
+  const at = params.get("at");
+  const keys = [...params.keys()];
+  if (keys.some(key => key !== "asOf" && key !== "receipt" && key !== "at") || new Set(keys).size !== keys.length ||
+      !validDate(asOf) || asOf > checkedThrough || at !== null && (!minuteSupported || !params.has("asOf") || !clockPattern.test(at)) ||
       receipt !== undefined && !receiptPattern.test(receipt)) return null;
-  return {asOf,receipt};
+  return {asOf,receipt,...at && {at}};
 }
 
-export function publicCaseReviewHref(route: string, asOf: string, receipt?: string) {
+export function publicCaseReviewHref(route: string, asOf: string, receipt?: string, at?:string) {
   const params = new URLSearchParams({asOf});
   if (receipt) params.set("receipt",receipt);
+  if (at) params.set("at",at);
   return `${route}?${params}`;
 }
 
@@ -118,12 +122,15 @@ function resolveReviewFiling(receipt: string): EventFiling | undefined {
   return alternate;
 }
 
-export function publicCaseRecordFilings(receipts: string[], asOf: string) {
-  if (!validDate(asOf)) return [];
+export function publicCaseRecordFilings(receipts: string[], asOf: string, at?:string) {
+  if (!validDate(asOf) || at !== undefined && !clockPattern.test(at)) return [];
   return [...new Set(receipts)].flatMap(receipt => {
     const filing = resolveReviewFiling(receipt);
     const checkedThrough = cpFilingEditions.has(receipt) ? ckdCpCheckedThrough : manifest.checkedThrough;
-    return filing && filing.publishedOn <= asOf && asOf <= checkedThrough && filing.rows.length ? [filing] : [];
+    if (!filing || filing.publishedOn > asOf || asOf > checkedThrough || !filing.rows.length) return [];
+    if (at && (filing.topic !== "director_change" || !caseRecordAuthority(filing).startsWith("KIND ") ||
+        !filing.publishedAt || filing.publishedOn === asOf && filing.publishedAt > at)) return [];
+    return [filing];
   }).sort((a,b) => b.publishedOn.localeCompare(a.publishedOn) ||
     (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.receipt.localeCompare(a.receipt));
 }
@@ -134,7 +141,11 @@ function pairedReceipt(receipt: string) {
   return event ? publicEventAlternateReceipt(event) : kyongboFundingMirrorReceipt(receipt) ?? annualDividendReviewMirror(receipt);
 }
 
-export function publicCaseReviewChoices(receipts: string[], asOf: string) {
+export function publicCaseReviewChoices(receipts: string[], asOf: string, at?:string) {
+  if (at !== undefined) {
+    const candidates = publicCaseRecordFilings(receipts,asOf).flatMap(filing => [filing.receipt,pairedReceipt(filing.receipt) ?? filing.receipt]);
+    return publicCaseRecordFilings(candidates,asOf,at);
+  }
   const choices = publicCaseRecordFilings(receipts,asOf).flatMap(filing => {
     const alternate = pairedReceipt(filing.receipt);
     return alternate ? [filing,...publicCaseRecordFilings([alternate],asOf)] : [filing];
@@ -176,6 +187,7 @@ export function caseRecordRowLabel(row: EventFiling["rows"][number]) {
 
 export function caseRecordDirectorChecks(filing: EventFiling) {
   if (filing.topic !== "director_change") return [];
+  if ("role" in filing && filing.role === "director_agm_result") return ["총 재직기간은 이 접수에서 미확인입니다. 별도 독립이사 선임 신고의 해당 열을 확인합니다."];
   const missing = filing.rows.flatMap(row => {
     if (!row.key.startsWith("directorAppointment:") || !("director" in row) || !row.director) return [];
     const role = row.key.replace("directorAppointment:", "directorCurrentRole:");
@@ -287,13 +299,14 @@ function inline(value: string) {
   return value.replace(/\s+/gu," ").replace(/[\\`*_{}[\]<>!~|&]/gu,match => "\\" + match).trim();
 }
 
-export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewScope, includeMemo: boolean, note?: CaseReviewNote) {
+export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewScope, includeMemo: boolean, note?: CaseReviewNote, at?:string) {
   if (filing.receipt !== scope.receipt || !digestPattern.test(scope.fingerprint) ||
-      !publicCaseRecordFilings([scope.receipt],scope.asOf).includes(filing)) {
+      !publicCaseRecordFilings([scope.receipt],scope.asOf,at).includes(filing)) {
     throw new Error("invalid_public_case_report_scope");
   }
   const current = note?.receipt === scope.receipt && note.asOf === scope.asOf && note.fingerprint === scope.fingerprint ? note : undefined;
   const lines = [`# ${inline(caseRecordLabel(filing))}`, "", `- 조회 기준일 · ${scope.asOf}`,
+    ...(at ? [`- KIND 조회 시각 · ${at} (한국시간)`] : []),
     ...(filing.periodEnd ? [`- 보고기간 말 · ${filing.periodEnd}`] : []),
     `- 검토 상태 · ${current ? caseReviewOutcomes[current.outcome] : "검토 대기"}`,
     `- 검토 근거 식별값 · ${scope.fingerprint}`, "", "## 원문 근거", ""];

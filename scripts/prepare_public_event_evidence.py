@@ -136,6 +136,32 @@ def verify_director_fields(root, fields):
                 raise ValueError("event_director_role_unverified")
 
 
+def verify_director_resolution_fields(root, fields):
+    for key, field in fields.items():
+        name = field["director"]["name"]
+        status = field["director"]["status"]
+        row, = root.xpath(field["xpath"])
+        cells = row_cells(row)
+        agenda, candidate, outcome = field["quotes"]
+        if status == "가결":
+            confirmed = cells[:4] == (agenda, "보통결의", candidate, outcome)
+        else:
+            confirmed = status == "원안대로 승인" and canonical(f"{agenda} : {candidate} ▶ {outcome}") in canonical(words(row))
+        if not key.startswith("directorResolution:") or outcome != status or "사외이사" not in candidate or name not in candidate or not confirmed:
+            raise ValueError("event_director_resolution_unverified")
+
+
+def verify_director_pairs(filings):
+    by_receipt = {filing["receipt"]: filing for filing in filings}
+    for result in (item for item in filings if item.get("role") == "director_agm_result"):
+        notice = by_receipt[result["directorNotice"]]
+        appointments = {row["director"]["name"] if "director" in row else row["value"].split(" · ")[0]
+                        for row in notice["rows"] if row["key"] == "appointment" or row["key"].startswith("directorAppointment:")}
+        if (notice["topic"] != "director_change" or notice["issuer"] != result["issuer"] or notice["subject"] != result["subject"] or
+                notice["publishedOn"] != result["publishedOn"] or not {row["director"]["name"] for row in result["rows"]} <= appointments):
+            raise ValueError("event_director_notice_pair_unverified")
+
+
 def director_appointment_fields(root):
     def compact_cells(row):
         return tuple(canonical(cell).replace(" ", "") for cell in row_cells(row))
@@ -810,6 +836,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 verify_trust_limit(root, lineage[url], declared)
             if filing["topic"] == "director_change":
                 verify_director_fields(root, declared)
+            if filing.get("role") == "director_agm_result":
+                if filing["topic"] != "director_change" or issuer != subject or "정기주주총회결과" not in title:
+                    raise ValueError("event_director_resolution_scope_invalid")
+                verify_director_resolution_fields(root, declared)
             if section.get("directorAppointmentTable"):
                 if filing["topic"] != "director_change" or issuer != subject or not canonical(lineage[url]).startswith("사외이사의 선임"):
                     raise ValueError("event_director_appointment_scope_invalid")
@@ -883,6 +913,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
     if failures:
         raise ValueError("event_row_anchor_unverified: " + ", ".join(f"{row['receipt']}:{row['field']}:{row['state']}" for row in failures))
     verify_contract_pairs(results)
+    verify_director_pairs(results)
     return {"schemaVersion": 1, "checkedThrough": checked, "filings": results}
 
 

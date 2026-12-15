@@ -8,7 +8,7 @@ import "./filing-revision-review.css";
 const koreanTime = new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"});
 const shownTime = (time:string) => koreanTime.format(new Date(time));
 
-function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:string;route:string}) {
+function SelectedFilingReview({filing,asOf,route,at}: {filing:EventFiling;asOf:string;route:string;at?:string}) {
   const labelId = useId();
   const [scope,setScope] = useState<CaseReviewScope>();
   const [notes,setNotes] = useState<CaseReviewNote[]>([]);
@@ -22,7 +22,7 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
   const savedMemo = current?.memo ?? "";
   const memo = draft ?? savedMemo;
   const includeMemo = Boolean(current?.memo && current.id === memoSelection);
-  const report = scope && publicCaseRecordReport(filing,scope,includeMemo,current);
+  const report = scope && publicCaseRecordReport(filing,scope,includeMemo,current,at);
   const notice = caseRecordFundingNotice(filing,asOf);
   const reference = caseRecordFundingReference(filing,asOf);
   const usageBasis = filing.rows.find(row => row.key === "useBasis");
@@ -132,7 +132,7 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
         {current?.memo && <label><input type="checkbox" checked={includeMemo}
           onChange={event => setMemoSelection(event.target.checked ? current.id : undefined)}/>이 접수의 저장 메모 포함</label>}
         {download?.report === report && <a className="secondary" href={download.url}
-          download={`공시검토_${filing.receipt}_${asOf}${includeMemo ? "_메모포함" : ""}.md`}
+          download={`공시검토_${filing.receipt}_${asOf}${at ? "_" + at.replace(":", "") : ""}${includeMemo ? "_메모포함" : ""}.md`}
           onClick={() => setStatus("검토표 다운로드를 요청했습니다.")}>공시 검토표 다운로드</a>}
         <pre aria-label="공시 검토표 원문" tabIndex={0}>{report}</pre>
       </details>}
@@ -140,26 +140,27 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
   </>;
 }
 
-export default function PublicCaseReview({receipts,asOf,route,receipt}: {receipts:string[];asOf:string;route:string;receipt?:string}) {
+export default function PublicCaseReview({receipts,asOf,route,receipt,at}: {receipts:string[];asOf:string;route:string;receipt?:string;at?:string}) {
   const inputId = useId();
-  const choices = publicCaseReviewChoices(receipts,asOf);
-  const filing = receipt ? choices.find(item => item.receipt === receipt) : choices[0];
+  const eligible = publicCaseReviewChoices(receipts,asOf,at);
+  const filing = receipt ? eligible.find(item => item.receipt === receipt) : eligible[0];
+  const choices = at && filing ? eligible.filter(item => item.issuer === filing.issuer) : eligible;
   const counterpart = filing && caseReviewCounterpart(filing,choices);
-  if (!filing && !receipt) return null;
+  if (!filing && !receipt && !at) return null;
   return <section className="change-notice-section" aria-label="담당자 공시 검토 기록">
     <h3>공시 검토 기록</h3>
     {choices.length > 0 && <label className="revision-select" htmlFor={inputId}>검토할 접수
       <select id={inputId} value={filing?.receipt ?? ""} onChange={event => {
-        window.location.hash = publicCaseReviewHref(route,asOf,event.target.value);
+        window.location.hash = publicCaseReviewHref(route,asOf,event.target.value,at);
       }}>
         {!filing && <option value="" disabled>공개된 접수를 선택하세요</option>}
         {choices.map(item => <option key={item.receipt} value={item.receipt}>{caseRecordLabel(item)}</option>)}
       </select>
     </label>}
-    <p>조회 기준일 <time dateTime={asOf}>{asOf}</time> · 이 브라우저에 저장</p>
+    <p>조회 기준일 <time dateTime={asOf}>{asOf}</time>{at && ` ${at} (한국시간) · 그 시각까지 공개된 KIND 원문`} · 검토 메모는 접수와 조회일 기준으로 이 브라우저에 저장</p>
     {counterpart && <p><a href={publicCaseReviewHref(route,asOf,counterpart.receipt)}>
       {caseRecordAuthority(counterpart)} 대응 접수 {counterpart.receipt} 열기</a></p>}
-    {filing ? <SelectedFilingReview key={filing.receipt + ":" + asOf} filing={filing} asOf={asOf} route={route}/>
-      : <p role="status">조회 범위에서 지정 접수 {receipt}의 원문은 미확인입니다.</p>}
+    {filing ? <SelectedFilingReview key={`${filing.receipt}:${asOf}:${at ?? ""}`} filing={filing} asOf={asOf} route={route} at={at}/>
+      : <p role="status">조회 범위에서 {receipt ? `지정 접수 ${receipt}의 ` : ""}원문은 미확인입니다.</p>}
   </section>;
 }

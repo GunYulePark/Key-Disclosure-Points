@@ -43,6 +43,8 @@ export const publicEventTopics = {
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
 const pairedDart = new Map(catalog.filings.filter(filing => filing.dartReceipt).map(filing => [filing.dartReceipt,filing]));
 const kindByDartReceipt = new Map(kindSources.filings.map(mirror => [mirror.dartReceipt,mirror]));
+const directorResolutions = catalog.filings.filter(filing => filing.role === 'director_agm_result');
+const directorResolutionNames = new Set(directorResolutions.flatMap(filing => filing.rows.map(row => row.director.name)));
 
 export function publicEventKindRow(filing,row) {
   const mirror = kindByDartReceipt.get(filing.receipt);
@@ -298,6 +300,8 @@ export function asksForTrustSigningFiling(text) {
 
 export const asksForDirectorFiling = text => /(?:독립|사외)\s*이사(?:의)?\s*(?:신규\s*|재\s*)?선임/u.test(text);
 export const asksForGroupDirectorFiling = text => asksForDirectorFiling(text) && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(text);
+export const asksForDirectorWorkflow = text => asksForDirectorFiling(text) && /선임.{0,20}신고/u.test(text) &&
+  /주주\s*총회|주총/u.test(text) && /가결|결의|의안|승인|결과/u.test(text);
 
 function eventTopicLookup(text, receipts) {
   const trustSigning = asksForTrustSigningFiling(text);
@@ -312,6 +316,7 @@ function eventTopicLookup(text, receipts) {
   const exactFilings = registered.filter(filing => filing.role !== 'funds_usage');
   const exact = exactFilings.map(filing => filing.topic);
   const publicationDates = revisionPublicationScope(text);
+  if (asksForDirectorWorkflow(text)) return {topic:'director_change',text,publicationDates,directorWorkflow:true};
   const fundUse = /(?:공모|미사용)\s*자금|자금\s*(?:의\s*)?(?:사용|집행|배정|운용)|(?:사용|집행)\s*(?:내역|실적|액)|운용\s*(?:원금|평가)/u.test(text);
   if (fundUse && (named === 'debt_offering' || registered.some(filing => filing.topic === 'debt_offering') ||
       /회사채|공모\s*자금|미사용\s*자금/u.test(text))) {
@@ -625,11 +630,24 @@ export function individualDirectorSelection(filing,text) {
   return {rows,missing};
 }
 
-export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse}, requestedBasis = requestedStatementBasis(text)) {
+function directorWorkflowNames(text) {
+  const registered = [...directorResolutionNames].filter(name => text.includes(name));
+  if (registered.length) return registered;
+  return [...text.matchAll(/([가-힣]{2,4})\s+이사(?:의|는|가|를|와|\s)/gu)].map(([,name]) => name)
+    .filter(name => !/총|사외|독립|등기|포함|별도|전체/u.test(name));
+}
+
+export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse, directorWorkflow}, requestedBasis = requestedStatementBasis(text)) {
   if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
   if (topic === 'treasury_trust') return trustRows(filing,text,keys);
-  if (topic === 'director_change') return directorRows(filing,text,keys);
+  if (topic === 'director_change') {
+    const names = directorWorkflow ? directorWorkflowNames(text) : [...directorResolutionNames].filter(name => text.includes(name));
+    if (filing.role === 'director_agm_result') return filing.rows.filter(row => !names.length || names.includes(row.director.name));
+    if (directorWorkflow && names.length && !filing.rows.some(row => row.director ? names.includes(row.director.name) :
+        row.key === 'appointment' && names.includes(row.value.split(' · ')[0]))) return [];
+    return directorRows(filing,text,keys);
+  }
   const requestedFields = eventRequestedFields[topic];
   if (requestedFields) {
     const requested = Object.entries(requestedFields).filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
@@ -820,6 +838,31 @@ function marketingApprovalVersions(candidates, text, receipts) {
   return candidates.filter(filing => !candidates.some(other => other.issuer === filing.issuer && other.publishedOn > filing.publishedOn));
 }
 
+function directorWorkflowFilings(ordered, text, exact) {
+  if (exact) return ordered;
+  const names = directorWorkflowNames(text);
+  const resultMatches = filing => !names.length || filing.rows.some(row => names.includes(row.director.name));
+  const scoped = ordered.filter(filing => filing.role === 'director_agm_result' ? resultMatches(filing) :
+    directorResolutions.some(result => result.directorNotice === filing.receipt && resultMatches(result)));
+  const latestByIssuer = new Map(scoped.map(filing => [filing.issuer,filing.publishedOn]));
+  return scoped.filter(filing => filing.publishedOn === latestByIssuer.get(filing.issuer)).sort((a,b) =>
+    Number(b.role === 'director_agm_result') - Number(a.role === 'director_agm_result'));
+}
+
+export function missingDirectorStages(filings, lookup) {
+  const missing = [];
+  for (const issuer of new Set(filings.map(filing => filing.issuer))) {
+    const own = filings.filter(filing => filing.issuer === issuer && eventAnswerRows(filing,lookup).length);
+    const resolutions = own.filter(filing => filing.role === 'director_agm_result');
+    const notices = own.filter(filing => filing.role !== 'director_agm_result');
+    if (!resolutions.length || notices.some(notice => !resolutions.some(result => result.directorNotice === notice.receipt)))
+      missing.push({issuer,field:'director_resolution',label:'정기주총 의결 결과'});
+    if (!notices.length || resolutions.some(result => !notices.some(notice => result.directorNotice === notice.receipt)))
+      missing.push({issuer,field:'director_notice',label:'별도 독립이사 선임 신고'});
+  }
+  return missing;
+}
+
 export function eventFilingScope(lookup, companies, receipts, asOf) {
   const {text, topic, publicationDates, contractLifecycle, debtUse, authority, kindMinute} = lookup;
   const inputReceipts = receipts;
@@ -873,6 +916,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       annual ? annualFilingIssuer(filing,text,companies,Boolean(receipts.length)) :
       submittingCompany ? filing.issuer === submittingCompany : !companies.length || companies.includes(filing.issuer);
     if (!issuerMatches || issuerOnly && filing.issuer !== filing.subject) return false;
+    if (director && filing.role === 'director_agm_result' && !lookup.directorWorkflow && !receipts.length) return false;
     if (debt && (debtUse ? !['issued','funds_usage'].includes(filing.role) : filing.role === 'funds_usage')) return false;
     if (trust && (asksForTrustSigningFiling(text) || asksForTrustLimit(text) || asksForTrustFractionalShares(text)) &&
         filing.role !== 'trust_signed') return false;
@@ -907,6 +951,10 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   }
   if (director) {
     const ordered = [...candidates].sort((a,b) => a.publishedOn.localeCompare(b.publishedOn) || a.receipt.localeCompare(b.receipt));
+    if (lookup.directorWorkflow) {
+      const filings = directorWorkflowFilings(ordered,text,receipts.length > 0);
+      return {state:filings.length ? 'evidence' : 'no_evidence',filings};
+    }
     const history = receipts.length || years.length > 1 || publicationDates?.length > 1 || /(?:선임|신고|공시)\s*(?:이력|연혁)|(?:두|여러)\s*(?:건|판본)/u.test(text);
     const latestByIssuer = new Map(ordered.map(filing => [filing.issuer,filing]));
     return {state:'evidence',filings:history ? ordered : [...latestByIssuer.values()]};

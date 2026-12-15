@@ -1,6 +1,6 @@
 import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksForBoardGenderTotal, asksForFundDifference,
   asksForFundRealization, asksForPostBondUse, asksForTrustFractionalShares, asksForTrustLimit, asksOnlyForAnnualNoticePeriod,
-  asksForPreliminaryTax, debtFundDifference, eventAnswerRows, individualDirectorSelection} from '../../src/public-event-query.mjs';
+  asksForPreliminaryTax, debtFundDifference, eventAnswerRows, individualDirectorSelection, missingDirectorStages} from '../../src/public-event-query.mjs';
 
 const fields = {
   facility_investment: {
@@ -104,9 +104,10 @@ export function eventEvidencePlan(filings, lookup) {
     const rows = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => ({id:filing.receipt + ':' + row.key, key:row.key})));
     const genderTotal = asksForBoardGenderTotal(text);
     const individual = filings.flatMap(filing => individualDirectorSelection(filing,text) ?? []);
-    if (genderTotal || individual.length || rows.some(row => row.key.startsWith('director'))) {
+    if (lookup.directorWorkflow || genderTotal || individual.length || rows.some(row => row.key.startsWith('director'))) {
       const unavailable = new Set(individual.flatMap(selection => selection.missing.map(item => item.field)));
       if (genderTotal) unavailable.add('director_board_gender_total');
+      if (lookup.directorWorkflow) for (const stage of missingDirectorStages(filings,lookup)) unavailable.add(stage.field);
       return {ids:rows.map(row => row.id),count:rows.length,unavailable:[...unavailable]};
     }
   }

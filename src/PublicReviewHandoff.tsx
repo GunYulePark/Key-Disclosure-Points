@@ -6,6 +6,10 @@ import CkdCpFollowUp from "./CkdCpFollowUp";
 import {ckdTreasuryCorrectionDate, ckdTreasuryCorrectionVersions} from "./treasury-correction-receipts";
 import {kyongboFacilityFunding} from "./kyongbo-facility-funding";
 import {kyongboFundingAgency} from "./kyongbo-facility-query.mjs";
+import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
+import eventCatalog from "./public-disclosure-events.json";
+import {publicEventAlternateReceipt,publicEventKindReceipt} from "./public-event-query.mjs";
+import {directorRecordRoute} from "./public-event-sources";
 
 const bondRoute = "#changes-hold-bond-offering";
 const fundingRoute = "#changes-kb-facility-funding";
@@ -64,6 +68,13 @@ const reviews = [
 
 const {firstQuarter,summerNotice,correctedQuarter,previousNotice} = ckdCpFilings;
 const cpRecordHref = publicCaseReviewHref(ckdCpRecordRoute,ckdCpCheckedThrough,summerNotice.dart.receipt);
+const directorWorkflowCases = eventCatalog.filings.flatMap(filing => {
+  if (filing.role !== "director_agm_result") return [];
+  const notice = eventCatalog.filings.find(item => item.receipt === filing.directorNotice);
+  const resolution = publicEventKindReceipt(publicEventAlternateReceipt(filing) ?? "");
+  const appointed = notice && publicEventKindReceipt(publicEventAlternateReceipt(notice) ?? "");
+  return resolution && appointed ? [{company:disclosureCompanyNames[resolution.company as "ckd" | "hold" | "kb"],resolution,appointed}] : [];
+});
 
 function CkdCpReview() {
   return <>
@@ -180,6 +191,19 @@ export default function PublicReviewHandoff({cpReview}: {cpReview?:boolean}) {
             {record && <div><dt>메모 저장 위치</dt><dd>{record}</dd></div>}
           </dl>
         </article>)}</div>
+      <section className="change-notice-section" aria-labelledby="handoff-director-workflow">
+        <h3 id="handoff-director-workflow">주총 의결과 별도 선임 신고 검토</h3>
+        <p>주총의 의결 결과와 선임 신고의 임기·총 재직기간을 각각 원문에서 확인하세요.</p>
+        <ul>{directorWorkflowCases.map(({company,resolution,appointed}) => <li key={resolution.kindReceipt}>
+          <strong>{company}</strong> · <time dateTime={resolution.publishedOn}>{resolution.publishedOn}</time>
+          <div className="change-conflict-links">
+            <a href={publicCaseReviewHref(directorRecordRoute,resolution.publishedOn,resolution.kindReceipt,resolution.kindPublishedAt)}>
+              {resolution.kindPublishedAt} 주총 의결 보기</a>
+            <a href={publicCaseReviewHref(directorRecordRoute,appointed.publishedOn,appointed.kindReceipt,appointed.kindPublishedAt)}>
+              {appointed.kindPublishedAt} 선임 신고 보기</a>
+          </div>
+        </li>)}</ul>
+      </section>
     </section>
   </>;
 }

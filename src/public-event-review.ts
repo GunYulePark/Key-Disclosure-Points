@@ -1,7 +1,7 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse,
-  asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, individualDirectorSelection, publicEventKindReceipt,
+  asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, individualDirectorSelection, missingDirectorStages, publicEventKindReceipt,
   publicEventLookup, publicEventRowForReceipt, publicEventSourceReceipts, publicEventTopics, requestedEventKindReceipt, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
@@ -158,6 +158,10 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
       return [{label:"감사 후 수치",text:"공시는 회사가 작성한 결산자료입니다. 감사 후 확정 수치는 이 공시에서 미확인입니다."}];
     case "director_change":
       return [
+        ...(lookup.directorWorkflow ? missingDirectorStages(filings,lookup).map(({issuer,label}) => ({
+          label:filings.some(filing => filing.issuer !== issuer) ? `${disclosureCompanyNames[issuer as ChatCompany]} · ${label}` : label,
+          text:"미확인 · 조회한 접수와 공개 기준에 맞는 원문을 확인하지 못했습니다.",
+        })) : []),
         ...filings.flatMap(filing => (individualDirectorSelection(filing,text)?.missing ?? []).map(({name,label}) => ({
           label:`${name} · ${label}`,text:"미확인 · 이 선임 신고의 해당 이사 행에 요청하신 항목이 따로 기재돼 있지 않습니다.",
         }))),
@@ -235,14 +239,16 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     const subject = disclosureCompanyNames[filing.subject as ChatCompany];
     const sourceReceipts = publicEventSourceReceipts(filing,lookup,receipts);
     const showDart = usesPairedDartReceipt(filing,sourceReceipts);
-    const publication = showDart ? `${filing.publishedOn} 공개 · DART 접수번호 ${filing.dartReceipt} · 대응 KIND ${filing.receipt}`
+    const kindMirror = requestedEventKindReceipt(filing,sourceReceipts);
+    const publication = kindMirror ? `${kindMirror.publishedOn} ${kindMirror.kindPublishedAt} 공개 · KIND 접수번호 ${kindMirror.kindReceipt}`
+      : showDart ? `${filing.publishedOn} 공개 · DART 접수번호 ${filing.dartReceipt} · 대응 KIND ${filing.receipt}`
       : filing.primaryAuthority === "KIND" ? `${filing.publishedOn} ${filing.publishedAt} 공개 · KIND 접수번호 ${filing.receipt}`
       : `${filing.publishedOn} 공개 · 접수번호 ${filing.receipt}`;
     const publicationSubject = lookup.topic === "bonus_issue" && filing.primaryAuthority === "KIND" ? "한국거래소 공지" :
       issuer === subject ? `${issuer} 직접 제출` : `자회사 ${subject}의 주요경영사항`;
     details.push({label:`${issuer} · ${filing.title}`, text:publication + " · " + publicationSubject +
       (filing.role === "funds_usage" ? ` · 사용 내역 기준일 ${filing.periodEnd}` : "")});
-    details.push(...aliasDetails(filing));
+    if (!lookup.kindMinute) details.push(...aliasDetails(filing));
     for (const row of eventAnswerRows(filing,lookup)) {
       const kind = publicEventKindSource(filing,row);
       const dart = publicEventDartSource(row);
@@ -277,6 +283,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     details.push({label:`접수 ${receipt}의 원문`,text:"지정 범위에서 해당 접수의 근거는 미확인입니다."});
   }
   if (filings.length) details.push(...followUp(lookup,filings,receipts,asOf));
-  return {title:state === "no_verified_fact" ? "미확인 · 요청한 재무제표 범위" : publicEventTopics[lookup.topic].title,
+  return {title:state === "no_verified_fact" ? "미확인 · 요청한 재무제표 범위" :
+    lookup.directorWorkflow ? "정기주총 의결과 독립이사 선임 신고" : publicEventTopics[lookup.topic].title,
     details:[...details,...requestedMissing]};
 }

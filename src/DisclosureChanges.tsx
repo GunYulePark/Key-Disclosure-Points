@@ -252,15 +252,15 @@ export default function DisclosureChanges() {
 
   if ((route === ckdCpRecordRoute || route === directorRecordRoute) && PublicCaseReview) {
     const director = route === directorRecordRoute;
-    const location = publicCaseReviewLocation(query,director ? publicEventCheckedThrough : ckdCpCheckedThrough);
+    const location = publicCaseReviewLocation(query,director ? publicEventCheckedThrough : ckdCpCheckedThrough,director);
     return <div className="disclosure-changes">
       <div className="change-case-return">{director ? <a href={publicCaseQueueHref()}>사례 검토 목록</a> :
         <a href="#changes-ckd-cp-review">종근당 CP 안내공시 보완 사례</a>}</div>
       <article className="change-overview">
-        <header className="change-header"><h2>{director ? "독립이사 선임 신고 검토 기록" : "종근당 CP 안내공시의 검토 기록"}</h2></header>
+        <header className="change-header"><h2>{director ? "주총 의결과 독립이사 선임 신고 검토 기록" : "종근당 CP 안내공시의 검토 기록"}</h2></header>
         {location ? <Suspense fallback={<p role="status">검토 기록을 여는 중입니다.</p>}>
           <PublicCaseReview receipts={director ? directorRecordReceipts : [ckdCpFilings.summerNotice.dart.receipt]}
-            asOf={location.asOf} route={route} receipt={location.receipt ?? (director ? undefined : ckdCpFilings.summerNotice.dart.receipt)}/>
+            asOf={location.asOf} at={location.at} route={route} receipt={location.receipt ?? (director ? undefined : ckdCpFilings.summerNotice.dart.receipt)}/>
         </Suspense> : <p className="change-notice-section" role="status">조회 기준일 또는 접수번호를 확인해 주세요.</p>}
       </article>
     </div>;

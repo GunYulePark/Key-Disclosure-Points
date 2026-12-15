@@ -14,6 +14,7 @@ def verify(cache, dart_cache, refresh, restore=False):
     snapshot = json.loads((ROOT / 'src/public-disclosure-events.json').read_text(encoding='utf-8'))
     filings = {filing['receipt']: filing for filing in snapshot['filings']}
     mirror_by_kind = {mirror['kindReceipt']: mirror for mirror in manifest['filings']}
+    mirror_by_dart = {mirror['dartReceipt']: mirror for mirror in manifest['filings']}
     if manifest['schemaVersion'] != 1:
         raise ValueError('event_mirror_schema_invalid')
     if any(len({row[key] for row in manifest['filings']}) != len(manifest['filings']) for key in ('dartReceipt', 'kindReceipt')):
@@ -24,6 +25,11 @@ def verify(cache, dart_cache, refresh, restore=False):
         filing = filings[mirror['dartReceipt']]
         if filing['issuer'] != mirror['company'] or filing['publishedOn'] != mirror['publishedOn']:
             raise ValueError('event_mirror_wrong_filing')
+        if filing.get('role') == 'director_agm_result':
+            notice = mirror_by_dart[filing['directorNotice']]
+            if (notice['company'] != mirror['company'] or notice['publishedOn'] != mirror['publishedOn'] or
+                    notice['kindPublishedAt'] < mirror['kindPublishedAt']):
+                raise ValueError('event_director_kind_publication_order_unverified')
         dart = {row['key']: row['source'] for row in filing['rows']}
         receipt = mirror["kindReceipt"]
         requires = [f"{receipt}-{part}.html" for part in ("viewer", "contents", "body")]

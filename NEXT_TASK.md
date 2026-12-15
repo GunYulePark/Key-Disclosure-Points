@@ -15,6 +15,7 @@
 5. [경보제약 선임 신고](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-kb-director-appointments)는 2024년과 2026년의 서로 다른 접수를 비교한다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/period-publisher-frozen.json 4174`로 기관·조회 시각 경계와 원문 위치를 대조한다.
 6. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/multi-director-frozen.json 4174`로 여러 이사를 기재한 신고의 임기·총 재직기간·경력 필드를 확인한다. `node .local/interview-2026-12-15/retrieval-ablation.mjs`로 같은 문서와 기준일의 검색 방식별 지표를 재현한다.
 7. 등록 원문 확인일 이후 질문은 답변과 검토 기록에 확인 범위를 표시한다. `python scripts/check_event_kind_rows.py --cache .local/event-search/event-kind-originals --restore`로 KIND 원문과 접수 목록을 받아 DART와 같은 행인지 확인한다.
+8. 세 회사의 주총 결의와 독립이사 선임 신고를 [인수 화면](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-review-handoff)에서 바로 연다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/agm-and-appointment-frozen.json 4174`로 같은 날 공개 전후의 원문과 미확인을 대조한다.
 
 ## 남은 확인
 
