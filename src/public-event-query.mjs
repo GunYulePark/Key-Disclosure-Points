@@ -1,7 +1,7 @@
 import catalog from './public-disclosure-events.json' with {type:'json'};
 import kindSources from './public-event-kind-rows.json' with {type:'json'};
 import {disclosureCompanyNames, disclosureQueryScope, hasOutsideCorpusIssuer, kyongboReportingIssuer} from './disclosure-query-base.mjs';
-import {minuteDisclosureCutoff} from './disclosure-cutoff-base.mjs';
+import {calendarDate, dateToken, minuteDisclosureCutoff} from './disclosure-cutoff-base.mjs';
 import {matchesRevisionPublication, revisionPublicationScope} from './revision-query-base.mjs';
 import {holdBondCodeSeries, holdBondCodes} from './hold-bond-registry.mjs';
 
@@ -651,6 +651,7 @@ const subsidiaryMeasures = [
 const normalizedSubsidiary = name => name.toLowerCase().replace(/[\s.\-]+/gu,'');
 const subsidiaryNames = [...new Set(catalog.filings.flatMap(filing => filing.rows.flatMap(row => row.investment ? [row.investment.name] : [])))];
 export const comparesSubsidiaryEditions = text => /전\s*(?:[·/→-]|과|및)?\s*후/u.test(text) || /최초|원본/u.test(text) && /정정|같은\s*값|판본.{0,8}대조/u.test(text);
+const datedMonthEnd = /(?<!\d)(20\d{2})\s*년(?:도)?\s*(0?[1-9]|1[0-2])\s*월\s*말/gu;
 
 function subsidiaryRows(filing,text) {
   if (filing.edition === 'original') return filing.rows.filter(row => row.key === 'initialNoteHeading');
@@ -663,14 +664,25 @@ function subsidiaryRows(filing,text) {
     : asksCorrection && row.key === 'subsidiaryCorrection');
 }
 
-export function subsidiaryInvestmentText(investment, text) {
-  const current = /당\s*(?:분기|기)\s*말|현재|9\s*월\s*말/u.test(text);
-  const prior = /전기\s*말|직전\s*연도\s*말/u.test(text);
+export function subsidiaryInvestmentText(investment, text, periodEnd) {
+  const priorEnd = periodEnd && `${Number(periodEnd.slice(0,4)) - 1}-12-31`;
+  const calendarColumns = new Set(periodEnd ? [
+    ...[...text.matchAll(dateToken)].map(calendarDate).filter(date => date && Object.values(quarterEnds).includes(date.slice(5))),
+    ...[...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:사업\s*연도\s*)?말/gu)].map(([,year]) => `${year}-12-31`),
+    ...[...text.matchAll(datedMonthEnd)].map(([,year,month]) => new Date(Date.UTC(Number(year),Number(month),0)).toISOString().slice(0,10)),
+  ] : []);
+  const current = calendarColumns.has(periodEnd) || /당\s*(?:분기|기)\s*말|9\s*월\s*말/u.test(text.replace(datedMonthEnd,' ')) ||
+    !calendarColumns.size && /현재/u.test(text);
+  const prior = calendarColumns.has(priorEnd) || /전기\s*말|직전\s*연도\s*말/u.test(text);
   const requested = subsidiaryMeasures.filter(([, ,pattern]) => pattern.test(text));
   const fields = requested.length ? requested : subsidiaryMeasures;
-  const readings = [['당분기말',investment.current],...(prior ? [['전기말',investment.prior]] : [])];
-  return readings.filter(([period]) => !prior || current || period === '전기말').map(([period,values]) =>
-    `${period} · ${fields.map(([field,label]) => `${label} ${values[field] === '-' ? '미확인 (원문 ‘-’)' : values[field] + (field === 'ownership' ? '%' : investment.unit)}`).join(' · ')}`).join(' / ');
+  const readings = [
+    ...(current || !prior && !calendarColumns.size ? [['당분기말',investment.current]] : []),
+    ...(prior ? [['전기말',investment.prior]] : []),
+  ].map(([period,values]) => `${period} · ${fields.map(([field,label]) =>
+    `${label} ${values[field] === '-' ? '미확인 (원문 ‘-’)' : values[field] + (field === 'ownership' ? '%' : investment.unit)}`).join(' · ')}`);
+  return [...readings,...[...calendarColumns].filter(date => date !== periodEnd && date !== priorEnd)
+    .map(date => `${date} · 이 주석의 해당 날짜 열은 미확인입니다.`)].join(' / ');
 }
 
 export function missingSubsidiaryNote(filings, lookup) {

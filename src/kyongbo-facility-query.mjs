@@ -71,13 +71,13 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
     (companies.length === 1 || /자회사|종속회사/u.test(text));
   const receiptMatches = !companies.length && receipts.some(receipt => byReceipt.has(receipt));
   if (!companyMatches && !receiptMatches) {
-    return {companyMatches:false,plans:[],boardFilings:[],constructionRows:[],missingReceipts:[],agencyFields:[],industryFields:[],unavailable:['company_scope']};
+    return {companyMatches:false,plans:[],planRows:[],boardFilings:[],constructionRows:[],missingReceipts:[],missingPeriods:[],agencyFields:[],industryFields:[],unavailable:['company_scope']};
   }
 
   const {periodEnds,invalidReportTitlePeriod} = disclosureQueryScope(text);
-  const namedReport = /(?:반기|상반기|하반기|[1-4]\s*분기|사업)\s*보고서/u.exec(text)?.[0].replace(/\s+/gu,'');
-  const report = namedReport === '상반기보고서' ? '반기보고서' : namedReport;
-  const decisionOnly = !report && !periodEnds.length && /정정\s*(?:본|공시)|최초\s*(?:공시|결정)/u.test(text);
+  const reports = [...text.matchAll(/(?:반기|상반기|하반기|[1-4]\s*분기|사업)\s*보고서/gu)].map(([name]) =>
+    name.replace(/\s+/gu,'').replace(/^상반기/u,'반기'));
+  const decisionOnly = !reports.length && !periodEnds.length && /정정\s*(?:본|공시)|최초\s*(?:공시|결정)/u.test(text);
   const mentionsKind = /\bkind\b/iu.test(text);
   const mentionsDart = /\bdart\b/iu.test(text);
   const authority = constructionLookup && mentionsKind !== mentionsDart ? mentionsKind ? 'KIND' : 'DART' : undefined;
@@ -85,28 +85,33 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
   const choices = invalidReportTitlePeriod ? [] : candidates.filter(row => row.publishedOn <= asOf &&
     (!authority || row.authority === authority) && (!constructionLookup || row.periodEnd) &&
     (!periodEnds.length || row.periodEnd && periodEnds.includes(row.periodEnd)) &&
-    (!report || row.title === report) && (!decisionOnly || !row.periodEnd));
+    (!reports.length || reports.includes(row.title)) && (!decisionOnly || !row.periodEnd));
   const firstDecision = decisionOnly && /최초/u.test(text);
   const namedIndustry = industryNotice.test(text);
   const namedFinance = /금융위/u.test(text);
   const companyOriginal = /DART|KIND|회사\s*공시|공시한\s*(?:투자|공장|시설)|960\s*억|준공|완공|투자.{0,10}집행/iu.test(text);
-  const planRequested = Boolean(constructionLookup || receipts.length || report || periodEnds.length || companyOriginal ||
+  const planRequested = Boolean(constructionLookup || receipts.length || reports.length || periodEnds.length || companyOriginal ||
     !namedIndustry && !namedFinance && /(?:공장|시설)\s*투자|투자\s*(?:금액|계획)/u.test(text));
-  const plans = !planRequested ? [] : receipts.length ? choices : firstDecision ? choices.slice(0,1) : choices.slice(-1);
+  const comparePeriods = constructionLookup && periodEnds.length > 1;
+  const plans = !planRequested ? [] : receipts.length ? choices : comparePeriods ? periodEnds.flatMap(period => choices.findLast(row => row.periodEnd === period) ?? []) :
+    firstDecision ? choices.slice(0,1) : choices.slice(-1);
   const constructionFields = constructionLookup ? [
     ...(/투자\s*(?:계획|금액|액)|예산/u.test(text) ? ['facilityPlanTable'] : []),
     ...(/건설\s*중인\s*자산|장부\s*금액/u.test(text) ? ['constructionBalance'] : []),
     ...(/준공|완공/u.test(text) ? ['completionForecast'] : []),
   ] : [];
   const constructionRows = kyongboConstructionRows.filter(row => plans.includes(row.plan) && constructionFields.includes(row.field));
+  const planRows = !constructionLookup || constructionFields.includes('facilityPlanTable') ?
+    plans.filter(plan => !constructionRows.some(row => row.plan === plan && row.field === 'facilityPlanTable')) : [];
   const missingReceipts = receipts.filter(receipt => !plans.some(row => row.receipt === receipt));
+  const missingPeriods = comparePeriods ? periodEnds.filter(period => !plans.some(row => row.periodEnd === period)) : [];
 
   const asksLoan = /대출|약정|실행/u.test(text);
   const actualLoan = asksLoan && /실제|실행|약정|수령|입금|금리/u.test(text);
   const boardRequested = /이사회|결의|가결|신규\s*약정|약정\s*안건|약정서.{0,6}체결/u.test(text);
   const boardFilings = boardRequested && !invalidReportTitlePeriod ? kyongboFundingBoardFilings.filter(row =>
     row.publishedOn <= asOf && (receipts.length ? receipts.includes(row.receipt) : row.authority === 'DART') &&
-    (!report || report === row.title) && (!periodEnds.length || periodEnds.includes(row.periodEnd)) && !decisionOnly) : [];
+    (!reports.length || reports.includes(row.title)) && (!periodEnds.length || periodEnds.includes(row.periodEnd)) && !decisionOnly) : [];
   const actualFacility = planRequested && (constructionLookup ?
     /(?:준공|완공)\s*(?:되었|했|여부|완료|됐|은\s*확인)|(?:실제|누적)\s*(?:지급|집행|준공|완공)/u.test(text) :
     /준공|완공|투자.{0,12}집행/u.test(text) || !asksLoan && /실제|집행/u.test(text));
@@ -129,7 +134,7 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
   const agencyFields = agencyRequested && financeRequested && agencyPublished ? fields : [];
   const industryFields = agencyRequested && industryRequested && industryPublished ? fields : [];
   const unavailable = [
-    ...(planRequested && !plans.length ? ['company_plan'] : []),
+    ...(planRequested && (!plans.length || missingPeriods.length) ? ['company_plan'] : []),
     ...(missingReceipts.length ? ['requested_original_missing'] : []),
     ...(agencyRequested && financeRequested && !agencyPublished ? ['agency_notice'] : []),
     ...(agencyRequested && industryRequested && !industryPublished ? ['industry_notice'] : []),
@@ -139,5 +144,5 @@ export function kyongboFundingScope(text, companies, receipts, asOf) {
     ...(boardRequested && !boardFilings.length ? ['board_resolution'] : []),
     ...constructionFields.filter(field => !constructionRows.some(row => row.field === field)),
   ];
-  return {companyMatches:true,plans,boardFilings,constructionRows,missingReceipts,agencyFields,industryFields,unavailable};
+  return {companyMatches:true,plans,planRows,boardFilings,constructionRows,missingReceipts,missingPeriods,agencyFields,industryFields,unavailable};
 }

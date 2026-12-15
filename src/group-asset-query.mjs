@@ -41,11 +41,13 @@ export function assetStatementLookup(text, titlePeriods, receipts) {
   const separate = /별도|개별/u.test(text);
   const consolidated = /연결/u.test(text);
   const separateNci = /(?:별도|개별)\s*(?:재무\s*상태표(?:의)?\s*)?비지배\s*지분/u.test(text);
+  const consolidatedNci = noncontrolling && (!separateNci || /연결\s*(?:재무\s*상태표(?:의)?\s*)?비지배\s*지분/u.test(text));
+  const separateEquity = separate && (!separateNci || /(?:별도|개별)(?:의)?\s*(?:재무\s*상태표(?:의)?\s*)?자본\s*(?:총계|총액)/u.test(text));
   const ratioRequested = noncontrolling && !separateNci && /비율|비중|몇\s*%|퍼센트|소수점/u.test(text);
   const equityFields = [
-    ...(noncontrolling && !separateNci ? ['noncontrollingInterest'] : []),
+    ...(consolidatedNci ? ['noncontrollingInterest'] : []),
     ...(ratioRequested || equity && consolidated ? ['consolidatedEquity'] : []),
-    ...(equity && (separate || !consolidated && !ratioRequested) ? ['separateEquity'] : []),
+    ...(equity && (separateEquity || !consolidated && !ratioRequested) ? ['separateEquity'] : []),
   ];
   const wantsKind = /\bkind\b|거래소\s*(?:원문|접수)/iu.test(text);
   const wantsDart = /\bdart\b|금감원\s*(?:원문|접수)/iu.test(text);

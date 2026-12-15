@@ -21,9 +21,11 @@ export function asksForKyongboConstruction(text:string): boolean;
 export function kyongboFundingScope(text:string, companies:string[], receipts:string[], asOf:string): {
   companyMatches:boolean;
   plans:CompanyPlan[];
+  planRows:CompanyPlan[];
   boardFilings:BoardFiling[];
   constructionRows:ConstructionRow[];
   missingReceipts:string[];
+  missingPeriods:string[];
   agencyFields:(keyof typeof funding.agency.proofs)[];
   industryFields:(keyof typeof funding.agency.proofs)[];
   unavailable:string[];

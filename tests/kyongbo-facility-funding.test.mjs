@@ -70,3 +70,15 @@ test('requesting a holding company filing blocks subsidiary policy and DART evid
     ['hold','kb'],[],'2026-08-28');
   assert.deepEqual(namedSubsidiary.agencyFields,['approval','request']);
 });
+
+test('construction balance comparisons preserve both title periods and report a period before release', () => {
+  const question = '경보제약 2026년 반기보고서와 2026년 3분기보고서의 ADC 건설중인자산 장부금액';
+  const complete = kyongboFundingScope(question,['kb'],[],'2026-11-16');
+  assert.deepEqual(complete.constructionRows.map(row => row.plan.receipt),[half,quarter]);
+  assert.deepEqual(complete.planRows,[]);
+  assert.deepEqual(complete.missingPeriods,[]);
+  const earlier = kyongboFundingScope(question,['kb'],[],'2026-11-15');
+  assert.deepEqual(earlier.constructionRows.map(row => row.plan.receipt),[half]);
+  assert.deepEqual(earlier.missingPeriods,['2026-09-30']);
+  assert.ok(earlier.unavailable.includes('company_plan'));
+});

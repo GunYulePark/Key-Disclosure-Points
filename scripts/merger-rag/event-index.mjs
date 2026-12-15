@@ -374,8 +374,8 @@ async function rankSelectedPassages(query,summary,eligible,unavailable,forQuery,
 
 function searchFacilityFunding(query,summary,corpus,forQuery,diagnostics) {
   const {asOf,scope,companies,text} = query;
-  const {plans,boardFilings,constructionRows,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
-  const receipts = new Set(plans.filter(plan => !constructionRows.some(row => row.plan === plan && row.field === 'facilityPlanTable')).map(plan => plan.receipt));
+  const {planRows,boardFilings,constructionRows,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
+  const receipts = new Set(planRows.map(plan => plan.receipt));
   const constructionIds = new Set(constructionRows.map(row => `${row.plan.receipt}:${row.field}`));
   const boardReceipts = new Set(boardFilings.map(plan => plan.receipt));
   const fields = {FSC:new Set(agencyFields),MOTIR:new Set(industryFields)};

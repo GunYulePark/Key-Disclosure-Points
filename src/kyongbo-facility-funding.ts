@@ -53,7 +53,7 @@ export function kyongboFundingForRevision(receipt:string, asOf?:string) {
 
 export function kyongboFacilityFundingDetails(text:string, companies:string[], receipts:string[], asOf:string): ChatDetail[] {
   const construction = asksForKyongboConstruction(text);
-  const {companyMatches,plans,boardFilings,constructionRows,missingReceipts,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
+  const {companyMatches,planRows,boardFilings,constructionRows,missingReceipts,missingPeriods,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
   if (!companyMatches) return [{label:"제출회사",text:construction ? "해당 제출회사의 ADC 공장 관련 근거는 미확인입니다." : "해당 제출회사의 정책자금 근거는 미확인입니다."}];
   const {agency} = funding;
   const financeReprint = kyongboFundingAgency("korea");
@@ -75,7 +75,7 @@ export function kyongboFacilityFundingDetails(text:string, companies:string[], r
     ...agencyFields.map(field => ({...agencyDetails[field],alternative:financeReprint.proofs[field]})),
     ...(unavailable.includes("agency_notice") ? [{label:"금융위원회 보도자료",text:"조회 기준일까지 금융위 홈페이지 게시는 미확인입니다."}] : []),
     ...(unavailable.includes("industry_notice") ? [{label:"산업통상부 참고자료",text:"조회 기준일까지 산업통상부 게시는 미확인입니다."}] : []),
-    ...plans.filter(plan => !constructionRows.some(row => row.plan === plan && row.field === "facilityPlanTable")).map(row => ({label:`${row.authority} 경보제약 ${row.title}의 투자계획`,
+    ...planRows.map(row => ({label:`${row.authority} 경보제약 ${row.title}의 투자계획`,
       text:`${row.amount} 투자계획 · ${row.periodEnd ? `${row.periodEnd} 기준 · ` : ""}${row.publishedOn} 공개 · 접수 ${row.receipt}`,source:row.source})),
     ...constructionRows.map(({label,value,section,plan,source}) => ({label,
       text:`${value} · ${section} · ${plan.periodEnd} 기준 · ${plan.authority} 접수 ${plan.receipt}`,source})),
@@ -86,7 +86,8 @@ export function kyongboFacilityFundingDetails(text:string, companies:string[], r
       source:row.source,
       ...(!receipts.length && {alternative:kyongboFundingBoardForReceipt(kyongboFundingMirrorReceipt(row.receipt) ?? "",asOf)?.source})})),
     ...(unavailable.includes("board_resolution") ? [{label:"이사회 신규 약정 안건",text:"조회 범위에서 회사 이사회의 안건과 결의는 미확인입니다."}] : []),
-    ...(unavailable.includes("company_plan") ? [{label:"회사 공시의 투자계획",text:"요청한 보고기간의 투자계획 원문은 미확인입니다."}] : []),
+    ...(unavailable.includes("company_plan") && !missingPeriods.length ? [{label:"회사 공시의 투자계획",text:"요청한 보고기간의 투자계획 원문은 미확인입니다."}] : []),
+    ...missingPeriods.map(period => ({label:`${period} 보고기간`,text:"지정 조회일까지 요청한 건설중인자산의 공시 원문은 미확인입니다."})),
     ...missingReceipts.map(receipt => ({label:`접수 ${receipt}`,text:"지정 접수의 투자계획 원문은 미확인입니다."})),
     ...(unavailable.includes("funding_scope") ? [{label:"금액 범위 대조",text:"두 금액의 포함 범위와 대체 여부는 미확인입니다."}] : []),
     ...(unavailable.includes("loan_execution") ? [{label:"대출 집행 확인",text:"실제 대출 실행액·약정금리·실행일은 미확인입니다."}] : []),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {asksForFundDifference, debtFundDifference, eventFilingScope, individualDirectorSelection, publicEventLookup} from '../src/public-event-query.mjs';
+import {asksForFundDifference, debtFundDifference, eventFilingScope, individualDirectorSelection, publicEventLookup, subsidiaryInvestmentText} from '../src/public-event-query.mjs';
 
 const filing = {rows:[
   {key:'useOcio',value:'250 · 180'},
@@ -29,4 +29,16 @@ test('director questions keep the latest eligible receipt for each requested com
   const result = individualDirectorSelection(hold,'나승용 이사의 임기와 실제 임기 종료일은?');
   assert.ok(result.rows.every(row => row.director.name === '나승용'));
   assert.equal(result.missing[0].field,'director_term_end');
+});
+
+test('a subsidiary note uses the requested calendar column and withholds an absent column', () => {
+  const receipt = '20261116002243';
+  const lookup = publicEventLookup('종근당 별도 주석 11의 아첼라 장부금액',[receipt]);
+  const {filings:[amended]} = eventFilingScope(lookup,['ckd'],[receipt],'2026-11-16');
+  const {investment} = amended.rows.find(row => row.investment?.name === '아첼라');
+  const answer = text => subsidiaryInvestmentText(investment,text,amended.periodEnd);
+  assert.equal(answer('2025년 말 장부금액'),'전기말 · 장부금액 2,891,353천원');
+  assert.equal(answer('2025년 12월 31일과 2026년 9월 말 장부금액'),
+    '당분기말 · 장부금액 5,242,394천원 / 전기말 · 장부금액 2,891,353천원');
+  assert.equal(answer('2025년 9월 말 장부금액'),'2025-09-30 · 이 주석의 해당 날짜 열은 미확인입니다.');
 });

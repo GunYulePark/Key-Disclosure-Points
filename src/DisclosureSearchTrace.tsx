@@ -69,7 +69,7 @@ const fieldLabel: Record<string, string> = {
 };
 const eventMissingLabel: Record<string,string> = {
   company_scope:"지정 제출회사의 정책자금 원문",
-  company_plan:"요청한 보고기간의 회사 투자계획",
+  company_plan:"요청한 보고기간의 회사 공시 원문",
   agency_notice:"조회 기준일까지 금융위 홈페이지 게시",
   industry_notice:"조회 기준일까지 산업통상부 참고자료 게시",
   funding_scope:"공시와 보도자료의 투자금액 범위",

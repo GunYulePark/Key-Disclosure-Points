@@ -264,7 +264,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
       const useKind = kind && requestedEventKindReceipt(filing,sourceReceipts);
       const investment = "investment" in row ? row.investment : undefined;
       const label = "director" in row && row.director ? `${row.director.name} · ${row.label}` : investment ? `${investment.name} · ${row.label}` : row.label;
-      const text = investment ? subsidiaryInvestmentText(investment,lookup.text) : row.key === "initialNoteHeading" ?
+      const text = investment ? subsidiaryInvestmentText(investment,lookup.text,filing.periodEnd) : row.key === "initialNoteHeading" ?
         "최초 별도 주석 11에는 제목만 기재돼 있습니다. 이 주석의 지분율·취득원가·장부금액은 미확인입니다." : displayValue(filing,row);
       details.push({label:filings.length > 1 ? `${issuer} · ${label}` : label,text,
         source:useKind ? kind : showDart ? dart : row.source,

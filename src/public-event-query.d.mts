@@ -38,7 +38,7 @@ export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'ë
 export function individualDirectorSelection(filing:Filing,text:string): {rows:Filing['rows']; missing:{name:string;label:string;field:string}[]} | undefined;
 export function missingDirectorStages(filings:Filing[],lookup:Lookup): {issuer:string;field:string;label:string}[];
 type InvestmentColumn = {ownership:string;cost:string;book:string};
-export function subsidiaryInvestmentText(investment:{name:string;location:string;unit:string;current:InvestmentColumn;prior:InvestmentColumn},text:string):string;
+export function subsidiaryInvestmentText(investment:{name:string;location:string;unit:string;current:InvestmentColumn;prior:InvestmentColumn},text:string,periodEnd?:string|null):string;
 export function missingSubsidiaryNote(filings:Filing[],lookup:Lookup):string[];
 export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
 export function asksForAnnualReplacementAmounts(text:string): boolean;
