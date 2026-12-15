@@ -75,6 +75,7 @@ export function validateTreasuryCorpus(corpus) {
 const store = localPublicIndex('treasury', validateTreasuryCorpus, corpusErrors);
 export const writeTreasuryIndex = store.write;
 export const treasuryIndexFile = store.path;
+export const inspectTreasuryIndex = store.inspect;
 
 function fieldsFor(question) {
   const wants = [];

@@ -117,6 +117,7 @@ export function validateRevisionCorpus(corpus) {
 
 const store = localPublicIndex('revision',validateRevisionCorpus,errors);
 export const revisionIndexFile = store.path;
+export const inspectRevisionIndex = store.inspect;
 
 function requestFields(question, missingClaims, inquiryReceipt) {
   const topic = revisionFilingTopic(question);

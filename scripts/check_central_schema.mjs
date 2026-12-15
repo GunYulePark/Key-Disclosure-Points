@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-const dependencyRoot = resolve(process.env.KDP_SQL_CHECK_DEPS || '.local/task01/sql-check');
+const dependencyRoot = resolve(process.env.KDP_SQL_CHECK_DEPS || 'scripts/merger-rag');
 const require = createRequire(resolve(dependencyRoot, 'package.json'));
 const { PGlite } = require('@electric-sql/pglite');
-const db = new PGlite();
+const { vector } = require('@electric-sql/pglite-pgvector');
+const db = new PGlite({extensions:{vector}});
 let passed = 0;
 async function test(name, fn) {
   await fn(); passed++; console.log(`PASS ${name}`);
@@ -34,7 +35,8 @@ const migrationRoot = resolve('supabase/migrations');
 try {
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
-    create schema auth; create schema storage;
+    create schema auth; create schema storage; create schema extensions;
+    grant usage on schema extensions to anon,authenticated,service_role;
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
@@ -111,9 +113,17 @@ try {
       await asUser(outsider, async()=>assert.equal((await db.query(`select name from storage.objects where name='${candidate}'`)).rows.length,0));
     } finally {await db.exec('rollback');}
   });
-  await test('all thirteen development tables enable RLS', async()=>{
+  await test('all sixteen development tables enable RLS', async()=>{
     const r=await db.query("select count(*)::int n from pg_tables where schemaname='public' and tablename like 'kdp_%' and rowsecurity");
-    assert.equal(r.rows[0].n,13);
+    assert.equal(r.rows[0].n,16);
+  });
+  await test('central RAG transfer preserves signed binary32 components', async()=>{
+    const vectorBytes=Buffer.alloc(384*4);
+    const sample=[0.25,-0.125,2**-25,-(2**-25),0.03125];
+    sample.forEach((value,index)=>vectorBytes.writeFloatLE(value,index*4));
+    const decoded=await db.query('select kdp_private.kdp_decode_rag_vector($1)::text as value',[vectorBytes.toString('base64')]);
+    assert.deepEqual(JSON.parse(decoded.rows[0].value).map(Math.fround),[...sample,...Array(384-sample.length).fill(0)]);
+    await rejected("select kdp_private.kdp_decode_rag_vector('AAAA')",/Invalid RAG vector length/);
   });
   await test('member sees only own workspace',async()=>asUser(user,async()=>{
     const r=await db.query('select id from public.kdp_workspaces'); assert.deepEqual(r.rows,[{id:ws}]);

@@ -89,6 +89,7 @@ const dividendCorpusErrors = ['invalid_public_dividend_corpus', 'invalid_public_
 const store = localPublicIndex('dividend', validateDividendCorpus, dividendCorpusErrors);
 export const validateDividendIndex = store.validate;
 export const writeDividendIndex = store.write;
+export const inspectDividendIndex = store.inspect;
 
 export async function loadDividendSearch(filename = store.path) {
   const {corpus, fingerprint, close, forQuery} = await store.open(filename);

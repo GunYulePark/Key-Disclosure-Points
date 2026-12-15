@@ -14,8 +14,24 @@ Supabase 대시보드에서 비공개 `kdp-dev-originals`를 만들고 법령 HT
 | `20261127004007_kdp_central_intake.sql` | `20261127004806 kdp_central_intake` | `07aacf7f1dcb0c111b605cc9eaf673676d8a12d7fff4fc11cfb782628a7343c6` |
 | `20261127020921_kdp_intake_context.sql` | `20261127021710 kdp_intake_context` | `05cced07e936c33f04ce1ec1bb2b8ce4211aac8bd9f54257e5807747cdb7235c` |
 | `20261127022626_kdp_company_intake_scope.sql` | `20261127025727 kdp_company_intake_scope` | `f64d36240e576df6797297a2c6fe7af12984b838b86d71fad7d1219c4c103bba` |
+| `20261215231353_kdp_central_rag.sql` | `20261215232023 kdp_central_rag` | `4370515cd5dccf13ab5dc4dc451f2d48a3fedf1c9ea7ab8000ab9841e1538880` |
 
 MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 파일명과 다르다. 같은 SQL을 `db push`로 중복 적용하지 않는다. CLI 연결 전 migration history 대응을 확인하고 필요 시 `migration repair --help`와 실제 history를 검토한다. 현재 적용 SQL은 로컬 SHA와 같다. core 파일의 NOT applied 주석은 생성 당시 기록이며 hash 보존을 위해 바꾸지 않았다.
+
+## 중앙 공시 규정과 접수판 검색
+
+개발 Supabase의 `kdp_rag_batches`, `kdp_rag_versions`, `kdp_rag_passages`에 첫 배치를 게시했다. 원본 위치, 청크 해시, 공개일, 시행일, 회사와 접수번호를 검색 결과에서 확인할 수 있다. 회원은 활성 배치만 조회하고, 초기 적재는 승인된 개발 DB의 관리자 연결을 사용한다. `regulation`은 규정 조문·지침, `filing`은 지정 세 회사의 접수, `precedent`는 선별 타사 사례다. `location_only`는 제목과 위치까지 확인한 근거다.
+
+```powershell
+# 승인 환경 정보, 해당 프로젝트의 Auth 토큰과 publishable 키가 있는 개발 셸
+@'
+{"query":"최대주주 특수관계인 기초 기말 지분율","asOf":"2026-12-16","kind":"regulation","series":"fss-form","article":"8-1-1"}
+'@ | node scripts/merger-rag/search-central-rag.mjs
+```
+
+위 명령은 `SUPABASE_DEV_ACCESS_TOKEN`과 `SUPABASE_DEV_PUBLISHABLE_KEY`를 읽고 승인된 개발 프로젝트의 REST RPC를 호출한다. 규정의 `asOf`는 조회 기준일이고, `company`에 `ckd`, `hold`, `kb`를 쓰거나 `receipt`를 지정해 공시를 제한할 수 있다. 임베딩 모델 캐시가 없는 PC는 JSON에 `"keywordOnly":true`를 지정해 키워드 조회를 수행한다. 응답에는 선택된 판본과 공식 URL, PDF 쪽·XPath 등 위치를 포함한다.
+
+새 배치는 `RefreshRuleSearch` 후 `node scripts/merger-rag/prepare-central-rag.mjs`로 만든다. 출력된 배치 ID로 `node scripts/merger-rag/central-rag-sql.mjs <batch>`를 실행하면 ignored 폴더에 SQL이 생긴다. 승인된 개발 DB에서 `begin.sql`과 `parts.json`의 SQL을 순서대로 적용하고 건수·판본·검색을 확인한 뒤 `publish.sql`을 실행한다. 일부 적재가 실패하면 해당 part를 다시 실행할 수 있다. 게시 시 전체 건수와 해시를 확인한다. 이전 활성 데이터는 새 배치 게시 트랜잭션이 완료될 때까지 조회할 수 있다.
 
 위치 migration은 전용 개발 DB에만 적용했다. `scripts/evidence_locations.py`는 승인 목록과 별도 다운로드한 원본을 대조해 ignored 경로에 backfill SQL만 생성한다. 승인/원본/근거/버전 일치가 확인되면 같은 추출기 버전을 중복 없이 저장한다. 기존 값과 다르면 트랜잭션 오류로 중단한다. 첫 배치 실제 SQL 권한 및 중복 검증은 `DEVELOPMENT_STATUS.md` 참조.
 
