@@ -11,6 +11,7 @@ type RulePassage = {
   page?: number; documentId: string; url: string; paragraph?: number; locationLevel?: "article" | "paragraph";
   kind?: "pdf-table";
   tableUnit?: string;
+  tableLabel?: string;
   tableHeaders?: (string | null)[][];
   retrievalContext?:string;
   pdf?: {pageCount: number; width: number; height: number; boxes: number[][]};
@@ -60,7 +61,7 @@ function RuleExcerpt({passage,kind,open,onToggle}: {passage:RulePassage;kind:Rul
   const bio = kind === "bio-rule";
   const canPreview = Number.isSafeInteger(passage.page) && (bio ? /^\d+$/u : /^general-\d+$/u).test(passage.documentId) && passage.pdf;
   return <details className="chat-library-more">
-    <summary>{passage.article && "제"+passage.article+"조 · "}{passage.kind === "pdf-table" ? "표 원문 · " : ""}PDF {passage.page}쪽</summary>
+    <summary>{passage.article && "제"+passage.article+"조 · "}{passage.kind === "pdf-table" ? (passage.tableLabel ?? "표 원문")+" · " : ""}PDF {passage.page}쪽</summary>
     {!bio && (passage.kind === "pdf-table" ? <>
       {passage.tableUnit !== undefined && <p>원문 표 단위 · {passage.tableUnit || "원문 입력란"}</p>}
       {passage.tableHeaders?.map((row,index) => <p key={index}>{row.filter(Boolean).join(" · ")}</p>)}

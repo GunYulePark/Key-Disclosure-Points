@@ -29,11 +29,15 @@ const textTargets = [
 
 function verifiedTable(chunk, edition) {
   const spec = sourceSpecs.versions.find(row => row.notice === edition.id);
-  return spec?.tables?.[chunk.article]?.some(table => {
+  const relative = (sourceSpecs.relativeTables?.[chunk.article] ?? []).filter(table =>
+    (table.from ?? "") <= edition.effectiveOn && edition.effectiveOn < (table.before ?? "9999-12-31"))
+    .map(table => ({...table,page:edition.articles[chunk.article].page + table.offset}));
+  const allowed = [...(spec?.tables?.[chunk.article] ?? []),...relative];
+  return allowed.some(table => {
     const headers = table.headers?.map(row => row.filter(Boolean).join(" | ")).join(" / ");
-    const label = "표 원문 · " + table.marker + (headers ? " · 열 제목 " + headers : "") +
+    const label = "표 원문 · " + (table.label ?? table.marker) + (headers ? " · 열 제목 " + headers : "") +
       (table.unit !== undefined ? " · 단위 " + (table.unit || "원문 입력란") : "");
-    return table.page === chunk.page && chunk.tableUnit === table.unit && chunk.text === label &&
+    return table.page === chunk.page && chunk.tableUnit === table.unit && chunk.tableLabel === table.label && chunk.text === label &&
       JSON.stringify(chunk.tableHeaders) === JSON.stringify(table.headers);
   });
 }
@@ -177,8 +181,8 @@ export async function loadFormRuleSearch(filename = formRuleIndexFile) {
     const chosen = new Set([...best,...extra]);
     const ordered = [...chosen,...ranking.map(row => row.id).filter(id => !chosen.has(id))].slice(0,candidateLimit);
     const passages = ordered.map((id,index) => {
-      const {title,text,article,page,documentId,sourceUrl,sha256,sectionDigest,locations,pdf,kind,tableUnit,tableHeaders} = byId.get(id);
-      return {id,rank:index+1,selected:chosen.has(id),title,text,article,page,documentId,sha256,sectionDigest,locations,pdf,kind,tableUnit,tableHeaders,url:sourceUrl + "#page=" + page};
+      const {title,text,article,page,documentId,sourceUrl,sha256,sectionDigest,locations,pdf,kind,tableUnit,tableHeaders,tableLabel} = byId.get(id);
+      return {id,rank:index+1,selected:chosen.has(id),title,text,article,page,documentId,sha256,sectionDigest,locations,pdf,kind,tableUnit,tableHeaders,tableLabel,url:sourceUrl + "#page=" + page};
     });
     const missing = [];
     const entries = selected.map(edition => {

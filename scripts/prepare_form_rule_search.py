@@ -43,8 +43,9 @@ def reviewed_tables(document, specs):
         table = tables[spec["table"]]
         extracted = table.extract()
         # Line-based table extraction can miss text in vertically merged cells.
+        cells = "".join("".join((cell or "").split()) for row in extracted for cell in row)
         region_text = document[page-1].get_textbox(table.bbox)
-        if spec["marker"] not in "".join(region_text.split()):
+        if spec["marker"] not in cells and spec["marker"] not in "".join(region_text.split()):
             raise ValueError(f"form_table_header_changed: {page} table {spec['table']}")
         if headers := spec.get("headers"):
             compact = lambda rows: [["".join((cell or "").split()) for cell in row] for row in rows]
@@ -105,7 +106,7 @@ def article_chunks(version, code, section, lines, geometry, tables=()):
             }
     for spec,rectangle in tables:
         page = spec["page"]
-        text = "표 원문 · " + spec["marker"]
+        text = "표 원문 · " + spec.get("label", spec["marker"])
         if headers := spec.get("headers"):
             text += " · 열 제목 " + " / ".join(" | ".join(cell for cell in row if cell) for row in headers)
         if "unit" in spec:
@@ -116,9 +117,17 @@ def article_chunks(version, code, section, lines, geometry, tables=()):
                "publishedOn":version["publishedOn"],"effectiveOn":version["effectiveOn"],
                "title":f"기업공시서식 작성기준 제{code}조 · {title}","retrievalContext":synonyms,
                "text":text,"sourceUrl":source["url"],"sha256":source["sha256"],"page":page,"kind":"pdf-table",
+               **({"tableLabel":spec["label"]} if "label" in spec else {}),
                **({"tableUnit":spec["unit"]} if "unit" in spec else {}),
                **({"tableHeaders":headers} if headers else {}),
                "pdf":{**geometry[page][0],"boxes":[rectangle]},"locations":[]}
+
+
+def table_specs(manifest, spec, code, article_page):
+    yield from spec.get("tables",{}).get(code,())
+    for row in manifest.get("relativeTables",{}).get(code,()):
+        if row.get("from", "") <= spec["effectiveOn"] < row.get("before", "9999-12-31"):
+            yield {**row, "page": article_page + row["offset"]}
 
 
 def build_corpus(snapshot, cache: Path, manifest):
@@ -149,7 +158,8 @@ def build_corpus(snapshot, cache: Path, manifest):
         with pymupdf.open(stream=raw, filetype="pdf") as document:
             geometry = {number: pdf_page_geometry(document[number - 1], len(document)) for number in pages}
             for code, (title, lines) in sections.items():
-                tables = list(reviewed_tables(document, spec.get("tables",{}).get(code,())))
+                positions = list(table_specs(manifest, spec, code, lines[0][0]))
+                tables = list(reviewed_tables(document, positions))
                 if any(not lines[0][0] <= row["page"] <= lines[-1][0] or not geometry[row["page"]][1] for row,_ in tables):
                     raise ValueError(f"form_table_not_in_article: {code}")
                 chunks.extend(article_chunks(version, code, title, lines, geometry, tables))
