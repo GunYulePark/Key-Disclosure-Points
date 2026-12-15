@@ -22,10 +22,11 @@ const reviews = [
     selection:"10월 22일 DART 대응 접수 · 시각은 KIND 공개 기준",
     receipts:treasuryVersions.map(version => ({label:`${version.kindTime} · ${version.receipt}`,
       href:revisionReviewHref({company:"ckd",asOf:ckdTreasuryCorrectionDate,receipt:version.receipt})})),
-    check:"두 판본의 정정표·본문 I.4와 첨부 메뉴의 10월 22일 게시를 대조하세요.",
+    check:"두 판본의 정정표, 본문 I.4의 ‘바. 자기주식 보유현황’, 첨부 메뉴의 10월 22일 게시를 확인하세요.",
     sources:treasuryVersions.flatMap(version => [
       {label:`${version.kindTime} 정정표`,href:version.correction.url},
-      {label:`${version.kindTime} 본문 I.4`,href:version.body.url},
+      {label:`${version.kindTime} 본문 I.4 보유현황`,
+        href:version.body.url.split("#")[0] + "#:~:text=" + encodeURIComponent("바. 자기주식 보유현황")},
       {label:`${version.kindTime} 첨부 메뉴`,href:version.menu.url},
     ]),
     unknown:"최초로 실제 첨부한 접수와 시각",
