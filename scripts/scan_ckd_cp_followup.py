@@ -15,8 +15,8 @@ from scan_kind_review_candidates import kind_page, scan_company
 
 START = date(2026, 7, 22)
 FTC_HOST = {"www.ftc.go.kr"}
-FTC_PRESS = "https://www.ftc.go.kr/www/selectBbsNttList.do?" + urlencode(
-    dict(bordCd=3, key=12, searchCtgry="01,02", searchCnd="all", searchKrwd="평가증", pageUnit=50))
+FTC_PRESS = "https://www.ftc.go.kr/www/selectBbsNttList.do"
+FTC_CP_TERMS = ("평가증", "자율준수")
 KOFAIR_HOST = {"www.kofair.or.kr"}
 KOFAIR_PRESS = "https://www.kofair.or.kr/home/board/brdList.do?menu_cd=000044"
 KOFAIR_FORUM = "https://www.kofair.or.kr/home/board/brdDetail.do?menu_cd=000043&num=2362"
@@ -56,31 +56,50 @@ def cp_press_title(title):
         word in clean for word in ("평가", "우수기업", "포럼"))
 
 
-def ftc_candidates(today):
-    root = parse_html(fetch(FTC_PRESS, allowed=FTC_HOST))
+def ftc_press_candidates(today, term):
+    url = FTC_PRESS + "?" + urlencode(dict(bordCd=3,key=12,searchCtgry="01,02",searchCnd="all",searchKrwd=term,pageUnit=50))
+    root = parse_html(fetch(url, allowed=FTC_HOST))
     rows = root.xpath("//table[caption[contains(.,'보도자료 목록')]]/tbody/tr")
     next_page = root.xpath("//div[@class='pagination w-page']/a[@class='page-navi next']/@href")
-    if (not rows or root.xpath("//input[@id='searchKrwd']/@value") != ["평가증"]
-            or len(next_page) != 1 or parse_qs(urlsplit(next_page[0]).query).get("pageIndex") != ["1"]):
+    if not rows or root.xpath("//input[@id='searchKrwd']/@value") != [term] or len(next_page) != 1:
+        raise CollectionError("ftc_press_coverage_unverified")
+    next_index = parse_qs(urlsplit(next_page[0]).query).get("pageIndex")
+    if next_index not in (["1"], ["2"]):
         raise CollectionError("ftc_press_coverage_unverified")
     candidates = []
+    dates = []
     for row in rows:
         cells = row.xpath("./td")
         links = row.xpath(".//a[contains(@href,'selectBbsNttView.do')][contains(@href,'nttSn=')]")
         if len(cells) != 6 or len(links) != 1:
             raise CollectionError("ftc_press_row_changed")
-        link = urljoin(FTC_PRESS, links[0].get("href"))
+        link = urljoin(url, links[0].get("href"))
         params = parse_qs(urlsplit(validate_url(link, FTC_HOST)).query)
         article = params.get("nttSn", [])
         if len(article) != 1 or not article[0].isdigit() or params.get("bordCd") != ["3"]:
             raise CollectionError("ftc_press_link_changed")
         posted, title = date.fromisoformat(words(cells[4])), words(links[0])
+        dates.append(posted)
         if posted <= today and cp_press_title(title):
             public_url = "https://www.ftc.go.kr/www/selectBbsNttView.do?" + urlencode(
                 dict(key=12, bordCd=3, searchCtgry="01,02", nttSn=article[0]))
             candidates.append({"id": article[0], "publishedOn": posted.isoformat(),
                                "title": title, "url": public_url})
-    return {"url": FTC_PRESS, "listCount": len(rows), "candidates": candidates}
+    if dates != sorted(dates,reverse=True) or next_index == ["2"] and dates[-1] >= START:
+        raise CollectionError("ftc_press_reporting_period_unverified")
+    return {"term":term,"url":url,"listCount":len(rows),"candidates":candidates}
+
+
+def ftc_candidates(today):
+    queries = [ftc_press_candidates(today,term) for term in FTC_CP_TERMS]
+    by_article = {}
+    for query in queries:
+        for row in query.pop("candidates"):
+            prior = by_article.setdefault(row["id"],row)
+            if prior != row:
+                raise CollectionError("ftc_press_candidate_mismatch")
+    candidates = sorted(by_article.values(),key=lambda row: (row["publishedOn"],int(row["id"])),reverse=True)
+    return {"url":queries[0]["url"],"listCount":sum(query["listCount"] for query in queries),"queries":queries,"candidates":candidates}
 
 
 def kofair_candidates(today):

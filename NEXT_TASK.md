@@ -22,6 +22,7 @@
 12. [세 회사 인수](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-review-handoff)에서 종근당 15:41·17:26·17:46 접수를 각각 연다. **담당자 확인 기록**에 저장한 메모는 같은 접수와 조회일에 다시 표시된다. 기본 검토표와 메모 포함 검토표는 선택에 따라 내려받는다. `node --test tests/revision-review.test.mjs`로 현재 범위, 다른 날짜·접수의 기록 분리를 확인한다.
 13. [공시 질문](http://127.0.0.1:4174/Key-Disclosure-Points/#chat)에서 `2026-11-16 기준 KIND 20261116002430 종근당홀딩스 2026년 3분기 연결 비지배지분, 연결 자본총계, 별도 자본총계를 확인해줘.`를 입력한다. 각 링크를 눌러 실제 원문의 금액 행을 확인한다. 최신 인덱스는 `./scripts/resume-dev.ps1 -Action RestorePublicReview`로 복원한다.
 14. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/statement-scope-frozen.json 4174`로 주석의 달력 날짜, 연결·별도 비지배지분, 경보제약의 반기·3분기 원문 동시 선택을 검증한다. `node .local/interview-2026-12-15/retrieval-ablation-55.mjs`로 55문항 순위를 대조한다.
+15. 종근당 CP는 `python scripts/scan_ckd_cp_followup.py`로 조회한 뒤 [후속 후보와 조회 상태](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-ckd-cp-review)를 연다. 공정위 ‘평가증’·‘자율준수’와 회사·기관 원문을 대조해 회사명, 평가연도와 등급, 실제 유효기간을 확인한 경우만 문구를 갱신한다.
 
 ## 남은 확인
 
