@@ -2,6 +2,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {mkdir, open, realpath, rename, rm, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {gzipSync, gunzipSync} from 'node:zlib';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite-pgvector';
 import {encode, model, openEmbedder, revision} from './local-retrieval.mjs';
@@ -34,7 +35,7 @@ export async function localCorpusPath(input) {
   return filename;
 }
 
-export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexBytes = indexLimit) {
+export function localPublicIndex(name, validateCorpus, corpusErrors, {maxIndexBytes = indexLimit, compressVectors = false} = {}) {
   const path = resolve(localRoot, name + '-search', 'index.json');
   const invalid = 'invalid_' + name + '_index';
 
@@ -52,18 +53,29 @@ export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexByt
 
   function validate(value) {
     if (!value || typeof value !== 'object' || value.model !== model || value.revision !== revision ||
-        value.dimensions !== dimensions || !isDigest(value.fingerprint) || !isDigest(value.vectorDigest) ||
-        !Array.isArray(value.vectors)) throw new Error(invalid);
+        value.dimensions !== dimensions || !isDigest(value.fingerprint) || !isDigest(value.vectorDigest)) throw new Error(invalid);
     const corpus = validateCorpus(value.corpus);
-    if (hash(corpus) !== value.fingerprint || value.vectors.length !== corpus.chunks.length ||
-        hash(value.vectors) !== value.vectorDigest || !value.vectors.every(validVector)) throw new Error(invalid);
-    return value;
+    let vectors = value.vectors;
+    if (value.vectorArchive !== undefined) {
+      const {encoding,data} = value.vectorArchive ?? {};
+      if (vectors !== undefined || encoding !== 'gzip+base64' || typeof data !== 'string') throw new Error(invalid);
+      try {
+        // Every float is stored as its existing JSON token. Bound decoded size before parsing.
+        const outputLimit = Math.min(maxIndexBytes * 2, corpus.chunks.length * (dimensions * 32 + 32) + 2);
+        vectors = JSON.parse(gunzipSync(Buffer.from(data,'base64'), {maxOutputLength:outputLimit}).toString('utf8'));
+      } catch {
+        throw new Error(invalid);
+      }
+    }
+    if (hash(corpus) !== value.fingerprint || !Array.isArray(vectors) || vectors.length !== corpus.chunks.length ||
+        hash(vectors) !== value.vectorDigest || !vectors.every(validVector)) throw new Error(invalid);
+    return {...value,vectors};
   }
 
   async function inspect(filename = path, {includeVectors = false} = {}) {
     const {data,size} = await readBounded(filename,true);
-    const {corpus,dimensions} = validate(data);
-    return {corpus,dimensions,size,...(includeVectors ? {vectors:data.vectors} : {})};
+    const {corpus,dimensions,vectors} = validate(data);
+    return {corpus,dimensions,size,...(includeVectors ? {vectors} : {})};
   }
 
   async function replace(corpusFilename, destination) {
@@ -76,7 +88,8 @@ export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexByt
       if (error.code !== 'ENOENT' && !(error instanceof SyntaxError) &&
           ![invalid, ...corpusErrors].includes(error.message)) throw error;
     }
-    if (current?.fingerprint === fingerprint) return {fingerprint, chunkCount: corpus.chunks.length, reused: true};
+    if (current?.fingerprint === fingerprint && (!compressVectors || current.vectorArchive))
+      return {fingerprint, chunkCount: corpus.chunks.length, reused: true};
     if (current && corpus.checkedThrough < current.corpus.checkedThrough) throw new Error('outdated_public_' + name + '_corpus');
     const cached = new Map(current?.corpus.chunks.map((chunk, i) => [retrievalText(chunk), current.vectors[i]]) ?? []);
     const missing = [...new Set(corpus.chunks.map(retrievalText))].filter(value => !cached.has(value));
@@ -93,7 +106,10 @@ export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexByt
       }
     }
     const vectors = corpus.chunks.map(chunk => cached.get(retrievalText(chunk)));
-    const result = validate({model, revision, dimensions, fingerprint, corpus, vectors, vectorDigest: hash(vectors)});
+    const vectorStorage = compressVectors ? {vectorArchive:{encoding:'gzip+base64',
+      data:gzipSync(JSON.stringify(vectors)).toString('base64')}} : {vectors};
+    const result = {model, revision, dimensions, fingerprint, corpus, ...vectorStorage, vectorDigest: hash(vectors)};
+    validate(result);
     const serialized = JSON.stringify(result) + '\n';
     if (Buffer.byteLength(serialized) > maxIndexBytes) throw new Error(name + '_index_too_large');
     const temporary = resolve(dirname(destination), '.index-' + randomUUID() + '.json');

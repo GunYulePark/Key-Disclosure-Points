@@ -79,7 +79,7 @@ export function validateStatutoryCorpus(corpus) {
   return corpus;
 }
 
-const store = localPublicIndex("statutory-rule",validateStatutoryCorpus,[invalid],24 * 1024 * 1024);
+const store = localPublicIndex("statutory-rule",validateStatutoryCorpus,[invalid],{maxIndexBytes:24 * 1024 * 1024,compressVectors:true});
 export const statutoryRuleIndexFile = store.path;
 export const writeStatutoryRuleIndex = store.write;
 export const inspectStatutoryRuleIndex = store.inspect;
