@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {bioRuleQuery,formRuleQuery,governanceRuleQuery} from "../src/form-rule-query.mjs";
+import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "../src/form-rule-query.mjs";
 import {statutoryRuleQuery} from "../src/statutory-rule-query.mjs";
 
 test("distinguishes the date of a lookup from the effective date of a requested FSS edition", () => {
@@ -48,4 +48,12 @@ test("the statutory search resolves asset and meeting topics inside an explicitl
   assert.deepEqual(statutoryRuleQuery("상법 시행령 전자주총 사전신청과 본인확인").requested.map(row=>row.article),["42의7","42의8"]);
   assert.deepEqual(statutoryRuleQuery("상법 시행령 제33조 독립이사와 감사위원회 설치").requested.map(row=>row.article),["33"]);
   assert.equal(statutoryRuleQuery("상법 자기거래 실제 거래와 공시 초안"),undefined);
+});
+
+test("FSS pharmaceutical periodic-report guidance and KRX event guidance keep their own search topics", () => {
+  const query = fssBioBestPracticeQuery("2026-08-28 기준 금감원 제약·바이오 모범사례 파이프라인 총괄표 3년 범위");
+  assert.equal(query.cutoff.date,"2026-08-28");
+  assert.deepEqual(query.codes,["history"]);
+  assert.deepEqual(fssBioBestPracticeQuery("제약바이오 모범사례 연결 재무제표 연구개발비와 정부 보조금").codes,["expense"]);
+  assert.equal(fssBioBestPracticeQuery("KRX 제약바이오 포괄공시 모범사례 마일스톤"),undefined);
 });

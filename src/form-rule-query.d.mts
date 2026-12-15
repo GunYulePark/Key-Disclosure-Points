@@ -15,3 +15,8 @@ export function bioRuleQuery(question: string): {
 } | undefined;
 
 export function governanceRuleQuery(question: string): ReturnType<typeof bioRuleQuery>;
+
+export function fssBioBestPracticeQuery(question: string): {
+  cutoff: ReturnType<typeof disclosureCutoff>;
+  codes:string[];
+} | undefined;

@@ -9,10 +9,11 @@ type RuleEdition = {
 type RulePassage = {
   id: string; rank: number; selected: boolean; title: string; text: string; article?: string; draftChecklist?: string;
   page?: number; documentId: string; url: string; paragraph?: number; locationLevel?: "article" | "paragraph";
-  kind?: "pdf-table";
+  kind?: "pdf-table" | "source-table";
   tableUnit?: string;
   tableLabel?: string;
   tableHeaders?: (string | null)[][];
+  previewUrl?: string;
   retrievalContext?:string;
   pdf?: {pageCount: number; width: number; height: number; boxes: number[][]};
 };
@@ -38,14 +39,25 @@ const pdf = /^https:\/\/www\.fss\.or\.kr\/fss\/cmmn\/file\/fileDown\.do\?atchFil
 const notice = /^https:\/\/dart\.fss\.or\.kr\/info\/selectGuide\.do\?seqno=\d+$/u;
 const kindPdf = /^https:\/\/kind\.krx\.co\.kr\/external\/dst\/reference\/\d+\/[^?#]+\.pdf#page=[1-9]\d*$/u;
 const kindNotice = /^https:\/\/kind\.krx\.co\.kr\/disclosureinfo\/searchmaterials\.do\?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=\d+$/u;
+const fssBioNotice = "https://dart.fss.or.kr/info/selectGuide1.do?seqno=449";
+const fssHwp = /^https:\/\/www\.fss\.or\.kr\/fss\/cmmn\/file\/fileDown\.do\?atchFileId=[a-f0-9]{32}&fileSn=1$/u;
+const fssHwpPreview = /^api\/fss-bio-proof\/[a-f0-9]{24}$/u;
 const lawSource = /^https:\/\/www\.law\.go\.kr\/LSW\/(?:admRulLsInfoR|lsInfoR|lsRvsDocInfoR)\.do\?/u;
 const fscNotice = /^https:\/\/www\.fsc\.go\.kr\/po040200\/\d+$/u;
 const krxPortal = "https://rule.krx.co.kr/out/index.do";
 const krxArticle = /^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?(?:#line-\d+)?$/u;
 const krxOriginal = /^api\/krx-rule-original\/(?:rule|bylaw)$/u;
-type RuleKind = "form-rule" | "bio-rule" | "governance-rule" | "statutory-rule" | "krx-rule";
+type RuleKind = "form-rule" | "bio-rule" | "fss-bio-rule" | "governance-rule" | "statutory-rule" | "krx-rule";
 
 function RuleExcerpt({passage,kind,open,onToggle}: {passage:RulePassage;kind:RuleKind;open:boolean;onToggle:()=>void}) {
+  if (kind === "fss-bio-rule") return <details className="chat-library-more">
+    <summary>{passage.title} · HWP {passage.page}쪽</summary>
+    {passage.tableUnit && <p>원문 표 단위 · {passage.tableUnit}</p>}
+    {passage.tableHeaders?.map((row,index)=><p key={index}>{row.filter(Boolean).join(" · ")}</p>)}
+    {!passage.tableHeaders && <blockquote className="chat-rule-excerpt">{passage.text}</blockquote>}
+    {passage.previewUrl && fssHwpPreview.test(passage.previewUrl) &&
+      <a href={passage.previewUrl} target="_blank" rel="noopener noreferrer">HWP {passage.page}쪽 강조 보기 ↗</a>}
+  </details>;
   if (kind === "statutory-rule") return <div className="chat-rule-topic">
     <strong>{passage.paragraph ? "제" + passage.paragraph + "항" : passage.title}</strong>
     <blockquote className="chat-rule-excerpt">{passage.text}</blockquote>
@@ -121,6 +133,7 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
     return () => controller.abort();
   },[question,kind]);
   const bio = kind === "bio-rule";
+  const fssBio = kind === "fss-bio-rule";
   const governance = kind === "governance-rule";
   const law = kind === "statutory-rule";
   const exchange = kind === "krx-rule";
@@ -129,24 +142,26 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
     <p className="chat-question" aria-label="입력한 질문">{question}</p>
     <article className="chat-answer" aria-labelledby="chat-library-title">
       <div className="chat-decision chat-rule-answer" data-level="review">
-        <h2 id="chat-library-title">{exchange ? "KRX 공시규정·시행세칙" : law ? "법령·고시 원문" : bio ? "KRX 제약·바이오 포괄공시 가이드라인" : governance ? "KRX 기업지배구조보고서 가이드라인" : "금감원 기업공시서식 작성기준"}</h2>
+        <h2 id="chat-library-title">{exchange ? "KRX 공시규정·시행세칙" : law ? "법령·고시 원문" : bio ? "KRX 제약·바이오 포괄공시 가이드라인" : fssBio ? "금감원 제약·바이오 정기보고서 공시 모범사례" : governance ? "KRX 기업지배구조보고서 가이드라인" : "금감원 기업공시서식 작성기준"}</h2>
         {failed ? <p>미확인 · 규정 검색을 완료하지 못했습니다. {!law && !exchange &&
-          <a href={bio ? "#rules-bio-krx" : governance ? "#rules-governance" : "#rules-form-revisions"}>확인된 판본 열기</a>}</p>
+          <a href={bio ? "#rules-bio-krx" : fssBio ? "#rules-bio" : governance ? "#rules-governance" : "#rules-form-revisions"}>확인된 판본 열기</a>}</p>
           : !result ? <p role="status">조회일에 적용되는 자료와 원문 위치를 검색하고 있습니다.</p> : <>
             <p>조회 기준일 {result.asOf} · 공식 자료 확인일 {result.checkedThrough}</p>
             {result.state !== "evidence" && result.state !== "headings_only" ?
               <p>미확인 · {statuses[result.state] ?? "적용 조항을 확인하지 못했습니다."}</p> : <>
               {result.refresh === "previous" && <p>검색 갱신이 지연되어 마지막 정상 인덱스를 조회했습니다.</p>}
-              {result.editions.map(edition => <section key={edition.id} aria-label={edition.effectiveOn ? edition.effectiveOn + " 시행본" : "KIND 게시본"}>
-                <h3>{edition.title && edition.title+" · "}{edition.effectiveOn ? edition.effectiveOn + (edition.future ? " 시행 예정" : " 시행본") : "KIND " + edition.publishedOn + " 게시본"}</h3>
+              {result.editions.map(edition => <section key={edition.id} aria-label={edition.effectiveOn ? edition.effectiveOn + " 시행본" : (fssBio ? "금감원" : "KIND") + " 게시본"}>
+                <h3>{edition.title && edition.title+" · "}{edition.effectiveOn ? edition.effectiveOn + (edition.future ? " 시행 예정" : " 시행본") : (fssBio ? "" : "KIND ") + edition.publishedOn + " 게시본"}</h3>
                 <p>{edition.effectiveOn ? (law ? "공포·고시일 " : "기관 게시일 ") + edition.publishedOn : "별도 시행일 미확인"}
                   {edition.number && " · 제" + edition.number + "호"}
-                  {(exchange ? edition.noticeUrl===krxPortal : law ? lawSource.test(edition.noticeUrl) || fscNotice.test(edition.noticeUrl) : (bio || governance ? kindNotice : notice).test(edition.noticeUrl)) &&
+                  {(exchange ? edition.noticeUrl===krxPortal : law ? lawSource.test(edition.noticeUrl) || fscNotice.test(edition.noticeUrl) : fssBio ? edition.noticeUrl===fssBioNotice : (bio || governance ? kindNotice : notice).test(edition.noticeUrl)) &&
                     <> · <a href={edition.noticeUrl} target="_blank" rel="noopener noreferrer">{exchange ? "KRX 법무포털" : law ? "공식 판본" : bio || governance ? "KRX 공지" : "금감원 공지"} 열기 ↗</a></>}
                   {exchange && edition.originalUrl && krxOriginal.test(edition.originalUrl) &&
                     <> · <a href={edition.originalUrl}>검증한 공식 HWP 내려받기</a></>}
                   {governance && edition.revisionUrl && kindPdf.test(edition.revisionUrl+"#page=1") &&
-                    <> · <a href={edition.revisionUrl} target="_blank" rel="noopener noreferrer">개정 내용 PDF ↗</a></>}</p>
+                    <> · <a href={edition.revisionUrl} target="_blank" rel="noopener noreferrer">개정 내용 PDF ↗</a></>}
+                  {fssBio && edition.originalUrl && fssHwp.test(edition.originalUrl) &&
+                    <> · <a href={edition.originalUrl} target="_blank" rel="noopener noreferrer">금감원 공식 HWP 내려받기 ↗</a></>}</p>
                 {governance && <p>시행일 이후 제출하는 유가증권시장 기업지배구조보고서에 적용합니다.</p>}
                 {edition.articles.map(({code,page,endPage,change,url,title,state}) => <div key={code}>
                   <p><strong>{state === "heading" ? "제"+code+"조 · "+title : title ?? "제"+code+"조"}</strong>{page !== undefined && " · PDF " + (page === endPage ? page : page + "–" + endPage) + "쪽"}
@@ -167,7 +182,7 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
               {result.passages.length > 0 && <details className="chat-library-more treasury-workflow-trace">
                 <summary>검색 후보 · {result.passages.length}개</summary>
                 <ol>{result.passages.map(passage => <li key={passage.id}>
-                  {passage.title}{passage.page !== undefined && " · PDF " + passage.page + "쪽"} · {passage.selected ? "선택" : "후보"}
+                  {passage.title}{passage.page !== undefined && (fssBio ? " · HWP " : " · PDF ") + passage.page + "쪽"} · {passage.selected ? "선택" : "후보"}
                 </li>)}</ol>
               </details>}
             </>}

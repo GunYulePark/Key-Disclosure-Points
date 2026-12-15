@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 
 type Edition = {id:string;number?:string;publishedOn:string;effectiveOn:string|null;noticeUrl:string};
-type Proof = {id:string;sha256:string;title:string;text:string;page?:number;article?:string;paragraph?:number;xpath?:string;url:string};
+type Proof = {id:string;sha256:string;title:string;text:string;page?:number;article?:string;paragraph?:number;xpath?:string;url:string;format?:string};
 type RuleRow = {
   id:string;title:string;unit:string;sourceThrough:string|null;indexThrough:string|null;editionCount:number;
   topicCount:number;chunkCount:number;pendingCount:number;headingCount?:number;activeArticleCount?:number;
@@ -21,6 +21,7 @@ const stateLabels:Record<string,string> = {
 function EvidenceLink({href,children}: {href:string;children:React.ReactNode}) {
   if (/^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?#line-\d+$/u.test(href))
     return <a href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
+  if (/^api\/fss-bio-proof\/[a-f0-9]{24}$/u.test(href)) return <a href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
   try {
     const {origin} = new URL(href);
     if (["https://dart.fss.or.kr","https://www.fss.or.kr","https://kind.krx.co.kr","https://www.law.go.kr","https://www.fsc.go.kr",
@@ -52,7 +53,7 @@ function SupplementarySources({references}: {references:RuleReference[]}) {
 function StoredProof({value,bio}: {value:Proof;bio:boolean}) {
   return <details className="chat-library-more">
     <summary>저장 예시</summary>
-    <p>{value.title}{value.page && ` · PDF ${value.page}쪽`}{value.paragraph && ` · 제${value.paragraph}항`}</p>
+    <p>{value.title}{value.page && ` · ${value.format ?? "PDF"} ${value.page}쪽`}{value.paragraph && ` · 제${value.paragraph}항`}</p>
     <p>{bio ? "검증 요약" : "원문 발췌"} · {value.text}</p>
     <p><code>{value.id}</code> · SHA-256 <code>{value.sha256.slice(0,12)}…</code></p>
     {value.xpath && <p><code>{value.xpath}</code></p>}

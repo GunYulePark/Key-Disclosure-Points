@@ -41,7 +41,10 @@ def biotech_reference(cache, through):
     if sha256(raw).hexdigest() != original["sha256"]:
         raise ValueError("fss_biotech_guide_attachment_changed")
     extracted = re.sub(r"\s+", "", hwp_text(raw))
-    if any(re.sub(r"\s+", "", anchor["text"]) not in extracted for anchor in original["anchors"]):
+    scope = json.loads((ROOT / "research/fss-bio-hwp-search-sources.json").read_text(encoding="utf-8"))
+    anchors = [anchor["text"] for anchor in original["anchors"]]
+    anchors.extend(phrase for row in scope["regions"] for phrase in row["anchors"])
+    if any(re.sub(r"\s+", "", anchor) not in extracted for anchor in anchors):
         raise ValueError("fss_biotech_guide_text_unverified")
     (cache / "fss-caution-list.html").write_bytes(listing)
     (cache / "fss-bio-449.hwp").write_bytes(raw)

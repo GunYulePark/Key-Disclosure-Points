@@ -163,6 +163,18 @@ $ruleStages = [ordered]@{
         if ($Through) { $arguments += @('--through',$Through) }
         Invoke-DevCommand $python $arguments
     }
+    'FSS biotech HWP' = {
+        $hwpPackage = 'scripts/hwp-review/node_modules/@rhwp/core/package.json'
+        $hwpManifest = Get-Content 'scripts/hwp-review/package.json' -Raw | ConvertFrom-Json
+        $hwpVersion = if (Test-Path -LiteralPath $hwpPackage -PathType Leaf) {
+            (Get-Content -LiteralPath $hwpPackage -Raw | ConvertFrom-Json).version
+        }
+        if ($hwpVersion -cne $hwpManifest.dependencies.'@rhwp/core') {
+            Invoke-DevCommand npm.cmd @('ci','--prefix','scripts/hwp-review','--ignore-scripts')
+        }
+        Invoke-DevCommand node @('scripts/hwp-review/prepare-fss-bio.mjs')
+        Invoke-DevCommand node @('scripts/merger-rag/fss-bio-rule-index.mjs','.local/fss-bio-rule-search/corpus.json')
+    }
 }
 
 function Restore-PublicReview {

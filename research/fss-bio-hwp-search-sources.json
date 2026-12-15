@@ -1,0 +1,21 @@
+{
+  "id": "449",
+  "publishedOn": "2026-08-28",
+  "title": "금감원 제약·바이오 정기보고서 공시 모범사례",
+  "noticeUrl": "https://dart.fss.or.kr/info/selectGuide1.do?seqno=449",
+  "originalUrl": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1493bde6c6934d50a24fa04f6cba7b0e&fileSn=1",
+  "sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
+  "pageCount": 17,
+  "regions": [
+    {"id":"use","topic":"use","page":1,"box":[66,170,727,266],"title":"모범사례 활용 범위","anchors":["기업의 합리적 판단에 따라","추가로 기재하여야 할 사항"],"textSha256":"72cb26c8006647a5d382208fdf2d3432d50b5c060b684861c48f2974d77d39af"},
+    {"id":"license-risk","topic":"license","page":1,"box":[179,504,725,588],"title":"계약금과 조건부 기술이전 대가","anchors":["허가·판매 마일스톤 및 로열티","일정 조건 충족시에만 수취 가능한 금액"],"textSha256":"d9540402e7fe3d5e66476605fbe7988e826e22ee499e642b0b36f0a5709588bf"},
+    {"id":"license-refunds","topic":"refund","page":6,"box":[68,545,727,642],"title":"수취금액과 반환의무 표시","anchors":["반환의무 없는 금액","반환의무 발생가능 금액"],"textSha256":"e41613c9dd75f4249b4af42f35e664f7da9e1e5c8ff86ee956e834fcbba19841"},
+    {"id":"history-window","topic":"history","page":13,"box":[67,198,727,250],"title":"이력관리 총괄표의 3년 범위","anchors":["작성기준일로부터 3년 내 개발이력이 있는 파이프라인"],"textSha256":"62aace6767da723bee0b3f3d25335227c79d75d16864c6ca36033fcf800b628a"},
+    {"id":"history-table","topic":"history","page":13,"box":[67,270,727,647],"title":"연구개발 이력관리 총괄표","anchors":["연구개발 이력관리 총괄표","품목","적응증","현재 상태","개발 단계"],"headers":[["파이프라인 ID","품목","적응증","최초 공시시점","현재 상태1)","개발 단계2)"]],"headerBand":[310,350],"columnEdges":[67,171,286,400,506,616,727],"textSha256":"49b4ce78432bfeaacc2013bf17a7afa2ec39601c7d507e86f18da7650b2bc724"},
+    {"id":"pipeline-identifiers","topic":"identity","page":13,"box":[67,756,727,888],"title":"파이프라인 ID의 부여와 예외","anchors":["파이프라인 ID 관리 방법","재사용이 금지된다","전혀 다른","별도 파이프라인 ID"],"textSha256":"6d1c6bda6a86b02fbd80620937a2a5ce181b84a41fe1c1ace1c540b5cfa1c65c"},
+    {"id":"delay-disclosure","topic":"delay","page":14,"box":[68,907,725,951],"title":"기존 향후계획 대비 1년 지연","anchors":["1년 이상 지연된 경우","원인을 함께 기재"],"textSha256":"a15ce3211e626d69ffb459aed5b73010dadd641bf1c7e8721950db799cadc1b9"},
+    {"id":"actual-market","topic":"market","page":15,"box":[67,140,727,208],"title":"실제 목표시장과 회사의 사업 역량","anchors":["실제 목표시장","실제 공략하려는 시장"],"textSha256":"472510668f3f52d7a1a8ab90ba2e4ef2d8ba9ed383ea7f82b4ce4af6ad7f2431"},
+    {"id":"rd-cost-addition","topic":"expense","page":11,"box":[67,358,727,873],"title":"연구개발비용 현황과 사업연도별 단위","anchors":["단위: 천원, %","연구개발비 / 매출액 비율","연구개발비용 합계"],"headers":[["구분","제00기","제00기","제00기","비고"]],"headerBand":[399,422],"columnEdges":[67,299,414,514,615,727],"unit":"천원, %","textSha256":"210d0a3ee6b2b5fdd0c073064b7afae78500881f6cee69df0c1cb1533e54414b"},
+    {"id":"rd-cost-deduction","topic":"expense","page":12,"box":[67,540,727,1012],"title":"정부보조금 차감 방식의 연구개발비 표","anchors":["정부보조금을 연구개발비용 지출총액 합계에서 차감","단위: 천원, %","보조금 차감 후 금액"],"headers":[["구분","제00기","제00기","제00기","비고"]],"headerBand":[624,648],"columnEdges":[67,299,414,514,615,727],"unit":"천원, %","textSha256":"938f7f1850316ff6e1dd3aa45c28eb0ab61b94451c7aa39a058a4877cfcf74db"}
+  ]
+}

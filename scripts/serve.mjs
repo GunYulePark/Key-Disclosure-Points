@@ -47,6 +47,12 @@ const localSearchFactories={
   ]);
   return localSearchHandler(port,{name:'governance-rule',indexFile:governanceRuleIndexFile,loadSearch:loadGovernanceRuleSearch});
  },
+ 'fss-bio-rule':async()=>{
+  const [{localSearchHandler},{loadFssBioRuleSearch,fssBioRuleIndexFile}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/fss-bio-rule-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'fss-bio-rule',indexFile:fssBioRuleIndexFile,loadSearch:loadFssBioRuleSearch});
+ },
  'statutory-rule':async()=>{
   const [{localSearchHandler},{loadStatutoryRuleSearch,statutoryRuleIndexFile}]=await Promise.all([
    import('./merger-rag/local-search-http.mjs'),import('./merger-rag/statutory-rule-index.mjs'),
@@ -84,6 +90,18 @@ http.createServer(async(req,res)=>{
    res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
    res.end(body);
   }catch{res.writeHead(503);res.end();}
+  return;
+ }
+ const hwpProof=devPreview&&/^api\/fss-bio-proof\/([a-f0-9]{24})$/.exec(pathname.slice(base.length));
+ if(hwpProof&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
+  try{
+   const {fssBioProof}=await import('./merger-rag/fss-bio-rule-index.mjs');
+   const svg=await fssBioProof(hwpProof[1]);
+   if(!svg)throw new Error('fss_bio_proof_unavailable');
+   res.writeHead(200,{'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+    'Content-Security-Policy':"default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; sandbox"});
+   res.end(svg);
+  }catch{res.writeHead(404);res.end();}
   return;
  }
  const krxProof=devPreview&&/^api\/krx-rule-(original|text)\/(rule|bylaw)(?:\/([\d%a-f]+))?$/iu.exec(pathname.slice(base.length));
@@ -126,7 +144,7 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|governance-rule|statutory-rule|krx-rule|revision|event)-search$/.exec(pathname.slice(base.length));
+ const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|fss-bio-rule|governance-rule|statutory-rule|krx-rule|revision|event)-search$/.exec(pathname.slice(base.length));
  if(search){
   const name=search[1];
   if(!localSearchHandlers.has(name)){

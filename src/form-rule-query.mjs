@@ -85,3 +85,24 @@ export function governanceRuleQuery(question) {
   if (!inferred.length && /가이드라인\s*(?:원문|판본)?\s*[?!.]*$/u.test(cutoff.text)) inferred.push("period");
   return {cutoff,codes:[...new Set(requested.length ? requested : inferred)],otherMarket:/코스닥|코넥스/u.test(cutoff.text)};
 }
+
+const bestPracticeTopics = [
+  ["use",/참고\s*(?:용|자료)|의무|조정|(?:작성|기재)\s*범위|시행\s*일/u],
+  ["license",/기술\s*이전|라이[선센]스\s*아웃|조건부|투자\s*유의/u],
+  ["refund",/반환\s*의무|수취\s*금액/u],
+  ["history",/이력\s*관리|총괄\s*표|3\s*(?:개\s*사업\s*연도|년)/u],
+  ["identity",/파이프라인\s*(?:ID|식별)|적응증\s*확장|(?:삭제|변경|재사용)\s*(?:가능|금지)/iu],
+  ["delay",/지연|기존\s*계획\s*대비/u],
+  ["market",/목표\s*시장|전체\s*시장|시장\s*규모|경쟁\s*제품/u],
+  ["expense",/연구\s*개발비|정부\s*보조금|비용.{0,10}단위/u],
+];
+
+export function fssBioBestPracticeQuery(question) {
+  const text = question.normalize("NFKC").trim();
+  if (!/제약(?:\s*[·ㆍ/]\s*)?\s*바이오/u.test(text) || !/모범\s*사례/u.test(text) ||
+      /포괄\s*공시|초안|실제\s*거래|(?<!\d)\d{14}(?!\d)/u.test(text)) return;
+  const cutoff = disclosureCutoff(text);
+  const codes = bestPracticeTopics.filter(([,pattern])=>pattern.test(cutoff.text)).map(([code])=>code);
+  if (!codes.length && /모범\s*사례\s*(?:원문|판본)?\s*[?!.]*$/u.test(cutoff.text)) codes.push("use");
+  return {cutoff,codes};
+}

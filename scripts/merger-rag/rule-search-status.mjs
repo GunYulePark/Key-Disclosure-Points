@@ -2,14 +2,22 @@ import {readFile} from "node:fs/promises";
 import {dayInKorea,inspectFormRuleIndex,readFormRuleSourceStatus} from "./form-rule-index.mjs";
 import {inspectBioRuleIndex,readBioRuleSourceStatus} from "./bio-rule-index.mjs";
 import {inspectGovernanceRuleIndex,readGovernanceRuleSourceStatus} from "./governance-rule-index.mjs";
+import {inspectFssBioRuleIndex,readFssBioReference} from "./fss-bio-rule-index.mjs";
 import {inspectStatutoryRuleIndex,readStatutorySourceStatus} from "./statutory-rule-index.mjs";
 import {inspectKrxRuleIndex,readKrxRuleSourceStatus} from "./krx-rule-index.mjs";
 import statutory from "../../research/statutory-search-sources.json" with {type:"json"};
 import krx from "../../research/krx-disclosure-rule-sources.json" with {type:"json"};
 import electronic from "../../src/electronic-agm-guide.json" with {type:"json"};
+import fssBio from "../../research/fss-bio-hwp-search-sources.json" with {type:"json"};
 
 const day = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : null;
 const referenceStatus = new URL("../../.local/rule-reference-coverage/status.json",import.meta.url);
+const fssBioSource = async () => {
+  const status = await readFssBioReference().catch(()=>undefined);
+  const row = status?.sources?.["fss-bio"];
+  return row && {checkedThrough:status.checkedThrough,state:row.state === "source_failed" ? "unavailable" : row.state,
+    pending:row.state === "pending" ? [row] : []};
+};
 const ruleIndexes = [
   {inspect:inspectFormRuleIndex, source:readFormRuleSourceStatus, families:[{
     id:"form",title:"금감원 기업공시서식 작성기준",unit:"조항",topic:row=>row.article,
@@ -22,6 +30,13 @@ const ruleIndexes = [
   {inspect:inspectGovernanceRuleIndex,source:readGovernanceRuleSourceStatus,families:[{
     id:"governance",title:"KRX 기업지배구조보고서 가이드라인",unit:"주제",topic:row=>row.topic,
     example:row=>row.topic === "1-5" && !row.kind,url:row=>row.sourceUrl+"#page="+row.page,
+  }]},
+  {inspect:async()=>{
+    const index = await inspectFssBioRuleIndex();
+    return {...index,corpus:{...index.corpus,edition:{...fssBio,effectiveOn:null}}};
+  },source:fssBioSource,families:[{
+    id:"fss-bio",title:fssBio.title,unit:"주제",topic:row=>row.topic,format:"HWP",
+    example:row=>row.region === "history-window",url:row=>"api/fss-bio-proof/"+row.id,
   }]},
   {inspect:inspectStatutoryRuleIndex,source:readStatutorySourceStatus,families:statutory.families.map(family=>({
     id:family.id,title:family.title,unit:"조항",topic:row=>row.article,url:row=>row.url,
@@ -61,7 +76,7 @@ function describeFamily(family,index,current,today) {
   const example = active && chunks.find(row=>(row.documentId ?? corpus.edition?.id)===active.id && family.example(row));
   const proof = example && {id:example.id,sha256:example.sha256 ?? active.sha256,title:example.title,
     text:example.text.length > 200 ? example.text.slice(0,200).trimEnd()+"…" : example.text,
-    page:example.page,article:example.article,paragraph:example.paragraph,xpath:example.xpath,
+    page:example.page,article:example.article,paragraph:example.paragraph,xpath:example.xpath,format:family.format,
     url:family.url(example,active)};
   return {id:family.id,title:family.title,unit:family.unit,sourceThrough,indexThrough,editionCount:editions.length,
     topicCount:new Set(chunks.map(family.topic)).size,chunkCount:chunks.length,pendingCount:pendingRows.length,
@@ -103,6 +118,9 @@ export async function ruleSearchStatus() {
     return {bytes:index?.size ?? 0,dimensions:index?.dimensions,
       rows:families.map(family=>describeFamily(family,index,current,today))};
   }))]);
+  const rows = groups.flatMap(group=>group.rows);
+  const indexedReferences = new Set(rows.filter(row=>row.chunkCount).map(row=>row.id));
   return {today,bytes:groups.reduce((sum,group)=>sum+group.bytes,0),
-    dimensions:groups.find(group=>group.dimensions)?.dimensions ?? null,rows:groups.flatMap(group=>group.rows),references};
+    dimensions:groups.find(group=>group.dimensions)?.dimensions ?? null,rows,
+    references:references.filter(row=>!indexedReferences.has(row.id))};
 }
