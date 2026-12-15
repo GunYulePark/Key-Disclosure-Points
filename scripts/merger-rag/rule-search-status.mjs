@@ -58,6 +58,7 @@ function describeFamily(family,index,current,today) {
   return {id:family.id,title:family.title,unit:family.unit,sourceThrough,indexThrough,editionCount:editions.length,
     topicCount:new Set(chunks.map(family.topic)).size,chunkCount:chunks.length,pendingCount:pendingRows.length,
     headingCount:active?.headings ? Object.keys(active.headings).length : undefined,
+    activeArticleCount:active?.headings ? Object.keys(active.articles).length : undefined,
     state:failed ? "source_failed" : pendingRows.length ? "pending" : !indexThrough ? "index_unavailable" :
       sourceThrough !== indexThrough ? "index_outdated" : indexThrough < today ? "last_checked" : "indexed",
     active:describeEdition(active,family.noticeUrl),next:describeEdition(next,family.noticeUrl),proof};

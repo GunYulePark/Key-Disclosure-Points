@@ -18,7 +18,7 @@ MANIFEST = ROOT / "research" / "form-revision-sources.json"
 BUNDLED_REVIEW = ROOT / "src" / "form-revision-audit.json"
 NOTICE_TITLE = re.compile(r"기업공시서식\s*작성기준\s*\(\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*시행\s*\)")
 CLAUSE = re.compile(r"^\s*제(\d+(?:-\d+)+)조\(([^)]*)\)")
-CHAPTER = re.compile(r"^\s*제\s*\d+\s*[장절]\s*")
+CHAPTER = re.compile(r"^\s*(?:제\s*\d+\s*[장절]\s*|부\s*칙\s*$)")
 PAGE_NUMBER = re.compile(r"^\s*-\s*\d+\s*-\s*$")
 DETAIL_FILE = re.compile(r"getFSSFileUrl\('([a-f0-9]{32})'\s*,\s*'(\d+)\s*'\)")
 
@@ -74,14 +74,47 @@ def file_proofs(spec, row, cache, refresh):
     return proofs
 
 
+def pdf_page_geometry(page, count):
+    """Map native line numbers to source rectangles after checking character alignment."""
+    native = page.get_text().splitlines()
+    spans = [
+        ("".join("".join(span["text"].split()) for span in line["spans"]), line["bbox"])
+        for block in page.get_text("dict", flags=0)["blocks"] if block["type"] == 0
+        for line in block["lines"]
+    ]
+    compact = ["".join(line.split()) for line in native]
+    positions = {}
+    if "".join(compact) == "".join(text for text, _ in spans):
+        geometry = []
+        offset = 0
+        for text, box in spans:
+            if text:
+                geometry.append((offset, offset + len(text), [round(value, 3) for value in box]))
+                offset += len(text)
+        offset = 0
+        for index, text in enumerate(compact, 1):
+            end = offset + len(text)
+            if text:
+                positions[index] = [box for start, stop, box in geometry if start < end and stop > offset]
+            offset = end
+    return {"pageCount": count, "width": page.cropbox.width, "height": page.cropbox.height}, positions
+
+
 def document_lines(pdf):
     import pymupdf
 
     lines = []
     with pymupdf.open(stream=pdf, filetype="pdf") as document:
         for index, page in enumerate(document, 1):
-            lines.extend((index, number, line) for number, line in enumerate(page.get_text().splitlines(), 1)
-                         if line.strip() and not PAGE_NUMBER.fullmatch(line))
+            _, positions = pdf_page_geometry(page, len(document))
+            page_lines = [(index, number, line) for number, line in enumerate(page.get_text().splitlines(), 1)
+                          if line.strip() and not PAGE_NUMBER.fullmatch(line)]
+            if any(not positions.get(number) for _, number, _ in page_lines):
+                raise ValueError(f"form_page_geometry_unverified: {index}")
+            # FSS fills the prose and gray writing-guide boxes in separate drawing passes.
+            # Keep the original line numbers for citations while reading each page from the top.
+            ranges = sorted(page_lines, key=lambda row: (round(positions[row[1]][0][1]), row[1]))
+            lines.extend(ranges)
     return lines
 
 
@@ -145,6 +178,7 @@ def build_review(manifest, rows, cache, refresh, cutoff):
             raise ValueError(f"form_notice_mismatch: {spec['notice']}")
         files = file_proofs(spec, row, cache, refresh)
         introduced = spec.get("introduced",{})
+        extras = spec.get("verifiedExtras",{})
         if set(introduced) & earlier_headings:
             raise ValueError(f"form_introduction_found_in_prior_edition: {spec['notice']}")
         reviewed.update(introduced)
@@ -153,9 +187,10 @@ def build_review(manifest, rows, cache, refresh, cutoff):
         if len(headings) != spec["headingCount"]:
             raise ValueError(f"form_body_heading_count_changed: {spec['notice']}")
         earlier_headings.update(headings)
-        sections = clause_proofs(files[4][1], reviewed, lines=lines, introduced=reviewed-set(manifest["sections"]))
-        if any(sections[code]["textSha256"] != proof for code,proof in introduced.items()):
-            raise ValueError(f"form_new_clause_digest_mismatch: {spec['notice']}")
+        sections = clause_proofs(files[4][1], reviewed | set(extras), lines=lines,
+                                 introduced=reviewed-set(manifest["sections"]))
+        if any(sections[code]["textSha256"] != proof for code,proof in {**introduced, **extras}.items()):
+            raise ValueError(f"form_reviewed_clause_digest_mismatch: {spec['notice']}")
         changed = {code for code, proof in sections.items() if previous and code in previous and proof["textSha256"] != previous[code]["textSha256"]}
         if changed != set(spec["changed"]):
             raise ValueError(f"form_clause_diff_requires_review: {spec['notice']} {sorted(changed)}")
@@ -163,7 +198,8 @@ def build_review(manifest, rows, cache, refresh, cutoff):
                          "files": {"summary": files[1][0], "redline": files[3][0], "text": files[4][0]},
                          "headings": headings,
                          "sections": {code: {**proof, "change": "introduced" if code in introduced else
-                                               "changed" if code in changed else "same" if previous else "baseline"}
+                                               "changed" if code in changed else
+                                               "same" if previous and code in previous else "baseline"}
                                       for code, proof in sections.items()}})
         previous = sections
     known = {spec["notice"] for spec in manifest["versions"]}

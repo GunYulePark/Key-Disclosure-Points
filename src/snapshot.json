@@ -1700,11 +1700,11 @@
   "rules": [
     {
       "id": "FORMAT_CURRENT",
-      "title": "기업공시서식 작성기준 2026.11.13 시행",
-      "notice_url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=452",
-      "effective_date": "2026-11-13",
+      "title": "기업공시서식 작성기준 2026.12.09 시행",
+      "notice_url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=453",
+      "effective_date": "2026-12-09",
       "status": "full_file_downloaded_text_extracted_selected_sections_reviewed",
-      "scope_of_latest_amendment": "IPO 사전수요조사 및 코너스톤투자자 증권신고서·증권발행실적보고서",
+      "scope_of_latest_amendment": "합병 등 조직개편의 산정 근거, 외부평가, 이사회 의견서와 이해관계",
       "company_action": "use_the_current_compilation_and_check_the_relevant_form"
     },
     {

@@ -60,7 +60,7 @@ function tabFromHash(hash: string): Tab | undefined {
   return Object.hasOwn(tabs, name) ? name as Tab : undefined;
 }
 const ruleNotes: Record<string,string> = {
-  FORMAT_CURRENT: "금융감독원 게시판의 최신 확인 판본입니다. 이번 개정은 IPO 사전수요조사와 코너스톤투자자 관련 증권신고서·증권발행실적보고서 항목입니다. 정기보고서 작성은 이 편집본 중 해당 조문과 첨부 서식을 확인합니다.",
+  FORMAT_CURRENT: "합병 등 조직개편의 가액과 비율, 외부평가, 이사회 의견서와 이해관계 기재 방식이 개정됐습니다. 실제 적용 판본과 로컬 검색 범위는 위 적재 현황에서 확인합니다.",
   FORMAT_0930: "9월 개정은 공모펀드 간이투자설명서의 핵심위험 안내에 관한 판본입니다. 해당 서식 검토 이력에서 사용합니다.",
   FORMAT_PREVIOUS: "종속회사 등 중복상장 관련 항목입니다. 해당 상장·신고 사건이 있을 때 적용조건을 검토합니다.",
   TREASURY_ATTACHMENT: "종근당 3분기 본문은 자기주식 626,712주·4.54%와 EB 주석을 반영했습니다. 종전 반기 예외 지적과 분기 첨부 조건을 구분하세요. PDF 본문·신구조문·별지서식과 실제 공시를 대조한 회사별 적용사항을 확인합니다.",

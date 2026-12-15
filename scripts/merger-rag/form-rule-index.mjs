@@ -22,7 +22,21 @@ const textTargets = [
   [/미\s*교환|교환\s*청구.{0,12}(?:없|않)/u,/교환청구되지않/u],
   [/코너스톤/u,/코너스톤/u],
   [/공정\s*(?:한\s*)?가액/u,/공정한?가액/u],
+  [/기술\s*(?:이전|도입)/u,/기술(?:이전|도입)/u],
+  [/자기\s*거래/u,/자기거래/u],
+  [/인수\s*자금.{0,8}(?:공개|공시|조달)/u,/인수자금조달방법|조달방법을공시할수없는/u],
 ];
+
+function verifiedTable(chunk, edition) {
+  const spec = sourceSpecs.versions.find(row => row.notice === edition.id);
+  return spec?.tables?.[chunk.article]?.some(table => {
+    const headers = table.headers?.map(row => row.filter(Boolean).join(" | ")).join(" / ");
+    const label = "표 원문 · " + table.marker + (headers ? " · 열 제목 " + headers : "") +
+      (table.unit !== undefined ? " · 단위 " + (table.unit || "원문 입력란") : "");
+    return table.page === chunk.page && chunk.tableUnit === table.unit && chunk.text === label &&
+      JSON.stringify(chunk.tableHeaders) === JSON.stringify(table.headers);
+  });
+}
 
 function validLocation(location,text,page) {
   return location?.kind === "pdf" && location.page === page && Number.isSafeInteger(location.line) && location.line > 0 &&
@@ -74,9 +88,7 @@ export function validateFormRuleCorpus(corpus) {
         typeof chunk.text !== "string" || !chunk.text.trim() || chunk.text.length > 1600 ||
         typeof chunk.title !== "string" || !chunk.title.includes("제" + chunk.article + "조") || chunk.title.length > 100 ||
         !Array.isArray(chunk.locations) || (chunk.kind === "pdf-table" ? chunk.locations.length !== 0 || chunk.pdf.boxes.length!==1 ||
-          !sourceSpecs.versions.find(item=>item.notice===edition.id)?.tables?.[chunk.article]?.some(table=>
-            table.page===chunk.page && chunk.tableUnit===table.unit &&
-            chunk.text==="표 원문 · "+table.marker+(table.unit ? " · 단위 "+table.unit : "")) :
+          !verifiedTable(chunk,edition) :
           chunk.text.split("\n").length !== chunk.locations.length ||
           !chunk.text.split("\n").every((line,index) => validLocation(chunk.locations[index],line,chunk.page))))
       throw new Error(invalid);
@@ -165,8 +177,8 @@ export async function loadFormRuleSearch(filename = formRuleIndexFile) {
     const chosen = new Set([...best,...extra]);
     const ordered = [...chosen,...ranking.map(row => row.id).filter(id => !chosen.has(id))].slice(0,candidateLimit);
     const passages = ordered.map((id,index) => {
-      const {title,text,article,page,documentId,sourceUrl,sha256,sectionDigest,locations,pdf,kind,tableUnit} = byId.get(id);
-      return {id,rank:index+1,selected:chosen.has(id),title,text,article,page,documentId,sha256,sectionDigest,locations,pdf,kind,tableUnit,url:sourceUrl + "#page=" + page};
+      const {title,text,article,page,documentId,sourceUrl,sha256,sectionDigest,locations,pdf,kind,tableUnit,tableHeaders} = byId.get(id);
+      return {id,rank:index+1,selected:chosen.has(id),title,text,article,page,documentId,sha256,sectionDigest,locations,pdf,kind,tableUnit,tableHeaders,url:sourceUrl + "#page=" + page};
     });
     const missing = [];
     const entries = selected.map(edition => {

@@ -4,7 +4,8 @@ type Edition = {id:string;number?:string;publishedOn:string;effectiveOn:string|n
 type Proof = {id:string;sha256:string;title:string;text:string;page?:number;article?:string;paragraph?:number;xpath?:string;url:string};
 type RuleRow = {
   id:string;title:string;unit:string;sourceThrough:string|null;indexThrough:string|null;editionCount:number;
-  topicCount:number;chunkCount:number;pendingCount:number;headingCount?:number;state:string;active?:Edition;next?:Edition;proof?:Proof;
+  topicCount:number;chunkCount:number;pendingCount:number;headingCount?:number;activeArticleCount?:number;
+  state:string;active?:Edition;next?:Edition;proof?:Proof;
 };
 type Inventory = {today:string;bytes:number;dimensions:number|null;rows:RuleRow[]};
 const stateLabels:Record<string,string> = {
@@ -69,7 +70,7 @@ export default function RuleSearchStatus() {
               <td><span className="rule-status-mobile-label" aria-hidden="true">인덱스 확인 범위</span>{row.indexThrough ?? "미확인"}<br/>{stateLabels[row.state] ?? "미확인"}
                 {row.pendingCount>0 && ` ${row.pendingCount}건`}</td>
               <td>{row.editionCount}개 판본 · {row.topicCount}개 {row.unit} · {row.chunkCount.toLocaleString("ko-KR")}개 청크
-                {row.headingCount && <><br/>최신 원문 제목·쪽 {row.headingCount}개</>}
+                {row.headingCount !== undefined && <><br/>최신판 본문 검색 {row.activeArticleCount ?? 0}개 / 조항 제목 {row.headingCount}개</>}
                 {row.proof && <StoredProof value={row.proof} bio={row.id==="bio"}/>}</td>
             </tr>)}</tbody>
           </table>

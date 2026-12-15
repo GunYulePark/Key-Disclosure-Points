@@ -6,15 +6,21 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from check_form_revisions import MANIFEST, clause_lines, document_lines, printed_headings, publish
+from check_form_revisions import MANIFEST, clause_lines, document_lines, pdf_page_geometry, printed_headings, publish
 from check_rag_parsing import local_path
 from disclosure_chunks import Fragment, Group, Part, chunk_id, origin_id, structure_chunks
 
 
 ARTICLES = {
+    "1-1-6": ("정정신고서 작성의 일반원칙", "정정대상 공시서류 최초제출일 정정사유 정정 전후 대비표 자진정정"),
     "2-1-3": ("공모가격 결정", "IPO 사전수요조사 코너스톤 투자자"),
     "3-4-2": ("자기주식", "자사주 취득 처분 소각 보유 미교환 교환사채"),
+    "4-2-10": ("경영상의 주요 계약 등", "기술이전 기술도입 계약상대방 계약금액 비경상 계약 연구 제휴"),
+    "4-2-11": ("연구개발활동", "연구개발비 정부보조금 매출액 비율 신약개발 담당조직 기준연도"),
+    "7-1-1": ("이사회 구성 개요", "독립이사 사외이사 선임 해임 중도퇴임 의장 대표이사 겸직"),
+    "7-1-2": ("이사회 중요 의결사항 등", "이사의 자기거래 경업 겸업 승인 참석 찬반 가결 부결 보류"),
     "7-3-6": ("주주총회 의사록 요약", "주총 회의록 가결 부결 안건 표결"),
+    "8-1-2": ("최대주주 변동현황", "최대주주 지분율 주식양수도 변동원인 인수조건 인수자금 조달방법"),
     "9-2-1": ("이사·감사의 보수 현황 등", "임원 보수 개인별 공시 이사 감사 급여"),
     "12-2-1": ("합병 등의 가액 및 비율", "공정가액 합병비율 산출근거 주식가격 자산가치 수익가치"),
     "12-2-3": ("합병 자산가치", "주당순자산가치 자산부채 순자산 발행주식 기준일 단위"),
@@ -27,33 +33,6 @@ ARTICLES = {
 }
 
 
-def pdf_page_geometry(page, count):
-    """Align native text to PDF drawing boxes only when the full character order matches."""
-    native = page.get_text().splitlines()
-    spans = [
-        ("".join("".join(span["text"].split()) for span in line["spans"]), line["bbox"])
-        for block in page.get_text("dict", flags=0)["blocks"] if block["type"] == 0
-        for line in block["lines"]
-    ]
-    native_compact = ["".join(line.split()) for line in native]
-    positions = {}
-    # Some page extraction modes split a single visible line across several PDF spans.
-    if "".join(native_compact) == "".join(text for text, _ in spans):
-        geometry = []
-        offset = 0
-        for text, box in spans:
-            if text:
-                geometry.append((offset, offset + len(text), [round(value, 3) for value in box]))
-                offset += len(text)
-        offset = 0
-        for index, text in enumerate(native_compact, 1):
-            end = offset + len(text)
-            if text:
-                positions[index] = [box for start, stop, box in geometry if start < end and stop > offset]
-            offset = end
-    return {"pageCount": count, "width": page.cropbox.width, "height": page.cropbox.height}, positions
-
-
 def reviewed_tables(document, specs):
     pages = {page:document[page-1].find_tables(strategy="lines") for page in {spec["page"] for spec in specs}}
     for spec in specs:
@@ -62,11 +41,18 @@ def reviewed_tables(document, specs):
         if spec["table"] >= len(tables):
             raise ValueError(f"form_table_missing: {page} table {spec['table']}")
         table = tables[spec["table"]]
-        text = "".join("".join((cell or "").split()) for row in table.extract() for cell in row)
-        if spec["marker"] not in text:
+        extracted = table.extract()
+        # Line-based table extraction can miss text in vertically merged cells.
+        region_text = document[page-1].get_textbox(table.bbox)
+        if spec["marker"] not in "".join(region_text.split()):
             raise ValueError(f"form_table_header_changed: {page} table {spec['table']}")
+        if headers := spec.get("headers"):
+            compact = lambda rows: [["".join((cell or "").split()) for cell in row] for row in rows]
+            if compact(extracted[:len(headers)]) != compact(headers):
+                raise ValueError(f"form_table_columns_changed: {page} table {spec['table']}")
         left,top,right,bottom = table.bbox
-        if unit := spec.get("unit"):
+        if "unit" in spec:
+            unit = spec["unit"]
             caption = "(단위:" + "".join(unit.split()) + ")"
             labels = [line["bbox"] for block in document[page-1].get_text("dict")["blocks"] for line in block.get("lines",())
                       if 0 <= top-line["bbox"][3] <= 20 and
@@ -120,15 +106,18 @@ def article_chunks(version, code, section, lines, geometry, tables=()):
     for spec,rectangle in tables:
         page = spec["page"]
         text = "표 원문 · " + spec["marker"]
-        if unit := spec.get("unit"):
-            text += " · 단위 " + unit
+        if headers := spec.get("headers"):
+            text += " · 열 제목 " + " / ".join(" | ".join(cell for cell in row if cell) for row in headers)
+        if "unit" in spec:
+            text += " · 단위 " + (spec["unit"] or "원문 입력란")
         place = Fragment(f"{page}:table:{spec['table']}",0,len(text))
         yield {"id":chunk_id(source["url"],source["sha256"],"fss-article-table-v1",(place,)),
                "documentId":version["id"],"article":code,"sectionDigest":expected["textSha256"],
                "publishedOn":version["publishedOn"],"effectiveOn":version["effectiveOn"],
                "title":f"기업공시서식 작성기준 제{code}조 · {title}","retrievalContext":synonyms,
                "text":text,"sourceUrl":source["url"],"sha256":source["sha256"],"page":page,"kind":"pdf-table",
-               **({"tableUnit":unit} if unit else {}),
+               **({"tableUnit":spec["unit"]} if "unit" in spec else {}),
+               **({"tableHeaders":headers} if headers else {}),
                "pdf":{**geometry[page][0],"boxes":[rectangle]},"locations":[]}
 
 
