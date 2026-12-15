@@ -159,6 +159,7 @@ export default function PublicReviewHandoff({cpReview}: {cpReview?:boolean}) {
       <header className="change-featured-header">
         <h2 id="public-review-handoff-title">세 회사 공시 인수 검토</h2>
         <div className="change-conflict-links">
+          <a href="#changes-treasury-demo">종근당 자기주식보고서 면접 시연</a>
           <a href="#changes-ckd-cp-review">종근당 CP 사례</a>
           <a href={cpRecordHref}>종근당 CP 검토표</a>
         </div>

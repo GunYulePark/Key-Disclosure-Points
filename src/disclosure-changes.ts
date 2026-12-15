@@ -510,7 +510,7 @@ const treasuryRule = {...evidence("국가법령정보센터 · 대통령령 제3
   "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=287509"),
   alternative: {label: "개정 이유의 작성 대상 확대", url: "https://law.go.kr/LSW/lsRvsRsnListP.do?chrClsCd=010202&lsId=010817&lsRvsGubun=all#:~:text=" +
     encodeURIComponent("라. 자기주식보고서 작성 대상 주권상장법인의 범위 확대")}};
-const treasuryNotices: ChangeNotice[] = [
+export const treasuryNotices: ChangeNotice[] = [
   {
     date: "2026-03-31",
     title: "금융위 입법예고",

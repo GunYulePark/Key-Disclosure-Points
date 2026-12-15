@@ -29,6 +29,7 @@ const FilingRevisionReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./Fili
 const PublicCaseReview = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicCaseReview")) : null;
 const PublicCaseReviewQueue = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicCaseReviewQueue")) : null;
 const PublicReviewHandoff = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./PublicReviewHandoff")) : null;
+const TreasuryInterviewDemo = __KDP_CENTRAL_PREVIEW__ ? lazy(() => import("./TreasuryInterviewDemo")) : null;
 
 const steps = [
   { label: "이슈", icon: CircleAlert },
@@ -65,6 +66,7 @@ function FeaturedChanges() {
     <header className="change-featured-header">
       <h2 id="change-featured-title">세 회사 대표 공시 사례</h2>
       <div className="change-case-return">
+        {TreasuryInterviewDemo && <a href="#changes-treasury-demo">종근당 자기주식보고서 면접 시연</a>}
         {PublicReviewHandoff && <a href="#changes-review-handoff">담당자 인수 검토</a>}
         <a href="#changes-assets">자산 2조원 도달 시 준비<ArrowRight size={15} aria-hidden="true" /></a>
       </div>
@@ -232,6 +234,10 @@ export default function DisclosureChanges() {
   const topics = <ChangeCaseLinks issuer={issuer} onIssuer={setIssuer} companyReview={companyReview}
     current={!featured && !companyReview && !revisionLocation ? selected.id : undefined}
     revisionReceipt={revisionReceipt} referenceActive={selected.reference}/>;
+
+  if (hash === "#changes-treasury-demo" && TreasuryInterviewDemo) return <div className="disclosure-changes">
+    <Suspense fallback={<p role="status">면접 시연을 여는 중입니다.</p>}><TreasuryInterviewDemo/></Suspense>
+  </div>;
 
   if (featured) return <div className="disclosure-changes"><FeaturedChanges/>
     <section className="change-case-browser" aria-labelledby="change-case-browser-title">

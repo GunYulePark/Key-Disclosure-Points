@@ -1,0 +1,61 @@
+.disclosure-changes:has(.treasury-demo) { margin-top: 12px; }
+.treasury-demo .change-case-return { margin-bottom: 8px; }
+
+.treasury-demo-header {
+  padding: 13px 20px;
+  border-radius: 12px;
+  background: #134d40;
+  color: #fff;
+}
+
+.treasury-demo-header h2 {
+  margin: 3px 0 0;
+  color: inherit;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.25;
+}
+
+.treasury-demo-header p { margin: 0; color: #e1f2eb; font-size: 13px; font-weight: 700; }
+
+.treasury-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.treasury-demo-grid section {
+  padding: 11px 14px;
+  border: 1px solid var(--change-border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.treasury-demo-grid h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.35; }
+.treasury-demo-grid p { margin: 5px 0; }
+.treasury-demo-dates { display: grid; gap: 3px; padding: 0; margin: 0 0 7px; list-style: none; }
+.treasury-demo-dates li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.treasury-demo-receipt, .treasury-demo-dates time, .treasury-demo-note { color: var(--change-muted); font-size: 13px; }
+.treasury-demo-dates time { font-variant-numeric: tabular-nums; }
+.treasury-demo-draft { display: grid; gap: 6px; margin: 0; }
+.treasury-demo-draft div { padding: 6px 9px; border-radius: 6px; background: #edf5f1; }
+.treasury-demo-draft dt { font-weight: 750; }
+.treasury-demo-draft dd { margin: 2px 0 0; }
+.treasury-demo-unknown { padding: 5px 9px; border-radius: 6px; background: #fff1d9; color: #69430b; }
+.treasury-demo-unknown strong { margin-right: 5px; }
+.treasury-demo-links { display: flex; flex-wrap: wrap; gap: 3px 13px; margin-top: 7px; }
+.treasury-demo-dates a, .treasury-demo-links a {
+  color: var(--change-deep);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.treasury-demo-links svg, .treasury-demo-dates svg { display: inline-block; margin-left: 2px; vertical-align: -2px; }
+
+@media (max-width: 700px) {
+  .treasury-demo-grid { grid-template-columns: minmax(0, 1fr); }
+  .treasury-demo-header { padding: 15px; }
+}
