@@ -7,3 +7,9 @@ export function formRuleQuery(question: string): {
   outOfScope: boolean;
   compare: boolean;
 } | undefined;
+
+export function bioRuleQuery(question: string): {
+  cutoff: ReturnType<typeof disclosureCutoff>;
+  codes: string[];
+  otherMarket: boolean;
+} | undefined;

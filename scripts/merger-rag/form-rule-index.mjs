@@ -14,7 +14,7 @@ const shortId = value => typeof value === "string" && /^[a-f0-9]{24}$/u.test(val
 const noticeUrl = id => "https://dart.fss.or.kr/info/selectGuide.do?seqno=" + id.slice(8);
 const validNotice = row => row && /^general-\d+$/u.test(row.id) && isDate(row.publishedOn) &&
   isDate(row.effectiveOn) && row.noticeUrl === noticeUrl(row.id);
-const dayInKorea = () => new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+export const dayInKorea = () => new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const reviewedSnapshot = new URL("../../.local/form-revision-review/snapshot.json",import.meta.url);
 const textTargets = [
   [/미\s*교환|교환\s*청구.{0,12}(?:없|않)/u,/교환청구되지않/u],
@@ -28,7 +28,7 @@ function validLocation(location,text,page) {
     Number.isSafeInteger(location.end) && location.end - location.start === Array.from(text).length;
 }
 
-function validPdfLocation(value,page) {
+export function validPdfLocation(value,page) {
   return value && Number.isSafeInteger(value.pageCount) && page <= value.pageCount && value.pageCount <= 700 &&
     Number.isFinite(value.width) && value.width > 0 && Number.isFinite(value.height) && value.height > 0 &&
     Array.isArray(value.boxes) && value.boxes.length <= 300 && value.boxes.every(box => Array.isArray(box) &&

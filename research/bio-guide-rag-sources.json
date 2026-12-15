@@ -1,0 +1,23 @@
+{
+  "id": "11925",
+  "sourceId": "BIO-2026-12-KRX",
+  "pageCount": 22,
+  "listUrl": "https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSub",
+  "positions": [
+    {"topic": "scope", "page": 2, "rectangles": [[0.1031, 0.415, 0.8941, 0.7138]]},
+    {"topic": "scope", "page": 4, "rectangles": [[0.1045, 0.3733, 0.9012, 0.4557]]},
+    {"topic": "clinical-scope", "page": 7, "rectangles": [[0.0917, 0.2042, 0.9083, 0.3858], [0.1045, 0.4558, 0.909, 0.7334]]},
+    {"topic": "clinical-scope", "page": 8, "rectangles": [[0.1237, 0.1087, 0.9083, 0.2983]]},
+    {"topic": "clinical-results", "page": 8, "rectangles": [[0.0917, 0.6882, 0.5434, 0.7158], [0.1095, 0.8114, 0.9026, 0.9069]]},
+    {"topic": "clinical-results", "page": 9, "rectangles": [[0.1237, 0.0649, 0.9083, 0.2636]]},
+    {"topic": "approval", "page": 12, "rectangles": [[0.1344, 0.3547, 0.8329, 0.3783], [0.1308, 0.4397, 0.9004, 0.4683], [0.1308, 0.5373, 0.909, 0.8259]]},
+    {"topic": "license", "page": 17, "rectangles": [[0.1237, 0.3597, 0.909, 0.5649]]},
+    {"topic": "license-change", "page": 17, "rectangles": [[0.1237, 0.8174, 0.909, 0.9295]]},
+    {"topic": "milestone", "page": 18, "rectangles": [[0.1095, 0.2717, 0.909, 0.5734]]},
+    {"topic": "links", "page": 9, "rectangles": [[0.1095, 0.8028, 0.9054, 0.8596]]},
+    {"topic": "links", "page": 20, "rectangles": [[0.1159, 0.6506, 0.882, 0.7218]]},
+    {"topic": "trial-note", "page": 11, "rectangles": [[0.1045, 0.1217, 0.8983, 0.255]]},
+    {"topic": "partner", "page": 20, "rectangles": [[0.1159, 0.2239, 0.8058, 0.3511]]},
+    {"topic": "milestone-format", "page": 22, "rectangles": [[0.1159, 0.1952, 0.4716, 0.6886], [0.1273, 0.8484, 0.8805, 0.912]]}
+  ]
+}

@@ -191,12 +191,12 @@
 .chat-library-source > p { margin: 6px 0 0; color: #314d5b; font-size: 14px; line-height: 1.7; }
 .chat-library-source > .chat-source-action { color: #4b616c; }
 .chat-library-more { padding-top: 12px; }
-.treasury-workflow-answer > section, .treasury-workflow-answer > details {
+:is(.treasury-workflow-answer,.chat-rule-answer) > :is(section,details) {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid #e5d8bf;
 }
-.treasury-workflow-answer [role="status"] { color: #536771; }
+:is(.treasury-workflow-answer,.chat-rule-answer) [role="status"] { color: #536771; }
 .treasury-workflow-trace ol, .treasury-workflow-trace ul { padding-left: 1.25em; }
 .treasury-workflow-trace li + li { margin-top: 8px; }
 .treasury-workflow-trace a { color: #086c74; font-size: 13px; text-underline-offset: 2px; }
@@ -204,6 +204,8 @@
   margin: 9px 0; padding: 10px 12px; border-left: 3px solid #d7c5a4;
   color: #243f4c; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65;
 }
+.chat-rule-topic { margin-top: 15px; }
+.chat-rule-topic h4 { margin: 0; color: #263f4e; font-size: 15px; }
 .ci-app > .disclosure-chat { margin: 24px auto; width: min(950px, calc(100% - 32px)); }
 .chat-engine, .chat-engine-status {
   margin: 0 0 -12px;

@@ -23,3 +23,28 @@ export function formRuleQuery(question) {
   return {cutoff,codes:codes.length ? codes : topics,editions,outOfScope,
     compare:/신\s*구|(?:개정|시행)\s*전\s*(?:과|[·/→-])?\s*후|이전\s*(?:판|판본).{0,8}비교|판본\s*비교/u.test(cutoff.text)};
 }
+
+const bioTopics = [
+  ["clinical-results", /임상(?:시험)?\s*(?:3상\s*)?(?:종료|결과)|\bcsr\b|top\s*line/iu],
+  ["clinical-scope", /임상(?:시험)?\s*(?:계획|범위|[1-3]상)|바이오\s*시밀러|\bind\b/iu],
+  ["approval", /품목\s*허가|보완\s*요구|\b(?:nda|bla)\b/iu],
+  ["license-change", /개발\s*중단|계약.{0,10}(?:변경|해지|해제)/u],
+  ["milestone-format", /누적|잔액|잔여|로열티|위약금/u],
+  ["milestone", /마일\s*스톤|단계.{0,12}최종\s*(?:수령|지급)/u],
+  ["partner", /상대방|비밀\s*유지|비공개/u],
+  ["trial-note", /통계|유의성|평가\s*지표|p\s*값|\bp-value\b/iu],
+  ["links", /관련\s*공시|직전\s*(?:·\s*)?최초|작성\s*(?:위치|례|예시)|정기\s*보고서|서식/u],
+];
+
+export function bioRuleQuery(question) {
+  const text = question.normalize("NFKC").trim();
+  if (!/제약(?:\s*[·ㆍ/]\s*)?\s*바이오/u.test(text) || !/포괄\s*공시/u.test(text) || otherTask.test(text)) return;
+  const cutoff = disclosureCutoff(text);
+  const mentionsPlan = /계획|범위|바이오\s*시밀러|\bind\b/iu.test(cutoff.text);
+  const clinicalResult = bioTopics[0][1].test(cutoff.text);
+  const codes = bioTopics.filter(([code,pattern]) => pattern.test(cutoff.text) &&
+    (code !== "clinical-scope" || !clinicalResult || mentionsPlan)).map(([code])=>code);
+  if (/기술\s*이전|기술\s*도입|라이선스(?:인|아웃)?|license/iu.test(cutoff.text) &&
+      !codes.includes("milestone") && !codes.includes("license-change") && !codes.includes("partner")) codes.push("license");
+  return {cutoff,codes,otherMarket:/코스닥|코넥스/u.test(cutoff.text)};
+}
