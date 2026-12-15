@@ -1,7 +1,9 @@
 import {dayInKorea,inspectFormRuleIndex,readFormRuleSourceStatus} from "./form-rule-index.mjs";
 import {inspectBioRuleIndex,readBioRuleSourceStatus} from "./bio-rule-index.mjs";
 import {inspectStatutoryRuleIndex,readStatutorySourceStatus} from "./statutory-rule-index.mjs";
+import {inspectKrxRuleIndex,readKrxRuleSourceStatus} from "./krx-rule-index.mjs";
 import statutory from "../../research/statutory-search-sources.json" with {type:"json"};
+import krx from "../../research/krx-disclosure-rule-sources.json" with {type:"json"};
 
 const day = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : null;
 const ruleIndexes = [
@@ -18,11 +20,17 @@ const ruleIndexes = [
     example:row=>family.id === "capital-decree" ? row.article === "176의2" && row.paragraph === 6 :
       row.article === {"capital-act":"173의3","fsc-notice":"5-13의3","commercial-decree":"33"}[family.id],
   }))},
+  {inspect:inspectKrxRuleIndex,source:readKrxRuleSourceStatus,families:krx.editions.map(edition=>({
+    id:"krx-"+edition.id,title:edition.title,unit:"조항",topic:row=>row.article,
+    belongs:row=>(row.documentId ?? row.id)===edition.id,noticeUrl:"https://rule.krx.co.kr/out/index.do",
+    example:row=>row.article===(edition.id==="rule" ? "48" : "18의4") && row.paragraph===2,
+    url:row=>"api/krx-rule-text/"+row.documentId+"/"+encodeURIComponent(row.article)+"#line-"+row.line,
+  }))},
 ];
 
-function describeEdition(edition) {
+function describeEdition(edition,noticeUrl) {
   return edition && {id:edition.id,number:edition.number,publishedOn:edition.publishedOn,
-    effectiveOn:edition.effectiveOn,noticeUrl:edition.noticeUrl};
+    effectiveOn:edition.effectiveOn,noticeUrl:edition.noticeUrl ?? noticeUrl};
 }
 
 function describeFamily(family,index,current,today) {
@@ -32,14 +40,15 @@ function describeFamily(family,index,current,today) {
   const failedThrough = day(current?.lastFailure?.requestedThrough ?? (current?.state === "failed" ? current.requestedThrough : null));
   const failed = current?.state === "unavailable" || current?.status === "unavailable" || Boolean(
     failedThrough && (!indexThrough || failedThrough >= indexThrough));
+  const belongs = family.belongs ?? (row=>!row.familyId || row.familyId===family.id);
   const pendingRows = (sourceThrough && (!indexThrough || sourceThrough >= indexThrough) && Array.isArray(current?.pending) ? current.pending : corpus?.pending ?? [])
-    .filter(row=>row && (!row.familyId || row.familyId===family.id));
+    .filter(row=>row && belongs(row));
   const editions = (corpus?.editions ?? (corpus?.edition ? [corpus.edition] : []))
-    .filter(row=>!row.familyId || row.familyId===family.id)
+    .filter(belongs)
     .sort((a,b)=>(a.effectiveOn ?? a.publishedOn).localeCompare(b.effectiveOn ?? b.publishedOn));
   const active = editions.filter(row=>(row.effectiveOn ?? row.publishedOn)<=today).at(-1);
   const next = editions.find(row=>row.effectiveOn>today);
-  const chunks = (corpus?.chunks ?? []).filter(row=>!row.familyId || row.familyId===family.id);
+  const chunks = (corpus?.chunks ?? []).filter(belongs);
   const example = active && chunks.find(row=>(row.documentId ?? corpus.edition?.id)===active.id && family.example(row));
   const proof = example && {id:example.id,sha256:example.sha256 ?? active.sha256,title:example.title,
     text:example.text.length > 200 ? example.text.slice(0,200).trimEnd()+"…" : example.text,
@@ -50,7 +59,7 @@ function describeFamily(family,index,current,today) {
     headingCount:active?.headings ? Object.keys(active.headings).length : undefined,
     state:failed ? "source_failed" : pendingRows.length ? "pending" : !indexThrough ? "index_unavailable" :
       sourceThrough !== indexThrough ? "index_outdated" : indexThrough < today ? "last_checked" : "indexed",
-    active:describeEdition(active),next:describeEdition(next),proof};
+    active:describeEdition(active,family.noticeUrl),next:describeEdition(next,family.noticeUrl),proof};
 }
 
 export async function ruleSearchStatus() {

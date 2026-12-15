@@ -46,6 +46,12 @@ const localSearchFactories={
   ]);
   return localSearchHandler(port,{name:'statutory-rule',indexFile:statutoryRuleIndexFile,loadSearch:loadStatutoryRuleSearch});
  },
+ 'krx-rule':async()=>{
+  const [{localSearchHandler},{krxRuleIndexFile,loadKrxRuleSearch}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/krx-rule-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'krx-rule',indexFile:krxRuleIndexFile,loadSearch:loadKrxRuleSearch});
+ },
  revision:async()=>{
   const [{localSearchHandler},{loadRevisionSearch}]=await Promise.all([
    import('./merger-rag/local-search-http.mjs'),import('./merger-rag/revision-index.mjs'),
@@ -73,6 +79,27 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(503);res.end();}
   return;
  }
+ const krxProof=devPreview&&/^api\/krx-rule-(original|text)\/(rule|bylaw)(?:\/([\d%a-f]+))?$/iu.exec(pathname.slice(base.length));
+ if(krxProof&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
+  try{
+   const [,kind,edition,encoded]=krxProof;
+   const {krxRuleArticle,krxRuleOriginal}=await import('./merger-rag/krx-rule-index.mjs');
+   if(kind==='original'&&!encoded){
+    const original=await krxRuleOriginal(edition);
+    if(!original)throw new Error('krx_rule_not_found');
+    res.writeHead(200,{'Content-Type':'application/x-hwp','Content-Disposition':'attachment; filename="krx-rule-'+original.book+'.hwp"',
+     'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+    res.end(original.body);
+   }else{
+    const article=encoded&&await krxRuleArticle(edition,decodeURIComponent(encoded));
+    if(!article)throw new Error('krx_rule_not_found');
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+     'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"});
+    res.end(article);
+   }
+  }catch{res.writeHead(404);res.end();}
+  return;
+ }
  const ruleOriginal=devPreview&&/^api\/(form-rule|bio-rule)-pdf\/([a-z0-9-]+)$/.exec(pathname.slice(base.length));
  if(ruleOriginal&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
   const [,kind,id]=ruleOriginal;
@@ -90,7 +117,7 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|statutory-rule|revision|event)-search$/.exec(pathname.slice(base.length));
+ const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|statutory-rule|krx-rule|revision|event)-search$/.exec(pathname.slice(base.length));
  if(search){
   const name=search[1];
   if(!localSearchHandlers.has(name)){

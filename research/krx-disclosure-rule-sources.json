@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "editions": [
+    {
+      "id": "rule",
+      "book": "210235646",
+      "catalog": "12",
+      "number": "2481",
+      "title": "유가증권시장 공시규정",
+      "publishedOn": "2026-07-31",
+      "effectiveOn": "2026-08-03",
+      "sha256": "3789af5a313c359a9966ab79f3567b147558cb894d4d0999954cca7adf45e97b",
+      "articles": {
+        "2": {
+          "node": "205990877",
+          "anchor": "bon2",
+          "digest": "93f863b6d0aca0094cd187d8fab6825e4bb358d7299bce48d51d2f4aa685c8d7"
+        },
+        "7": {
+          "node": "210235649",
+          "anchor": "bon7",
+          "digest": "cc8f013b8e9a99adf2dd5863ce1aca598423f730bb43ff3a8c5d37d1afc0c6dc"
+        },
+        "8": {
+          "node": "210126022",
+          "anchor": "bon8",
+          "digest": "fa28c2ae612b1bd099e6af4136dba7ad3b016ccf9859d6cf6c1646687ce35f34"
+        },
+        "24의2": {
+          "node": "210092082",
+          "anchor": "bon24bu2",
+          "digest": "00c6cf4a96402dccb1d06abc6acf136554bc4a0b3fbb43288a868943e6501311"
+        },
+        "28": {
+          "node": "205989959",
+          "anchor": "bon28",
+          "digest": "110bf7929a7f0c4757fa76c73b31e7170d235138f4c037396cdcdeeb199dccf7"
+        },
+        "31": {
+          "node": "210228495",
+          "anchor": "bon31",
+          "digest": "c07196cf000dbfad646ff2a5a3f6f4f200cf15cf19540f528289a25327b41f96"
+        },
+        "45": {
+          "node": "205990167",
+          "anchor": "bon45",
+          "digest": "7962cef8851a8be550ada9a6ae9049a3b307391bdf504b3d390e3b26b4b8c653"
+        },
+        "48": {
+          "node": "210164360",
+          "anchor": "bon48",
+          "digest": "45f0dc93867d1000f24acb023015a7a4c567c096be122d269032685a0b828ce2"
+        },
+        "49": {
+          "node": "205987544",
+          "anchor": "bon49",
+          "digest": "9e2dea576f44726cacc71f29d24bfe4fd67e1369173c34d1a9f3c5fc6e54f622"
+        }
+      }
+    },
+    {
+      "id": "bylaw",
+      "book": "330012844",
+      "catalog": "13",
+      "number": "2504",
+      "title": "유가증권시장 공시규정 시행세칙",
+      "publishedOn": "2026-09-11",
+      "effectiveOn": "2026-09-14",
+      "sha256": "05497acf82e84411c0d34b5dad6fee420b116ca90f5b2d6d26f69c24e94b0ee1",
+      "articles": {
+        "4의4": {
+          "node": "205995104",
+          "anchor": "bon4bu4",
+          "digest": "dbe7017806b51f3aa6b6b30e7847c54dde141bbdcb170054d6ead4b19a46ed41"
+        },
+        "4의5": {
+          "node": "205993156",
+          "anchor": "bon4bu5",
+          "digest": "caa92c397e6258d1248b987ba2e136067e1e2f9248e248f7ca3b4f808f7996e8"
+        },
+        "7의2": {
+          "node": "210100420",
+          "anchor": "bon7bu2",
+          "digest": "baddfe601234405d5c00ab624285cbb0ff4c0b1980b6ff7ba7921f201a988d08"
+        },
+        "18의3": {
+          "node": "210050288",
+          "anchor": "bon18bu3",
+          "digest": "293589c35cf35b4e65ed9ceed0ef900e0f7f19ffa6d0d17862961f5c6214651c"
+        },
+        "18의4": {
+          "node": "210179860",
+          "anchor": "bon18bu4",
+          "digest": "1fa38bccb3b11d8e804fdbaaaf5b3b56780404a2562a699cc464441c949ee323"
+        }
+      }
+    }
+  ]
+}

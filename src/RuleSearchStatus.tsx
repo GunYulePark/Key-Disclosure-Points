@@ -13,9 +13,11 @@ const stateLabels:Record<string,string> = {
 };
 
 function EvidenceLink({href,children}: {href:string;children:React.ReactNode}) {
+  if (/^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?#line-\d+$/u.test(href))
+    return <a href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
   try {
     const {origin} = new URL(href);
-    if (["https://dart.fss.or.kr","https://www.fss.or.kr","https://kind.krx.co.kr","https://www.law.go.kr","https://www.fsc.go.kr"].includes(origin))
+    if (["https://dart.fss.or.kr","https://www.fss.or.kr","https://kind.krx.co.kr","https://www.law.go.kr","https://www.fsc.go.kr","https://rule.krx.co.kr"].includes(origin))
       return <a href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
   } catch { return null; }
   return null;
@@ -28,7 +30,7 @@ function StoredProof({value,bio}: {value:Proof;bio:boolean}) {
     <p>{bio ? "검증 요약" : "원문 발췌"} · {value.text}</p>
     <p><code>{value.id}</code> · SHA-256 <code>{value.sha256.slice(0,12)}…</code></p>
     {value.xpath && <p><code>{value.xpath}</code></p>}
-    <p><EvidenceLink href={value.url}>공식 원문 위치</EvidenceLink></p>
+    <p><EvidenceLink href={value.url}>{value.url.startsWith("api/") ? "검증한 원문 발췌 위치" : "공식 원문 위치"}</EvidenceLink></p>
   </details>;
 }
 
