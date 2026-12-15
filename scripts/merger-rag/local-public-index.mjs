@@ -60,10 +60,10 @@ export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexByt
     return value;
   }
 
-  async function inspect(filename = path) {
+  async function inspect(filename = path, {includeVectors = false} = {}) {
     const {data,size} = await readBounded(filename,true);
     const {corpus,dimensions} = validate(data);
-    return {corpus,dimensions,size};
+    return {corpus,dimensions,size,...(includeVectors ? {vectors:data.vectors} : {})};
   }
 
   async function replace(corpusFilename, destination) {
