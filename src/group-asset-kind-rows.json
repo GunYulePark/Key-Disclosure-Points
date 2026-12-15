@@ -17,7 +17,7 @@
           "passageSha256": "8cb3d019ba8e7211d21f6edbfa4de7cf1264ba2cfc3f8501a061d67c7b8095ae"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C485%2C636%2C388",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#:~:text=2%2C485%2C636%2C388",
           "sha256": "fadc9a886c9f00bf864a8b35191fb3de86e3b9e765d11259c4e157d7bf361e34",
           "xpath": "/html/body/table[124]/tbody/tr[59]",
           "excerpt": "비지배지분 | 제 14 기 1분기말 | 2,485,636,388원",
@@ -26,7 +26,7 @@
           "passageSha256": "f585309945182a6e33360d89615aeb669d2226c0f87e0148ec86d766a1bcd6ad"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C028%2C779%2C866%2C010",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#:~:text=1%2C028%2C779%2C866%2C010",
           "sha256": "fadc9a886c9f00bf864a8b35191fb3de86e3b9e765d11259c4e157d7bf361e34",
           "xpath": "/html/body/table[124]/tbody/tr[60]",
           "excerpt": "자본총계 | 제 14 기 1분기말 | 1,028,779,866,010원",
@@ -42,7 +42,7 @@
           "passageSha256": "05bf36fe96a874c7709918abda4f0e1450f863213fc7e80ca7e3781e19b8d2e4"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C028%2C361%2C135%2C405",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/002893/20260515006586/11013.htm#:~:text=1%2C028%2C361%2C135%2C405",
           "sha256": "fadc9a886c9f00bf864a8b35191fb3de86e3b9e765d11259c4e157d7bf361e34",
           "xpath": "/html/body/table[776]/tbody/tr[62]",
           "excerpt": "자본총계 | 제 14 기 1분기말 | 1,028,361,135,405원",
@@ -68,7 +68,7 @@
           "passageSha256": "18dfc05285d0c5691627700eafaa76de26a9039bd3ac5af7ae2762e80c2aba4b"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,275%2C987%2C949%2C270",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#:~:text=275%2C987%2C949%2C270",
           "sha256": "578a079cd1f83c4b569fb7e54deed2dedd635f4e3a8111af93577f3d012debf7",
           "xpath": "/html/body/table[322]/tbody/tr[51]",
           "excerpt": "비지배지분 | 제 72 기 1분기말 | 275,987,949,270원",
@@ -77,7 +77,7 @@
           "passageSha256": "56a57c1df0891a30751c084400c08e0b8a6783e66bcd7f7b0e822b7baa9be1b8"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,923%2C720%2C408%2C524",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#:~:text=923%2C720%2C408%2C524",
           "sha256": "578a079cd1f83c4b569fb7e54deed2dedd635f4e3a8111af93577f3d012debf7",
           "xpath": "/html/body/table[322]/tbody/tr[52]",
           "excerpt": "자본총계 | 제 72 기 1분기말 | 923,720,408,524원",
@@ -93,7 +93,7 @@
           "passageSha256": "d33ea4621242c37992ea2fa94940ee8a8ad340d7e2592648a701427d52843fcb"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,385%2C967%2C922%2C003",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/003023/20260515006886/11013.htm#:~:text=385%2C967%2C922%2C003",
           "sha256": "578a079cd1f83c4b569fb7e54deed2dedd635f4e3a8111af93577f3d012debf7",
           "xpath": "/html/body/table[406]/tbody/tr[42]",
           "excerpt": "자본총계 | 제 72 기 1분기말 | 385,967,922,003원",
@@ -119,7 +119,7 @@
           "passageSha256": "89917881c898be29e5f36442dd977c46c1975ddd6e52576fd78e18fca8a45290"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/05/15/001425/20260515003110/11013.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,144%2C291%2C571%2C031",
+          "url": "https://kind.krx.co.kr/external/2026/05/15/001425/20260515003110/11013.htm#:~:text=144%2C291%2C571%2C031",
           "sha256": "df91d4efa40af4f07e087c7f5883b7e9fc6aae85f2755bab00f52eee22a8b4a6",
           "xpath": "/html/body/table[110]/tbody/tr[42]",
           "excerpt": "자본총계 | 제 40 기 1분기말 | 144,291,571,031원",
@@ -152,7 +152,7 @@
           "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C847%2C510%2C268",
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#:~:text=2%2C847%2C510%2C268",
           "sha256": "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8",
           "xpath": "/html/body/table[125]/tbody/tr[58]",
           "excerpt": "비지배지분 | 제 14 기 반기말 | 2,847,510,268원",
@@ -161,7 +161,7 @@
           "passageSha256": "e1d113617ef916899e201a02f3d97f77eaf63d1d5f6ac90b9ed60d8b15335bfc"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C018%2C331%2C725%2C952",
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#:~:text=1%2C018%2C331%2C725%2C952",
           "sha256": "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8",
           "xpath": "/html/body/table[125]/tbody/tr[59]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,018,331,725,952원",
@@ -177,7 +177,7 @@
           "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C015%2C481%2C528%2C965",
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm#:~:text=1%2C015%2C481%2C528%2C965",
           "sha256": "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8",
           "xpath": "/html/body/table[760]/tbody/tr[61]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,015,481,528,965원",
@@ -203,7 +203,7 @@
           "passageSha256": "65623b54366d5486ff040714a10b3be535b9275f9751d42cfb1c0661d2f7320e"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,277%2C697%2C716%2C084",
+          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#:~:text=277%2C697%2C716%2C084",
           "sha256": "6d2e533cd9023c6f788cd8e17d8ce35182dfeda8965736e343c9c0451a112edd",
           "xpath": "/html/body/table[323]/tbody/tr[53]",
           "excerpt": "비지배지분 | 제 72 기 반기말 | 277,697,716,084원",
@@ -212,7 +212,7 @@
           "passageSha256": "4b67c38c53f6582e39ba7a04cbdbeff4fac82073de13e70da02de0c6a03607c9"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,933%2C869%2C462%2C562",
+          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#:~:text=933%2C869%2C462%2C562",
           "sha256": "6d2e533cd9023c6f788cd8e17d8ce35182dfeda8965736e343c9c0451a112edd",
           "xpath": "/html/body/table[323]/tbody/tr[54]",
           "excerpt": "자본총계 | 제 72 기 반기말 | 933,869,462,562원",
@@ -228,7 +228,7 @@
           "passageSha256": "b319f1f6a031e741fcf1e9cc31b0dffd9da383f3fe54aab10be891b2c0717c76"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,399%2C272%2C516%2C216",
+          "url": "https://kind.krx.co.kr/external/2026/08/14/003437/20260814012107/11012.htm#:~:text=399%2C272%2C516%2C216",
           "sha256": "6d2e533cd9023c6f788cd8e17d8ce35182dfeda8965736e343c9c0451a112edd",
           "xpath": "/html/body/table[964]/tbody/tr[41]",
           "excerpt": "자본총계 | 제 72 기 반기말 | 399,272,516,216원",
@@ -254,7 +254,7 @@
           "passageSha256": "4378d7c314762824eed637565db364d8d092213a04b8a932f226f82522fedae7"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,146%2C990%2C846%2C898",
+          "url": "https://kind.krx.co.kr/external/2026/08/14/002750/20260814009631/11012.htm#:~:text=146%2C990%2C846%2C898",
           "sha256": "befa333570c13e236cc558aae75d900c7e79a55e383539842ef9bd106860cfb9",
           "xpath": "/html/body/table[109]/tbody/tr[43]",
           "excerpt": "자본총계 | 제 40 기 반기말 | 146,990,846,898원",
@@ -287,7 +287,7 @@
           "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#toc_20:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C847%2C510%2C268",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#:~:text=2%2C847%2C510%2C268",
           "sha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
           "xpath": "/html/body/table[154]/tbody/tr[58]",
           "excerpt": "비지배지분 | 제 14 기 반기말 | 2,847,510,268원",
@@ -296,7 +296,7 @@
           "passageSha256": "e1d113617ef916899e201a02f3d97f77eaf63d1d5f6ac90b9ed60d8b15335bfc"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#toc_20:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C018%2C331%2C725%2C952",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#:~:text=1%2C018%2C331%2C725%2C952",
           "sha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
           "xpath": "/html/body/table[154]/tbody/tr[59]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,018,331,725,952원",
@@ -312,7 +312,7 @@
           "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#toc_22:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C015%2C481%2C528%2C965",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000386/20261022000986/11012.htm#:~:text=1%2C015%2C481%2C528%2C965",
           "sha256": "e0b72b5f9706b2e9f0cf89707ba6a4d519de6808df31c7ac5b8ecda37c76135a",
           "xpath": "/html/body/table[789]/tbody/tr[61]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,015,481,528,965원",
@@ -338,7 +338,7 @@
           "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#toc_20:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C847%2C510%2C268",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#:~:text=2%2C847%2C510%2C268",
           "sha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
           "xpath": "/html/body/table[154]/tbody/tr[58]",
           "excerpt": "비지배지분 | 제 14 기 반기말 | 2,847,510,268원",
@@ -347,7 +347,7 @@
           "passageSha256": "e1d113617ef916899e201a02f3d97f77eaf63d1d5f6ac90b9ed60d8b15335bfc"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#toc_20:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C018%2C331%2C725%2C952",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#:~:text=1%2C018%2C331%2C725%2C952",
           "sha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
           "xpath": "/html/body/table[154]/tbody/tr[59]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,018,331,725,952원",
@@ -363,7 +363,7 @@
           "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#toc_22:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C015%2C481%2C528%2C965",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000682/20261022001617/11012.htm#:~:text=1%2C015%2C481%2C528%2C965",
           "sha256": "986bcea6e32ba3ef4c099ef9e0ff3ca8f8f9e9b57518a7cbe1c79bb8b4fb1369",
           "xpath": "/html/body/table[789]/tbody/tr[61]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,015,481,528,965원",
@@ -389,7 +389,7 @@
           "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#toc_20:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C847%2C510%2C268",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#:~:text=2%2C847%2C510%2C268",
           "sha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
           "xpath": "/html/body/table[154]/tbody/tr[58]",
           "excerpt": "비지배지분 | 제 14 기 반기말 | 2,847,510,268원",
@@ -398,7 +398,7 @@
           "passageSha256": "e1d113617ef916899e201a02f3d97f77eaf63d1d5f6ac90b9ed60d8b15335bfc"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#toc_20:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C018%2C331%2C725%2C952",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#:~:text=1%2C018%2C331%2C725%2C952",
           "sha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
           "xpath": "/html/body/table[154]/tbody/tr[59]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,018,331,725,952원",
@@ -414,7 +414,7 @@
           "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#toc_22:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C015%2C481%2C528%2C965",
+          "url": "https://kind.krx.co.kr/external/2026/10/22/000721/20261022001693/11012.htm#:~:text=1%2C015%2C481%2C528%2C965",
           "sha256": "60e712ae2b4350cd7e6a01025cbcef6ee1b0d31081676988c6b973c28595070b",
           "xpath": "/html/body/table[789]/tbody/tr[61]",
           "excerpt": "자본총계 | 제 14 기 반기말 | 1,015,481,528,965원",
@@ -440,7 +440,7 @@
           "passageSha256": "65623b54366d5486ff040714a10b3be535b9275f9751d42cfb1c0661d2f7320e"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#toc_20:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,277%2C697%2C716%2C084",
+          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#:~:text=277%2C697%2C716%2C084",
           "sha256": "ae9a583e80d25c0c368f83de09cf64119ba8d00dfedc372318bad52912542baa",
           "xpath": "/html/body/table[352]/tbody/tr[53]",
           "excerpt": "비지배지분 | 제 72 기 반기말 | 277,697,716,084원",
@@ -449,7 +449,7 @@
           "passageSha256": "4b67c38c53f6582e39ba7a04cbdbeff4fac82073de13e70da02de0c6a03607c9"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#toc_20:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,933%2C869%2C462%2C562",
+          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#:~:text=933%2C869%2C462%2C562",
           "sha256": "ae9a583e80d25c0c368f83de09cf64119ba8d00dfedc372318bad52912542baa",
           "xpath": "/html/body/table[352]/tbody/tr[54]",
           "excerpt": "자본총계 | 제 72 기 반기말 | 933,869,462,562원",
@@ -465,7 +465,7 @@
           "passageSha256": "b319f1f6a031e741fcf1e9cc31b0dffd9da383f3fe54aab10be891b2c0717c76"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#toc_22:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,399%2C272%2C516%2C216",
+          "url": "https://kind.krx.co.kr/external/2026/10/12/000638/20261012001527/11012.htm#:~:text=399%2C272%2C516%2C216",
           "sha256": "ae9a583e80d25c0c368f83de09cf64119ba8d00dfedc372318bad52912542baa",
           "xpath": "/html/body/table[993]/tbody/tr[41]",
           "excerpt": "자본총계 | 제 72 기 반기말 | 399,272,516,216원",
@@ -491,7 +491,7 @@
           "passageSha256": "dad5e9b39c113a8f086355fd4f39681c4a93bba019cde4013007d3214b96d7db"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C601%2C332%2C808",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm#:~:text=2%2C601%2C332%2C808",
           "sha256": "8d2e1c557f9e434363c8c7a47e4487183a2dec2817e7b7c1e23c1d0f87512427",
           "xpath": "/html/body/table[131]/tbody/tr[57]",
           "excerpt": "비지배지분 | 제 13 기 | 2,601,332,808원",
@@ -500,7 +500,7 @@
           "passageSha256": "d5b16853ac7ec19f6b3c7f76132c6ab99db98ac285759bc0f469da34ee4a3d8d"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C006%2C355%2C957%2C106",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm#:~:text=1%2C006%2C355%2C957%2C106",
           "sha256": "8d2e1c557f9e434363c8c7a47e4487183a2dec2817e7b7c1e23c1d0f87512427",
           "xpath": "/html/body/table[131]/tbody/tr[58]",
           "excerpt": "자본총계 | 제 13 기 | 1,006,355,957,106원",
@@ -516,7 +516,7 @@
           "passageSha256": "f923d64394f852e745b45b1fe54342e19c23eb06fecaf635496e27cc5fdcefa3"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C003%2C754%2C664%2C532",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/001977/20260318009103/11011.htm#:~:text=1%2C003%2C754%2C664%2C532",
           "sha256": "8d2e1c557f9e434363c8c7a47e4487183a2dec2817e7b7c1e23c1d0f87512427",
           "xpath": "/html/body/table[878]/tbody/tr[60]",
           "excerpt": "자본총계 | 제 13 기 | 1,003,754,664,532원",
@@ -542,7 +542,7 @@
           "passageSha256": "af4e14a165f809ea58d3bbf6019b7ba9b078d89cc2bada2707fb147fecbaf2fe"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/03/18/002187/20260318010202/11011.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,276%2C031%2C679%2C781",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/002187/20260318010202/11011.htm#:~:text=276%2C031%2C679%2C781",
           "sha256": "c77a6b852cb2fcb40146d78e0172510a01ba0e473835c292287b97120f5ff6a8",
           "xpath": "/html/body/table[327]/tbody/tr[52]",
           "excerpt": "비지배지분 | 제 71 기 | 276,031,679,781원",
@@ -551,7 +551,7 @@
           "passageSha256": "72f478759c5f15251bd8e1d14b84ccf7c24e849de60530e86b7ce1e6da6bc946"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/03/18/002187/20260318010202/11011.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,913%2C055%2C351%2C744",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/002187/20260318010202/11011.htm#:~:text=913%2C055%2C351%2C744",
           "sha256": "c77a6b852cb2fcb40146d78e0172510a01ba0e473835c292287b97120f5ff6a8",
           "xpath": "/html/body/table[327]/tbody/tr[53]",
           "excerpt": "자본총계 | 제 71 기 | 913,055,351,744원",
@@ -567,7 +567,7 @@
           "passageSha256": "02af5f51debbddbb50dc9489fe96b9757ab3d5e687524c63bf7413dec0937e51"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/03/18/002187/20260318010202/11011.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,379%2C742%2C421%2C253",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/002187/20260318010202/11011.htm#:~:text=379%2C742%2C421%2C253",
           "sha256": "c77a6b852cb2fcb40146d78e0172510a01ba0e473835c292287b97120f5ff6a8",
           "xpath": "/html/body/table[1076]/tbody/tr[43]",
           "excerpt": "자본총계 | 제 71 기 | 379,742,421,253원",
@@ -593,7 +593,7 @@
           "passageSha256": "ba4e36a413de79ca33e194d62e9be8c79c888d51e1178209eddcaf03efcaa499"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/03/18/002104/20260318009840/11011.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,145%2C737%2C670%2C605",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/002104/20260318009840/11011.htm#:~:text=145%2C737%2C670%2C605",
           "sha256": "ed3a6d3fdcaf2dcb2c7fd45f0a7098d258cb6b3b988a625c5bd984da0b6ad9bc",
           "xpath": "/html/body/table[110]/tbody/tr[43]",
           "excerpt": "자본총계 | 제 39 기 | 145,737,670,605원",
@@ -626,7 +626,7 @@
           "passageSha256": "b0efa394dcdcf0608a4ed0796c57daf596a162e22ebfd1cabffb974e554da6b3"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C930%2C323%2C189",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#:~:text=2%2C930%2C323%2C189",
           "sha256": "c9e64abd90c1cf97805c40e8c90f1d2b73879d41af7099c3c7627c540449303f",
           "xpath": "/html/body/table[133]/tbody/tr[59]",
           "excerpt": "비지배지분 | 제 14 기 3분기말 | 2,930,323,189원",
@@ -635,7 +635,7 @@
           "passageSha256": "4b3eeea7a7a4ea4edee2ec51dcd96607a5d6a2b5dbbb6bda989d94a7ce791d08"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C031%2C968%2C047%2C982",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#:~:text=1%2C031%2C968%2C047%2C982",
           "sha256": "c9e64abd90c1cf97805c40e8c90f1d2b73879d41af7099c3c7627c540449303f",
           "xpath": "/html/body/table[133]/tbody/tr[60]",
           "excerpt": "자본총계 | 제 14 기 3분기말 | 1,031,968,047,982원",
@@ -651,7 +651,7 @@
           "passageSha256": "f5f96ee716b9a47656d17321c52e9e774ae018da8cf78d7018b9702dc5c6c2ee"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C028%2C964%2C827%2C134",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002285/20261116005452/11013.htm#:~:text=1%2C028%2C964%2C827%2C134",
           "sha256": "c9e64abd90c1cf97805c40e8c90f1d2b73879d41af7099c3c7627c540449303f",
           "xpath": "/html/body/table[783]/tbody/tr[61]",
           "excerpt": "자본총계 | 제 14 기 3분기말 | 1,028,964,827,134원",
@@ -677,7 +677,7 @@
           "passageSha256": "b0efa394dcdcf0608a4ed0796c57daf596a162e22ebfd1cabffb974e554da6b3"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_20:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,2%2C930%2C323%2C189",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#:~:text=2%2C930%2C323%2C189",
           "sha256": "e370c962e25f3c28b788079f12bb731723910c9ed67361afa2f3a8e8395c6c49",
           "xpath": "/html/body/table[143]/tbody/tr[59]",
           "excerpt": "비지배지분 | 제 14 기 3분기말 | 2,930,323,189원",
@@ -686,7 +686,7 @@
           "passageSha256": "4b3eeea7a7a4ea4edee2ec51dcd96607a5d6a2b5dbbb6bda989d94a7ce791d08"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_20:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C031%2C968%2C047%2C982",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#:~:text=1%2C031%2C968%2C047%2C982",
           "sha256": "e370c962e25f3c28b788079f12bb731723910c9ed67361afa2f3a8e8395c6c49",
           "xpath": "/html/body/table[143]/tbody/tr[60]",
           "excerpt": "자본총계 | 제 14 기 3분기말 | 1,031,968,047,982원",
@@ -702,7 +702,7 @@
           "passageSha256": "f5f96ee716b9a47656d17321c52e9e774ae018da8cf78d7018b9702dc5c6c2ee"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#toc_22:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,1%2C028%2C964%2C827%2C134",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002562/20261116006074/11013.htm#:~:text=1%2C028%2C964%2C827%2C134",
           "sha256": "e370c962e25f3c28b788079f12bb731723910c9ed67361afa2f3a8e8395c6c49",
           "xpath": "/html/body/table[793]/tbody/tr[61]",
           "excerpt": "자본총계 | 제 14 기 3분기말 | 1,028,964,827,134원",
@@ -728,7 +728,7 @@
           "passageSha256": "dd8228e88f6e5e9b9b2ea73640a31fbb877f7a5bf25c8683221acaa03d24cc05"
         },
         "noncontrollingInterest": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_19:~:text=%EB%B9%84%EC%A7%80%EB%B0%B0%EC%A7%80%EB%B6%84,269%2C799%2C589%2C359",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#:~:text=269%2C799%2C589%2C359",
           "sha256": "7163dcf240833eb46bdf30aa515c594e085691de0e445df05e89a878880eef50",
           "xpath": "/html/body/table[336]/tbody/tr[53]",
           "excerpt": "비지배지분 | 제 72 기 3분기말 | 269,799,589,359원",
@@ -737,7 +737,7 @@
           "passageSha256": "c8ef55436696513577f8a065723ed87aa6699b3f29a67e961f0716dab6293673"
         },
         "consolidatedEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_19:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,923%2C170%2C881%2C157",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#:~:text=923%2C170%2C881%2C157",
           "sha256": "7163dcf240833eb46bdf30aa515c594e085691de0e445df05e89a878880eef50",
           "xpath": "/html/body/table[336]/tbody/tr[54]",
           "excerpt": "자본총계 | 제 72 기 3분기말 | 923,170,881,157원",
@@ -753,7 +753,7 @@
           "passageSha256": "d726563774c8eafa42585d12050104aff9f2af826abd5ccb170fce76ac6aa75d"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,394%2C414%2C918%2C038",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm#:~:text=394%2C414%2C918%2C038",
           "sha256": "7163dcf240833eb46bdf30aa515c594e085691de0e445df05e89a878880eef50",
           "xpath": "/html/body/table[424]/tbody/tr[41]",
           "excerpt": "자본총계 | 제 72 기 3분기말 | 394,414,918,038원",
@@ -779,7 +779,7 @@
           "passageSha256": "e179d29a49698778513539e9e1cab3e4c3a96fafbd826cce295cbde97c6c5252"
         },
         "separateEquity": {
-          "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#toc_21:~:text=%EC%9E%90%EB%B3%B8%EC%B4%9D%EA%B3%84,146%2C415%2C160%2C192",
+          "url": "https://kind.krx.co.kr/external/2026/11/16/002174/20261116005204/11013.htm#:~:text=146%2C415%2C160%2C192",
           "sha256": "bcc1d6ef0c5936fcecd07286d358ac4de91a0092c45bfb280e24b53aa9a86a2c",
           "xpath": "/html/body/table[108]/tbody/tr[43]",
           "excerpt": "자본총계 | 제 40 기 3분기말 | 146,415,160,192원",

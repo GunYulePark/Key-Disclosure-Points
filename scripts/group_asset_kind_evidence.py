@@ -6,10 +6,10 @@ from datetime import date
 from hashlib import sha256
 import json
 import re
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from check_asset_evidence import asset_table_passage, verify_source
-from check_public_citation_targets import locator_state, source_blocks
+from check_public_citation_targets import candidates_for, directive, locator_state, source_blocks
 from check_rag_parsing import local_path
 from collector import ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
@@ -100,7 +100,7 @@ def amount_proof(entry, dart, kind, raw, blocks, cache, refresh):
         after, = kind.xpath(proof_row["xpath"])
         if row_cells(before) != row_cells(after) or proof_row["scaledWon"] != original_proof["scaledWon"]:
             raise ValueError("kind_equity_row_differs")
-        result[field] = checked_link(proof_row,anchor,kind,blocks), passage
+        result[field] = checked_equity_link(proof_row,kind,blocks), passage
     return result
 
 
@@ -108,6 +108,19 @@ def checked_link(hit, anchor, root, blocks):
     if locator_state(root,blocks,(hit["xpath"],),urlsplit(hit["url"]).fragment)["state"] != "matched":
         raise ValueError("kind_asset_locator_unverified: " + hit["xpath"])
     return {**hit,"url":hit["url"].replace("#:~:",f"#{anchor}:~:",1)}
+
+
+def checked_equity_link(hit, root, blocks):
+    parsed = urlsplit(hit["url"])
+    path = hit["xpath"]
+    if locator_state(root,blocks,(path,),parsed.fragment)["state"] != "matched":
+        raise ValueError("kind_equity_row_locator_unverified: " + path)
+    # On KIND the range can start at an earlier named section. The first amount match must be in this row.
+    fragment = ":~:text=" + quote(hit["display"],safe="").replace("-","%2D")
+    first = next(candidates_for(blocks,directive(fragment)),"")
+    if first != path and not first.startswith(path + "/"):
+        raise ValueError("kind_equity_first_amount_outside_row: " + path)
+    return {**hit,"url":parsed._replace(fragment=fragment).geturl()}
 
 
 def absence_proof(entry, absent, kind, raw, blocks, cache, refresh):

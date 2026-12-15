@@ -20,6 +20,7 @@
 10. [공시 질문](http://127.0.0.1:4174/Key-Disclosure-Points/#chat)의 **검색 후보와 원문 위치**에서 시각·미확인 항목·원문 발췌를 확인한다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/trace-subsidiary-note-regression.json 4174`는 17:57·17:58의 조회 시각과 후보 공개 범위를 대조한다.
 11. [자산 2조원 준비](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-assets?company=ckd&asOf=2026-12-15)의 **주총 소집공고 준비**에서 회사별 원문과 초안을 연다. `node --test tests/disclosure-cutoff.test.mjs`와 `python scripts/agm_meeting_notice.py --cache .local/interview-2026-12-15/agm-draft-fresh-official --output .local/interview-2026-12-15/meeting-notice-source-check.json --refresh`로 공개 시점·잘못된 접수 배제와 실제 소집공고 제목을 재검증한다.
 12. [세 회사 인수](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-review-handoff)에서 종근당 15:41·17:26·17:46 접수를 각각 연다. **담당자 확인 기록**에 저장한 메모는 같은 접수와 조회일에 다시 표시된다. 기본 검토표와 메모 포함 검토표는 선택에 따라 내려받는다. `node --test tests/revision-review.test.mjs`로 현재 범위, 다른 날짜·접수의 기록 분리를 확인한다.
+13. [공시 질문](http://127.0.0.1:4174/Key-Disclosure-Points/#chat)에서 `2026-11-16 기준 KIND 20261116002430 종근당홀딩스 2026년 3분기 연결 비지배지분, 연결 자본총계, 별도 자본총계를 확인해줘.`를 입력한다. 각 링크를 눌러 실제 원문의 금액 행을 확인한다. 최신 인덱스는 `./scripts/resume-dev.ps1 -Action RestorePublicReview`로 복원한다.
 
 ## 남은 확인
 
