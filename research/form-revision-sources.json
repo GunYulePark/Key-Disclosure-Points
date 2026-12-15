@@ -6,6 +6,7 @@
       "publishedOn": "2026-09-30",
       "effectiveOn": "2026-09-30",
       "topic": "일부 공모펀드 간이투자설명서의 핵심 투자위험",
+      "headingCount": 353,
       "changed": [],
       "attachments": [
         {"number": 1, "sha256": "a4134b47cf3a19b94e4ce718c6273e9276d190938e80999dc1044e217b85869b"},
@@ -18,6 +19,7 @@
       "publishedOn": "2026-11-12",
       "effectiveOn": "2026-11-13",
       "topic": "IPO 사전수요조사 및 코너스톤 투자자",
+      "headingCount": 353,
       "changed": ["2-1-3"],
       "attachments": [
         {"number": 1, "sha256": "0c7e7ffe2658c6c228f63824b96ae065b10f0c6a5b16f3e8976ad548c8dc977c"},
@@ -30,7 +32,29 @@
       "publishedOn": "2026-12-09",
       "effectiveOn": "2026-12-09",
       "topic": "합병 등 조직개편의 산정근거·이사회 검토·이해관계 공시",
+      "headingCount": 360,
       "changed": ["12-2-1"],
+      "introduced": {
+        "12-2-3": "61f19146ece5f15cdfbe67dcda06df521fb655ee15b32ba8ff8d5c5362ac914e",
+        "12-2-4": "83c539ed5a168ef6226c35e5a1a04db01e0a063540ad6b6829d5c0d9b496d8a7",
+        "12-2-5": "e582ee3e2069d5705e3e8d898f6a9996132b248e2d4c89055608c570556b48c4",
+        "12-2-6": "f6f6d985e34c146ae4df6baaec15bed2414d155225b0a7120eff52e39679dca4",
+        "12-6-2": "124fe35c46a1c6fbbdf74250b50af129e6f453496f2fda32a02f2fea5d2d40b2",
+        "12-10-1": "8368c72cf9034de23013f0cc10009ae3081f47b2d501c179773dcc7b06476748",
+        "12-11-1": "ff2ce45ec1be2ebf4e4365b660344873366683b750d418d35c7915e0d69a4ad8"
+      },
+      "tables": {
+        "12-2-3": [{"page":269,"table":1,"marker":"주당순자산가치","unit":"원"}],
+        "12-2-4": [{"page":270,"table":0,"marker":"합병법인","unit":"원"}],
+        "12-2-6": [{"page":273,"table":0,"marker":"예측치","unit":"백만원, %"}],
+        "12-11-1": [
+          {"page":290,"table":0,"marker":"회사와의관계"},
+          {"page":290,"table":1,"marker":"거래금액"},
+          {"page":290,"table":2,"marker":"행사금액"},
+          {"page":290,"table":3,"marker":"실제근무기간"},
+          {"page":291,"table":0,"marker":"합병후예상지분율"}
+        ]
+      },
       "attachments": [
         {"number": 1, "sha256": "302ddd3e517dbc1c8ba85e40286d0be91b406a6e7a1a145123764396d6d59445"},
         {"number": 3, "sha256": "596aaf538d848e0a965656fddf8d24c5768a02d71d632e4686c14020392ccfa0"},

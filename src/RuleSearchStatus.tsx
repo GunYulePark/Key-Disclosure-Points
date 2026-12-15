@@ -4,7 +4,7 @@ type Edition = {id:string;number?:string;publishedOn:string;effectiveOn:string|n
 type Proof = {id:string;sha256:string;title:string;text:string;page?:number;article?:string;paragraph?:number;xpath?:string;url:string};
 type RuleRow = {
   id:string;title:string;unit:string;sourceThrough:string|null;indexThrough:string|null;editionCount:number;
-  topicCount:number;chunkCount:number;pendingCount:number;state:string;active?:Edition;next?:Edition;proof?:Proof;
+  topicCount:number;chunkCount:number;pendingCount:number;headingCount?:number;state:string;active?:Edition;next?:Edition;proof?:Proof;
 };
 type Inventory = {today:string;bytes:number;dimensions:number|null;rows:RuleRow[]};
 const stateLabels:Record<string,string> = {
@@ -50,7 +50,7 @@ export default function RuleSearchStatus() {
 
   return <article className="review-document form-revision-review rule-search-status" id="rules-search-status">
     <header className="review-heading"><div><h3>공시 규정 RAG 적재 현황</h3>
-      {status && <p>개발 PC · 규정 원문 발췌 {status.rows.reduce((sum,row)=>sum+row.chunkCount,0).toLocaleString("ko-KR")}개 ·
+      {status && <p>개발 PC · 규정 검색 청크 {status.rows.reduce((sum,row)=>sum+row.chunkCount,0).toLocaleString("ko-KR")}개 ·
         검색 파일 {(status.bytes/1_000_000).toFixed(2)} MB{status.dimensions && ` · ${status.dimensions}차원`}</p>}</div></header>
     {failed ? <p role="status">로컬 검색 인덱스 상태를 확인하지 못했습니다.</p> : !status ?
       <p role="status">공식 확인일과 검색 파일을 확인하고 있습니다.</p> : <>
@@ -67,6 +67,7 @@ export default function RuleSearchStatus() {
               <td><span className="rule-status-mobile-label" aria-hidden="true">인덱스 확인 범위</span>{row.indexThrough ?? "미확인"}<br/>{stateLabels[row.state] ?? "미확인"}
                 {row.pendingCount>0 && ` ${row.pendingCount}건`}</td>
               <td>{row.editionCount}개 판본 · {row.topicCount}개 {row.unit} · {row.chunkCount.toLocaleString("ko-KR")}개 청크
+                {row.headingCount && <><br/>최신 원문 제목·쪽 {row.headingCount}개</>}
                 {row.proof && <StoredProof value={row.proof} bio={row.id==="bio"}/>}</td>
             </tr>)}</tbody>
           </table>

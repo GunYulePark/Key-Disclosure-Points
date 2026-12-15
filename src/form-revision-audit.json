@@ -1,5 +1,5 @@
 {
-  "checkedThrough": "2026-12-12",
+  "checkedThrough": "2026-12-15",
   "versions": [
     {
       "id": "general-450",
@@ -175,6 +175,55 @@
           "endPage": 267,
           "textSha256": "0af2129009c3dfa9fa8c75ff078c6370d3d60690087adf3ade2db49146ad2a01",
           "change": "changed"
+        },
+        "12-2-3": {
+          "title": "자산가치",
+          "page": 269,
+          "endPage": 269,
+          "textSha256": "61f19146ece5f15cdfbe67dcda06df521fb655ee15b32ba8ff8d5c5362ac914e",
+          "change": "introduced"
+        },
+        "12-2-4": {
+          "title": "수익가치",
+          "page": 270,
+          "endPage": 270,
+          "textSha256": "83c539ed5a168ef6226c35e5a1a04db01e0a063540ad6b6829d5c0d9b496d8a7",
+          "change": "introduced"
+        },
+        "12-2-5": {
+          "title": "기타평가가치",
+          "page": 271,
+          "endPage": 271,
+          "textSha256": "e582ee3e2069d5705e3e8d898f6a9996132b248e2d4c89055608c570556b48c4",
+          "change": "introduced"
+        },
+        "12-2-6": {
+          "title": "합병등가액에대한외부평가",
+          "page": 271,
+          "endPage": 273,
+          "textSha256": "f6f6d985e34c146ae4df6baaec15bed2414d155225b0a7120eff52e39679dca4",
+          "change": "introduced"
+        },
+        "12-6-2": {
+          "title": "주식매수청구권에대한외부평가",
+          "page": 282,
+          "endPage": 282,
+          "textSha256": "124fe35c46a1c6fbbdf74250b50af129e6f453496f2fda32a02f2fea5d2d40b2",
+          "change": "introduced"
+        },
+        "12-10-1": {
+          "title": "이사회의견서기재사항등",
+          "page": 289,
+          "endPage": 289,
+          "textSha256": "8368c72cf9034de23013f0cc10009ae3081f47b2d501c179773dcc7b06476748",
+          "change": "introduced"
+        },
+        "12-11-1": {
+          "title": "특수관계인과의이해관계등",
+          "page": 290,
+          "endPage": 291,
+          "textSha256": "ff2ce45ec1be2ebf4e4365b660344873366683b750d418d35c7915e0d69a4ad8",
+          "change": "introduced"
         }
       }
     }

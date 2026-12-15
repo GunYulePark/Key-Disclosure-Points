@@ -3,7 +3,7 @@ import audit from "./form-revision-audit.json";
 type FormFile = {url: string; sha256: string};
 type FormClause = {title: string; page: number; endPage: number; textSha256: string; change: string};
 type FormNotice = {id: string; title: string; publishedOn: string; effectiveOn: string; url: string};
-type FormVersion = FormNotice & {topic: string; files: Record<"summary" | "redline" | "text", FormFile>; sections: Record<string, FormClause>};
+type FormVersion = FormNotice & {topic: string; files: Record<"summary" | "redline" | "text", FormFile>; sections: Partial<Record<string, FormClause>>};
 type FormReviewFailure = {requestedThrough:string;attemptedAt:string;reason:"source_unavailable"|"verification_failed"};
 export type FormReview = {checkedThrough: string; versions: FormVersion[]; pending: FormNotice[];lastFailure?:FormReviewFailure};
 export const bundledFormReview: FormReview = audit;
@@ -31,7 +31,7 @@ export function validFormReview(input: unknown): input is FormReview {
       }) && !!version.sections && Object.values(version.sections).every(item =>
       item && typeof item.title === "string" && Number.isInteger(item.page) && item.page >= 1 &&
       Number.isInteger(item.endPage) && item.endPage >= item.page && hex.test(item.textSha256) &&
-      ["changed", "same", "baseline"].includes(item.change)));
+      ["changed", "same", "baseline", "introduced"].includes(item.change)));
 }
 
 export const formReviewTopics = [

@@ -47,7 +47,7 @@ def file_proofs(spec, row, cache, refresh):
     return proofs
 
 
-def clause_lines(pdf, wanted):
+def document_lines(pdf):
     import pymupdf
 
     lines = []
@@ -55,6 +55,12 @@ def clause_lines(pdf, wanted):
         for index, page in enumerate(document, 1):
             lines.extend((index, number, line) for number, line in enumerate(page.get_text().splitlines(), 1)
                          if line.strip() and not PAGE_NUMBER.fullmatch(line))
+    return lines
+
+
+def clause_lines(pdf, wanted, *, lines=None):
+    if lines is None:
+        lines = document_lines(pdf)
     headings = [(index, match) for index, (_, _, line) in enumerate(lines) if (match := CLAUSE.match(line))]
     boundaries = sorted([index for index, _ in headings] +
                         [index for index, (_, _, line) in enumerate(lines) if CHAPTER.match(line)])
@@ -75,35 +81,62 @@ def clause_lines(pdf, wanted):
     return sections
 
 
-def clause_proofs(pdf, wanted):
+def clause_proofs(pdf, wanted, *, lines=None, introduced=()):
     sections = {}
-    for code, (title, article) in clause_lines(pdf, wanted).items():
+    for code, (title, article) in clause_lines(pdf, wanted, lines=lines).items():
         # PDF line wrapping and folio numbering can change without an amendment.
         normalized = "".join("".join(line.split()) for _, _, line in article)
-        if len(normalized) < 100:
+        if len(normalized) < (45 if code in introduced else 100):
             raise ValueError(f"form_clause_empty: {code}")
         sections[code] = {"title": title, "page": article[0][0], "endPage": article[-1][0],
                           "textSha256": sha256(normalized.encode()).hexdigest()}
     return sections
 
 
+def printed_headings(lines):
+    headings = {}
+    for page, number, line in lines:
+        match = CLAUSE.match(line)
+        if match:
+            code,title = match.groups()
+            if code in headings:
+                raise ValueError(f"form_body_heading_duplicated: {code}")
+            headings[code] = {"title":title,"page":page,"line":number}
+    return headings
+
+
 def build_review(manifest, rows, cache, refresh, cutoff):
     versions, previous = [], None
     sources = {row["id"]: row for row in rows}
     selected = [spec for spec in manifest["versions"] if spec["publishedOn"] <= cutoff]
+    reviewed = set(manifest["sections"])
+    earlier_headings = set()
     for spec in selected:
         row = sources[spec["notice"]]
         notice = official_notice(row)
         if not notice or any(notice[key] != spec[key] for key in ("publishedOn", "effectiveOn")):
             raise ValueError(f"form_notice_mismatch: {spec['notice']}")
         files = file_proofs(spec, row, cache, refresh)
-        sections = clause_proofs(files[4][1], manifest["sections"])
-        changed = {code for code, proof in sections.items() if previous and proof["textSha256"] != previous[code]["textSha256"]}
+        introduced = spec.get("introduced",{})
+        if set(introduced) & earlier_headings:
+            raise ValueError(f"form_introduction_found_in_prior_edition: {spec['notice']}")
+        reviewed.update(introduced)
+        lines = document_lines(files[4][1])
+        headings = printed_headings(lines)
+        if len(headings) != spec["headingCount"]:
+            raise ValueError(f"form_body_heading_count_changed: {spec['notice']}")
+        earlier_headings.update(headings)
+        sections = clause_proofs(files[4][1], reviewed, lines=lines, introduced=reviewed-set(manifest["sections"]))
+        if any(sections[code]["textSha256"] != proof for code,proof in introduced.items()):
+            raise ValueError(f"form_new_clause_digest_mismatch: {spec['notice']}")
+        changed = {code for code, proof in sections.items() if previous and code in previous and proof["textSha256"] != previous[code]["textSha256"]}
         if changed != set(spec["changed"]):
             raise ValueError(f"form_clause_diff_requires_review: {spec['notice']} {sorted(changed)}")
         versions.append({**notice, "topic": spec["topic"],
                          "files": {"summary": files[1][0], "redline": files[3][0], "text": files[4][0]},
-                         "sections": {code: {**proof, "change": "changed" if code in changed else "same" if previous else "baseline"}
+                         "headings": headings,
+                         "sections": {code: {**proof, "change": "introduced" if code in introduced else
+                                               "changed" if code in changed else "same" if previous else "baseline"}
                                       for code, proof in sections.items()}})
         previous = sections
     known = {spec["notice"] for spec in manifest["versions"]}

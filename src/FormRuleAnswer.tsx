@@ -3,11 +3,13 @@ const PdfDocument = lazy(() => import("./EvidenceDocument").then(module => ({def
 
 type RuleEdition = {
   id: string; noticeUrl: string; publishedOn: string; effectiveOn: string | null; number?: string; future?: boolean;
-  articles: {code: string; page?: number; endPage?: number; change?: "same" | "revised"; url: string; title?: string}[];
+  articles: {code: string; page?: number; endPage?: number; change?: "same" | "revised" | "introduced"; state?: "heading"; url: string; title?: string}[];
 };
 type RulePassage = {
   id: string; rank: number; selected: boolean; title: string; text: string; article?: string; draftChecklist?: string;
   page?: number; documentId: string; url: string; paragraph?: number; locationLevel?: "article" | "paragraph";
+  kind?: "pdf-table";
+  tableUnit?: string;
   pdf?: {pageCount: number; width: number; height: number; boxes: number[][]};
 };
 type RuleResult = {
@@ -46,8 +48,9 @@ function RuleExcerpt({passage,kind,open,onToggle}: {passage:RulePassage;kind:Rul
   const bio = kind === "bio-rule";
   const canPreview = Number.isSafeInteger(passage.page) && (bio ? /^\d+$/u : /^general-\d+$/u).test(passage.documentId) && passage.pdf;
   return <details className="chat-library-more">
-    <summary>{passage.article && "제"+passage.article+"조 · "}PDF {passage.page}쪽</summary>
-    {!bio && <blockquote className="chat-rule-excerpt">{passage.text}</blockquote>}
+    <summary>{passage.article && "제"+passage.article+"조 · "}{passage.kind === "pdf-table" ? "표 원문 · " : ""}PDF {passage.page}쪽</summary>
+    {!bio && (passage.kind === "pdf-table" ? (passage.tableUnit && <p>원문 표 단위 · {passage.tableUnit}</p>) :
+      <blockquote className="chat-rule-excerpt">{passage.text}</blockquote>)}
     {(bio ? kindPdf : pdf).test(passage.url) &&
       <a href={passage.url} target="_blank" rel="noopener noreferrer">공식 PDF {passage.page}쪽 열기 ↗</a>}
     {canPreview && <div className="chat-sources">
@@ -111,7 +114,8 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
           <a href={bio ? "#rules-bio-krx" : "#rules-form-revisions"}>확인된 판본 열기</a>}</p>
           : !result ? <p role="status">조회일에 적용되는 자료와 원문 위치를 검색하고 있습니다.</p> : <>
             <p>조회 기준일 {result.asOf} · 공식 자료 확인일 {result.checkedThrough}</p>
-            {result.state !== "evidence" ? <p>미확인 · {statuses[result.state] ?? "적용 조항을 확인하지 못했습니다."}</p> : <>
+            {result.state !== "evidence" && result.state !== "headings_only" ?
+              <p>미확인 · {statuses[result.state] ?? "적용 조항을 확인하지 못했습니다."}</p> : <>
               {result.refresh === "previous" && <p>검색 갱신이 지연되어 마지막 정상 인덱스를 조회했습니다.</p>}
               {result.editions.map(edition => <section key={edition.id} aria-label={edition.effectiveOn ? edition.effectiveOn + " 시행본" : "KIND 게시본"}>
                 <h3>{edition.effectiveOn ? edition.effectiveOn + (edition.future ? " 시행 예정" : " 시행본") : "KIND " + edition.publishedOn + " 게시본"}</h3>
@@ -119,9 +123,12 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
                   {edition.number && " · 제" + edition.number + "호"}
                   {(law ? lawSource.test(edition.noticeUrl) || fscNotice.test(edition.noticeUrl) : (bio ? kindNotice : notice).test(edition.noticeUrl)) &&
                     <> · <a href={edition.noticeUrl} target="_blank" rel="noopener noreferrer">{law ? "공식 판본" : bio ? "KRX 공지" : "금감원 공지"} 열기 ↗</a></>}</p>
-                {edition.articles.map(({code,page,endPage,change,url,title}) => <div key={code}>
-                  <p><strong>{title ?? "제"+code+"조"}</strong>{page !== undefined && " · PDF " + (page === endPage ? page : page + "–" + endPage) + "쪽"}
-                    {change && (change === "revised" ? " · 직전 검증판과 본문 변경" : " · 직전 검증판과 본문 동일")}
+                {edition.articles.map(({code,page,endPage,change,url,title,state}) => <div key={code}>
+                  <p><strong>{state === "heading" ? "제"+code+"조 · "+title : title ?? "제"+code+"조"}</strong>{page !== undefined && " · PDF " + (page === endPage ? page : page + "–" + endPage) + "쪽"}
+                    {change === "introduced" && " · 이 판본에서 신설"}
+                    {change === "revised" && " · 직전 검증판과 본문 변경"}
+                    {change === "same" && " · 직전 검증판과 본문 동일"}
+                    {state === "heading" && " · 제목과 원문 위치 확인 · 본문 검토 미확인"}
                     {(law ? lawSource : pdf).test(url) && <> · <a href={url} target="_blank" rel="noopener noreferrer">해당 조항 열기 ↗</a></>}</p>
                 </div>)}
                 {result.missing?.filter(item => item.editionId === edition.id).map(item => <p key={JSON.stringify(item)}>
@@ -131,12 +138,12 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
                   <RuleExcerpt passage={passage} kind={kind} key={passage.id} open={preview === passage.id}
                     onToggle={() => setPreview(current => current === passage.id ? undefined : passage.id)}/>)}
               </section>)}
-              <details className="chat-library-more treasury-workflow-trace">
+              {result.passages.length > 0 && <details className="chat-library-more treasury-workflow-trace">
                 <summary>검색 후보 · {result.passages.length}개</summary>
                 <ol>{result.passages.map(passage => <li key={passage.id}>
                   {passage.title}{passage.page !== undefined && " · PDF " + passage.page + "쪽"} · {passage.selected ? "선택" : "후보"}
                 </li>)}</ol>
-              </details>
+              </details>}
             </>}
           </>}
       </div>

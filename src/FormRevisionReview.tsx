@@ -27,7 +27,8 @@ export default function FormRevisionReview() {
 
   return <><article className="review-document form-revision-review" id="rules-form-revisions">
     <header className="review-heading"><div><h3>기업공시서식 판본과 변경 조문</h3>
-      <p>{local ? "로컬 수집 확인일" : "저장된 원문 확인일"} <time dateTime={snapshot.checkedThrough}>{snapshot.checkedThrough}</time> · 지정 5개 조문의 본문 대조</p></div></header>
+      <p>{local ? "로컬 수집 확인일" : "저장된 원문 확인일"} <time dateTime={snapshot.checkedThrough}>{snapshot.checkedThrough}</time>
+        {selected && ` · 선택 판본 ${Object.keys(selected.sections).length}개 조문 본문 대조`}</p></div></header>
     {snapshot.lastFailure && <p className="form-review-pending" role="status">
       <time dateTime={snapshot.lastFailure.attemptedAt}>{snapshot.lastFailure.attemptedAt.slice(0,16).replace("T"," ")}</time> (한국시간) 기준
       최신 조회 {snapshot.lastFailure.reason === "source_unavailable" ? "연결 실패" : "원문 대조 보류"} · {snapshot.checkedThrough}까지 확인한 판본을 표시합니다.
