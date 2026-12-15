@@ -6,9 +6,12 @@ type Company = keyof typeof disclosureCompanyNames;
 type Asset = typeof assets.assets[number];
 type KindEdition = typeof kindAssets.editions[number];
 type Authority = 'DART' | 'KIND';
+export type EquityField = 'noncontrollingInterest' | 'consolidatedEquity' | 'separateEquity';
 type AssetLookup = {periodEnds:string[];issuerPeriods?:Record<string,string>;authority?:Authority;
-  edition:'registered'|'original'|'amended'|'latest'|'compare';includeSeparate:boolean;includeConsolidated:boolean;asksApproval:boolean;asksComparison:boolean};
+  edition:'registered'|'original'|'amended'|'latest'|'compare';includeSeparate:boolean;includeConsolidated:boolean;asksApproval:boolean;asksComparison:boolean;
+  equityFields?:EquityField[];ratioRequested?:boolean;separateNci?:boolean};
 
+export const financialEquityLabels: Record<EquityField,string>;
 export const kindByDart: ReadonlyMap<string,KindEdition>;
 export const kindByReceipt: ReadonlyMap<string,KindEdition>;
 export function visibleAssetFilings(company:Company, asOf:string, periodEnd:string): Asset[];

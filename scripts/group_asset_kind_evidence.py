@@ -15,6 +15,7 @@ from collector import ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
 from disclosure_revision_review import parse_html, proof, row_cells, words
 from dividend_candidates import normalized
+from group_asset_evidence import equity_facts
 from public_kind_mirrors import verified_kind_body
 
 
@@ -89,7 +90,18 @@ def amount_proof(entry, dart, kind, raw, blocks, cache, refresh):
         raise ValueError("kind_asset_scaled_amount_differs")
     excerpt = f"자산총계 | {dart['header']} | {dart['display']}{dart['unit']}"
     hit = proof(entry["kindUrl"],raw,row,excerpt,anchor="자산총계",end=dart["display"])
-    return checked_link(hit,anchor,kind,blocks), asset_table_passage(table,row,dart["unit"])
+    result = {dart["scope"]:(checked_link(hit,anchor,kind,blocks),asset_table_passage(table,row,dart["unit"]))}
+    equity = equity_facts(table,dart,entry["kindUrl"],raw,1)
+    if equity.keys() != dart.get("equity", {}).keys():
+        raise ValueError("kind_equity_field_scope_differs")
+    for field, (proof_row, passage) in equity.items():
+        original_proof = dart["equity"][field]
+        before, = original.xpath(original_proof["xpath"])
+        after, = kind.xpath(proof_row["xpath"])
+        if row_cells(before) != row_cells(after) or proof_row["scaledWon"] != original_proof["scaledWon"]:
+            raise ValueError("kind_equity_row_differs")
+        result[field] = checked_link(proof_row,anchor,kind,blocks), passage
+    return result
 
 
 def checked_link(hit, anchor, root, blocks):
@@ -132,7 +144,9 @@ def build_snapshot(cache, dart_cache, refresh, passages=None):
             raise ValueError("kind_asset_dart_edition_unverified")
         compare_correction(entry,root,dart_cache,refresh)
         blocks = source_blocks(root)
-        fragments = {row["scope"]:amount_proof(entry,row,root,raw,blocks,dart_cache,refresh) for row in original_rows}
+        fragments = {}
+        for row in original_rows:
+            fragments.update(amount_proof(entry,row,root,raw,blocks,dart_cache,refresh))
         if absent:
             fragments["noConsolidated"] = absence_proof(entry,absent[0],root,raw,blocks,dart_cache,refresh)
         sources = {}

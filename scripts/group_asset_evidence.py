@@ -9,12 +9,13 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from case_pack import compact
 from check_asset_evidence import asset_table_passage, source_receipt, verify_source
 from check_rag_parsing import local_path
 from check_public_citation_targets import locator_state, source_blocks
 from collector import COMPANIES, ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
-from disclosure_revision_review import parse_html, proof, words
+from disclosure_revision_review import parse_html, proof, row_cells, words
 
 
 MANIFEST = ROOT / "research" / "group-asset-sources.json"
@@ -25,6 +26,32 @@ PERIODS = {"2025-12-31": "사업보고서", "2026-03-31": "분기보고서", "20
 def cached_html(cache, filename, url, refresh):
     path = cache / filename
     return fetch(url, allowed={"dart.fss.or.kr"}) if refresh or not path.is_file() else path.read_bytes()
+
+
+def equity_facts(table, original, url, raw, column):
+    scope, unit, header = original["scope"], original["unit"], original["header"]
+    if unit != "원":
+        raise ValueError("unverified_equity_statement_unit")
+    labels = {"자본총계": f"{scope}Equity"}
+    if scope == "consolidated":
+        labels["비지배지분"] = "noncontrollingInterest"
+    found = {}
+    for row in table.xpath("./tbody/tr"):
+        cells = row_cells(row)
+        field = labels.get(compact(cells[0])) if cells else None
+        if not field:
+            continue
+        if field in found or column >= len(cells) or not re.fullmatch(r"(?:-?\d{1,3}(?:,\d{3})*|\(\d{1,3}(?:,\d{3})*\))", cells[column]):
+            raise ValueError("unverified_equity_statement_amount")
+        amount = cells[column]
+        signed = amount.replace(",", "").replace("(", "-").replace(")", "")
+        hit = proof(url, raw, row, f"{cells[0]} | {header} | {amount}{unit}", anchor=cells[0], end=amount)
+        passage = asset_table_passage(table, row, unit)
+        found[field] = ({**hit, "display":amount, "scaledWon":str(int(signed)),
+                         "passageSha256":sha256(passage.encode("utf-8")).hexdigest()}, passage)
+    if f"{scope}Equity" not in found:
+        raise ValueError("equity_total_row_missing")
+    return found
 
 
 def build_snapshot(specification, cache, refresh=False, passages=None):
@@ -80,6 +107,14 @@ def build_snapshot(specification, cache, refresh=False, passages=None):
         assets[key].update(receipt=receipt, publishedOn=published, passageSha256=sha256(passage.encode("utf-8")).hexdigest())
         if passages is not None:
             passages[f"{receipt}:{fact['scope']}"] = passage
+        equity = equity_facts(table, fact, spec["url"], raw, check["cell"])
+        blocks = source_blocks(root)
+        for field, (source, original) in equity.items():
+            if locator_state(root, blocks, (source["xpath"],), urlsplit(source["url"]).fragment)["state"] != "matched":
+                raise ValueError(f"group_equity_amount_location_unverified: {receipt}:{field}")
+            if passages is not None:
+                passages[f"{receipt}:{field}"] = original
+        assets[key]["equity"] = {field:source for field, (source, _) in equity.items()}
         if edition := spec.get("edition"):
             source = proof(spec["url"], raw, row, fact["display"], anchor="자산총계", end=fact["display"])
             if locator_state(root, source_blocks(root), (source["xpath"],), urlsplit(source["url"]).fragment)["state"] != "matched":

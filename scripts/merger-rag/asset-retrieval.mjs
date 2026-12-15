@@ -3,11 +3,11 @@ import kindAssets from '../../src/group-asset-kind-rows.json' with {type:'json'}
 import approvals from '../../src/treasury-approval-meetings.json' with {type:'json'};
 import {disclosureCompanyNames,disclosureIssuerMentions,disclosureStockCodes,explicitDisclosureCompany,
   genericDisclosureSubject,hasOutsideCorpusIssuer,reportTitlePeriods} from '../../src/disclosure-query-base.mjs';
-import {assetEditionSelection,assetFilingChoices,assetStatementIssuer,assetStatementLookup,kindByDart} from '../../src/group-asset-query.mjs';
+import {assetEditionSelection,assetFilingChoices,assetStatementIssuer,assetStatementLookup,financialEquityLabels,kindByDart} from '../../src/group-asset-query.mjs';
 
-const fieldNames = {separate:'별도 자산총계',consolidated:'연결 자산총계',noConsolidated:'연결재무제표 해당사항 없음'};
+const fieldNames = {separate:'별도 자산총계',consolidated:'연결 자산총계',noConsolidated:'연결재무제표 해당사항 없음',...financialEquityLabels};
 const dateLabels = {'03-31':'1분기','06-30':'반기','09-30':'3분기','12-31':'결산'};
-const referenceByFiling = new Map(assets.assets.map(record => [`${record.receipt}:${record.scope}`,record]));
+const referenceByFiling = new Map(assets.assets.flatMap(record => [record.scope,...Object.keys(record.equity)].map(field => [`${record.receipt}:${field}`,record])));
 const textFragment = (url,phrase) => `${url}#:~:text=${encodeURIComponent(phrase)}`;
 
 function position(record, source, authority, field) {
@@ -26,6 +26,7 @@ function position(record, source, authority, field) {
 export const assetPositions = [
   ...assets.assets.map(row => position(row,{...row,xpath:row.rowPath,
     excerpt:`자산총계 | ${row.header} | ${row.display}${row.unit}`,url:row.rowUrl ?? textFragment(row.url,'자산총계')},'DART',row.scope)),
+  ...assets.assets.flatMap(row => Object.entries(row.equity).map(([field,source]) => position(row,source,'DART',field))),
   ...assets.consolidatedNotApplicable.map(row => position(row,{...row,xpath:row.path,url:textFragment(row.url,'해당사항 없습니다.')},'DART','noConsolidated')),
   ...kindAssets.editions.flatMap(edition => Object.entries(edition.sources).map(([field,source]) => position({
     ...referenceByFiling.get(`${edition.dartReceipt}:${field}`),...edition,receipt:edition.kindReceipt,
@@ -50,12 +51,15 @@ export function assetSearchScope({lookup,companies},{asOf,scope},corpus) {
   const ids = new Map();
   const unavailable = new Set();
   const ambiguous = [];
+  if (lookup.separateNci) unavailable.add('separate_noncontrolling_interest');
   const includeAssets = receipt => {
     if (lookup.includeSeparate) ids.set(`${receipt}:asset:separate`,'separate');
     if (lookup.includeConsolidated) {
       ids.set(`${receipt}:asset:consolidated`,'consolidated');
       ids.set(`${receipt}:asset:noConsolidated`,'noConsolidated');
     }
+    if (lookup.equityFields?.some(field => field !== 'separateEquity')) ids.set(`${receipt}:asset:noConsolidated`,'noConsolidated');
+    for (const field of lookup.equityFields ?? []) ids.set(`${receipt}:asset:${field}`,field);
   };
   for (const company of companies) {
     if (lookup.edition === 'compare') {
@@ -97,5 +101,7 @@ export function assetSearchScope({lookup,companies},{asOf,scope},corpus) {
     }
   }
   const eligible = corpus.chunks.filter(row => ids.has(row.id));
+  const available = new Set(eligible.map(row => row.id));
+  for (const [id,field] of ids) if (field in financialEquityLabels && !available.has(id)) unavailable.add(field);
   return {eligible,unavailable:[...unavailable],ambiguous,fieldFor:row => ids.get(row.id)};
 }
