@@ -136,6 +136,55 @@ def verify_director_fields(root, fields):
                 raise ValueError("event_director_role_unverified")
 
 
+def director_appointment_fields(root):
+    def compact_cells(row):
+        return tuple(canonical(cell).replace(" ", "") for cell in row_cells(row))
+
+    expected = ("성명", "출생년월", "성별", "선임구분", "임기시작일", "임기", "사외이사총재직기간(현임기포함)", "주요경력및현직")
+    table, = [heading.getparent().getparent() for heading in root.xpath("//table/thead/tr") if compact_cells(heading) == expected]
+    title, = table.xpath("preceding-sibling::table[1]")
+    if "사외이사신규선임ㆍ재선임" not in canonical(words(title)).replace(" ", ""):
+        raise ValueError("event_director_appointment_table_unverified")
+
+    tree = root.getroottree()
+    fields = {}
+    for index, row in enumerate(table.xpath("tbody/tr"), 1):
+        name, _, _, status, start, term, tenure, _ = row_cells(row)
+        if not name or status not in {"신규", "재선임"} or not term or not tenure:
+            raise ValueError("event_director_appointment_row_unverified")
+        base = {"xpath": tree.getpath(row), "director": {"name": name, "status": status}}
+        identity = {"anchor": [name, start]}
+        fields[f"directorAppointment:{index}"] = {**base, **identity, "label": "선임 구분과 임기 시작일",
+                                                  "columns": [3, 4], "quotes": [name, status, start]}
+        fields[f"directorTerm:{index}"] = {**base, **identity, "label": "임기", "columns": [5], "quotes": [term]}
+        fields[f"directorTotalTenure:{index}"] = {**base, **identity, "label": "사외이사 총 재직기간(현 임기 포함)",
+                                                  "columns": [6], "quotes": [tenure]}
+        career_cell, = row.xpath("./td[8]")
+        entries = director_career_lines(career_cell)
+        for key, label, marker in (("directorFormerRole", "공시 기재 전직", r"前\)|\(전\)"),
+                                   ("directorCurrentRole", "공시 기재 현직", r"現\)|\(현\)")):
+            quotes = [entry for entry in entries if re.match(rf"^(?:-\s*)?(?:{marker})\s*\S", entry)]
+            if quotes:
+                anchor = re.sub(rf"^(?:-\s*)?(?:{marker})\s*", "", quotes[0])
+                fields[f"{key}:{index}"] = {**base, "label": label, "anchor": [anchor], "quotes": quotes}
+    return fields
+
+
+def director_career_lines(node):
+    def pieces(element):
+        if element.text:
+            yield element.text
+        for child in element:
+            if child.tag == "br":
+                yield "\n"
+            elif isinstance(child.tag, str):
+                yield from pieces(child)
+            if child.tail:
+                yield child.tail
+
+    return [" ".join(line.split()) for line in "".join(pieces(node)).splitlines()]
+
+
 def verify_debt_fund_use(root, period_end, fields):
     def cells(path):
         row, = root.xpath(path)
@@ -761,6 +810,10 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 verify_trust_limit(root, lineage[url], declared)
             if filing["topic"] == "director_change":
                 verify_director_fields(root, declared)
+            if section.get("directorAppointmentTable"):
+                if filing["topic"] != "director_change" or issuer != subject or not canonical(lineage[url]).startswith("사외이사의 선임"):
+                    raise ValueError("event_director_appointment_scope_invalid")
+                declared = {**declared, **director_appointment_fields(root)}
             if filing.get("bonusYear"):
                 verify_bonus_periods(root, filing, lineage[url], declared)
             if filing["topic"] == "debt_offering" and filing.get("role") == "funds_usage":
@@ -812,10 +865,11 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                     raise ValueError(f"event_duplicate_field: {receipt} {key}")
                 seen_fields.add(key)
                 value, excerpt = locate_row(root, field)
-                source = {"label": f"DART {company} · {field['label']}", "url": url + text_fragment(field), "excerpt": excerpt,
+                title = f"{field['director']['name']} · {field['label']}" if field.get("director") else field["label"]
+                source = {"label": f"DART {company} · {title}", "url": url + text_fragment(field), "excerpt": excerpt,
                           "sha256": digest, "xpath": field["xpath"]}
                 rows.append({"key": key, "label": field["label"], "value": value, "source": source,
-                             **{metadata: field[metadata] for metadata in ("table", "note") if metadata in field}})
+                             **{metadata: field[metadata] for metadata in ("table", "note", "director") if metadata in field}})
                 source_specs.append(("public_event", receipt, key, source["url"], field["xpath"], (), digest, path))
         if not rows:
             raise ValueError(f"event_filing_rows_missing: {receipt}")

@@ -1586,6 +1586,184 @@
       ]
     },
     {
+      "receipt": "20250326000471",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "director_change",
+      "title": "독립이사의선임",
+      "titleIncludes": [
+        "독립이사의선임ㆍ해임또는중도퇴임에관한신고"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd",
+          "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+          "fields": {
+            "totalBefore": {
+              "label": "변경 전 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[4]",
+              "anchor": [
+                "3. 사외이사 변경 전 현황",
+                "6"
+              ],
+              "quotes": [
+                "6"
+              ]
+            },
+            "outsideBefore": {
+              "label": "변경 전 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[5]",
+              "prefix": "3. 사외이사 변경 전 현황 등기이사총수(명) 6",
+              "anchor": [
+                "사외이사총수(명)",
+                "2"
+              ],
+              "quotes": [
+                "2"
+              ]
+            },
+            "ratioBefore": {
+              "label": "변경 전 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[6]",
+              "prefix": "3. 사외이사 변경 전 현황 등기이사총수(명) 6 사외이사총수(명) 2",
+              "anchor": [
+                "사외이사비율(%)",
+                "33.3"
+              ],
+              "quotes": [
+                "33.3"
+              ]
+            },
+            "totalAfter": {
+              "label": "변경 후 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[7]",
+              "anchor": [
+                "4. 사외이사 변경 후 현황",
+                "7"
+              ],
+              "quotes": [
+                "7"
+              ]
+            },
+            "outsideAfter": {
+              "label": "변경 후 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[8]",
+              "prefix": "4. 사외이사 변경 후 현황 등기이사총수(명) 7",
+              "anchor": [
+                "사외이사총수(명)",
+                "2"
+              ],
+              "quotes": [
+                "2"
+              ]
+            },
+            "ratioAfter": {
+              "label": "변경 후 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[9]",
+              "prefix": "4. 사외이사 변경 후 현황 등기이사총수(명) 7 사외이사총수(명) 2",
+              "anchor": [
+                "사외이사비율(%)",
+                "28.6"
+              ],
+              "quotes": [
+                "28.6"
+              ]
+            }
+          },
+          "directorAppointmentTable": true
+        }
+      ]
+    },
+    {
+      "receipt": "20260326001463",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "director_change",
+      "title": "독립이사의선임",
+      "titleIncludes": [
+        "독립이사의선임ㆍ해임또는중도퇴임에관한신고"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd",
+          "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+          "fields": {
+            "totalBefore": {
+              "label": "변경 전 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[4]",
+              "anchor": [
+                "3. 사외이사 변경 전 현황",
+                "4"
+              ],
+              "quotes": [
+                "4"
+              ]
+            },
+            "outsideBefore": {
+              "label": "변경 전 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[5]",
+              "prefix": "3. 사외이사 변경 전 현황 등기이사총수(명) 4",
+              "anchor": [
+                "사외이사총수(명)",
+                "2"
+              ],
+              "quotes": [
+                "2"
+              ]
+            },
+            "ratioBefore": {
+              "label": "변경 전 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[6]",
+              "prefix": "3. 사외이사 변경 전 현황 등기이사총수(명) 4 사외이사총수(명) 2",
+              "anchor": [
+                "사외이사비율(%)",
+                "50.0"
+              ],
+              "quotes": [
+                "50.0"
+              ]
+            },
+            "totalAfter": {
+              "label": "변경 후 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[7]",
+              "anchor": [
+                "4. 사외이사 변경 후 현황",
+                "4"
+              ],
+              "quotes": [
+                "4"
+              ]
+            },
+            "outsideAfter": {
+              "label": "변경 후 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[8]",
+              "prefix": "4. 사외이사 변경 후 현황 등기이사총수(명) 4",
+              "anchor": [
+                "사외이사총수(명)",
+                "2"
+              ],
+              "quotes": [
+                "2"
+              ]
+            },
+            "ratioAfter": {
+              "label": "변경 후 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[9]",
+              "prefix": "4. 사외이사 변경 후 현황 등기이사총수(명) 4 사외이사총수(명) 2",
+              "anchor": [
+                "사외이사비율(%)",
+                "50.0"
+              ],
+              "quotes": [
+                "50.0"
+              ]
+            }
+          },
+          "directorAppointmentTable": true
+        }
+      ]
+    },
+    {
       "receipt": "20240326001027",
       "issuer": "kb",
       "subject": "kb",

@@ -15,7 +15,7 @@ import cpRegistry from '../../src/ckd-cp-filings.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
-import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventKindCutoff, publicEventLookup, publicEventRowForReceipt,
+import {annualComparisonBasis, asksForGroupDirectorFiling, bondSeries, eventFilingScope, publicEventKindCutoff, publicEventLookup, publicEventRowForReceipt,
   publicEventSourceReceipts, requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {asksForKyongboFacilityFunding,kyongboFundingAgency,kyongboFundingBoardFilings,kyongboFundingFilings,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
@@ -245,7 +245,9 @@ function indexCorpus(financeSource) {
       stockCode:disclosureStockCodes[filing.issuer], subject:disclosureCompanyNames[filing.subject], subjectStockCode:disclosureStockCodes[filing.subject],
       title:filing.title, report:row.label, field:row.key, filingRole:filing.role ?? filing.topic,
       periodEnd:filing.periodEnd ?? null, publishedOn:filing.publishedOn, url:source.href,
-      text:row.source.excerpt, retrievalContext:filingContext(filing,row), sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
+      text:row.source.excerpt, retrievalContext:row.director ?
+        `${filingContext(filing,row)} · ${row.director.name} · ${row.director.status}` : filingContext(filing,row),
+      sha256:row.source.sha256, locations:[{xpath:row.source.xpath}],
       ...(filing.primaryAuthority && {authority:filing.primaryAuthority,publishedAt:filing.publishedAt}),
       ...(dart && {dartReceipt:filing.dartReceipt,dartAlternative:{receipt:filing.dartReceipt,authority:'DART',url:dartSource.href,
         text:dart.excerpt,sha256:dart.sha256,locations:[{xpath:dart.xpath}],
@@ -328,6 +330,7 @@ function queryScope(payload, checkedThrough) {
   const asOf = cutoff.state === 'dated' ? cutoff.date : payload.asOf ?? (cpReview ? ckdCpCheckedThrough : checkedThrough);
   const scope = disclosureQueryScope(cutoff.text);
   if (!scope.issuers.length && payload.issuer) scope.issuers = [payload.issuer];
+  if (!scope.issuers.length && asksForGroupDirectorFiling(cutoff.text)) scope.issuers = Object.keys(issuerCodes);
   const companies = scope.issuers.map(issuer => issuerCodes[issuer]);
   const externalIssuer = hasOutsideCorpusIssuer(cutoff.text);
   const outside = externalIssuer || !companies.length && !scope.receipts.length;

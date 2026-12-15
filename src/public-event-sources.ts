@@ -11,6 +11,9 @@ const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]
 const verifiedLinks = new Map(kindMirrors.filings.map(row => [row.dartReceipt,row]));
 const holdAuditCase = new Set(["20250217801181","20250318800944"]);
 export const directorReviewUnconfirmed = "이 선임 신고만으로 변경 후 이사회 전체 여성 이사 수는 미확인입니다.";
+export const directorRecordRoute = "#changes-director-review";
+export const directorRecordReceipts = catalog.filings.filter(filing =>
+  filing.topic === "director_change" && filing.issuer !== "kb").map(filing => filing.receipt);
 const primaryFields: Partial<Record<string,string>> = {
   asset_acquisition: "amount",
   land_progress: "completion",
@@ -21,7 +24,6 @@ const primaryFields: Partial<Record<string,string>> = {
   contract_termination: "amount",
   provisional_results: "sales",
   annual_result_change: "sales",
-  director_change: "appointment",
 };
 
 const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boolean}>> = {
@@ -71,7 +73,9 @@ function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: stri
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
   const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
   const field = filing.replacesNotice ? "replacementNotice" : stageFields[filing.topic]?.[filing.role ?? ""] ?? (
-    amendedApproval ? "correctionReason" : filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
+    amendedApproval ? "correctionReason" : filing.topic === "director_change" ?
+      filing.rows.find(row => row.key === "appointment" || row.key.startsWith("directorAppointment:"))?.key :
+      filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
     ? "uncertain" : primaryFields[filing.topic]);
   const row = field && publicEventRow(receipt,field);
   if (!row) return;
@@ -82,6 +86,8 @@ function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: stri
     primaryAuthority:alternateRequested ? editionReceipt === filing.dartReceipt ? "DART" : "KIND" : filing.primaryAuthority ?? "DART",
     alternative:alternateRequested ? row.source : row.alternative, caseReceipt:editionReceipt, caseLink:holdAuditCase.has(receipt)
       ? {href:"#changes-hold-audit-followup",label:"감사 전 공시와 감사보고서 제출 대조",timeline:true}
+      : filing.topic === "director_change" && issuer !== "kb" ?
+        {href:directorRecordRoute,label:"독립이사 선임 신고 검토 기록",timeline:true}
       : filing.topic !== "marketing_approval" || amendedApproval ? caseLinks[filing.topic] : undefined};
 }
 

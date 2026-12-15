@@ -1595,6 +1595,474 @@
       ]
     },
     {
+      "receipt": "20250326000471",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "director_change",
+      "title": "독립이사의선임",
+      "publishedOn": "2025-03-26",
+      "rows": [
+        {
+          "key": "totalBefore",
+          "label": "변경 전 등기이사(명)",
+          "value": "6",
+          "source": {
+            "label": "DART 종근당 · 변경 전 등기이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=3.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%EC%A0%84%20%ED%98%84%ED%99%A9,6",
+            "excerpt": "6",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[1]/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "outsideBefore",
+          "label": "변경 전 사외이사(명)",
+          "value": "2",
+          "source": {
+            "label": "DART 종근당 · 변경 전 사외이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=3.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%EC%A0%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%206-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29,2",
+            "excerpt": "2",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "ratioBefore",
+          "label": "변경 전 사외이사 비율(%)",
+          "value": "33.3",
+          "source": {
+            "label": "DART 종근당 · 변경 전 사외이사 비율(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=3.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%EC%A0%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%206%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%202-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EB%B9%84%EC%9C%A8%28%25%29,33.3",
+            "excerpt": "33.3",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[1]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "totalAfter",
+          "label": "변경 후 등기이사(명)",
+          "value": "7",
+          "source": {
+            "label": "DART 종근당 · 변경 후 등기이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=4.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%ED%9B%84%20%ED%98%84%ED%99%A9,7",
+            "excerpt": "7",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[1]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "outsideAfter",
+          "label": "변경 후 사외이사(명)",
+          "value": "2",
+          "source": {
+            "label": "DART 종근당 · 변경 후 사외이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=4.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%ED%9B%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%207-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29,2",
+            "excerpt": "2",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[1]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "ratioAfter",
+          "label": "변경 후 사외이사 비율(%)",
+          "value": "28.6",
+          "source": {
+            "label": "DART 종근당 · 변경 후 사외이사 비율(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=4.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%ED%9B%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%207%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%202-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EB%B9%84%EC%9C%A8%28%25%29,28.6",
+            "excerpt": "28.6",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[1]/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "directorAppointment:1",
+          "label": "선임 구분과 임기 시작일",
+          "value": "재선임 · 2025.03.26",
+          "source": {
+            "label": "DART 종근당 · 창동신 · 선임 구분과 임기 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%B0%BD%EB%8F%99%EC%8B%A0,2025.03.26",
+            "excerpt": "창동신 · 재선임 · 2025.03.26",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "창동신",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorTerm:1",
+          "label": "임기",
+          "value": "3년",
+          "source": {
+            "label": "DART 종근당 · 창동신 · 임기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%B0%BD%EB%8F%99%EC%8B%A0,2025.03.26",
+            "excerpt": "3년",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "창동신",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorTotalTenure:1",
+          "label": "사외이사 총 재직기간(현 임기 포함)",
+          "value": "6년",
+          "source": {
+            "label": "DART 종근당 · 창동신 · 사외이사 총 재직기간(현 임기 포함)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%B0%BD%EB%8F%99%EC%8B%A0,2025.03.26",
+            "excerpt": "6년",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "창동신",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorFormerRole:1",
+          "label": "공시 기재 전직",
+          "value": "- (전)한국약학교육협의회 약학교육학술위원장",
+          "source": {
+            "label": "DART 종근당 · 창동신 · 공시 기재 전직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%ED%95%9C%EA%B5%AD%EC%95%BD%ED%95%99%EA%B5%90%EC%9C%A1%ED%98%91%EC%9D%98%ED%9A%8C%20%EC%95%BD%ED%95%99%EA%B5%90%EC%9C%A1%ED%95%99%EC%88%A0%EC%9C%84%EC%9B%90%EC%9E%A5",
+            "excerpt": "- (전)한국약학교육협의회 약학교육학술위원장",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "창동신",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorCurrentRole:1",
+          "label": "공시 기재 현직",
+          "value": "- (현)서울대학교 약학대학 교수 · - (현)서울대학교 기획위원회 위원 · - (현)서울대학교 종합약학연구소 소장",
+          "source": {
+            "label": "DART 종근당 · 창동신 · 공시 기재 현직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90%20%EC%95%BD%ED%95%99%EB%8C%80%ED%95%99%20%EA%B5%90%EC%88%98",
+            "excerpt": "- (현)서울대학교 약학대학 교수 · - (현)서울대학교 기획위원회 위원 · - (현)서울대학교 종합약학연구소 소장",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "창동신",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorAppointment:2",
+          "label": "선임 구분과 임기 시작일",
+          "value": "신규 · 2025.03.26",
+          "source": {
+            "label": "DART 종근당 · 정준호 · 선임 구분과 임기 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%A0%95%EC%A4%80%ED%98%B8,2025.03.26",
+            "excerpt": "정준호 · 신규 · 2025.03.26",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "정준호",
+            "status": "신규"
+          }
+        },
+        {
+          "key": "directorTerm:2",
+          "label": "임기",
+          "value": "3년",
+          "source": {
+            "label": "DART 종근당 · 정준호 · 임기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%A0%95%EC%A4%80%ED%98%B8,2025.03.26",
+            "excerpt": "3년",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "정준호",
+            "status": "신규"
+          }
+        },
+        {
+          "key": "directorTotalTenure:2",
+          "label": "사외이사 총 재직기간(현 임기 포함)",
+          "value": "3년",
+          "source": {
+            "label": "DART 종근당 · 정준호 · 사외이사 총 재직기간(현 임기 포함)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%A0%95%EC%A4%80%ED%98%B8,2025.03.26",
+            "excerpt": "3년",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "정준호",
+            "status": "신규"
+          }
+        },
+        {
+          "key": "directorFormerRole:2",
+          "label": "공시 기재 전직",
+          "value": "- (전)한국면역세포공학치료학회 회장 · - (전)한국항체학회 회장",
+          "source": {
+            "label": "DART 종근당 · 정준호 · 공시 기재 전직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%ED%95%9C%EA%B5%AD%EB%A9%B4%EC%97%AD%EC%84%B8%ED%8F%AC%EA%B3%B5%ED%95%99%EC%B9%98%EB%A3%8C%ED%95%99%ED%9A%8C%20%ED%9A%8C%EC%9E%A5",
+            "excerpt": "- (전)한국면역세포공학치료학회 회장 · - (전)한국항체학회 회장",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "정준호",
+            "status": "신규"
+          }
+        },
+        {
+          "key": "directorCurrentRole:2",
+          "label": "공시 기재 현직",
+          "value": "- (현)서울대학교의과대학 교수",
+          "source": {
+            "label": "DART 종근당 · 정준호 · 공시 기재 현직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250326000471&dcmNo=10460387&eleId=2&offset=2802&length=8812&dtd=dart4.xsd#:~:text=%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90%EC%9D%98%EA%B3%BC%EB%8C%80%ED%95%99%20%EA%B5%90%EC%88%98",
+            "excerpt": "- (현)서울대학교의과대학 교수",
+            "sha256": "10e7a1e85e5fe8156f381d2c577f29ee4f2871428a1a41c8ccb1f76f61cb7763",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "정준호",
+            "status": "신규"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20260326001463",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "director_change",
+      "title": "독립이사의선임",
+      "publishedOn": "2026-03-26",
+      "rows": [
+        {
+          "key": "totalBefore",
+          "label": "변경 전 등기이사(명)",
+          "value": "4",
+          "source": {
+            "label": "DART 종근당홀딩스 · 변경 전 등기이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=3.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%EC%A0%84%20%ED%98%84%ED%99%A9,4",
+            "excerpt": "4",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[1]/tbody/tr[4]"
+          }
+        },
+        {
+          "key": "outsideBefore",
+          "label": "변경 전 사외이사(명)",
+          "value": "2",
+          "source": {
+            "label": "DART 종근당홀딩스 · 변경 전 사외이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=3.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%EC%A0%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%204-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29,2",
+            "excerpt": "2",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "ratioBefore",
+          "label": "변경 전 사외이사 비율(%)",
+          "value": "50.0",
+          "source": {
+            "label": "DART 종근당홀딩스 · 변경 전 사외이사 비율(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=3.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%EC%A0%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%204%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%202-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EB%B9%84%EC%9C%A8%28%25%29,50.0",
+            "excerpt": "50.0",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[1]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "totalAfter",
+          "label": "변경 후 등기이사(명)",
+          "value": "4",
+          "source": {
+            "label": "DART 종근당홀딩스 · 변경 후 등기이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=4.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%ED%9B%84%20%ED%98%84%ED%99%A9,4",
+            "excerpt": "4",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[1]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "outsideAfter",
+          "label": "변경 후 사외이사(명)",
+          "value": "2",
+          "source": {
+            "label": "DART 종근당홀딩스 · 변경 후 사외이사(명)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=4.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%ED%9B%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%204-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29,2",
+            "excerpt": "2",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[1]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "ratioAfter",
+          "label": "변경 후 사외이사 비율(%)",
+          "value": "50.0",
+          "source": {
+            "label": "DART 종근당홀딩스 · 변경 후 사외이사 비율(%)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=4.%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%20%EB%B3%80%EA%B2%BD%20%ED%9B%84%20%ED%98%84%ED%99%A9%20%EB%93%B1%EA%B8%B0%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%204%20%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EC%B4%9D%EC%88%98%28%EB%AA%85%29%202-,%EC%82%AC%EC%99%B8%EC%9D%B4%EC%82%AC%EB%B9%84%EC%9C%A8%28%25%29,50.0",
+            "excerpt": "50.0",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[1]/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "directorAppointment:1",
+          "label": "선임 구분과 임기 시작일",
+          "value": "재선임 · 2026년 03월 26일",
+          "source": {
+            "label": "DART 종근당홀딩스 · 나승용 · 선임 구분과 임기 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EB%82%98%EC%8A%B9%EC%9A%A9,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "나승용 · 재선임 · 2026년 03월 26일",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "나승용",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorTerm:1",
+          "label": "임기",
+          "value": "2년",
+          "source": {
+            "label": "DART 종근당홀딩스 · 나승용 · 임기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EB%82%98%EC%8A%B9%EC%9A%A9,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "2년",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "나승용",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorTotalTenure:1",
+          "label": "사외이사 총 재직기간(현 임기 포함)",
+          "value": "3년",
+          "source": {
+            "label": "DART 종근당홀딩스 · 나승용 · 사외이사 총 재직기간(현 임기 포함)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EB%82%98%EC%8A%B9%EC%9A%A9,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "3년",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "나승용",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorFormerRole:1",
+          "label": "공시 기재 전직",
+          "value": "(전) 한국펀드파트너스 기타비상무이사 · (전) Global X Japan 사장 · (전) 미래에셋자산운용 고문 · (전) 미래에셋자산운용 사장",
+          "source": {
+            "label": "DART 종근당홀딩스 · 나승용 · 공시 기재 전직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%ED%95%9C%EA%B5%AD%ED%8E%80%EB%93%9C%ED%8C%8C%ED%8A%B8%EB%84%88%EC%8A%A4%20%EA%B8%B0%ED%83%80%EB%B9%84%EC%83%81%EB%AC%B4%EC%9D%B4%EC%82%AC",
+            "excerpt": "(전) 한국펀드파트너스 기타비상무이사 · (전) Global X Japan 사장 · (전) 미래에셋자산운용 고문 · (전) 미래에셋자산운용 사장",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[1]"
+          },
+          "director": {
+            "name": "나승용",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorAppointment:2",
+          "label": "선임 구분과 임기 시작일",
+          "value": "재선임 · 2026년 03월 26일",
+          "source": {
+            "label": "DART 종근당홀딩스 · 조정희 · 선임 구분과 임기 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EC%A1%B0%EC%A0%95%ED%9D%AC,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "조정희 · 재선임 · 2026년 03월 26일",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "조정희",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorTerm:2",
+          "label": "임기",
+          "value": "2년",
+          "source": {
+            "label": "DART 종근당홀딩스 · 조정희 · 임기",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EC%A1%B0%EC%A0%95%ED%9D%AC,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "2년",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "조정희",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorTotalTenure:2",
+          "label": "사외이사 총 재직기간(현 임기 포함)",
+          "value": "3년",
+          "source": {
+            "label": "DART 종근당홀딩스 · 조정희 · 사외이사 총 재직기간(현 임기 포함)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EC%A1%B0%EC%A0%95%ED%9D%AC,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "3년",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "조정희",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorFormerRole:2",
+          "label": "공시 기재 전직",
+          "value": "(전) 법무법인(유) 세종",
+          "source": {
+            "label": "DART 종근당홀딩스 · 조정희 · 공시 기재 전직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EB%B2%95%EB%AC%B4%EB%B2%95%EC%9D%B8%28%EC%9C%A0%29%20%EC%84%B8%EC%A2%85",
+            "excerpt": "(전) 법무법인(유) 세종",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "조정희",
+            "status": "재선임"
+          }
+        },
+        {
+          "key": "directorCurrentRole:2",
+          "label": "공시 기재 현직",
+          "value": "(현) 법무법인 디코드 대표변호사 · (현) 과학기술정보통신부 고문변호사 · (현) 한국인공지능퀀트전문가협회 고문변호사",
+          "source": {
+            "label": "DART 종근당홀딩스 · 조정희 · 공시 기재 현직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001463&dcmNo=11185278&eleId=2&offset=2807&length=8347&dtd=dart4.xsd#:~:text=%EB%B2%95%EB%AC%B4%EB%B2%95%EC%9D%B8%20%EB%94%94%EC%BD%94%EB%93%9C%20%EB%8C%80%ED%91%9C%EB%B3%80%ED%98%B8%EC%82%AC",
+            "excerpt": "(현) 법무법인 디코드 대표변호사 · (현) 과학기술정보통신부 고문변호사 · (현) 한국인공지능퀀트전문가협회 고문변호사",
+            "sha256": "28f7f865218985dd86b28550d3edcbf0ec6e58d68451855c07179f9c1101ad8c",
+            "xpath": "/html/body/table[3]/tbody/tr[2]"
+          },
+          "director": {
+            "name": "조정희",
+            "status": "재선임"
+          }
+        }
+      ]
+    },
+    {
       "receipt": "20240326001027",
       "issuer": "kb",
       "subject": "kb",

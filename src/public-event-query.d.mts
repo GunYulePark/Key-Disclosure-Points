@@ -22,6 +22,7 @@ export function resolvePublicEventReceipts(receipts:string[]): string[];
 export function isPublicEventAmendment(receipt:string): boolean;
 export function asksForTrustSigningFiling(text:string): boolean;
 export function asksForDirectorFiling(text:string): boolean;
+export function asksForGroupDirectorFiling(text:string): boolean;
 export function asksForTrustLimit(text:string): boolean;
 export function asksForTrustFractionalShares(text:string): boolean;
 export function asksForBoardGenderTotal(text:string): boolean;
@@ -33,6 +34,7 @@ export function publicEventKindCutoff(text:string, standard:Cutoff): ReturnType<
 export function bondSeries(text:string): string[][];
 export function asksForPostBondUse(text:string): boolean;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
+export function individualDirectorSelection(filing:Filing,text:string): {rows:Filing['rows']; missing:{name:string;label:string;field:string}[]} | undefined;
 export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
 export function asksForAnnualReplacementAmounts(text:string): boolean;
 export function annualAuditReplacementRows(filing:Filing, filings:Filing[]): Filing['rows'];

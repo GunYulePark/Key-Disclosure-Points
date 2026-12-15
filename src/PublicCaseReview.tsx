@@ -1,9 +1,8 @@
 import {useEffect, useId, useState} from "react";
-import {caseRecordAuthority,caseRecordFundingNotice,caseRecordFundingReference,caseRecordLabel,caseRecordSources,caseReviewCounterpart,caseReviewOutcomes,earlierPublicCaseRecords,publicCaseReviewChoices,publicCaseRecordReport,
+import {caseRecordAuthority,caseRecordDirectorChecks,caseRecordFundingNotice,caseRecordFundingReference,caseRecordLabel,caseRecordRowLabel,caseRecordSources,caseReviewCounterpart,caseReviewOutcomes,earlierPublicCaseRecords,publicCaseReviewChoices,publicCaseRecordReport,
   publicCaseRecordScope, publicCaseReviewHref, readPublicCaseRecords, savePublicCaseRecord,
   type CaseReviewNote, type CaseReviewScope, type EventFiling} from "./public-case-record";
 import {kyongboFacilityFunding,kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
-import {directorReviewUnconfirmed} from "./public-event-sources";
 import "./filing-revision-review.css";
 
 const koreanTime = new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"});
@@ -78,13 +77,13 @@ function SelectedFilingReview({filing,asOf,route}: {filing:EventFiling;asOf:stri
       <summary>선택한 접수의 원문</summary>
       {usageBasis && <p>{usageBasis.value} · 조달금액과 사용금액을 비교합니다.{" "}
         <a href={usageBasis.source.url} target="_blank" rel="noreferrer">{usageBasis.label}</a></p>}
-      <ul>{filing.rows.filter(row => row.key !== "useBasis").map(row => <li key={row.key}><strong>{row.label}</strong><p>{row.source.excerpt}</p>
+      <ul>{filing.rows.filter(row => row.key !== "useBasis").map(row => <li key={row.key}><strong>{caseRecordRowLabel(row)}</strong><p>{row.source.excerpt}</p>
         <div className="revision-filing-links">{caseRecordSources(filing,row).map(proof =>
           <a key={proof.url} href={proof.url} target="_blank" rel="noreferrer">{proof.label}</a>)}</div>
       </li>)}{"selectedAuthority" in filing && filing.missingOriginals.map(label =>
         <li key={label}><strong>{label}</strong> · 이 접수의 원문 위치 미확인</li>)}</ul>
     </details>
-    {filing.topic === "director_change" && <p>{directorReviewUnconfirmed}</p>}
+    {caseRecordDirectorChecks(filing).map(check => <p key={check}>{check}</p>)}
     {filing.topic === "kyongbo_facility_plan" && <details className="revision-report-preview">
       <summary>금융위원회 별도 공지</summary>
       {notice ? <>

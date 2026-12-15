@@ -1,6 +1,6 @@
 import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksForBoardGenderTotal, asksForFundDifference,
   asksForFundRealization, asksForPostBondUse, asksForTrustFractionalShares, asksForTrustLimit, asksOnlyForAnnualNoticePeriod,
-  asksForPreliminaryTax, debtFundDifference, eventAnswerRows} from '../../src/public-event-query.mjs';
+  asksForPreliminaryTax, debtFundDifference, eventAnswerRows, individualDirectorSelection} from '../../src/public-event-query.mjs';
 
 const fields = {
   facility_investment: {
@@ -103,8 +103,11 @@ export function eventEvidencePlan(filings, lookup) {
   if (topic === 'director_change') {
     const rows = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => ({id:filing.receipt + ':' + row.key, key:row.key})));
     const genderTotal = asksForBoardGenderTotal(text);
-    if (genderTotal || rows.some(row => row.key.startsWith('director'))) {
-      return {ids:rows.map(row => row.id),count:rows.length,unavailable:genderTotal ? ['director_board_gender_total'] : []};
+    const individual = filings.flatMap(filing => individualDirectorSelection(filing,text) ?? []);
+    if (genderTotal || individual.length || rows.some(row => row.key.startsWith('director'))) {
+      const unavailable = new Set(individual.flatMap(selection => selection.missing.map(item => item.field)));
+      if (genderTotal) unavailable.add('director_board_gender_total');
+      return {ids:rows.map(row => row.id),count:rows.length,unavailable:[...unavailable]};
     }
   }
   if (topic === 'bonus_issue') {

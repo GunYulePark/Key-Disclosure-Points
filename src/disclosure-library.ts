@@ -14,7 +14,7 @@ import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-s
 import {kyongboCourtLookup} from "./kyongbo-suspension-status";
 import {asksForKyongboFacilityFunding} from "./kyongbo-facility-query.mjs";
 import {publicEventLookup} from "./public-event-review";
-import {asksForDirectorFiling, asksForTrustSigningFiling, publicEventKindCutoff} from "./public-event-query.mjs";
+import {asksForDirectorFiling, asksForGroupDirectorFiling, asksForTrustSigningFiling, publicEventKindCutoff} from "./public-event-query.mjs";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
@@ -293,7 +293,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const assetStatement = !externalCompanies.length && assetCompanies.length > 0 && !meetingLookup && !krxMarketReview &&
     !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !governancePreparation && !annualDividend && !agmCharter
     ? assetStatementLookup(cutoff.text, titlePeriods.flatMap(({periodEnd}) => periodEnd ?? []), receipts) : undefined;
-  const publicEvent = !treasuryApproval && !externalCompanies.length && !meetingNotice && (exactCompanies.length > 0 || receipts.length > 0) &&
+  const eventCompanies = asksForGroupDirectorFiling(cutoff.text) ? scopedCompanies : exactCompanies;
+  const publicEvent = !treasuryApproval && !externalCompanies.length && !meetingNotice && (eventCompanies.length > 0 || receipts.length > 0) &&
     !krxMarketReview && !agmVotes && !governancePreparation && !annualDividend && !agmCharter &&
     !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup
     ? publicEventLookup(cutoff.text, receipts, timedEvent?.minute) : undefined;
@@ -308,7 +309,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const cpReview = (typeof __KDP_CENTRAL_PREVIEW__ === "undefined" || __KDP_CENTRAL_PREVIEW__) && cpReviewQuestion(cutoff.text);
   const approvalIssuers = treasuryApproval && !externalCompanies.length ? treasuryApprovalCompanies(cutoff.text,scopedCompanies,receipts) : scopedCompanies;
   return {companies: treasuryApproval ? approvalIssuers : assetStatement ? assetCompanies : electronicAgm
-    ? electronicAgmCompanies(cutoff.text,scopedCompanies) : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ? scopedCompanies : exactCompanies,
+    ? electronicAgmCompanies(cutoff.text,scopedCompanies) : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ?
+      scopedCompanies : publicEvent ? eventCompanies : exactCompanies,
     externalCompanies,
     topics, terms, periods, titlePeriods, year, historical, cutoff, knowledgeDate, resolution, observedResolution, dividendRecord, listingOnly,
     receipts, treasuryComparison, treasuryReceiptLookup, ckdTreasuryAttachment, ckdTreasuryInitial, referenceCorrectionLookup, correctionConflictLookup, fiscalYears, correctionFamily, correctionHistory, correctionHistoryLookup,

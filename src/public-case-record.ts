@@ -13,7 +13,7 @@ type Original = ChatSource & {xpath: string; sha256: string; excerpt: string};
 type CatalogFiling = (typeof manifest.filings)[number];
 type AlternateFiling = Pick<CatalogFiling,"receipt" | "issuer" | "subject" | "topic" | "title" | "periodEnd" | "publishedOn"> & {
   publishedAt?:string;
-  rows:{key:string;label:string;value:string;source:Original}[];
+  rows:{key:string;label:string;value:string;source:Original;director?:{name:string;status:string}}[];
   selectedAuthority:"DART" | "KIND";
   missingOriginals:string[];
 };
@@ -109,7 +109,8 @@ function resolveReviewFiling(receipt: string): EventFiling | undefined {
       missingOriginals.push(row.label);
       return [];
     }
-    return [{key:row.key,label:row.label,value:row.value,source:{...source,xpath:source.xpath,sha256:source.sha256,excerpt:source.excerpt}}];
+    return [{key:row.key,label:row.label,value:row.value,...("director" in row && row.director && {director:row.director}),
+      source:{...source,xpath:source.xpath,sha256:source.sha256,excerpt:source.excerpt}}];
   });
   const alternate: AlternateFiling = {...filing,receipt,rows,missingOriginals,selectedAuthority:mirror ? "KIND" : "DART",
     title:mirror?.kindTitle ?? filing.title,publishedAt:mirror?.kindPublishedAt};
@@ -169,6 +170,20 @@ export function caseRecordSources(filing: EventFiling, row: EventFiling["rows"][
   }] : [])];
 }
 
+export function caseRecordRowLabel(row: EventFiling["rows"][number]) {
+  return "director" in row && row.director ? `${row.director.name} · ${row.label}` : row.label;
+}
+
+export function caseRecordDirectorChecks(filing: EventFiling) {
+  if (filing.topic !== "director_change") return [];
+  const missing = filing.rows.flatMap(row => {
+    if (!row.key.startsWith("directorAppointment:") || !("director" in row) || !row.director) return [];
+    const role = row.key.replace("directorAppointment:", "directorCurrentRole:");
+    return filing.rows.some(field => field.key === role) ? [] : [`${row.director.name}의 현직은 이 접수에서 미확인입니다.`];
+  });
+  return [directorReviewUnconfirmed,...missing];
+}
+
 export function caseRecordFundingNotice(filing: EventFiling, asOf: string) {
   if (filing.topic === "kyongbo_facility_plan") return kyongboFundingNoticeEvidence(asOf);
 }
@@ -197,7 +212,7 @@ export async function publicCaseRecordScope(filing: EventFiling, asOf: string): 
     // The table heading describes the same pinned original represented by the existing usage rows.
     filing.rows.filter(row => row.key !== "useBasis").map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
     ...("selectedAuthority" in filing ? [[filing.selectedAuthority,filing.missingOriginals]] : []),
-    ...(filing.topic === "director_change" ? [directorReviewUnconfirmed] : []),
+    ...caseRecordDirectorChecks(filing),
     ...(notice ? [notice] : reference ? [reference] : cp ? [cp] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
   const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
@@ -283,7 +298,7 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
     `- 검토 상태 · ${current ? caseReviewOutcomes[current.outcome] : "검토 대기"}`,
     `- 검토 근거 식별값 · ${scope.fingerprint}`, "", "## 원문 근거", ""];
   for (const row of filing.rows) {
-    lines.push(`- ${inline(row.label)} · ${inline(row.value)}`);
+    lines.push(`- ${inline(caseRecordRowLabel(row))} · ${inline(row.value)}`);
     for (const proof of caseRecordSources(filing,row)) {
       lines.push(`  - [${inline(proof.label)}](<${proof.url}>)`,
         `  - 발췌 · ${inline(proof.excerpt)}`, `  - 위치 · \`${proof.xpath}\``, `  - SHA-256 · ${proof.sha256}`);
@@ -293,7 +308,8 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
   if ("selectedAuthority" in filing) for (const label of filing.missingOriginals) {
     lines.push(`- ${inline(label)} · 이 접수의 원문 위치 미확인`);
   }
-  if (filing.topic === "director_change") lines.push("", "## 미확인 항목", "", `- ${directorReviewUnconfirmed}`);
+  const directorChecks = caseRecordDirectorChecks(filing);
+  if (directorChecks.length) lines.push("", "## 미확인 항목", "", ...directorChecks.map(check => `- ${check}`));
   const cp = cpRecordDraft(filing);
   if (cp) {
     lines.push("", "## 차기 CP 안내공시의 대외 인증 및 활동", "", `> ${cp.draft}`, "",

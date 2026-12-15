@@ -132,6 +132,20 @@ test("a historical director review exports the selected exchange receipt and its
   ]);
 });
 
+test("a multi-appointee report preserves printed names and links to the precise receipt", async () => {
+  const receipt = "20260326003382";
+  const asOf = "2026-03-26";
+  const [filing] = publicCaseRecordFilings([receipt],asOf);
+  const row = filing.rows.find(item => item.key === "directorCurrentRole:2");
+  assert.deepEqual(publicCaseLinksForSources([row.source],asOf).map(link => link.href),[
+    `#changes-director-review?asOf=${asOf}&receipt=${receipt}`,
+  ]);
+  const report = publicCaseRecordReport(filing,await publicCaseRecordScope(filing,asOf),false);
+  assert.match(report,/조정희 · 공시 기재 현직/u);
+  assert.match(report,/나승용의 현직은 이 접수에서 미확인/u);
+  assert.doesNotMatch(report,/나승용 · 공시 기재 현직/u);
+});
+
 test("a queue link preserves the selected issuer, date and review filter", () => {
   const selected = {company:"kb",asOf:"2026-04-11",filter:"follow_up"};
   const hash = publicCaseQueueHref(selected);

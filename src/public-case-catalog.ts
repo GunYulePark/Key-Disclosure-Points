@@ -3,6 +3,7 @@ import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {caseRecordAuthority,ckdCpRecordRoute,publicCaseRecordFilings,publicCaseReviewChoices,publicCaseReviewHref} from "./public-case-record";
 import {ckdCpFilings} from "./ckd-cp-query.mjs";
+import {directorRecordReceipts, directorRecordRoute} from "./public-event-sources";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 export const publicCaseRoutes = new Map(disclosureChanges.flatMap(item => {
@@ -10,7 +11,8 @@ export const publicCaseRoutes = new Map(disclosureChanges.flatMap(item => {
   const receipts = item.timeline.flatMap(entry => entry.evidence.flatMap(source => source.receipt ?? []));
   const target = {title:item.topic,route:`#changes-${item.id}`};
   return publicCaseReviewChoices(receipts,publicEventCheckedThrough).map(filing => [filing.receipt,target] as const);
-}));
+}).concat(publicCaseReviewChoices(directorRecordReceipts,publicEventCheckedThrough).map(filing =>
+  [filing.receipt,{title:"독립이사 선임 신고",route:directorRecordRoute}] as const)));
 
 export const publicCaseReceipts = [...publicCaseRoutes.keys()];
 const cpNotice = ckdCpFilings.summerNotice;

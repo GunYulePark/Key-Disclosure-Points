@@ -51,7 +51,7 @@ export function publicEventKindRow(filing,row) {
   if (!link || (typeof link === 'string' ? mirror.dartSha256 : link.dartSha256) !== row.source.sha256) return;
   const fragment = (typeof link === 'string' ? undefined : link.kindFragment) ?? new URL(row.source.url).hash;
   if (!fragment.startsWith('#:~:text=')) return;
-  return {label:`KIND ${row.label} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
+  return {label:`KIND ${row.director ? row.director.name + " · " : ""}${row.label} · ${mirror.kindPublishedAt} · ${mirror.kindReceipt}`,
     url:mirror.kindUrl + fragment, xpath:typeof link === 'string' ? link : link.xpath,
     sha256:mirror.kindSha256,excerpt:row.source.excerpt,
     ...(typeof link !== 'string' && link.navigationXPath && {navigationXPath:link.navigationXPath})};
@@ -297,6 +297,7 @@ export function asksForTrustSigningFiling(text) {
 }
 
 export const asksForDirectorFiling = text => /(?:독립|사외)\s*이사(?:의)?\s*(?:신규\s*|재\s*)?선임/u.test(text);
+export const asksForGroupDirectorFiling = text => asksForDirectorFiling(text) && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(text);
 
 function eventTopicLookup(text, receipts) {
   const trustSigning = asksForTrustSigningFiling(text);
@@ -568,6 +569,8 @@ function trustRows(filing,text,keys) {
 }
 
 function directorRows(filing,text,keys) {
+  const individuals = individualDirectorSelection(filing,text);
+  if (individuals) return individuals.rows;
   const totalTenure = /(?:총|누적)\s*(?:사외\s*이사\s*)?(?:재직|근속)\s*기간|현\s*임기\s*포함/u.test(text);
   const former = /전직|이전\s*(?:직책|직위)|(?:과거|이전)\s*경력/u.test(text);
   const current = /현직|현재\s*(?:직책|직위)/u.test(text);
@@ -582,6 +585,44 @@ function directorRows(filing,text,keys) {
     ...(/(?:등기|사외|독립)\s*이사\s*(?:총수|비율|비중|인원)/u.test(text) ? [...keys].filter(key => key !== 'appointment') : []),
   ]);
   return filing.rows.filter(row => asked.has(row.key));
+}
+
+const directorMeasurements = {
+  directorAppointment: {label:'선임 구분과 임기 시작일', pattern:/선임\s*(?:일자|일|구분)|임기\s*시작/u},
+  directorTerm: {label:'임기', pattern:/임기/u},
+  directorTotalTenure: {label:'사외이사 총 재직기간(현 임기 포함)', pattern:/재직\s*기간|근속\s*기간|현\s*임기\s*포함/u},
+  directorFormerRole: {label:'공시 기재 전직', pattern:/전직|이전\s*(?:직책|직위)|경력|약력/u, missing:'director_former_role'},
+  directorCurrentRole: {label:'공시 기재 현직', pattern:/현직|현재\s*(?:직책|직위)|경력|약력/u, missing:'director_current_role'},
+};
+
+export function individualDirectorSelection(filing,text) {
+  const appointees = filing.rows.filter(row => row.director && row.key.startsWith('directorAppointment:'));
+  if (!appointees.length) return;
+  const named = appointees.filter(row => text.includes(row.director.name));
+  const omitNew = /신규.{0,12}제외/u.test(text);
+  const omitReappointed = /재선임.{0,12}제외/u.test(text);
+  const wantsNew = !omitNew && /신규/u.test(text);
+  const wantsReappointed = !omitReappointed && /재선임/u.test(text);
+  const chosen = (named.length ? named : appointees).filter(({director}) => director.status === '신규' ?
+    !omitNew && (!wantsReappointed || wantsNew) : !omitReappointed && (!wantsNew || wantsReappointed));
+  const termless = text.replace(/현\s*임기\s*포함|임기\s*시작/gu,'');
+  const requested = Object.entries(directorMeasurements).filter(([key,item]) => item.pattern.test(key === 'directorTerm' ? termless : text));
+  const endDate = /임기\s*(?:만료|종료)\s*(?:일자|일|날짜)|임기.{0,8}언제\s*끝/u.test(text);
+  const totals = /등기\s*이사\s*(?:총수|수|인원)|(?:독립|사외)\s*이사\s*(?:총수|수|비율|비중|인원)/u.test(text);
+  const rows = totals ? filing.rows.filter(row => !row.director) : [];
+  const missing = [];
+  for (const appointee of chosen) {
+    const {name} = appointee.director;
+    if (endDate) missing.push({name,label:'임기 종료일',field:'director_term_end'});
+    if (!requested.length) { rows.push(appointee); continue; }
+    const suffix = appointee.key.slice(appointee.key.indexOf(':'));
+    for (const [key,item] of requested) {
+      const row = filing.rows.find(candidate => candidate.key === key + suffix);
+      if (row) rows.push(row);
+      else if (item.missing) missing.push({name,label:item.label,field:item.missing});
+    }
+  }
+  return {rows,missing};
 }
 
 export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse}, requestedBasis = requestedStatementBasis(text)) {
@@ -866,8 +907,9 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   }
   if (director) {
     const ordered = [...candidates].sort((a,b) => a.publishedOn.localeCompare(b.publishedOn) || a.receipt.localeCompare(b.receipt));
-    return {state:'evidence',filings:receipts.length || years.length > 1 || publicationDates?.length > 1 ||
-      /비교|대조|나란히|이력|연혁/u.test(text) ? ordered : ordered.slice(-1)};
+    const history = receipts.length || years.length > 1 || publicationDates?.length > 1 || /(?:선임|신고|공시)\s*(?:이력|연혁)|(?:두|여러)\s*(?:건|판본)/u.test(text);
+    const latestByIssuer = new Map(ordered.map(filing => [filing.issuer,filing]));
+    return {state:'evidence',filings:history ? ordered : [...latestByIssuer.values()]};
   }
   if (contractLifecycle) return {state:'evidence',filings:[...candidates].sort((a,b) =>
     a.publishedOn.localeCompare(b.publishedOn) || a.receipt.localeCompare(b.receipt))};

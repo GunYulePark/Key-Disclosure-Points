@@ -1,7 +1,7 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse,
-  asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
+  asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, individualDirectorSelection, publicEventKindReceipt,
   publicEventLookup, publicEventRowForReceipt, publicEventSourceReceipts, publicEventTopics, requestedEventKindReceipt, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
@@ -157,8 +157,13 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
     case "annual_result_change":
       return [{label:"감사 후 수치",text:"공시는 회사가 작성한 결산자료입니다. 감사 후 확정 수치는 이 공시에서 미확인입니다."}];
     case "director_change":
-      return asksForBoardGenderTotal(text) ? [{label:"이사회 전체 여성 이사 수",
-        text:"미확인 · 이 선임 신고의 이사별 정보는 신고 대상에 한정됩니다. 변경 후 전체 등기이사 수로 여성 이사 수를 알 수 없습니다."}] : [];
+      return [
+        ...filings.flatMap(filing => (individualDirectorSelection(filing,text)?.missing ?? []).map(({name,label}) => ({
+          label:`${name} · ${label}`,text:"미확인 · 이 선임 신고의 해당 이사 행에 요청하신 항목이 따로 기재돼 있지 않습니다.",
+        }))),
+        ...(asksForBoardGenderTotal(text) ? [{label:"이사회 전체 여성 이사 수",
+          text:"미확인 · 이 선임 신고의 이사별 정보는 신고 대상에 한정됩니다. 변경 후 전체 등기이사 수로 여성 이사 수를 알 수 없습니다."}] : []),
+      ];
     case "contract_signing":
       return [];
   }
@@ -242,7 +247,8 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
       const kind = publicEventKindSource(filing,row);
       const dart = publicEventDartSource(row);
       const useKind = kind && requestedEventKindReceipt(filing,sourceReceipts);
-      details.push({label:filings.length > 1 ? `${issuer} · ${row.label}` : row.label,text:displayValue(filing,row),
+      const label = "director" in row && row.director ? `${row.director.name} · ${row.label}` : row.label;
+      details.push({label:filings.length > 1 ? `${issuer} · ${label}` : label,text:displayValue(filing,row),
         source:useKind ? kind : showDart ? dart : row.source,
         alternative:lookup.kindMinute ? undefined : useKind || showDart ? row.source : dart ?? kind});
     }

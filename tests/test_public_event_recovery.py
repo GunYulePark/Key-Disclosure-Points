@@ -13,10 +13,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError
 from check_kyongbo_facility_funding import verify_agency
 from check_form_revisions import refresh_review
-from prepare_public_event_evidence import build_snapshot
+from disclosure_revision_review import parse_html
+from prepare_public_event_evidence import build_snapshot, director_career_lines
 
 
 class PublicEventRecoveryTest(unittest.TestCase):
+    def test_director_career_lines_keep_role_markers_and_titles_together(self):
+        root = parse_html(b"<html><body><p>- <span>(current)</span><span>Lab Director</span>"
+                          b"<br><span>- (former) Dean<br>- </span><span>(former)</span>Professor</p></body></html>")
+        paragraph, = root.xpath("//p")
+        self.assertEqual(director_career_lines(paragraph),
+                         ["- (current)Lab Director", "- (former) Dean", "- (former)Professor"])
+
     def test_form_refresh_retains_the_last_verified_documents_after_an_official_source_failure(self):
         before = {"checkedThrough":"2026-12-12","versions":[{"id":"prior"}],"pending":[]}
         after = {**before,"checkedThrough":"2026-12-14"}

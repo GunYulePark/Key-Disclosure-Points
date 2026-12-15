@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {asksForFundDifference, debtFundDifference} from '../src/public-event-query.mjs';
+import {asksForFundDifference, debtFundDifference, eventFilingScope, individualDirectorSelection, publicEventLookup} from '../src/public-event-query.mjs';
 
 const filing = {rows:[
   {key:'useOcio',value:'250 · 180'},
@@ -19,4 +19,14 @@ test('requires every requested value from the selected filing', () => {
   assert.equal(debtFundDifference(filing,'OCIO와 국내리츠 두 상품의 평가차액 합계'),undefined);
   assert.equal(debtFundDifference({rows:[{key:'useOcio',value:'250 · -'}]},'OCIO 평가차액'),undefined);
   assert.equal(debtFundDifference({rows:[{key:'useOcio',value:'2,50 · 180'}]},'OCIO 평가차액'),undefined);
+});
+
+test('director questions keep the latest eligible receipt for each requested company', () => {
+  const lookup = publicEventLookup('세 회사 독립이사 선임 신고의 최근 임기를 각각 알려줘.',[]);
+  const {filings} = eventFilingScope(lookup,['ckd','hold','kb'],[],'2026-03-26');
+  assert.deepEqual(filings.map(filing => filing.issuer).sort(),['ckd','hold','kb']);
+  const hold = filings.find(filing => filing.issuer === 'hold');
+  const result = individualDirectorSelection(hold,'나승용 이사의 임기와 실제 임기 종료일은?');
+  assert.ok(result.rows.every(row => row.director.name === '나승용'));
+  assert.equal(result.missing[0].field,'director_term_end');
 });
