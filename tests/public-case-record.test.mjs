@@ -130,6 +130,10 @@ test("a historical director review exports the selected exchange receipt and its
   assert.deepEqual(publicCaseLinksForSources([source],asOf).map(link => link.href),[
     `#changes-kb-director-appointments?asOf=${asOf}&receipt=${historicalKind}`,
   ]);
+  const [laterQuery] = publicCaseLinksForSources([source],"2026-12-15");
+  assert.match(laterQuery.label,/2026-12-12 확인 범위/u);
+  assert.equal(laterQuery.href,`#changes-kb-director-appointments?asOf=2026-12-12&receipt=${historicalKind}`);
+  assert.deepEqual(publicCaseLinksForSources([source],"2026-12-99"),[]);
 });
 
 test("a multi-appointee report preserves printed names and links to the precise receipt", async () => {

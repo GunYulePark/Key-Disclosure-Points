@@ -9,7 +9,7 @@ from collector import ROOT
 from public_kind_mirrors import verify_mirrored_row, verified_kind_body
 
 
-def verify(cache, dart_cache, refresh):
+def verify(cache, dart_cache, refresh, restore=False):
     manifest = json.loads((ROOT / 'src/public-event-kind-rows.json').read_text(encoding='utf-8'))
     snapshot = json.loads((ROOT / 'src/public-disclosure-events.json').read_text(encoding='utf-8'))
     filings = {filing['receipt']: filing for filing in snapshot['filings']}
@@ -25,7 +25,11 @@ def verify(cache, dart_cache, refresh):
         if filing['issuer'] != mirror['company'] or filing['publishedOn'] != mirror['publishedOn']:
             raise ValueError('event_mirror_wrong_filing')
         dart = {row['key']: row['source'] for row in filing['rows']}
-        body = verified_kind_body(mirror, cache, listing, refresh)
+        receipt = mirror["kindReceipt"]
+        requires = [f"{receipt}-{part}.html" for part in ("viewer", "contents", "body")]
+        requires.append(f"{mirror['company']}-{mirror['publishedOn']}-listing.html")
+        missing = restore and not all((cache / name).is_file() for name in requires)
+        body = verified_kind_body(mirror, cache, listing, refresh or missing, verify_listing=restore)
         kind, blocks = source_tree(body, mirror['kindSha256'], loaded)
         if reference := mirror.get('relatedKindReceipt'):
             related = filings.get(mirror_by_kind.get(reference, {}).get('dartReceipt', reference))
@@ -54,9 +58,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=local_path, required=True)
     parser.add_argument('--dart-cache', type=local_path, default=ROOT / '.local/event-search/official')
-    parser.add_argument('--refresh', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--refresh', action='store_true', help='Fetch the registered KIND documents again.')
+    mode.add_argument('--restore', action='store_true', help='Restore missing KIND originals and verify the dated filing lists.')
     args = parser.parse_args()
-    print(f"Verified {verify(args.cache, args.dart_cache, args.refresh)} DART and KIND event row locations")
+    print(f"Verified {verify(args.cache, args.dart_cache, args.refresh, args.restore)} DART and KIND event row locations")
 
 
 if __name__ == '__main__':

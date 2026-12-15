@@ -16,6 +16,7 @@ import {assetReviewHref} from "./ckd-asset-review";
 import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
+import {publicEventCheckedThrough} from "./public-event-review";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -451,6 +452,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const dated = cutoff.state === "dated";
   const publishedMinute = scope.kindTreasury?.minute ?? scope.publicEvent?.kindMinute ?? scope.annualDividendMinute ?? scope.governanceMinute;
   const cpThrough = scope.cpReview ? ckdCpCheckedThrough : undefined;
+  const beyondEventCoverage = dated && scope.publicEvent && cutoff.date > publicEventCheckedThrough;
   const publishedThrough = cpThrough ?? scope.kindTreasury?.asOf ?? scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
     scope.exerciseThrough ?? knowledgeDate;
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
@@ -490,7 +492,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       <div className="chat-decision" data-level={decision?.level ?? (first && !limited ? first.decision?.level ?? "priority" : "review")} aria-live="polite">
         <h2 id="chat-library-title">{heading}</h2>
         {dated && <p><strong>{scope.correctionHistoryLookup ? "조회" : "판단"} 기준일 {cutoff.date}{publishedMinute && ` ${publishedMinute} (한국시간)`}</strong>
-          {publishedMinute ? " · 그 시각까지 공개를 확인한 KIND 판본을 표시합니다." : " · 그날까지 공개된 자료를 표시합니다."}</p>}
+          {beyondEventCoverage ? " · 등록한 원문 확인 범위에서 답합니다." :
+            publishedMinute ? " · 그 시각까지 공개를 확인한 KIND 판본을 표시합니다." : " · 그날까지 공개된 자료를 표시합니다."}</p>}
         {!dated && publishedThrough && <p><strong>공개 자료 확인 범위 {publishedThrough}</strong></p>}
         {resolution && !decision && <p><strong>합병 적용 기준 · 이사회 결의일 {resolution}</strong></p>}
         {resolution === null && <p>이사회 결의일의 연도·월·일을 확인하고 한 날짜씩 질문해 주세요.</p>}

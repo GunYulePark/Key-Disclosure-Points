@@ -397,8 +397,11 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   }
   if (query.publicEvent) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;
-    const result = publicEventDetails(query.publicEvent, query.companies, query.receipts, query.knowledgeDate ?? publicEventCheckedThrough);
-    return {...result,level:"review",evidenceIds:[]};
+    const asOf = query.knowledgeDate ?? publicEventCheckedThrough;
+    const result = publicEventDetails(query.publicEvent, query.companies, query.receipts, asOf);
+    const coverage = asOf > publicEventCheckedThrough ? [{label:"등록 원문 확인 범위",
+      text:`${publicEventCheckedThrough}까지 등록한 원문으로 답했습니다. 그 이후 새로 공개됐거나 정정된 내용은 미확인입니다.`}] : [];
+    return {...result,details:[...result.details,...coverage],level:"review",evidenceIds:[]};
   }
   if (query.assetStatement) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none" || query.titlePeriods.some(period => !period.periodEnd)) return;

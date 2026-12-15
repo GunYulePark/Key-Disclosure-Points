@@ -41,6 +41,12 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 같은 PC에서 복원을 다시 실행하면 설치된 검색 의존성의 버전·잠금 파일과 실제 로드를 검사한다. 검사에 통과한 설치를 재사용한다. 잠금 파일이 바뀌어 재설치가 필요한 경우 기존 미리보기가 윈도우에서 파일을 사용 중이면 종료하고 다시 실행한다. [npm 잠금 파일](https://docs.npmjs.com/files/package-lock.json.html/) · [npm ci](https://docs.npmjs.com/cli/commands/npm-ci/)
 
+업무 공시의 KIND 대응 원문까지 새 PC에서 받아 검증하려면 공개 원문 복원 후 다음 명령을 실행한다. 공개 목록의 접수와 시각을 대조하고, 대응 DART 행과 원문 위치를 확인한다.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/check_event_kind_rows.py --restore --cache .local/event-search/event-kind-originals
+```
+
 최근 공시 후보를 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRecentFilings`를 실행하고 정정 검토에서 **새로 고침**을 선택한다. DART와 KIND는 각각의 조회 기간·성공·실패를 화면에 표시한다. 목록에서 찾은 접수에서 본문과 검증된 원문 행을 확인할 수 있다.
 
 개발판 주소가 4188인 기존 링크를 사용할 때는 `.\scripts\resume-dev.ps1 -Action Pages -Port 4188`로 실행한다. `127.0.0.1` 주소는 개발판을 실행 중인 PC에서 연다.

@@ -14,6 +14,7 @@
 4. [종근당 시연](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-treasury-demo)과 비교표 `.local/interview-2026-12-15/first-answer-comparison.html`을 개발판에서 확인한다. 평가 원문과 정답은 로컬에 두며 운영 배포는 승인 후 진행한다.
 5. [경보제약 선임 신고](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-kb-director-appointments)는 2024년과 2026년의 서로 다른 접수를 비교한다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/period-publisher-frozen.json 4174`로 기관·조회 시각 경계와 원문 위치를 대조한다.
 6. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/multi-director-frozen.json 4174`로 여러 이사를 기재한 신고의 임기·총 재직기간·경력 필드를 확인한다. `node .local/interview-2026-12-15/retrieval-ablation.mjs`로 같은 문서와 기준일의 검색 방식별 지표를 재현한다.
+7. 등록 원문 확인일 이후 질문은 답변과 검토 기록에 확인 범위를 표시한다. `python scripts/check_event_kind_rows.py --cache .local/event-search/event-kind-originals --restore`로 KIND 원문과 접수 목록을 받아 DART와 같은 행인지 확인한다.
 
 ## 남은 확인
 

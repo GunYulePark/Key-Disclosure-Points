@@ -2,7 +2,7 @@ import {disclosureChanges} from "./disclosure-changes";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {caseRecordAuthority,ckdCpRecordRoute,publicCaseRecordFilings,publicCaseReviewChoices,publicCaseReviewHref} from "./public-case-record";
-import {ckdCpFilings} from "./ckd-cp-query.mjs";
+import {ckdCpCheckedThrough, ckdCpFilings} from "./ckd-cp-query.mjs";
 import {directorRecordReceipts, directorRecordRoute} from "./public-event-sources";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
@@ -23,13 +23,21 @@ const answerReviewRoutes = new Map([
 ]);
 
 export function publicCaseLinksForSources(sources: ChatSource[], asOf = publicEventCheckedThrough) {
-  if (!sources.length) return [];
-  return publicCaseRecordFilings([...answerReviewRoutes.keys()],asOf).flatMap(filing => {
+  if (!sources.length || !/^\d{4}-\d{2}-\d{2}$/u.test(asOf)) return [];
+  const date = new Date(asOf + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== asOf) return [];
+  return [...answerReviewRoutes].flatMap(([receipt,item]) => {
+    const checkedThrough = item.route === ckdCpRecordRoute ? ckdCpCheckedThrough : publicEventCheckedThrough;
+    const recordDate = asOf > checkedThrough ? checkedThrough : asOf;
+    const [filing] = publicCaseRecordFilings([receipt],recordDate);
+    if (!filing) return [];
     if (!filing.rows.some(({source}) => sources.some(citation => citation.url === source.url &&
         citation.xpath === source.xpath && citation.sha256 === source.sha256))) return [];
-    const item = answerReviewRoutes.get(filing.receipt)!;
     const company = disclosureCompanyNames[filing.issuer as ChatCompany];
-    return [{id:filing.receipt,label:`${company} · ${caseRecordAuthority(filing)} · ${filing.receipt} 검토 열기`,
-      href:publicCaseReviewHref(item.route,asOf,filing.receipt)}];
-  });
+    const limit = recordDate === asOf ? "" : ` · ${recordDate} 확인 범위`;
+    return [{id:filing.receipt,publishedOn:filing.publishedOn,publishedAt:filing.publishedAt ?? "",
+      label:`${company} · ${caseRecordAuthority(filing)} · ${filing.receipt} 검토 열기${limit}`,
+      href:publicCaseReviewHref(item.route,recordDate,filing.receipt)}];
+  }).sort((a,b) => b.publishedOn.localeCompare(a.publishedOn) || b.publishedAt.localeCompare(a.publishedAt) ||
+    b.id.localeCompare(a.id)).map(({id,label,href}) => ({id,label,href}));
 }
