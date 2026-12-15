@@ -79,6 +79,8 @@ KIND 게시물 11906의 시행일과 적용대상, 전문 PDF 81쪽, 개정 내�
 
 KRX는 11월 5일에 기업지배구조보고서 가이드라인을 게시했다. 11월 6일 이후 제출하는 보고서에 적용된다. 전문 81쪽·990,144바이트와 개정 내용 17쪽·510,107바이트를 공식 첨부 링크에서 다시 받아 동일 해시를 확인했다. 시행판의 원문 23개 구간을 넣어 현재 규정 검색 **2,958청크·29,757,672바이트**, 활성 전체 **4,227청크·41,882,680바이트**를 실측했다. [KRX 개정 통보](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=11906)
 
+공개 기관 참고자료도 12월 16일에 다시 확인했다. 법무부 전자주총 가이드라인의 PDF 8쪽·23쪽 구간 4개는 기존 업무 공시 인덱스에 포함된다. 12월 15일 자료는 발표한 가이드라인에 따른 시범 행사 안내다. 금감원 8월 28일 제약·바이오 정기보고서 공시 모범사례는 HWP 123,904바이트의 SHA-256 `7ac2e07cdc41…`와 텍스트를 확인했다. 별도 검색 적재 전이다. [법무부 가이드라인](https://www.moj.go.kr/bbs/moj/495/612621/artclView.do) · [12월 15일 시범 안내](https://www.moj.go.kr/bbs/moj/182/613279/artclView.do) · [금감원 모범사례](https://dart.fss.or.kr/info/selectGuide1.do?seqno=449)
+
 저장 예로 `cd-36756`의 제176조의2 제6항은 시행일 `2026-10-13`, 원문 XPath `/html/body/div/div/div[3]/div[262]/div/p[25]`, 원문과 조문 해시를 가진다. 발췌문은 “사업연도 개시일부터 6개월이 되는 날 및 사업연도 말일”의 기준, 자기주식보고서 작성과 이사회 승인을 포함한다. 원문 링크에서 해당 문단으로 이동하는 것을 브라우저로 확인했다. 같은 조문은 등록한 6월 30일~12월 9일 자본시장법 시행령 7개 판본에서 동일했다. [국가법령정보센터 10월 13일 시행본](https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=291081&chrClsCd=010202&efYd=20261013&ancYnChk=0&urlMode=lsInfoP)
 
 | 저장·검증 경로 | 실제 데이터 |

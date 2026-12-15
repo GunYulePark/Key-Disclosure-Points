@@ -1,3 +1,4 @@
+import {readFile} from "node:fs/promises";
 import {dayInKorea,inspectFormRuleIndex,readFormRuleSourceStatus} from "./form-rule-index.mjs";
 import {inspectBioRuleIndex,readBioRuleSourceStatus} from "./bio-rule-index.mjs";
 import {inspectGovernanceRuleIndex,readGovernanceRuleSourceStatus} from "./governance-rule-index.mjs";
@@ -5,8 +6,10 @@ import {inspectStatutoryRuleIndex,readStatutorySourceStatus} from "./statutory-r
 import {inspectKrxRuleIndex,readKrxRuleSourceStatus} from "./krx-rule-index.mjs";
 import statutory from "../../research/statutory-search-sources.json" with {type:"json"};
 import krx from "../../research/krx-disclosure-rule-sources.json" with {type:"json"};
+import electronic from "../../src/electronic-agm-guide.json" with {type:"json"};
 
 const day = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : null;
+const referenceStatus = new URL("../../.local/rule-reference-coverage/status.json",import.meta.url);
 const ruleIndexes = [
   {inspect:inspectFormRuleIndex, source:readFormRuleSourceStatus, families:[{
     id:"form",title:"금감원 기업공시서식 작성기준",unit:"조항",topic:row=>row.article,
@@ -69,13 +72,37 @@ function describeFamily(family,index,current,today) {
     active:describeEdition(active,family.noticeUrl),next:describeEdition(next,family.noticeUrl),proof};
 }
 
+async function describeReferences() {
+  const status = await readFile(referenceStatus,"utf8").then(JSON.parse).catch(()=>undefined);
+  const refs = status?.sources ?? {};
+  const current = refs["moj-electronic"];
+  const index = await import("./event-index.mjs").then(module=>module.inspectEventIndex()).catch(()=>undefined);
+  const passages = index?.corpus.chunks.filter(row=>row.documentId===electronic.guide.documentId &&
+    row.sha256===electronic.guide.sha256) ?? [];
+  const sample = passages.find(row=>row.field==="assetBasis");
+  const original = sample?.verifiedRows[0];
+  const fss = refs["fss-bio"];
+  return [{
+    id:"moj-electronic",title:"법무부 전자주주총회 가이드라인",checkedThrough:day(status?.checkedThrough),
+    state:current?.state ?? "source_unverified",noticeUrl:current?.noticeUrl ?? electronic.announcement.url,
+    originalUrl:current?.originalUrl,publishedOn:current?.publishedOn,lawEffectiveOn:current?.lawEffectiveOn,
+    followup:current?.followup,followupUnverified:current?.followupUnverified,
+    indexThrough:passages.length ? day(index.corpus.checkedThrough) : null,chunkCount:passages.length,
+    proof:original && {id:sample.id,title:original.label,text:original.excerpt,sha256:sample.sha256,page:original.page,url:original.url},
+  },{
+    id:"fss-bio",title:"금감원 제약·바이오 정기보고서 공시 모범사례",checkedThrough:day(status?.checkedThrough),
+    state:fss?.state ?? "source_unverified",noticeUrl:fss?.noticeUrl ?? "https://dart.fss.or.kr/info/selectGuide1.do?seqno=449",
+    originalUrl:fss?.originalUrl,publishedOn:fss?.publishedOn,sha256:fss?.sha256,chunkCount:0,
+  }];
+}
+
 export async function ruleSearchStatus() {
   const today = dayInKorea();
-  const groups = await Promise.all(ruleIndexes.map(async ({inspect,source,families})=>{
+  const [references,groups] = await Promise.all([describeReferences(), Promise.all(ruleIndexes.map(async ({inspect,source,families})=>{
     const [index,current] = await Promise.all([inspect().catch(()=>undefined),source()]);
     return {bytes:index?.size ?? 0,dimensions:index?.dimensions,
       rows:families.map(family=>describeFamily(family,index,current,today))};
-  }));
+  }))]);
   return {today,bytes:groups.reduce((sum,group)=>sum+group.bytes,0),
-    dimensions:groups.find(group=>group.dimensions)?.dimensions ?? null,rows:groups.flatMap(group=>group.rows)};
+    dimensions:groups.find(group=>group.dimensions)?.dimensions ?? null,rows:groups.flatMap(group=>group.rows),references};
 }

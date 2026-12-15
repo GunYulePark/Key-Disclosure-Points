@@ -321,6 +321,7 @@ function validateEventCorpus(value) {
 }
 const store = localPublicIndex('event',validateEventCorpus,[invalidCorpus]);
 export const eventIndexFile = store.path;
+export const inspectEventIndex = store.inspect;
 
 function queryScope(payload, checkedThrough) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||

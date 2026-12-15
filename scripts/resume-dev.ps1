@@ -157,6 +157,12 @@ $ruleStages = [ordered]@{
     'KRX corporate governance guidance' = { Refresh-GovernanceGuideIndex }
     'KRX disclosure rules and bylaws' = { Refresh-KrxDisclosureIndex }
     'capital markets and company law' = { Refresh-StatutoryIndex }
+    'FSS and MOJ rule references' = {
+        $arguments = @('-X','utf8','scripts/check_rule_reference_coverage.py','--cache',
+            '.local/rule-reference-coverage/official','--output','.local/rule-reference-coverage/status.json')
+        if ($Through) { $arguments += @('--through',$Through) }
+        Invoke-DevCommand $python $arguments
+    }
 }
 
 function Restore-PublicReview {
