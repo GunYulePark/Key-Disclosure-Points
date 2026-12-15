@@ -18,7 +18,8 @@ const ruleIndexes = [
   {inspect:inspectStatutoryRuleIndex,source:readStatutorySourceStatus,families:statutory.families.map(family=>({
     id:family.id,title:family.title,unit:"조항",topic:row=>row.article,url:row=>row.url,
     example:row=>family.id === "capital-decree" ? row.article === "176의2" && row.paragraph === 6 :
-      row.article === {"capital-act":"173의3","fsc-notice":"5-13의3","commercial-decree":"33"}[family.id],
+      row.article === {"capital-act":"173의3","fsc-notice":"5-13의3","commercial-decree":"33","commercial-act":"341의4",
+        "commercial-addendum":"2"}[family.id],
   }))},
   {inspect:inspectKrxRuleIndex,source:readKrxRuleSourceStatus,families:krx.editions.map(edition=>({
     id:"krx-"+edition.id,title:edition.title,unit:"조항",topic:row=>row.article,

@@ -63,6 +63,24 @@ test("the exact edition stays isolated and does not inherit cumulative attachmen
   assert.match(table.source.url,/\/report\/viewer\.do\?rcpNo=20261022000500.*#:~:text=/u);
 });
 
+test("the latest live rule extends the checked date, while uncertain or mismatched sources withhold the draft", () => {
+  const asOf = "2026-12-16";
+  const successfulLaw = {state:"matched",asOf,checkedThrough:asOf,editionId:"cd-36924",effectiveOn:"2026-12-09",
+    articleDigest:"262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+    source:{label:"국가법령정보센터 · 제176조의2 제6항",url:"https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=292487&chrClsCd=010202&efYd=20261209&ancYnChk=0&urlMode=lsInfoP#:~:text=%E2%91%A5",
+      excerpt:"⑥ 주권상장법인은 사업연도 개시일부터 6개월이 되는 날",xpath:"/html/body/div/div/div[2]/div[265]/div/p[25]"}};
+  assert.equal(answer(asOf).trace[0].state,"withheld");
+  const confirmed = answer(asOf,prompt,{searches:[],revisions:[],law:successfulLaw});
+  assert.equal(confirmed.trace[0].state,"confirmed");
+  assert.equal(confirmed.trace[0].sources.at(-2).url,successfulLaw.source.url);
+  for (const law of [{state:"unverified"},{...successfulLaw,articleDigest:"0".repeat(64)},
+    {...successfulLaw,source:{...successfulLaw.source,url:successfulLaw.source.url.replace("292487","291081")}}]) {
+    const held = answer(asOf,prompt,{searches:[],revisions:[],law});
+    assert.equal(held.trace[0].state,"withheld");
+    assert.equal(held.trace.at(-1).state,"withheld");
+  }
+});
+
 test("the official publication clocks gate regulation, original and same-day amendments", () => {
   assert.equal(answer("2026-06-22").trace[0].state,"withheld");
   assert.ok(!sources(answer("2026-06-22").details).some(source => source.url.includes("87169")));

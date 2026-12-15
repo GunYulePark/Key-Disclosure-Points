@@ -1,7 +1,7 @@
 import {matchingKindRevisionRow, parseRevisionSnapshot, revisionKindPublishedAt, type FilingRevision} from "./revision-review";
 import {ckdTreasuryBody} from "./disclosure-changes";
 import {ckdTreasuryCorrectionDate,ckdTreasuryCorrectionVersions,ckdTreasuryInitialReceipt} from "./treasury-correction-receipts";
-import {treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation, type TreasuryWorkflowQuery,
+import {treasuryWorkflowSearchTargets, type TreasuryLawObservation, type TreasuryWorkflowObservation, type TreasuryWorkflowQuery,
   type TreasuryWorkflowSearchObservation, type TreasuryWorkflowSearchTarget} from "./treasury-review-workflow";
 
 const registeredCorrections = ckdTreasuryCorrectionVersions();
@@ -18,6 +18,44 @@ const correctedRequired = new Map([
   ["stock_detailed_total","/html/body/table[8]/tbody/tr[7]"],
   ["eb_holding_end","/html/body/p[12]"],
 ]);
+type LawPassage = {selected:boolean;documentId:string;article:string;paragraph:number;locationLevel:string;
+  text:string;articleDigest:string;sha256:string;xpath:string;url:string};
+type LawEdition = {id:string;future:boolean;effectiveOn:string;noticeUrl:string;articles:{code:string;digest:string}[]};
+type LawResponse = {asOf:string;checkedThrough:string;state:string;refresh:string;editions:LawEdition[];passages:LawPassage[]};
+
+async function reviewApplicableLaw(asOf:string, endpoint:URL, signal:AbortSignal, request:typeof fetch):Promise<TreasuryLawObservation> {
+  try {
+    const response = await request(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal,
+      body:JSON.stringify({question:`${asOf} 기준 자본시장법 시행령 제176조의2 제6항 자기주식보고서 원문`})});
+    if (!response.ok) return {state:"unavailable"};
+    const result = await response.json() as LawResponse | null;
+    if (result?.state === "outside_snapshot" || result?.refresh === "previous") return {state:"unavailable"};
+    if (result?.asOf !== asOf || !/^\d{4}-\d{2}-\d{2}$/u.test(result.checkedThrough) || result.checkedThrough < asOf ||
+        result.state !== "evidence" || !Array.isArray(result.editions) || result.editions.length !== 1 ||
+        !Array.isArray(result.passages) || result.passages.length > 20) return {state:"unverified"};
+    const edition = result.editions[0];
+    const passage = result.passages.find(row => row?.selected === true && row.documentId === edition.id &&
+      row.article === "176의2" && row.paragraph === 6 && row.locationLevel === "paragraph" &&
+      typeof row.text === "string" && row.text.startsWith("⑥ 주권상장법인은 사업연도 개시일부터 6개월이 되는 날") &&
+      row.text.includes("이사회의 승인을 받아야 한다"));
+    const article = Array.isArray(edition.articles) ? edition.articles.find(row => row?.code === "176의2") : undefined;
+    if (!passage || !article || !/^cd-\d+$/u.test(edition.id) || edition.future ||
+        !/^[a-f0-9]{64}$/u.test(article.digest) || passage.articleDigest !== article.digest ||
+        !/^[a-f0-9]{64}$/u.test(passage.sha256) || typeof passage.xpath !== "string" || !passage.xpath.startsWith("/html/body/"))
+      return {state:"unverified"};
+    const cited = new URL(passage.url);
+    const identity = new URL(edition.noticeUrl);
+    if (cited.origin !== "https://www.law.go.kr" || cited.pathname !== "/LSW/lsInfoR.do" ||
+        !cited.hash.startsWith("#:~:text=") || cited.href.split("#",1)[0] !== identity.href ||
+        cited.searchParams.get("efYd") !== edition.effectiveOn.replaceAll("-","")) return {state:"unverified"};
+    return {state:"matched",asOf,checkedThrough:result.checkedThrough,editionId:edition.id,effectiveOn:edition.effectiveOn,
+      articleDigest:article.digest,source:{label:"국가법령정보센터 · 제176조의2 제6항",url:cited.href,excerpt:passage.text,
+        xpath:passage.xpath,sha256:passage.sha256}};
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return {state:"unavailable"};
+  }
+}
 
 function readSearch(value: unknown, target: TreasuryWorkflowSearchTarget) {
   const result = value as {asOf?:unknown;passages?:TreasuryPassage[];refresh?:unknown} | null;
@@ -103,11 +141,16 @@ export async function collectTreasuryWorkflowEvidence(query: TreasuryWorkflowQue
   base: URL, request: typeof fetch = fetch): Promise<TreasuryWorkflowObservation> {
   const targets = treasuryWorkflowSearchTargets(query);
   if (!targets.length) return {searches:[], revisions:[]};
+  const law = reviewApplicableLaw(targets[0].asOf,new URL("api/statutory-rule-search",base),signal,request);
   const snapshot = targets.some(target => !target.initial)
     ? reviewRevisionSnapshot(query,targets,new URL("data/disclosure-revisions.json",base),signal,request)
     : Promise.resolve({revisions:[]});
   const endpoint = new URL("api/treasury-search",base);
-  const searches = [];
-  for (const target of targets) searches.push(await searchDartRows(target,endpoint,signal,request));
-  return {searches,...await snapshot};
+  const searchAll = async () => {
+    const searches = [];
+    for (const target of targets) searches.push(await searchDartRows(target,endpoint,signal,request));
+    return searches;
+  };
+  const [searches,revisions,rule] = await Promise.all([searchAll(),snapshot,law]);
+  return {searches,...revisions,law:rule};
 }

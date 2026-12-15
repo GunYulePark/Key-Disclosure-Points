@@ -1,7 +1,7 @@
 # Run from a clone of the development branch. All previews bind to loopback.
 [CmdletBinding()]
 param(
-    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshStatutoryRules','RefreshKrxRules','Pages','Intake')]
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshStatutoryRules','RefreshKrxRules','RefreshRuleSearch','Pages','Intake')]
     [string]$Action = 'Status',
     [switch]$Sync,
     [string]$Through,
@@ -119,18 +119,39 @@ function Refresh-KrxDisclosureIndex {
     $corpus = '.local/krx-rule-search/corpus.json'
     Invoke-DevCommand $python @('-X','utf8','scripts/prepare_krx_disclosure_rules.py','--cache',
         '.local/krx-rule-search/official','--output',$corpus)
-    if (Test-Path -LiteralPath $corpus -PathType Leaf) {
-        Invoke-DevCommand node @('scripts/merger-rag/krx-rule-index.mjs',$corpus)
+    if (-not (Test-Path -LiteralPath $corpus -PathType Leaf)) {
+        throw 'The KRX legal portal has a new version awaiting review, and there is no earlier verified corpus on this PC.'
     }
+    Invoke-DevCommand node @('scripts/merger-rag/krx-rule-index.mjs',$corpus)
+}
+
+function Invoke-LocalReviewStages {
+    param([System.Collections.IDictionary]$Stages)
+    $failed = @()
+    foreach ($stage in $Stages.Keys) {
+        Write-Output "Checking public $stage evidence"
+        try {
+            & ($Stages[$stage])
+        } catch {
+            Write-Warning "$stage evidence could not be refreshed. $($_.Exception.Message)"
+            $failed += $stage
+        }
+    }
+    if ($failed.Count -gt 0) {
+        throw "Review refresh incomplete for $($failed -join ', ')."
+    }
+}
+
+$ruleStages = [ordered]@{
+    'FSS form rules' = { Refresh-FormReviewIndex }
+    'KRX disclosure guidance' = { Refresh-BioGuideIndex }
+    'KRX disclosure rules and bylaws' = { Refresh-KrxDisclosureIndex }
+    'capital markets and company law' = { Refresh-StatutoryIndex }
 }
 
 function Restore-PublicReview {
     Initialize-LocalPublicSearch
-    $stages = [ordered]@{
-        'FSS form rules' = { Refresh-FormReviewIndex }
-        'KRX disclosure guidance' = { Refresh-BioGuideIndex }
-        'KRX disclosure rules and bylaws' = { Refresh-KrxDisclosureIndex }
-        'capital markets and company law' = { Refresh-StatutoryIndex }
+    $stages = $ruleStages + [ordered]@{
         'annual dividend' = {
             $cache = '.local/annual-dividend-originals'
             $kindCache = '.local/dividend-kind-mirrors'
@@ -233,20 +254,8 @@ function Restore-PublicReview {
             Invoke-DevCommand node $eventArguments
         }
     }
-    $failed = @()
-    foreach ($stage in $stages.Keys) {
-        Write-Output "Restoring public $stage evidence"
-        try {
-            & ($stages[$stage])
-        } catch {
-            Write-Warning "$stage evidence could not be restored. $($_.Exception.Message)"
-            $failed += $stage
-        }
-    }
-    if ($failed.Count -gt 0) {
-        throw "Review restoration incomplete for $($failed -join ', ')."
-    }
-    Write-Output 'Public review sources and seven local search indexes are available.'
+    Invoke-LocalReviewStages $stages
+    Write-Output 'Public review sources and eight local search indexes are available.'
 }
 
 Push-Location -LiteralPath $root
@@ -266,7 +275,7 @@ try {
         Invoke-DevCommand git @('pull','--ff-only','origin',$devBranch)
     }
 
-    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshStatutoryRules','RefreshKrxRules','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshStatutoryRules','RefreshKrxRules','RefreshRuleSearch','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
         throw 'The local Python environment is missing. Run -Action Setup first.'
     }
     if ($Through -and ($Action -notin @('RefreshRecentFilings','RefreshRevisions','RefreshFormReview') -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
@@ -352,6 +361,10 @@ try {
         'RefreshKrxRules' {
             Initialize-LocalPublicSearch
             Refresh-KrxDisclosureIndex
+        }
+        'RefreshRuleSearch' {
+            Initialize-LocalPublicSearch
+            Invoke-LocalReviewStages $ruleStages
         }
         'Pages' {
             Invoke-DevCommand npm.cmd @('run','build','--','--dev-preview')

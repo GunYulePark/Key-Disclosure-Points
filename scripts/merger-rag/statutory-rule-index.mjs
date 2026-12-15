@@ -12,7 +12,8 @@ const statusFile = new URL("../../.local/statutory-rule-search/source-status.jso
 const iso = day => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(day) &&
   Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10) === day;
 const digest = value => typeof value === "string" && /^[0-9a-f]{64}$/u.test(value);
-const xpath = value => typeof value === "string" && /^\/html\/body\/(?:div(?:\[\d+\])?\/)+p(?:\[\d+\])?$/u.test(value);
+const xpath = value => typeof value === "string" &&
+  /^\/html\/body\/(?:div(?:\[\d+\])?\/)+(?:p(?:\[\d+\])?|ul\/li\/br\[\d+\])$/u.test(value);
 const shortId = value => typeof value === "string" && /^[0-9a-f]{24}$/u.test(value);
 const expected = new Map(spec.families.flatMap(family => family.editions.map(item => [item.id,{family,...item}])));
 
@@ -24,10 +25,12 @@ function allowedBody(value,edition) {
   try {
     const url = new URL(value);
     const administrative = edition.family.format === "administrative";
+    const amendment = edition.family.format === "amendment";
     return url.origin === "https://www.law.go.kr" &&
-      url.pathname === (administrative ? "/LSW/admRulLsInfoR.do" : "/LSW/lsInfoR.do") &&
+      url.pathname === (administrative ? "/LSW/admRulLsInfoR.do" : amendment ? "/LSW/lsRvsDocInfoR.do" : "/LSW/lsInfoR.do") &&
       url.searchParams.getAll(administrative ? "admRulSeq" : "lsiSeq").join(",") === edition.sequence &&
       url.searchParams.get("chrClsCd") === "010202" &&
+      (!amendment || url.searchParams.get("lsRvsGubun") === "Doc") &&
       (administrative || url.searchParams.get("efYd") === edition.effectiveOn.replaceAll("-",""));
   } catch {
     return false;
@@ -38,13 +41,13 @@ export function validateStatutoryCorpus(corpus) {
   if (corpus?.schemaVersion !== 1 || corpus.kind !== "public-statutory-articles" || !iso(corpus.checkedThrough) ||
       !Array.isArray(corpus.editions) || !Array.isArray(corpus.pending) || !Array.isArray(corpus.chunks) ||
       !corpus.chunks.length || corpus.chunks.length > 2400) throw new Error(invalid);
-  const configured = [...expected.values()].filter(edition => edition.publishedOn <= corpus.checkedThrough);
+  const configured = [...expected.values()].filter(edition => (edition.availableOn ?? edition.publishedOn) <= corpus.checkedThrough);
   if (corpus.editions.length !== configured.length) throw new Error(invalid);
   const editions = new Map();
   for (const item of corpus.editions) {
     const authority = expected.get(item?.id);
     if (!authority || editions.has(item.id) || item.familyId !== authority.family.id || item.number !== authority.number ||
-        item.publishedOn !== authority.publishedOn || item.effectiveOn !== authority.effectiveOn ||
+        item.publishedOn !== authority.publishedOn || item.effectiveOn !== authority.effectiveOn || item.availableOn !== authority.availableOn ||
         item.publishedOn > corpus.checkedThrough || !digest(item.sha256) ||
         !allowedBody(item.bodyUrl,authority) || item.noticeUrl !== (authority.noticeUrl ?? item.bodyUrl) ||
         !item.articles || Object.keys(item.articles).length !== Object.values(authority.articleDigests).filter(Boolean).length ||
@@ -63,7 +66,9 @@ export function validateStatutoryCorpus(corpus) {
         !sameSource(chunk.url,edition.bodyUrl) || !["article","paragraph"].includes(chunk.locationLevel) ||
         typeof chunk.title !== "string" || chunk.title.length > 180 || typeof chunk.text !== "string" ||
         !chunk.text || chunk.text.length > 1600 ||
-        !(chunk.paragraph === null || Number.isSafeInteger(chunk.paragraph) && chunk.paragraph > 0))
+        !(chunk.paragraph === null || Number.isSafeInteger(chunk.paragraph) && chunk.paragraph > 0) ||
+        chunk.item !== undefined && !/^\d+(?:의\d+)?$/u.test(chunk.item) ||
+        chunk.subitem !== undefined && !/^[가-하]$/u.test(chunk.subitem))
       throw new Error(invalid);
     seen.add(chunk.id);
     covered.add(edition.id + ":" + chunk.article);
@@ -91,7 +96,8 @@ export async function readStatutorySourceStatus() {
 function matchTarget(chunk,target) {
   return chunk.article === target.article && (target.paragraph === undefined || chunk.paragraph === target.paragraph) &&
     (target.item === undefined || (target.paragraph !== undefined || chunk.paragraph === null) &&
-      new RegExp("^" + target.item + "[.]\\s","u").test(chunk.text));
+      (chunk.item ?? /^(\d+(?:의\d+)?)\.\s/u.exec(chunk.text)?.[1]) === target.item) &&
+    (target.subitem === undefined || chunk.subitem === target.subitem);
 }
 
 function selectedEditions(visible,asOf,number,compare) {
@@ -110,8 +116,9 @@ export async function loadStatutoryRuleSearch(filename = statutoryRuleIndexFile)
     const asOf = request?.cutoff.date ?? dayInKorea();
     const summary = {asOf,checkedThrough:corpus.checkedThrough,fingerprint,passages:[],editions:[],missing:[]};
     if (!request) return {...summary,state:"unsupported"};
-    const {family,cutoff,requested,number,compare} = request;
+    const {family,cutoff,requested,number,compare,upcoming} = request;
     if (request.multipleFamilies) return {...summary,state:"multiple_instruments"};
+    if (family === "commercial-addendum" && !number) return {...summary,state:"addendum_number_required"};
     if (cutoff.state === "invalid" || cutoff.state === "ambiguous") return {...summary,state:"invalid_date"};
     if (!requested.length || requested.length > 5) return {...summary,state:"article_unverified"};
     const current = await readStatutorySourceStatus();
@@ -123,17 +130,16 @@ export async function loadStatutoryRuleSearch(filename = statutoryRuleIndexFile)
     if (!number && warnings.some(item => item.familyId === family && item.publishedOn <= asOf && item.effectiveOn <= asOf))
       return {...summary,state:"pending_new_edition"};
     if (asOf > corpus.checkedThrough) return {...summary,state:"outside_snapshot"};
-    const visible = corpus.editions.filter(item => item.familyId === family && item.publishedOn <= asOf)
+    const visible = corpus.editions.filter(item => item.familyId === family && (item.availableOn ?? item.publishedOn) <= asOf)
       .sort((a,b) => a.effectiveOn.localeCompare(b.effectiveOn));
     let selected = selectedEditions(visible,asOf,number,compare);
     if (!selected.length || compare && !number && selected.length < 2) return {...summary,state:"edition_unverified"};
     // Expose a verified future provision separately when it has already been promulgated.
     const active = selected.at(-1);
-    const hasFutureProvision = !number && !compare && requested.some(target => !active.articles[target.article]);
-    if (hasFutureProvision) {
-      const future = visible.find(item => item.effectiveOn > asOf && requested.some(target => !active.articles[target.article] && item.articles[target.article]));
-      if (future) selected = [...selected,future];
-    }
+    const futureTarget = (edition,target) => edition.articles[target.article] &&
+      (upcoming ? edition.articles[target.article].digest !== active.articles[target.article]?.digest : !active.articles[target.article]);
+    const future = !number && !compare && visible.find(item => item.effectiveOn > asOf && requested.some(target=>futureTarget(item,target)));
+    if (future) selected = [...selected,future];
     const rank = await forQuery(cutoff.text,asOf);
     const missing = [];
     const ranked = [];
@@ -142,10 +148,10 @@ export async function loadStatutoryRuleSearch(filename = statutoryRuleIndexFile)
     for (const edition of selected) {
       const codes = [];
       for (const target of requested) {
-        if (hasFutureProvision && edition.effectiveOn > asOf && active.articles[target.article]) continue;
+        if (future && edition.id === future.id && !futureTarget(edition,target)) continue;
         const matches = corpus.chunks.filter(row => row.documentId === edition.id && matchTarget(row,target));
         if (!matches.length) {
-          missing.push({editionId:edition.id,article:target.article,paragraph:target.paragraph,item:target.item});
+          missing.push({editionId:edition.id,article:target.article,paragraph:target.paragraph,item:target.item,subitem:target.subitem});
           continue;
         }
         if (!codes.includes(target.article)) codes.push(target.article);
@@ -154,6 +160,7 @@ export async function loadStatutoryRuleSearch(filename = statutoryRuleIndexFile)
         ranked.push(...(await rank(matches.map(item => item.id))).hybrid);
       }
       answerEditions.push({id:edition.id,number:edition.number,noticeUrl:edition.noticeUrl,publishedOn:edition.publishedOn,
+        title:family === "commercial-addendum" ? "상법 개정 부칙" : undefined,
         effectiveOn:edition.effectiveOn,future:edition.effectiveOn > asOf,
         articles:codes.map(code => ({code,...edition.articles[code]}))});
     }

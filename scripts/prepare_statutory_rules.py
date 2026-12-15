@@ -22,6 +22,8 @@ AUTHORITY = "https://www.law.go.kr/LSW/"
 HOSTS = {"www.law.go.kr", "law.go.kr"}
 HEADING = re.compile(r"^제(?P<main>\d+(?:-\d+)*)조(?:의(?P<add>\d+))?\((?P<title>[^)]+)\)$")
 UPPER_ITEM = re.compile(r"^([①-⑳㉑-㉟㊱-㊿])")
+ITEM = re.compile(r"^(\d+(?:의\d+)?)\.\s")
+SUBITEM = re.compile(r"^([가-하])\.\s")
 LABEL = re.compile(r"\[시행 (\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\]\s*"
                    r"\[[^,\]]*제([\d-]+)호,\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.")
 
@@ -30,6 +32,10 @@ def source_body(family, edition):
     if family["format"] == "administrative":
         params = {"admRulSeq": edition["sequence"], "chrClsCd": "010202", "joTpYn": "Y", "languageType": "KO"}
         return AUTHORITY + "admRulLsInfoR.do?" + urlencode(params)
+    if family["format"] == "amendment":
+        params = {"lsiSeq":edition["sequence"],"chrClsCd":"010202","efYd":edition["effectiveOn"].replace("-",""),
+                  "lsRvsGubun":"Doc"}
+        return AUTHORITY + "lsRvsDocInfoR.do?" + urlencode(params)
     params = {"lsiSeq": edition["sequence"], "chrClsCd": "010202",
               "efYd": edition["effectiveOn"].replace("-", ""), "ancYnChk": "0", "urlMode": "lsInfoP"}
     return AUTHORITY + "lsInfoR.do?" + urlencode(params)
@@ -76,14 +82,44 @@ def article_digest(paragraphs):
     return sha256("\n".join(words(node) for node in paragraphs).encode()).hexdigest()
 
 
+def addendum_paragraphs(root):
+    matches = root.xpath('//li[br and contains(., "⊙법률 제21448호")]')
+    if len(matches) != 1:
+        raise ValueError("commercial_amendment_document_ambiguous")
+    parent = matches[0]
+    annex = False
+    key = None
+    articles = {}
+    for node in parent.xpath("./br"):
+        text = " ".join((node.tail or "").split())
+        if text == "부칙":
+            annex = True
+            continue
+        if not annex or not text:
+            continue
+        heading = re.match(r"^(제(\d+)조\([^)]*\))",text)
+        if heading:
+            key = heading[2]
+            if key in articles:
+                raise ValueError(f"commercial_addendum_article_duplicate: {key}")
+            articles[key] = (heading[1],[])
+        if key:
+            articles[key][1].append((text,root.getroottree().getpath(node)))
+    return articles
+
+
 def build_edition(family, edition, raw):
     identity = heading_dates(raw)
-    if identity != (family["title"], edition["number"], edition["publishedOn"], edition["effectiveOn"]):
+    if identity != (family.get("originTitle",family["title"]), edition["number"], edition["publishedOn"], edition["effectiveOn"]):
         raise ValueError(f"law_edition_mismatch: {family['id']} {edition['number']}")
     root = parse_html(raw)
     source = source_body(family, edition)
     file_digest = sha256(raw).hexdigest()
-    articles = article_nodes(root)
+    if family["format"] == "amendment":
+        articles = addendum_paragraphs(root)
+    else:
+        articles = {code:(title,[(words(node),root.getroottree().getpath(node)) for node in paragraphs])
+                    for code,(title,paragraphs) in article_nodes(root).items()}
     positions = {}
     chunks = []
     full_text = words(root)
@@ -95,20 +131,25 @@ def build_edition(family, edition, raw):
                 raise ValueError(f"law_article_missing: {edition['number']} {code}")
             continue
         title, paragraphs = result
-        article_hash = article_digest(paragraphs)
+        article_hash = sha256("\n".join(text for text,_ in paragraphs).encode()).hexdigest()
         if article_hash != expected or full_text.count(title) != 1:
             raise ValueError(f"law_article_changed: {edition['number']} {code}")
         article_url = source + "#:~:text=" + quote(title, safe="").replace("-", "%2D")
         positions[code] = {"title": title, "digest": article_hash,
-                           "xpath": root.getroottree().getpath(paragraphs[0]), "url": article_url}
-        paragraph = None
-        for node in paragraphs:
-            excerpt = words(node)
+                           "xpath": paragraphs[0][1], "url": article_url}
+        paragraph = item = subitem = None
+        for number,(excerpt,location) in enumerate(paragraphs):
             if not excerpt or len(excerpt) > 1600:
                 raise ValueError(f"law_paragraph_size: {edition['number']} {code}")
-            if item := UPPER_ITEM.match(excerpt):
-                paragraph = int(unicodedata.numeric(item[1]))
-            location = root.getroottree().getpath(node)
+            body = excerpt[len(title):].lstrip() if number==0 and excerpt.startswith(title) else excerpt
+            if marker := UPPER_ITEM.match(body):
+                paragraph = int(unicodedata.numeric(marker[1]))
+                item = subitem = None
+            elif marker := ITEM.match(body):
+                item = marker[1]
+                subitem = None
+            elif marker := SUBITEM.match(body):
+                subitem = marker[1]
             first = excerpt[:70].rsplit(" ", 1)[0]
             unique = len(first) >= 15 and full_text.count(first) == 1
             anchor = source + "#:~:text=" + quote(first, safe="").replace("-", "%2D") if unique else article_url
@@ -116,10 +157,12 @@ def build_edition(family, edition, raw):
             chunks.append({"id": origin_id(source, file_digest, place), "familyId": family["id"],
                            "documentId": edition["id"], "publishedOn": edition["publishedOn"], "effectiveOn": edition["effectiveOn"],
                            "article": code, "paragraph": paragraph, "articleDigest": article_hash, "sha256": file_digest,
+                           **({"item":item} if item else {}),**({"subitem":subitem} if subitem else {}),
                            "title": family["title"] + " · " + title, "text": excerpt, "xpath": location, "url": anchor,
                            "locationLevel": "paragraph" if unique else "article"})
     return {"id": edition["id"], "familyId": family["id"], "number": edition["number"],
             "publishedOn": edition["publishedOn"], "effectiveOn": edition["effectiveOn"], "sha256": file_digest,
+            **({"availableOn":edition["availableOn"]} if "availableOn" in edition else {}),
             "noticeUrl": edition.get("noticeUrl", source), "bodyUrl": source, "articles": positions}, chunks
 
 
@@ -132,10 +175,11 @@ def build_corpus(spec, cache: Path, through):
     for family in spec["families"]:
         current = fetch(family["currentUrl"], allowed=HOSTS)
         identity = heading_dates(current)
-        declared = [item for item in family["editions"] if item["publishedOn"] <= through]
-        active = next((item for item in declared if (family["title"], item["number"], item["publishedOn"], item["effectiveOn"]) == identity), None)
+        declared = [item for item in family["editions"] if item.get("availableOn",item["publishedOn"]) <= through]
+        official_title = family.get("originTitle",family["title"])
+        active = next((item for item in declared if (official_title, item["number"], item["publishedOn"], item["effectiveOn"]) == identity), None)
         if identity[2] <= through and not active:
-            if identity[0] != family["title"]:
+            if identity[0] != official_title:
                 raise ValueError(f"law_family_identity_changed: {family['id']}")
             pending.append({"familyId": family["id"], "number": identity[1], "publishedOn": identity[2],
                             "effectiveOn": identity[3], "url": family["currentUrl"]})

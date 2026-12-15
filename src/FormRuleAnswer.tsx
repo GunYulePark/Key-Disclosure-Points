@@ -29,13 +29,14 @@ const statuses: Record<string,string> = {
   outside_snapshot:"요청한 날짜까지 공식 원문을 검증하지 못했습니다.",
   other_market:"현재 검증한 가이드라인의 적용 시장은 유가증권시장입니다.",
   multiple_instruments:"법령이나 고시를 한 종류씩 지정하면 해당 판본과 조문을 확인할 수 있습니다.",
+  addendum_number_required:"상법 부칙은 법률 번호를 지정해 주세요.",
   unsupported:"등록된 공시 규정의 조회 범위를 확인해 주세요.",
 };
 const pdf = /^https:\/\/www\.fss\.or\.kr\/fss\/cmmn\/file\/fileDown\.do\?atchFileId=[a-f0-9]{32}&fileSn=4#page=[1-9]\d*$/u;
 const notice = /^https:\/\/dart\.fss\.or\.kr\/info\/selectGuide\.do\?seqno=\d+$/u;
 const kindPdf = /^https:\/\/kind\.krx\.co\.kr\/external\/dst\/reference\/\d+\/[^?#]+\.pdf#page=[1-9]\d*$/u;
 const kindNotice = /^https:\/\/kind\.krx\.co\.kr\/disclosureinfo\/searchmaterials\.do\?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=\d+$/u;
-const lawSource = /^https:\/\/www\.law\.go\.kr\/LSW\/(?:admRulLsInfoR|lsInfoR)\.do\?/u;
+const lawSource = /^https:\/\/www\.law\.go\.kr\/LSW\/(?:admRulLsInfoR|lsInfoR|lsRvsDocInfoR)\.do\?/u;
 const fscNotice = /^https:\/\/www\.fsc\.go\.kr\/po040200\/\d+$/u;
 const krxPortal = "https://rule.krx.co.kr/out/index.do";
 const krxArticle = /^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?(?:#line-\d+)?$/u;

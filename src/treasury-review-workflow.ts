@@ -53,11 +53,16 @@ export type TreasuryWorkflowSearchTarget = {receipt: string; asOf: string; sha25
 export type TreasuryWorkflowSearchObservation = {
   receipt: string; state: "matched" | "partial" | "unavailable" | "conflict"; attempts: number; selected: number; refresh?: "current" | "previous";
 };
+export type TreasuryLawObservation = {state:"unavailable"|"unverified"} | {
+  state:"matched";asOf:string;checkedThrough:string;editionId:string;effectiveOn:string;
+  articleDigest:string;source:ChatSource;
+};
 export type TreasuryWorkflowObservation = {
   searches: TreasuryWorkflowSearchObservation[];
   revisions: {receipt: string; state: "matched" | "missing" | "conflict"}[];
   revisionThrough?: string;
   newer?: {receipt: string; publishedOn:string};
+  law?: TreasuryLawObservation;
 };
 export type TreasuryWorkflowStep = {
   tool: "rule" | "editions" | "originals" | "attachment" | "draft";
@@ -97,7 +102,7 @@ export function treasuryWorkflowLookup(input: WorkflowInput): WorkflowQuery | un
   return {...query,asOf:cutoff.state === "dated" ? cutoff.date : filingHistory.checkedOn, minute:timed?.minute};
 }
 
-function lookupRules(asOf: string) {
+function lookupRules(asOf: string, observed?: TreasuryLawObservation) {
   const issued = asOf >= announcement.date;
   const effective = asOf >= commencement.date;
   const details: ChatDetail[] = [];
@@ -109,22 +114,30 @@ function lookupRules(asOf: string) {
   }
   details.push({label:"시행 · 금감원 작성기준",text:`${commencement.date} 개정 서식이 게시·시행됐습니다.`, source:linkedSource(formNotice)});
   const introduced = treasuryDecrees.find(edition => edition.effectiveOn === commencement.date);
-  const applicable = asOf <= statutorySources.reviewedThrough ? treasuryDecrees.filter(edition =>
+  const observedThrough = observed?.state === "matched" && observed.asOf === asOf && observed.checkedThrough >= asOf ? observed : undefined;
+  const applicable = observedThrough || asOf <= statutorySources.reviewedThrough ? treasuryDecrees.filter(edition =>
     edition.publishedOn <= asOf && edition.effectiveOn <= asOf).at(-1) : undefined;
   const introducedDigest = introduced?.articleDigests["176의2"];
-  if (!applicable || !introducedDigest || applicable.articleDigests["176의2"] !== introducedDigest) {
+  if (!applicable || !introducedDigest || applicable.articleDigests["176의2"] !== introducedDigest || observed?.state === "unverified" ||
+      observedThrough && (observedThrough.editionId !== "cd-"+applicable.number || observedThrough.effectiveOn !== applicable.effectiveOn ||
+        observedThrough.articleDigest !== introducedDigest)) {
     const pending = withheld("조회일 적용 조문", "이 조회일의 자본시장법 시행령 제176조의2 제6항 원문과 적용 범위를 확보하지 못했습니다.");
     return {...pending,effective,details:[...details,...pending.details]};
   }
   const law = new URL("https://www.law.go.kr/LSW/lsInfoR.do");
   law.search = new URLSearchParams({lsiSeq:applicable.sequence,chrClsCd:"010202",
     efYd:applicable.effectiveOn.replaceAll("-",""),ancYnChk:"0",urlMode:"lsInfoP"}).toString();
+  if (observedThrough && !observedThrough.source.url.startsWith(law.href + "#:~:text=")) {
+    const pending = withheld("조회일 적용 조문", "검색 결과의 원문 링크와 조회일 판본이 일치하지 않습니다.");
+    return {...pending,effective,details:[...details,...pending.details]};
+  }
   details.push({label:"6월 30일 개정 조문",text:"자본시장법 시행령 제176조의2 제6항의 발행주식총수 1% 요건이 삭제됐습니다.",
       source:{...linkedSource(regulation),url:filingHistory.ruleSources[0].url}},
     {label:"조회일 적용 조문",text:`${applicable.effectiveOn} 시행 대통령령 제${applicable.number}호의 제176조의2 제6항입니다.`,
-      source:{label:"국가법령정보센터 · 제176조의2 제6항",url:law.href + fragment(treasuryClauseOpening),excerpt:requiredTreasuryClause}},
+      source:observedThrough?.source ?? {label:"국가법령정보센터 · 제176조의2 제6항",url:law.href + fragment(treasuryClauseOpening),excerpt:requiredTreasuryClause}},
     {label:"작성지침 · 별도 행",text:"작성기준일까지 교환 청구되지 않은 대상 자기주식은 보유현황에 포함해 별도 행에 기재합니다.",source:linkedSource(formRows)});
-  return {effective,state:"confirmed" as const,result:`6월 23일 의결 안내, 6월 30일 변경 내용과 조회일 적용 조문(${applicable.effectiveOn} 시행)을 확인했습니다.`,details};
+  return {effective,state:"confirmed" as const,result:`6월 23일 의결 안내, 6월 30일 변경 내용과 조회일 적용 조문(${applicable.effectiveOn} 시행)을 확인했습니다.`
+    + (observedThrough ? ` 법령 검색 확인 범위는 ${observedThrough.checkedThrough}까지입니다.` : ""),details};
 }
 
 export function treasuryWorkflowSearchTargets(query: WorkflowQuery): TreasuryWorkflowSearchTarget[] {
@@ -313,7 +326,7 @@ export function runTreasuryWorkflow(query: WorkflowQuery, observed?: TreasuryWor
     trace.push({tool,label,reason,state:value.state,result:value.result,elapsedMs:Math.round((performance.now()-start)*100)/100,sources:[...sources.values()]});
     return value;
   }
-  const rules = execute("rule","기관 공지와 적용 조문 조회","작성 기준의 시행일과 서식의 적용 범위를 확인합니다.",() => lookupRules(asOf));
+  const rules = execute("rule","기관 공지와 적용 조문 조회","작성 기준의 시행일과 서식의 적용 범위를 확인합니다.",() => lookupRules(asOf,observed?.law));
   const editions = execute("editions","공시 판본 선택","조회 기준일·시각과 지정 접수로 당시 공개된 판본을 고릅니다.",() => {
     const result = lookupEditions(query,asOf);
     if (!observed?.newer || query.receipts.length) return result;
