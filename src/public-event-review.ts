@@ -1,6 +1,7 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {asksForAnnualNoticePeriod, asksForPostBondUse, asksForPreliminaryTax, bondSeries, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
+import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse,
+  asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, publicEventKindReceipt,
   publicEventLookup, publicEventRowForReceipt, publicEventTopics, requestedEventKindReceipt, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
@@ -31,6 +32,8 @@ function displayValue(filing: Filing, row: Filing["rows"][number]) {
       const difference = BigInt(first.replaceAll(",","")) - BigInt(second.replaceAll(",",""));
       return `취득예정 ${first}원 · 실제 취득 ${second}원 · 산술 차액 ${difference.toLocaleString("ko-KR")}원 · 원문 미달여부 칸은 ‘${third}’입니다.`;
     }
+    if (row.key.startsWith("trustLimit") && row.value === "-") return "원문 금액 칸 ‘-’";
+    if (row.key === "trustFractionalNote") return "미확인 · 해당 단주 매입분은 체결 전 자기주식 보유현황 집계에서 제외됐습니다.";
   }
   if (filing.topic === "debt_offering") {
     const [first, second, note] = row.value.split(" · ");
@@ -108,8 +111,11 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
       ];
     case "treasury_trust":
       return [
-        ...(!filings.some(filing => filing.rows.some(row => row.key === "trustResult")) && /결과|최종/u.test(text)
+        ...(!filings.some(filing => filing.rows.some(row => row.key === "trustResult")) && /결과|최종(?!\s*(?:자기\s*주식\s*)?취득\s*(?:금액\s*)?한도)/u.test(text)
           ? [{label:"해지 결과보고",text:"이 조회 범위에서 해지 결과보고서의 최종 실제 취득액은 미확인입니다."}] : []),
+        ...(asksForTrustFractionalShares(text) && !filings.some(filing => eventAnswerRows(filing,lookup)
+          .some(row => row.key === "trustFractionalNote"))
+          ? [{label:"무상증자 단주 매입 수량",text:"조회한 판본에서 질문의 단주 매입 수량은 미확인입니다."}] : []),
         ...(/입고|실제\s*반환/u.test(text) ? [{label:"계좌 입고",text:"실제 계좌 입고일은 미확인입니다."}] : []),
         ...(/소각\s*기한/u.test(text) ? [{label:"법정 소각기한",text:"법정 소각기한은 이 공시에서 미확인입니다."}] : []),
       ];
@@ -126,6 +132,8 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
       if (lookup.debtUse) return [
         ...(!filings.some(filing => filing.role === "funds_usage") ? [{label:"공모자금 실제 사용",text:"이 조회 범위에서 실제 사용액은 미확인입니다."}] : []),
         ...(asksForPostBondUse(text) ? [{label:"집계 기준일 이후의 사용",text:"이 자료로 집계 기준일 이후의 실제 사용액은 미확인입니다."}] : []),
+        ...(asksForFundRealization(text) ? [{label:"실제 현금화·실현액",
+          text:"미확인 · 운용표의 원금과 평가금액만으로 실제 매도·환매 또는 회수한 금액은 확인할 수 없습니다."}] : []),
         ...(filings.some(filing => filing.rows.some(row => row.key === "useBankRedemption41")) && /대출|신한은행/u.test(text)
           ? [{label:"대출별 조달 원천",text:"대출별 회사채 자금 배분액은 미확인입니다."}] : []),
         ...(filings.some(filing => filing.role === "funds_usage") && /미사용|운용/u.test(text)
@@ -148,8 +156,10 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
       return [{label:"확정 실적",text:"공정공시의 당해실적은 외부감사인의 검토를 받기 전 잠정치입니다. 확정 실적은 이 공시에서 미확인입니다."}];
     case "annual_result_change":
       return [{label:"감사 후 수치",text:"공시는 회사가 작성한 결산자료입니다. 감사 후 확정 수치는 이 공시에서 미확인입니다."}];
-    case "contract_signing":
     case "director_change":
+      return asksForBoardGenderTotal(text) ? [{label:"이사회 전체 여성 이사 수",
+        text:"미확인 · 이 선임 신고의 이사별 정보는 신고 대상에 한정됩니다. 변경 후 전체 등기이사 수로 여성 이사 수를 알 수 없습니다."}] : [];
+    case "contract_signing":
       return [];
   }
 }
@@ -176,7 +186,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     supplementary:scoped.supplementary?.filter(({filing,row}) => publicEventRowForReceipt(filing,row,receipts))};
   const {state, filings, requestedBasis, basisMismatches = [], supplementary = []} = selection;
   if (state === "no_evidence") return {title:"미확인 · 지정 범위의 원문",details:[{label:"제출회사·접수·조회일",
-    text:"이 범위에서 요청한 항목을 확인할 수 있는 공시 원문 행이 없습니다."}]};
+    text:"미확인 · 지정한 회사와 접수, 조회 기준일에서 요청 항목의 공시 원문 행을 확인하지 못했습니다."}]};
   if (state === "choose_revision") return {title:"조회할 사업보고서 선택",details:[
     {label:"사업보고서 접수",text:"공개일과 접수번호를 확인해 선택해 주세요."}],
     receiptChoices:filings.map(({receipt,publishedOn,title}) => ({receipt,publishedOn,title}))};
@@ -232,6 +242,14 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
       details.push({label:filings.length > 1 ? `${issuer} · ${row.label}` : row.label,text:displayValue(filing,row),
         source:useKind ? kind : showDart ? dart : row.source,
         alternative:useKind || showDart ? row.source : dart ?? kind});
+    }
+    if (filing.role === "funds_usage" && lookup.debtUse && asksForFundDifference(lookup.text)) {
+      const difference = debtFundDifference(filing,lookup.text);
+      details.push({label:difference?.spread ? "두 상품 평가금액 차이" : difference?.portfolio ? "전체 운용표 평가차액" : "지정 상품 평가차액 합계",
+        text:difference ? `${difference.total.toLocaleString("ko-KR")}백만원 · ${difference.spread
+          ? "위 두 원문 행의 평가금액 중 큰 값에서 작은 값을 뺐습니다."
+          : "위 원문 행의 평가금액에서 각각 원금을 뺀 값을 합산했습니다."}`
+          : "미확인 · 합산할 상품별 원금과 평가금액이 같은 판본에서 모두 확인되어야 합니다."});
     }
     if (filing.periodReference && asksForAnnualNoticePeriod(lookup.text)) {
       details.push({label:`${issuer} · 공시 본문의 사업연도`,text:"이 표에는 당해·직전 사업연도만 적혀 있습니다. 원문에서 사업연도 시작일과 종료일은 미확인입니다."});

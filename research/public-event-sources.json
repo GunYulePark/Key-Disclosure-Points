@@ -1613,6 +1613,24 @@
                 5
               ]
             },
+            "directorTotalTenure": {
+              "label": "사외이사 총 재직기간(현 임기 포함)",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": ["정상택", "2026년 03월 26일"],
+              "columns": [6]
+            },
+            "directorFormerRole": {
+              "label": "공시 기재 전직",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": ["고려대학교 의과대학 대학원 의과학과 교수"],
+              "quotes": ["前) 고려대학교 의과대학 대학원 의과학과 교수"]
+            },
+            "directorCurrentRole": {
+              "label": "공시 기재 현직",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": ["서울대학교 공과대학 화학생물공학부 부교수"],
+              "quotes": ["現) 서울대학교 공과대학 화학생물공학부 부교수"]
+            },
             "totalBefore": {
               "label": "변경 전 등기이사(명)",
               "xpath": "/html/body/table[1]/tbody/tr[4]",
@@ -3340,6 +3358,54 @@
                 1
               ],
               "prefix": "4. 계약체결기관"
+            },
+            "trustLimitBasis": {
+              "label": "상법상 배당가능이익 한도(원)",
+              "xpath": "/html/body/table[3]/tbody/tr[5]",
+              "anchor": ["소계(가-나-다-라)", "259,889,966,266"],
+              "columns": [1]
+            },
+            "trustLimitAcquired": {
+              "label": "직전 사업연도말 이후 자기주식 취득금액(원)",
+              "xpath": "/html/body/table[3]/tbody/tr[6]",
+              "anchor": ["2. 직전 사업연도말 이후 자기주식 취득금액", "5,563,947,260"],
+              "columns": [1]
+            },
+            "trustLimitDividend": {
+              "label": "정기주주총회 이익배당금 및 관련 이익준비금(원)",
+              "xpath": "/html/body/table[3]/tbody/tr[7]",
+              "anchor": ["3. 직전 사업연도말 이후 정기주주총회에서", "12,808,529,000"],
+              "columns": [1]
+            },
+            "trustLimitInterim": {
+              "label": "이사회 결의 분기·중간배당금 및 관련 이익준비금(원)",
+              "xpath": "/html/body/table[3]/tbody/tr[8]",
+              "anchor": ["4. 직전 사업연도말 이후 이사회에서 결의된", "관련 이익준비금"],
+              "columns": [1]
+            },
+            "trustLimitContract": {
+              "label": "한도 산식의 신탁계약 계약금액(원)",
+              "xpath": "/html/body/table[3]/tbody/tr[9]",
+              "anchor": ["5. 신탁계약의 계약금액"],
+              "columns": [1]
+            },
+            "trustLimitDisposal": {
+              "label": "자기주식 처분주식 취득원가(원)",
+              "xpath": "/html/body/table[3]/tbody/tr[10]",
+              "anchor": ["처분주식의 취득원가 (이동평균법 적용)"],
+              "columns": [1]
+            },
+            "trustLimit": {
+              "label": "자기주식 취득금액 한도(원)",
+              "xpath": "/html/body/table[3]/tbody/tr[11]",
+              "anchor": ["자기주식 취득금액 한도(1-2-3-4-5+6)", "241,517,490,006"],
+              "columns": [1]
+            },
+            "trustFractionalNote": {
+              "label": "무상증자 단주 매입 수량",
+              "xpath": "/html/body/p[7]",
+              "anchor": ["주3) 2024년 01월 01일 무상증자에 따라 발생된 단주 매입분은"],
+              "quotes": ["주3) 2024년 01월 01일 무상증자에 따라 발생된 단주 매입분은 공시서류 작성 기준일(2024년 01월 23일) 현재 미포함 입니다."]
             }
           }
         }

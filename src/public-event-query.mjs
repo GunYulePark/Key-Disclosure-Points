@@ -278,8 +278,14 @@ function annualLookupMode(text, exact) {
   if (/감사\s*보고서/u.test(text) && !/손익\s*구조/u.test(text)) return 'audit';
 }
 
+export function asksForTrustSigningFiling(text) {
+  if (/(?:해지|결과|취득\s*상황)\s*(?:결정|보고서)|이력|전\s*과정/u.test(text)) return false;
+  return /(?:자기\s*주식|자사주)\s*(?:취득\s*)?신탁\s*계약\s*체결(?:\s*결정)?/u.test(text);
+}
+
 export function publicEventLookup(text, receipts) {
-  const named = Object.keys(publicEventTopics).find(topic => {
+  const trustSigning = asksForTrustSigningFiling(text);
+  const named = trustSigning ? 'treasury_trust' : Object.keys(publicEventTopics).find(topic => {
     const {match, context} = publicEventTopics[topic];
     if (topic === 'asset_acquisition' && /신규\s*시설\s*투자/u.test(text) && !/유형\s*자산\s*취득/u.test(text)) return false;
     if (topic === 'treasury_trust' && /(?:반기|분기|사업)\s*보고서|첨부\s*(?:목록|누락)|일반\s*(?:규정|요건)/u.test(text)) return false;
@@ -394,11 +400,46 @@ export function asksForPostBondUse(text) {
   return /(?:기준일|집계일|분기\s*말|보고\s*기간|9\s*월\s*30\s*일)\s*이후.{0,20}(?:사용|집행)/u.test(text);
 }
 
+const debtInstruments = [['useMMF',/MMF/iu],['useOcio',/\bOCIO\b|콜럼버스\s*EMP/iu],
+  ['useKodex',/KODEX|머니마켓\s*액티브/iu],['useRP',/\bRP\b|환매조건부/iu]];
+const wholePortfolio = /(?:미사용\s*자금|운용|상품)(?:의)?\s*전체|전체\s*(?:미사용\s*자금|운용|상품)|운용\s*(?:금액|원금|내역)(?:의)?\s*(?:총액|합계)/u;
+const combinedDifference = /합산|합계|합친|더한|총\s*(?:차액|차이|평가)/u;
+const evaluationSpread = /평가\s*(?:금액|액)(?:의)?\s*(?:간|끼리|사이)(?:의)?\s*(?:차액|차이)/u;
+const investmentPair = /^-?(?:\d+|\d{1,3}(?:,\d{3})+) · -?(?:\d+|\d{1,3}(?:,\d{3})+)$/u;
+
+export const asksForFundDifference = text => evaluationSpread.test(text) || /평가\s*(?:손익|차익|차손|차액)/u.test(text) ||
+  /평가\s*(?:금액|액)/u.test(text) && /운용\s*(?:금액|액)|원금/u.test(text) && /차액|차이|초과|증가|얼마나\s*(?:늘|줄)/u.test(text);
+export const asksForFundRealization = text => /현금화|현금\s*회수|실현\s*(?:손익|수익|이익|액|했|됐|되었)|(?:실제|이미)\s*(?:매도|환매)/u.test(text);
+
+function requestedDebtInstruments(text) {
+  return debtInstruments.filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
+}
+
+export function debtFundDifference(filing, text) {
+  const named = requestedDebtInstruments(text);
+  const countText = /([두둘2２세셋3３네넷4４])\s*(?:개\s*)?(?:항목|상품|종류)/u.exec(text)?.[1];
+  const expectedCount = countText && ('두둘2２'.includes(countText) ? 2 : '세셋3３'.includes(countText) ? 3 : 4);
+  const spread = evaluationSpread.test(text);
+  if (expectedCount && named.length !== expectedCount || spread && named.length !== 2 ||
+      named.length === 1 && combinedDifference.test(text) && !wholePortfolio.test(text)) return;
+  const keys = named.length ? named : wholePortfolio.test(text) ? ['useBalance'] : [];
+  const rows = keys.map(key => filing.rows.find(row => row.key === key));
+  if (!rows.length || rows.some(row => !row || !investmentPair.test(row.value))) return;
+  const amounts = rows.map(row => row.value.replaceAll(',','').split(' · ').map(BigInt));
+  if (spread) {
+    const difference = amounts[0][1] - amounts[1][1];
+    return {spread,portfolio:false,total:difference < 0n ? -difference : difference};
+  }
+  const total = amounts.reduce((sum,[principal,evaluation]) => sum + evaluation - principal,0n);
+  return {spread,portfolio:keys.includes('useBalance'),total};
+}
+
 function debtUseRows(filing,text) {
   const named = bondSeries(text).map(parts => parts.join(''));
   const first = !named.length || named.includes('41');
   const second = !named.length || named.includes('42');
   const funds = /미사용|운용\s*(?:원금|금액|평가)|평가\s*(?:액|금액)|상품|예금|MMF|\bRP\b/iu.test(text);
+  const namedInstruments = requestedDebtInstruments(text);
   const instruments = /상품|어디|무엇|예금|MMF|\bRP\b|KODEX|\bOCIO\b/iu.test(text);
   const loan = /대출|신한은행|제2회|상환\s*대상/u.test(text);
   const actual = !funds || /실제\s*(?:사용|집행)|계획/u.test(text);
@@ -411,7 +452,8 @@ function debtUseRows(filing,text) {
     ...(first && actual ? ['useDebt41'] : []),
     ...(first && loan ? ['useBankRedemption41','useBondRedemption41'] : []),
     ...(second && actual ? ['useOperations42','useAcquisition42'] : []),
-    ...(second && funds ? ['useBalance',...(instruments ? ['useMMF','useOcio','useKodex','useRP'] : [])] : []),
+    ...(second && funds ? namedInstruments.length ? [...namedInstruments,...(wholePortfolio.test(text) ? ['useBalance'] : [])]
+      : ['useBalance',...(instruments ? debtInstruments.map(([field]) => field) : [])] : []),
   ];
   return filing.rows.filter(row => keys.includes(row.key));
 }
@@ -421,6 +463,7 @@ function trustVersions(filings,text,receipts) {
   if (receipts.length || /이력|공개\s*순서|각\s*단계|전\s*과정|(?:체결|중간).{0,24}(?:해지|결과).{0,10}(?:비교|대조)/u.test(text)) return ordered;
   const result = /결과|최종|차액|집행|보유\s*상황.{0,8}(?:a|합계)/iu.test(text);
   const byRole = (role) => ordered.filter(filing => filing.role === role);
+  if (asksForTrustSigningFiling(text) || asksForTrustLimit(text) || asksForTrustFractionalShares(text)) return byRole('trust_signed');
   if (result) {
     const reports = byRole('trust_result');
     return reports.length ? reports : byRole('trust_decision');
@@ -431,7 +474,40 @@ function trustVersions(filings,text,receipts) {
   return ordered;
 }
 
+export const asksForTrustLimit = text => /(?:자기\s*주식\s*)?취득\s*(?:금액\s*)?한도|배당\s*가능\s*이익.{0,8}한도/u.test(text);
+export const asksForTrustFractionalShares = text => /(?:단주|단수주)(?:(?:\s*매입|\s*취득)?\s*(?:수량|주식\s*수)|.{0,12}(?:몇\s*주|포함))/u.test(text);
+export const asksForBoardGenderTotal = text => /(?:이사회|등기\s*이사|전체|변경\s*후).{0,18}(?:여성|남성)\s*(?:이사\s*)?(?:수|비율|명)|(?:여성|남성)\s*이사\s*(?:총\s*)?(?:수|비율)/u.test(text);
+
+const trustLimitPatterns = [
+  ['trustLimitBasis',/배당\s*가능\s*이익|소계/u],
+  ['trustLimitAcquired',/직전\s*사업\s*연도\s*말\s*이후\s*자기\s*주식\s*취득\s*(?:금액|액)/u],
+  ['trustLimitDividend',/주주\s*총회.{0,14}(?:배당|이익\s*준비금)/u],
+  ['trustLimitInterim',/분기\s*[ㆍ·/및과]?\s*중간\s*배당|중간\s*배당|이사회.{0,18}배당금/u],
+  ['trustLimitContract',/신탁\s*계약(?:의)?\s*계약\s*금액/u],
+  ['trustLimitDisposal',/처분\s*(?:주식|원가|시)|이동\s*평균/u],
+];
+
+function trustLimitRows(filing,text) {
+  const fields = trustLimitPatterns.filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
+  if (!fields.length && /산식|계산식|구성|어떻게\s*계산/u.test(text)) fields.push(...trustLimitPatterns.map(([key]) => key));
+  return filing.rows.filter(row => fields.includes(row.key) || row.key === 'trustLimit' &&
+    (!fields.length || /최종|한도는|한도까지|한도\s*(?:금액|액)|계산(?:해|식)|어떻게/u.test(text)));
+}
+
+function fractionalNoteMatches(row,text) {
+  const dateScope = /\b(20\d{2})\s*년(?:\s*(\d{1,2})\s*월)?(?:\s*(\d{1,2})\s*일)?[^.!?]{0,20}(?:무상\s*증자|단주|단수주)/u.exec(text);
+  if (!dateScope) return true;
+  const sourceDate = /주3\)\s*(20\d{2})년\s*(\d{1,2})월\s*(\d{1,2})일/u.exec(row.value);
+  return Boolean(sourceDate && dateScope.slice(1).every((part,index) => !part || Number(part) === Number(sourceDate[index + 1])));
+}
+
 function trustRows(filing,text,keys) {
+  const limit = asksForTrustLimit(text);
+  const fractional = asksForTrustFractionalShares(text);
+  if (limit || fractional) return [
+    ...(limit ? trustLimitRows(filing,text) : []),
+    ...(fractional ? filing.rows.filter(row => row.key === 'trustFractionalNote' && fractionalNoteMatches(row,text)) : []),
+  ];
   const fields = [
     ['trustPlan',/계약\s*(?:금액|액)|얼마|계획/u],
     ['trustStart',/기간|시작일/u], ['trustEnd',/기간|종료일/u],
@@ -452,10 +528,28 @@ function trustRows(filing,text,keys) {
   return filing.rows.filter(row => keys.has(row.key));
 }
 
+function directorRows(filing,text,keys) {
+  const totalTenure = /(?:총|누적)\s*(?:사외\s*이사\s*)?(?:재직|근속)\s*기간|현\s*임기\s*포함/u.test(text);
+  const former = /전직|이전\s*(?:직책|직위)|(?:과거|이전)\s*경력/u.test(text);
+  const current = /현직|현재\s*(?:직책|직위)/u.test(text);
+  const career = /경력|약력/u.test(text);
+  const specific = totalTenure || career || former || current;
+  if (!specific) return filing.rows.filter(row => keys.has(row.key));
+  const asked = new Set([
+    ...(totalTenure ? ['directorTotalTenure'] : []),
+    ...(former || career ? ['directorFormerRole'] : []),
+    ...(current || career ? ['directorCurrentRole'] : []),
+    ...(/임기\s*(?:시작|종료)|선임\s*(?:일자|일)|임기\s*(?:자체|동안)/u.test(text) ? ['appointment'] : []),
+    ...(/(?:등기|사외|독립)\s*이사\s*(?:총수|비율|비중|인원)/u.test(text) ? [...keys].filter(key => key !== 'appointment') : []),
+  ]);
+  return filing.rows.filter(row => asked.has(row.key));
+}
+
 export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse}, requestedBasis = requestedStatementBasis(text)) {
   if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
   if (topic === 'treasury_trust') return trustRows(filing,text,keys);
+  if (topic === 'director_change') return directorRows(filing,text,keys);
   const requestedFields = eventRequestedFields[topic];
   if (requestedFields) {
     const requested = Object.entries(requestedFields).filter(([,pattern]) => pattern.test(text)).map(([key]) => key);
@@ -689,6 +783,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       submittingCompany ? filing.issuer === submittingCompany : !companies.length || companies.includes(filing.issuer);
     if (!issuerMatches || issuerOnly && filing.issuer !== filing.subject) return false;
     if (debt && (debtUse ? !['issued','funds_usage'].includes(filing.role) : filing.role === 'funds_usage')) return false;
+    if (trust && (asksForTrustSigningFiling(text) || asksForTrustLimit(text) || asksForTrustFractionalShares(text)) &&
+        filing.role !== 'trust_signed') return false;
     if (annual && !receipts.length && !(annualRoles[lookup.annualMode] ?? ['notice']).includes(filing.role ?? 'notice')) return false;
     const date = filing.periodEnd ?? filing.publishedOn;
     if (bonus) return (!years.length || years.includes(filing.bonusYear) ||

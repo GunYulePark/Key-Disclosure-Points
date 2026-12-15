@@ -165,15 +165,20 @@ async function searchCase(origin, {question, asOf, search}) {
   const result = await response.json();
   const {passages} = result;
   if (!Array.isArray(passages) || passages.length > 20 || !digest.test(result.fingerprint) ||
-      passages.some((row, index) => row.rank !== index + 1 || !Array.isArray(row.locations))) {
+      passages.some((row, index) => row.rank !== index + 1 || !Array.isArray(row.locations) ||
+        row.requestedSource && (search.kind !== 'event' || row.requestedSource.authority !== 'KIND' ||
+          row.requestedSource.publishedOn !== row.publishedOn || !receiptNumber.test(row.requestedSource.receipt) ||
+          !Array.isArray(row.requestedSource.locations) || !Array.isArray(row.requestedSource.verifiedRows) ||
+          row.requestedSource.verifiedRows.some(proof => officialRowReceipt(proof.url) !== row.requestedSource.receipt)))) {
     throw new Error('Search response is missing valid ranked candidates.');
   }
-  const selected = passages.filter(row => row.selected);
+  const displayed = passages.map(row => row.requestedSource ? {...row,...row.requestedSource} : row);
+  const selected = displayed.filter(row => row.selected);
   const ranksFor = list => search.required.map(group =>
     list.find(row => group.some(target => verifiedPassageRow(row, target)))?.rank ?? null);
-  const ranks = ranksFor(passages);
+  const ranks = ranksFor(displayed);
   const selectedRanks = ranksFor(selected);
-  const violations = passages.filter(row => (search.forbiddenReceipts ?? []).includes(passageIdentity(row)) ||
+  const violations = displayed.filter(row => (search.forbiddenReceipts ?? []).includes(passageIdentity(row)) ||
     row.publishedOn > result.asOf || row.revisionOn > result.asOf).map(passageIdentity);
   const expectedState = search.state ?? (search.required.length ? 'evidence' : undefined);
   const failures = [];
@@ -189,7 +194,7 @@ async function searchCase(origin, {question, asOf, search}) {
   }
   return {kind: search.kind, state: result.state, asOf: result.asOf, fingerprint: result.fingerprint,
     ranks, selectedRanks, contextCount: selected.length, elapsedMs: result.elapsedMs,
-    candidates: passages.map(({id, rank, receipt, documentId, publishedOn, selected}) => ({id, rank, receipt, documentId, publishedOn, selected})),
+    candidates: displayed.map(({id, rank, receipt, documentId, publishedOn, selected}) => ({id, rank, receipt, documentId, publishedOn, selected})),
     violations: [...new Set(violations)], failures};
 }
 

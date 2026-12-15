@@ -90,6 +90,52 @@ def verify_trust_amounts(root, section, fields):
             raise ValueError(f"event_trust_amount_columns_unverified: {key}")
 
 
+def verify_trust_limit(root, section, fields):
+    limit_fields = {
+        "trustLimitBasis": "소계(가-나-다-라)",
+        "trustLimitAcquired": "2. 직전 사업연도말 이후 자기주식 취득금액",
+        "trustLimitDividend": "3. 직전 사업연도말 이후 정기주주총회에서",
+        "trustLimitInterim": "4. 직전 사업연도말 이후 이사회에서 결의된",
+        "trustLimitContract": "5. 신탁계약의 계약금액",
+        "trustLimitDisposal": "6. 직전 사업연도말 이후 자기주식 처분시",
+        "trustLimit": "자기주식 취득금액 한도(1-2-3-4-5+6)",
+    }
+    compact_text = lambda text: canonical(text).replace(" ", "")
+    for key in fields.keys() & limit_fields.keys():
+        field = fields[key]
+        row, = root.xpath(field["xpath"])
+        table = row.getparent().getparent()
+        title, = table.xpath("preceding-sibling::table[1]")
+        note, = table.xpath("following-sibling::p[1]")
+        cols, = table.xpath("thead/tr")
+        cells = row_cells(row)
+        if (section != "자기주식취득 신탁계약 체결 결정" or "자기주식취득금액한도" not in compact_text(words(title))
+                or tuple(map(compact_text, row_cells(cols))) != ("항목", "금액")
+                or "'원'단위" not in compact_text(words(note))
+                or field.get("columns") != [1] or len(cells) != 2
+                or not compact_text(cells[0]).startswith(compact_text(limit_fields[key]))
+                or not re.fullmatch(r"(?:-|\d{1,3}(?:,\d{3})*|\d+)", cells[1])):
+            raise ValueError(f"event_trust_limit_unverified: {key}")
+
+
+def verify_director_fields(root, fields):
+    for key in fields.keys() & {"directorTotalTenure", "directorFormerRole", "directorCurrentRole"}:
+        field = fields[key]
+        row, = root.xpath(field["xpath"])
+        header, = row.getparent().getparent().xpath("thead/tr")
+        columns = tuple(canonical(cell).replace(" ", "") for cell in row_cells(header))
+        if columns[5:8] != ("임기", "사외이사총재직기간(현임기포함)", "주요경력및현직"):
+            raise ValueError("event_director_columns_unverified")
+        if key == "directorTotalTenure":
+            if field.get("columns") != [6]:
+                raise ValueError("event_director_tenure_column_unverified")
+        else:
+            prefix = "前)" if key == "directorFormerRole" else "現)"
+            career = canonical(row_cells(row)[7])
+            if not all(quote.startswith(prefix) and canonical(quote) in career for quote in field.get("quotes", [])) or not field.get("quotes"):
+                raise ValueError("event_director_role_unverified")
+
+
 def verify_debt_fund_use(root, period_end, fields):
     def cells(path):
         row, = root.xpath(path)
@@ -111,6 +157,12 @@ def verify_debt_fund_use(root, period_end, fields):
     balance, = unused.xpath("./thead/tr[2]")
     if row_cells(balance) != ("원금", "평가금액") or fields["useBalance"]["columns"] != [1, 2]:
         raise ValueError("event_debt_use_balance_unverified")
+    for key, instrument in (("useMMF", "MMF"), ("useOcio", "OCIO"), ("useKodex", "KODEX"), ("useRP", "RP")):
+        field = fields[key]
+        product, = root.xpath(field["xpath"])
+        if (product.getparent().getparent() is not unused or field["columns"] != [2, 3]
+                or not row_cells(product)[1].startswith(instrument)):
+            raise ValueError(f"event_debt_instrument_unverified: {key}")
 
 
 def verify_bonus_periods(root, filing, section, fields):
@@ -706,6 +758,9 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             declared = section.get("fields", {})
             if filing["topic"] == "treasury_trust":
                 verify_trust_amounts(root, lineage[url], declared)
+                verify_trust_limit(root, lineage[url], declared)
+            if filing["topic"] == "director_change":
+                verify_director_fields(root, declared)
             if filing.get("bonusYear"):
                 verify_bonus_periods(root, filing, lineage[url], declared)
             if filing["topic"] == "debt_offering" and filing.get("role") == "funds_usage":

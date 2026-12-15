@@ -14,6 +14,7 @@ import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-s
 import {kyongboCourtLookup} from "./kyongbo-suspension-status";
 import {asksForKyongboFacilityFunding} from "./kyongbo-facility-query.mjs";
 import {publicEventLookup} from "./public-event-review";
+import {asksForTrustSigningFiling} from "./public-event-query.mjs";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
@@ -265,7 +266,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     ? ckdTreasuryAttachmentLookup(cutoff.text,kindAttachmentOnly,cutoff.state === "dated" ? cutoff.date : undefined) : undefined;
   const scopedCompanies = !exactCompanies.length && requested === "all" && /세\s*회사|3\s*개?\s*사|모니터링\s*회사/u.test(cutoff.text)
     ? Object.keys(chatCompanies) as ChatCompany[] : exactCompanies;
-  const annualDividend = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup
+  const annualDividend = !externalCompanies.length && scopedCompanies.length && !referenceCorrectionLookup && !asksForTrustSigningFiling(cutoff.text)
     ? annualDividendLookup(cutoff.text,Boolean(annualDividendMinute)) : undefined;
   const annualDividendThrough = annualDividend && (cutoff.state === "dated" || cutoff.state === "none")
     ? cutoff.state === "dated" ? cutoff.date : dividendReviewedThrough : undefined;

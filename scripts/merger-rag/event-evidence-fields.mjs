@@ -1,5 +1,6 @@
-import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksForPostBondUse, asksOnlyForAnnualNoticePeriod,
-  asksForPreliminaryTax, eventAnswerRows} from '../../src/public-event-query.mjs';
+import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksForBoardGenderTotal, asksForFundDifference,
+  asksForFundRealization, asksForPostBondUse, asksForTrustFractionalShares, asksForTrustLimit, asksOnlyForAnnualNoticePeriod,
+  asksForPreliminaryTax, debtFundDifference, eventAnswerRows} from '../../src/public-event-query.mjs';
 
 const fields = {
   facility_investment: {
@@ -73,6 +74,8 @@ export function eventEvidencePlan(filings, lookup) {
     const unavailable = [
       ...(lookup.debtUse && !filings.some(filing => filing.role === 'funds_usage') ? ['bond_usage'] : []),
       ...(lookup.debtUse && asksForPostBondUse(text) ? ['debt_post_report_use'] : []),
+      ...(lookup.debtUse && asksForFundRealization(text) ? ['funds_realization'] : []),
+      ...(lookup.debtUse && asksForFundDifference(text) && !filings.some(filing => debtFundDifference(filing,text)) ? ['funds_difference'] : []),
       ...(/실제\s*상장/u.test(text) ? ['exchange_listing'] : []),
       ...(/실제\s*발행|발행\s*실적|납입|상장/u.test(text) && !filings.some(filing => filing.role === 'issued') ? ['issued_report'] : []),
     ];
@@ -90,11 +93,19 @@ export function eventEvidencePlan(filings, lookup) {
   if (topic === 'treasury_trust') {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     const unavailable = [
-      ...(/결과|최종/u.test(text) && !filings.some(filing => filing.role === 'trust_result') ? ['trust_result'] : []),
+      ...(!asksForTrustLimit(text) && /결과|최종/u.test(text) && !filings.some(filing => filing.role === 'trust_result') ? ['trust_result'] : []),
+      ...(asksForTrustFractionalShares(text) ? ['trust_fractional_quantity'] : []),
       ...(/입고|실제\s*반환/u.test(text) ? ['trust_account_receipt'] : []),
       ...(/소각\s*기한/u.test(text) ? ['trust_legal_deadline'] : []),
     ];
     return {ids,count:ids.length,unavailable};
+  }
+  if (topic === 'director_change') {
+    const rows = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => ({id:filing.receipt + ':' + row.key, key:row.key})));
+    const genderTotal = asksForBoardGenderTotal(text);
+    if (genderTotal || rows.some(row => row.key.startsWith('director'))) {
+      return {ids:rows.map(row => row.id),count:rows.length,unavailable:genderTotal ? ['director_board_gender_total'] : []};
+    }
   }
   if (topic === 'bonus_issue') {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));

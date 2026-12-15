@@ -2,6 +2,24 @@
   "schemaVersion": 1,
   "filings": [
     {
+      "company": "kb",
+      "stockCode": "214390",
+      "publishedOn": "2026-03-26",
+      "kindPublishedAt": "16:49",
+      "kindReceipt": "20260326002559",
+      "kindTitle": "독립이사의선임ㆍ해임또는중도퇴임에관한신고",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/03/26/002559/20260326005340/12020.htm",
+      "kindSha256": "74593e8106294946131b6a974dec98492fe13cfcad4a246e5aa181c22871acb9",
+      "dartReceipt": "20260326001153",
+      "dartSha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+      "fields": {
+        "appointment": "/html/body/table[4]/tbody/tr",
+        "directorTotalTenure": "/html/body/table[4]/tbody/tr",
+        "directorFormerRole": "/html/body/table[4]/tbody/tr",
+        "directorCurrentRole": "/html/body/table[4]/tbody/tr"
+      }
+    },
+    {
       "company": "ckd",
       "stockCode": "185750",
       "publishedOn": "2025-06-12",
@@ -613,6 +631,7 @@
       "kindUrl": "https://kind.krx.co.kr/external/2024/01/23/000302/20240123000980/11334.htm",
       "kindSha256": "a2f89d2d6409808081561524082675b99e2a653a9da0b02e13c643504a5a7d89",
       "dartReceipt": "20240123000240",
+      "dartSha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
       "fields": {
         "trustPlan": {
           "xpath": "/html/body/table[2]/tbody/tr[1]",
@@ -633,7 +652,15 @@
         "trustBroker": {
           "xpath": "/html/body/table[2]/tbody/tr[5]",
           "dartSha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641"
-        }
+        },
+        "trustLimitBasis": "/html/body/table[4]/tbody/tr[5]",
+        "trustLimitAcquired": "/html/body/table[4]/tbody/tr[6]",
+        "trustLimitDividend": "/html/body/table[4]/tbody/tr[7]",
+        "trustLimitInterim": "/html/body/table[4]/tbody/tr[8]",
+        "trustLimitContract": "/html/body/table[4]/tbody/tr[9]",
+        "trustLimitDisposal": "/html/body/table[4]/tbody/tr[10]",
+        "trustLimit": "/html/body/table[4]/tbody/tr[11]",
+        "trustFractionalNote": "/html/body/p[10]"
       }
     },
     {

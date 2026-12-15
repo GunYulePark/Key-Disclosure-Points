@@ -1615,6 +1615,42 @@
           }
         },
         {
+          "key": "directorTotalTenure",
+          "label": "사외이사 총 재직기간(현 임기 포함)",
+          "value": "2년",
+          "source": {
+            "label": "DART 경보제약 · 사외이사 총 재직기간(현 임기 포함)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EC%A0%95%EC%83%81%ED%83%9D,2026%EB%85%84%2003%EC%9B%94%2026%EC%9D%BC",
+            "excerpt": "정상택 | 1974년 06월 | 남 | 신규 | 2026년 03월 26일 | 2년 | 2년 | 서울대학교 공과대학 공업화학과 공학사서울대학교 공과대학 공업화학과 공학석사University of Texas at Austin 화학공학과 공학박사前) 고려대학교 의과대학 대학원 의과학과 교수現) 서울대학교 공과대학 화학생물공학부 부교수",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[3]/tbody/tr"
+          }
+        },
+        {
+          "key": "directorFormerRole",
+          "label": "공시 기재 전직",
+          "value": "前) 고려대학교 의과대학 대학원 의과학과 교수",
+          "source": {
+            "label": "DART 경보제약 · 공시 기재 전직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EA%B3%A0%EB%A0%A4%EB%8C%80%ED%95%99%EA%B5%90%20%EC%9D%98%EA%B3%BC%EB%8C%80%ED%95%99%20%EB%8C%80%ED%95%99%EC%9B%90%20%EC%9D%98%EA%B3%BC%ED%95%99%EA%B3%BC%20%EA%B5%90%EC%88%98",
+            "excerpt": "前) 고려대학교 의과대학 대학원 의과학과 교수",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[3]/tbody/tr"
+          }
+        },
+        {
+          "key": "directorCurrentRole",
+          "label": "공시 기재 현직",
+          "value": "現) 서울대학교 공과대학 화학생물공학부 부교수",
+          "source": {
+            "label": "DART 경보제약 · 공시 기재 현직",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260326001153&dcmNo=11183818&eleId=2&offset=2801&length=7488&dtd=dart4.xsd#:~:text=%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90%20%EA%B3%B5%EA%B3%BC%EB%8C%80%ED%95%99%20%ED%99%94%ED%95%99%EC%83%9D%EB%AC%BC%EA%B3%B5%ED%95%99%EB%B6%80%20%EB%B6%80%EA%B5%90%EC%88%98",
+            "excerpt": "現) 서울대학교 공과대학 화학생물공학부 부교수",
+            "sha256": "46f6eeb215c03fe02a71e909d4f8085cd914f21d87b6f64257b4203e9c2603fc",
+            "xpath": "/html/body/table[3]/tbody/tr"
+          }
+        },
+        {
           "key": "totalBefore",
           "label": "변경 전 등기이사(명)",
           "value": "4",
@@ -9179,6 +9215,102 @@
             "excerpt": "4. 계약체결기관 | KB증권(KB Securities co.Ltd.)",
             "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
             "xpath": "/html/body/table[1]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "trustLimitBasis",
+          "label": "상법상 배당가능이익 한도(원)",
+          "value": "259,889,966,266",
+          "source": {
+            "label": "DART 종근당 · 상법상 배당가능이익 한도(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=%EC%86%8C%EA%B3%84%28%EA%B0%80%2D%EB%82%98%2D%EB%8B%A4%2D%EB%9D%BC%29,259%2C889%2C966%2C266",
+            "excerpt": "소계(가-나-다-라) | 259,889,966,266",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/table[3]/tbody/tr[5]"
+          }
+        },
+        {
+          "key": "trustLimitAcquired",
+          "label": "직전 사업연도말 이후 자기주식 취득금액(원)",
+          "value": "5,563,947,260",
+          "source": {
+            "label": "DART 종근당 · 직전 사업연도말 이후 자기주식 취득금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=2.%20%EC%A7%81%EC%A0%84%20%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%EB%A7%90%20%EC%9D%B4%ED%9B%84%20%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EC%B7%A8%EB%93%9D%EA%B8%88%EC%95%A1,5%2C563%2C947%2C260",
+            "excerpt": "2. 직전 사업연도말 이후 자기주식 취득금액 | 5,563,947,260",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/table[3]/tbody/tr[6]"
+          }
+        },
+        {
+          "key": "trustLimitDividend",
+          "label": "정기주주총회 이익배당금 및 관련 이익준비금(원)",
+          "value": "12,808,529,000",
+          "source": {
+            "label": "DART 종근당 · 정기주주총회 이익배당금 및 관련 이익준비금(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=3.%20%EC%A7%81%EC%A0%84%20%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%EB%A7%90%20%EC%9D%B4%ED%9B%84%20%EC%A0%95%EA%B8%B0%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%EC%84%9C,12%2C808%2C529%2C000",
+            "excerpt": "3. 직전 사업연도말 이후 정기주주총회에서 결의된 이익배당금액 및 관련 이익준비금 | 12,808,529,000",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/table[3]/tbody/tr[7]"
+          }
+        },
+        {
+          "key": "trustLimitInterim",
+          "label": "이사회 결의 분기·중간배당금 및 관련 이익준비금(원)",
+          "value": "-",
+          "source": {
+            "label": "DART 종근당 · 이사회 결의 분기·중간배당금 및 관련 이익준비금(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=4.%20%EC%A7%81%EC%A0%84%20%EC%82%AC%EC%97%85%EC%97%B0%EB%8F%84%EB%A7%90%20%EC%9D%B4%ED%9B%84%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EC%97%90%EC%84%9C%20%EA%B2%B0%EC%9D%98%EB%90%9C,%EA%B4%80%EB%A0%A8%20%EC%9D%B4%EC%9D%B5%EC%A4%80%EB%B9%84%EA%B8%88",
+            "excerpt": "4. 직전 사업연도말 이후 이사회에서 결의된 분기ㆍ중간배당금액 및 관련 이익준비금 | -",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/table[3]/tbody/tr[8]"
+          }
+        },
+        {
+          "key": "trustLimitContract",
+          "label": "한도 산식의 신탁계약 계약금액(원)",
+          "value": "-",
+          "source": {
+            "label": "DART 종근당 · 한도 산식의 신탁계약 계약금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=5.%20%EC%8B%A0%ED%83%81%EA%B3%84%EC%95%BD%EC%9D%98%20%EA%B3%84%EC%95%BD%EA%B8%88%EC%95%A1",
+            "excerpt": "5. 신탁계약의 계약금액 | -",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/table[3]/tbody/tr[9]"
+          }
+        },
+        {
+          "key": "trustLimitDisposal",
+          "label": "자기주식 처분주식 취득원가(원)",
+          "value": "-",
+          "source": {
+            "label": "DART 종근당 · 자기주식 처분주식 취득원가(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=%EC%B2%98%EB%B6%84%EC%A3%BC%EC%8B%9D%EC%9D%98%20%EC%B7%A8%EB%93%9D%EC%9B%90%EA%B0%80%20%28%EC%9D%B4%EB%8F%99%ED%8F%89%EA%B7%A0%EB%B2%95%20%EC%A0%81%EC%9A%A9%29",
+            "excerpt": "6. 직전 사업연도말 이후 자기주식 처분시 처분주식의 취득원가 (이동평균법 적용) | -",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/table[3]/tbody/tr[10]"
+          }
+        },
+        {
+          "key": "trustLimit",
+          "label": "자기주식 취득금액 한도(원)",
+          "value": "241,517,490,006",
+          "source": {
+            "label": "DART 종근당 · 자기주식 취득금액 한도(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%20%EC%B7%A8%EB%93%9D%EA%B8%88%EC%95%A1%20%ED%95%9C%EB%8F%84%281%2D2%2D3%2D4%2D5%2B6%29,241%2C517%2C490%2C006",
+            "excerpt": "자기주식 취득금액 한도(1-2-3-4-5+6) | 241,517,490,006",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/table[3]/tbody/tr[11]"
+          }
+        },
+        {
+          "key": "trustFractionalNote",
+          "label": "무상증자 단주 매입 수량",
+          "value": "주3) 2024년 01월 01일 무상증자에 따라 발생된 단주 매입분은 공시서류 작성 기준일(2024년 01월 23일) 현재 미포함 입니다.",
+          "source": {
+            "label": "DART 종근당 · 무상증자 단주 매입 수량",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240123000240&dcmNo=9585112&eleId=2&offset=3152&length=23947&dtd=dart3.xsd#:~:text=%EC%A3%BC3%29%202024%EB%85%84%2001%EC%9B%94%2001%EC%9D%BC%20%EB%AC%B4%EC%83%81%EC%A6%9D%EC%9E%90%EC%97%90%20%EB%94%B0%EB%9D%BC%20%EB%B0%9C%EC%83%9D%EB%90%9C%20%EB%8B%A8%EC%A3%BC%20%EB%A7%A4%EC%9E%85%EB%B6%84%EC%9D%80",
+            "excerpt": "주3) 2024년 01월 01일 무상증자에 따라 발생된 단주 매입분은 공시서류 작성 기준일(2024년 01월 23일) 현재 미포함 입니다.",
+            "sha256": "80608cd0b526568488a71788dcf81373128447718b0d99df753c2b926e493641",
+            "xpath": "/html/body/p[7]"
           }
         }
       ]

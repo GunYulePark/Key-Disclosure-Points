@@ -8,9 +8,9 @@
 
 ## 첫 답변 정확도 보완
 
-1. 회사·공시 제목·기간으로 판본을 좁히고 본문 항목의 단어가 다른 공시 유형을 우선시키는 경우를 고친다.
-2. 요청한 행의 값과 계산 항목을 답변 전에 대조한다. 원문 링크에서 확인되는 값도 사용자가 묻지 않은 유사 필드로 대체하지 않으며, 해당 공시만으로 확인할 수 없는 항목을 명시한다.
-3. `.local/interview-2026-12-15/frozen.json`의 세 질문을 회귀 검증에 사용한다. `npm.cmd run check`, `npm.cmd run build -- --dev-preview`, `node --test tests/*.test.mjs`를 실행하고 실제 개발판에 다시 입력한다. 첫 답변 비교를 다시 진행할 때는 평가에 사용한 세 건과 별도로 새 질문을 사전 고정한다.
+1. 신탁계약 체결 결정·미사용자금·독립이사 선임 질문의 알려진 첫 답변 오류는 보완했다. 기존 첫 질문과 같은 원문 묶음에서 파생한 질문은 회귀에 사용한다.
+2. 새 공시를 대상으로 회사·제목·접수·공개 시각과 필드 선택을 확인한다. 동일 제목의 과거 공시가 추가될 때 실제 공시일과 조회 기준일을 구분한다.
+3. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/regression.json 4192`와 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/scope-and-values.json 4192`로 검색·첫 답변을 확인한다. `npm.cmd run check`, `npm.cmd run build -- --dev-preview`, `node --test tests/*.test.mjs`를 실행하고 브라우저에서 인용을 연다. 첫 답변 비교를 다시 진행할 때는 해당 공시들과 다른 새 질문을 사전 고정한다.
 4. [종근당 시연](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-treasury-demo)과 비교표 `.local/interview-2026-12-15/first-answer-comparison.html`을 개발판에서 확인한다. 평가 원문과 정답은 로컬에 두며 운영 배포는 승인 후 진행한다.
 
 ## 남은 확인
