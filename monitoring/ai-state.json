@@ -117,13 +117,24 @@
       "analysisDate": "2026-12-14",
       "totalChunks": 7,
       "completedChunks": 0
+    },
+    "baseline-lecture": {
+      "id": "baseline-lecture",
+      "title": "3분기 기업공시 설명회",
+      "signature": "7457bfb73694ceed64607e75df9a583c1bfdf14dbd3a5af849abe25ec2c2a189",
+      "status": "failed",
+      "error": "gemini_http_503",
+      "updatedAt": "2026-12-16T01:38:02+09:00",
+      "analysisDate": "2026-12-16",
+      "totalChunks": 22,
+      "completedChunks": 0
     }
   },
   "cache": {},
   "ledger": {
     "2026-12": {
-      "reservedUSD": 0.218,
-      "calls": 4,
+      "reservedUSD": 0.2735,
+      "calls": 5,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -138,6 +149,10 @@
           "calls": 1
         },
         "2026-12-14": {
+          "reservedUSD": 0.0555,
+          "calls": 1
+        },
+        "2026-12-16": {
           "reservedUSD": 0.0555,
           "calls": 1
         }
@@ -172,12 +187,19 @@
       "status": "failed",
       "reservedUSD": 0.0555,
       "error": "gemini_transport_or_json_error"
+    },
+    {
+      "at": "2026-12-16T01:38:12+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0555,
+      "error": "gemini_http_503"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-14T19:45:20+09:00",
+  "lastAttemptAt": "2026-12-16T01:38:02+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -195,5 +217,5 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "baseline-lecture"
+  "nextTaskId": "baseline-fsc"
 }
