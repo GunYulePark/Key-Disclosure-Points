@@ -27,6 +27,28 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("planned off-exchange sales show drafts and verified examples with the requested agency and scope", () => {
+  const review = question => {
+    const query = chatQuery(question, "all");
+    assert.equal(query.ownershipTransfer, true);
+    assert.deepEqual(searchDisclosureLibrary(question), []);
+    return reviewDisclosureDecision(query, []).details;
+  };
+  const generic = "상장사 임원이 보통주를 장외매도할 때 매도인과 매수인 공시, 작성 예시를 알려줘.";
+  const drafts = review(generic);
+  assert.equal(drafts.filter(row => /^초안 [1-5] ·/u.test(row.label)).length, 5);
+  assert.equal(drafts.filter(row => row.source?.xpath).length, 3);
+  assert.ok(drafts.some(row => /미확인 · 제출 일정/u.test(row.label)));
+  assert.ok(!drafts.some(row => row.text.includes("733,620")));
+  const withReceipt = "종근당 이주원 임원의 주식 장외매도 공시 예시. 접수번호 DART 20261008000694";
+  const cited = review(withReceipt).filter(row => row.source?.xpath);
+  assert.equal(cited.length, 1);
+  assert.match(cited[0].source.url, /rcpNo=20261008000694.+#:~:text=/u);
+  assert.ok(!review("2026-10-01 기준 " + withReceipt).some(row => row.source?.xpath));
+  assert.ok(!review(withReceipt.replace("종근당 ", "종근당바이오 ")).some(row => row.source?.xpath));
+  assert.equal(chatQuery("종근당 자기주식 신탁계약 체결 공시의 배당과 취득한도 차이는?", "all").ownershipTransfer, false);
+});
+
 test("a numbered ministry guide question retains the institution and is gated by publication date", () => {
   const question = "법무부 자기주식 제3차 개정 상법 길라잡이 문답 11에서 보유처분계획을 고치면 이사회 재결의를 해야 하나요?";
   const lookup = day => {

@@ -17,6 +17,7 @@ import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
+import {ownershipReviewThrough} from "./ownership-review";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -42,7 +43,8 @@ const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하�
   "경보제약 20260202800827 정정표와 본문 투자금액을 대조해줘",
   "2026-10-12 기준 세 회사의 2026년 반기 자기주식보고서 첨부를 비교해줘",
   "종근당홀딩스 반기보고서에서 정정표와 본문 값이 다른 항목을 보여줘",
-  "종근당홀딩스 2025년 결산배당 기준일과 주총 의결권 기준일을 알려줘"];
+  "종근당홀딩스 2025년 결산배당 기준일과 주총 의결권 기준일을 알려줘",
+  "상장사 임원이 보통주를 장외매도할 때 매도인과 매수인 공시, 작성 예시를 알려줘."];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -273,7 +275,7 @@ function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryCo
   </section>;
 }
 
-function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; verifiedDartRows?: boolean}) {
+function DecisionDetails({details, verifiedDartRows, inlineOriginals}: {details: ChatDetail[]; verifiedDartRows?: boolean; inlineOriginals?: boolean}) {
   return details.map(detail => <div key={`${detail.label}:${detail.source?.url ?? detail.text}`}>
     <p><strong>{detail.label}</strong> · {detail.text}</p>
     {detail.source && <div className="chat-sources">
@@ -284,6 +286,8 @@ function DecisionDetails({details, verifiedDartRows}: {details: ChatDetail[]; ve
         verifiedDartRow={verifiedDartRows && detail.source.url.startsWith("https://dart.fss.or.kr/") && !detail.source.url.endsWith("#att")}>
         {detail.source.label}
       </SourceLink>
+      {inlineOriginals && detail.source.xpath && <a href={detail.source.url} target="_blank" rel="noopener noreferrer"
+        aria-label={`${detail.source.label} 원문 해당 행 바로 열기`}>원문 해당 행 바로 열기 ↗</a>}
     </div>}
   </div>);
 }
@@ -432,7 +436,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
   const decision = reviewDisclosureDecision(scope, sources);
-  const revisionQuery = RevisionChatAnswer && !central && !scope.kindTreasury ? collectedRevisionQuery(scope, decision) : undefined;
+  const revisionQuery = RevisionChatAnswer && !central && !scope.kindTreasury && !scope.ownershipTransfer ? collectedRevisionQuery(scope, decision) : undefined;
   if (RevisionChatAnswer && revisionQuery) {
     return <Suspense fallback={<p role="status">정정 원문을 여는 중입니다.</p>}><RevisionChatAnswer key={question} question={question} query={revisionQuery}/></Suspense>;
   }
@@ -453,7 +457,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const publishedMinute = scope.kindTreasury?.minute ?? scope.publicEvent?.kindMinute ?? scope.annualDividendMinute ?? scope.governanceMinute;
   const cpThrough = scope.cpReview ? ckdCpCheckedThrough : undefined;
   const beyondEventCoverage = dated && scope.publicEvent && cutoff.date > publicEventCheckedThrough;
-  const publishedThrough = cpThrough ?? scope.kindTreasury?.asOf ?? scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
+  const publishedThrough = scope.ownershipTransfer ? ownershipReviewThrough : cpThrough ?? scope.kindTreasury?.asOf ?? scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
     scope.exerciseThrough ?? knowledgeDate;
   const dateError = cutoff.state === "invalid" || cutoff.state === "ambiguous" || resolution === null;
   const treasuryGroup = !scope.treasuryTransition && scope.treasuryGroupPeriod && scope.treasuryGroupThrough && !dateError;
@@ -507,9 +511,10 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
         {decision?.governanceComparison && <GovernanceEditions details={decision.details} {...decision.governanceComparison}/>}
-        {decision && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length) &&
+        {decision && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && (scope.ownershipTransfer || !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length)) &&
           <DecisionDetails details={decision.details}
-            verifiedDartRows={scope.cpReview || scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.kindTreasury || scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
+            inlineOriginals={scope.ownershipTransfer}
+            verifiedDartRows={scope.ownershipTransfer || scope.cpReview || scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.kindTreasury || scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"
             onClick={() => onSelectReceipt(row.compareTo ? `${row.compareTo}, ${row.receipt}` : row.receipt)}>
@@ -547,7 +552,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.pairedKyongboEvent && sources.length > 0 && <section className="chat-answer-body" aria-label="같은 사건의 두 제출회사">
         <KyongboFilingPairs event={scope.pairedKyongboEvent} through={scope.pairedKyongboThrough} publications={scope.pairedKyongboPublications}/>
       </section>}
-      {DisclosureSearchTrace && (!scope.kyongboCourt || institutionTrace) && (eventTrace || scope.annualDividend || treasuryTrace || revisionTrace || scope.kyongboSuspension) && !dateError &&
+      {DisclosureSearchTrace && !scope.ownershipTransfer && (!scope.kyongboCourt || institutionTrace) && (eventTrace || scope.annualDividend || treasuryTrace || revisionTrace || scope.kyongboSuspension) && !dateError &&
         <Suspense fallback={<p role="status">검색 후보 화면을 여는 중입니다.</p>}>
           <DisclosureSearchTrace question={question} asOf={scope.kindTreasury?.asOf ?? scope.annualDividendThrough ?? (dated ? cutoff.date : undefined)} asOfMinute={publishedMinute}
             issuer={traceIssuer} kind={scope.kindTreasury ? "revision" : eventTrace ? "event" : revisionTrace || scope.kyongboSuspension ? "revision" : scope.annualDividend ? "dividend" : "treasury"}/>
@@ -581,7 +586,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
-    scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview);
+    scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview || scope?.ownershipTransfer);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

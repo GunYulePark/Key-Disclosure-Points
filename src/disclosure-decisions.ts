@@ -44,6 +44,7 @@ import {publicEventCheckedThrough, publicEventDetails} from "./public-event-revi
 import {electronicAgmAssetLookup, electronicAgmConveningDecree, electronicAgmDecree, electronicAgmGuideAnnouncement, electronicAgmGuideSource,
   type ElectronicAgmField, type ElectronicAgmQuery} from "./electronic-agm-query.mjs";
 import electronicGuide from "./electronic-agm-guide.json";
+import {ownershipReviewThrough, reviewOwnershipTransfer} from "./ownership-review";
 
 export type DisclosureDecision = {
   title: string;
@@ -365,6 +366,12 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.ownershipTransfer) {
+    if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
+    return {...reviewOwnershipTransfer({text:query.cutoff.text, companies:query.companies, receipts:query.receipts,
+      outside:Boolean(query.externalCompanies.length), asOf:query.cutoff.state === "dated" ? query.cutoff.date : ownershipReviewThrough}),
+      level:"review", evidenceIds:[]};
+  }
   if (query.cpReview) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     return {...ckdCpReviewDetails({text:query.cutoff.text, companies:query.companies,
