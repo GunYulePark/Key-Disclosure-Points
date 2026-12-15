@@ -60,7 +60,7 @@ function Import-DevelopmentConnection {
     }
 }
 
-function Restore-PublicReview {
+function Initialize-LocalPublicSearch {
     Invoke-DevCommand $python @('-m','pip','install','-r','requirements-review.txt')
     try {
         Invoke-DevCommand node @('scripts/merger-rag/check-install.mjs')
@@ -84,8 +84,25 @@ try {
 await model.dispose();
 "@
     Invoke-DevCommand node @('--input-type=module','-e',$modelSetup)
+}
 
+function Refresh-FormReviewIndex {
+    $formCache = '.local/form-revision-review/official'
+    $formSnapshot = '.local/form-revision-review/snapshot.json'
+    $formCorpus = '.local/form-rule-search/corpus.json'
+    $refreshArgs = @('-X','utf8','scripts/check_form_revisions.py','--cache',$formCache,
+                     '--output',$formSnapshot,'--refresh')
+    if ($Through) { $refreshArgs += @('--through',$Through) }
+    Invoke-DevCommand $python $refreshArgs
+    Invoke-DevCommand $python @('-X','utf8','scripts/prepare_form_rule_search.py','--snapshot',$formSnapshot,
+        '--cache',$formCache,'--output',$formCorpus)
+    Invoke-DevCommand node @('scripts/merger-rag/form-rule-index.mjs',$formCorpus)
+}
+
+function Restore-PublicReview {
+    Initialize-LocalPublicSearch
     $stages = [ordered]@{
+        'FSS form rules' = { Refresh-FormReviewIndex }
         'annual dividend' = {
             $cache = '.local/annual-dividend-originals'
             $kindCache = '.local/dividend-kind-mirrors'
@@ -201,7 +218,7 @@ await model.dispose();
     if ($failed.Count -gt 0) {
         throw "Review restoration incomplete for $($failed -join ', ')."
     }
-    Write-Output 'Public review sources and four local search indexes are available.'
+    Write-Output 'Public review sources and five local search indexes are available.'
 }
 
 Push-Location -LiteralPath $root
@@ -293,10 +310,8 @@ try {
             Invoke-DevCommand $python $refreshArgs
         }
         'RefreshFormReview' {
-            $refreshArgs = @('-X','utf8','scripts/check_form_revisions.py','--cache','.local/form-revision-review/official',
-                             '--output','.local/form-revision-review/snapshot.json','--refresh')
-            if ($Through) { $refreshArgs += @('--through',$Through) }
-            Invoke-DevCommand $python $refreshArgs
+            Initialize-LocalPublicSearch
+            Refresh-FormReviewIndex
         }
         'Pages' {
             Invoke-DevCommand npm.cmd @('run','build','--','--dev-preview')

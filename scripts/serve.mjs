@@ -3,6 +3,8 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {revisionRelease, revisionSnapshotBody} from './revision-release.mjs';
+import {createHash} from 'node:crypto';
+import formReviews from '../src/form-revision-audit.json' with {type:'json'};
 const devPreview=process.argv.includes('--dev-preview');
 const mergerRag=devPreview&&process.argv.includes('--merger-rag');
 const docs=path.resolve(fileURLToPath(new URL(mergerRag?'../.local/merger-rag/site':devPreview?'../.local/case-preview/site':'../docs',import.meta.url)));
@@ -24,6 +26,12 @@ const localSearchFactories={
   ]);
   return localSearchHandler(port,{name:'treasury',indexFile:treasuryIndexFile,loadSearch:loadTreasurySearch});
  },
+ 'form-rule':async()=>{
+  const [{localSearchHandler},{loadFormRuleSearch,formRuleIndexFile}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/form-rule-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'form-rule',indexFile:formRuleIndexFile,loadSearch:loadFormRuleSearch});
+ },
  revision:async()=>{
   const [{localSearchHandler},{loadRevisionSearch}]=await Promise.all([
    import('./merger-rag/local-search-http.mjs'),import('./merger-rag/revision-index.mjs'),
@@ -42,7 +50,20 @@ http.createServer(async(req,res)=>{
  if(handlePilot&&await handlePilot(req,res,pathname))return;
  if(pathname==='/'){res.writeHead(302,{Location:base});res.end();return;}
  if(!pathname.startsWith(base)){res.writeHead(404);res.end();return;}
- const search=devPreview&&/^api\/(dividend|treasury|revision|event)-search$/.exec(pathname.slice(base.length));
+ const formOriginal=devPreview&&/^api\/form-rule-pdf\/(general-\d+)$/.exec(pathname.slice(base.length));
+ if(formOriginal&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
+  const edition=formReviews.versions.find(item=>item.id===formOriginal[1]);
+  if(!edition){res.writeHead(404);res.end();return;}
+  try{
+   const file=await readFile(new URL('../.local/form-revision-review/official/'+edition.id+'-4.pdf',import.meta.url));
+   if(createHash('sha256').update(file).digest('hex')!==edition.files.text.sha256)throw new Error('invalid_form_original');
+   res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'inline','Cache-Control':'no-store',
+    'X-Content-Type-Options':'nosniff'});
+   res.end(file);
+  }catch{res.writeHead(404);res.end();}
+  return;
+ }
+ const search=devPreview&&/^api\/(dividend|treasury|form-rule|revision|event)-search$/.exec(pathname.slice(base.length));
  if(search){
   const name=search[1];
   if(!localSearchHandlers.has(name)){

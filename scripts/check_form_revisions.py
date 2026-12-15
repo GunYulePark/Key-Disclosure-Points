@@ -47,16 +47,17 @@ def file_proofs(spec, row, cache, refresh):
     return proofs
 
 
-def clause_proofs(pdf, wanted):
+def clause_lines(pdf, wanted):
     import pymupdf
 
     lines = []
     with pymupdf.open(stream=pdf, filetype="pdf") as document:
         for index, page in enumerate(document, 1):
-            lines.extend((index, line) for line in page.get_text().splitlines() if line.strip() and not PAGE_NUMBER.fullmatch(line))
-    headings = [(index, match) for index, (_, line) in enumerate(lines) if (match := CLAUSE.match(line))]
+            lines.extend((index, number, line) for number, line in enumerate(page.get_text().splitlines(), 1)
+                         if line.strip() and not PAGE_NUMBER.fullmatch(line))
+    headings = [(index, match) for index, (_, _, line) in enumerate(lines) if (match := CLAUSE.match(line))]
     boundaries = sorted([index for index, _ in headings] +
-                        [index for index, (_, line) in enumerate(lines) if CHAPTER.match(line)])
+                        [index for index, (_, _, line) in enumerate(lines) if CHAPTER.match(line)])
     sections = {}
     for index, match in headings:
         code, title = match.groups()
@@ -66,14 +67,23 @@ def clause_proofs(pdf, wanted):
             raise ValueError(f"form_clause_heading_duplicated: {code}")
         end = next((boundary for boundary in boundaries if boundary > index), len(lines))
         article = lines[index:end]
+        if len(article) < 2:
+            raise ValueError(f"form_clause_empty: {code}")
+        sections[code] = title, article
+    if set(sections) != set(wanted):
+        raise ValueError(f"form_clause_set_missing: {sorted(set(wanted) - set(sections))}")
+    return sections
+
+
+def clause_proofs(pdf, wanted):
+    sections = {}
+    for code, (title, article) in clause_lines(pdf, wanted).items():
         # PDF line wrapping and folio numbering can change without an amendment.
-        normalized = "".join("".join(line.split()) for _, line in article)
-        if len(article) < 2 or len(normalized) < 100:
+        normalized = "".join("".join(line.split()) for _, _, line in article)
+        if len(normalized) < 100:
             raise ValueError(f"form_clause_empty: {code}")
         sections[code] = {"title": title, "page": article[0][0], "endPage": article[-1][0],
                           "textSha256": sha256(normalized.encode()).hexdigest()}
-    if set(sections) != set(wanted):
-        raise ValueError(f"form_clause_set_missing: {sorted(set(wanted) - set(sections))}")
     return sections
 
 

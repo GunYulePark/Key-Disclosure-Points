@@ -200,6 +200,10 @@
 .treasury-workflow-trace ol, .treasury-workflow-trace ul { padding-left: 1.25em; }
 .treasury-workflow-trace li + li { margin-top: 8px; }
 .treasury-workflow-trace a { color: #086c74; font-size: 13px; text-underline-offset: 2px; }
+.chat-rule-excerpt {
+  margin: 9px 0; padding: 10px 12px; border-left: 3px solid #d7c5a4;
+  color: #243f4c; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65;
+}
 .ci-app > .disclosure-chat { margin: 24px auto; width: min(950px, calc(100% - 32px)); }
 .chat-engine, .chat-engine-status {
   margin: 0 0 -12px;

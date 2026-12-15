@@ -1,0 +1,9 @@
+import type {disclosureCutoff} from "./disclosure-cutoff-base.mjs";
+
+export function formRuleQuery(question: string): {
+  cutoff: ReturnType<typeof disclosureCutoff>;
+  codes: string[];
+  editions: (string | null)[];
+  outOfScope: boolean;
+  compare: boolean;
+} | undefined;

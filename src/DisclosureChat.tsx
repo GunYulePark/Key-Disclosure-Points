@@ -18,6 +18,7 @@ import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {ownershipReviewThrough} from "./ownership-review";
+import {formRuleQuery} from "./form-rule-query.mjs";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
   type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -30,6 +31,8 @@ const RevisionChatAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __K
   ? lazy(() => import("./RevisionChatAnswer")) : null;
 const PublicCaseAnswerLinks = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
   ? lazy(() => import("./PublicCaseAnswerLinks")) : null;
+const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
+  ? lazy(() => import("./FormRuleAnswer")) : null;
 
 const sourceLinks = {
   assets:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd",
@@ -47,7 +50,7 @@ const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하�
   "종근당홀딩스 반기보고서에서 정정표와 본문 값이 다른 항목을 보여줘",
   "종근당홀딩스 2025년 결산배당 기준일과 주총 의결권 기준일을 알려줘",
   "상장사 임원이 보통주를 장외매도할 때 매도인과 매수인 공시, 작성 예시를 알려줘.",
-  ...(typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ ? [treasuryWorkflowQuestion] : [])];
+  ...(FormRuleAnswer ? [treasuryWorkflowQuestion,"금감원 기업공시서식 작성기준 제12-2-1조의 적용 판본과 원문 쪽수를 확인해줘."] : [])];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -649,7 +652,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
-  const scopedPublicOnly = Boolean(scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
+  const useFormRule = Boolean(FormRuleAnswer && !central && submitted && !scope?.treasuryWorkflow && formRuleQuery(submitted.question));
+  const scopedPublicOnly = Boolean(useFormRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
@@ -658,8 +662,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
   const requireAuth = central?.onAuthRequired;
-  const publicMatches = useMemo(() => submitted && !useMilestone
-    ? searchDisclosureLibrary(submitted.question, submitted.company, filings) : [], [filings, submitted, useMilestone]);
+  const publicMatches = useMemo(() => submitted && !useMilestone && !useFormRule
+    ? searchDisclosureLibrary(submitted.question, submitted.company, filings) : [], [filings, submitted, useMilestone, useFormRule]);
   const geminiCandidates = useMemo(() => publicMatches
     .filter(item => item.kind === "rule" || item.kind === "fact" || item.kind === "example")
     .slice(0, 8).map(item => item.id), [publicMatches]);
@@ -749,7 +753,9 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       </div>
       <p className="chat-note">{central ? "사이트의 공개 자료와 이 계정에서 읽을 수 있는 중앙 DB 자료를 확인합니다." : "공시 검토실에 등록된 공개 자료를 확인합니다."}</p>
     </form>
-    {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{useMilestone
+    {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{FormRuleAnswer && useFormRule
+      ? <Suspense fallback={<p role="status">규정 검색을 여는 중입니다.</p>}><FormRuleAnswer question={submitted.question}/></Suspense>
+      : useMilestone
       ? <MilestoneAnswer question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>
       : <LibraryAnswer question={submitted.question} scope={scope!}
         sources={[...publicMatches, ...(privateMatches?.sources ?? [])]} central={central} status={status}

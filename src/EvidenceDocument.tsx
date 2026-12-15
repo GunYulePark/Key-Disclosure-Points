@@ -48,8 +48,9 @@ function HtmlDocument({data}: {data: Extract<Evidence, {nodes: InertNode[]}>}) {
   </div>;
 }
 
-export function PdfDocument({rawUrl, citation, onAuthRequired, fitWidth = false}: {
-  rawUrl: string; citation?: Extract<Evidence, {kind: 'pdf'}>; onAuthRequired?: () => void; fitWidth?: boolean;
+type PdfCitation = Pick<Extract<Evidence,{kind:'pdf'}>,'page_index'|'page_count'|'width'|'height'|'boxes'>;
+export function PdfDocument({rawUrl, citation, onAuthRequired, fitWidth = false, assetBase = '/vendor/'}: {
+  rawUrl: string; citation?: PdfCitation; onAuthRequired?: () => void; fitWidth?: boolean; assetBase?: string;
 }) {
   const citedPage = citation?.page_index;
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -85,15 +86,15 @@ export function PdfDocument({rawUrl, citation, onAuthRequired, fitWidth = false}
       if (!response.ok) throw new Error('original_unavailable');
       const bytes = await response.arrayBuffer();
       if (cancelled) return;
-      pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.mjs';
-      const task = pdfjs.getDocument({data: bytes, cMapUrl: '/vendor/cmaps/', cMapPacked: true,
-        standardFontDataUrl: '/vendor/standard_fonts/', wasmUrl: '/vendor/wasm/'});
+      pdfjs.GlobalWorkerOptions.workerSrc = assetBase + (assetBase === '/vendor/' ? 'pdf.worker.min.mjs' : 'pdf.worker.min.js');
+      const task = pdfjs.getDocument({data: bytes, cMapUrl: assetBase + 'cmaps/', cMapPacked: true,
+        standardFontDataUrl: assetBase + 'standard_fonts/', wasmUrl: assetBase + 'wasm/'});
       dispose = () => task.destroy();
       const result = await task.promise;
       if (!cancelled) setDoc(result);
     }
     return () => {cancelled = true; abort.abort(); void dispose?.();};
-  }, [rawUrl, onAuthRequired]);
+  }, [rawUrl, onAuthRequired, assetBase]);
 
   useEffect(() => {
     if (!doc) return;
