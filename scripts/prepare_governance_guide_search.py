@@ -113,7 +113,8 @@ def main():
         publish({"state":"failed","requestedThrough":through,"attemptedAt":stamp},status_path)
         parser.exit(1,f"KIND governance guide check did not complete: {error}\n")
     publish(corpus,args.output)
-    publish({"state":"verified","checkedThrough":through,"attemptedAt":stamp,"pending":corpus["pending"]},status_path)
+    publish({"state":"verified","checkedThrough":through,"checkedAt":datetime.now(KST).isoformat(timespec="seconds"),
+             "pending":corpus["pending"]},status_path)
     print(f"Verified {len(corpus['chunks'])} KRX governance PDF regions, {len(corpus['pending'])} pending notices")
 
 

@@ -93,7 +93,7 @@ def main():
         except (CollectionError, OSError, ValueError, RuntimeError) as error:
             results[key] = {"state":"source_failed"}
             print(f"{key}: {error}")
-    publish({"checkedThrough":through,"sources":results},args.output)
+    publish({"checkedThrough":through,"checkedAt":datetime.now(KST).isoformat(timespec="seconds"),"sources":results},args.output)
     print(", ".join(f"{key}: {row['state']}" for key,row in results.items()))
 
 

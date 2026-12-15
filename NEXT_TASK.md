@@ -10,7 +10,7 @@
 
 ## 공시 규정 최신화와 RAG 반영
 
-개발판의 [공시 규정 RAG 적재 현황](http://127.0.0.1:4174/Key-Disclosure-Points/#rules-search-status)에서 공식 확인일과 인덱스 확인 범위를 대조한다. 행별 **저장 예시**에서 청크 ID, SHA-256, PDF 쪽 또는 XPath와 공식 원문을 확인한다. `./scripts/resume-dev.ps1 -Action RefreshRuleSearch`로 금감원·거래소·금융위·국가법령정보센터의 관련 판본과 로컬 검색을 일괄 점검한다.
+개발판의 [공시 규정 RAG 적재 현황](http://127.0.0.1:4174/Key-Disclosure-Points/#rules-search-status)에서 공식 확인 날짜·시각과 인덱스 확인 범위를 대조한다. 행별 **저장 예시**에서 청크 ID, SHA-256, PDF 쪽 또는 XPath와 공식 원문을 확인한다. `./scripts/resume-dev.ps1 -Action RefreshRuleSearch`로 금감원·거래소·금융위·국가법령정보센터의 관련 판본과 로컬 검색을 일괄 점검한다.
 
 1. `./scripts/resume-dev.ps1 -Action RefreshFormReview`로 금감원 공식 판본을 대조한다. [공시 질문](http://127.0.0.1:4174/Key-Disclosure-Points/#chat)에 `2026-12-15 기준 기업공시서식 작성기준 제12-2-6조의 예측치와 실적치 원문 표`를 입력하고, **표 원문 · PDF 273쪽**에서 단위와 강조 위치를 확인한다. 제1-1-3조는 PDF 11쪽과 본문 검토 미확인을 표시한다. [현재 저장·검색 범위](DATA_SOURCES.md#2026-12-15--공시-규정-판본-검색-인덱스와-저장량-실측)
    종근당 시연의 날짜를 8월 14일로 바꾸면 8월 3일 시행 서식 PDF 94쪽을, 10월 22일로 바꾸면 9월 30일 시행 서식 PDF 94쪽을 인용한다.

@@ -220,7 +220,8 @@ def main():
         publish({"state": "failed", "requestedThrough": through, "attemptedAt": occurrence}, status)
         parser.exit(1, f"Statutory source check did not complete: {error}\n")
     publish(data, args.output)
-    publish({"state": "verified", "checkedThrough": through, "attemptedAt": occurrence, "pending": data["pending"]}, status)
+    publish({"state": "verified", "checkedThrough": through, "checkedAt": datetime.now(KST).isoformat(timespec="seconds"),
+             "pending": data["pending"]}, status)
     print(f"{len(data['editions'])} statute editions, {len(data['chunks'])} paragraph excerpts, {len(data['pending'])} pending editions")
 
 

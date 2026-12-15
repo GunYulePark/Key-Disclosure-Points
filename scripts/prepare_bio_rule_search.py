@@ -124,7 +124,8 @@ def main():
         publish({"requestedThrough": through, "attemptedAt": attempted_at, "state": "failed"}, status_file)
         parser.exit(1, f"KIND guide source check did not complete: {error}\n")
     publish(result, args.output)
-    publish({"checkedThrough": through, "attemptedAt": attempted_at, "state": "verified", "pending": result["pending"]},
+    publish({"checkedThrough": through, "checkedAt": datetime.now(KST).isoformat(timespec="seconds"),
+             "state": "verified", "pending": result["pending"]},
             status_file)
     print(f"Verified {len(result['chunks'])} KRX page regions; {len(result['pending'])} new notices pending")
 

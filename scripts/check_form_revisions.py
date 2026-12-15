@@ -246,6 +246,9 @@ def refresh_review(cache, target, through, refresh):
             checked["lastFailure"] = prior_failure
         if refresh:
             listing.write_bytes(raw)
+            checked["checkedAt"] = datetime.now(KST).isoformat(timespec="seconds")
+        elif previous.get("checkedThrough") == cutoff and previous.get("checkedAt"):
+            checked["checkedAt"] = previous["checkedAt"]
         publish(checked,target)
     return checked
 

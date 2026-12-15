@@ -11,11 +11,13 @@ import electronic from "../../src/electronic-agm-guide.json" with {type:"json"};
 import fssBio from "../../research/fss-bio-hwp-search-sources.json" with {type:"json"};
 
 const day = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : null;
+const checkedTime = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/u.test(value) &&
+  Number.isFinite(Date.parse(value)) ? value : null;
 const referenceStatus = new URL("../../.local/rule-reference-coverage/status.json",import.meta.url);
 const fssBioSource = async () => {
   const status = await readFssBioReference().catch(()=>undefined);
   const row = status?.sources?.["fss-bio"];
-  return row && {checkedThrough:status.checkedThrough,state:row.state === "source_failed" ? "unavailable" : row.state,
+  return row && {checkedThrough:status.checkedThrough,checkedAt:status.checkedAt,state:row.state === "source_failed" ? "unavailable" : row.state,
     pending:row.state === "pending" ? [row] : []};
 };
 const ruleIndexes = [
@@ -64,6 +66,8 @@ function describeFamily(family,index,current,today) {
   const failedThrough = day(current?.lastFailure?.requestedThrough ?? (current?.state === "failed" ? current.requestedThrough : null));
   const failed = current?.state === "unavailable" || current?.status === "unavailable" || Boolean(
     failedThrough && (!indexThrough || failedThrough >= indexThrough));
+  const sourceAt = checkedTime(current?.checkedAt ?? (!failed ? current?.attemptedAt : null));
+  const failedAt = failed ? checkedTime(current?.lastFailure?.attemptedAt ?? current?.attemptedAt) : null;
   const belongs = family.belongs ?? (row=>!row.familyId || row.familyId===family.id);
   const pendingRows = (sourceThrough && (!indexThrough || sourceThrough >= indexThrough) && Array.isArray(current?.pending) ? current.pending : corpus?.pending ?? [])
     .filter(row=>row && belongs(row));
@@ -78,7 +82,7 @@ function describeFamily(family,index,current,today) {
     text:example.text.length > 200 ? example.text.slice(0,200).trimEnd()+"…" : example.text,
     page:example.page,article:example.article,paragraph:example.paragraph,xpath:example.xpath,format:family.format,
     url:family.url(example,active)};
-  return {id:family.id,title:family.title,unit:family.unit,sourceThrough,indexThrough,editionCount:editions.length,
+  return {id:family.id,title:family.title,unit:family.unit,sourceThrough,sourceAt,failedAt,indexThrough,editionCount:editions.length,
     topicCount:new Set(chunks.map(family.topic)).size,chunkCount:chunks.length,pendingCount:pendingRows.length,
     headingCount:active?.headings ? Object.keys(active.headings).length : undefined,
     activeArticleCount:active?.headings ? Object.keys(active.articles).length : undefined,
@@ -98,14 +102,14 @@ async function describeReferences() {
   const original = sample?.verifiedRows[0];
   const fss = refs["fss-bio"];
   return [{
-    id:"moj-electronic",title:"법무부 전자주주총회 가이드라인",checkedThrough:day(status?.checkedThrough),
+    id:"moj-electronic",title:"법무부 전자주주총회 가이드라인",checkedThrough:day(status?.checkedThrough),checkedAt:checkedTime(status?.checkedAt),
     state:current?.state ?? "source_unverified",noticeUrl:current?.noticeUrl ?? electronic.announcement.url,
     originalUrl:current?.originalUrl,publishedOn:current?.publishedOn,lawEffectiveOn:current?.lawEffectiveOn,
     followup:current?.followup,followupUnverified:current?.followupUnverified,
     indexThrough:passages.length ? day(index.corpus.checkedThrough) : null,chunkCount:passages.length,
     proof:original && {id:sample.id,title:original.label,text:original.excerpt,sha256:sample.sha256,page:original.page,url:original.url},
   },{
-    id:"fss-bio",title:"금감원 제약·바이오 정기보고서 공시 모범사례",checkedThrough:day(status?.checkedThrough),
+    id:"fss-bio",title:"금감원 제약·바이오 정기보고서 공시 모범사례",checkedThrough:day(status?.checkedThrough),checkedAt:checkedTime(status?.checkedAt),
     state:fss?.state ?? "source_unverified",noticeUrl:fss?.noticeUrl ?? "https://dart.fss.or.kr/info/selectGuide1.do?seqno=449",
     originalUrl:fss?.originalUrl,publishedOn:fss?.publishedOn,sha256:fss?.sha256,chunkCount:0,
   }];

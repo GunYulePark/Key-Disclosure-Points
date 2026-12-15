@@ -43,7 +43,9 @@ class PublicEventRecoveryTest(unittest.TestCase):
             with (patch("check_form_revisions.fetch",return_value=b"listing"), patch("check_form_revisions.parse_board"),
                   patch("check_form_revisions.build_review",return_value=after)):
                 refresh_review(cache,target,date(2026,12,14),True)
-            self.assertEqual(json.loads(target.read_text(encoding="utf-8")),after)
+            restored = json.loads(target.read_text(encoding="utf-8"))
+            self.assertRegex(restored.pop("checkedAt"),r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$")
+            self.assertEqual(restored,{"checkedThrough":"2026-12-14","versions":[{"id":"prior"}],"pending":[]})
 
     def test_funding_republication_is_used_when_only_the_fsc_endpoint_is_unavailable(self):
         root = Path(__file__).resolve().parents[1]

@@ -201,9 +201,10 @@ def main():
     try:
         corpus = audit(LegalPortal(),today,spec["editions"],args.cache)
     except (CollectionError,URLError,OSError,RuntimeError,TypeError,ValueError,KeyError) as error:
-        publish({"state":"failed","requestedThrough":today},status)
+        publish({"state":"failed","requestedThrough":today,"attemptedAt":datetime.now(KST).isoformat(timespec="seconds")},status)
         parser.exit(1,f"KRX legal portal check did not complete: {error}\n")
-    publish({"state":"verified","checkedThrough":today,"pending":corpus["pending"]},status)
+    publish({"state":"verified","checkedThrough":today,"checkedAt":datetime.now(KST).isoformat(timespec="seconds"),
+             "pending":corpus["pending"]},status)
     if corpus["pending"]:
         print(f"New KRX editions wait for review: {len(corpus['pending'])}")
         return

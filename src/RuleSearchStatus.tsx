@@ -3,12 +3,12 @@ import {useEffect,useState} from "react";
 type Edition = {id:string;number?:string;publishedOn:string;effectiveOn:string|null;noticeUrl:string};
 type Proof = {id:string;sha256:string;title:string;text:string;page?:number;article?:string;paragraph?:number;xpath?:string;url:string;format?:string};
 type RuleRow = {
-  id:string;title:string;unit:string;sourceThrough:string|null;indexThrough:string|null;editionCount:number;
+  id:string;title:string;unit:string;sourceThrough:string|null;sourceAt?:string|null;failedAt?:string|null;indexThrough:string|null;editionCount:number;
   topicCount:number;chunkCount:number;pendingCount:number;headingCount?:number;activeArticleCount?:number;
   state:string;active?:Edition;next?:Edition;proof?:Proof;
 };
 type RuleReference = {
-  id:string;title:string;checkedThrough:string|null;state:string;noticeUrl:string;originalUrl?:string;
+  id:string;title:string;checkedThrough:string|null;checkedAt?:string|null;state:string;noticeUrl:string;originalUrl?:string;
   publishedOn?:string;lawEffectiveOn?:string;indexThrough?:string|null;chunkCount:number;sha256?:string;proof?:Proof;
   followup?:{kind:string;publishedOn:string;url:string};followupUnverified?:boolean;
 };
@@ -17,6 +17,11 @@ const stateLabels:Record<string,string> = {
   indexed:"검색 반영",last_checked:"당일 재확인 필요",source_failed:"공식 조회 미확인",pending:"신규 원문 검증 대기",
   index_unavailable:"검색 인덱스 미확인",index_outdated:"검색 갱신 필요",
 };
+
+function checkedAt(timestamp:string,through:string|null) {
+  const date = timestamp.slice(0,10);
+  return <time dateTime={timestamp} title={timestamp}>{date !== through && date+" "}{timestamp.slice(11,16)} KST</time>;
+}
 
 function EvidenceLink({href,children}: {href:string;children:React.ReactNode}) {
   if (/^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?#line-\d+$/u.test(href))
@@ -36,7 +41,7 @@ function SupplementarySources({references}: {references:RuleReference[]}) {
     <h4>기관 참고자료</h4>
     <ul>{references.map(row=><li key={row.id}>
       <p><strong>{row.title}</strong>{row.publishedOn && ` · ${row.publishedOn} 게시`}</p>
-      <p>공식 확인일 {row.checkedThrough ?? "미확인"} · {
+      <p>공식 확인일 {row.checkedThrough ?? "미확인"}{row.checkedAt && <> · {checkedAt(row.checkedAt,row.checkedThrough)}</>} · {
         row.state === "original_verified" ? row.chunkCount ? `업무 공시 검색 ${row.chunkCount}개 · 인덱스 기준 ${row.indexThrough}` : "원문 확인 · 검색 미적재" :
           row.state === "pending" ? "새 판본 원문 검토 대기" : "공식 원문 미확인"}
         {row.lawEffectiveOn && ` · 관련 법령 ${row.lawEffectiveOn} 시행`}</p>
@@ -92,7 +97,9 @@ export default function RuleSearchStatus() {
                   {row.active.effectiveOn ? row.active.effectiveOn+" 시행" : row.active.publishedOn+" 게시"}</EvidenceLink></small>}
                 {row.next && <small><EvidenceLink href={row.next.noticeUrl}>{row.next.effectiveOn} 시행 예정</EvidenceLink></small>}
               </th>
-              <td><span className="rule-status-mobile-label" aria-hidden="true">공식 확인일</span>{row.sourceThrough ?? "미확인"}</td>
+              <td><span className="rule-status-mobile-label" aria-hidden="true">공식 확인일</span>{row.sourceThrough ?? "미확인"}
+                {row.sourceAt && <><br/>{checkedAt(row.sourceAt,row.sourceThrough)}</>}
+                {row.failedAt && <><br/>조회 실패 {checkedAt(row.failedAt,null)}</>}</td>
               <td><span className="rule-status-mobile-label" aria-hidden="true">인덱스 확인 범위</span>{row.indexThrough ?? "미확인"}<br/>{stateLabels[row.state] ?? "미확인"}
                 {row.pendingCount>0 && ` ${row.pendingCount}건`}</td>
               <td>{row.editionCount}개 판본 · {row.topicCount}개 {row.unit} · {row.chunkCount.toLocaleString("ko-KR")}개 청크
