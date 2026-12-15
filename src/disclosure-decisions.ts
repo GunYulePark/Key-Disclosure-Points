@@ -37,6 +37,7 @@ import {matchesRevisionPublication, revisionPublicationScope} from "./revision-q
 import {kyongboInstitutionCanCompare} from "./kyongbo-court-query.mjs";
 import {kyongboTradingDetails} from "./kyongbo-trading-status";
 import {kyongboFacilityFundingDetails} from "./kyongbo-facility-funding";
+import {asksForKyongboConstruction} from "./kyongbo-facility-query.mjs";
 import {asksForActualTreasuryApproval,treasuryProcedureDetails,treasuryProcedureQuestion} from "./treasury-procedure";
 import {treasuryApprovalDetails} from "./treasury-approval";
 import {publicEventCheckedThrough, publicEventDetails} from "./public-event-review";
@@ -386,7 +387,11 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
   if (query.kyongboFunding) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     const details = kyongboFacilityFundingDetails(query.cutoff.text,query.companies,query.receipts,query.knowledgeDate ?? publicEventCheckedThrough);
-    return {title:details.some(row => row.source) ? "경보제약 · 공장 투자계획과 정책자금" : "미확인 · 정책자금 근거",
+    const hasSource = details.some(row => row.source);
+    const title = asksForKyongboConstruction(query.cutoff.text) ?
+      `${hasSource ? "경보제약" : "미확인"} · ADC 공장 투자계획과 건설중인자산` :
+      hasSource ? "경보제약 · 공장 투자계획과 정책자금" : "미확인 · 정책자금 근거";
+    return {title,
       level:"review",evidenceIds:[],details};
   }
   if (query.meetingNotice) {

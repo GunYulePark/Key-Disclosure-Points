@@ -142,6 +142,90 @@
       }
     }
   ],
+  "constructionEvidence": {
+    "20260814003323": {
+      "facilityPlanTable": {
+        "label": "ADC GMP 생산시설 투자계획",
+        "section": "3. 원재료 및 생산설비",
+        "value": "96,000백만원",
+        "source": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=12&offset=77538&length=36913&dtd=dart4.xsd#:~:text=%EC%83%9D%EC%82%B0%EC%84%B1%20%EC%A0%9C%EA%B3%A0,96%2C000",
+          "sha256": "b475804bd40d5ecae9f691b4495746ba29df214d7fa1ee87b6443a766a4d6596",
+          "xpath": "/html/body/table[20]/tbody/tr",
+          "excerpt": "ADC GMP 생산시설 구축 등 2024.08~2026.12 건물/설비 생산성 제고 96,000",
+          "label": "DART 경보제약 반기보고서 · ADC GMP 생산시설 투자계획"
+        },
+        "kindXPath": "/html/body/table[47]/tbody/tr"
+      },
+      "constructionBalance": {
+        "label": "회사 전체 건설중인자산 장부금액",
+        "section": "10. 유형자산",
+        "value": "46,870,180천원",
+        "source": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=36&offset=681709&length=92973&dtd=dart4.xsd#:~:text=%EA%B1%B4%EC%84%A4%EC%A4%91%EC%9D%B8%EC%9E%90%EC%82%B0,46%2C870%2C180%200%2046%2C870%2C180",
+          "sha256": "24bc59cab5a2a821cfdd1c6659f6bc136bfaf04d1249640a8a257c0eb1792b78",
+          "xpath": "/html/body/table[3]/tbody/tr[9]",
+          "excerpt": "건설중인자산 46,870,180 0 46,870,180",
+          "label": "DART 경보제약 반기보고서 · 회사 전체 건설중인자산 장부금액"
+        },
+        "kindXPath": "/html/body/table[219]/tbody/tr[9]"
+      },
+      "completionForecast": {
+        "label": "ADC 공장 예상 완공 시점",
+        "section": "10. 유형자산",
+        "value": "2026년 중",
+        "source": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=36&offset=681709&length=92973&dtd=dart4.xsd#:~:text=2026%EB%85%84%20%EC%A4%91%20%EC%99%84%EA%B3%B5%EB%90%A0%20%EA%B2%83%EC%9C%BC%EB%A1%9C%20%EC%98%88%EC%83%81%EB%90%A9%EB%8B%88%EB%8B%A4.",
+          "sha256": "24bc59cab5a2a821cfdd1c6659f6bc136bfaf04d1249640a8a257c0eb1792b78",
+          "xpath": "/html/body/table[19]/tbody/tr[2]",
+          "excerpt": "당사는 2024년 ADC공장 신설을 시작하였으며, 2026년 중 완공될 것으로 예상됩니다.",
+          "label": "DART 경보제약 반기보고서 · ADC 공장 예상 완공 시점"
+        },
+        "kindXPath": "/html/body/table[235]/tbody/tr[2]"
+      }
+    },
+    "20261116001891": {
+      "facilityPlanTable": {
+        "label": "ADC GMP 생산시설 투자계획",
+        "section": "3. 원재료 및 생산설비",
+        "value": "96,000백만원",
+        "source": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=12&offset=71206&length=36632&dtd=dart4.xsd#:~:text=%EC%83%9D%EC%82%B0%EC%84%B1%20%EC%A0%9C%EA%B3%A0,96%2C000",
+          "sha256": "b64a91b31be70657d40e7dd1ee73f042599945b9931cd02224391068d1888cab",
+          "xpath": "/html/body/table[20]/tbody/tr",
+          "excerpt": "ADC GMP 생산시설 구축 등 2024.08~2026.12 건물/설비 생산성 제고 96,000",
+          "label": "DART 경보제약 3분기보고서 · ADC GMP 생산시설 투자계획"
+        },
+        "kindXPath": "/html/body/table[45]/tbody/tr"
+      },
+      "constructionBalance": {
+        "label": "회사 전체 건설중인자산 장부금액",
+        "section": "10. 유형자산",
+        "value": "74,518,465천원",
+        "source": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=36&offset=502923&length=23221&dtd=dart4.xsd#:~:text=%EA%B1%B4%EC%84%A4%EC%A4%91%EC%9D%B8%EC%9E%90%EC%82%B0,74%2C518%2C465%20%2D%2074%2C518%2C465",
+          "sha256": "421ca30f42d36509ab06f7ccdcb1736c6953eb4e867525da19df0228d1e3673a",
+          "xpath": "/html/body/table[2]/tbody/tr/td/table[2]/tbody/tr[9]",
+          "excerpt": "건설중인자산 74,518,465 - 74,518,465",
+          "label": "DART 경보제약 3분기보고서 · 회사 전체 건설중인자산 장부금액"
+        },
+        "kindXPath": "/html/body/table[134]/tbody/tr/td/table[2]/tbody/tr[9]"
+      },
+      "completionForecast": {
+        "label": "ADC 공장 예상 완공 시점",
+        "section": "10. 유형자산",
+        "value": "2026년 중",
+        "source": {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=36&offset=502923&length=23221&dtd=dart4.xsd#:~:text=2026%EB%85%84%20%EC%A4%91%20%EC%99%84%EA%B3%B5%EB%90%A0%20%EA%B2%83%EC%9C%BC%EB%A1%9C%20%EC%98%88%EC%83%81%EB%90%A9%EB%8B%88%EB%8B%A4.",
+          "sha256": "421ca30f42d36509ab06f7ccdcb1736c6953eb4e867525da19df0228d1e3673a",
+          "xpath": "/html/body/table[2]/tbody/tr/td/p[5]",
+          "excerpt": "당사는 2024년 ADC공장 신설을 시작하였으며, 2026년 중 완공될 것으로 예상됩니다.",
+          "label": "DART 경보제약 3분기보고서 · ADC 공장 예상 완공 시점"
+        },
+        "kindXPath": "/html/body/table[134]/tbody/tr/td/p[5]"
+      }
+    }
+  },
   "boardResolution": {
     "decidedOn": "2026-09-16",
     "publishedOn": "2026-11-16",

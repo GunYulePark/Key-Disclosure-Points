@@ -1,5 +1,5 @@
 import funding from "./kyongbo-facility-funding.json";
-import {kyongboFundingAgency,kyongboFundingBoardForReceipt,kyongboFundingFilings,kyongboFundingMirrorReceipt,kyongboFundingScope} from "./kyongbo-facility-query.mjs";
+import {asksForKyongboConstruction,kyongboConstructionRows,kyongboFundingAgency,kyongboFundingBoardForReceipt,kyongboFundingFilings,kyongboFundingMirrorReceipt,kyongboFundingScope} from "./kyongbo-facility-query.mjs";
 import type {ChatDetail} from "./disclosure-library";
 
 export const kyongboFacilityFunding = funding;
@@ -10,6 +10,7 @@ export const kyongboFacilityPlanFilings = kyongboFundingFilings.filter(plan => p
     publishedAt:plan.publishedAt, primaryAuthority:plan.authority,
     issuer:"kb" as const, subject:"kb" as const, topic:"kyongbo_facility_plan" as const,
     rows:[{key:"facilityPlan",label:"공장 투자계획",value:plan.amount,source:plan.source},
+      ...kyongboConstructionRows.filter(row => row.plan === plan).map(({field,label,value,source}) => ({key:field,label,value,source})),
       ...(board ? [{key:"boardResolution",label:"이사회 신규 약정 안건",
         value:`${board.decidedOn} ${board.outcome}`,source:board.source}] : [])]};
 });
@@ -51,8 +52,9 @@ export function kyongboFundingForRevision(receipt:string, asOf?:string) {
 }
 
 export function kyongboFacilityFundingDetails(text:string, companies:string[], receipts:string[], asOf:string): ChatDetail[] {
-  const {companyMatches,plans,boardFilings,missingReceipts,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
-  if (!companyMatches) return [{label:"제출회사",text:"해당 제출회사의 정책자금 근거는 미확인입니다."}];
+  const construction = asksForKyongboConstruction(text);
+  const {companyMatches,plans,boardFilings,constructionRows,missingReceipts,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,receipts,asOf);
+  if (!companyMatches) return [{label:"제출회사",text:construction ? "해당 제출회사의 ADC 공장 관련 근거는 미확인입니다." : "해당 제출회사의 정책자금 근거는 미확인입니다."}];
   const {agency} = funding;
   const financeReprint = kyongboFundingAgency("korea");
   const industry = kyongboFundingAgency("motir");
@@ -73,8 +75,12 @@ export function kyongboFacilityFundingDetails(text:string, companies:string[], r
     ...agencyFields.map(field => ({...agencyDetails[field],alternative:financeReprint.proofs[field]})),
     ...(unavailable.includes("agency_notice") ? [{label:"금융위원회 보도자료",text:"조회 기준일까지 금융위 홈페이지 게시는 미확인입니다."}] : []),
     ...(unavailable.includes("industry_notice") ? [{label:"산업통상부 참고자료",text:"조회 기준일까지 산업통상부 게시는 미확인입니다."}] : []),
-    ...plans.map(row => ({label:`${row.authority} 경보제약 ${row.title}의 투자계획`,
+    ...plans.filter(plan => !constructionRows.some(row => row.plan === plan && row.field === "facilityPlanTable")).map(row => ({label:`${row.authority} 경보제약 ${row.title}의 투자계획`,
       text:`${row.amount} 투자계획 · ${row.periodEnd ? `${row.periodEnd} 기준 · ` : ""}${row.publishedOn} 공개 · 접수 ${row.receipt}`,source:row.source})),
+    ...constructionRows.map(({label,value,section,plan,source}) => ({label,
+      text:`${value} · ${section} · ${plan.periodEnd} 기준 · ${plan.authority} 접수 ${plan.receipt}`,source})),
+    ...(unavailable.includes("constructionBalance") ? [{label:"건설중인자산 장부금액",text:"지정 판본의 당기말 유형자산 주석 행은 미확인입니다."}] : []),
+    ...(unavailable.includes("completionForecast") ? [{label:"ADC 공장 예상 완공 시점",text:"지정 판본의 완공 예상 문구는 미확인입니다."}] : []),
     ...boardFilings.map(row => ({label:"이사회 신규 약정 안건",
       text:`산업은행 국민성장펀드 첨단전략산업기금 신규 약정 안건이 ${row.decidedOn} 이사회에서 ${row.outcome}됐습니다. 이 내용은 ${row.publishedOn} 공시됐습니다.`,
       source:row.source,
@@ -85,6 +91,8 @@ export function kyongboFacilityFundingDetails(text:string, companies:string[], r
     ...(unavailable.includes("funding_scope") ? [{label:"금액 범위 대조",text:"두 금액의 포함 범위와 대체 여부는 미확인입니다."}] : []),
     ...(unavailable.includes("loan_execution") ? [{label:"대출 집행 확인",text:"실제 대출 실행액·약정금리·실행일은 미확인입니다."}] : []),
     ...(unavailable.includes("loan_execution") ? [{label:"계약 체결 확인",text:"실제 약정서 체결일과 계약금액은 미확인입니다."}] : []),
-    ...(unavailable.includes("facility_execution") ? [{label:"공장 실제 진행",text:"실제 투자 집행액과 준공은 미확인입니다."}] : []),
+    ...(unavailable.includes("facility_execution") ? [{label:"공장 실제 진행",text:construction
+      ? "ADC 공장만의 누적 실제 지급액과 준공 완료는 미확인입니다. 건설중인자산은 회사 전체의 장부금액입니다."
+      : "실제 투자 집행액과 준공은 미확인입니다."}] : []),
   ];
 }

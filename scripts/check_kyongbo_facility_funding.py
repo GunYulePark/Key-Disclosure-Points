@@ -13,7 +13,7 @@ from check_public_citation_targets import canonical, locator_state, source_block
 from check_rag_parsing import local_path
 from collector import ROOT, CollectionError, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
-from disclosure_revision_review import parse_html, words
+from disclosure_revision_review import parse_html, row_cells, words
 from dividend_candidates import content_sources
 from public_kind_mirrors import verified_kind_body, verify_mirrored_row
 
@@ -159,6 +159,44 @@ def verify_kind_plan(plan, dart, cache, listings, refresh, board):
         if proof["url"].split("#")[0] != mirror["kindUrl"]:
             raise ValueError("facility_funding_kind_board_wrong_edition")
         verify_board_resolution(raw, proof, board)
+    return kind
+
+
+def verify_construction_rows(plan, facts, filing_nodes, kind, cache, refresh):
+    kind_blocks = source_blocks(kind)
+    for field, fact in facts.items():
+        source = fact["source"]
+        url = source["url"].split("#", 1)[0]
+        section = "3. 원재료 및 생산설비" if field == "facilityPlanTable" else "10. 유형자산"
+        if fact["section"] != section or url not in {viewer_url(node) for node in filing_nodes if node["text"] == section}:
+            raise ValueError("facility_construction_section_unverified")
+        raw = read_source(cache, source["sha256"] + ".html", url, "dart.fss.or.kr", refresh).read_bytes()
+        if sha256(raw).hexdigest() != source["sha256"]:
+            raise ValueError("facility_construction_document_changed")
+        root = parse_html(raw)
+        verify_row(source, root, source_blocks(root))
+        verify_mirrored_row(root, kind, kind_blocks, source["xpath"], fact["kindXPath"], urlsplit(source["url"]).fragment, field)
+        row, = root.xpath(source["xpath"])
+        if field == "completionForecast":
+            if f'{fact["value"]} 완공될 것으로 예상됩니다.' not in words(row) or "ADC공장 신설" not in words(row):
+                raise ValueError("facility_completion_forecast_unverified")
+            continue
+        table = row.getparent().getparent()
+        context = "".join(words(table.getprevious()).split())
+        header = words(table.xpath("./thead/tr | ./tbody/tr[1]")[0])
+        cells = row_cells(row)
+        if field == "facilityPlanTable":
+            plan_display = Decimal(plan["amount"].removesuffix("억원")) * 100
+            valid = (cells[:2] == ("ADC", "GMP 생산시설 구축 등") and "투자액" in header and "단위:백만원" in context and
+                     fact["value"] == cells[-1] + "백만원" and Decimal(cells[-1].replace(",", "")) == plan_display)
+        elif field == "constructionBalance":
+            period = "당반기말" if plan["title"] == "반기보고서" else "당분기말"
+            valid = (cells[0] == "건설중인자산" and "장부금액" in header and "단위:천원" in context and period in context and
+                     fact["value"] == cells[-1] + "천원")
+        else:
+            valid = False
+        if not valid:
+            raise ValueError("facility_construction_table_scope_unverified")
 
 
 def main():
@@ -178,6 +216,9 @@ def main():
         raise ValueError("facility_funding_board_scope_invalid")
     finance_source = verify_agency(args.cache, spec['agency'], args.refresh)
     kind_listings = {}
+    construction = spec.get("constructionEvidence", {})
+    if not construction.keys() <= {plan["receipt"] for plan in spec["plans"]}:
+        raise ValueError("facility_construction_receipt_unverified")
     for plan in [*spec["decisions"], *spec["plans"]]:
         receipt, proof = plan["receipt"], plan["source"]
         filed_on = date.fromisoformat(plan["publishedOn"])
@@ -207,7 +248,9 @@ def main():
         filing = parse_html(original)
         verify_row(proof, filing, source_blocks(filing))
         if "periodEnd" in plan:
-            verify_kind_plan(plan, filing, args.cache, kind_listings, args.refresh, board if plan is quarter else None)
+            kind = verify_kind_plan(plan, filing, args.cache, kind_listings, args.refresh, board if plan is quarter else None)
+            if receipt in construction:
+                verify_construction_rows(plan, construction[receipt], filing_nodes, kind, args.cache, args.refresh)
         if plan is quarter:
             resolution = board["proofs"][receipt]
             board_url = resolution["url"].split("#")[0]
@@ -218,6 +261,7 @@ def main():
     if args.output:
         write_json(args.output, {'spec': spec, 'financeSource': finance_source})
     print(f"Verified finance notice ({finance_source}), four DART investment passages, two KIND mirrors and the board resolution in both editions")
+    print(f"Verified {sum(map(len, construction.values()))} construction rows in DART and KIND")
 
 
 if __name__ == "__main__":

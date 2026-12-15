@@ -18,7 +18,7 @@ import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, 
 import {annualComparisonBasis, asksForGroupDirectorFiling, bondSeries, eventFilingScope, publicEventKindCutoff, publicEventLookup, publicEventRowForReceipt,
   publicEventSourceReceipts, requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
-import {asksForKyongboFacilityFunding,kyongboFundingAgency,kyongboFundingBoardFilings,kyongboFundingFilings,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
+import {asksForKyongboFacilityFunding,kyongboConstructionRows,kyongboFundingAgency,kyongboFundingBoardFilings,kyongboFundingFilings,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
 import {treasuryApprovalCompanies,treasuryApprovalOutsideScope,treasuryApprovalQuestion,treasuryApprovalScope} from '../../src/treasury-approval-query.mjs';
 import {asksForKyongboCoverage,asksForKyongboGazette,asksForKyongboInstitutions,kyongboCourtStatus,kyongboCoverageAttachments,kyongboCoverageMerits,kyongboCoverageScope,
@@ -106,7 +106,14 @@ function fundingChunks(financeSource) {
       retrievalContext:`${company} · ${periodEnd} 3분기 · ${decidedOn} 이사회 ${outcome} · ${publishedOn} 공개`,
       locations:[{xpath:source.xpath}],verifiedRows:[{field,label,url:source.url,xpath:source.xpath}]};
   });
-  return [...filings,...notices,...boardRows];
+  const construction = kyongboConstructionRows.map(({field,label,value,section,plan,source}) => {
+    const {receipt,displayTitle,periodEnd,publishedOn,publishedAt,authority} = plan;
+    return {id:`${receipt}:${field}`,...companyFields,receipt,title:displayTitle,report:label,field,publishedOn,
+      url:source.url.split('#',1)[0],periodEnd,filingRole:'facility_periodic',authority,...(publishedAt && {publishedAt}),
+      text:source.excerpt,sha256:source.sha256,retrievalContext:`${company} · ${periodEnd} · ${section} · ${label} ${value}`,
+      locations:[{xpath:source.xpath}],verifiedRows:[{field,label,url:source.url,xpath:source.xpath}]};
+  });
+  return [...filings,...notices,...boardRows,...construction];
 }
 
 const guidePositions = Object.entries(treasuryGuide.questions).map(([field,proof]) => {
@@ -366,13 +373,14 @@ async function rankSelectedPassages(query,summary,eligible,unavailable,forQuery,
 
 function searchFacilityFunding(query,summary,corpus,forQuery,diagnostics) {
   const {asOf,scope,companies,text} = query;
-  const {plans,boardFilings,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
-  const receipts = new Set(plans.map(plan => plan.receipt));
+  const {plans,boardFilings,constructionRows,agencyFields,industryFields,unavailable} = kyongboFundingScope(text,companies,scope.receipts,asOf);
+  const receipts = new Set(plans.filter(plan => !constructionRows.some(row => row.plan === plan && row.field === 'facilityPlanTable')).map(plan => plan.receipt));
+  const constructionIds = new Set(constructionRows.map(row => `${row.plan.receipt}:${row.field}`));
   const boardReceipts = new Set(boardFilings.map(plan => plan.receipt));
   const fields = {FSC:new Set(agencyFields),MOTIR:new Set(industryFields)};
   const eligible = corpus.chunks.filter(chunk => chunk.filingRole === 'policy_notice'
     ? chunk.publishedOn <= asOf && chunk.verifiedRows.some(row => fields[chunk.authority].has(row.field))
-    : receipts.has(chunk.receipt) && chunk.field === 'facilityPlan' ||
+    : constructionIds.has(chunk.id) || receipts.has(chunk.receipt) && chunk.field === 'facilityPlan' ||
       boardReceipts.has(chunk.receipt) && chunk.field === 'boardResolution');
   const missing = [...unavailable,
     ...(industryFields.length && !eligible.some(chunk => chunk.authority === 'MOTIR') ? ['industry_notice'] : []),
