@@ -1,7 +1,7 @@
 # Run from a clone of the development branch. All previews bind to loopback.
 [CmdletBinding()]
 param(
-    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','Pages','Intake')]
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshStatutoryRules','Pages','Intake')]
     [string]$Action = 'Status',
     [switch]$Sync,
     [string]$Through,
@@ -107,11 +107,20 @@ function Refresh-BioGuideIndex {
     Invoke-DevCommand node @('scripts/merger-rag/bio-rule-index.mjs',$guideCorpus)
 }
 
+function Refresh-StatutoryIndex {
+    $lawCorpus = '.local/statutory-rule-search/corpus.json'
+    $lawArgs = @('-X','utf8','scripts/prepare_statutory_rules.py','--cache','.local/statutory-rule-search/official','--output',$lawCorpus)
+    if ($Through) { $lawArgs += @('--through',$Through) }
+    Invoke-DevCommand $python $lawArgs
+    Invoke-DevCommand node @('scripts/merger-rag/statutory-rule-index.mjs',$lawCorpus)
+}
+
 function Restore-PublicReview {
     Initialize-LocalPublicSearch
     $stages = [ordered]@{
         'FSS form rules' = { Refresh-FormReviewIndex }
         'KRX disclosure guidance' = { Refresh-BioGuideIndex }
+        'capital markets and company law' = { Refresh-StatutoryIndex }
         'annual dividend' = {
             $cache = '.local/annual-dividend-originals'
             $kindCache = '.local/dividend-kind-mirrors'
@@ -227,7 +236,7 @@ function Restore-PublicReview {
     if ($failed.Count -gt 0) {
         throw "Review restoration incomplete for $($failed -join ', ')."
     }
-    Write-Output 'Public review sources and six local search indexes are available.'
+    Write-Output 'Public review sources and seven local search indexes are available.'
 }
 
 Push-Location -LiteralPath $root
@@ -247,7 +256,7 @@ try {
         Invoke-DevCommand git @('pull','--ff-only','origin',$devBranch)
     }
 
-    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+    if ($Action -in @('CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshStatutoryRules','Intake') -and -not (Test-Path -LiteralPath $python -PathType Leaf)) {
         throw 'The local Python environment is missing. Run -Action Setup first.'
     }
     if ($Through -and ($Action -notin @('RefreshRecentFilings','RefreshRevisions','RefreshFormReview') -or $Through -cnotmatch '^\d{4}-\d{2}-\d{2}$')) {
@@ -325,6 +334,10 @@ try {
         'RefreshBioGuide' {
             Initialize-LocalPublicSearch
             Refresh-BioGuideIndex
+        }
+        'RefreshStatutoryRules' {
+            Initialize-LocalPublicSearch
+            Refresh-StatutoryIndex
         }
         'Pages' {
             Invoke-DevCommand npm.cmd @('run','build','--','--dev-preview')

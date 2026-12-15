@@ -55,6 +55,16 @@ KIND 게시물 11906의 시행일과 적용대상, 전문 PDF 81쪽, 개정 내�
 
 서울 개발 Supabase의 계획은 Free이며 상태는 `ACTIVE_HEALTHY`이다. 읽기 전용 SQL에서 Postgres DB **12,900,019바이트**(500MB 기준 약 2.6%), 비공개 원본 버킷 **679,729바이트**(1GB 기준 약 0.07%)를 확인했다. 승인된 workspace에 법령 문서·판본·원본 각 2건, 원문 인용과 위치 각 4건, 참고 사이트 9건이 있다. `vector` 확장, 규정 전문 검색용 청크 테이블과 임베딩 테이블은 조회되지 않았다. SQL의 DB 크기는 호스팅 디스크 전체와 구분한다. [Supabase 요금제](https://supabase.com/pricing) · [DB·디스크 구분](https://supabase.com/docs/guides/platform/database-size)
 
+같은 날 보완 후 활성 로컬 Hybrid 인덱스 7개에서 **3,013청크·28,895,300바이트**를 확인했다. 기존 공시·기관자료 1,269개, 금감원 서식 134개, KRX 제약·바이오 15개, 법령·금융위 고시 1,595개다. 이 크기는 임베딩을 포함한 활성 검색 파일의 합계다. 별도 보관한 HTML·PDF 원본과 모델 캐시는 별도다. 중앙 SQL과 Storage 수치는 보완 이전의 읽기 전용 실측치다.
+
+| 12월 15일 재확인 후 검색 범위 | 판본과 원문 위치 |
+|---|---|
+| 금감원 기업공시서식 작성기준 | 9월 30일·11월 13일·12월 9일 시행본, 지정 조항 5개. 예를 들어 12월 9일 제12-2-1조는 PDF 266–267쪽이며 물리 쪽과 표시 좌표를 보존한다. [금감원 공지](https://dart.fss.or.kr/info/selectGuide.do?seqno=453) |
+| KRX 유가증권시장 제약·바이오 포괄공시 가이드라인 | 12월 3일 게시본의 11개 주제와 15개 검증 위치. 탑라인·CSR은 8쪽, 기술이전 계약의 금액 기준은 17쪽이다. 별도 시행일은 미확인이다. [KIND 11925](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSubDetail&forward=searchmaterials_detail&contnId=11925) |
+| 금융위원회 고시와 법령 4종 | 고시 2개, 자본시장법 시행령 7개, 자본시장법 1개, 상법 시행령 2개 시행 판본. 지정된 조문과 본문·항·호, SHA-256, XPath, 공식 링크를 기록한다. [금융위 확정 고시](https://www.fsc.go.kr/po040200/88327) · [등록 범위와 조문 해시](research/statutory-search-sources.json) |
+
+저장 예로 `cd-36756`의 제176조의2 제6항은 시행일 `2026-10-13`, 원문 XPath `/html/body/div/div/div[3]/div[262]/div/p[25]`, 원문과 조문 해시를 가진다. 발췌문은 “사업연도 개시일부터 6개월이 되는 날 및 사업연도 말일”의 기준, 자기주식보고서 작성과 이사회 승인을 포함한다. 원문 링크에서 해당 문단으로 이동하는 것을 브라우저로 확인했다. 같은 조문은 등록한 6월 30일~12월 9일 자본시장법 시행령 7개 판본에서 동일했다. [국가법령정보센터 10월 13일 시행본](https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=291081&chrClsCd=010202&efYd=20261013&ancYnChk=0&urlMode=lsInfoP)
+
 | 저장·검증 경로 | 실제 데이터 |
 |---|---|
 | Supabase Postgres·비공개 Storage | 상법 개정문·부칙 모음과 상법 시행령 제33조 원본. 제33조 판본 라벨 `2026.07.23 시행/대통령령 제36511호`, HTML 14,867바이트, SHA-256 접두 `e6904b7bed3f`, 인용 `2조원 이상`의 정규화 위치 229–234. 해당 두 판본의 구조화된 `published_on`·`effective_from`은 NULL이다. |
@@ -64,7 +74,7 @@ KIND 게시물 11906의 시행일과 적용대상, 전문 PDF 81쪽, 개정 내�
 
 예를 들어 종근당 정정 반기보고서의 상세 합계 청크 `14ce6f27b8444b43b3b58f6b`는 종목코드 `185750`, 공개일 `2026-10-22`, 결산기 `2026-06-30`, 접수 `20261022000500`, 정정판 표시, 원문 SHA-256, XPath `/html/body/table[8]/tbody/tr[7]`를 보존한다. [DART 합계 행](https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=9&offset=132305&length=59337&dtd=dart4.xsd#:~:text=%EC%B4%9D%EA%B3%84,4.54)
 
-12월 3일 KRX 제약·바이오 가이드라인은 페이지별 11개 점검 항목이 [프로젝트 요약](src/bio-december-guide.json)에 있으나 업무 벡터 인덱스에서 같은 기관 자료 ID로 일치한 청크는 0개다. 해당 업무 인덱스에는 기업지배구조 가이드라인 11906과 법무부 전자주총 가이드라인의 일부가 있다. 금감원 목록 확인 명령과 로컬 정정 인덱스 갱신 명령은 별도다. 공시 규정 전반을 공식 게시부터 신규 RAG 활성화까지 자동으로 처리하는 단계가 남아 있다. [금감원 작성기준](https://dart.fss.or.kr/info/selectGuide.do?seqno=453) · [금융위 확정 고시](https://www.fsc.go.kr/po040200/88327) · [KIND 가이드라인 자료실](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSub)
+초기 실사에서 12월 3일 KRX 제약·바이오 가이드라인은 [프로젝트 요약](src/bio-december-guide.json)에 있었으며 당시 업무 인덱스에서 기관 자료 ID로 일치한 청크는 0개였다. 당시 업무 인덱스에는 기업지배구조 가이드라인 11906과 법무부 전자주총 가이드라인 일부가 있었다. 금감원 목록 확인 명령과 로컬 정정 인덱스 갱신 명령은 별도다. 공시 규정 전반의 새 판본 탐지·검증·적재 자동화가 남아 있다. [금감원 작성기준](https://dart.fss.or.kr/info/selectGuide.do?seqno=453) · [금융위 확정 고시](https://www.fsc.go.kr/po040200/88327) · [KIND 가이드라인 자료실](https://kind.krx.co.kr/disclosureinfo/searchmaterials.do?method=searchMaterialsSub)
 
 공시 질문의 라이브러리 실행을 대조했다. 금감원 제12-2-1조를 직접 물었을 때 후보 4개 중 정확한 266–267쪽 링크는 없었다. KRX 제약·바이오 12월 가이드라인을 물었을 때 후보 3개는 모두 회사 공시였으며 가이드라인 11925 원문은 없었다. KRX 지배구조 가이드라인 11906은 후보에 들어왔고, 홀딩스 전자주총 소집공고 질문은 법무부 가이드라인 23쪽과 당시 공시 위치를 같이 확인했다.
 

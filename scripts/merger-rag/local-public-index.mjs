@@ -34,12 +34,12 @@ export async function localCorpusPath(input) {
   return filename;
 }
 
-export function localPublicIndex(name, validateCorpus, corpusErrors) {
+export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexBytes = indexLimit) {
   const path = resolve(localRoot, name + '-search', 'index.json');
   const invalid = 'invalid_' + name + '_index';
 
   async function readBounded(filename) {
-    if ((await stat(filename)).size > indexLimit) throw new Error(name + '_index_too_large');
+    if ((await stat(filename)).size > maxIndexBytes) throw new Error(name + '_index_too_large');
     return JSON.parse(await readFile(filename, 'utf8'));
   }
 
@@ -81,9 +81,11 @@ export function localPublicIndex(name, validateCorpus, corpusErrors) {
     }
     const vectors = corpus.chunks.map(chunk => cached.get(retrievalText(chunk)));
     const result = validate({model, revision, dimensions, fingerprint, corpus, vectors, vectorDigest: hash(vectors)});
+    const serialized = JSON.stringify(result) + '\n';
+    if (Buffer.byteLength(serialized) > maxIndexBytes) throw new Error(name + '_index_too_large');
     const temporary = resolve(dirname(destination), '.index-' + randomUUID() + '.json');
     try {
-      await writeFile(temporary, JSON.stringify(result) + '\n', {flag: 'wx'});
+      await writeFile(temporary, serialized, {flag: 'wx'});
       await rename(temporary, destination);
     } finally {
       await rm(temporary, {force: true});

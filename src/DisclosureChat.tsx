@@ -19,6 +19,7 @@ import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {ownershipReviewThrough} from "./ownership-review";
 import {bioRuleQuery,formRuleQuery} from "./form-rule-query.mjs";
+import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
   type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -51,7 +52,8 @@ const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하�
   "종근당홀딩스 2025년 결산배당 기준일과 주총 의결권 기준일을 알려줘",
   "상장사 임원이 보통주를 장외매도할 때 매도인과 매수인 공시, 작성 예시를 알려줘.",
   ...(FormRuleAnswer ? [treasuryWorkflowQuestion,"금감원 기업공시서식 작성기준 제12-2-1조의 적용 판본과 원문 쪽수를 확인해줘.",
-    "유가증권시장 제약·바이오 포괄공시 가이드라인의 임상시험 결과와 기술이전 원문을 확인해줘."] : [])];
+    "유가증권시장 제약·바이오 포괄공시 가이드라인의 임상시험 결과와 기술이전 원문을 확인해줘.",
+    "자본시장법 시행령 제176조의2 제6항의 유효 판본과 자기주식보고서 원문을 보여줘."] : [])];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -654,7 +656,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
   const useFormRule = FormRuleAnswer && !central && submitted && !scope?.treasuryWorkflow &&
-    (formRuleQuery(submitted.question) ? "form-rule" : bioRuleQuery(submitted.question) ? "bio-rule" : undefined);
+    (formRuleQuery(submitted.question) ? "form-rule" : bioRuleQuery(submitted.question) ? "bio-rule" :
+      statutoryRuleQuery(submitted.question)?.requested.length ? "statutory-rule" : undefined);
   const scopedPublicOnly = Boolean(useFormRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||

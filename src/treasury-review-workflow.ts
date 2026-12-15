@@ -9,6 +9,7 @@ import {ckdTreasuryCorrectionDate, ckdTreasuryCorrectionVersions,
 import {kindTreasuryCorrectionRows, kindTreasuryCorrectionSource} from "./treasury-kind-corrections.mjs";
 import {treasuryRatioOriginals} from "./treasury-ratio";
 import revisionKindRows from "./revision-kind-rows.json";
+import statutorySources from "../research/statutory-search-sources.json";
 
 export const treasuryWorkflowQuestion = "2026-10-22 기준 종근당 2026년 반기 자기주식보고서가 왜 누락됐어? 기관 공지와 적용 조문, 최초본과 정정본의 원문 행, 수정 위치와 문구 초안, 실제 최초 첨부 접수와 시각을 알려줘.";
 export const treasuryWorkflowTitle = "종근당 자기주식보고서 · 공지부터 정정 초안까지";
@@ -21,6 +22,10 @@ const registeredReceipts = new Set([ckdTreasuryInitialReceipt,initialKind?.kindR
 const [formNotice, regulation, formRows] = commencement.evidence;
 const linkedSource = (source: typeof regulation): ChatSource => ({label:`${source.label} · ${source.location}`,url:source.url,excerpt:source.excerpt});
 const fragment = (...terms: string[]) => "#:~:text=" + terms.map(term => encodeURIComponent(term).replaceAll("-","%2D")).join(",");
+const treasuryDecrees: readonly {effectiveOn:string;publishedOn:string;number:string;sequence:string;articleDigests:Readonly<Record<string,string|null>>}[] =
+  statutorySources.families.find(family => family.id === "capital-decree")?.editions ?? [];
+const treasuryClauseOpening = "⑥ 주권상장법인은 사업연도 개시일부터 6개월이 되는 날";
+const requiredTreasuryClause = treasuryClauseOpening + " 및 사업연도 말일을 기준으로 자기주식을 보유한 경우에는 각각 다음 각 호의 사항이 포함된 자기주식보고서를 작성하여 이사회의 승인을 받아야 한다.";
 const initialKindBody = "https://kind.krx.co.kr/external/2026/08/14/002962/20260814010446/11012.htm";
 const initialKindSha256 = "8f0ec9aa9d3ca6f015c7bd2323fcf43ba5e78320ab059bc405ae6d76dbbe51f8";
 const initialExerciseExcerpt = "시작일 2025년 11월 14일~ 종료일 2030년 09월 14일";
@@ -102,11 +107,24 @@ function lookupRules(asOf: string) {
     const pending = withheld("개정 규정 적용", "이 조회 시점에는 개정 규정이 시행되기 전입니다.");
     return {...pending,effective,details:[...details,...pending.details]};
   }
-  details.push({label:"시행 · 금감원 작성기준",text:`${commencement.date} 개정 서식이 게시·시행됐습니다.`, source:linkedSource(formNotice)},
-    {label:"적용 조문",text:"자본시장법 시행령 제176조의2 제6항의 발행주식총수 1% 요건이 삭제됐습니다.",
+  details.push({label:"시행 · 금감원 작성기준",text:`${commencement.date} 개정 서식이 게시·시행됐습니다.`, source:linkedSource(formNotice)});
+  const introduced = treasuryDecrees.find(edition => edition.effectiveOn === commencement.date);
+  const applicable = asOf <= statutorySources.reviewedThrough ? treasuryDecrees.filter(edition =>
+    edition.publishedOn <= asOf && edition.effectiveOn <= asOf).at(-1) : undefined;
+  const introducedDigest = introduced?.articleDigests["176의2"];
+  if (!applicable || !introducedDigest || applicable.articleDigests["176의2"] !== introducedDigest) {
+    const pending = withheld("조회일 적용 조문", "이 조회일의 자본시장법 시행령 제176조의2 제6항 원문과 적용 범위를 확보하지 못했습니다.");
+    return {...pending,effective,details:[...details,...pending.details]};
+  }
+  const law = new URL("https://www.law.go.kr/LSW/lsInfoR.do");
+  law.search = new URLSearchParams({lsiSeq:applicable.sequence,chrClsCd:"010202",
+    efYd:applicable.effectiveOn.replaceAll("-",""),ancYnChk:"0",urlMode:"lsInfoP"}).toString();
+  details.push({label:"6월 30일 개정 조문",text:"자본시장법 시행령 제176조의2 제6항의 발행주식총수 1% 요건이 삭제됐습니다.",
       source:{...linkedSource(regulation),url:filingHistory.ruleSources[0].url}},
+    {label:"조회일 적용 조문",text:`${applicable.effectiveOn} 시행 대통령령 제${applicable.number}호의 제176조의2 제6항입니다.`,
+      source:{label:"국가법령정보센터 · 제176조의2 제6항",url:law.href + fragment(treasuryClauseOpening),excerpt:requiredTreasuryClause}},
     {label:"작성지침 · 별도 행",text:"작성기준일까지 교환 청구되지 않은 대상 자기주식은 보유현황에 포함해 별도 행에 기재합니다.",source:linkedSource(formRows)});
-  return {effective,state:"confirmed" as const,result:"6월 23일 의결 안내와 6월 30일 시행 조문·작성지침을 연결했습니다.",details};
+  return {effective,state:"confirmed" as const,result:`6월 23일 의결 안내, 6월 30일 변경 내용과 조회일 적용 조문(${applicable.effectiveOn} 시행)을 확인했습니다.`,details};
 }
 
 export function treasuryWorkflowSearchTargets(query: WorkflowQuery): TreasuryWorkflowSearchTarget[] {
@@ -268,7 +286,7 @@ function checkAttachment(query: WorkflowQuery, asOf: string, editions: ReturnTyp
 }
 
 function writeDraft(rules: ReturnType<typeof lookupRules>, editions: ReturnType<typeof lookupEditions>, originals: ReturnType<typeof checkOriginalRows>): Stage {
-  if (!rules.effective || editions.unverified || originals.conflicts || !originals.holding || originals.shares === undefined) {
+  if (rules.state !== "confirmed" || editions.unverified || originals.conflicts || !originals.holding || originals.shares === undefined) {
     return withheld("수정 문구 초안", "적용 서식과 선택한 공시 본문의 수량·판본이 확인돼야 초안을 작성할 수 있습니다.");
   }
   const {shares,ratio,exercise,omission,holding} = originals;

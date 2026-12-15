@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "reviewedThrough": "2026-12-15",
+  "families": [
+    {
+      "id": "fsc-notice",
+      "title": "증권의 발행 및 공시 등에 관한 규정",
+      "authority": "금융위원회",
+      "format": "administrative",
+      "currentUrl": "https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%EC%A6%9D%EA%B6%8C%EC%9D%98%EB%B0%9C%ED%96%89%EB%B0%8F%EA%B3%B5%EC%8B%9C%EB%93%B1%EC%97%90%EA%B4%80%ED%95%9C%EA%B7%9C%EC%A0%95",
+      "articles": [
+        "2-9",
+        "2-10",
+        "4-3",
+        "4-5",
+        "5-13",
+        "5-13의3"
+      ],
+      "editions": [
+        {
+          "id": "fsc-48",
+          "sequence": "2100000287734",
+          "number": "2026-48",
+          "publishedOn": "2026-11-04",
+          "effectiveOn": "2026-11-13",
+          "articleDigests": {
+            "2-9": "4011ca1021223e1f1024423e2772844e463ad4a84ebb5c3a0ade6b021083c55d",
+            "2-10": "e307fed468c1e0ab30e5bbf82f52dd4bd574df2303fea932ed2658499ba8f7c8",
+            "4-3": "47e7e39a5b5a93480b8e42486c232674dfe8bd706e92a9c0673bd7451be74bee",
+            "4-5": "f5d254052cbe6d217c11dd3d238dc9c22aa5895f917f97368278a33b93879089",
+            "5-13": "f6b012b689eb6b309eae8b788a34fbcd5f1b82a25e4c2a5f288e6895a0b1f37d",
+            "5-13의3": null
+          }
+        },
+        {
+          "id": "fsc-50",
+          "sequence": "2100000289370",
+          "number": "2026-50",
+          "publishedOn": "2026-12-09",
+          "effectiveOn": "2026-12-09",
+          "articleDigests": {
+            "2-9": "447df99c52d8b636e302c323e556992583bc0bc585ec6cab613205bcfd0502e3",
+            "2-10": "d37eb87e749bea2a42c4caf6349ed407355cb42cf08cff8fb5c691236a6a7a9e",
+            "4-3": "47e7e39a5b5a93480b8e42486c232674dfe8bd706e92a9c0673bd7451be74bee",
+            "4-5": "26e8cacea94e9f1d3423fad7de4b58e7be9d391bf6311781f74c04c44e51fa64",
+            "5-13": "8fb4988b7ebd15b6baacf2284c446838b0d98fe29f6e333417f2ff8b03f32187",
+            "5-13의3": "38fdb9298046e08e53030d8a49f6e46683193923ac7b49009a1438aacaf08294"
+          },
+          "noticeUrl": "https://www.fsc.go.kr/po040200/88327"
+        }
+      ]
+    },
+    {
+      "id": "capital-decree",
+      "title": "자본시장과 금융투자업에 관한 법률 시행령",
+      "authority": "금융위원회",
+      "format": "law",
+      "currentUrl": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%9E%90%EB%B3%B8%EC%8B%9C%EC%9E%A5%EA%B3%BC%EA%B8%88%EC%9C%B5%ED%88%AC%EC%9E%90%EC%97%85%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0%EC%8B%9C%ED%96%89%EB%A0%B9",
+      "articles": [
+        "176의2",
+        "176의5",
+        "200",
+        "200의3"
+      ],
+      "editions": [
+        {
+          "id": "cd-36484",
+          "sequence": "287509",
+          "number": "36484",
+          "publishedOn": "2026-06-30",
+          "effectiveOn": "2026-06-30",
+          "articleDigests": {
+            "176의2": "262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+            "176의5": "cfbf029e711edc9795b486641a804c9c7c100bd38e3da7bea10ee0f7fb768ac1",
+            "200": "3addef131ede953ce4f6d4354ef86e2866b9d613fb74284af836f6fafb72feba",
+            "200의3": "625d57daa96182ff0ca4455b68d2a628a8b2342c5c8aedd32c1c24743d247d2d"
+          }
+        },
+        {
+          "id": "cd-36543",
+          "sequence": "288399",
+          "number": "36543",
+          "publishedOn": "2026-07-28",
+          "effectiveOn": "2026-07-28",
+          "articleDigests": {
+            "176의2": "262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+            "176의5": "cfbf029e711edc9795b486641a804c9c7c100bd38e3da7bea10ee0f7fb768ac1",
+            "200": "3addef131ede953ce4f6d4354ef86e2866b9d613fb74284af836f6fafb72feba",
+            "200의3": "625d57daa96182ff0ca4455b68d2a628a8b2342c5c8aedd32c1c24743d247d2d"
+          }
+        },
+        {
+          "id": "cd-36729",
+          "sequence": "290293",
+          "number": "36729",
+          "publishedOn": "2026-09-29",
+          "effectiveOn": "2026-10-01",
+          "articleDigests": {
+            "176의2": "262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+            "176의5": "cfbf029e711edc9795b486641a804c9c7c100bd38e3da7bea10ee0f7fb768ac1",
+            "200": "3addef131ede953ce4f6d4354ef86e2866b9d613fb74284af836f6fafb72feba",
+            "200의3": "625d57daa96182ff0ca4455b68d2a628a8b2342c5c8aedd32c1c24743d247d2d"
+          }
+        },
+        {
+          "id": "cd-36728",
+          "sequence": "290473",
+          "number": "36728",
+          "publishedOn": "2026-09-29",
+          "effectiveOn": "2026-10-02",
+          "articleDigests": {
+            "176의2": "262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+            "176의5": "cfbf029e711edc9795b486641a804c9c7c100bd38e3da7bea10ee0f7fb768ac1",
+            "200": "3addef131ede953ce4f6d4354ef86e2866b9d613fb74284af836f6fafb72feba",
+            "200의3": "625d57daa96182ff0ca4455b68d2a628a8b2342c5c8aedd32c1c24743d247d2d"
+          }
+        },
+        {
+          "id": "cd-36756",
+          "sequence": "291081",
+          "number": "36756",
+          "publishedOn": "2026-10-13",
+          "effectiveOn": "2026-10-13",
+          "articleDigests": {
+            "176의2": "262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+            "176의5": "cfbf029e711edc9795b486641a804c9c7c100bd38e3da7bea10ee0f7fb768ac1",
+            "200": "3addef131ede953ce4f6d4354ef86e2866b9d613fb74284af836f6fafb72feba",
+            "200의3": "625d57daa96182ff0ca4455b68d2a628a8b2342c5c8aedd32c1c24743d247d2d"
+          }
+        },
+        {
+          "id": "cd-36823",
+          "sequence": "291669",
+          "number": "36823",
+          "publishedOn": "2026-11-10",
+          "effectiveOn": "2026-11-13",
+          "articleDigests": {
+            "176의2": "262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+            "176의5": "cfbf029e711edc9795b486641a804c9c7c100bd38e3da7bea10ee0f7fb768ac1",
+            "200": "3addef131ede953ce4f6d4354ef86e2866b9d613fb74284af836f6fafb72feba",
+            "200의3": "625d57daa96182ff0ca4455b68d2a628a8b2342c5c8aedd32c1c24743d247d2d"
+          }
+        },
+        {
+          "id": "cd-36924",
+          "sequence": "292487",
+          "number": "36924",
+          "publishedOn": "2026-12-08",
+          "effectiveOn": "2026-12-09",
+          "articleDigests": {
+            "176의2": "262d51e2e5089b5bf984b4df4c979ba6a100ed1bb8f2df96d96a15aaedd88b3c",
+            "176의5": "f850f66827ff996e7c5f1e7df0a25f27b21e48ba5d4ce8bf23f965688460935b",
+            "200": "3addef131ede953ce4f6d4354ef86e2866b9d613fb74284af836f6fafb72feba",
+            "200의3": "625d57daa96182ff0ca4455b68d2a628a8b2342c5c8aedd32c1c24743d247d2d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capital-act",
+      "title": "자본시장과 금융투자업에 관한 법률",
+      "authority": "금융위원회",
+      "format": "law",
+      "currentUrl": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%9E%90%EB%B3%B8%EC%8B%9C%EC%9E%A5%EA%B3%BC%EA%B8%88%EC%9C%B5%ED%88%AC%EC%9E%90%EC%97%85%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0",
+      "articles": [
+        "147",
+        "165의4",
+        "173",
+        "173의3"
+      ],
+      "editions": [
+        {
+          "id": "ca-21908",
+          "sequence": "289411",
+          "number": "21908",
+          "publishedOn": "2026-09-08",
+          "effectiveOn": "2026-12-09",
+          "articleDigests": {
+            "147": "0b483ef785f9b24b086a709dd8f7a737cc63781cd5e4ae1026a3fe8ff135d1aa",
+            "165의4": "de31f8b5c413d017a74294204f0406fe824d6e158e794bccd2dddb9e27b38197",
+            "173": "9cbad768b8e47cf383ca7009292682db793e671b0b30d35ce3bb5e29aeda23ae",
+            "173의3": "f6114b6436edfed558f848fcdd2d33714ffc13f86b0ea901122772b8d3573002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commercial-decree",
+      "title": "상법 시행령",
+      "authority": "법무부",
+      "format": "law",
+      "currentUrl": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%83%81%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9",
+      "articles": [
+        "33",
+        "42의2",
+        "42의5"
+      ],
+      "editions": [
+        {
+          "id": "comm-36511-20260723",
+          "sequence": "288205",
+          "number": "36511",
+          "publishedOn": "2026-07-21",
+          "effectiveOn": "2026-07-23",
+          "articleDigests": {
+            "33": "951762cd240f270bcd764de16931f330c891a1570492acf568f9a37009d00cc9",
+            "42의2": null,
+            "42의5": null
+          }
+        },
+        {
+          "id": "comm-36511-20270101",
+          "sequence": "288205",
+          "number": "36511",
+          "publishedOn": "2026-07-21",
+          "effectiveOn": "2027-01-01",
+          "articleDigests": {
+            "33": "951762cd240f270bcd764de16931f330c891a1570492acf568f9a37009d00cc9",
+            "42의2": "d4260f9f9d74d13ff48abf8ad9dbb4cc77516eae0b0fb146f5e8c8afa9032e64",
+            "42의5": "05dddfbceecb56fe288aefcacf1e80b6a1c52a1e0b7c22df897c4371b33ff5fe"
+          }
+        }
+      ]
+    }
+  ]
+}

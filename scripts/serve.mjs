@@ -40,6 +40,12 @@ const localSearchFactories={
   ]);
   return localSearchHandler(port,{name:'bio-rule',indexFile:bioRuleIndexFile,loadSearch:loadBioRuleSearch});
  },
+ 'statutory-rule':async()=>{
+  const [{localSearchHandler},{loadStatutoryRuleSearch,statutoryRuleIndexFile}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/statutory-rule-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'statutory-rule',indexFile:statutoryRuleIndexFile,loadSearch:loadStatutoryRuleSearch});
+ },
  revision:async()=>{
   const [{localSearchHandler},{loadRevisionSearch}]=await Promise.all([
    import('./merger-rag/local-search-http.mjs'),import('./merger-rag/revision-index.mjs'),
@@ -75,7 +81,7 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|revision|event)-search$/.exec(pathname.slice(base.length));
+ const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|statutory-rule|revision|event)-search$/.exec(pathname.slice(base.length));
  if(search){
   const name=search[1];
   if(!localSearchHandlers.has(name)){

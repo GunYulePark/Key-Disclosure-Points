@@ -34,6 +34,9 @@ test("one question reaches the full decision route with source-specific facts an
     ["rule","confirmed"],["editions","confirmed"],["originals","confirmed"],["attachment","partial"],["draft","confirmed"],
   ]);
   const full = runTreasuryWorkflow(ask(treasuryWorkflowQuestion));
+  const applicable = full.details.find(row => row.label === "조회일 적용 조문").source;
+  assert.equal(new URL(applicable.url).searchParams.get("lsiSeq"),"291081");
+  assert.match(applicable.excerpt,/사업연도 개시일부터 6개월.*이사회의 승인/u);
   const omission = rows(full).find(row => row.label === "최초본 · 생략 근거");
   assert.match(omission.text,/종전 1%.*내부에서 누락이 발생한 경위는 미확인/u);
   assert.ok(rows(full).some(row => row.text === "4.54%" && row.source.url.includes(initial)));
