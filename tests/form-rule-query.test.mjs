@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {bioRuleQuery,formRuleQuery} from "../src/form-rule-query.mjs";
+import {bioRuleQuery,formRuleQuery,governanceRuleQuery} from "../src/form-rule-query.mjs";
 
 test("distinguishes the date of a lookup from the effective date of a requested FSS edition", () => {
   const query = formRuleQuery("2026-12-15 기준 기업공시서식 작성기준의 2026-11-13 시행본 제12-2-1조");
@@ -30,4 +30,13 @@ test("does not widen an explicitly requested article or replace a receipt-specif
   assert.equal(formRuleQuery("기업공시서식 작성기준과 DART 접수 20261022000500 보기"),undefined);
   assert.deepEqual(formRuleQuery("금감원 공시서식에서 자사주와 임원 보수 관련 조문").codes,["3-4-2","9-2-1"]);
   assert.equal(formRuleQuery("2026-12-09 09:00 기준 기업공시서식 작성기준 제12-2-1조").cutoff.state,"invalid");
+});
+
+test("governance questions keep the requested principle, cutoff and market", () => {
+  const query = governanceRuleQuery("2026-11-05 기준 KRX 기업지배구조보고서 가이드라인 세부원칙 1-5 원문");
+  assert.equal(query.cutoff.date,"2026-11-05");
+  assert.deepEqual(query.codes,["1-5"]);
+  assert.deepEqual(governanceRuleQuery("기업지배구조보고서 가이드라인 자기주식과 배당기준일").codes,["1-4","1-5"]);
+  assert.equal(governanceRuleQuery("코스닥 기업지배구조보고서 가이드라인 전자투표").otherMarket,true);
+  assert.equal(governanceRuleQuery("종근당 기업지배구조보고서에서 실제 배당 표시가 O였나"),undefined);
 });

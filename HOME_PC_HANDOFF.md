@@ -87,6 +87,8 @@ python -X utf8 scripts/restore_monitored_sources.py --check-only
 
 금감원 공시서식을 다시 확인하려면 `.\scripts\resume-dev.ps1 -Action RefreshFormReview`를 실행하고 개발판의 `#rules-form-revisions`를 새로 고친다. 조회가 실패하면 화면에 그 시각과 마지막으로 확인한 판본이 나타난다. 목록·PDF와 검증 결과는 `.local/form-revision-review`에 저장한다.
 
+규정 검색 전체를 갱신하려면 `.\scripts\resume-dev.ps1 -Action RefreshRuleSearch`를 실행한다. 금감원 서식, 거래소 공시규정·시행세칙, 거래소 지배구조 및 제약·바이오 가이드라인, 법령·고시의 공식 원문을 각자의 `.local` 폴더로 받는다. [공시 규정 RAG 적재 현황](http://127.0.0.1:4174/Key-Disclosure-Points/#rules-search-status)에서 최신 확인일과 인덱스를 대조한다. 중앙에서 복원할 수 있는 자료는 별도 승인된 법령 원본 2건이다.
+
 DART 원문을 받는 동안 KIND 공시 목록을 확인할 수 있다. 공개 검토 복원으로 Python 의존성을 설치한 PC에서 `.\.venv\Scripts\python.exe -X utf8 scripts/scan_kind_review_candidates.py`를 실행한다. 개발판의 최근 정정 검토에서 **KIND에서 찾은 공시 후보**를 연다. 종근당 12월 11일 배당 안내·의결권 설정에서 같은 공시의 두 기관 원문을 연다. [검증한 네 원문 행과 재검증 명령](RAG_DESIGN.md#연말-배당-안내와-의결권-공시의-로컬-수집)
 
 ## 집 PC 시작 순서

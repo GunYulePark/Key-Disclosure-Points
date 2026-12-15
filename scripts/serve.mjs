@@ -6,6 +6,7 @@ import {revisionRelease, revisionSnapshotBody} from './revision-release.mjs';
 import {createHash} from 'node:crypto';
 import formReviews from '../src/form-revision-audit.json' with {type:'json'};
 import bioGuideSpec from '../research/bio-guide-rag-sources.json' with {type:'json'};
+import governanceGuideSpec from '../research/governance-guide-search-sources.json' with {type:'json'};
 import sourceCatalogue from '../src/reference-catalog.json' with {type:'json'};
 const devPreview=process.argv.includes('--dev-preview');
 const mergerRag=devPreview&&process.argv.includes('--merger-rag');
@@ -39,6 +40,12 @@ const localSearchFactories={
    import('./merger-rag/local-search-http.mjs'),import('./merger-rag/bio-rule-index.mjs'),
   ]);
   return localSearchHandler(port,{name:'bio-rule',indexFile:bioRuleIndexFile,loadSearch:loadBioRuleSearch});
+ },
+ 'governance-rule':async()=>{
+  const [{localSearchHandler},{loadGovernanceRuleSearch,governanceRuleIndexFile}]=await Promise.all([
+   import('./merger-rag/local-search-http.mjs'),import('./merger-rag/governance-rule-index.mjs'),
+  ]);
+  return localSearchHandler(port,{name:'governance-rule',indexFile:governanceRuleIndexFile,loadSearch:loadGovernanceRuleSearch});
  },
  'statutory-rule':async()=>{
   const [{localSearchHandler},{loadStatutoryRuleSearch,statutoryRuleIndexFile}]=await Promise.all([
@@ -100,13 +107,15 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- const ruleOriginal=devPreview&&/^api\/(form-rule|bio-rule)-pdf\/([a-z0-9-]+)$/.exec(pathname.slice(base.length));
+ const ruleOriginal=devPreview&&/^api\/(form-rule|bio-rule|governance-rule)-pdf\/([a-z0-9-]+)$/.exec(pathname.slice(base.length));
  if(ruleOriginal&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
   const [,kind,id]=ruleOriginal;
   const edition=kind==='form-rule'&&formReviews.versions.find(item=>item.id===id);
   const guide=kind==='bio-rule'&&id===bioGuideSpec.id&&sourceCatalogue.find(item=>item.id===bioGuideSpec.sourceId);
+  const governance=kind==='governance-rule'&&id===governanceGuideSpec.id&&governanceGuideSpec;
   const original=edition?{path:'form-revision-review/official/'+edition.id+'-4.pdf',sha256:edition.files.text.sha256}
-   :guide?{path:'bio-rule-search/official/guide-'+bioGuideSpec.id+'.pdf',sha256:guide.sha256}:null;
+   :guide?{path:'bio-rule-search/official/guide-'+bioGuideSpec.id+'.pdf',sha256:guide.sha256}
+   :governance?{path:'governance-rule-search/official/guide-'+governance.id+'.pdf',sha256:governance.sha256}:null;
   if(!original){res.writeHead(404);res.end();return;}
   try{
    const file=await readFile(new URL('../.local/'+original.path,import.meta.url));
@@ -117,7 +126,7 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|statutory-rule|krx-rule|revision|event)-search$/.exec(pathname.slice(base.length));
+ const search=devPreview&&/^api\/(dividend|treasury|form-rule|bio-rule|governance-rule|statutory-rule|krx-rule|revision|event)-search$/.exec(pathname.slice(base.length));
  if(search){
   const name=search[1];
   if(!localSearchHandlers.has(name)){

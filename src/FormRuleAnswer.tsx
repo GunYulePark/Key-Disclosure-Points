@@ -3,7 +3,7 @@ const PdfDocument = lazy(() => import("./EvidenceDocument").then(module => ({def
 
 type RuleEdition = {
   id: string; noticeUrl: string; publishedOn: string; effectiveOn: string | null; number?: string; future?: boolean;
-  title?: string; originalUrl?: string;
+  title?: string; originalUrl?: string; revisionUrl?: string;
   articles: {code: string; page?: number; endPage?: number; change?: "same" | "revised" | "introduced"; state?: "heading"; url: string; title?: string}[];
 };
 type RulePassage = {
@@ -43,7 +43,7 @@ const fscNotice = /^https:\/\/www\.fsc\.go\.kr\/po040200\/\d+$/u;
 const krxPortal = "https://rule.krx.co.kr/out/index.do";
 const krxArticle = /^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?(?:#line-\d+)?$/u;
 const krxOriginal = /^api\/krx-rule-original\/(?:rule|bylaw)$/u;
-type RuleKind = "form-rule" | "bio-rule" | "statutory-rule" | "krx-rule";
+type RuleKind = "form-rule" | "bio-rule" | "governance-rule" | "statutory-rule" | "krx-rule";
 
 function RuleExcerpt({passage,kind,open,onToggle}: {passage:RulePassage;kind:RuleKind;open:boolean;onToggle:()=>void}) {
   if (kind === "statutory-rule") return <div className="chat-rule-topic">
@@ -59,15 +59,17 @@ function RuleExcerpt({passage,kind,open,onToggle}: {passage:RulePassage;kind:Rul
   </div>;
   const root = new URL("./",document.baseURI);
   const bio = kind === "bio-rule";
-  const canPreview = Number.isSafeInteger(passage.page) && (bio ? /^\d+$/u : /^general-\d+$/u).test(passage.documentId) && passage.pdf;
+  const exchangePdf = bio || kind === "governance-rule";
+  const canPreview = Number.isSafeInteger(passage.page) && (exchangePdf ? /^\d+$/u : /^general-\d+$/u).test(passage.documentId) && passage.pdf;
+  const label = passage.kind === "pdf-table" ? passage.tableLabel ?? "표 원문" : kind === "governance-rule" ? passage.title : undefined;
   return <details className="chat-library-more">
-    <summary>{passage.article && "제"+passage.article+"조 · "}{passage.kind === "pdf-table" ? (passage.tableLabel ?? "표 원문")+" · " : ""}PDF {passage.page}쪽</summary>
+    <summary>{passage.article && "제"+passage.article+"조 · "}{label && label+" · "}PDF {passage.page}쪽</summary>
     {!bio && (passage.kind === "pdf-table" ? <>
       {passage.tableUnit !== undefined && <p>원문 표 단위 · {passage.tableUnit || "원문 입력란"}</p>}
       {passage.tableHeaders?.map((row,index) => <p key={index}>{row.filter(Boolean).join(" · ")}</p>)}
     </> :
       <blockquote className="chat-rule-excerpt">{passage.text}</blockquote>)}
-    {(bio ? kindPdf : pdf).test(passage.url) &&
+    {(exchangePdf ? kindPdf : pdf).test(passage.url) &&
       <a href={passage.url} target="_blank" rel="noopener noreferrer">공식 PDF {passage.page}쪽 열기 ↗</a>}
     {canPreview && <div className="chat-sources">
       <button type="button" className="secondary" aria-expanded={open} onClick={onToggle}>
@@ -119,6 +121,7 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
     return () => controller.abort();
   },[question,kind]);
   const bio = kind === "bio-rule";
+  const governance = kind === "governance-rule";
   const law = kind === "statutory-rule";
   const exchange = kind === "krx-rule";
 
@@ -126,9 +129,9 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
     <p className="chat-question" aria-label="입력한 질문">{question}</p>
     <article className="chat-answer" aria-labelledby="chat-library-title">
       <div className="chat-decision chat-rule-answer" data-level="review">
-        <h2 id="chat-library-title">{exchange ? "KRX 공시규정·시행세칙" : law ? "법령·고시 원문" : bio ? "KRX 제약·바이오 포괄공시 가이드라인" : "금감원 기업공시서식 작성기준"}</h2>
+        <h2 id="chat-library-title">{exchange ? "KRX 공시규정·시행세칙" : law ? "법령·고시 원문" : bio ? "KRX 제약·바이오 포괄공시 가이드라인" : governance ? "KRX 기업지배구조보고서 가이드라인" : "금감원 기업공시서식 작성기준"}</h2>
         {failed ? <p>미확인 · 규정 검색을 완료하지 못했습니다. {!law && !exchange &&
-          <a href={bio ? "#rules-bio-krx" : "#rules-form-revisions"}>확인된 판본 열기</a>}</p>
+          <a href={bio ? "#rules-bio-krx" : governance ? "#rules-governance" : "#rules-form-revisions"}>확인된 판본 열기</a>}</p>
           : !result ? <p role="status">조회일에 적용되는 자료와 원문 위치를 검색하고 있습니다.</p> : <>
             <p>조회 기준일 {result.asOf} · 공식 자료 확인일 {result.checkedThrough}</p>
             {result.state !== "evidence" && result.state !== "headings_only" ?
@@ -138,10 +141,13 @@ export default function FormRuleAnswer({question,kind}: {question:string;kind:Ru
                 <h3>{edition.title && edition.title+" · "}{edition.effectiveOn ? edition.effectiveOn + (edition.future ? " 시행 예정" : " 시행본") : "KIND " + edition.publishedOn + " 게시본"}</h3>
                 <p>{edition.effectiveOn ? (law ? "공포·고시일 " : "기관 게시일 ") + edition.publishedOn : "별도 시행일 미확인"}
                   {edition.number && " · 제" + edition.number + "호"}
-                  {(exchange ? edition.noticeUrl===krxPortal : law ? lawSource.test(edition.noticeUrl) || fscNotice.test(edition.noticeUrl) : (bio ? kindNotice : notice).test(edition.noticeUrl)) &&
-                    <> · <a href={edition.noticeUrl} target="_blank" rel="noopener noreferrer">{exchange ? "KRX 법무포털" : law ? "공식 판본" : bio ? "KRX 공지" : "금감원 공지"} 열기 ↗</a></>}
+                  {(exchange ? edition.noticeUrl===krxPortal : law ? lawSource.test(edition.noticeUrl) || fscNotice.test(edition.noticeUrl) : (bio || governance ? kindNotice : notice).test(edition.noticeUrl)) &&
+                    <> · <a href={edition.noticeUrl} target="_blank" rel="noopener noreferrer">{exchange ? "KRX 법무포털" : law ? "공식 판본" : bio || governance ? "KRX 공지" : "금감원 공지"} 열기 ↗</a></>}
                   {exchange && edition.originalUrl && krxOriginal.test(edition.originalUrl) &&
-                    <> · <a href={edition.originalUrl}>검증한 공식 HWP 내려받기</a></>}</p>
+                    <> · <a href={edition.originalUrl}>검증한 공식 HWP 내려받기</a></>}
+                  {governance && edition.revisionUrl && kindPdf.test(edition.revisionUrl+"#page=1") &&
+                    <> · <a href={edition.revisionUrl} target="_blank" rel="noopener noreferrer">개정 내용 PDF ↗</a></>}</p>
+                {governance && <p>시행일 이후 제출하는 유가증권시장 기업지배구조보고서에 적용합니다.</p>}
                 {edition.articles.map(({code,page,endPage,change,url,title,state}) => <div key={code}>
                   <p><strong>{state === "heading" ? "제"+code+"조 · "+title : title ?? "제"+code+"조"}</strong>{page !== undefined && " · PDF " + (page === endPage ? page : page + "–" + endPage) + "쪽"}
                     {change === "introduced" && " · 이 판본에서 신설"}

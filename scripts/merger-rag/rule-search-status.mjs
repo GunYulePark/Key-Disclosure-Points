@@ -1,5 +1,6 @@
 import {dayInKorea,inspectFormRuleIndex,readFormRuleSourceStatus} from "./form-rule-index.mjs";
 import {inspectBioRuleIndex,readBioRuleSourceStatus} from "./bio-rule-index.mjs";
+import {inspectGovernanceRuleIndex,readGovernanceRuleSourceStatus} from "./governance-rule-index.mjs";
 import {inspectStatutoryRuleIndex,readStatutorySourceStatus} from "./statutory-rule-index.mjs";
 import {inspectKrxRuleIndex,readKrxRuleSourceStatus} from "./krx-rule-index.mjs";
 import statutory from "../../research/statutory-search-sources.json" with {type:"json"};
@@ -14,6 +15,10 @@ const ruleIndexes = [
   {inspect:inspectBioRuleIndex,source:readBioRuleSourceStatus,families:[{
     id:"bio",title:"KRX 유가증권시장 제약·바이오 가이드라인",unit:"주제",topic:row=>row.topic,
     example:row=>row.page===8,url:(row,edition)=>edition.pdfUrl+"#page="+row.page,
+  }]},
+  {inspect:inspectGovernanceRuleIndex,source:readGovernanceRuleSourceStatus,families:[{
+    id:"governance",title:"KRX 기업지배구조보고서 가이드라인",unit:"주제",topic:row=>row.topic,
+    example:row=>row.topic === "1-5" && !row.kind,url:row=>row.sourceUrl+"#page="+row.page,
   }]},
   {inspect:inspectStatutoryRuleIndex,source:readStatutorySourceStatus,families:statutory.families.map(family=>({
     id:family.id,title:family.title,unit:"조항",topic:row=>row.article,url:row=>row.url,

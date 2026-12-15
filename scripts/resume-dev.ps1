@@ -1,7 +1,7 @@
 # Run from a clone of the development branch. All previews bind to loopback.
 [CmdletBinding()]
 param(
-    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshStatutoryRules','RefreshKrxRules','RefreshRuleSearch','Pages','Intake')]
+    [ValidateSet('Status','Setup','CheckDb','RestoreOriginals','RestorePublicReview','RefreshRecentFilings','RefreshRevisions','RefreshFormReview','RefreshBioGuide','RefreshGovernanceGuide','RefreshStatutoryRules','RefreshKrxRules','RefreshRuleSearch','Pages','Intake')]
     [string]$Action = 'Status',
     [switch]$Sync,
     [string]$Through,
@@ -107,6 +107,15 @@ function Refresh-BioGuideIndex {
     Invoke-DevCommand node @('scripts/merger-rag/bio-rule-index.mjs',$guideCorpus)
 }
 
+function Refresh-GovernanceGuideIndex {
+    $corpus = '.local/governance-rule-search/corpus.json'
+    $refreshArgs = @('-X','utf8','scripts/prepare_governance_guide_search.py','--cache',
+        '.local/governance-rule-search/official','--output',$corpus)
+    if ($Through) { $refreshArgs += @('--through',$Through) }
+    Invoke-DevCommand $python $refreshArgs
+    Invoke-DevCommand node @('scripts/merger-rag/governance-rule-index.mjs',$corpus)
+}
+
 function Refresh-StatutoryIndex {
     $lawCorpus = '.local/statutory-rule-search/corpus.json'
     $lawArgs = @('-X','utf8','scripts/prepare_statutory_rules.py','--cache','.local/statutory-rule-search/official','--output',$lawCorpus)
@@ -145,6 +154,7 @@ function Invoke-LocalReviewStages {
 $ruleStages = [ordered]@{
     'FSS form rules' = { Refresh-FormReviewIndex }
     'KRX disclosure guidance' = { Refresh-BioGuideIndex }
+    'KRX corporate governance guidance' = { Refresh-GovernanceGuideIndex }
     'KRX disclosure rules and bylaws' = { Refresh-KrxDisclosureIndex }
     'capital markets and company law' = { Refresh-StatutoryIndex }
 }
@@ -353,6 +363,10 @@ try {
         'RefreshBioGuide' {
             Initialize-LocalPublicSearch
             Refresh-BioGuideIndex
+        }
+        'RefreshGovernanceGuide' {
+            Initialize-LocalPublicSearch
+            Refresh-GovernanceGuideIndex
         }
         'RefreshStatutoryRules' {
             Initialize-LocalPublicSearch

@@ -18,7 +18,7 @@ import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {ownershipReviewThrough} from "./ownership-review";
-import {bioRuleQuery,formRuleQuery} from "./form-rule-query.mjs";
+import {bioRuleQuery,formRuleQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
@@ -660,7 +660,8 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const useFormRule = FormRuleAnswer && !central && submitted && !scope?.treasuryWorkflow &&
     (formRuleQuery(submitted.question) ? "form-rule" : bioRuleQuery(submitted.question) ? "bio-rule" :
       statutoryRuleQuery(submitted.question)?.requested.length ? "statutory-rule" :
-        krxRuleQuery(submitted.question)?.requested.length ? "krx-rule" : undefined);
+        krxRuleQuery(submitted.question)?.requested.length ? "krx-rule" :
+          governanceRuleQuery(submitted.question) ? "governance-rule" : undefined);
   const scopedPublicOnly = Boolean(useFormRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||

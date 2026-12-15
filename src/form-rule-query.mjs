@@ -61,3 +61,27 @@ export function bioRuleQuery(question) {
       !codes.includes("milestone") && !codes.includes("license-change") && !codes.includes("partner")) codes.push("license");
   return {cutoff,codes,otherMarket:/코스닥|코넥스/u.test(cutoff.text)};
 }
+
+const governanceTopics = [
+  ["period",/대상\s*기간|제출\s*(?:기한|시한|언제)|5\s*월\s*31\s*일|임시\s*저장|시행\s*일/u],
+  ["1-1",/소집\s*공고|사업보고서.{0,10}(?:제출|공시)|[24]\s*주\s*전/u],
+  ["1-2",/전자\s*(?:주총|주주총회|투표)|의결권\s*행사|안건별\s*찬반/u],
+  ["1-4",/배당\s*(?:기준일|예측|확정|결정)|6\s*주|주주\s*환원\s*정책/u],
+  ["1-5",/자기\s*주식|자사주/u],
+  ["2-3",/합병|분할|자본\s*조달|유상\s*증자|영업\s*양수도/u],
+  ["4-3",/집중\s*투표|이사.{0,4}(?:임기|인원)/u],
+  ["7-1",/이해\s*상충/u],
+  ["7-2",/이사회.{0,9}의사록|녹취록/u],
+  ["9-1",/감사\s*위원|분리\s*선출|내부\s*감사\s*기구/u],
+];
+
+export function governanceRuleQuery(question) {
+  const text = question.normalize("NFKC").trim();
+  if (!/기업\s*지배\s*구조\s*보고서/u.test(text) || !/가이드라인|작성\s*(?:기준|방법|요건)|세부\s*원칙/u.test(text) ||
+      otherTask.test(text)) return;
+  const cutoff = disclosureCutoff(text);
+  const requested = Array.from(cutoff.text.matchAll(/세부\s*원칙\s*(\d+)\s*[-–]\s*(\d+)/gu),([,part,item])=>`${part}-${item}`);
+  const inferred = governanceTopics.filter(([,pattern])=>pattern.test(cutoff.text)).map(([code])=>code);
+  if (!inferred.length && /가이드라인\s*(?:원문|판본)?\s*[?!.]*$/u.test(cutoff.text)) inferred.push("period");
+  return {cutoff,codes:[...new Set(requested.length ? requested : inferred)],otherMarket:/코스닥|코넥스/u.test(cutoff.text)};
+}

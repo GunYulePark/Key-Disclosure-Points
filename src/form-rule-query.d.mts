@@ -13,3 +13,5 @@ export function bioRuleQuery(question: string): {
   codes: string[];
   otherMarket: boolean;
 } | undefined;
+
+export function governanceRuleQuery(question: string): ReturnType<typeof bioRuleQuery>;
