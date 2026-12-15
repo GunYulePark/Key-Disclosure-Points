@@ -40,7 +40,7 @@ function allowedBody(value,edition) {
 export function validateStatutoryCorpus(corpus) {
   if (corpus?.schemaVersion !== 1 || corpus.kind !== "public-statutory-articles" || !iso(corpus.checkedThrough) ||
       !Array.isArray(corpus.editions) || !Array.isArray(corpus.pending) || !Array.isArray(corpus.chunks) ||
-      !corpus.chunks.length || corpus.chunks.length > 3000) throw new Error(invalid);
+      !corpus.chunks.length || corpus.chunks.length > 4000) throw new Error(invalid);
   const configured = [...expected.values()].filter(edition => (edition.availableOn ?? edition.publishedOn) <= corpus.checkedThrough);
   if (corpus.editions.length !== configured.length) throw new Error(invalid);
   const editions = new Map();
