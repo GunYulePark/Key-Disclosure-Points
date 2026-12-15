@@ -26,6 +26,8 @@ def category(title):
         return "periodic"
     if "조회공시" in plain or re.match(r"^횡령[ㆍ·･]?배임혐의발생", plain):
         return "inquiry"
+    if re.match(r"^(?:독립|사외)이사(?:의)?선임[ㆍ·･]해임또는중도퇴임에관한신고", plain):
+        return "event"
     if plain.startswith(("유형자산취득결정", "유형자산처분결정", "신규시설투자", "풍문또는보도에대한해명", "투자판단관련주요경영사항",
                          "단일판매", "매출액또는손익구조", "영업(잠정)실적", "연결재무제표기준영업(잠정)실적",
                          "증권신고서(채무증권)", "증권발행실적보고서")):

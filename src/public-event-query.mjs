@@ -1,6 +1,7 @@
 import catalog from './public-disclosure-events.json' with {type:'json'};
 import kindSources from './public-event-kind-rows.json' with {type:'json'};
-import {disclosureCompanyNames, disclosureQueryScope, kyongboReportingIssuer} from './disclosure-query-base.mjs';
+import {disclosureCompanyNames, disclosureQueryScope, hasOutsideCorpusIssuer, kyongboReportingIssuer} from './disclosure-query-base.mjs';
+import {minuteDisclosureCutoff} from './disclosure-cutoff-base.mjs';
 import {matchesRevisionPublication, revisionPublicationScope} from './revision-query-base.mjs';
 import {holdBondCodeSeries, holdBondCodes} from './hold-bond-registry.mjs';
 
@@ -31,7 +32,7 @@ export const publicEventTopics = {
     fields:['bonusPlanShares','bonusRecord','bonusExDate','bonusListed','bonusActual','bonusTotals']},
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
-  director_change: {title:'독립·사외이사 선임 신고', match:/사외이사|독립이사/u,
+  director_change: {title:'독립·사외이사 선임 신고', match:/사외\s*이사|독립\s*이사/u,
     context:/신규|재선임|선임|변경|임기|총수|비율|비중|구성/u, fields:['appointment','totalBefore','outsideBefore','ratioBefore','totalAfter','outsideAfter','ratioAfter']},
   annual_result_change: {title:'결산 매출액·손익구조 변동 공시', match:/손익\s*구조|매출액\s*또는\s*손익/u,
     context:/공시|변동|변경|결산|감사/u, fields:['statementBasis','annualStart','annualEnd','unit','warning']},
@@ -73,6 +74,18 @@ export const resolvePublicEventReceipts = receipts => [...new Set(receipts.map(r
   publicEventKindReceipt(receipt)?.dartReceipt ?? publicEventPairedDart(receipt)?.receipt ?? receipt))];
 export const usesPairedDartReceipt = (filing, receipts) => Boolean(filing.dartReceipt &&
   receipts.find(receipt => receipt === filing.receipt || receipt === filing.dartReceipt) === filing.dartReceipt);
+
+function authorityReceipt(filing, authority) {
+  const mirror = kindByDartReceipt.get(filing.receipt);
+  if (authority === 'KIND') return filing.primaryAuthority === 'KIND' ? filing.receipt :
+    mirror && publicEventKindReceipt(mirror.kindReceipt) === mirror ? mirror.kindReceipt : undefined;
+  if (authority === 'DART') return filing.primaryAuthority === 'KIND' ? filing.dartReceipt : filing.receipt;
+}
+
+export function publicEventSourceReceipts(filing, lookup, receipts) {
+  const selected = !receipts.length && authorityReceipt(filing,lookup.authority);
+  return selected ? [selected] : receipts;
+}
 
 export function requestedEventKindReceipt(filing,receipts) {
   const candidate = receipts.find(receipt => receipt === filing.receipt || publicEventKindReceipt(receipt)?.dartReceipt === filing.receipt);
@@ -283,7 +296,9 @@ export function asksForTrustSigningFiling(text) {
   return /(?:자기\s*주식|자사주)\s*(?:취득\s*)?신탁\s*계약\s*체결(?:\s*결정)?/u.test(text);
 }
 
-export function publicEventLookup(text, receipts) {
+export const asksForDirectorFiling = text => /(?:독립|사외)\s*이사(?:의)?\s*(?:신규\s*|재\s*)?선임/u.test(text);
+
+function eventTopicLookup(text, receipts) {
   const trustSigning = asksForTrustSigningFiling(text);
   const named = trustSigning ? 'treasury_trust' : Object.keys(publicEventTopics).find(topic => {
     const {match, context} = publicEventTopics[topic];
@@ -331,6 +346,30 @@ export function publicEventLookup(text, receipts) {
     return {topic:'investment_rumor',text,publicationDates:revisionPublicationScope(text)};
   }
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
+}
+
+const authorityScopedTopics = new Set(['treasury_trust','debt_offering','director_change']);
+
+export function publicEventLookup(text, receipts, kindMinute) {
+  const lookup = eventTopicLookup(text,receipts);
+  if (!lookup || !authorityScopedTopics.has(lookup.topic)) return lookup;
+  const kind = /\bkind\b/iu.test(text);
+  const dart = /\bdart\b|전자\s*공시\s*시스템/iu.test(text);
+  const authority = kindMinute ? 'KIND' : kind === dart ? undefined : kind ? 'KIND' : 'DART';
+  const publicationDates = lookup.topic === 'director_change' && asksForDirectorFiling(text) ?
+    revisionPublicationScope(text.replace(/(?:독립|사외)\s*이사(?:의)?\s*(?:신규\s*|재\s*)?선임/gu, '공시')) : lookup.publicationDates;
+  return {...lookup,authority,kindMinute,publicationDates};
+}
+
+export function publicEventKindCutoff(text, standard) {
+  if (standard.state !== 'invalid' || standard.reason !== 'intraday') return;
+  const timed = minuteDisclosureCutoff(text);
+  if (!timed || hasOutsideCorpusIssuer(timed.cutoff.text) || /\bdart\b|전자\s*공시\s*시스템/iu.test(timed.cutoff.text)) return;
+  const {issuers,receipts} = disclosureQueryScope(timed.cutoff.text);
+  if (receipts.length > 1 || issuers.length > 1 ||
+      !/\bkind\b/iu.test(timed.cutoff.text) && !(receipts.length === 1 && publicEventKindReceipt(receipts[0]))) return;
+  const lookup = eventTopicLookup(timed.cutoff.text,receipts);
+  if (lookup && authorityScopedTopics.has(lookup.topic)) return timed;
 }
 
 export function bondSeries(text) {
@@ -741,7 +780,8 @@ function marketingApprovalVersions(candidates, text, receipts) {
 }
 
 export function eventFilingScope(lookup, companies, receipts, asOf) {
-  const {text, topic, publicationDates, contractLifecycle, debtUse} = lookup;
+  const {text, topic, publicationDates, contractLifecycle, debtUse, authority, kindMinute} = lookup;
+  const inputReceipts = receipts;
   receipts = resolvePublicEventReceipts(receipts);
   const scope = disclosureQueryScope(text);
   if (scope.invalidReportTitlePeriod) return {state:'no_evidence',filings:[]};
@@ -752,6 +792,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const debt = topic === 'debt_offering';
   const trust = topic === 'treasury_trust';
   const bonus = topic === 'bonus_issue';
+  const director = topic === 'director_change';
   const namedBonds = debt ? bondSeries(text) : [];
   const series = namedBonds.map(([major]) => major);
   const bondCodes = debt ? holdBondCodes(text) : [];
@@ -778,6 +819,15 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
         !((marketingApproval || rumor || contract || debt || trust || bonus) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series)) return false;
+    if (authority) {
+      const officialReceipt = authorityReceipt(filing,authority);
+      if (!officialReceipt || inputReceipts.length && !inputReceipts.includes(officialReceipt)) return false;
+      if (kindMinute && filing.publishedOn === asOf) {
+        const publishedAt = filing.primaryAuthority === 'KIND' ? filing.publishedAt :
+          publicEventKindReceipt(officialReceipt)?.kindPublishedAt;
+        if (!publishedAt || publishedAt > kindMinute) return false;
+      }
+    }
     const issuerMatches = acquisition && receipts.length ? companies.every(company => company === filing.issuer || company === filing.subject) :
       annual ? annualFilingIssuer(filing,text,companies,Boolean(receipts.length)) :
       submittingCompany ? filing.issuer === submittingCompany : !companies.length || companies.includes(filing.issuer);
@@ -813,6 +863,11 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   if (trust) {
     const filings = trustVersions(candidates,text,receipts);
     return {state:filings.length ? 'evidence' : 'no_evidence',filings};
+  }
+  if (director) {
+    const ordered = [...candidates].sort((a,b) => a.publishedOn.localeCompare(b.publishedOn) || a.receipt.localeCompare(b.receipt));
+    return {state:'evidence',filings:receipts.length || years.length > 1 || publicationDates?.length > 1 ||
+      /비교|대조|나란히|이력|연혁/u.test(text) ? ordered : ordered.slice(-1)};
   }
   if (contractLifecycle) return {state:'evidence',filings:[...candidates].sort((a,b) =>
     a.publishedOn.localeCompare(b.publishedOn) || a.receipt.localeCompare(b.receipt))};

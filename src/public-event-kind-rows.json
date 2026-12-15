@@ -4,6 +4,30 @@
     {
       "company": "kb",
       "stockCode": "214390",
+      "publishedOn": "2024-03-26",
+      "kindPublishedAt": "17:49",
+      "kindReceipt": "20240326001648",
+      "kindTitle": "독립이사의선임ㆍ해임또는중도퇴임에관한신고",
+      "kindUrl": "https://kind.krx.co.kr/external/2024/03/26/001648/20240326004344/12020.htm",
+      "kindSha256": "5bc95271bb63d9e19b36ae94f8524061b96d2c21a3355dd7f1740c351d33d8cb",
+      "dartReceipt": "20240326001027",
+      "dartSha256": "ba3ea283343a308f3e6c69d306dc7f46f9cd6420a41ff0fe75303b4678aceb49",
+      "fields": {
+        "appointment": "/html/body/table[4]/tbody/tr",
+        "directorTotalTenure": "/html/body/table[4]/tbody/tr",
+        "directorFormerRole": "/html/body/table[4]/tbody/tr",
+        "directorCurrentRole": "/html/body/table[4]/tbody/tr",
+        "totalBefore": "/html/body/table[2]/tbody/tr[4]",
+        "outsideBefore": "/html/body/table[2]/tbody/tr[5]",
+        "ratioBefore": "/html/body/table[2]/tbody/tr[6]",
+        "totalAfter": "/html/body/table[2]/tbody/tr[7]",
+        "outsideAfter": "/html/body/table[2]/tbody/tr[8]",
+        "ratioAfter": "/html/body/table[2]/tbody/tr[9]"
+      }
+    },
+    {
+      "company": "kb",
+      "stockCode": "214390",
       "publishedOn": "2026-03-26",
       "kindPublishedAt": "16:49",
       "kindReceipt": "20260326002559",

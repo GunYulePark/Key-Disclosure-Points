@@ -10,6 +10,7 @@ type Row = Filing["rows"][number] & {dartSource?: ChatSource};
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
 const verifiedLinks = new Map(kindMirrors.filings.map(row => [row.dartReceipt,row]));
 const holdAuditCase = new Set(["20250217801181","20250318800944"]);
+export const directorReviewUnconfirmed = "이 선임 신고만으로 변경 후 이사회 전체 여성 이사 수는 미확인입니다.";
 const primaryFields: Partial<Record<string,string>> = {
   asset_acquisition: "amount",
   land_progress: "completion",
@@ -20,6 +21,7 @@ const primaryFields: Partial<Record<string,string>> = {
   contract_termination: "amount",
   provisional_results: "sales",
   annual_result_change: "sales",
+  director_change: "appointment",
 };
 
 const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boolean}>> = {
@@ -33,6 +35,7 @@ const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boole
   debt_offering:{href:"#changes-hold-bond-offering",label:"회사채 모집금액과 실제 발행 비교",timeline:true},
   treasury_trust:{href:"#changes-ckd-treasury-trust",label:"자기주식 신탁계약 검토",timeline:true},
   bonus_issue:{href:"#changes-ckd-bonus",label:"무상증자 결정·권배락·발행 검토",timeline:true},
+  director_change:{href:"#changes-kb-director-appointments",label:"독립이사 선임 이력과 검토 기록",timeline:true},
 };
 
 const stageFields: Partial<Record<string,Partial<Record<string,string>>>> = {

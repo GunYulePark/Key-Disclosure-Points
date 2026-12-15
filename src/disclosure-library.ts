@@ -14,13 +14,14 @@ import {isKyongboTradingReceipt, kyongboTradingLookup} from "./kyongbo-trading-s
 import {kyongboCourtLookup} from "./kyongbo-suspension-status";
 import {asksForKyongboFacilityFunding} from "./kyongbo-facility-query.mjs";
 import {publicEventLookup} from "./public-event-review";
-import {asksForTrustSigningFiling} from "./public-event-query.mjs";
+import {asksForDirectorFiling, asksForTrustSigningFiling, publicEventKindCutoff} from "./public-event-query.mjs";
 import { correctionFieldsRequested, correctionFiscalYears, correctionHistoryQuestion, correctionHistoryVersions, correctionReference, correctionReferenceCompanies, correctionVersionSource, isCorrectionCaseReceipt, matchesCorrectionField, type CorrectionChange } from "./correction-reference-cases";
 import { asksForCorrectionConflict, correctionConflictEvidence, type CorrectionComparison } from "./correction-conflict";
 import { compareRegisteredCorrectionBody } from "./correction-body-comparison";
 import { dividendVersionEvidence, jwDividendCheckedOn, jwDividendOriginal, type DividendVersionEvidence } from "./dividend-version-comparison";
 import {mergerResolution} from "./disclosure-cutoff";
 import {dividendKindCutoff} from "./dividend-kind-cutoff.mjs";
+import {disclosureCutoff} from "./disclosure-cutoff-base.mjs";
 import {kindTreasuryCorrectionReview} from "./treasury-kind-corrections.mjs";
 import { datedAssetEvidence, datedDisclosureEvidence, disclosureKnowledgeDate, dividendRecordEvidence, mergerFilingsAt, mergerKnowledgeDate, observedMergerDate } from "./disclosure-versions";
 import {assetStatementIssuer,assetStatementLookup,groupAssetCheckedThrough} from "./group-assets";
@@ -166,10 +167,12 @@ const stopWords = new Set(["공시", "관련", "질문", "자료", "정보", "�
 export function chatQuery(question: string, requested: ChatCompany | "all") {
   const plain = question.normalize("NFKC").toLowerCase();
   const kindTreasury = kindTreasuryCorrectionReview(plain,treasuryCheckedThrough,requested === "all" ? undefined : chatCompanies[requested]);
-  const timedDividend = dividendKindCutoff(plain);
+  const standardCutoff = disclosureCutoff(plain);
+  const timedDividend = dividendKindCutoff(plain,standardCutoff);
   const {minute:annualDividendMinute,company:timedDividendCompany} = timedDividend;
+  const timedEvent = publicEventKindCutoff(plain,standardCutoff);
   const timedGovernance = governanceKindCutoff(plain,timedDividend.cutoff);
-  const cutoff = kindTreasury?.cutoff ?? timedGovernance?.cutoff ?? timedDividend.cutoff;
+  const cutoff = kindTreasury?.cutoff ?? timedEvent?.cutoff ?? timedGovernance?.cutoff ?? timedDividend.cutoff;
   const agmVotes = asksForAgmVotes(cutoff.text);
   const requestedNotice = meetingNoticeLookup(cutoff.text);
   const treasuryApproval = treasuryApprovalQuestion(cutoff.text);
@@ -280,7 +283,8 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     ? cutoff.state === "dated" ? cutoff.date : exerciseCheckedThrough : undefined;
   const meetingNotice = !treasuryApproval && !correctionHistoryLookup && !referenceCorrectionLookup &&
     !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes ? requestedNotice : undefined;
-  const governancePreparation = !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes && !meetingNotice
+  const governancePreparation = !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup && !annualDividend && !agmCharter && !agmVotes && !meetingNotice &&
+    !asksForDirectorFiling(cutoff.text)
     && governancePreparationQuestion(cutoff.text);
   const electronicAgm = !governancePreparation && !krxMarketReview && !agmVotes && !treasuryApproval
     ? electronicAgmQuery(cutoff.text,receipts) : undefined;
@@ -292,7 +296,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const publicEvent = !treasuryApproval && !externalCompanies.length && !meetingNotice && (exactCompanies.length > 0 || receipts.length > 0) &&
     !krxMarketReview && !agmVotes && !governancePreparation && !annualDividend && !agmCharter &&
     !correctionHistoryLookup && !referenceCorrectionLookup && !correctionConflictLookup
-    ? publicEventLookup(cutoff.text, receipts) : undefined;
+    ? publicEventLookup(cutoff.text, receipts, timedEvent?.minute) : undefined;
   const treasuryRatio = !referenceCorrectionLookup && !treasuryExercise && asksForDeemedRatio(cutoff.text);
   const compensation = !referenceCorrectionLookup && compensationQuestion(cutoff.text);
   const treasuryTransition = !referenceCorrectionLookup && !correctionConflictLookup && (treasuryApproval || asksForTreasuryTransition(cutoff.text));

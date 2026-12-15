@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFile, realpath} from 'node:fs/promises';
 import {isAbsolute, relative, sep} from 'node:path';
 import {performance} from 'node:perf_hooks';
+import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import courtNotices from '../src/kyongbo-court-notices.json' with {type:'json'};
@@ -157,10 +158,21 @@ function verifiedPassageRow(passage, [identity, field, role, position, expectedU
 }
 
 async function searchCase(origin, {question, asOf, search}) {
-  const response = await fetch(`${origin}/Key-Disclosure-Points/api/${search.kind}-search`, {
+  const url = `${origin}/Key-Disclosure-Points/api/${search.kind}-search`;
+  const request = {
     method: 'POST', headers: {Origin: origin, 'Content-Type': 'application/json'},
     body: JSON.stringify({question, asOf}), redirect: 'error', signal: AbortSignal.timeout(30_000),
-  });
+  };
+  const retryDelays = [400, 1_000, 2_000, 4_000];
+  let response = await fetch(url,request);
+  let busyRetries = 0;
+  for (const wait of retryDelays) {
+    if (response.status !== 429) break;
+    await response.body?.cancel();
+    await delay(wait);
+    busyRetries++;
+    response = await fetch(url,request);
+  }
   if (!response.ok) throw new Error(`Search returned HTTP ${response.status}`);
   const result = await response.json();
   const {passages} = result;
@@ -193,7 +205,7 @@ async function searchCase(origin, {question, asOf, search}) {
     failures.push('search_choices');
   }
   return {kind: search.kind, state: result.state, asOf: result.asOf, fingerprint: result.fingerprint,
-    ranks, selectedRanks, contextCount: selected.length, elapsedMs: result.elapsedMs,
+    ranks, selectedRanks, contextCount: selected.length, elapsedMs: result.elapsedMs, ...(busyRetries ? {busyRetries} : {}),
     candidates: displayed.map(({id, rank, receipt, documentId, publishedOn, selected}) => ({id, rank, receipt, documentId, publishedOn, selected})),
     violations: [...new Set(violations)], failures};
 }

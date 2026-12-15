@@ -15,8 +15,8 @@ import cpRegistry from '../../src/ckd-cp-filings.json' with {type:'json'};
 import {disclosureCutoff} from '../../src/disclosure-cutoff-base.mjs';
 import {disclosureCompanyNames, disclosureIssuerMentions, disclosureQueryScope, disclosureStockCodes,
   hasOutsideCorpusIssuer} from '../../src/disclosure-query-base.mjs';
-import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventLookup, publicEventRowForReceipt,
-  requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
+import {annualComparisonBasis, bondSeries, eventFilingScope, publicEventKindCutoff, publicEventLookup, publicEventRowForReceipt,
+  publicEventSourceReceipts, requestedEventKindReceipt, usesPairedDartReceipt} from '../../src/public-event-query.mjs';
 import {holdBondRegistryEvidence} from '../../src/hold-bond-registry.mjs';
 import {asksForKyongboFacilityFunding,kyongboFundingAgency,kyongboFundingBoardFilings,kyongboFundingFilings,kyongboFundingScope} from '../../src/kyongbo-facility-query.mjs';
 import {treasuryProcedureQuestion} from '../../src/treasury-procedure-query.mjs';
@@ -319,8 +319,9 @@ function queryScope(payload, checkedThrough) {
       payload.issuer !== undefined && !Object.hasOwn(issuerCodes,payload.issuer)) throw new Error(invalidQuery);
   const question = payload.question.normalize('NFKC').trim();
   const standard = disclosureCutoff(question);
+  const timedEvent = publicEventKindCutoff(question,standard);
   const timedGovernance = governanceKindCutoff(question,standard);
-  const cutoff = timedGovernance?.cutoff ?? standard;
+  const cutoff = timedEvent?.cutoff ?? timedGovernance?.cutoff ?? standard;
   if (cutoff.state === 'invalid' || cutoff.state === 'ambiguous' ||
       cutoff.state === 'dated' && payload.asOf && cutoff.date !== payload.asOf) throw new Error(invalidQuery);
   const cpReview = cpReviewQuestion(cutoff.text);
@@ -339,7 +340,7 @@ function queryScope(payload, checkedThrough) {
   const english = krxEnglishQuestion(cutoff.text,scope.receipts);
   const englishAgm = englishAgmQuestion(cutoff.text,scope.receipts);
   const governance = governancePreparationQuestion(cutoff.text);
-  const lookup = outside || fundingLookup || court || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts);
+  const lookup = outside || fundingLookup || court || approval || guideTopics.length ? undefined : publicEventLookup(cutoff.text,scope.receipts,timedEvent?.minute);
   const asset = !lookup && !fundingLookup && !court && !approval && !guideTopics.length ? assetQuery(cutoff.text,scope,companies) : undefined;
   return {asOf,scope,companies,lookup,fundingLookup,court,externalIssuer,guideTopics,approval,approvalOutside,asset,electronicAgm,english,englishAgm,governance,cpReview,
     governanceMinute:timedGovernance?.minute,
@@ -567,12 +568,13 @@ export async function loadEventSearch(filename = eventIndexFile) {
     const originalMissing = new Set();
     function evidenceId(filing,row) {
       const id = filing.receipt + ':' + row.key;
-      const source = publicEventRowForReceipt(filing,row,scope.receipts);
+      const sourceReceipts = publicEventSourceReceipts(filing,lookup,scope.receipts);
+      const source = publicEventRowForReceipt(filing,row,sourceReceipts);
       if (!source) {
         originalMissing.add(id);
         return [];
       }
-      const requested = requestedEventKindReceipt(filing,scope.receipts);
+      const requested = requestedEventKindReceipt(filing,sourceReceipts);
       if (requested) kindProofs.set(id,{receipt:requested.kindReceipt,publishedAt:requested.kindPublishedAt,source});
       return [id];
     }

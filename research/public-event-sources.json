@@ -1586,6 +1586,119 @@
       ]
     },
     {
+      "receipt": "20240326001027",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "director_change",
+      "title": "독립이사의선임",
+      "titleIncludes": [
+        "독립이사의선임ㆍ해임또는중도퇴임에관한신고"
+      ],
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240326001027&dcmNo=9767018&eleId=2&offset=2564&length=6260&dtd=dart4.xsd",
+          "sha256": "ba3ea283343a308f3e6c69d306dc7f46f9cd6420a41ff0fe75303b4678aceb49",
+          "fields": {
+            "appointment": {
+              "label": "사외이사 신규선임·임기",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": [
+                "유태현",
+                "2024.03.26"
+              ],
+              "columns": [
+                0,
+                3,
+                4,
+                5
+              ]
+            },
+            "directorTotalTenure": {
+              "label": "사외이사 총 재직기간(현 임기 포함)",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": [
+                "유태현",
+                "2024.03.26"
+              ],
+              "columns": [
+                6
+              ]
+            },
+            "directorFormerRole": {
+              "label": "공시 기재 전직",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": [
+                "(주)녹십자 종합연구소 연구원"
+              ],
+              "quotes": [
+                "前) (주)녹십자 종합연구소 연구원"
+              ]
+            },
+            "directorCurrentRole": {
+              "label": "공시 기재 현직",
+              "xpath": "/html/body/table[3]/tbody/tr",
+              "anchor": [
+                "아주대학교 응용화학 생명공학과 교수"
+              ],
+              "quotes": [
+                "現) 아주대학교 응용화학 생명공학과 교수"
+              ]
+            },
+            "totalBefore": {
+              "label": "변경 전 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[4]",
+              "anchor": [
+                "3. 사외이사 변경 전 현황",
+                "4"
+              ],
+              "quotes": [
+                "4"
+              ]
+            },
+            "outsideBefore": {
+              "label": "변경 전 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[5]",
+              "anchor": ["사외이사총수(명)", "1"],
+              "prefix": "3. 사외이사 변경 전 현황 등기이사총수(명) 4",
+              "quotes": ["1"]
+            },
+            "ratioBefore": {
+              "label": "변경 전 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[6]",
+              "anchor": ["사외이사비율(%)", "25"],
+              "prefix": "3. 사외이사 변경 전 현황 등기이사총수(명) 4 사외이사총수(명) 1",
+              "quotes": ["25"]
+            },
+            "totalAfter": {
+              "label": "변경 후 등기이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[7]",
+              "anchor": [
+                "4. 사외이사 변경 후 현황",
+                "4"
+              ],
+              "quotes": [
+                "4"
+              ]
+            },
+            "outsideAfter": {
+              "label": "변경 후 사외이사(명)",
+              "xpath": "/html/body/table[1]/tbody/tr[8]",
+              "anchor": ["사외이사총수(명)", "1"],
+              "prefix": "4. 사외이사 변경 후 현황 등기이사총수(명) 4",
+              "quotes": ["1"]
+            },
+            "ratioAfter": {
+              "label": "변경 후 사외이사 비율(%)",
+              "xpath": "/html/body/table[1]/tbody/tr[9]",
+              "anchor": ["사외이사비율(%)", "25"],
+              "prefix": "4. 사외이사 변경 후 현황 등기이사총수(명) 4 사외이사총수(명) 1",
+              "quotes": ["25"]
+            }
+          }
+        }
+      ]
+    },
+    {
       "receipt": "20260326001153",
       "issuer": "kb",
       "subject": "kb",

@@ -449,7 +449,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   const supplemental = sources.filter(item => !main.includes(item) &&
     (!comparison || (item.id !== comparison.initial.receipt && item.id !== comparison.corrected?.receipt)));
   const dated = cutoff.state === "dated";
-  const publishedMinute = scope.kindTreasury?.minute ?? scope.annualDividendMinute ?? scope.governanceMinute;
+  const publishedMinute = scope.kindTreasury?.minute ?? scope.publicEvent?.kindMinute ?? scope.annualDividendMinute ?? scope.governanceMinute;
   const cpThrough = scope.cpReview ? ckdCpCheckedThrough : undefined;
   const publishedThrough = cpThrough ?? scope.kindTreasury?.asOf ?? scope.correctionHistoryThrough ?? scope.annualDividendThrough ?? scope.agmCharterThrough ??
     scope.exerciseThrough ?? knowledgeDate;

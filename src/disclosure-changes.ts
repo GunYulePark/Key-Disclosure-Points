@@ -68,6 +68,27 @@ function publicCaseEvidence(receipt: string, field: string, suffix = "") {
   }] : []};
 }
 
+const kbDirectorReceipts = ["20240326001027", "20260326001153"] as const;
+const kbDirectorTimeline: ChangeNotice[] = kbDirectorReceipts.flatMap(receipt => {
+  const filing = publicEvents.filings.find(row => row.receipt === receipt);
+  return filing ? [{date:filing.publishedOn,title:filing.title,
+    detail:"신규 선임자의 임기, 현 임기 포함 총 재직기간, 공시 기재 직책과 이사회 인원을 대조할 수 있습니다.",
+    evidence:["appointment","directorTotalTenure","directorFormerRole","directorCurrentRole","totalAfter","outsideAfter"]
+      .flatMap(field => publicCaseEvidence(receipt,field).evidence)}] : [];
+});
+
+const kbDirectorComparison: FilingComparison = {
+  title:"두 선임 신고의 기재 항목",
+  editions:["2024.03.26 선임","2026.03.26 선임"],
+  rows:[
+    ["신규 선임자와 임기","appointment"],["현 임기 포함 총 재직기간","directorTotalTenure"],
+    ["공시에 기재한 전직","directorFormerRole"],["공시에 기재한 현직","directorCurrentRole"],
+    ["선임 후 등기이사 총수","totalAfter","명"],["선임 후 사외이사 수","outsideAfter","명"],
+  ].map(([label,field,suffix]) => ({
+    label,before:publicCaseEvidence(kbDirectorReceipts[0],field,suffix),after:publicCaseEvidence(kbDirectorReceipts[1],field,suffix),
+  })),
+};
+
 const ckdTrustSigned = "20240123000240";
 const ckdTrustProgress = "20240425000457";
 const ckdTrustDecision = "20250122000377";
@@ -1295,6 +1316,28 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "승인된 투자 예산과 자기자본 기준을 대조해 정정표와 본문을 함께 갱신한다. 투자 완료 여부는 실제 준공과 후속 공시로 확인한다.",
     detailHref: "#chat",
+  },
+  {
+    id: "kb-director-appointments",
+    topic: "경보제약 독립이사 선임 신고",
+    company: "경보제약",
+    companies: ["kb"],
+    title: "경보제약 독립이사 선임 신고의 기재 항목 대조",
+    status: "2024년·2026년 선임 신고",
+    timeline: kbDirectorTimeline,
+    comparison: kbDirectorComparison,
+    comparisonAvailableOn: "2026-03-26",
+    comparisonPendingText: "조회 기준일까지 공개된 선임 신고는 위 이력에서 확인할 수 있습니다. 2026년 선임 신고는 이 날짜에 미확인입니다.",
+    event: true,
+    stepLabels: ["접수 대조", "작성 위치", "수량 확인", "제출 전 확인"],
+    steps: [
+      {title:"공개일과 접수번호 확인",detail:"두 신고는 각각의 선임 건입니다. 조회 기준일에 공개된 접수만 선택합니다."},
+      {title:"선임자 표의 임기 열 대조",detail:"‘임기’와 ‘사외이사 총 재직기간(현 임기 포함)’을 각각 원문 열에서 확인합니다."},
+      {title:"이사 변경 후 인원과 비율 대조",detail:"해당 접수의 등기이사 총수, 사외이사 수와 비율을 확인합니다."},
+      {title:"이사회 전체 여성 이사 수 확인",detail:"선임 신고만으로 이사회 전체 여성 이사 수는 미확인입니다. 필요한 경우 같은 시점의 이사회 구성 근거와 대조합니다."},
+    ],
+    followUp: "선임 신고와 전체 이사회 구성 자료를 대조하고 확인이 필요한 항목을 기록합니다.",
+    detailHref: "#changes-kb-director-appointments",
   },
   {
     id: "kb-suspension",

@@ -3,15 +3,17 @@ import type kindSources from './public-event-kind-rows.json';
 import type {ChatSource} from './disclosure-library';
 
 type Filing = (typeof catalog.filings)[number];
+type Cutoff = ReturnType<typeof import('./disclosure-cutoff-base.mjs').disclosureCutoff>;
 type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'land_progress' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' | 'contract_signing' |
   'debt_offering' | 'treasury_trust' | 'bonus_issue' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change';
-type Lookup = {topic:Topic; text:string; contractLifecycle?:boolean; debtUse?:boolean; annualReplacement?:boolean; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
+type Lookup = {topic:Topic; text:string; authority?:'DART' | 'KIND'; kindMinute?:string; contractLifecycle?:boolean; debtUse?:boolean; annualReplacement?:boolean; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
 export function publicEventKindReceipt(receipt:string): (typeof kindSources.filings)[number] | undefined;
 export function publicEventKindRow(filing:Filing,row:Filing['rows'][number]): ChatSource | undefined;
 export function requestedEventKindReceipt(filing:Filing,receipts:string[]): (typeof kindSources.filings)[number] | undefined;
+export function publicEventSourceReceipts(filing:Filing,lookup:Lookup,receipts:string[]): string[];
 export function publicEventRowForReceipt(filing:Filing,row:Filing['rows'][number],receipts:string[]): ChatSource | undefined;
 export function publicEventPairedDart(receipt:string): Filing | undefined;
 export function publicEventAlternateReceipt(filing:Filing): string | undefined;
@@ -19,13 +21,15 @@ export function usesPairedDartReceipt(filing:{receipt:string;dartReceipt?:string
 export function resolvePublicEventReceipts(receipts:string[]): string[];
 export function isPublicEventAmendment(receipt:string): boolean;
 export function asksForTrustSigningFiling(text:string): boolean;
+export function asksForDirectorFiling(text:string): boolean;
 export function asksForTrustLimit(text:string): boolean;
 export function asksForTrustFractionalShares(text:string): boolean;
 export function asksForBoardGenderTotal(text:string): boolean;
 export function asksForFundDifference(text:string): boolean;
 export function asksForFundRealization(text:string): boolean;
 export function debtFundDifference(filing:Filing, text:string): {spread:boolean; portfolio:boolean; total:bigint} | undefined;
-export function publicEventLookup(text:string, receipts:string[]): Lookup | undefined;
+export function publicEventLookup(text:string, receipts:string[],kindMinute?:string): Lookup | undefined;
+export function publicEventKindCutoff(text:string, standard:Cutoff): ReturnType<typeof import('./disclosure-cutoff-base.mjs').minuteDisclosureCutoff>;
 export function bondSeries(text:string): string[][];
 export function asksForPostBondUse(text:string): boolean;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];

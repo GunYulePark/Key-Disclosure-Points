@@ -115,6 +115,23 @@ test("the facility comparison uses the selected period and authority", () => {
   assert.deepEqual(unavailable.rows[0].before.evidence,[]);
 });
 
+test("a historical director review exports the selected exchange receipt and its unresolved item", async () => {
+  const original = "20240326001027";
+  const historicalKind = "20240326001648";
+  const later = "20260326001153";
+  const asOf = "2024-03-26";
+  const [dart,kind] = publicCaseReviewChoices([original,later],asOf);
+  assert.deepEqual([dart.receipt,kind.receipt],[original,historicalKind]);
+  const report = publicCaseRecordReport(kind,await publicCaseRecordScope(kind,asOf),false);
+  assert.match(report,/KIND 17:49.+20240326001648/u);
+  assert.match(report,/이사회 전체 여성 이사 수는 미확인/u);
+  assert.doesNotMatch(report,/20260326001153|dart\.fss\.or\.kr/u);
+  const source = kind.rows.find(row => row.key === "directorCurrentRole").source;
+  assert.deepEqual(publicCaseLinksForSources([source],asOf).map(link => link.href),[
+    `#changes-kb-director-appointments?asOf=${asOf}&receipt=${historicalKind}`,
+  ]);
+});
+
 test("a queue link preserves the selected issuer, date and review filter", () => {
   const selected = {company:"kb",asOf:"2026-04-11",filter:"follow_up"};
   const hash = publicCaseQueueHref(selected);

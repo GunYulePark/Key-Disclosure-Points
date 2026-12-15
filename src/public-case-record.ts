@@ -1,6 +1,6 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {publicEventAlternateReceipt, publicEventKindReceipt, publicEventRowForReceipt, resolvePublicEventReceipts} from "./public-event-query.mjs";
-import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
+import {directorReviewUnconfirmed,publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {kyongboFacilityFunding,kyongboFacilityPlanFilings,kyongboFundingIndustryEvidence,kyongboFundingNoticeEvidence,kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import {kyongboFundingMirrorReceipt} from "./kyongbo-facility-query.mjs";
 import {annualDividendReviewEdition,annualDividendReviewMirror} from "./dividend-review";
@@ -197,6 +197,7 @@ export async function publicCaseRecordScope(filing: EventFiling, asOf: string): 
     // The table heading describes the same pinned original represented by the existing usage rows.
     filing.rows.filter(row => row.key !== "useBasis").map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
     ...("selectedAuthority" in filing ? [[filing.selectedAuthority,filing.missingOriginals]] : []),
+    ...(filing.topic === "director_change" ? [directorReviewUnconfirmed] : []),
     ...(notice ? [notice] : reference ? [reference] : cp ? [cp] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
   const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
@@ -292,6 +293,7 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
   if ("selectedAuthority" in filing) for (const label of filing.missingOriginals) {
     lines.push(`- ${inline(label)} · 이 접수의 원문 위치 미확인`);
   }
+  if (filing.topic === "director_change") lines.push("", "## 미확인 항목", "", `- ${directorReviewUnconfirmed}`);
   const cp = cpRecordDraft(filing);
   if (cp) {
     lines.push("", "## 차기 CP 안내공시의 대외 인증 및 활동", "", `> ${cp.draft}`, "",
