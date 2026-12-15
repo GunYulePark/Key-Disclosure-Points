@@ -173,6 +173,9 @@
 .change-notice-grid dt { font-weight: 700; }
 .change-notice-grid ul { margin: 8px 0; padding-inline-start: 20px; }
 .change-notice-grid li + li { margin-top: 4px; }
+.change-notice-draft { margin-block: 10px; }
+.change-notice-draft h6 { margin: 10px 0 4px; font-size: 13px; }
+.change-notice-draft blockquote { margin: 0; padding: 8px 12px; border-inline-start: 3px solid var(--change-border); }
 .change-notice-grid a, .change-governance-prep > p a { color: var(--change-deep); text-decoration: underline; }
 @media (max-width: 700px) { .change-notice-grid { grid-template-columns: 1fr; } }
 .change-compensation-table table { min-width: 525px; }

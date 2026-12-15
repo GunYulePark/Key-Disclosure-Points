@@ -6,6 +6,13 @@
       "receipt": "20260311003926",
       "publishedOn": "2026-03-11",
       "cycle": "13",
+      "heading": {
+        "receipt": "20260311003926",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EB%82%98.%20%EC%A0%84%EC%9E%90%ED%88%AC%ED%91%9C%EC%97%90%20%EA%B4%80%ED%95%9C%20%EC%82%AC%ED%95%AD",
+        "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+        "xpath": "/html/body/p[18]",
+        "excerpt": "나. 전자투표에 관한 사항"
+      },
       "purpose": {
         "receipt": "20260311003926",
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd#:~:text=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%20%EC%B0%B8%EC%84%9D%ED%95%98%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EA%B3%A0%20%EC%A0%84%EC%9E%90%ED%88%AC%ED%91%9C%EB%B0%A9%EC%8B%9D%EC%9C%BC%EB%A1%9C%20%EC%9D%98%EA%B2%B0%EA%B6%8C%EC%9D%84%20%ED%96%89%EC%82%AC%ED%95%98%EC%8B%9C%EA%B1%B0%EB%82%98%2C%20%EC%A0%84%EC%9E%90%EC%9C%84%EC%9E%84%EC%9E%A5%EC%9D%84%20%EC%88%98%EC%97%AC%ED%95%98%EC%8B%A4%20%EC%88%98%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
@@ -27,6 +34,13 @@
       "receipt": "20260225003126",
       "publishedOn": "2026-02-25",
       "cycle": "71",
+      "heading": {
+        "receipt": "20260225003126",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EB%82%98.%20%EC%A0%84%EC%9E%90%ED%88%AC%ED%91%9C%EC%97%90%20%EA%B4%80%ED%95%9C%20%EC%82%AC%ED%95%AD",
+        "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+        "xpath": "/html/body/p[12]",
+        "excerpt": "나. 전자투표에 관한 사항"
+      },
       "purpose": {
         "receipt": "20260225003126",
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd#:~:text=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%20%EC%B0%B8%EC%84%9D%ED%95%98%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EA%B3%A0%20%EC%A0%84%EC%9E%90%ED%88%AC%ED%91%9C%EB%B0%A9%EC%8B%9D%EC%9C%BC%EB%A1%9C%20%EC%9D%98%EA%B2%B0%EA%B6%8C%EC%9D%84%20%ED%96%89%EC%82%AC%ED%95%98%EC%8B%9C%EA%B1%B0%EB%82%98%2C%20%EC%A0%84%EC%9E%90%EC%9C%84%EC%9E%84%EC%9E%A5%EC%9D%84%20%EC%88%98%EC%97%AC%ED%95%98%EC%8B%A4%20%EC%88%98%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
@@ -48,6 +62,13 @@
       "receipt": "20260225004961",
       "publishedOn": "2026-02-25",
       "cycle": "39",
+      "heading": {
+        "receipt": "20260225004961",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EB%82%98.%20%EC%A0%84%EC%9E%90%ED%88%AC%ED%91%9C%20%EB%B0%8F%20%EC%A0%84%EC%9E%90%EC%9C%84%EC%9E%84%EC%9E%A5%EC%97%90%20%EA%B4%80%ED%95%9C%20%EC%82%AC%ED%95%AD",
+        "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+        "xpath": "/html/body/p[26]",
+        "excerpt": "나. 전자투표 및 전자위임장에 관한 사항"
+      },
       "purpose": {
         "receipt": "20260225004961",
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd#:~:text=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C%EC%97%90%20%EC%B0%B8%EC%84%9D%ED%95%98%EC%A7%80%20%EC%95%84%EB%8B%88%ED%95%98%EA%B3%A0%20%EC%A0%84%EC%9E%90%ED%88%AC%ED%91%9C%EB%B0%A9%EC%8B%9D%EC%9C%BC%EB%A1%9C%20%EC%9D%98%EA%B2%B0%EA%B6%8C%EC%9D%84%20%ED%96%89%EC%82%AC%ED%95%98%EC%8B%9C%EA%B1%B0%EB%82%98%2C%20%EC%A0%84%EC%9E%90%EC%9C%84%EC%9E%84%EC%9E%A5%EC%9D%84%20%EC%88%98%EC%97%AC%ED%95%98%EC%8B%A4%20%EC%88%98%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",

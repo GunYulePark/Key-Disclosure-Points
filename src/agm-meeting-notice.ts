@@ -20,6 +20,9 @@ const requirements: ChatDetail[] = [
   {label: "6. 기술 안내", text: "전자출석과 참여에 필요한 기술 요건을 알립니다.", source: decree},
 ];
 
+export const electronicMeetingDraft = "이번 주주총회는 현장 출석과 전자출석을 병행합니다. 전자출석을 원하는 주주는 총회 당일 [접속 주소]에서 [본인확인 방법]으로 로그인한 뒤 [질의·발언 및 실시간 표결 방법]에 따라 참여할 수 있습니다. 소집 장소에 직접 출석한 주주는 전자출석이 제한됩니다. 대리인의 전자출석은 [대리권 증명 방법]에 따릅니다. [지원 환경과 장애 문의처]를 확인해 주시기 바랍니다.";
+export const electronicMeetingDraftUnknown = "실제 개최 방식, 접속 주소, 본인확인·대리권 증명 방법과 지원 환경은 미확인입니다. 사전신청이나 질의·발언 제한을 두는 경우 그 절차와 기준을 확정해 추가합니다.";
+
 type Notice = (typeof snapshot.companies)[ChatCompany];
 
 function formatTime(iso: string) {
@@ -52,13 +55,14 @@ export function meetingNoticeRequirements(asOf: string) {
 }
 
 export function meetingNoticeLookup(text: string) {
+  const asksDraft = /초안|문구|수정\s*위치|어디에.{0,8}(?:추가|기재)/u.test(text);
   if (!/전자\s*(?:주주총회|주총)/u.test(text) || !/소집\s*(?:공고|통지)/u.test(text) ||
-      !/전자\s*(?:투표|위임장)|기존|비교|바뀌|신설/u.test(text) || /정정\s*(?:본|표|이력)/u.test(text)) return;
+      !asksDraft && !/전자\s*(?:투표|위임장)|기존|비교|바뀌|신설/u.test(text) || /정정\s*(?:본|표|이력)/u.test(text)) return;
   const years = [...text.matchAll(/(?<!\d)(20\d{2})\s*년\s*(?:도\s*)?(?:정기\s*)?(?:주주총회|주총)\s*소집/gu)].map(([,year]) => year);
   const fiscalYears = [...text.matchAll(/(?<!\d)(20\d{2})\s*년\s*결산\s*(?:정기\s*)?(?:주주총회|주총)\s*소집/gu)].map(([,year]) => year);
   const cycles = [...text.matchAll(/제\s*(\d{1,3})\s*기/gu)].map(([,cycle]) => cycle);
   return {meetingMatches: years.every(year => year === snapshot.meetingOn.slice(0,4)) &&
-    fiscalYears.every(year => year === snapshot.fiscalYear), cycles, publication: revisionPublicationScope(text)};
+    fiscalYears.every(year => year === snapshot.fiscalYear), asksDraft, cycles, publication: revisionPublicationScope(text)};
 }
 
 type Request = NonNullable<ReturnType<typeof meetingNoticeLookup>>;
@@ -79,9 +83,18 @@ export function meetingNoticeDetails(request: Request, companies: ChatCompany[],
     return rows.map(row => companies.length > 1 ? {...row,label: `${groupAssetCompanies[company]} · ${row.label}`} : row);
   });
   const details: ChatDetail[] = [...(rules.guidance ? [rules.guidance] : []), ...previous];
-  if (!rules.requirements.length) details.push({label:"개정 소집통지",text:"조회 기준일까지 해당 항목의 최종 시행령 원문은 미확인입니다."});
-  else details.push({label:"개정 규정 적용",text:`개정 규정은 ${electronicMeetingRule.effectiveOn}부터 시행됩니다. 전자주총을 개최할 때 기존 소집 내용에 아래 항목을 더합니다.`,source:legislation},
-    ...rules.requirements, ...(rules.examples ? [rules.examples] : []),
+  if (!rules.requirements.length) {
+    details.push({label:"개정 소집통지",text:"조회 기준일까지 해당 항목의 최종 시행령 원문은 미확인입니다."});
+    return {title:"소집공고의 사전 전자투표 안내",details};
+  }
+  details.push({label:"개정 규정 적용",text:`개정 규정은 ${electronicMeetingRule.effectiveOn}부터 시행됩니다. 전자주총 개최 시 소집통지에 개최 사실과 출석 방법을 기재합니다.`,source:legislation});
+  if (request.asksDraft && rules.examples) details.push(...notices.map(({company,notice}) => ({
+    label:`${groupAssetCompanies[company]} · 소집공고 반영 위치`,
+    text:`기존 ‘${notice.heading.excerpt}’ 다음에 ‘다. 전자주주총회 당일 출석 및 참여’를 별도 항목으로 추가하는 안입니다.`,
+    source:{...notice.heading,label:`DART 기존 의결권 행사 안내 · ${notice.receipt}`},
+  })), {label:"전자주총 개최 시 문구 초안",text:electronicMeetingDraft,source:rules.examples.source},
+    {label:"작성 전 확인",text:electronicMeetingDraftUnknown});
+  details.push(...rules.requirements, ...(rules.examples ? [rules.examples] : []),
     {label:"회사 확인",text:"회사가 보유한 정관, 확정 결산과 해당 주총의 실제 소집공고를 확인합니다. 다음 회의의 개최 방식은 미확인입니다."});
   return {title:"사전 전자투표 공고와 전자주총을 열 때 추가할 안내",details};
 }

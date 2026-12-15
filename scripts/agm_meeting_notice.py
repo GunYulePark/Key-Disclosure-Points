@@ -19,6 +19,7 @@ from treasury_attachment_review import report_url
 DAY = r"\d{4}년 \d{1,2}월 \d{1,2}일"
 VOTE_PERIOD = re.compile(rf"({DAY}) (오전|오후) (\d{{1,2}})시\s*[~～]\s*({DAY}) (오전|오후) (\d{{1,2}})시")
 VOTE_PURPOSE = "주주총회에 참석하지 아니하고 전자투표방식으로 의결권을 행사하시거나, 전자위임장을 수여하실 수 있습니다."
+VOTE_HEADING = re.compile(r"나\. 전자투표(?: 및 전자위임장)?에 관한 사항\Z")
 
 
 def date_hour(day, half, hour):
@@ -58,13 +59,21 @@ def notice_voting_document(company, case, meeting_on, fiscal_year, cache, refres
     paragraphs = [(node, words(node)) for node in root.xpath("/html/body/p")]
     purpose = unique(node for node, text in paragraphs if VOTE_PURPOSE in text)
     window = unique((node, match) for node, text in paragraphs if (match := VOTE_PERIOD.search(text)))
-    if purpose is None or window is None:
+    heading = unique((node, line) for node, _ in paragraphs for item in node.itertext()
+                     if VOTE_HEADING.fullmatch(line := " ".join(item.split())))
+    if purpose is None or window is None or heading is None or purpose not in heading[0].itersiblings("p"):
         raise ValueError("notice_vote_evidence_missing")
+    heading_node, heading_text = heading
+    following_lines = [" ".join(item.split()) for node in heading_node.itersiblings("p") for item in node.itertext()]
+    next_section = next((i for i, line in enumerate(following_lines) if line.startswith("6. ")), None)
+    if next_section is None or any(line.startswith("다. ") for line in following_lines[:next_section]):
+        raise ValueError("notice_vote_insertion_unverified")
     node, match = window
     start, end = date_hour(*match.groups()[:3]), date_hour(*match.groups()[3:])
     if not published_on <= start.date().isoformat() < end.date().isoformat() < meeting_on:
         raise ValueError("notice_vote_period_order")
     return {"receipt": receipt, "publishedOn": published_on, "cycle": case["cycle"],
+            "heading": filing_row(original["url"], raw, root, heading_node, heading_text, heading_text, receipt),
             "purpose": filing_row(original["url"], raw, root, purpose, VOTE_PURPOSE, VOTE_PURPOSE, receipt),
             "window": {**filing_row(original["url"], raw, root, node, words(node), match[0], receipt),
                        "start": start.isoformat(timespec="minutes"), "end": end.isoformat(timespec="minutes")}}

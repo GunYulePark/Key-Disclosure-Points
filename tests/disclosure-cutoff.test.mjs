@@ -113,8 +113,24 @@ test("the electronic meeting notice comparison preserves the issuer and release 
   const current = answer("2026-11-25",base);
   assert.equal(current.details[0].source.url,"https://www.moj.go.kr/bbs/moj/495/612621/artclView.do");
   assert.ok(current.details.some(row => row.source?.url.endsWith("#page=23")));
+  for (const [company,receipt,xpath] of [
+    ["종근당","20260311003926","/html/body/p[18]"],
+    ["종근당홀딩스","20260225003126","/html/body/p[12]"],
+    ["경보제약","20260225004961","/html/body/p[26]"],
+  ]) {
+    const draftQuestion = `${company} 전자주총 소집공고 수정 위치와 문구 초안을 보여줘`;
+    const draft = answer("2026-11-25",draftQuestion).details;
+    const position = draft.find(row => row.label.endsWith("소집공고 반영 위치"));
+    assert.match(position.text,/전자주주총회 당일 출석 및 참여/u);
+    assert.equal(position.source.xpath,xpath);
+    assert.equal(new URL(position.source.url).searchParams.get("rcpNo"),receipt);
+    assert.match(draft.find(row => row.label.includes("문구 초안")).text,/\[접속 주소\]/u);
+    assert.match(draft.find(row => row.label === "작성 전 확인").text,/미확인/u);
+    assert.ok(answer("2026-11-24",draftQuestion).details.every(row => !row.label.includes("문구 초안")));
+  }
   for (const text of ["종근당홀딩스 20260311003926 전자주총 소집공고와 사전 전자투표를 비교해줘",
-    "툴젠의 전자주총 소집공고와 기존 전자투표를 비교해줘", "종근당홀딩스 2027년 정기주총 소집공고와 전자주총 사전 전자투표 내용은?"]) {
+    "툴젠의 전자주총 소집공고와 기존 전자투표를 비교해줘", "종근당홀딩스 2027년 정기주총 소집공고와 전자주총 사전 전자투표 내용은?",
+    "종근당홀딩스 20260311003926 전자주총 소집공고 문구 초안을 보여줘"]) {
     const missing = answer("2026-12-13",text,"hold");
     assert.match(missing.title,/미확인/u);
     assert.ok(missing.details.every(row => !row.source));

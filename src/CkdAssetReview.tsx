@@ -4,7 +4,7 @@ import {assetGapToElectronicMeetingThreshold, assetReviewHref, assetReviewPath, 
   type AssetReviewScope} from "./ckd-asset-review";
 import {groupAssetCheckedThrough,groupAssetCompanies,groupAssetEvidence,groupAssetPeriods,groupAssetReport,kindAssetApproval} from "./group-assets";
 import {boardSeatScenario, governanceFiling, governanceFilingDetails, governanceFilingPublishedOn} from "./governance-preparation";
-import {meetingNoticePriorDetails, meetingNoticeRequirements, priorMeetingNotice} from "./agm-meeting-notice";
+import {electronicMeetingDraft, electronicMeetingDraftUnknown, meetingNoticePriorDetails, meetingNoticeRequirements, priorMeetingNotice} from "./agm-meeting-notice";
 import {EvidencePreviewScope, EvidenceToggle} from "./EvidencePreview";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 import {revisionReviewHref} from "./revision-review";
@@ -124,9 +124,19 @@ function MeetingNoticePreparation({company,asOf}: {company: ChatCompany; asOf: s
         <h5>전자주총 개최 시 추가할 공고 항목</h5>
         {requirements.length ? <>
           <p>2027년 1월 1일 시행. 향후 실제 소집공고의 기재 내용은 미확인입니다.</p>
-          <ul>{requirements.map(detail => <li key={detail.label}><strong>{detail.label}</strong> {detail.text}</li>)}</ul>
           <p className="change-conflict-links">{[requirements[0].source,requirements[1].source,examples?.source].flatMap(source => source ?
             [<a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>] : [])}</p>
+          {notice && examples && <div className="change-notice-draft">
+            <p><strong>반영 위치</strong> 기존 ‘{notice.heading.excerpt}’ 뒤에 ‘다. 전자주주총회 당일 출석 및 참여’ 추가</p>
+            <AssetEvidence source={{...notice.heading,label:"기존 의결권 행사 안내 · " + notice.receipt}} label="공고 반영 위치"/>
+            <h6>전자주총 개최 시 문구 초안</h6>
+            <blockquote>{electronicMeetingDraft}</blockquote>
+            <p>{electronicMeetingDraftUnknown}</p>
+          </div>}
+          <details>
+            <summary>개정 조문별 공고 항목</summary>
+            <ul>{requirements.map(detail => <li key={detail.label}><strong>{detail.label}</strong> {detail.text}</li>)}</ul>
+          </details>
           <a href="#rules-electronic-meeting">이사회 결의와 운영규정 점검</a>
         </> : <p>조회일까지 최종 시행령 원문은 미확인입니다.</p>}
       </div>
