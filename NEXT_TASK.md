@@ -17,6 +17,7 @@
 7. 등록 원문 확인일 이후 질문은 답변과 검토 기록에 확인 범위를 표시한다. `python scripts/check_event_kind_rows.py --cache .local/event-search/event-kind-originals --restore`로 KIND 원문과 접수 목록을 받아 DART와 같은 행인지 확인한다.
 8. 세 회사의 주총 결의와 독립이사 선임 신고를 [인수 화면](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-review-handoff)에서 바로 연다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/agm-and-appointment-frozen.json 4174`로 같은 날 공개 전후의 원문과 미확인을 대조한다.
 9. 신규 3분기 질문의 첫 답변 비교는 `.local/interview-2026-12-15/first-answer-comparison-round2.html`에서 검토한다. 경보제약 투자계획·유형자산·준공 전망은 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/construction-regression.json 4174`, 홀딩스 비지배지분·자본총계와 연결이 없는 경우는 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/equity-regression.json 4174`로 대조한다. [종근당 주석 사례](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-ckd-subsidiary-note)와 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/subsidiary-note-regression.json 4174`에서 최초 누락·정정 후 기재·KIND 공개 시각을 확인한다.
+10. [공시 질문](http://127.0.0.1:4174/Key-Disclosure-Points/#chat)의 **검색 후보와 원문 위치**에서 시각·미확인 항목·원문 발췌를 확인한다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/trace-subsidiary-note-regression.json 4174`는 17:57·17:58의 조회 시각과 후보 공개 범위를 대조한다.
 
 ## 남은 확인
 

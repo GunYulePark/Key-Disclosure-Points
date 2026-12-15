@@ -18,12 +18,13 @@ import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import "./dividend-search.css";
 
 type SourcePosition = {xpath?:string;page?:number;question?:number;section?:string;sheet?:string;range?:string};
+type SourceLink = SourcePosition & {field:string;url:string;label?:string;navigationXPath?:string};
 type PassageSource = {
   receipt?: string; documentId?: string; publishedOn: string; url: string; text: string;
   authority?: "DART" | "KIND" | "KRX" | "FSC" | "MOTIR" | "MOJ" | "HIRA" | "KHA" | "KPA" | "NHIS"; publishedAt?: string; normalizedParagraphSha256?: string;
   sha256?:string; passageSha256?:string;
   locations: SourcePosition[];
-  verifiedRows: Record<string, {xpath: string; anchor: string}> | (SourcePosition & {field:string;url:string;label?:string})[];
+  verifiedRows: Record<string, {xpath: string; anchor: string}> | SourceLink[];
 };
 type Passage = PassageSource & {
   id: string; rank: number; company: string; filingRole?: string; report?: string; title: string;
@@ -66,7 +67,7 @@ const fieldLabel: Record<string, string> = {
   cp_application: "CP 평가 신청",
   cp_grade: "CP 평가등급",
 };
-const policyMissingLabel: Record<string,string> = {
+const eventMissingLabel: Record<string,string> = {
   company_scope:"지정 제출회사의 정책자금 원문",
   company_plan:"요청한 보고기간의 회사 투자계획",
   agency_notice:"조회 기준일까지 금융위 홈페이지 게시",
@@ -88,6 +89,18 @@ const policyMissingLabel: Record<string,string> = {
   asset_amendment:"조회일까지 해당 보고기간의 정정 재무상태표",
   asset_meeting_approval:"결산 재무제표의 정기주총 승인",
   asset_scope_too_wide:"회사 수나 보고기간을 줄여 한 번에 대조할 원문 범위를 지정해 주세요.",
+  initial_note_amounts:"최초본 주석 11의 금액과 지분율(제목만 기재)",
+  amended_note:"지정 접수·조회 시점의 정정 주석 11",
+  initial_note:"지정 접수·조회 시점의 최초 주석 11",
+  subsidiary_note_row:"정정 주석 11에서 요청한 투자 대상 회사의 행",
+  director_resolution:"조회 기준일까지 공개된 정기주총 의결 결과",
+  director_notice:"조회 기준일까지 공개된 별도 독립이사 선임 신고",
+  constructionBalance:"지정 판본의 유형자산 주석 건설중인자산 행",
+  completionForecast:"지정 판본의 ADC 공장 완공 예상 문구",
+  noncontrollingInterest:"지정 판본의 연결 비지배지분 행",
+  consolidatedEquity:"지정 판본의 연결 자본총계 행",
+  separateEquity:"지정 판본의 별도 자본총계 행",
+  separate_noncontrolling_interest:"별도 재무상태표에 비지배지분으로 표시한 금액",
   court_company:"지정 회사의 기관 안내",
   court_notice:"조회 기준일까지 지정한 기관의 안내",
   court_merits:"항소심 본안 판결과 실제 종료일",
@@ -277,12 +290,14 @@ function safePassage(passage: PassageSource, kind: TraceKind, asOf: string) {
 }
 
 function rowLinks(passage: PassageSource) {
-  const sources = Array.isArray(passage.verifiedRows)
+  const sources: SourceLink[] = Array.isArray(passage.verifiedRows)
     ? passage.verifiedRows
     : Object.entries(passage.verifiedRows).map(([field, row]) => ({field, url: dividendRowUrl(passage.url, row.anchor), label: undefined}));
   const location = passage.locations[0]?.sheet ? "XLSX 원본" : passage.locations[0]?.page ? "PDF 원문" :
     passage.locations[0]?.section && passage.authority === "KIND" ? "원문 절" : "원문 행";
-  return new Map(sources.map(({field, url, label}) => [url, {label: `${label ?? fieldLabel[field] ?? "근거"} ${location}`, url}]));
+  return new Map(sources.map(({field, url, label, navigationXPath}) => [url, {
+    label: navigationXPath && label ? label : `${label ?? fieldLabel[field] ?? "근거"} ${location}`, url,
+  }]));
 }
 
 function safeRegistry(result: SearchTrace, kind: TraceKind) {
@@ -313,8 +328,10 @@ export default function DisclosureSearchTrace({question, asOf, asOfMinute, issue
       if (!response.ok) throw new Error("disclosure_search_unavailable");
       const result: SearchTrace = await response.json();
       if (result.asOfMinute !== asOfMinute || !Array.isArray(result.passages) || result.passages.length > 20 ||
-          asOfMinute && result.passages.some(passage => passage.authority !== "KIND" || !passage.publishedAt ||
-            passage.publishedOn === result.asOf && passage.publishedAt > asOfMinute) ||
+          asOfMinute && result.passages.some(passage => {
+            const shown = passage.requestedSource ?? passage;
+            return shown.authority !== "KIND" || !shown.publishedAt || shown.publishedOn === result.asOf && shown.publishedAt > asOfMinute;
+          }) ||
           !result.passages.every(passage => safePassage(passage,kind,result.asOf) && (!passage.requestedSource ||
             (kind === "event" && passage.requestedSource.authority === "KIND" &&
              passage.requestedSource.publishedOn === passage.publishedOn && safePassage(passage.requestedSource,kind,result.asOf)))) || !safeRegistry(result,kind)) {
@@ -336,8 +353,9 @@ export default function DisclosureSearchTrace({question, asOf, asOfMinute, issue
     return field === "stock_deemed_ratio" ? [`${receipt} ${fieldLabel[field]}`] : [];
   }) : [];
   const originalMissing = kind === "event" && trace?.unavailable?.includes("requested_original_missing");
-  const missingPolicy = kind === "event" ? trace?.unavailable?.flatMap(claim =>
-    Object.hasOwn(policyMissingLabel,claim) ? [policyMissingLabel[claim]] : []) ?? [] : [];
+  const missingEvent = kind === "event" ? trace?.unavailable?.flatMap(claim =>
+    Object.hasOwn(eventMissingLabel,claim) ? [eventMissingLabel[claim]] : []) ?? [] : [];
+  const describedMissing = missing.length + missingEvent.length + missingTreasury.length + Number(Boolean(originalMissing));
   return <details className="chat-library-more dividend-search-trace">
     <summary>검색 후보와 원문 위치</summary>
     <button type="button" className="secondary" disabled={status === "running"} onClick={() => setAttempt(value => value + 1)}>
@@ -351,8 +369,8 @@ export default function DisclosureSearchTrace({question, asOf, asOfMinute, issue
       {trace.refresh === "previous" && <p>마지막으로 검증한 인덱스를 검색했습니다.</p>}
       {trace.state === "stale_snapshot" && <p>정정 수집본이 갱신됐습니다. 같은 질문을 다시 제출해 근거를 확인하세요.</p>}
       {trace.state === "out_of_scope" && <p>세 회사의 {kindLabel[kind]} 질문에서 원문 후보를 표시합니다.</p>}
-      {trace.state === "no_evidence" && !missingPolicy.length && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
-      {trace.state === "no_verified_fact" && !missing.length && !originalMissing && <p>{kind === "revision"
+      {trace.state === "no_evidence" && !describedMissing && <p>해당 보고기간과 조회 기준일의 원문 후보를 확인할 수 없습니다.</p>}
+      {trace.state === "no_verified_fact" && !describedMissing && <p>{kind === "revision"
         ? "검색 인덱스에서 질문에 답할 정정 원문 행은 미확인입니다."
         : "관련 공시에서 질문에 답할 원문 행을 확인할 수 없습니다."}</p>}
       {trace.state === "choose_revision" && <>
@@ -365,11 +383,11 @@ export default function DisclosureSearchTrace({question, asOf, asOfMinute, issue
         : "질문에 보고기간 또는 접수번호를 넣어 주세요."}</p>}
       {kind === "event" && trace.state === "ambiguous_period" && <ul>{trace.choices?.map(row =>
         <li key={row.receipt}>{row.company} · {row.publishedOn} 공개 · {row.receipt}</li>)}</ul>}
-      {kind !== "dividend" && trace.state === "evidence" && (trace.unavailable?.length ?? 0) > missing.length + missingPolicy.length &&
+      {kind !== "dividend" && trace.state === "evidence" && (trace.unavailable?.length ?? 0) > describedMissing &&
         <p>요청한 항목 중 일부는 해당 판본의 원문 근거가 미확인입니다.</p>}
       {missingTreasury.length > 0 && <p>처분간주 근거 미확인 · {missingTreasury.join(", ")}</p>}
       {missing.length > 0 && <p>검색 근거 미확인 · {missing.join(", ")}</p>}
-      {missingPolicy.length > 0 && <p>검색 근거 미확인 · {missingPolicy.join(", ")}</p>}
+      {missingEvent.length > 0 && <p>검색 근거 미확인 · {missingEvent.join(", ")}</p>}
       {originalMissing && <p>지정한 접수에서 요청한 항목의 원문 위치는 미확인입니다.</p>}
       {trace.registry && trace.registry.length > 0 && <div aria-label="예탁결제원 종목 대조">
         <p>예탁결제원 종목 대조</p>
@@ -386,6 +404,7 @@ export default function DisclosureSearchTrace({question, asOf, asOfMinute, issue
               const links = rowLinks(shown);
               const authority = shown.authority ?? "DART";
               const location = shown.locations[0];
+              const navigation = Array.isArray(shown.verifiedRows) ? shown.verifiedRows.find(row => row.xpath === location?.xpath)?.navigationXPath : undefined;
               const attachment = shown.documentId === coverageGazette.attachment.documentId ? coverageGazette.attachment :
                 kyongboCoverageAttachments.find(item => item.documentId === shown.documentId);
               const agency = authority === "NHIS" ? "보건복지부 고시 제2025-150호" : authority === "KRX" ? "한국거래소 개정 통보" :
@@ -403,7 +422,7 @@ export default function DisclosureSearchTrace({question, asOf, asOfMinute, issue
               <td><EvidenceToggle label="원문 근거 보기" preview={{
                 title: passage.title, location: attachment ? `${location.sheet}!${location.range}` :
                   location?.page ? `PDF ${location.page}쪽 · ${location.section ?? `문답 ${location.question}`}` :
-                  location?.xpath ?? `원문 행 ${shown.locations.length}개`,
+                  navigation ? `검증 행 ${location.xpath} · 링크 시작 ${navigation}` : location?.xpath ?? `원문 행 ${shown.locations.length}개`,
                 note: {label: "원문 발췌", text: shown.text}, verifiedDartRow: authority === "DART" && links.size > 0,
                 verifiedKindRow: authority === "KIND" && links.size > 0 && !location?.section,
                 links: [...links.values(), authority === "NHIS" ? {label:"국가법령정보센터 고시",url:coverageGazette.article.gazetteUrl} :

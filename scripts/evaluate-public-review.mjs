@@ -30,6 +30,7 @@ const fundingNoticeRows = new Map(['fsc','motir','korea'].flatMap(edition => {
   return Object.values(proofs).map(row => [row.url,{documentId,publishedOn}]);
 }));
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+const publicationMinute = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const digest = /^[a-f0-9]{64}$/;
 
 async function readLocal(path) {
@@ -69,6 +70,7 @@ function validateSuite({schemaVersion, cases}) {
     if (typeof id !== 'string' || !id || typeof question !== 'string' || !question.trim() || asOf && !isoDate.test(asOf) ||
         !search && !answer) throw new Error(`Invalid evaluation case ${id}.`);
     if (search && (!kinds.includes(search.kind) || !Array.isArray(search.required) ||
+        search.asOfMinute !== undefined && (typeof search.asOfMinute !== 'string' || !publicationMinute.test(search.asOfMinute)) ||
         search.required.some(group => !Array.isArray(group) || !group.length || !group.every(validTarget)))) {
       throw new Error(`Invalid search targets in ${id}.`);
     }
@@ -196,6 +198,9 @@ async function searchCase(origin, {question, asOf, search}) {
   const failures = [];
   if (expectedState && result.state !== expectedState) failures.push('search_state');
   if (asOf && result.asOf !== asOf) failures.push('search_cutoff');
+  if (search.asOfMinute !== undefined && result.asOfMinute !== search.asOfMinute) failures.push('search_publication_minute');
+  if (result.asOfMinute && displayed.some(row => row.authority !== 'KIND' || !publicationMinute.test(row.publishedAt) ||
+      row.publishedOn === result.asOf && row.publishedAt > result.asOfMinute)) failures.push('search_intraday_publication_scope');
   if (result.refresh !== 'current') failures.push('previous_search_snapshot');
   if (violations.length) failures.push('search_publication_or_receipt_scope');
   if (selectedRanks.includes(null)) failures.push('required_row_not_selected');
@@ -204,7 +209,7 @@ async function searchCase(origin, {question, asOf, search}) {
   if (search.choices && [...search.choices].sort().join(',') !== (result.choices ?? []).map(row => row.receipt).sort().join(',')) {
     failures.push('search_choices');
   }
-  return {kind: search.kind, state: result.state, asOf: result.asOf, fingerprint: result.fingerprint,
+  return {kind: search.kind, state: result.state, asOf: result.asOf, ...(result.asOfMinute && {asOfMinute:result.asOfMinute}), fingerprint: result.fingerprint,
     ranks, selectedRanks, contextCount: selected.length, elapsedMs: result.elapsedMs, ...(busyRetries ? {busyRetries} : {}),
     candidates: displayed.map(({id, rank, receipt, documentId, publishedOn, selected}) => ({id, rank, receipt, documentId, publishedOn, selected})),
     violations: [...new Set(violations)], failures};

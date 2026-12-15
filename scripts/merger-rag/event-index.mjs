@@ -274,7 +274,7 @@ function passageForReceipt(chunk, receipts, kindProof) {
     const {receipt, publishedAt, source} = kindProof;
     const location = new URL(source.url);
     location.hash = '';
-    return {...passage, requestedSource:{receipt,authority:'KIND',publishedOn:chunk.publishedOn,publishedAt,
+    return {...passage, requestedSource:{receipt,authority:'KIND',publishedOn:chunk.publishedOn,publishedAt,sha256:source.sha256,
       url:location.href,text:source.excerpt,locations:[{xpath:source.xpath}],
       verifiedRows:[{field:chunk.field,label:source.navigationXPath ? source.label : chunk.report,xpath:source.xpath,url:source.url,
         ...(source.navigationXPath && {navigationXPath:source.navigationXPath})}]}};
@@ -555,7 +555,8 @@ export async function loadEventSearch(filename = eventIndexFile) {
   return {close, fingerprint, async search(payload, {diagnostics = false} = {}) {
     const query = queryScope(payload,corpus.checkedThrough);
     const {asOf, scope, companies, lookup, text} = query;
-    const summary = {asOf,...(query.governanceMinute && {asOfMinute:query.governanceMinute}),checkedThrough:corpus.checkedThrough, fingerprint, scope, contextLimit:0, passages:[]};
+    const minute = query.governanceMinute ?? lookup?.kindMinute;
+    const summary = {asOf,...(minute && {asOfMinute:minute}),checkedThrough:corpus.checkedThrough, fingerprint, scope, contextLimit:0, passages:[]};
     if (query.cpReview) return searchCpFilings(query,summary,corpus,forQuery,diagnostics);
     if (query.governanceMinute) return searchGovernanceFiling(query,summary,corpus,forQuery,diagnostics);
     if (query.englishAgm) return searchKindEnglishAgm(query,summary,corpus,forQuery,diagnostics);
