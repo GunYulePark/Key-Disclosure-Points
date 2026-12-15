@@ -71,8 +71,7 @@ export default function TreasuryInterviewDemo() {
 
       <section aria-labelledby="treasury-demo-correction">
         <h3 id="treasury-demo-correction">10월 22일 정정본과 미확인 항목</h3>
-        <p className="treasury-demo-receipt">DART <code>{correction.receipt}</code> · KIND 대응본 {correction.kindTime} 공개</p>
-        <p>정정본 본문에 보유현황을 추가했습니다. {firstCorrection.kindTime} KIND 대응본의 정정표에도 ‘첨부’가 기재됐고, DART 누적 메뉴에서 10월 22일 별도 게시본을 확인했습니다.</p>
+        <p>I.4에 보유현황을 추가했습니다. {firstCorrection.kindTime} 대응본의 정정표에 ‘첨부’가 기재됐고, DART 누적 메뉴에서 10월 22일 게시본을 확인했습니다.</p>
         <p className="treasury-demo-unknown"><strong>미확인</strong> 최초로 파일이 실제 첨부된 접수번호와 그 시각</p>
         <div className="treasury-demo-links" aria-label="KIND 공개 시각별 DART 판본 검토">
           {editions.map(edition => <a key={edition.receipt} href={revisionReviewHref({company:"ckd",asOf:ckdTreasuryCorrectionDate,receipt:edition.receipt})}>
@@ -84,7 +83,7 @@ export default function TreasuryInterviewDemo() {
           <OriginalLink href={correction.body.url}>권리행사 가능기간</OriginalLink>
           <OriginalLink href={firstCorrection.correction.url}>{firstCorrection.kindTime + " 대응본 정정표"}</OriginalLink>
           <OriginalLink href={correction.menu.url}>DART 첨부선택</OriginalLink>
-          <OriginalLink href={ckdTreasuryKindDocument.url}>KIND 별도 첨부 날인본</OriginalLink>
+          <OriginalLink href={ckdTreasuryKindDocument.url}>KIND 날인본</OriginalLink>
         </div>
       </section>
     </div>
