@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {bioRuleQuery,formRuleQuery,governanceRuleQuery} from "../src/form-rule-query.mjs";
+import {statutoryRuleQuery} from "../src/statutory-rule-query.mjs";
 
 test("distinguishes the date of a lookup from the effective date of a requested FSS edition", () => {
   const query = formRuleQuery("2026-12-15 기준 기업공시서식 작성기준의 2026-11-13 시행본 제12-2-1조");
@@ -39,4 +40,12 @@ test("governance questions keep the requested principle, cutoff and market", () 
   assert.deepEqual(governanceRuleQuery("기업지배구조보고서 가이드라인 자기주식과 배당기준일").codes,["1-4","1-5"]);
   assert.equal(governanceRuleQuery("코스닥 기업지배구조보고서 가이드라인 전자투표").otherMarket,true);
   assert.equal(governanceRuleQuery("종근당 기업지배구조보고서에서 실제 배당 표시가 O였나"),undefined);
+});
+
+test("the statutory search resolves asset and meeting topics inside an explicitly named law", () => {
+  const query = statutoryRuleQuery("2026-12-16 기준 상법 시행령 자산 2조 감사위원회 설치와 독립이사 기준");
+  assert.deepEqual(query.requested.map(row=>[row.article,row.paragraph]),[["34",2],["37",1]]);
+  assert.deepEqual(statutoryRuleQuery("상법 시행령 전자주총 사전신청과 본인확인").requested.map(row=>row.article),["42의7","42의8"]);
+  assert.deepEqual(statutoryRuleQuery("상법 시행령 제33조 독립이사와 감사위원회 설치").requested.map(row=>row.article),["33"]);
+  assert.equal(statutoryRuleQuery("상법 자기거래 실제 거래와 공시 초안"),undefined);
 });

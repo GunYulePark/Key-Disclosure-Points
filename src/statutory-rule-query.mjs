@@ -10,6 +10,29 @@ const families = [
 const article = /제\s*(\d+(?:[-–]\d+)*)\s*조(?:\s*의\s*(\d+))?/gu;
 const explicitNotice = /제?\s*(2026)\s*[-–]\s*(48|50)\s*호/u;
 const amendmentNumber = /제\s*(\d{5})\s*호/u;
+const subjectArticles = {
+  "capital-act":[
+    [/이사회.{0,10}(?:성별|성\s*구성)|단일\s*성별/u,"165의20"],
+    [/사업\s*보고서.{0,12}정정\s*명령/u,"164",2],
+  ],
+  "commercial-decree":[
+    [/독립\s*이사.{0,16}(?:자산|2\s*조|대규모)|2\s*조.{0,16}독립\s*이사/u,"34",2],
+    [/(?:주요\s*주주|이해\s*관계자).{0,12}거래/u,"35"],
+    [/상근\s*감사/u,"36",1],
+    [/감사\s*위원회.{0,16}(?:자산|2\s*조|설치)|2\s*조.{0,16}감사\s*위원회/u,"37",1],
+    [/전자\s*(?:주총|주주총회).{0,14}(?:2\s*조|개최\s*의무)/u,"42의2"],
+    [/전자\s*(?:주총|주주총회).{0,14}(?:개최\s*요건|위탁\s*요건)/u,"42의3"],
+    [/전자\s*(?:주총|주주총회).{0,14}(?:소집\s*통지|소집\s*공고)/u,"42의5"],
+    [/전자\s*(?:주총|주주총회).{0,14}관리\s*기관/u,"42의6"],
+    [/전자\s*(?:주총|주주총회).{0,14}(?:사전\s*신청|질의|발언|의사록)/u,"42의7"],
+    [/전자\s*(?:주총|주주총회).{0,14}(?:본인\s*확인|인증\s*방법)/u,"42의8"],
+    [/전자\s*(?:주총|주주총회).{0,14}(?:기록|서류).{0,6}보존/u,"42의9"],
+  ],
+  "commercial-act":[
+    [/이사.{0,4}자기\s*거래|이사\s*등과\s*회사\s*간의\s*거래/u,"398"],
+    [/(?:주요\s*주주|이해\s*관계자).{0,12}거래/u,"542의9"],
+  ],
+};
 
 export function statutoryRuleQuery(question) {
   const text = question.normalize("NFKC").trim();
@@ -28,6 +51,11 @@ export function statutoryRuleQuery(question) {
     return {article:match[1].replaceAll("–","-") + (match[2] ? "의"+match[2] : ""),
       paragraph:paragraph ? Number(paragraph) : undefined,item,subitem};
   });
+  if (!requested.length && !/\d{4}\s*년\s*\d{1,2}\s*월.{0,10}(?:예정|매도|매수)|실제\s*(?:준수|이행|적용)\s*여부/u.test(cutoff.text)) {
+    for (const [pattern,article,paragraph] of subjectArticles[family] ?? []) {
+      if (pattern.test(cutoff.text)) requested.push({article,paragraph,item:undefined,subitem:undefined});
+    }
+  }
   const number = family === "fsc-notice" ? explicitNotice.exec(cutoff.text)?.slice(1).join("-") :
     family === "commercial-addendum" ? amendmentNumber.exec(cutoff.text)?.[1] : undefined;
   return {family,cutoff,requested,number,multipleFamilies:mentioned.length > 1,

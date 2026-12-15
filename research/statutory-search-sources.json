@@ -164,7 +164,9 @@
       "currentUrl": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%9E%90%EB%B3%B8%EC%8B%9C%EC%9E%A5%EA%B3%BC%EA%B8%88%EC%9C%B5%ED%88%AC%EC%9E%90%EC%97%85%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0",
       "articles": [
         "147",
+        "164",
         "165의4",
+        "165의20",
         "173",
         "173의3"
       ],
@@ -177,7 +179,9 @@
           "effectiveOn": "2026-12-09",
           "articleDigests": {
             "147": "0b483ef785f9b24b086a709dd8f7a737cc63781cd5e4ae1026a3fe8ff135d1aa",
+            "164": "1ba07088125dd7377ffdb8f1a4f4c41a96020c93f7f6315ed22765cf9604c183",
             "165의4": "de31f8b5c413d017a74294204f0406fe824d6e158e794bccd2dddb9e27b38197",
+            "165의20": "7bbb1d5bfa413fc1770811177f3373307cdebe957ebfb2cec14a11c4ccfc9699",
             "173": "9cbad768b8e47cf383ca7009292682db793e671b0b30d35ce3bb5e29aeda23ae",
             "173의3": "f6114b6436edfed558f848fcdd2d33714ffc13f86b0ea901122772b8d3573002"
           }
@@ -192,8 +196,18 @@
       "currentUrl": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%83%81%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9",
       "articles": [
         "33",
+        "34",
+        "35",
+        "36",
+        "37",
         "42의2",
-        "42의5"
+        "42의3",
+        "42의4",
+        "42의5",
+        "42의6",
+        "42의7",
+        "42의8",
+        "42의9"
       ],
       "editions": [
         {
@@ -204,8 +218,18 @@
           "effectiveOn": "2026-07-23",
           "articleDigests": {
             "33": "951762cd240f270bcd764de16931f330c891a1570492acf568f9a37009d00cc9",
+            "34": "de9053a8bc4a8f53f8b3411fc2fda043dc2a64418b73345467d8d5aa74cff282",
+            "35": "f4105277fe8853672e5c9afc4725fcc4a2acd50e37097cd4731c1bd46d2fbbb8",
+            "36": "d911ab86f7e2505ec408283b9c09949df4997f762225ff3d7554dfe8d6c5fc09",
+            "37": "ff65e668e91e731593670172ae8d4c82641aea77289f54471a34cbdeaa9b932e",
             "42의2": null,
-            "42의5": null
+            "42의3": null,
+            "42의4": null,
+            "42의5": null,
+            "42의6": null,
+            "42의7": null,
+            "42의8": null,
+            "42의9": null
           }
         },
         {
@@ -216,8 +240,18 @@
           "effectiveOn": "2027-01-01",
           "articleDigests": {
             "33": "951762cd240f270bcd764de16931f330c891a1570492acf568f9a37009d00cc9",
+            "34": "de9053a8bc4a8f53f8b3411fc2fda043dc2a64418b73345467d8d5aa74cff282",
+            "35": "f4105277fe8853672e5c9afc4725fcc4a2acd50e37097cd4731c1bd46d2fbbb8",
+            "36": "d911ab86f7e2505ec408283b9c09949df4997f762225ff3d7554dfe8d6c5fc09",
+            "37": "ff65e668e91e731593670172ae8d4c82641aea77289f54471a34cbdeaa9b932e",
             "42의2": "d4260f9f9d74d13ff48abf8ad9dbb4cc77516eae0b0fb146f5e8c8afa9032e64",
-            "42의5": "05dddfbceecb56fe288aefcacf1e80b6a1c52a1e0b7c22df897c4371b33ff5fe"
+            "42의3": "c382b9857e6cc0957797fb1a842c12be3238c27e9094a0a98bd9638ebda04f66",
+            "42의4": "200f322f6bd14184eaed6536d37d9d429136a0c4668ffa9cd98a316877fb2dd5",
+            "42의5": "05dddfbceecb56fe288aefcacf1e80b6a1c52a1e0b7c22df897c4371b33ff5fe",
+            "42의6": "0cf0f7741aa85f71261309fff728c14a1f9ff8790e3a91909aa2f73969497499",
+            "42의7": "6d336332ce308cccdf825f94e1ae590eaac3f48c052b4b57936986a5a5deece7",
+            "42의8": "fb1e0a4240adc2fa5a1fc0b82cc15fddff7dd8dcf1cbaf9309076864c1a646bd",
+            "42의9": "13a2362faa2807a77db565505ca89e96a02fd6d751dd0c380b3328f341304e67"
           }
         }
       ]
@@ -236,11 +270,15 @@
         "343",
         "382",
         "382의3",
+        "398",
         "542의4",
         "542의7",
         "542의8",
+        "542의9",
+        "542의10",
         "542의11",
         "542의12",
+        "542의13",
         "542의14",
         "542의15",
         "542의16"
@@ -260,11 +298,15 @@
             "343": "e10a50942dac9f742f14707919b8c77bd1c8c7f6f7f076072c85e8d6705cc4df",
             "382": "3735542f82a11d64dee157f6392ba5ba170d967085e6b8151f205a52b9d7a938",
             "382의3": "b05a681946c43a37d652e4a21cf35fa3276432d293270b61c7b76c3cccc20212",
+            "398": "19d8a80bfc321aafafaa9a82f3df13f68742b43874204ff250fee5fb485b0868",
             "542의4": "4e4efe27fe7a65a80cd87cc0a7ccc99d1897d7fb95eafd199036537c87dd0d6d",
             "542의7": "3418785cedd171e098af4bec63baf013db7f18acc28b4c2f1051c6802a5fba35",
             "542의8": "f06e5c657319e4cd2a64505785944600d9534d3db2c40b683747c25d9e17f471",
+            "542의9": "d89483355010adcc31820465c42646bcc78dbc1e37f3002838ef48ab49fd30a2",
+            "542의10": "146c83caa651638d3582ef6efeceb672f15a57bc9fd62ce47e606ac5d9607cb6",
             "542의11": "2e795dbf9bea1f0bbf459abdd71084e165d4e9f0172e9164c9ce96af0e0acf20",
             "542의12": "fdabf4ae431823a8093de9aa25f234434d20c40751a2e4b81fdb287626b2a4a2",
+            "542의13": "e75da76df6d52ff06eb448808be698eca149588bc2c0ecafdc03d2170eb3e160",
             "542의14": null,
             "542의15": null,
             "542의16": null
@@ -284,11 +326,15 @@
             "343": "b9d4b5431b24fe65bd2687951787beefd12b9282477b84eb9e3b73c1d98fde3b",
             "382": "3735542f82a11d64dee157f6392ba5ba170d967085e6b8151f205a52b9d7a938",
             "382의3": "b05a681946c43a37d652e4a21cf35fa3276432d293270b61c7b76c3cccc20212",
+            "398": "19d8a80bfc321aafafaa9a82f3df13f68742b43874204ff250fee5fb485b0868",
             "542의4": "4e4efe27fe7a65a80cd87cc0a7ccc99d1897d7fb95eafd199036537c87dd0d6d",
             "542의7": "3418785cedd171e098af4bec63baf013db7f18acc28b4c2f1051c6802a5fba35",
             "542의8": "f06e5c657319e4cd2a64505785944600d9534d3db2c40b683747c25d9e17f471",
+            "542의9": "d89483355010adcc31820465c42646bcc78dbc1e37f3002838ef48ab49fd30a2",
+            "542의10": "146c83caa651638d3582ef6efeceb672f15a57bc9fd62ce47e606ac5d9607cb6",
             "542의11": "2e795dbf9bea1f0bbf459abdd71084e165d4e9f0172e9164c9ce96af0e0acf20",
             "542의12": "fdabf4ae431823a8093de9aa25f234434d20c40751a2e4b81fdb287626b2a4a2",
+            "542의13": "e75da76df6d52ff06eb448808be698eca149588bc2c0ecafdc03d2170eb3e160",
             "542의14": "7268ffa1119d88db0a38be329a514b69c5ce81dfa3bcacdb6a24ea9e043f8d14",
             "542의15": null,
             "542의16": null
@@ -309,11 +355,15 @@
             "343": "b9d4b5431b24fe65bd2687951787beefd12b9282477b84eb9e3b73c1d98fde3b",
             "382": "3735542f82a11d64dee157f6392ba5ba170d967085e6b8151f205a52b9d7a938",
             "382의3": "b05a681946c43a37d652e4a21cf35fa3276432d293270b61c7b76c3cccc20212",
+            "398": "19d8a80bfc321aafafaa9a82f3df13f68742b43874204ff250fee5fb485b0868",
             "542의4": "9654dd6bbefe534235b32ec5d1badcad9815e1d2022e7a1f7933efb1a96c2e92",
             "542의7": "3418785cedd171e098af4bec63baf013db7f18acc28b4c2f1051c6802a5fba35",
             "542의8": "32b21567e55e7a3ee82edf16186d5dc243855c65d4952a5d3094288946ac36ac",
+            "542의9": "d89483355010adcc31820465c42646bcc78dbc1e37f3002838ef48ab49fd30a2",
+            "542의10": "146c83caa651638d3582ef6efeceb672f15a57bc9fd62ce47e606ac5d9607cb6",
             "542의11": "f4e6d26a822583315e92295a95c743959e1038a5309a509e92a71777cd6ba7f4",
             "542의12": "5d6cb708012b162d4574f68c38d1ff202be9d8c5f684ecbd6c174cb812928b85",
+            "542의13": "e75da76df6d52ff06eb448808be698eca149588bc2c0ecafdc03d2170eb3e160",
             "542의14": "7268ffa1119d88db0a38be329a514b69c5ce81dfa3bcacdb6a24ea9e043f8d14",
             "542의15": null,
             "542의16": null
@@ -334,11 +384,15 @@
             "343": "b9d4b5431b24fe65bd2687951787beefd12b9282477b84eb9e3b73c1d98fde3b",
             "382": "3735542f82a11d64dee157f6392ba5ba170d967085e6b8151f205a52b9d7a938",
             "382의3": "b05a681946c43a37d652e4a21cf35fa3276432d293270b61c7b76c3cccc20212",
+            "398": "19d8a80bfc321aafafaa9a82f3df13f68742b43874204ff250fee5fb485b0868",
             "542의4": "9654dd6bbefe534235b32ec5d1badcad9815e1d2022e7a1f7933efb1a96c2e92",
             "542의7": "6a6b8dbaf12a86ac6d176dcc21ffab4244745ce1a6a2920f9807e9f4eb98df39",
             "542의8": "32b21567e55e7a3ee82edf16186d5dc243855c65d4952a5d3094288946ac36ac",
+            "542의9": "d89483355010adcc31820465c42646bcc78dbc1e37f3002838ef48ab49fd30a2",
+            "542의10": "146c83caa651638d3582ef6efeceb672f15a57bc9fd62ce47e606ac5d9607cb6",
             "542의11": "f4e6d26a822583315e92295a95c743959e1038a5309a509e92a71777cd6ba7f4",
             "542의12": "31dcfa84c4410af0b7358a1668464f3574255e48d0fe281cc186929068dbc8c2",
+            "542의13": "e75da76df6d52ff06eb448808be698eca149588bc2c0ecafdc03d2170eb3e160",
             "542의14": "7268ffa1119d88db0a38be329a514b69c5ce81dfa3bcacdb6a24ea9e043f8d14",
             "542의15": null,
             "542의16": null
@@ -358,11 +412,15 @@
             "343": "b9d4b5431b24fe65bd2687951787beefd12b9282477b84eb9e3b73c1d98fde3b",
             "382": "3735542f82a11d64dee157f6392ba5ba170d967085e6b8151f205a52b9d7a938",
             "382의3": "b05a681946c43a37d652e4a21cf35fa3276432d293270b61c7b76c3cccc20212",
+            "398": "19d8a80bfc321aafafaa9a82f3df13f68742b43874204ff250fee5fb485b0868",
             "542의4": "9654dd6bbefe534235b32ec5d1badcad9815e1d2022e7a1f7933efb1a96c2e92",
             "542의7": "6a6b8dbaf12a86ac6d176dcc21ffab4244745ce1a6a2920f9807e9f4eb98df39",
             "542의8": "32b21567e55e7a3ee82edf16186d5dc243855c65d4952a5d3094288946ac36ac",
+            "542의9": "d89483355010adcc31820465c42646bcc78dbc1e37f3002838ef48ab49fd30a2",
+            "542의10": "146c83caa651638d3582ef6efeceb672f15a57bc9fd62ce47e606ac5d9607cb6",
             "542의11": "f4e6d26a822583315e92295a95c743959e1038a5309a509e92a71777cd6ba7f4",
             "542의12": "31dcfa84c4410af0b7358a1668464f3574255e48d0fe281cc186929068dbc8c2",
+            "542의13": "e75da76df6d52ff06eb448808be698eca149588bc2c0ecafdc03d2170eb3e160",
             "542의14": "731992971fd36250f918b448ee594f73ea54495b7bccc1d3a2b66dc440772ee5",
             "542의15": "50e23174b340a7093f66a9b0a45b440d14b6e7b973b9b03ba8a1902c948f105a",
             "542의16": "cb47a4e27ed63f6047c408d806dce6726a61885b8ef0e93cab874a18f4efbda4"
