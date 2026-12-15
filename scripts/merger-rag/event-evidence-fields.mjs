@@ -1,6 +1,6 @@
 import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksForBoardGenderTotal, asksForFundDifference,
   asksForFundRealization, asksForPostBondUse, asksForTrustFractionalShares, asksForTrustLimit, asksOnlyForAnnualNoticePeriod,
-  asksForPreliminaryTax, debtFundDifference, eventAnswerRows, individualDirectorSelection, missingDirectorStages} from '../../src/public-event-query.mjs';
+  asksForPreliminaryTax, debtFundDifference, eventAnswerRows, individualDirectorSelection, missingDirectorStages, missingSubsidiaryNote} from '../../src/public-event-query.mjs';
 
 const fields = {
   facility_investment: {
@@ -69,6 +69,10 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
+  if (topic === 'separate_investment_note') {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    return {ids,count:ids.length,unavailable:missingSubsidiaryNote(filings,lookup)};
+  }
   if (topic === 'debt_offering') {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     const unavailable = [

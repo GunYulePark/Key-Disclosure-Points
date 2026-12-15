@@ -3,6 +3,190 @@
   "checkedThrough": "2026-12-12",
   "filings": [
     {
+      "receipt": "20261116001990",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "separate_investment_note",
+      "edition": "original",
+      "title": "2026년 3분기보고서 · 최초 별도 주석 11",
+      "periodEnd": "2026-09-30",
+      "publishedOn": "2026-11-16",
+      "rows": [
+        {
+          "key": "initialNoteHeading",
+          "label": "별도 재무제표 주석 11 제목",
+          "value": "11. 종속기업 및 관계기업투자",
+          "source": {
+            "label": "DART 종근당 · 별도 재무제표 주석 11 제목",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=75&offset=3269506&length=689&dtd=dart4.xsd#:~:text=11.%20%EC%A2%85%EC%86%8D%EA%B8%B0%EC%97%85%20%EB%B0%8F%20%EA%B4%80%EA%B3%84%EA%B8%B0%EC%97%85%ED%88%AC%EC%9E%90",
+            "excerpt": "11. 종속기업 및 관계기업투자",
+            "sha256": "f6f5b0d422d52addb007ae0a660dd3e9516933672dfd25eb6bd7aab036486194",
+            "xpath": "/html/body/p[2]"
+          }
+        }
+      ]
+    },
+    {
+      "receipt": "20261116002243",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "separate_investment_note",
+      "edition": "amended",
+      "title": "2026년 3분기보고서 · 기재정정 별도 주석 11",
+      "periodEnd": "2026-09-30",
+      "subsidiaryNoteOriginal": "20261116001990",
+      "publishedOn": "2026-11-16",
+      "rows": [
+        {
+          "key": "subsidiaryCorrection",
+          "label": "정정신고 · 주석 11 내용누락",
+          "value": "5. 재무제표 주석 - 11. 종속기업투자 · 내용누락 · 내용 미기재 · 내용 기재",
+          "source": {
+            "label": "DART 종근당 · 정정신고 · 주석 11 내용누락",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=1&offset=952&length=22327&dtd=dart4.xsd#:~:text=5.%20%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C%20%EC%A3%BC%EC%84%9D%20%2D%2011.%20%EC%A2%85%EC%86%8D%EA%B8%B0%EC%97%85%ED%88%AC%EC%9E%90,%EB%82%B4%EC%9A%A9%20%EA%B8%B0%EC%9E%AC",
+            "excerpt": "5. 재무제표 주석 - 11. 종속기업투자 · 내용누락 · 내용 미기재 · 내용 기재",
+            "sha256": "82b8eafcc2e857f92dd7c5205c1ee51248bc3f09b1fc22ad5545c00fac0a4e06",
+            "xpath": "/html/body/table[5]/tbody/tr"
+          }
+        },
+        {
+          "key": "subsidiaryPosition:1",
+          "label": "별도 주석 11 · 종속기업 지분과 장부금액",
+          "value": "PT CKD OTTO PHARMACEUTICALS | 인도네시아 | 70.0 | 8,342,208 | 6,837,421 | 70.0 | 8,342,208 | 6,069,777",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 11 · 종속기업 지분과 장부금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=77&offset=3292390&length=19614&dtd=dart4.xsd#:~:text=PT%20CKD%20OTTO%20PHARMACEUTICALS%20%EC%9D%B8%EB%8F%84%EB%84%A4%EC%8B%9C%EC%95%84%2070.0,6%2C837%2C421",
+            "excerpt": "PT CKD OTTO PHARMACEUTICALS | 인도네시아 | 70.0 | 8,342,208 | 6,837,421 | 70.0 | 8,342,208 | 6,069,777",
+            "sha256": "aa0ca3c0c2127239fe6777220a3db7f249a13a5be9b21e2fed081d732e009ef2",
+            "xpath": "/html/body/table[1]/tbody/tr/td/table[1]/tbody/tr[1]"
+          },
+          "investment": {
+            "name": "PT CKD OTTO PHARMACEUTICALS",
+            "location": "인도네시아",
+            "unit": "천원",
+            "current": {
+              "ownership": "70.0",
+              "cost": "8,342,208",
+              "book": "6,837,421"
+            },
+            "prior": {
+              "ownership": "70.0",
+              "cost": "8,342,208",
+              "book": "6,069,777"
+            }
+          }
+        },
+        {
+          "key": "subsidiaryPosition:2",
+          "label": "별도 주석 11 · 종속기업 지분과 장부금액",
+          "value": "CKD-USA Inc | 미국 | 100.0 | 2,664,191 | 95,454 | 100.0 | 1,730,700 | 185,865",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 11 · 종속기업 지분과 장부금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=77&offset=3292390&length=19614&dtd=dart4.xsd#:~:text=CKD%2DUSA%20Inc%20%EB%AF%B8%EA%B5%AD%20100.0,95%2C454",
+            "excerpt": "CKD-USA Inc | 미국 | 100.0 | 2,664,191 | 95,454 | 100.0 | 1,730,700 | 185,865",
+            "sha256": "aa0ca3c0c2127239fe6777220a3db7f249a13a5be9b21e2fed081d732e009ef2",
+            "xpath": "/html/body/table[1]/tbody/tr/td/table[1]/tbody/tr[2]"
+          },
+          "investment": {
+            "name": "CKD-USA Inc",
+            "location": "미국",
+            "unit": "천원",
+            "current": {
+              "ownership": "100.0",
+              "cost": "2,664,191",
+              "book": "95,454"
+            },
+            "prior": {
+              "ownership": "100.0",
+              "cost": "1,730,700",
+              "book": "185,865"
+            }
+          }
+        },
+        {
+          "key": "subsidiaryPosition:3",
+          "label": "별도 주석 11 · 종속기업 지분과 장부금액",
+          "value": "㈜아첼라(*1) | 한국 | 100.0 | 13,657,912 | 5,242,394 | 100.0 | 3,000,000 | 2,891,353",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 11 · 종속기업 지분과 장부금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=77&offset=3292390&length=19614&dtd=dart4.xsd#:~:text=%E3%88%9C%EC%95%84%EC%B2%BC%EB%9D%BC%28%2A1%29%20%ED%95%9C%EA%B5%AD%20100.0,5%2C242%2C394",
+            "excerpt": "㈜아첼라(*1) | 한국 | 100.0 | 13,657,912 | 5,242,394 | 100.0 | 3,000,000 | 2,891,353",
+            "sha256": "aa0ca3c0c2127239fe6777220a3db7f249a13a5be9b21e2fed081d732e009ef2",
+            "xpath": "/html/body/table[1]/tbody/tr/td/table[1]/tbody/tr[3]"
+          },
+          "investment": {
+            "name": "아첼라",
+            "location": "한국",
+            "unit": "천원",
+            "current": {
+              "ownership": "100.0",
+              "cost": "13,657,912",
+              "book": "5,242,394"
+            },
+            "prior": {
+              "ownership": "100.0",
+              "cost": "3,000,000",
+              "book": "2,891,353"
+            }
+          }
+        },
+        {
+          "key": "subsidiaryPosition:4",
+          "label": "별도 주석 11 · 종속기업 지분과 장부금액",
+          "value": "㈜뉴라테온(*2) | 한국 | 100.0 | 10,500,000 | 8,603,663 | - | - | -",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 11 · 종속기업 지분과 장부금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=77&offset=3292390&length=19614&dtd=dart4.xsd#:~:text=%E3%88%9C%EB%89%B4%EB%9D%BC%ED%85%8C%EC%98%A8%28%2A2%29%20%ED%95%9C%EA%B5%AD%20100.0,8%2C603%2C663",
+            "excerpt": "㈜뉴라테온(*2) | 한국 | 100.0 | 10,500,000 | 8,603,663 | - | - | -",
+            "sha256": "aa0ca3c0c2127239fe6777220a3db7f249a13a5be9b21e2fed081d732e009ef2",
+            "xpath": "/html/body/table[1]/tbody/tr/td/table[1]/tbody/tr[4]"
+          },
+          "investment": {
+            "name": "뉴라테온",
+            "location": "한국",
+            "unit": "천원",
+            "current": {
+              "ownership": "100.0",
+              "cost": "10,500,000",
+              "book": "8,603,663"
+            },
+            "prior": {
+              "ownership": "-",
+              "cost": "-",
+              "book": "-"
+            }
+          }
+        },
+        {
+          "key": "subsidiaryPosition:5",
+          "label": "별도 주석 11 · 종속기업 지분과 장부금액",
+          "value": "㈜아르노젠(*2) | 한국 | 100.0 | 4,500,000 | 3,762,653 | - | - | -",
+          "source": {
+            "label": "DART 종근당 · 별도 주석 11 · 종속기업 지분과 장부금액",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=77&offset=3292390&length=19614&dtd=dart4.xsd#:~:text=%E3%88%9C%EC%95%84%EB%A5%B4%EB%85%B8%EC%A0%A0%28%2A2%29%20%ED%95%9C%EA%B5%AD%20100.0,3%2C762%2C653",
+            "excerpt": "㈜아르노젠(*2) | 한국 | 100.0 | 4,500,000 | 3,762,653 | - | - | -",
+            "sha256": "aa0ca3c0c2127239fe6777220a3db7f249a13a5be9b21e2fed081d732e009ef2",
+            "xpath": "/html/body/table[1]/tbody/tr/td/table[1]/tbody/tr[5]"
+          },
+          "investment": {
+            "name": "아르노젠",
+            "location": "한국",
+            "unit": "천원",
+            "current": {
+              "ownership": "100.0",
+              "cost": "4,500,000",
+              "book": "3,762,653"
+            },
+            "prior": {
+              "ownership": "-",
+              "cost": "-",
+              "book": "-"
+            }
+          }
+        }
+      ]
+    },
+    {
       "receipt": "20251114001655",
       "issuer": "ckd",
       "subject": "ckd",

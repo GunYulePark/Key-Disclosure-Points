@@ -12,7 +12,7 @@ from pypdf import PdfReader
 from check_public_citation_targets import canonical, locator_state, source_blocks
 from check_rag_parsing import local_path
 from collector import ROOT, CollectionError, decode, fetch, write_json
-from dart_sections import nodes, viewer_url
+from dart_sections import cover_period_end, nodes, viewer_url
 from disclosure_revision_review import parse_html, row_cells, words
 from dividend_candidates import content_sources
 from public_kind_mirrors import verified_kind_body, verify_mirrored_row
@@ -114,10 +114,7 @@ def verify_agency(cache, agency, refresh):
 
 
 def verify_report_period(header, expected):
-    year_label, = header.xpath("/html/body/table[1]/tbody/tr[1]/td[1]")
-    period_end, = header.xpath("/html/body/table[1]/tbody/tr[2]/td[1]")
-    observed = re.fullmatch(r"(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일", words(period_end))
-    if words(year_label) != "사업연도" or not observed or date(*map(int, observed.groups())).isoformat() != expected:
+    if cover_period_end(header) != expected:
         raise ValueError("facility_funding_report_period_unverified")
 
 

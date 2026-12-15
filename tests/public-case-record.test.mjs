@@ -72,6 +72,21 @@ test("a minute-specific director review shows only KIND filings already public",
   assert.throws(() => publicCaseRecordReport(filing,scope,false,undefined,"17:48"),/invalid_public_case_report_scope/u);
 });
 
+test("a subsidiary note export keeps original absence and amended amounts in their own receipts", async () => {
+  const asOf = "2026-11-16";
+  const original = "20261116001990";
+  const corrected = "20261116002243";
+  const [initial,amended] = publicCaseRecordFilings([original,corrected],asOf).sort((a,b) => a.receipt.localeCompare(b.receipt));
+  const early = publicCaseRecordReport(initial,await publicCaseRecordScope(initial,asOf),false);
+  const revised = publicCaseRecordReport(amended,await publicCaseRecordScope(amended,asOf),false);
+  assert.match(early,/제목만 있어 해당 주석의 지분율·취득원가·장부금액은 미확인/u);
+  assert.doesNotMatch(early,/8,603,663|20261116002243/u);
+  assert.match(revised,/당분기말 · 지분율 100.0% · 취득원가 10,500,000천원 · 장부금액 8,603,663천원/u);
+  assert.doesNotMatch(revised,/rcpNo=20261116001990/u);
+  const [position] = publicCaseLinksForSources([amended.rows.find(row => row.key === "subsidiaryPosition:4").source],asOf);
+  assert.equal(position.href,`#changes-ckd-subsidiary-note?asOf=${asOf}&receipt=${corrected}`);
+});
+
 test("the counterpart link preserves the cutoff and matches the exact filing period", () => {
   const route = "#changes-kb-facility-funding";
   const half = "20260814003323";

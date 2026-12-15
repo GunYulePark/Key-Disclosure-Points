@@ -1,5 +1,5 @@
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {publicEventAlternateReceipt, publicEventKindReceipt, publicEventRowForReceipt, resolvePublicEventReceipts} from "./public-event-query.mjs";
+import {publicEventAlternateReceipt, publicEventKindReceipt, publicEventRowForReceipt, resolvePublicEventReceipts,subsidiaryInvestmentText} from "./public-event-query.mjs";
 import {directorReviewUnconfirmed,publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {kyongboFacilityFunding,kyongboFacilityPlanFilings,kyongboFundingIndustryEvidence,kyongboFundingNoticeEvidence,kyongboFundingUnconfirmed} from "./kyongbo-facility-funding";
 import {kyongboFundingMirrorReceipt} from "./kyongbo-facility-query.mjs";
@@ -11,9 +11,10 @@ import {ckdCpDraft, ckdCpSources, ckdCpUnconfirmed} from "./ckd-cp-review";
 
 type Original = ChatSource & {xpath: string; sha256: string; excerpt: string};
 type CatalogFiling = (typeof manifest.filings)[number];
+type Investment = Parameters<typeof subsidiaryInvestmentText>[0];
 type AlternateFiling = Pick<CatalogFiling,"receipt" | "issuer" | "subject" | "topic" | "title" | "periodEnd" | "publishedOn"> & {
   publishedAt?:string;
-  rows:{key:string;label:string;value:string;source:Original;director?:{name:string;status:string}}[];
+  rows:{key:string;label:string;value:string;source:Original;director?:{name:string;status:string};investment?:Investment}[];
   selectedAuthority:"DART" | "KIND";
   missingOriginals:string[];
 };
@@ -114,6 +115,7 @@ function resolveReviewFiling(receipt: string): EventFiling | undefined {
       return [];
     }
     return [{key:row.key,label:row.label,value:row.value,...("director" in row && row.director && {director:row.director}),
+      ...("investment" in row && row.investment && {investment:row.investment}),
       source:{...source,xpath:source.xpath,sha256:source.sha256,excerpt:source.excerpt}}];
   });
   const alternate: AlternateFiling = {...filing,receipt,rows,missingOriginals,selectedAuthority:mirror ? "KIND" : "DART",
@@ -182,10 +184,17 @@ export function caseRecordSources(filing: EventFiling, row: EventFiling["rows"][
 }
 
 export function caseRecordRowLabel(row: EventFiling["rows"][number]) {
-  return "director" in row && row.director ? `${row.director.name} · ${row.label}` : row.label;
+  const company = "investment" in row ? row.investment?.name : undefined;
+  return "director" in row && row.director ? `${row.director.name} · ${row.label}` : company ? `${company} · ${row.label}` : row.label;
 }
 
-export function caseRecordDirectorChecks(filing: EventFiling) {
+export function caseRecordRowText(row: EventFiling["rows"][number]) {
+  return "investment" in row && row.investment ? subsidiaryInvestmentText(row.investment,"당분기말 전기말") : row.value;
+}
+
+export function caseRecordUnconfirmed(filing: EventFiling) {
+  if (filing.topic === "separate_investment_note" && filing.rows.some(row => row.key === "initialNoteHeading"))
+    return ["최초 별도 주석 11에는 제목만 있어 해당 주석의 지분율·취득원가·장부금액은 미확인입니다."];
   if (filing.topic !== "director_change") return [];
   if ("role" in filing && filing.role === "director_agm_result") return ["총 재직기간은 이 접수에서 미확인입니다. 별도 독립이사 선임 신고의 해당 열을 확인합니다."];
   const missing = filing.rows.flatMap(row => {
@@ -224,7 +233,7 @@ export async function publicCaseRecordScope(filing: EventFiling, asOf: string): 
     // The table heading describes the same pinned original represented by the existing usage rows.
     filing.rows.filter(row => row.key !== "useBasis").map(row => [row.key,row.value,caseRecordSources(filing,row).map(evidenceIdentity)]),
     ...("selectedAuthority" in filing ? [[filing.selectedAuthority,filing.missingOriginals]] : []),
-    ...caseRecordDirectorChecks(filing),
+    ...caseRecordUnconfirmed(filing),
     ...(notice ? [notice] : reference ? [reference] : cp ? [cp] : [])]);
   const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
   const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
@@ -311,7 +320,7 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
     `- 검토 상태 · ${current ? caseReviewOutcomes[current.outcome] : "검토 대기"}`,
     `- 검토 근거 식별값 · ${scope.fingerprint}`, "", "## 원문 근거", ""];
   for (const row of filing.rows) {
-    lines.push(`- ${inline(caseRecordRowLabel(row))} · ${inline(row.value)}`);
+    lines.push(`- ${inline(caseRecordRowLabel(row))} · ${inline(caseRecordRowText(row))}`);
     for (const proof of caseRecordSources(filing,row)) {
       lines.push(`  - [${inline(proof.label)}](<${proof.url}>)`,
         `  - 발췌 · ${inline(proof.excerpt)}`, `  - 위치 · \`${proof.xpath}\``, `  - SHA-256 · ${proof.sha256}`);
@@ -321,8 +330,8 @@ export function publicCaseRecordReport(filing: EventFiling, scope: CaseReviewSco
   if ("selectedAuthority" in filing) for (const label of filing.missingOriginals) {
     lines.push(`- ${inline(label)} · 이 접수의 원문 위치 미확인`);
   }
-  const directorChecks = caseRecordDirectorChecks(filing);
-  if (directorChecks.length) lines.push("", "## 미확인 항목", "", ...directorChecks.map(check => `- ${check}`));
+  const unconfirmed = caseRecordUnconfirmed(filing);
+  if (unconfirmed.length) lines.push("", "## 미확인 항목", "", ...unconfirmed.map(check => `- ${check}`));
   const cp = cpRecordDraft(filing);
   if (cp) {
     lines.push("", "## 차기 CP 안내공시의 대외 인증 및 활동", "", `> ${cp.draft}`, "",

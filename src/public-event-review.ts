@@ -2,7 +2,8 @@ import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse,
   asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, individualDirectorSelection, missingDirectorStages, publicEventKindReceipt,
-  publicEventLookup, publicEventRowForReceipt, publicEventSourceReceipts, publicEventTopics, requestedEventKindReceipt, resolvePublicEventReceipts, usesPairedDartReceipt} from "./public-event-query.mjs";
+  missingSubsidiaryNote, publicEventLookup, publicEventRowForReceipt, publicEventSourceReceipts, publicEventTopics, requestedEventKindReceipt,
+  resolvePublicEventReceipts, subsidiaryInvestmentText, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {asksForBondRegistry, holdBondRegistryEvidence} from "./hold-bond-registry.mjs";
@@ -168,6 +169,14 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
         ...(asksForBoardGenderTotal(text) ? [{label:"이사회 전체 여성 이사 수",
           text:"미확인 · 이 선임 신고의 이사별 정보는 신고 대상에 한정됩니다. 변경 후 전체 등기이사 수로 여성 이사 수를 알 수 없습니다."}] : []),
       ];
+    case "separate_investment_note": {
+      const missing = missingSubsidiaryNote(filings,lookup);
+      return [
+        ...(missing.includes("amended_note") ? [{label:"기재정정 별도 주석 11",text:"지정한 접수와 조회 시점에서 정정 주석은 미확인입니다."}] : []),
+        ...(missing.includes("initial_note") ? [{label:"최초 별도 주석 11",text:"지정한 접수와 조회 시점에서 최초 주석은 미확인입니다."}] : []),
+        ...(missing.includes("subsidiary_note_row") ? [{label:"지정 종속기업 원문 행",text:"확인한 별도 주석에서 요청한 회사의 투자정보는 미확인입니다."}] : []),
+      ];
+    }
     case "contract_signing":
       return [];
   }
@@ -253,8 +262,11 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
       const kind = publicEventKindSource(filing,row);
       const dart = publicEventDartSource(row);
       const useKind = kind && requestedEventKindReceipt(filing,sourceReceipts);
-      const label = "director" in row && row.director ? `${row.director.name} · ${row.label}` : row.label;
-      details.push({label:filings.length > 1 ? `${issuer} · ${label}` : label,text:displayValue(filing,row),
+      const investment = "investment" in row ? row.investment : undefined;
+      const label = "director" in row && row.director ? `${row.director.name} · ${row.label}` : investment ? `${investment.name} · ${row.label}` : row.label;
+      const text = investment ? subsidiaryInvestmentText(investment,lookup.text) : row.key === "initialNoteHeading" ?
+        "최초 별도 주석 11에는 제목만 기재돼 있습니다. 이 주석의 지분율·취득원가·장부금액은 미확인입니다." : displayValue(filing,row);
+      details.push({label:filings.length > 1 ? `${issuer} · ${label}` : label,text,
         source:useKind ? kind : showDart ? dart : row.source,
         alternative:lookup.kindMinute ? undefined : useKind || showDart ? row.source : dart ?? kind});
     }

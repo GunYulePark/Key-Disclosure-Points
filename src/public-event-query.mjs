@@ -34,6 +34,8 @@ export const publicEventTopics = {
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
   director_change: {title:'독립·사외이사 선임 신고', match:/사외\s*이사|독립\s*이사/u,
     context:/신규|재선임|선임|변경|임기|총수|비율|비중|구성/u, fields:['appointment','totalBefore','outsideBefore','ratioBefore','totalAfter','outsideAfter','ratioAfter']},
+  separate_investment_note: {title:'별도 재무제표 주석 · 종속기업투자', match:/주석\s*11|(?:종속|관계)\s*기업.{0,14}투자/u,
+    context:/주석|지분율|취득\s*원가|장부\s*금액/u, fields:['initialNoteHeading','subsidiaryCorrection']},
   annual_result_change: {title:'결산 매출액·손익구조 변동 공시', match:/손익\s*구조|매출액\s*또는\s*손익/u,
     context:/공시|변동|변경|결산|감사/u, fields:['statementBasis','annualStart','annualEnd','unit','warning']},
   provisional_results: {title:'분기 영업 잠정실적', match:/잠정\s*실적|영업\s*\(?잠정|공정공시/u,
@@ -310,6 +312,9 @@ function eventTopicLookup(text, receipts) {
     if (topic === 'asset_acquisition' && /신규\s*시설\s*투자/u.test(text) && !/유형\s*자산\s*취득/u.test(text)) return false;
     if (topic === 'treasury_trust' && /(?:반기|분기|사업)\s*보고서|첨부\s*(?:목록|누락)|일반\s*(?:규정|요건)/u.test(text)) return false;
     if (topic === 'bonus_issue' && /자본\s*변동표/u.test(text)) return false;
+    if (topic === 'separate_investment_note' &&
+        (/연결\s*(?:재무\s*제표|주석)/u.test(text) && !/별도|개별/u.test(text) ||
+        !/별도|개별|(?:종속|관계)\s*기업|지분율|취득\s*원가|장부\s*금액/u.test(text))) return false;
     return match.test(text) && context.test(text);
   });
   const registered = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
@@ -317,6 +322,7 @@ function eventTopicLookup(text, receipts) {
   const exact = exactFilings.map(filing => filing.topic);
   const publicationDates = revisionPublicationScope(text);
   if (asksForDirectorWorkflow(text)) return {topic:'director_change',text,publicationDates,directorWorkflow:true};
+  if (!named && exact.includes('separate_investment_note')) return;
   const fundUse = /(?:공모|미사용)\s*자금|자금\s*(?:의\s*)?(?:사용|집행|배정|운용)|(?:사용|집행)\s*(?:내역|실적|액)|운용\s*(?:원금|평가)/u.test(text);
   if (fundUse && (named === 'debt_offering' || registered.some(filing => filing.topic === 'debt_offering') ||
       /회사채|공모\s*자금|미사용\s*자금/u.test(text))) {
@@ -354,7 +360,7 @@ function eventTopicLookup(text, receipts) {
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
 }
 
-const authorityScopedTopics = new Set(['treasury_trust','debt_offering','director_change']);
+const authorityScopedTopics = new Set(['treasury_trust','debt_offering','director_change','separate_investment_note']);
 
 export function publicEventLookup(text, receipts, kindMinute) {
   const lookup = eventTopicLookup(text,receipts);
@@ -637,10 +643,52 @@ function directorWorkflowNames(text) {
     .filter(name => !/총|사외|독립|등기|포함|별도|전체/u.test(name));
 }
 
+const subsidiaryMeasures = [
+  ['ownership','지분율',/지분율|보유\s*비율/u], ['cost','취득원가',/취득\s*원가|취득\s*금액/u],
+  ['book','장부금액',/장부\s*(?:가액|금액|가치)/u],
+];
+const normalizedSubsidiary = name => name.toLowerCase().replace(/[\s.\-]+/gu,'');
+const subsidiaryNames = [...new Set(catalog.filings.flatMap(filing => filing.rows.flatMap(row => row.investment ? [row.investment.name] : [])))];
+export const comparesSubsidiaryEditions = text => /전\s*(?:[·/→-]|과|및)?\s*후/u.test(text) || /최초|원본/u.test(text) && /정정|같은\s*값|판본.{0,8}대조/u.test(text);
+
+function subsidiaryRows(filing,text) {
+  if (filing.edition === 'original') return filing.rows.filter(row => row.key === 'initialNoteHeading');
+  const normalized = normalizedSubsidiary(text);
+  const companies = subsidiaryNames.filter(name => normalized.includes(normalizedSubsidiary(name)));
+  const listRequested = /어느\s*회사|몇\s*개|전체|명단|회사별|종속기업.{0,8}목록/u.test(text) ||
+    !/(?:\(주\)|㈜|주식회사)\s*[가-힣A-Za-z0-9]/u.test(text) && subsidiaryMeasures.some(([, , pattern]) => pattern.test(text));
+  const asksCorrection = comparesSubsidiaryEditions(text) || /정정.{0,10}(?:사유|내용|항목)|누락|보완/u.test(text);
+  return filing.rows.filter(row => row.investment ? companies.length ? companies.includes(row.investment.name) : listRequested
+    : asksCorrection && row.key === 'subsidiaryCorrection');
+}
+
+export function subsidiaryInvestmentText(investment, text) {
+  const current = /당\s*(?:분기|기)\s*말|현재|9\s*월\s*말/u.test(text);
+  const prior = /전기\s*말|직전\s*연도\s*말/u.test(text);
+  const requested = subsidiaryMeasures.filter(([, ,pattern]) => pattern.test(text));
+  const fields = requested.length ? requested : subsidiaryMeasures;
+  const readings = [['당분기말',investment.current],...(prior ? [['전기말',investment.prior]] : [])];
+  return readings.filter(([period]) => !prior || current || period === '전기말').map(([period,values]) =>
+    `${period} · ${fields.map(([field,label]) => `${label} ${values[field] === '-' ? '미확인 (원문 ‘-’)' : values[field] + (field === 'ownership' ? '%' : investment.unit)}`).join(' · ')}`).join(' / ');
+}
+
+export function missingSubsidiaryNote(filings, lookup) {
+  const {text} = lookup;
+  const corrected = filings.filter(filing => filing.edition === 'amended');
+  return [
+    ...(filings.some(filing => filing.edition === 'original') ? ['initial_note_amounts'] : []),
+    ...(!corrected.length && (comparesSubsidiaryEditions(text) || /정정\s*(?:본|후|공시)/u.test(text)) ? ['amended_note'] : []),
+    ...(comparesSubsidiaryEditions(text) && !filings.some(filing => filing.edition === 'original') ? ['initial_note'] : []),
+    ...(corrected.length && !corrected.some(filing => subsidiaryRows(filing,text).some(row => row.investment)) &&
+      subsidiaryMeasures.some(([, ,pattern]) => pattern.test(text)) ? ['subsidiary_note_row'] : []),
+  ];
+}
+
 export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse, directorWorkflow}, requestedBasis = requestedStatementBasis(text)) {
   if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
   if (topic === 'treasury_trust') return trustRows(filing,text,keys);
+  if (topic === 'separate_investment_note') return subsidiaryRows(filing,text);
   if (topic === 'director_change') {
     const names = directorWorkflow ? directorWorkflowNames(text) : [...directorResolutionNames].filter(name => text.includes(name));
     if (filing.role === 'director_agm_result') return filing.rows.filter(row => !names.length || names.includes(row.director.name));
@@ -877,6 +925,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   const trust = topic === 'treasury_trust';
   const bonus = topic === 'bonus_issue';
   const director = topic === 'director_change';
+  const subsidiary = topic === 'separate_investment_note';
   const namedBonds = debt ? bondSeries(text) : [];
   const series = namedBonds.map(([major]) => major);
   const bondCodes = debt ? holdBondCodes(text) : [];
@@ -929,6 +978,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
     if (years.length && !contractLifecycle && !years.some(year => date.startsWith(year + '-') || trust && filing.contractStart?.startsWith(year + '-'))) return false;
     if (acquisition) return !/(?:사업|반기|분기)\s*보고서/u.test(text);
     if (debtUse) return !scope.periodEnds.length || (filing.role === 'issued' ? coversBondUsePeriod(filing,scope.periodEnds) : scope.periodEnds.includes(date));
+    if (subsidiary) return !scope.periodEnds.length || scope.periodEnds.includes(date);
     if (topic === 'land_progress') return !scope.periodEnds.length || scope.periodEnds.includes(date);
     if (!quarterly && !annual) return !scope.periodEnds.length;
     const issuerPeriod = scope.issuerPeriods?.[disclosureCompanyNames[filing.issuer]];
@@ -947,6 +997,12 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
   }
   if (trust) {
     const filings = trustVersions(candidates,text,receipts);
+    return {state:filings.length ? 'evidence' : 'no_evidence',filings};
+  }
+  if (subsidiary) {
+    const filings = receipts.length || comparesSubsidiaryEditions(text) ? candidates : /최초|원본|정정\s*전/u.test(text) ?
+      candidates.filter(filing => filing.edition === 'original') : /정정\s*(?:본|후|공시)/u.test(text) ?
+        candidates.filter(filing => filing.edition === 'amended') : candidates.filter(filing => !candidates.some(row => row.subsidiaryNoteOriginal === filing.receipt));
     return {state:filings.length ? 'evidence' : 'no_evidence',filings};
   }
   if (director) {

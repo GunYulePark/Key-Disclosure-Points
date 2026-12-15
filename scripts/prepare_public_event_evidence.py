@@ -16,7 +16,7 @@ from audited_financial_rows import audited_notice_fields, business_equity_fields
 from check_public_citation_targets import audit, canonical, locator_state, source_blocks, source_tree
 from check_rag_parsing import local_path
 from collector import COMPANIES, ROOT, CollectionError, decode, fetch, write_json
-from dart_sections import nodes, viewer_url
+from dart_sections import cover_period_end, nodes, viewer_url
 from disclosure_revision_review import parse_html, related_filing_statement, row_cells, words
 from dividend_candidates import content_sources
 from public_kind_mirrors import verified_kind_body, verifies_kind_location
@@ -28,7 +28,7 @@ MANIFEST = ROOT / "research" / "public-event-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
           "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing",
-          "treasury_trust", "bonus_issue"}
+          "treasury_trust", "bonus_issue", "separate_investment_note"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
@@ -193,6 +193,42 @@ def director_appointment_fields(root):
             if quotes:
                 anchor = re.sub(rf"^(?:-\s*)?(?:{marker})\s*", "", quotes[0])
                 fields[f"{key}:{index}"] = {**base, "label": label, "anchor": [anchor], "quotes": quotes}
+    return fields
+
+
+SUBSIDIARY_NOTE = "11. 종속기업 및 관계기업투자"
+
+
+def subsidiary_note_fields(root, method):
+    heading, = root.xpath("/html/body/p[2]")
+    if words(heading) != SUBSIDIARY_NOTE:
+        raise ValueError("subsidiary_note_heading_unverified")
+    tree = root.getroottree()
+    if method == "omitted":
+        if canonical(words(root.find("body"))) != canonical(SUBSIDIARY_NOTE):
+            raise ValueError("subsidiary_notes_contain_rows")
+        return {"initialNoteHeading":{"label":"별도 재무제표 주석 11 제목", "xpath":tree.getpath(heading), "anchor":[SUBSIDIARY_NOTE]}}
+
+    tables = root.xpath("/html/body/table[1]/tbody/tr/td/table[1]")
+    table, = tables
+    headings = tuple(row_cells(row) for row in table.xpath("./thead/tr"))
+    if headings != (("(단위: 천원)",), ("회사명", "소재지", "당분기말", "전기말"),
+                    ("지분율(%)", "취득원가", "장부금액", "지분율(%)", "취득원가", "장부금액")):
+        raise ValueError("subsidiary_note_table_columns_unverified")
+    fields = {}
+    for row in table.xpath("./tbody/tr"):
+        name, location, ownership, cost, book, prior_ownership, prior_cost, prior_book = row_cells(row)
+        if canonical(name).replace(" ", "") == "합계":
+            continue
+        if not name or not location or not all(re.fullmatch(r"\d+(?:\.\d+)?|-", value) for value in (ownership, prior_ownership)) or not all(
+                re.fullmatch(r"\d{1,3}(?:,\d{3})*|-", value) for value in (cost, book, prior_cost, prior_book)):
+            raise ValueError("subsidiary_note_amount_unverified")
+        alias = re.sub(r"^㈜|\(\*\d+\)$", "", name)
+        fields[f"subsidiaryPosition:{len(fields) + 1}"] = {"label":"별도 주석 11 · 종속기업 지분과 장부금액",
+            "xpath":tree.getpath(row), "anchor":[f"{name} {location} {ownership}", book],
+            "investment":{"name":alias, "location":location, "unit":"천원",
+                "current":{"ownership":ownership, "cost":cost, "book":book},
+                "prior":{"ownership":prior_ownership, "cost":prior_cost, "book":prior_book}}}
     return fields
 
 
@@ -805,7 +841,18 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
             observed = set(parse_html(main).xpath('//select[@id="family"]/option/@value'))
             if filing["topic"] != "debt_offering" or not all(f"rcpNo={number}" in observed for number in family):
                 raise ValueError("event_debt_family_unverified")
+        if initial := filing.get("subsidiaryNoteOriginal"):
+            original = known_receipts[initial]
+            if (filing["topic"] != "separate_investment_note" or filing.get("edition") != "amended" or original.get("edition") != "original" or
+                    original["issuer"] != issuer or original.get("periodEnd") != filing.get("periodEnd") or
+                    f"rcpNo={initial}" not in parse_html(main).xpath('//select[@id="family"]/option/@value')):
+                raise ValueError("subsidiary_note_revision_unverified")
         filing_nodes = [node for node in nodes(decode(main)) if node["rcpNo"] == receipt]
+        if filing["topic"] == "separate_investment_note":
+            cover, = [node for node in filing_nodes if compact(node["text"]) == "분기보고서"]
+            raw_cover, _ = read_original(receipt + "-cover.html", viewer_url(cover), receipt)
+            if cover_period_end(parse_html(raw_cover)) != filing["periodEnd"]:
+                raise ValueError("subsidiary_note_report_period_unverified")
         if filing.get("edition") and filing["topic"] != "marketing_approval":
             amended = any(re.sub(r"\s+", "", node.get("text", "")) == "정정신고(보고)" for node in filing_nodes)
             if filing["edition"] != ("amended" if amended else "original"):
@@ -844,6 +891,11 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 if filing["topic"] != "director_change" or issuer != subject or not canonical(lineage[url]).startswith("사외이사의 선임"):
                     raise ValueError("event_director_appointment_scope_invalid")
                 declared = {**declared, **director_appointment_fields(root)}
+            if method := section.get("subsidiaryNoteTable"):
+                if (filing["topic"] != "separate_investment_note" or issuer != subject or lineage[url] != SUBSIDIARY_NOTE or declared or
+                        method != {"original":"omitted", "amended":"filled"}.get(filing.get("edition"))):
+                    raise ValueError("subsidiary_note_scope_invalid")
+                declared = subsidiary_note_fields(root, method)
             if filing.get("bonusYear"):
                 verify_bonus_periods(root, filing, lineage[url], declared)
             if filing["topic"] == "debt_offering" and filing.get("role") == "funds_usage":
@@ -899,7 +951,7 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 source = {"label": f"DART {company} · {title}", "url": url + text_fragment(field), "excerpt": excerpt,
                           "sha256": digest, "xpath": field["xpath"]}
                 rows.append({"key": key, "label": field["label"], "value": value, "source": source,
-                             **{metadata: field[metadata] for metadata in ("table", "note", "director") if metadata in field}})
+                             **{metadata: field[metadata] for metadata in ("table", "note", "director", "investment") if metadata in field}})
                 source_specs.append(("public_event", receipt, key, source["url"], field["xpath"], (), digest, path))
         if not rows:
             raise ValueError(f"event_filing_rows_missing: {receipt}")

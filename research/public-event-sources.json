@@ -3,6 +3,65 @@
   "checkedThrough": "2026-12-12",
   "filings": [
     {
+      "receipt": "20261116001990",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "separate_investment_note",
+      "edition": "original",
+      "title": "2026년 3분기보고서 · 최초 별도 주석 11",
+      "titleIncludes": [
+        "분기보고서"
+      ],
+      "periodEnd": "2026-09-30",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=75&offset=3269506&length=689&dtd=dart4.xsd",
+          "sha256": "f6f5b0d422d52addb007ae0a660dd3e9516933672dfd25eb6bd7aab036486194",
+          "subsidiaryNoteTable": "omitted"
+        }
+      ]
+    },
+    {
+      "receipt": "20261116002243",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "separate_investment_note",
+      "edition": "amended",
+      "title": "2026년 3분기보고서 · 기재정정 별도 주석 11",
+      "titleIncludes": [
+        "분기보고서"
+      ],
+      "periodEnd": "2026-09-30",
+      "subsidiaryNoteOriginal": "20261116001990",
+      "documents": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=1&offset=952&length=22327&dtd=dart4.xsd",
+          "sha256": "82b8eafcc2e857f92dd7c5205c1ee51248bc3f09b1fc22ad5545c00fac0a4e06",
+          "fields": {
+            "subsidiaryCorrection": {
+              "label": "정정신고 · 주석 11 내용누락",
+              "xpath": "/html/body/table[5]/tbody/tr",
+              "anchor": [
+                "5. 재무제표 주석 - 11. 종속기업투자",
+                "내용 기재"
+              ],
+              "quotes": [
+                "5. 재무제표 주석 - 11. 종속기업투자",
+                "내용누락",
+                "내용 미기재",
+                "내용 기재"
+              ]
+            }
+          }
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=77&offset=3292390&length=19614&dtd=dart4.xsd",
+          "sha256": "aa0ca3c0c2127239fe6777220a3db7f249a13a5be9b21e2fed081d732e009ef2",
+          "subsidiaryNoteTable": "filled"
+        }
+      ]
+    },
+    {
       "receipt": "20251114001655",
       "issuer": "ckd",
       "subject": "ckd",

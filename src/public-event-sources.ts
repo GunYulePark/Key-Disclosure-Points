@@ -1,11 +1,11 @@
 import catalog from "./public-disclosure-events.json";
 import kindMirrors from "./public-event-kind-rows.json";
-import {publicEventKindReceipt, publicEventKindRow, publicEventPairedDart} from "./public-event-query.mjs";
+import {publicEventKindReceipt, publicEventKindRow, publicEventPairedDart, type subsidiaryInvestmentText} from "./public-event-query.mjs";
 import {kyongboFundingFilings} from "./kyongbo-facility-query.mjs";
 import type {ChatCompany, ChatSource} from "./disclosure-library";
 
 type Filing = (typeof catalog.filings)[number];
-type Row = Filing["rows"][number] & {dartSource?: ChatSource};
+type Row = Filing["rows"][number] & {dartSource?: ChatSource;investment?:Parameters<typeof subsidiaryInvestmentText>[0]};
 
 const byReceipt = new Map(catalog.filings.map(filing => [filing.receipt, filing]));
 const verifiedLinks = new Map(kindMirrors.filings.map(row => [row.dartReceipt,row]));
@@ -37,6 +37,7 @@ const caseLinks: Partial<Record<string,{href:string;label:string;timeline?:boole
   treasury_trust:{href:"#changes-ckd-treasury-trust",label:"자기주식 신탁계약 검토",timeline:true},
   bonus_issue:{href:"#changes-ckd-bonus",label:"무상증자 결정·권배락·발행 검토",timeline:true},
   director_change:{href:"#changes-kb-director-appointments",label:"독립이사 선임 이력과 검토 기록",timeline:true},
+  separate_investment_note:{href:"#changes-ckd-subsidiary-note",label:"별도 주석 최초·정정 대조",timeline:true},
 };
 
 const stageFields: Partial<Record<string,Partial<Record<string,string>>>> = {
@@ -61,10 +62,10 @@ export function publicEventKindTime(filing: Filing) {
 
 export function publicEventRow(receipt: string, field: string) {
   const filing = byReceipt.get(receipt);
-  const row = filing?.rows.find(item => item.key === field);
+  const row: Row | undefined = filing?.rows.find(item => item.key === field);
   if (!filing || !row) return;
   const alternative = publicEventDartSource(row) ?? publicEventKindSource(filing,row);
-  return {label:row.label, value:row.value, source:row.source, alternative};
+  return {label:row.label, value:row.value, source:row.source, alternative, investment:row.investment};
 }
 
 function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: string, editionReceipt = receipt) {
@@ -72,7 +73,7 @@ function candidateSource(receipt: string, issuer: ChatCompany, publishedOn: stri
   if (filing?.issuer !== issuer || filing.publishedOn !== publishedOn) return;
   const amendedApproval = filing.topic === "marketing_approval" && filing.edition === "amended";
   const field = filing.replacesNotice ? "replacementNotice" : stageFields[filing.topic]?.[filing.role ?? ""] ?? (
-    amendedApproval ? "correctionReason" : filing.role === "director_agm_result" ? filing.rows[0]?.key : filing.topic === "director_change" ?
+    amendedApproval ? "correctionReason" : filing.role === "director_agm_result" || filing.topic === "separate_investment_note" ? filing.rows[0]?.key : filing.topic === "director_change" ?
       filing.rows.find(row => row.key === "appointment" || row.key.startsWith("directorAppointment:"))?.key :
       filing.topic === "investment_rumor" && !filing.rows.some(row => row.key === "scale")
     ? "uncertain" : primaryFields[filing.topic]);

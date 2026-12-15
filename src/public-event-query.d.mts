@@ -5,7 +5,7 @@ import type {ChatSource} from './disclosure-library';
 type Filing = (typeof catalog.filings)[number];
 type Cutoff = ReturnType<typeof import('./disclosure-cutoff-base.mjs').disclosureCutoff>;
 type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'land_progress' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' | 'contract_signing' |
-  'debt_offering' | 'treasury_trust' | 'bonus_issue' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change';
+  'debt_offering' | 'treasury_trust' | 'bonus_issue' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change' | 'separate_investment_note';
 type Lookup = {topic:Topic; text:string; authority?:'DART' | 'KIND'; kindMinute?:string; contractLifecycle?:boolean; directorWorkflow?:boolean; debtUse?:boolean; annualReplacement?:boolean; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
@@ -37,6 +37,9 @@ export function asksForPostBondUse(text:string): boolean;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
 export function individualDirectorSelection(filing:Filing,text:string): {rows:Filing['rows']; missing:{name:string;label:string;field:string}[]} | undefined;
 export function missingDirectorStages(filings:Filing[],lookup:Lookup): {issuer:string;field:string;label:string}[];
+type InvestmentColumn = {ownership:string;cost:string;book:string};
+export function subsidiaryInvestmentText(investment:{name:string;location:string;unit:string;current:InvestmentColumn;prior:InvestmentColumn},text:string):string;
+export function missingSubsidiaryNote(filings:Filing[],lookup:Lookup):string[];
 export function annualIncomeMeasures(text:string, fallback?:boolean): ('sales' | 'profit' | 'pretax' | 'netIncome')[];
 export function asksForAnnualReplacementAmounts(text:string): boolean;
 export function annualAuditReplacementRows(filing:Filing, filings:Filing[]): Filing['rows'];

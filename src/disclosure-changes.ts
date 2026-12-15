@@ -9,6 +9,7 @@ import {annualDividendKindRow, annualDividendRow, dividendRowUrl} from "./divide
 import {filedEquityValues, filedNoteValue, type EquityTableColumns} from "./filing-financial-comparison";
 import publicEvents from "./public-disclosure-events.json";
 import {publicEventRow} from "./public-event-sources";
+import {subsidiaryInvestmentText} from "./public-event-query.mjs";
 import {holdBondRegistry} from "./hold-bond-registry.mjs";
 import {kyongboInstitutionNotices, kyongboPermitCountEvidence, kyongboServiceEvidence} from "./kyongbo-suspension-status";
 import {kyongboFacilityFunding, kyongboFacilityPlanFilings} from "./kyongbo-facility-funding";
@@ -87,6 +88,26 @@ const kbDirectorComparison: FilingComparison = {
   ].map(([label,field,suffix]) => ({
     label,before:publicCaseEvidence(kbDirectorReceipts[0],field,suffix),after:publicCaseEvidence(kbDirectorReceipts[1],field,suffix),
   })),
+};
+
+const ckdSubsidiaryInitial = "20261116001990";
+const ckdSubsidiaryAmendment = "20261116002243";
+const initialSubsidiaryNote = publicCaseEvidence(ckdSubsidiaryInitial,"initialNoteHeading").evidence;
+const subsidiaryCorrection = publicCaseEvidence(ckdSubsidiaryAmendment,"subsidiaryCorrection").evidence;
+const amendedSubsidiaryRow = publicCaseEvidence(ckdSubsidiaryAmendment,"subsidiaryPosition:4").evidence;
+const amendedSubsidiaryAmounts = publicEventRow(ckdSubsidiaryAmendment,"subsidiaryPosition:4")?.investment;
+const ckdSubsidiaryComparison: FilingComparison = {
+  title:"2026년 3분기 별도 주석 11의 기재 차이",
+  editions:["11월 16일 최초본", "11월 16일 기재정정"],
+  rows:[{
+    label:"11. 종속기업 및 관계기업투자",
+    before:{text:"주석 제목만 기재",evidence:initialSubsidiaryNote},
+    after:{text:"정정표 사유 ‘내용누락’. 주석 본문에 종속기업 내역을 추가했습니다.",evidence:subsidiaryCorrection},
+  },{
+    label:"㈜뉴라테온 · 당분기말",
+    before:{text:"해당 주석의 지분율·취득원가·장부금액 미확인",evidence:initialSubsidiaryNote},
+    after:{text:amendedSubsidiaryAmounts ? subsidiaryInvestmentText(amendedSubsidiaryAmounts,"당분기말") : "정정본의 해당 원문 행은 미확인",evidence:amendedSubsidiaryRow},
+  }],
 };
 
 const ckdTrustSigned = "20240123000240";
@@ -1316,6 +1337,31 @@ export const disclosureChanges: [DisclosureChange, ...DisclosureChange[]] = [
     ],
     followUp: "승인된 투자 예산과 자기자본 기준을 대조해 정정표와 본문을 함께 갱신한다. 투자 완료 여부는 실제 준공과 후속 공시로 확인한다.",
     detailHref: "#chat",
+  },
+  {
+    id:"ckd-subsidiary-note",
+    topic:"종근당 별도 재무제표 주석 정정",
+    company:"종근당",
+    companies:["ckd"],
+    title:"2026년 3분기 종속기업투자 주석의 최초본과 정정본",
+    status:"누락된 주석의 정정 공시 확인",
+    event:true,
+    timeline:[
+      {date:"2026-11-16",publishedAt:"17:09",title:"최초 분기보고서",detail:"KIND에서 확인한 공개 시각입니다. 최초본의 별도 주석 11에는 제목만 기재돼 있습니다.",evidence:initialSubsidiaryNote},
+      {date:"2026-11-16",publishedAt:"17:58",title:"분기보고서 기재정정",detail:"KIND에서 확인한 공개 시각입니다. 정정표에서 누락을 확인하고 정정 본문의 종속기업 행을 대조합니다.",evidence:[...subsidiaryCorrection,...amendedSubsidiaryRow]},
+    ],
+    comparison:ckdSubsidiaryComparison,
+    comparisonAvailableOn:"2026-11-16",
+    comparisonPendingText:"조회 기준일까지 이 보고서의 최초·정정 주석을 대조할 수 없습니다.",
+    stepLabels:["정정 계기","최초 공시","정정 본문","담당자 확인"],
+    steps:[
+      {title:"정정표에서 누락 범위를 확인",detail:"정정 항목은 별도 재무제표 주석 11 종속기업투자입니다.",evidence:subsidiaryCorrection},
+      {title:"최초 판본의 주석 제목을 확인",detail:"해당 판본의 주석 11에서 당분기말 세 수치는 미확인입니다.",evidence:initialSubsidiaryNote},
+      {title:"정정본 별도 주석의 해당 행 대조",detail:"㈜뉴라테온 행의 당분기말 지분율, 취득원가, 장부금액을 천원 단위로 대조합니다.",evidence:amendedSubsidiaryRow},
+      {title:"제출 전 주석 본문 누락 점검",detail:"제출할 보고서의 별도 주석 11 제목 아래 표가 들어갔는지 확인하고, 회사별 당분기말 열과 전기말 열에 각각 근거를 연결합니다."},
+    ],
+    followUp:"두 접수의 원문을 열어 제목과 본문 행을 대조한 뒤 검토 기록에 정정 위치를 남깁니다.",
+    detailHref:"#changes-ckd-subsidiary-note",
   },
   {
     id: "kb-director-appointments",

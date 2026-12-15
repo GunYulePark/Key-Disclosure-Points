@@ -530,7 +530,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
       {assetGuideHref && <p className="chat-note"><a href={assetGuideHref}>같은 회사·조회일의 자산 2조원 검토 열기</a></p>}
       {dividendCaseHref && <p className="chat-note"><a href={dividendCaseHref}>같은 조회일의 종근당 배당 사례 열기</a></p>}
-      {PublicCaseAnswerLinks && !dateError && !scope.annualDividendMinute && decision && (scope.cpReview || scope.publicEvent || scope.kyongboFunding || scope.annualDividend && scope.receipts.length === 1) &&
+      {PublicCaseAnswerLinks && !dateError && !scope.annualDividendMinute && !(scope.publicEvent?.topic === "separate_investment_note" && scope.publicEvent.kindMinute) &&
+        decision && (scope.cpReview || scope.publicEvent || scope.kyongboFunding || scope.annualDividend && scope.receipts.length === 1) &&
         <Suspense fallback={null}><PublicCaseAnswerLinks details={decision.details} asOf={dated ? cutoff.date : cpThrough}
           at={scope.publicEvent?.topic === "director_change" ? scope.publicEvent.kindMinute : undefined}/></Suspense>}
       {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && !dateError &&
