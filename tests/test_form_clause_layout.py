@@ -26,3 +26,8 @@ class FormClauseLayoutTests(unittest.TestCase):
         self.assertEqual(previous[-1][:2], (2, 3))
         self.assertIn("조달방법", previous[-1][2])
         self.assertFalse(any("조달방법" in line for _, _, line in following))
+
+    def test_deleted_article_ends_the_preceding_active_article(self):
+        lines = [(193, 2, "제8-1-3조(주식의분포) 제목"), (193, 44, "소액주주의 정의를 기재한다."),
+                 (194, 2, "제8-1-4조삭제<2021.7.13>"), (194, 3, "제8-1-5조(주가및주식거래실적) 제목")]
+        self.assertEqual(clause_lines(None, {"8-1-3"}, lines=lines)["8-1-3"][1], lines[:2])

@@ -18,6 +18,7 @@ MANIFEST = ROOT / "research" / "form-revision-sources.json"
 BUNDLED_REVIEW = ROOT / "src" / "form-revision-audit.json"
 NOTICE_TITLE = re.compile(r"기업공시서식\s*작성기준\s*\(\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*시행\s*\)")
 CLAUSE = re.compile(r"^\s*제(\d+(?:-\d+)+)조\(([^)]*)\)")
+REPEALED_CLAUSE = re.compile(r"^\s*제\d+(?:-\d+)+조\s*삭제(?:\s*<[^>]+>)?\s*$")
 CHAPTER = re.compile(r"^\s*(?:제\s*\d+\s*[장절]\s*|부\s*칙\s*$)")
 PAGE_NUMBER = re.compile(r"^\s*-\s*\d+\s*-\s*$")
 DETAIL_FILE = re.compile(r"getFSSFileUrl\('([a-f0-9]{32})'\s*,\s*'(\d+)\s*'\)")
@@ -122,8 +123,8 @@ def clause_lines(pdf, wanted, *, lines=None):
     if lines is None:
         lines = document_lines(pdf)
     headings = [(index, match) for index, (_, _, line) in enumerate(lines) if (match := CLAUSE.match(line))]
-    boundaries = sorted([index for index, _ in headings] +
-                        [index for index, (_, _, line) in enumerate(lines) if CHAPTER.match(line)])
+    boundaries = sorted([index for index, _ in headings] + [index for index, (_, _, line) in enumerate(lines)
+                        if CHAPTER.match(line) or REPEALED_CLAUSE.match(line)])
     sections = {}
     for index, match in headings:
         code, title = match.groups()

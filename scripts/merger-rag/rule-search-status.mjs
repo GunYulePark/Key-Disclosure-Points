@@ -23,7 +23,8 @@ const fssBioSource = async () => {
 const ruleIndexes = [
   {inspect:inspectFormRuleIndex, source:readFormRuleSourceStatus, families:[{
     id:"form",title:"금감원 기업공시서식 작성기준",unit:"조항",topic:row=>row.article,
-    example:row=>row.article === "12-2-1",url:row=>row.sourceUrl+"#page="+row.page,
+    example:row=>row.article === "8-1-1" && row.kind === "pdf-table" && row.tableUnit === "주, %",
+    url:row=>row.sourceUrl+"#page="+row.page,
   }]},
   {inspect:inspectBioRuleIndex,source:readBioRuleSourceStatus,families:[{
     id:"bio",title:"KRX 유가증권시장 제약·바이오 가이드라인",unit:"주제",topic:row=>row.topic,
