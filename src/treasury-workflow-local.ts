@@ -1,0 +1,113 @@
+import {matchingKindRevisionRow, parseRevisionSnapshot, revisionKindPublishedAt, type FilingRevision} from "./revision-review";
+import {ckdTreasuryBody} from "./disclosure-changes";
+import {ckdTreasuryCorrectionDate,ckdTreasuryCorrectionVersions,ckdTreasuryInitialReceipt} from "./treasury-correction-receipts";
+import {treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation, type TreasuryWorkflowQuery,
+  type TreasuryWorkflowSearchObservation, type TreasuryWorkflowSearchTarget} from "./treasury-review-workflow";
+
+const registeredCorrections = ckdTreasuryCorrectionVersions();
+type TreasuryPassage = {company?:unknown; receipt?:unknown; publishedOn?:unknown; periodEnd?:unknown; sha256?:unknown;
+  id?:unknown; selected?:unknown; verifiedRows?:{field?:unknown; xpath?:unknown; url?:unknown}[]};
+const initialRequired = new Map([
+  ["stock_total","/html/body/table[2]/tbody/tr[9]"],
+  ["stock_ratio","/html/body/table[2]/tbody/tr[11]"],
+  ["stock_omitted","/html/body/p[11]"],
+  ["stock_deemed_ratio","/html/body/p[5]"],
+  ["eb_claim_period","/html/body/p[11]"],
+]);
+const correctedRequired = new Map([
+  ["stock_detailed_total","/html/body/table[8]/tbody/tr[7]"],
+  ["eb_holding_end","/html/body/p[12]"],
+]);
+
+function readSearch(value: unknown, target: TreasuryWorkflowSearchTarget) {
+  const result = value as {asOf?:unknown;passages?:TreasuryPassage[];refresh?:unknown} | null;
+  if (result?.asOf !== target.asOf || !Array.isArray(result.passages) || result.passages.length > 20 ||
+      !result.passages.every(row => row?.company === "종근당" && row.receipt === target.receipt &&
+        row.periodEnd === "2026-06-30" && typeof row.publishedOn === "string" && row.publishedOn <= target.asOf &&
+        row.sha256 === target.sha256 && typeof row.id === "string" && /^[a-f0-9]{24}$/u.test(row.id) &&
+        Array.isArray(row.verifiedRows) && row.verifiedRows.every(proof => proof && typeof proof.field === "string" &&
+          typeof proof.xpath === "string" && typeof proof.url === "string" && proof.url.startsWith(
+            "https://dart.fss.or.kr/report/viewer.do?rcpNo=" + target.receipt + "&")) &&
+        typeof row.selected === "boolean")) return {conflict:true as const};
+  const selected = result.passages.filter(row => row.selected);
+  const required = target.initial ? initialRequired : correctedRequired;
+  const proofs = selected.flatMap(row => row.verifiedRows ?? []);
+  const matched = [...required].every(([field,xpath]) => proofs.some(row => row.field === field && row.xpath === xpath));
+  return {conflict:false as const,matched,count:selected.length,
+    refresh:result.refresh === "previous" ? "previous" as const : "current" as const};
+}
+
+async function searchDartRows(target: TreasuryWorkflowSearchTarget, endpoint: URL, signal: AbortSignal, request: typeof fetch): Promise<TreasuryWorkflowSearchObservation> {
+  const attempts = target.initial ? [
+    "자기주식 수, 보유비율, 처분간주 0% 비율, 생략 근거, 교환청구기간을 확인해줘.",
+    "자기주식 보유수량과 자기주식 보유비율, 처분한 것으로 본 보유비율, 상세표 생략 사유, 교환청구기간을 찾아줘.",
+  ] : [
+    "상세 자기주식 보유현황 합계와 보유현황에만 적힌 교환사채 권리행사 가능기간을 확인해줘.",
+    "상세 보유현황 총계와 보유현황에만 있는 교환사채 권리행사 종료일을 찾아줘.",
+  ];
+  for (const [index,text] of attempts.entries()) {
+    const count = index + 1;
+    try {
+      const response = await request(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal,
+        body:JSON.stringify({question:`종근당 2026년 반기보고서 접수번호 ${target.receipt} ${text}`,asOf:target.asOf,issuer:"종근당"})});
+      if (!response.ok) return {receipt:target.receipt,state:"unavailable",attempts:count,selected:0};
+      const result = readSearch(await response.json(),target);
+      if (result.conflict) return {receipt:target.receipt,state:"conflict",attempts:count,selected:0};
+      if (result.matched || count === attempts.length) return {receipt:target.receipt,state:result.matched ? "matched" : "partial",
+        attempts:count,selected:result.count,refresh:result.refresh};
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return {receipt:target.receipt,state:"unavailable",attempts:count,selected:0};
+    }
+  }
+  throw new Error("missing_treasury_search_attempt");
+}
+
+function checkRevision(item: FilingRevision, registered: typeof registeredCorrections[number]) {
+  const attachment = item.evidence.changes.find(change => change.scope === "treasury_attachment");
+  const body = item.evidence.changes.find(change => change.scope === "treasury_body");
+  const attachmentMirror = attachment && matchingKindRevisionRow(attachment.table);
+  const bodyMirror = body && matchingKindRevisionRow(body.table);
+  return item.evidence.initialReceipt === ckdTreasuryInitialReceipt && item.publishedOn === ckdTreasuryCorrectionDate &&
+    attachmentMirror?.kindReceipt === registered.kindReceipt && attachmentMirror.kindPublishedAt === registered.kindTime &&
+    bodyMirror?.kindReceipt === registered.kindReceipt && body?.correctedBody?.sha256 === ckdTreasuryBody.corrected.sha256;
+}
+
+async function reviewRevisionSnapshot(query: TreasuryWorkflowQuery, targets: TreasuryWorkflowSearchTarget[], url: URL, signal: AbortSignal,
+  request: typeof fetch): Promise<Omit<TreasuryWorkflowObservation,"searches">> {
+  try {
+    const response = await request(url,{signal});
+    if (!response.ok) return {revisions:[]};
+    const snapshot = parseRevisionSnapshot(await response.json());
+    const family = snapshot.items.filter(item => item.company === "ckd" && item.periodEnd === "2026-06-30" &&
+      item.evidence.initialReceipt === ckdTreasuryInitialReceipt);
+    const revisions = targets.filter(target => !target.initial).map(target => {
+      const registered = registeredCorrections.find(row => row.receipt === target.receipt);
+      const filing = snapshot.items.find(item => item.receipt === target.receipt);
+      return {receipt:target.receipt,state:!filing ? "missing" as const : registered && family.includes(filing) && checkRevision(filing,registered)
+        ? "matched" as const : "conflict" as const};
+    });
+    const isVisible = (item: FilingRevision) => query.asOf && (item.publishedOn < query.asOf || item.publishedOn === query.asOf &&
+      (!query.minute || (revisionKindPublishedAt(item) ?? "24:00") <= query.minute));
+    const newer = family.filter(item => (item.publishedOn > ckdTreasuryCorrectionDate ||
+      (item.publishedOn === ckdTreasuryCorrectionDate && !registeredCorrections.some(row => row.receipt === item.receipt))) && isVisible(item))
+      .sort((a,b) => b.publishedOn.localeCompare(a.publishedOn) || b.receipt.localeCompare(a.receipt))[0];
+    return {revisions,revisionThrough:snapshot.through,newer:newer && {receipt:newer.receipt,publishedOn:newer.publishedOn}};
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return {revisions:[]};
+  }
+}
+
+export async function collectTreasuryWorkflowEvidence(query: TreasuryWorkflowQuery, signal: AbortSignal,
+  base: URL, request: typeof fetch = fetch): Promise<TreasuryWorkflowObservation> {
+  const targets = treasuryWorkflowSearchTargets(query);
+  if (!targets.length) return {searches:[], revisions:[]};
+  const snapshot = targets.some(target => !target.initial)
+    ? reviewRevisionSnapshot(query,targets,new URL("data/disclosure-revisions.json",base),signal,request)
+    : Promise.resolve({revisions:[]});
+  const endpoint = new URL("api/treasury-search",base);
+  const searches = [];
+  for (const target of targets) searches.push(await searchDartRows(target,endpoint,signal,request));
+  return {searches,...await snapshot};
+}

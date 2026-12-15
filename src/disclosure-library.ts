@@ -47,6 +47,7 @@ import {electronicAgmCompanies, electronicAgmQuery} from "./electronic-agm-query
 import {englishAgmQuestion} from "./kind-english-agm.mjs";
 import {cpReviewQuestion} from "./ckd-cp-query.mjs";
 import {asksForOwnershipTransferReview} from "./ownership-review";
+import {treasuryWorkflowLookup} from "./treasury-review-workflow";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
 
@@ -310,6 +311,9 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
   const ckd510Filing = !referenceCorrectionLookup && asksForCkd510Filings(cutoff.text);
   const cpReview = (typeof __KDP_CENTRAL_PREVIEW__ === "undefined" || __KDP_CENTRAL_PREVIEW__) && cpReviewQuestion(cutoff.text);
   const ownershipTransfer = asksForOwnershipTransferReview(cutoff.text);
+  const treasuryWorkflow = (typeof __KDP_CENTRAL_PREVIEW__ === "undefined" || __KDP_CENTRAL_PREVIEW__) &&
+    !ownershipTransfer && treasuryWorkflowLookup({question:plain,companies:exactCompanies,outside:Boolean(externalCompanies.length),
+      year,periods,receipts,titlePeriods});
   const approvalIssuers = treasuryApproval && !externalCompanies.length ? treasuryApprovalCompanies(cutoff.text,scopedCompanies,receipts) : scopedCompanies;
   return {companies: treasuryApproval ? approvalIssuers : assetStatement ? assetCompanies : electronicAgm
     ? electronicAgmCompanies(cutoff.text,scopedCompanies) : annualDividend || agmCharter || agmVotes || treasuryTransition || meetingNotice ?
@@ -323,7 +327,7 @@ export function chatQuery(question: string, requested: ChatCompany | "all") {
     treasuryGroupLookup, treasuryGroupPeriod, treasuryGroupThrough,
     annualDividend, annualDividendThrough, annualDividendMinute, kindTreasury, agmCharter, agmCharterThrough, treasuryExercise, exerciseThrough, treasuryRatio, treasuryTransition, treasuryApproval,
     krxMarketReview, englishAgm, agmVotes, meetingNotice, electronicAgm, governancePreparation,governanceMinute:timedGovernance?.minute,
-    assetStatement, publicEvent, compensation, ckd510Filing, cpReview, ownershipTransfer,
+    assetStatement, publicEvent, compensation, ckd510Filing, cpReview, ownershipTransfer, treasuryWorkflow,
     correctionFields: referenceCorrectionLookup || correctionHistoryLookup ? correctionFieldsRequested(cutoff.text) : []};
 }
 
@@ -531,7 +535,7 @@ export function correctionReceiptEvidence(query: ReturnType<typeof chatQuery>, r
 
 export function searchDisclosureLibrary(question: string, company: ChatCompany | "all" = "all", extraFilings: ChatFiling[] = []): ChatEvidence[] {
   const query = chatQuery(question, company);
-  if (query.ownershipTransfer || query.kindTreasury || query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
+  if (query.treasuryWorkflow || query.ownershipTransfer || query.kindTreasury || query.cutoff.state === "invalid" || query.cutoff.state === "ambiguous" || query.resolution === null ||
     query.titlePeriods.some(period => !period.periodEnd)) return [];
   if (query.ckdTreasuryInitial) {
     if (query.companies.some(company => company !== "ckd") || query.year && query.year !== "2026" ||

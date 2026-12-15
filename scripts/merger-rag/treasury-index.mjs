@@ -11,7 +11,7 @@ import {asksForDeemedRatio, asksForStockRatio, treasuryRatioEdition} from '../..
 const issuers = {'종근당':['185750','00992871'], '종근당홀딩스':['001630','00149354'], '경보제약':['214390','00101664']};
 const corpusErrors = ['invalid_public_treasury_corpus','invalid_public_treasury_chunk','conflicting_public_treasury_receipt'];
 const permittedFields = new Set(['stock_total','stock_ratio','stock_issued','stock_circulating','stock_direct','stock_other',
-  'stock_absent','stock_omitted','stock_deemed_ratio','eb_holding_end','eb_plan_end']);
+  'stock_absent','stock_omitted','stock_deemed_ratio','stock_detailed_total','eb_claim_period','eb_holding_end','eb_plan_end']);
 const categories = new Set(['share_totals','share_holdings','share_note']);
 const keys = new Set(['company','receipt','publishedOn','periodEnd','stockCode','corporationCode','url','sha256','report',
   'version','id','title','category','text','locations','verifiedRows']);
@@ -78,6 +78,8 @@ export const treasuryIndexFile = store.path;
 
 function fieldsFor(question) {
   const wants = [];
+  if (/상세\s*(?:자기\s*주식\s*)?보유\s*현황.{0,9}(?:총계|합계)/u.test(question)) wants.push('stock_detailed_total');
+  if (/교환\s*청구\s*기간/u.test(question)) wants.push('eb_claim_period');
   const actualTrade = /실제.{0,12}(?:취득|처분|소각|교환|매입)|(?:취득|처분|소각|교환|매입).{0,7}(?:실제|완료)/u.test(question);
   if (/보유\s*수량|주식\s*수량|자사주\s*수|자기\s*주식\s*수|몇\s*주|(?<!\d)0\s*주|총\s*(?:수량|주식)|보통주.*(?:자기주식|자사주)/u.test(question) &&
       !/직접\s*보유|기타\s*취득/u.test(question) && (!actualTrade || /보유\s*수량/u.test(question))) wants.push('stock_total');

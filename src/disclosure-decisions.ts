@@ -45,6 +45,7 @@ import {electronicAgmAssetLookup, electronicAgmConveningDecree, electronicAgmDec
   type ElectronicAgmField, type ElectronicAgmQuery} from "./electronic-agm-query.mjs";
 import electronicGuide from "./electronic-agm-guide.json";
 import {ownershipReviewThrough, reviewOwnershipTransfer} from "./ownership-review";
+import {runTreasuryWorkflow} from "./treasury-review-workflow";
 
 export type DisclosureDecision = {
   title: string;
@@ -55,6 +56,7 @@ export type DisclosureDecision = {
   editionComparison?: AssetEditionComparison;
   governanceComparison?: {before:string; after:string};
   treasuryComparison?: TreasuryComparison;
+  treasuryWorkflow?: ReturnType<typeof runTreasuryWorkflow>;
   level: "priority" | "review";
 };
 
@@ -366,6 +368,10 @@ export function referenceCorrectionDecision(query: Query, receipt: string, evide
 }
 
 export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]): DisclosureDecision | undefined {
+  if (query.treasuryWorkflow) {
+    const workflow = runTreasuryWorkflow(query.treasuryWorkflow);
+    return {title:workflow.title,details:workflow.details,level:"review",evidenceIds:[],treasuryWorkflow:workflow};
+  }
   if (query.ownershipTransfer) {
     if (query.cutoff.state !== "dated" && query.cutoff.state !== "none") return;
     return {...reviewOwnershipTransfer({text:query.cutoff.text, companies:query.companies, receipts:query.receipts,

@@ -18,6 +18,8 @@ import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {ownershipReviewThrough} from "./ownership-review";
+import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
+  type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
 import "./disclosure-chat.css";
 
@@ -44,7 +46,8 @@ const questions = ["종근당 3분기 자기주식보고서를 첨부해야 하�
   "2026-10-12 기준 세 회사의 2026년 반기 자기주식보고서 첨부를 비교해줘",
   "종근당홀딩스 반기보고서에서 정정표와 본문 값이 다른 항목을 보여줘",
   "종근당홀딩스 2025년 결산배당 기준일과 주총 의결권 기준일을 알려줘",
-  "상장사 임원이 보통주를 장외매도할 때 매도인과 매수인 공시, 작성 예시를 알려줘."];
+  "상장사 임원이 보통주를 장외매도할 때 매도인과 매수인 공시, 작성 예시를 알려줘.",
+  ...(typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ ? [treasuryWorkflowQuestion] : [])];
 const previousDisclosureDate = "2025-05-22";
 const decimal = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
 const integer = new Intl.NumberFormat("ko-KR");
@@ -276,20 +279,83 @@ function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryCo
 }
 
 function DecisionDetails({details, verifiedDartRows, inlineOriginals}: {details: ChatDetail[]; verifiedDartRows?: boolean; inlineOriginals?: boolean}) {
-  return details.map(detail => <div key={`${detail.label}:${detail.source?.url ?? detail.text}`}>
-    <p><strong>{detail.label}</strong> · {detail.text}</p>
-    {detail.source && <div className="chat-sources">
-      <SourceLink href={detail.source.url} excerpt={detail.source.excerpt} location={detail.source.xpath}
-        alternative={detail.alternative}
-        verifiedKindRow={verifiedDartRows && Boolean(detail.source.xpath && detail.source.sha256) &&
-          /^https:\/\/(?:eng)?kind\.krx\.co\.kr\/external\//u.test(detail.source.url) && /#[^#]*:~:text=/u.test(detail.source.url)}
-        verifiedDartRow={verifiedDartRows && detail.source.url.startsWith("https://dart.fss.or.kr/") && !detail.source.url.endsWith("#att")}>
-        {detail.source.label}
-      </SourceLink>
-      {inlineOriginals && detail.source.xpath && <a href={detail.source.url} target="_blank" rel="noopener noreferrer"
-        aria-label={`${detail.source.label} 원문 해당 행 바로 열기`}>원문 해당 행 바로 열기 ↗</a>}
-    </div>}
-  </div>);
+  return details.map(({label,text,source,alternative}) => {
+    const jumpLabel = source?.xpath && inlineOriginals &&
+      (/#toc_\d+$/u.test(source.url) ? "원문 절 열기" : "원문 해당 행 바로 열기");
+    return <div key={`${label}:${source?.url ?? text}`}>
+      <p><strong>{label}</strong> · {text}</p>
+      {source && <div className="chat-sources">
+        <SourceLink href={source.url} excerpt={source.excerpt} location={source.xpath}
+          alternative={alternative}
+          verifiedKindRow={verifiedDartRows && Boolean(source.xpath && source.sha256) &&
+            /^https:\/\/(?:eng)?kind\.krx\.co\.kr\/external\//u.test(source.url) && /#[^#]*:~:text=/u.test(source.url)}
+          verifiedDartRow={verifiedDartRows && source.url.startsWith("https://dart.fss.or.kr/") && !source.url.endsWith("#att")}>
+          {source.label}
+        </SourceLink>
+        {jumpLabel && <a href={source.url} target="_blank" rel="noopener noreferrer"
+          aria-label={`${source.label} ${jumpLabel}`}>{jumpLabel} ↗</a>}
+      </div>}
+    </div>;
+  });
+}
+
+const workflowStepStatus = {confirmed:"확인",partial:"일부 확인",withheld:"보류"};
+function TreasuryWorkflowTrace({steps}: {steps: TreasuryWorkflowStep[]}) {
+  if (!steps.length) return null;
+  return <details className="chat-library-more treasury-workflow-trace">
+    <summary>공시 검토 실행 기록 · {steps.length}단계</summary>
+    <ol>{steps.map(step => <li key={step.tool}>
+      <p><strong>{step.label}</strong> · {workflowStepStatus[step.state]}</p>
+      <p>{step.reason} {step.result}</p>
+      {!!step.sources.length && <ul>{step.sources.map(source => <li key={source.url}>
+        <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+      </li>)}</ul>}
+    </li>)}</ol>
+  </details>;
+}
+
+function TreasuryWorkflowAnswer({question, query}: {question:string;query:TreasuryWorkflowQuery}) {
+  const targets = treasuryWorkflowSearchTargets(query);
+  const [status,setStatus] = useState<"loading" | "ready" | "saved">(targets.length ? "loading" : "ready");
+  const [observed,setObserved] = useState<TreasuryWorkflowObservation>();
+  useEffect(() => {
+    if (!treasuryWorkflowSearchTargets(query).length) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal,AbortSignal.timeout(9000)]);
+    import("./treasury-workflow-local").then(({collectTreasuryWorkflowEvidence}) =>
+      collectTreasuryWorkflowEvidence(query,signal,new URL("./",document.baseURI)))
+      .then(result => {
+        if (controller.signal.aborted) return;
+        setObserved(result);
+        setStatus(result.searches.every(row => row.state === "unavailable") ? "saved" : "ready");
+      }).catch(() => {
+        if (!controller.signal.aborted) setStatus("saved");
+      });
+    return () => controller.abort();
+  },[query]);
+  const workflow = useMemo(() => runTreasuryWorkflow(query,observed),[query,observed]);
+  return <div className="chat-turn">
+    <p className="chat-question" aria-label="입력한 질문">{question}</p>
+    <article className="chat-answer" aria-labelledby="chat-library-title">
+      <div className="chat-decision treasury-workflow-answer" data-level="review">
+        <h2 id="chat-library-title">{workflow.title}</h2>
+        {workflow.asOf && <p><strong>조회 기준일 {workflow.asOf}{workflow.minute && ` ${workflow.minute} (KIND, 한국시간)`}</strong></p>}
+        {status === "loading" ? <p role="status">당시 공개된 판본과 원문 행을 검색하고 있습니다.</p> : <>
+          {status === "saved" && <p role="status">로컬 검색 확인이 지연되어 검증해 둔 원문 행으로 답했습니다.</p>}
+          {workflow.sections ? <>
+            <DecisionDetails details={workflow.details.filter(detail => detail.label === "원문 확인 범위")}/>
+            {workflow.sections.map(section => section.id === "rows" ?
+              <details className="chat-library-more" key={section.id}><summary>{section.label}</summary>
+                <DecisionDetails details={section.details} verifiedDartRows inlineOriginals/>
+              </details> : <section key={section.id} aria-label={section.label}>
+                <h3>{section.label}</h3><DecisionDetails details={section.details} verifiedDartRows inlineOriginals/>
+              </section>)}
+          </> : <DecisionDetails details={workflow.details}/>}
+          <TreasuryWorkflowTrace steps={workflow.trace}/>
+        </>}
+      </div>
+    </article>
+  </div>;
 }
 
 function AssetEditions({comparison}: {comparison:AssetEditionComparison}) {
@@ -435,6 +501,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   onSelectReceipt: (receipt: string) => void;
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
+  if (scope.treasuryWorkflow) return <TreasuryWorkflowAnswer question={question} query={scope.treasuryWorkflow}/>;
   const decision = reviewDisclosureDecision(scope, sources);
   const revisionQuery = RevisionChatAnswer && !central && !scope.kindTreasury && !scope.ownershipTransfer ? collectedRevisionQuery(scope, decision) : undefined;
   if (RevisionChatAnswer && revisionQuery) {
@@ -586,7 +653,7 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
-    scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview || scope?.ownershipTransfer);
+    scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview || scope?.ownershipTransfer || scope?.treasuryWorkflow);
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;

@@ -28,6 +28,7 @@ SHARE_FIELDS = {
 }
 HOLDING_END = re.compile(r"권리행사\s*가능기간은\s*" + DATE + r"\s*부터\s*" + DATE)
 PLAN_END = re.compile(r"권리행사\s*가능기간\s*종료일\s*\([^)]{1,24}\)")
+CLAIM_PERIOD = re.compile(r"(?P<start>시작일\s*" + DATE + r")\s*~\s*(?P<end>종료일\s*" + DATE + r")")
 DEEMED_RATIO = re.compile(r"처분한 것으로 보며, 이에 따른 '[^']*자기주식 보유비율'은 (\d+(?:\.\d+)?)%\s*입니다\.")
 
 
@@ -77,8 +78,8 @@ def table_groups(root, spec, evidence):
         if key:
             # The first CKD half-year report repeats this exact table label in a footnote with a different ratio.
             anchors = (label, row.text.split(" | ")[1]) if key == "stock_ratio" and words(root).count(label) > 1 else (label,)
-            evidence[row.id] = key, row_url(spec["url"], *anchors)
-    if set(key for key, _ in evidence.values()) != set(SHARE_FIELDS.values()):
+            evidence[row.id] = [(key, row_url(spec["url"], *anchors))]
+    if {key for proofs in evidence.values() for key, _ in proofs} != set(SHARE_FIELDS.values()):
         raise ValueError("treasury_stock_required_rows_missing")
     yield "share_totals", Group(table_context, total_rows)
 
@@ -88,10 +89,16 @@ def table_groups(root, spec, evidence):
         return
     context = dated_table(detailed, spec["periodEnd"])
     holdings = []
+    totals = []
     table_spans = [span for node in root.xpath("//tr[not(.//tr)]")
                    for cells in (row_cells(node),) for span in zip(cells, cells[1:], cells[2:])]
     for node in detailed.xpath("./tbody/tr"):
         cells = row_cells(node)
+        if len(cells) >= 4 and cells[:2] == ("총계", "보통주") and re.fullmatch(r"\d[\d,]*", cells[2]) and re.fullmatch(r"\d+(?:\.\d+)?", cells[3]):
+            total_entry = part(node, row=True)
+            totals.append(total_entry)
+            evidence[total_entry.id] = [("stock_detailed_total", row_url(spec["url"], "총계", cells[3]))]
+            continue
         index = next((i for i, cell in enumerate(cells) if cell in {"직접보유", "기타 취득"}), -1)
         if index >= 0 and cells[index+1:index+2] == ("보통주",):
             entry = part(node, row=True)
@@ -101,33 +108,36 @@ def table_groups(root, spec, evidence):
                 raise ValueError("treasury_detail_anchor_ambiguous")
             key = "stock_direct" if "직접보유" in cells else "stock_other"
             holdings.append(entry)
-            evidence[entry.id] = key, row_url(spec["url"], value, ratio) + ",-" + quote(purpose, safe="")
+            evidence[entry.id] = [(key, row_url(spec["url"], value, ratio) + ",-" + quote(purpose, safe=""))]
     if len(holdings) != 2:
         raise ValueError("treasury_holdings_rows_missing")
     yield "share_holdings", Group(context, tuple(holdings))
+    if len(totals) == 1:
+        yield "share_holdings", Group(context, tuple(totals))
 
 
 def narrative_groups(root, spec, evidence):
     for node in root.xpath("/html/body/p"):
         text = words(node)
         compact = normalized(text)
-        target = None
+        proofs = []
         if "나.자기주식해당사항없습니다" in compact:
-            target = "stock_absent", ("나. 자기주식", "해당사항 없습니다.")
+            proofs.append(("stock_absent", ("나. 자기주식", "해당사항 없습니다.")))
         elif match := DEEMED_RATIO.search(text):
-            target = "stock_deemed_ratio", (match[0],)
+            proofs.append(("stock_deemed_ratio", (match[0],)))
         elif "자기주식보유현황기재를생략합니다" in compact:
             sentence = re.search(r"자기주식\s*보유현황\s*기재를\s*생략합니다\.", text)
             if sentence:
-                target = "stock_omitted", (sentence[0],)
+                proofs.append(("stock_omitted", (sentence[0],)))
         elif match := PLAN_END.search(text):
-            target = "eb_plan_end", (match[0],)
+            proofs.append(("eb_plan_end", (match[0],)))
         elif "권리행사 가능기간은" in text and (match := HOLDING_END.search(text)):
-            target = "eb_holding_end", (match[0],)
-        if target:
-            key, anchor = target
+            proofs.append(("eb_holding_end", (match[0],)))
+        if "교환청구기간" in compact and (match := CLAIM_PERIOD.search(text)):
+            proofs.append(("eb_claim_period", (match["start"],match["end"])))
+        if proofs:
             entry = part(node)
-            evidence[entry.id] = key, row_url(spec["url"], *anchor)
+            evidence[entry.id] = [(key, row_url(spec["url"], *anchor)) for key, anchor in proofs]
             yield "share_note", Group((), (entry,))
 
 
@@ -153,8 +163,7 @@ def chunks_for(spec, raw):
                 locations.append({**item.location, "spanId": reference,
                                   "start": fragment.start, "end": fragment.end})
                 texts.append(text)
-                if item.id in evidence:
-                    key, url = evidence[item.id]
+                for key, url in evidence.get(item.id, ()):
                     if all(normalized(anchor) in normalized(text) for anchor in anchor_texts(url)):
                         verified.append({"field": key, "xpath": item.location["xpath"], "url": url})
             yield {**spec, "id": chunk_id(spec["url"], spec["sha256"], "treasury-structure-v1", fragments),
