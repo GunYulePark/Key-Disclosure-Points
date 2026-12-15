@@ -57,8 +57,9 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
   const cutoff = asOf ?? snapshot.through;
   if (item.publishedOn > cutoff || !snapshot.items.includes(item)) throw new Error("revision_report_scope_invalid");
   const historical = cutoff < snapshot.through;
-  const notes = historical ? [] : [note,followUpNote].filter((record): record is ReviewNote =>
-    record?.receipt === item.receipt && record.fingerprint === item.fingerprint).sort((a,b) => b.savedAt.localeCompare(a.savedAt));
+  const notes = [note,followUpNote].filter((record): record is ReviewNote => record?.receipt === item.receipt &&
+    record.fingerprint === item.fingerprint && (historical ? record.asOf === cutoff && record.outcome === "follow_up" : record.asOf === undefined))
+    .sort((a,b) => b.savedAt.localeCompare(a.savedAt));
   const work = revisionWorkState(item, snapshot, notes, stale);
   const {evidence} = item;
   const attempt = revisionAttemptMessage(snapshot);
@@ -214,7 +215,7 @@ export function revisionReviewReport(item: FilingRevision, snapshot: RevisionSna
     report.push("");
   }
   if (notes.length) {
-    report.push("## 이 근거의 검토 기록", "");
+    report.push(historical ? "## 선택한 조회일의 검토 메모" : "## 이 근거의 검토 기록", "");
     for (const record of notes) {
       report.push(`- 저장 시각 · ${record.savedAt}`, `- 기록 상태 · ${reviewNoteLabels[record.outcome]}`);
       if (includeMemo && record.memo) report.push("", ...memoBlock(record.memo));

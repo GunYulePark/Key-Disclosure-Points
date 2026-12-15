@@ -17,16 +17,16 @@ const bondReceipt = "20261116002430";
 const bondDate = "2026-11-16";
 const [bondFiling] = publicCaseRecordFilings([bondReceipt],bondDate);
 const bondRows = bondFiling?.rows.filter(row => row.key === "useOperations42" || row.key === "useAcquisition42") ?? [];
-const treasuryVersions = ckdTreasuryCorrectionVersions().filter(version => ["20261022000477","20261022000500"].includes(version.receipt));
+const treasuryVersions = ckdTreasuryCorrectionVersions();
 const {agency:fundingAgency, boardResolution:fundingBoard} = kyongboFacilityFunding;
 const [facilityHalf,facilityQuarter] = kyongboFacilityFunding.plans;
 const reviews = [
   {
     company:"종근당",title:"자기주식보고서 정정",
-    selection:"10월 22일 DART 대응 접수 · 시각은 KIND 공개 기준",
+    selection:"10월 22일 DART 접수 세 건 · 시각은 KIND 공개 기준",
     receipts:treasuryVersions.map(version => ({label:`${version.kindTime} · ${version.receipt}`,
       href:revisionReviewHref({company:"ckd",asOf:ckdTreasuryCorrectionDate,receipt:version.receipt})})),
-    check:"두 판본의 정정표, 본문 I.4의 ‘바. 자기주식 보유현황’, 첨부 메뉴의 10월 22일 게시를 확인하세요.",
+    check:"선택한 판본의 정정표, 본문 I.4 ‘바. 자기주식 보유현황’, 첨부 메뉴의 10월 22일 게시를 확인하세요.",
     sources:treasuryVersions.flatMap(version => [
       {label:`${version.kindTime} 정정표`,href:version.correction.url},
       {label:`${version.kindTime} 본문 I.4 보유현황`,
@@ -34,7 +34,7 @@ const reviews = [
       {label:`${version.kindTime} 첨부 메뉴`,href:version.menu.url},
     ]),
     unknown:"최초로 실제 첨부한 접수와 시각",
-    record:"정정 화면에서 ‘이 접수의 검토 기록 열기’를 누르세요.",
+    record:"선택한 접수의 ‘담당자 확인 기록’에서 10월 22일 조회 메모를 저장하세요.",
   },
   {
     company:"종근당홀딩스",title:"제4-2회 회사채 자금 사용",
@@ -171,6 +171,8 @@ export default function PublicReviewHandoff({cpReview}: {cpReview?:boolean}) {
         <h2 id="public-review-handoff-title">세 회사 공시 인수 검토</h2>
         <div className="change-conflict-links">
           <a href="#changes-treasury-demo">종근당 자기주식보고서 면접 시연</a>
+          <a href="#changes-ckd-subsidiary-note">종근당 별도 주석 누락·정정</a>
+          <a href="#changes-assets">자산 2조원 준비와 소집공고 초안</a>
           <a href="#changes-ckd-cp-review">종근당 CP 사례</a>
           <a href={cpRecordHref}>종근당 CP 검토표</a>
         </div>

@@ -19,6 +19,7 @@
 9. 신규 3분기 질문의 첫 답변 비교는 `.local/interview-2026-12-15/first-answer-comparison-round2.html`에서 검토한다. 경보제약 투자계획·유형자산·준공 전망은 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/construction-regression.json 4174`, 홀딩스 비지배지분·자본총계와 연결이 없는 경우는 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/equity-regression.json 4174`로 대조한다. [종근당 주석 사례](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-ckd-subsidiary-note)와 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/subsidiary-note-regression.json 4174`에서 최초 누락·정정 후 기재·KIND 공개 시각을 확인한다.
 10. [공시 질문](http://127.0.0.1:4174/Key-Disclosure-Points/#chat)의 **검색 후보와 원문 위치**에서 시각·미확인 항목·원문 발췌를 확인한다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/trace-subsidiary-note-regression.json 4174`는 17:57·17:58의 조회 시각과 후보 공개 범위를 대조한다.
 11. [자산 2조원 준비](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-assets?company=ckd&asOf=2026-12-15)의 **주총 소집공고 준비**에서 회사별 원문과 초안을 연다. `node --test tests/disclosure-cutoff.test.mjs`와 `python scripts/agm_meeting_notice.py --cache .local/interview-2026-12-15/agm-draft-fresh-official --output .local/interview-2026-12-15/meeting-notice-source-check.json --refresh`로 공개 시점·잘못된 접수 배제와 실제 소집공고 제목을 재검증한다.
+12. [세 회사 인수](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-review-handoff)에서 종근당 15:41·17:26·17:46 접수를 각각 연다. **담당자 확인 기록**에 저장한 메모는 같은 접수와 조회일에 다시 표시된다. 기본 검토표와 메모 포함 검토표는 선택에 따라 내려받는다. `node --test tests/revision-review.test.mjs`로 현재 범위, 다른 날짜·접수의 기록 분리를 확인한다.
 
 ## 남은 확인
 

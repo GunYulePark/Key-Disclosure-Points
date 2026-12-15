@@ -111,7 +111,7 @@ export type RevisionSnapshot = {
   collectionAttempt?: {state: "refreshing" | "failed"; through: string; startedAt: string; sourceFailures?: number};
 };
 export type ReviewNote = {id: string; receipt: string; fingerprint: string; outcome: "confirmed" | "follow_up" | "follow_up_confirmed"; memo: string; savedAt: string;
-  inquiryKey?: string; followUpKey?: string};
+  asOf?: string; inquiryKey?: string; followUpKey?: string};
 export const reviewFilterNames = {
   pending: "검토 대기", needs_source: "원문 확인 필요", follow_up: "추가 확인 기록",
   confirmed: "원문 대조 완료", earlier: "이전 근거의 기록", related: "이전 검토의 후속 정정",
@@ -478,7 +478,7 @@ export function parseRevisionSnapshot(value: unknown): RevisionSnapshot {
   return value as unknown as RevisionSnapshot;
 }
 
-export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key">, receipt: string): ReviewNote[] {
+export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key">, receipt: string, asOf?: string): ReviewNote[] {
   const notes: ReviewNote[] = [];
   for (let index = 0; index < storage.length; index++) {
     const key = storage.key(index);
@@ -487,7 +487,8 @@ export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key
       const value: unknown = JSON.parse(storage.getItem(key) ?? "null");
       if (object(value) && value.receipt === receipt && string(value.fingerprint) && digestPattern.test(value.fingerprint) &&
           string(value.id) && reviewIdPattern.test(value.id) && key === recordPrefix + receipt + "." + value.fingerprint + "." + value.id &&
-          string(value.outcome) && Object.hasOwn(reviewNoteLabels,value.outcome) &&
+          string(value.outcome) && Object.hasOwn(reviewNoteLabels,value.outcome) && value.asOf === asOf &&
+          (asOf === undefined || date(asOf) && value.outcome === "follow_up") &&
           (value.inquiryKey === undefined || value.outcome === "confirmed" && string(value.inquiryKey) && value.inquiryKey.length <= 300) &&
           (value.followUpKey === undefined ? value.outcome !== "follow_up_confirmed" : value.outcome !== "follow_up" &&
             string(value.followUpKey) && value.followUpKey.length <= 768) &&
@@ -500,16 +501,17 @@ export function revisionNotes(storage: Pick<Storage, "length" | "getItem" | "key
 }
 
 export function saveRevisionNote(storage: Pick<Storage, "setItem">, item: FilingRevision, snapshot: RevisionSnapshot,
-  outcome: ReviewNote["outcome"], memo: string, now: string): ReviewNote {
+  outcome: ReviewNote["outcome"], memo: string, now: string, asOf?: string): ReviewNote {
   const current = snapshot.items.find(candidate => candidate.receipt === item.receipt);
   const work = revisionWorkState(item,snapshot,[],false);
   if (current !== item || !datetime(now) || !Object.hasOwn(reviewNoteLabels,outcome) || memo.trim().length > 1000 ||
+      asOf !== undefined && (!date(asOf) || asOf < item.publishedOn || asOf >= snapshot.through || outcome !== "follow_up") ||
       outcome === "confirmed" && !work.mayConfirm || outcome === "follow_up_confirmed" && !work.mayConfirmFollowUp) {
     throw new Error("review_not_ready");
   }
   const followUpKey = outcome === "follow_up" ? undefined : work.followUpKey;
   const note = {id: crypto.randomUUID(), receipt: item.receipt, fingerprint: item.fingerprint, outcome, memo: memo.trim(), savedAt: now,
-    ...(followUpKey && {followUpKey})};
+    ...(asOf && {asOf}), ...(followUpKey && {followUpKey})};
   storage.setItem(recordPrefix + item.receipt + "." + item.fingerprint + "." + note.id, JSON.stringify(note));
   return note;
 }

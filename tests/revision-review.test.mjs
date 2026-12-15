@@ -131,6 +131,27 @@ test("a portable review keeps its cutoff, exact original links, fingerprint and 
   assert.throws(() => revisionReviewReport(item, snapshot, {stale: false, asOf: "2026-11-15"}), /scope_invalid/);
 });
 
+test("historical notes stay with the selected receipt and day and can be included in its review", () => {
+  const snapshot = parseRevisionSnapshot(report());
+  const [item] = snapshot.items;
+  const memory = memoryStorage();
+  const asOf = item.publishedOn;
+  const now = "2026-12-15T06:30:00Z";
+  const latest = saveRevisionNote(memory,item,snapshot,"follow_up","현재 조회 메모",now);
+  const historical = saveRevisionNote(memory,item,snapshot,"follow_up","당일 조회 메모",now,asOf);
+  assert.deepEqual(revisionNotes(memory,item.receipt,asOf),[historical]);
+  assert.deepEqual(revisionNotes(memory,item.receipt),[latest]);
+  assert.deepEqual(revisionNotes(memory,item.receipt,"2026-11-17"),[]);
+  assert.deepEqual(revisionNotes(memory,item.evidence.initialReceipt,asOf),[]);
+  assert.throws(() => saveRevisionNote(memory,item,snapshot,"confirmed","완료",now,asOf),/review_not_ready/);
+  assert.throws(() => saveRevisionNote(memory,item,snapshot,"follow_up","발표 전",now,"2026-11-15"),/review_not_ready/);
+  const same = revisionReviewReport(item,snapshot,{asOf,stale:false,note:historical,includeMemo:true});
+  assert.match(same,/선택한 조회일의 검토 메모[\s\S]+당일 조회 메모/u);
+  assert.doesNotMatch(revisionReviewReport(item,snapshot,{asOf,stale:false,note:historical}),/당일 조회 메모/u);
+  assert.doesNotMatch(revisionReviewReport(item,snapshot,{asOf,stale:false,note:latest,includeMemo:true}),/현재 조회 메모/u);
+  assert.doesNotMatch(revisionReviewReport(item,snapshot,{stale:false,note:historical,includeMemo:true}),/당일 조회 메모/u);
+});
+
 test("the treasury review export links only the selected KIND body and its cumulative menu", () => {
   const snapshot = report();
   const [item] = snapshot.items;

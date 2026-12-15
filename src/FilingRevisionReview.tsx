@@ -48,7 +48,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   const savedMemo = followUpNote?.memo ?? current?.memo ?? "";
   const memo = draft ?? savedMemo;
   const memoIds = [current, followUpNote].flatMap(note => note?.memo ? [note.id] : []);
-  const memoVersion = !historical && memoIds.length ? [cutoff, ...memoIds].join(":") : undefined;
+  const memoVersion = memoIds.length ? [cutoff, ...memoIds].join(":") : undefined;
   const includeMemo = memoVersion !== undefined && memoVersion === memoSelection;
   const reportContent = useMemo(() => {
     try {
@@ -66,9 +66,9 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
   const reportUrl = reportFile?.content === reportContent ? reportFile?.url : undefined;
 
   function store(outcome: ReviewNote["outcome"]) {
-    if (historical || outcome === "confirmed" && !mayConfirm || outcome === "follow_up_confirmed" && !mayConfirmFollowUp) return;
+    if (historical && outcome !== "follow_up" || outcome === "confirmed" && !mayConfirm || outcome === "follow_up_confirmed" && !mayConfirmFollowUp) return;
     try {
-      saveRevisionNote(localStorage, item, snapshot, outcome, memo, new Date().toISOString());
+      saveRevisionNote(localStorage, item, snapshot, outcome, memo, new Date().toISOString(), historical ? cutoff : undefined);
       setDraft(undefined);
       setMessage("이 브라우저에 기록했습니다.");
       onSaved();
@@ -113,28 +113,28 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
       {!reportContent && <p role="status">이 조회 범위의 정정 검토표를 만들지 못했습니다.</p>}
       {memoVersion && <label><input type="checkbox" checked={includeMemo}
         onChange={event => setMemoSelection(event.target.checked ? memoVersion : undefined)}/>이 근거의 저장 메모 포함</label>}
-      {historical && message && <span role="status">{message}</span>}
     </div>
     {reportContent && <details className="revision-report-preview">
       <summary>정정 검토표 미리보기</summary>
       <pre aria-label="검토표 원문" tabIndex={0}>{reportContent}</pre>
     </details>}
-    {historical ? <p className="chat-note"><a href={revisionReviewHref({company: item.company, receipt: item.receipt})}>
-      이 접수의 검토 기록 열기 · 조회 기준일 {snapshot.through}</a></p> : <section className="revision-record" aria-label="담당자 확인 기록">
+    <section className="revision-record" aria-label="담당자 확인 기록">
+      {historical && <p className="chat-note">{cutoff} 원문을 대조한 메모를 저장합니다. <a href={revisionReviewHref({company:item.company,receipt:item.receipt})}>
+        같은 접수를 현재 확인 범위 {snapshot.through}에서 열기</a></p>}
       <label htmlFor={currentId + "-memo"}>검토 메모</label>
       <textarea id={currentId + "-memo"} value={memo} maxLength={1000} rows={3}
         onChange={event => setDraft(event.target.value === savedMemo ? undefined : event.target.value)}/>
       <div className="revision-actions">
-        <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>
+        {!historical && <button type="button" onClick={() => store("confirmed")} disabled={!mayConfirm}>
           {followUpKey && mayConfirm ? "정정·후속 공시 원문 대조 완료 기록" : "정정 원문 대조 완료 기록"}
-        </button>
-        {followUpKey && !mayConfirm && <button type="button" className="secondary" disabled={!mayConfirmFollowUp}
+        </button>}
+        {!historical && followUpKey && !mayConfirm && <button type="button" className="secondary" disabled={!mayConfirmFollowUp}
           onClick={() => store("follow_up_confirmed")}>후속 원문 대조 완료 기록</button>}
         <button type="button" className="secondary" onClick={() => store("follow_up")}>추가 확인으로 기록</button>
         {current && <span>정정 최근 기록 {reviewTimes.format(new Date(current.savedAt))}</span>}
         {followUpNote && <span>후속 확인 기록 {reviewTimes.format(new Date(followUpNote.savedAt))}</span>}
       </div>
-      {!mayConfirm && <p className="chat-note">원문을 새로 확인한 뒤 완료를 기록할 수 있습니다.</p>}
+      {!historical && !mayConfirm && <p className="chat-note">원문을 새로 확인한 뒤 완료를 기록할 수 있습니다.</p>}
       {earlier && !current && <p className="chat-note">이전 근거의 기록이 있습니다. 현재 원문에 대한 새 검토를 남길 수 있습니다.</p>}
       {message && <p role="status">{message}</p>}
       {notes.some(note => note.id !== current?.id && note.id !== followUpNote?.id) && <details>
@@ -144,7 +144,7 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
             {note.fingerprint !== item.fingerprint && "이전 근거 ·"}
             {reviewNoteLabels[note.outcome]}{note.memo && <p>{note.memo}</p>}</li>)}</ul>
       </details>}
-    </section>}
+    </section>
   </article>;
 }
 
@@ -365,9 +365,9 @@ export function RevisionEvidence({item, asOf, inquiryMode = "full", showLaterEvi
   </>;
 }
 
-function readNotes(receipt: string) {
+function readNotes(receipt: string, asOf?: string) {
   try {
-    return revisionNotes(localStorage, receipt);
+    return revisionNotes(localStorage, receipt, asOf);
   } catch {
     return [];
   }
@@ -407,7 +407,8 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
   const requested = valid ? location.receipt : undefined;
   const stale = Boolean(message) || Boolean(valid && snapshot && location.asOf && location.asOf > snapshot.through);
   const workFilter = valid && !historical ? location.review : undefined;
-  const notesByReceipt = new Map(items.map(item => [item.receipt, historical ? [] : readNotes(item.receipt)]));
+  const noteDate = valid && historical ? location.asOf : undefined;
+  const notesByReceipt = new Map(items.map(item => [item.receipt, readNotes(item.receipt,noteDate)]));
   const entries = snapshot ? items.map(item => {
     const notes = notesByReceipt.get(item.receipt) ?? [];
     const family = relatedRevisionVersions(item, items);
@@ -499,7 +500,7 @@ export default function FilingRevisionReview({location}: {location: RevisionRevi
           {historical && <> <a href={revisionReviewHref({receipt: requested, company: location.company})}>현재 조회 범위 확인</a></>}
         </p>}
         {selectedEntry && <>
-          <ReviewEntry key={selectedEntry.item.receipt + selectedEntry.item.fingerprint}
+          <ReviewEntry key={`${selectedEntry.item.receipt}:${selectedEntry.item.fingerprint}:${noteDate ?? ""}`}
             item={selectedEntry.item} snapshot={snapshot} stale={stale} historical={historical} asOf={location.asOf} notes={selectedEntry.notes}
             family={selectedEntry.family} previousReviews={selectedEntry.previousReviews}
             onSaved={() => {
