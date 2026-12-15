@@ -6,11 +6,13 @@
 
 2026-12-15 공개 공시 검토 인수는 **17/20(85%)**다. 종근당 CP의 DART·KIND 실제 다운로드와 세 회사의 접수별 메모 보존을 개발판 브라우저에서 확인했다. 다음 목표는 실제 공시 담당자의 세 회사 사례 인수로 **18/20(90%)**까지 확인하는 것이다. [달성률 산정 기준](ROADMAP.md#세-회사-공시-검토의-달성률)
 
+인수는 [세 회사 공시 인수 화면](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-review-handoff)에서 시작한다. 세 사례에서 접수 번호를 선택하고 공식 원문 위치와 미확인 상태를 확인한다. 메모 저장 후 같은 접수와 조회일에서 새로고침하고 기록이 남는지 본다. 아래 [회사별 판정 기준](#세-회사-공시-담당자의-인수-검증)에 따라 통과 여부를 기록한다. 개발 서버가 꺼졌으면 `./scripts/resume-dev.ps1 -Action Pages -Port 4174`로 실행한다.
+
 ## 첫 답변 정확도 보완
 
 1. 신탁계약 체결 결정·미사용자금·독립이사 선임 질문의 알려진 첫 답변 오류는 보완했다. 기존 첫 질문과 같은 원문 묶음에서 파생한 질문은 회귀에 사용한다.
 2. 경보제약의 2024년·2026년 반복 선임 신고로 실제 공시일과 조회 기준일, KIND 접수와 공개 시각을 대조했다. 다음 새 공시에서는 기관 의결과 회사 계약 체결·실행처럼 원문의 확인 범위가 다른 항목을 따로 평가한다.
-3. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/regression.json 4192`와 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/scope-and-values.json 4192`로 검색·첫 답변을 확인한다. `npm.cmd run check`, `npm.cmd run build -- --dev-preview`, `node --test tests/*.test.mjs`를 실행하고 브라우저에서 인용을 연다. 첫 답변 비교를 다시 진행할 때는 해당 공시들과 다른 새 질문을 사전 고정한다.
+3. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/regression.json 4174`와 `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/scope-and-values.json 4174`로 검색·첫 답변을 확인한다. `npm.cmd run check`, `npm.cmd run build -- --dev-preview`, `node --test tests/*.test.mjs`를 실행하고 브라우저에서 인용을 연다. 첫 답변 비교를 다시 진행할 때는 해당 공시들과 다른 새 질문을 사전 고정한다.
 4. [종근당 시연](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-treasury-demo)과 두 차례 결과를 모은 `.local/interview-2026-12-15/interview-review-summary.html`을 확인한다. 평가 원문과 정답은 로컬에 두며 운영 배포는 승인 후 진행한다.
 5. [경보제약 선임 신고](http://127.0.0.1:4174/Key-Disclosure-Points/#changes-kb-director-appointments)는 2024년과 2026년의 서로 다른 접수를 비교한다. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/period-publisher-frozen.json 4174`로 기관·조회 시각 경계와 원문 위치를 대조한다.
 6. `node scripts/evaluate-public-review.mjs .local/interview-2026-12-15/multi-director-frozen.json 4174`로 여러 이사를 기재한 신고의 임기·총 재직기간·경력 필드를 확인한다. `node .local/interview-2026-12-15/retrieval-ablation.mjs`로 같은 문서와 기준일의 검색 방식별 지표를 재현한다.
@@ -277,7 +279,7 @@ node --test tests/public-case-record.test.mjs tests/revision-review.test.mjs
 
 ### 종근당 CP 2026년 공개 후속 확인
 
-12월 15일 12:05 KST 최종 조회에서도 회사별 신규 결과와 기간을 입증하는 원문은 미확인이다. DART·KIND 안내공시 목록, 공정위·조정원 게시물, 종근당 평가증을 함께 재조회했다.
+12월 15일 17:16 KST에 DART·KIND 안내공시, 공정위 두 검색 목록, 조정원과 종근당 평가증을 다시 확인했다. 2026년 종근당의 결과와 유효기간은 미확인이다. 마지막 정기 조회의 조정원 오류는 재시도에서 해소했다.
 
 조정원은 12월 17일 15시 행사를 예고했고, 기사·홍보자료 배포는 당일 18시 이후로 안내했다. 18시 이후 새로 게시된 공정위 보도자료와 붙임의 회사명, 종근당 인증 페이지의 평가증, DART·KIND 후속 접수의 본문을 각각 확인한다. 2026년 평가에서 종근당이 지정됐는지, 어떤 등급인지, 유효기간의 시작일·종료일이 기재됐는지를 증빙별로 판정한다. 근거가 생긴 항목만 새 접수와 원문 위치를 초안에 추가한다. [조정원 공지](https://www.kofair.or.kr/home/board/brdDetail.do?menu_cd=000043&num=2362)
 
