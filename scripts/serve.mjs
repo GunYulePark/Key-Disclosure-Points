@@ -64,6 +64,15 @@ http.createServer(async(req,res)=>{
  if(handlePilot&&await handlePilot(req,res,pathname))return;
  if(pathname==='/'){res.writeHead(302,{Location:base});res.end();return;}
  if(!pathname.startsWith(base)){res.writeHead(404);res.end();return;}
+ if(devPreview&&pathname===base+'api/rule-search-status'&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
+  try{
+   const {ruleSearchStatus}=await import('./merger-rag/rule-search-status.mjs');
+   const body=JSON.stringify(await ruleSearchStatus());
+   res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+   res.end(body);
+  }catch{res.writeHead(503);res.end();}
+  return;
+ }
  const ruleOriginal=devPreview&&/^api\/(form-rule|bio-rule)-pdf\/([a-z0-9-]+)$/.exec(pathname.slice(base.length));
  if(ruleOriginal&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
   const [,kind,id]=ruleOriginal;

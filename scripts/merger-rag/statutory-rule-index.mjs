@@ -77,8 +77,9 @@ export function validateStatutoryCorpus(corpus) {
 const store = localPublicIndex("statutory-rule",validateStatutoryCorpus,[invalid],24 * 1024 * 1024);
 export const statutoryRuleIndexFile = store.path;
 export const writeStatutoryRuleIndex = store.write;
+export const inspectStatutoryRuleIndex = store.inspect;
 
-async function checkStatus() {
+export async function readStatutorySourceStatus() {
   try {
     return JSON.parse(await readFile(statusFile,"utf8"));
   } catch (error) {
@@ -113,7 +114,7 @@ export async function loadStatutoryRuleSearch(filename = statutoryRuleIndexFile)
     if (request.multipleFamilies) return {...summary,state:"multiple_instruments"};
     if (cutoff.state === "invalid" || cutoff.state === "ambiguous") return {...summary,state:"invalid_date"};
     if (!requested.length || requested.length > 5) return {...summary,state:"article_unverified"};
-    const current = await checkStatus();
+    const current = await readStatutorySourceStatus();
     if (!number && (current?.state === "unavailable" || current?.state === "failed" &&
       current.requestedThrough >= corpus.checkedThrough && asOf >= corpus.checkedThrough))
       return {...summary,state:"source_unverified"};

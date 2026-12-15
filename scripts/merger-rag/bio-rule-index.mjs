@@ -50,8 +50,9 @@ export function validateBioRuleCorpus(corpus) {
 const store = localPublicIndex("bio-rule",validateBioRuleCorpus,[marker]);
 export const bioRuleIndexFile = store.path;
 export const writeBioRuleIndex = store.write;
+export const inspectBioRuleIndex = store.inspect;
 
-async function sourceStatus() {
+export async function readBioRuleSourceStatus() {
   try {
     return JSON.parse(await readFile(statusFile,"utf8"));
   } catch (error) {
@@ -72,7 +73,7 @@ export async function loadBioRuleSearch(filename = bioRuleIndexFile) {
     const {asOf} = summary;
     if (scope.cutoff.state === "invalid" || scope.cutoff.state === "ambiguous") return {...summary,state:"invalid_date"};
     if (scope.otherMarket) return {...summary,state:"other_market"};
-    const current = await sourceStatus();
+    const current = await readBioRuleSourceStatus();
     if (current?.state === "unavailable" ||
         current?.state === "failed" && current.requestedThrough >= corpus.checkedThrough && asOf >= corpus.checkedThrough)
       return {...summary,state:"source_unverified"};

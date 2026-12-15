@@ -84,8 +84,9 @@ export function validateFormRuleCorpus(corpus) {
 const store = localPublicIndex("form-rule",validateFormRuleCorpus,[invalid]);
 export const formRuleIndexFile = store.path;
 export const writeFormRuleIndex = store.write;
+export const inspectFormRuleIndex = store.inspect;
 
-async function readSourceStatus() {
+export async function readFormRuleSourceStatus() {
   try {
     const current = JSON.parse(await readFile(reviewedSnapshot,"utf8"));
     if (isDate(current?.checkedThrough) && Array.isArray(current.pending)) return current;
@@ -112,7 +113,7 @@ export async function loadFormRuleSearch(filename = formRuleIndexFile) {
     const {asOf} = summary;
     const visible = calendar.filter(row => row.publishedOn <= asOf && row.effectiveOn <= asOf);
     const newest = visible.at(-1);
-    const current = await readSourceStatus();
+    const current = await readFormRuleSourceStatus();
     const latestCheck = current?.checkedThrough >= corpus.checkedThrough ? current : undefined;
     const attemptedAfterIndex = latestCheck?.lastFailure?.requestedThrough >= corpus.checkedThrough;
     if (!editions.length && (current?.status === "unavailable" || attemptedAfterIndex && asOf >= corpus.checkedThrough))

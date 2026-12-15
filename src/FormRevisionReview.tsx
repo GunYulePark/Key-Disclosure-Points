@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import {bundledFormReview, formReviewAt, formReviewTopics, formRuleImpact, validFormReview} from "./form-revision-review";
+import RuleSearchStatus from "./RuleSearchStatus";
 
 declare const __KDP_CENTRAL_PREVIEW__: boolean;
 
@@ -24,7 +25,7 @@ export default function FormRevisionReview() {
   const {visible, active, selected, prior, pending} = formReviewAt(snapshot, asOf, id);
   const pendingEffect = pending.some(version => version.effectiveOn <= asOf && (!active || version.effectiveOn >= active.effectiveOn));
 
-  return <article className="review-document form-revision-review" id="rules-form-revisions">
+  return <><article className="review-document form-revision-review" id="rules-form-revisions">
     <header className="review-heading"><div><h3>기업공시서식 판본과 변경 조문</h3>
       <p>{local ? "로컬 수집 확인일" : "저장된 원문 확인일"} <time dateTime={snapshot.checkedThrough}>{snapshot.checkedThrough}</time> · 지정 5개 조문의 본문 대조</p></div></header>
     {snapshot.lastFailure && <p className="form-review-pending" role="status">
@@ -71,5 +72,7 @@ export default function FormRevisionReview() {
         </table>
       </div>
     </> : <p>조회일의 검증 판본은 미확인입니다.</p>}
-  </article>;
+  </article>
+    {typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__ && <RuleSearchStatus/>}
+  </>;
 }

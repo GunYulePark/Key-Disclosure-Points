@@ -1,5 +1,5 @@
 import {createHash, randomUUID} from 'node:crypto';
-import {mkdir, open, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
+import {mkdir, open, realpath, rename, rm, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PGlite} from '@electric-sql/pglite';
@@ -38,9 +38,16 @@ export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexByt
   const path = resolve(localRoot, name + '-search', 'index.json');
   const invalid = 'invalid_' + name + '_index';
 
-  async function readBounded(filename) {
-    if ((await stat(filename)).size > maxIndexBytes) throw new Error(name + '_index_too_large');
-    return JSON.parse(await readFile(filename, 'utf8'));
+  async function readBounded(filename, includeSize = false) {
+    const file = await open(filename, 'r');
+    try {
+      const {size} = await file.stat();
+      if (size > maxIndexBytes) throw new Error(name + '_index_too_large');
+      const data = JSON.parse(await file.readFile('utf8'));
+      return includeSize ? {data,size} : data;
+    } finally {
+      await file.close();
+    }
   }
 
   function validate(value) {
@@ -51,6 +58,12 @@ export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexByt
     if (hash(corpus) !== value.fingerprint || value.vectors.length !== corpus.chunks.length ||
         hash(value.vectors) !== value.vectorDigest || !value.vectors.every(validVector)) throw new Error(invalid);
     return value;
+  }
+
+  async function inspect(filename = path) {
+    const {data,size} = await readBounded(filename,true);
+    const {corpus,dimensions} = validate(data);
+    return {corpus,dimensions,size};
   }
 
   async function replace(corpusFilename, destination) {
@@ -129,5 +142,5 @@ export function localPublicIndex(name, validateCorpus, corpusErrors, maxIndexByt
       throw error;
     }
   }
-  return {path, validate, write, open: openIndex};
+  return {path, validate, write, open: openIndex, inspect};
 }
