@@ -1,6 +1,7 @@
 import {ArrowUpRight} from "lucide-react";
 import {ckdTreasuryBodySources, treasuryNotices} from "./disclosure-changes";
 import {revisionReviewHref} from "./revision-review";
+import {centralFilingHref} from "./central-rag-route";
 import {
   ckdTreasuryCorrectionDate, ckdTreasuryCorrectionVersions, ckdTreasuryInitialReceipt, ckdTreasuryKindDocument,
 } from "./treasury-correction-receipts";
@@ -50,7 +51,7 @@ export default function TreasuryInterviewDemo() {
       <section aria-labelledby="treasury-demo-original">
         <h3 id="treasury-demo-original">8월 14일 최초본</h3>
         <p className="treasury-demo-receipt">DART <code>{ckdTreasuryInitialReceipt}</code> · I.4 주식의 총수 등</p>
-        <p>총수 표에 <strong>626,712주</strong>를 적었습니다. 처분간주 주석 뒤에서 종전 1% 기준으로 상세 보유현황을 생략했고, 최초 접수에 자기주식보고서가 빠졌습니다.</p>
+        <p>총수 표에 <strong>626,712주</strong>를 적었습니다. 처분간주 주석 뒤에서 종전 1% 기준으로 상세 보유현황을 생략했습니다. 10월 정정표의 정정 전 항목에는 ‘미첨부’라고 적혀 있습니다. 8월 최초 접수 당시의 첨부 목록은 미확인입니다.</p>
         <div className="treasury-demo-links">
           <OriginalLink href={initialCount.url}>자기주식 수량 행</OriginalLink>
           <OriginalLink href={initialOmission.url}>상세 보유현황 생략 문구</OriginalLink>
@@ -65,7 +66,8 @@ export default function TreasuryInterviewDemo() {
             <dd>“당반기말 현재 보통주 626,712주(4.54%)를 보유하고 있습니다. 교환사채 권리행사 가능기간은 2025년 11월 14일부터 2030년 9월 14일까지입니다.”</dd>
             <dd className="treasury-demo-note">제출 전 작성기준일 미교환 수량을 대사해 별도 행에 기재합니다.</dd>
           </div>
-          <div><dt>정정표 및 첨부선택 목록</dt><dd>“[첨부] 자기주식보고서: 미첨부 → 첨부”</dd></div>
+          <div><dt>정정표 ‘[첨부] 자기주식보고서’</dt><dd>“정정 전: 미첨부 / 정정 후: 첨부”</dd>
+            <dd className="treasury-demo-note">제출할 파일과 실제 접수의 첨부 목록을 대조합니다.</dd></div>
         </dl>
       </section>
 
@@ -77,6 +79,7 @@ export default function TreasuryInterviewDemo() {
           {editions.map(edition => <a key={edition.receipt} href={revisionReviewHref({company:"ckd",asOf:ckdTreasuryCorrectionDate,receipt:edition.receipt})}>
             {edition.kindTime} · {edition.receipt}
           </a>)}
+          <a href={centralFilingHref({company:"ckd",asOf:ckdTreasuryCorrectionDate,receipt:correction.receipt})}>정정본의 중앙 근거 검색</a>
         </div>
         <div className="treasury-demo-links">
           <OriginalLink href={correction.bodyCount.url}>보유현황 합계 행</OriginalLink>

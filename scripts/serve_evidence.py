@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from case_pack import validate_pack
 from central_ingest import read_json
 from central_intake import PDF_LIMIT, add_site, entry, file_for, intake_list, notes_for, store_entry
+from central_rag import original_dart as central_rag_dart, original_pdf as central_rag_pdf, search as search_central_rag
 from central_sync import SyncError, identity, safe_target
 from ai_analyzer import Deferred, ReviewError
 from chat_gemini import ChatGemini, SharedGemini, clean_key
@@ -192,6 +193,35 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
             except (KeyError, TypeError, ValueError, SyncError, TimeoutError) as error:
                 self.intake_error(error)
 
+        def rag_post(self):
+            user = sessions.get(self.session_id())
+            if user is None:
+                self.json({'error': 'auth_required'}, 401, cookie=('', 0))
+                return
+            try:
+                lengths = self.headers.get_all('Content-Length') or []
+                if (len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal()
+                        or len(lengths[0]) > 4 or not 0 < int(lengths[0]) < 8192
+                        or 'Transfer-Encoding' in self.headers or self.headers.get_content_type() != 'application/json'):
+                    raise ValueError('invalid_rag_query')
+                self.connection.settimeout(10)
+                task = json.loads(self.read_post(int(lengths[0])))
+            except (ValueError, TimeoutError):
+                self.json({'error': 'invalid_rag_query'}, 400)
+                return
+            try:
+                self.json(search_central_rag(user, task))
+            except (ValueError, TypeError, KeyError, SyncError) as error:
+                code = str(error)
+                if code in ('http_401', 'http_403', 'approved_workspace_membership_required',
+                            'approved_workspace_not_visible', 'permanent_auth_user_required'):
+                    sessions.remove(self.session_id())
+                    self.json({'error': 'auth_required'}, 401, cookie=('', 0))
+                elif code == 'invalid_rag_query':
+                    self.json({'error': code}, 400)
+                else:
+                    self.json({'error': 'central_rag_unavailable'}, 502)
+
         def do_POST(self):
             self.post_received = False
             if (not self.local_request() or self.headers.get('Origin') != origin
@@ -202,6 +232,9 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
             if self.path == '/api/session/logout':
                 sessions.remove(self.session_id())
                 self.json(self.session_state(), cookie=('', 0))
+                return
+            if self.path == '/api/rag/search':
+                self.rag_post()
                 return
             intake_routes = {'/api/intake/pdf': 'pdf', '/api/intake/text': 'text',
                              '/api/intake/link': 'link', '/api/intake/sites': 'site'}
@@ -332,6 +365,18 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                             raise FileNotFoundError()
                     except (SyncError, ValueError, TypeError, KeyError, FileNotFoundError) as error:
                         self.intake_error(error)
+                elif sessions and len(parts) == 4 and parts[:2] == ['api', 'rag'] and parts[2] in ('pdf', 'dart'):
+                    params = parse_qs(urlsplit(self.path).query, max_num_fields=2)
+                    sha = params.get('sha256', [])
+                    if len(sha) != 1:
+                        raise FileNotFoundError()
+                    if parts[2] == 'pdf':
+                        self.send(central_rag_pdf(user, parts[3], sha[0]), 'application/pdf')
+                    else:
+                        selected = params.get('row', [])
+                        if selected and (len(selected) != 1 or selected[0] not in ('0', '1', '2', '3', '4', '5')):
+                            raise FileNotFoundError()
+                        self.json(central_rag_dart(user, parts[3], sha[0], int(selected[0]) if selected else None))
                 elif path == '/api/catalog':
                     visible = catalog_for(user, sources, anchors, catalog) if sessions else catalog
                     self.json({'sources': visible})

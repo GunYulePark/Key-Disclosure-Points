@@ -165,7 +165,7 @@ export default function Desk() {
     {tab==="chat"&&<>
       {MergerRagPilot && <Suspense fallback={<p role="status">합병 검토 화면을 여는 중입니다.</p>}><MergerRagPilot/></Suspense>}
       <DisclosureChat filings={operations?.filings}
-        centralHref={__KDP_CENTRAL_PREVIEW__ ? "http://127.0.0.1:8770/#chat" : undefined}/>
+        centralHref={__KDP_CENTRAL_PREVIEW__ ? "http://127.0.0.1:8770/#search" : undefined}/>
     </>}
     {(tab==="issues"||tab==="archive")&&<div className="company-tabs" aria-label="회사 필터">{Object.entries(companies).map(([id,name])=><button key={id} onClick={()=>setCompany(id)} className={company===id?"selected":""}>{name}<span>{tab==="archive"?allFilings.filter(f=>id==="all"||f.company_id===id).length:data.findings.filter(f=>id==="all"||f.company_id===id).length}</span></button>)}</div>}
     {tab==="rules"&&<CommonRuleGuide/>}

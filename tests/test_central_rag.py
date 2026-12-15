@@ -1,0 +1,127 @@
+import hashlib
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from central_rag import filters_for, original_dart, original_pdf, search
+from central_sync import SyncError
+
+
+class CentralRagViewerTests(unittest.TestCase):
+    def setUp(self):
+        self.task = {'kind': 'filing', 'company': 'hold', 'as_of': '2026-12-16', 'receipt': '20261012000414'}
+        self.batch = {'batch_id': 'a' * 64, 'checked_on': '2026-12-16', 'embedding_model': 'test-model'}
+        self.client = Mock(workspace='test-workspace')
+        self.url = 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000414'
+        self.row = {'version_id': 'filing:20261012000414', 'published_on': '2026-10-12', 'available_on': '2026-10-12',
+                    'effective_on': None, 'source_url': self.url, 'receipt': self.task['receipt']}
+        self.version = {**self.row, 'company_id': 'hold', 'title': '반기보고서', 'series': 'filing:hold', 'kind': 'filing',
+                        'details': {'authority': 'DART', 'period_end': '2026-06-30'}}
+
+    def test_rejects_implied_company_scope_and_bad_date_selectors(self):
+        for change in ({'company': '툴젠'}, {'kind': 'regulation'}, {'as_of': '20261216'},
+                       {'as_of': '2026-02-30'}, {'receipt': '１２３４５６７８９０１２３４'}, {'query': '\ud800'},
+                       {'company': ''}, {'receipt': '', 'query': ''}, {'keyword_only': 'true'}, {'workspace': 'other'}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
+                filters_for({**self.task, **change})
+
+    def test_pins_receipt_and_attaches_verified_snapshot_metadata(self):
+        self.client.json.return_value = [dict(self.row)]
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [self.version], [self.batch]]), \
+             patch('central_rag.embed') as embed:
+            result = search(self.client, self.task)
+        embed.assert_not_called()
+        self.assertEqual((result['state'], result['mode']), ('matched', 'filter'))
+        self.assertEqual(result['rows'][0]['document']['period_end'], '2026-06-30')
+        params = self.client.json.call_args.kwargs['body']
+        self.assertEqual((params['p_receipt'], params['p_company'], params['p_limit']), (self.task['receipt'], 'hold', 20))
+
+    def test_discards_rows_during_active_batch_change_or_invalid_receipt_scope(self):
+        self.client.json.return_value = [dict(self.row)]
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [], [{**self.batch, 'batch_id': 'b' * 64}]]):
+            self.assertEqual(search(self.client, self.task), {'state': 'batch_changed', 'rows': []})
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [{**self.version, 'company_id': 'ckd'}], [self.batch]]):
+            with self.assertRaisesRegex(SyncError, 'cloud_response_invalid'):
+                search(self.client, self.task)
+
+    def test_refuses_past_coverage_and_marks_missing_vector_as_keyword(self):
+        with patch('central_rag.reader_rows', return_value=[self.batch]), patch('central_rag.embed') as embed:
+            self.assertEqual(search(self.client, {**self.task, 'as_of': '2026-12-17'})['state'], 'outside_snapshot')
+        embed.assert_not_called()
+        self.client.json.assert_not_called()
+        self.client.json.return_value = []
+        with patch('central_rag.reader_rows', return_value=[self.batch]), patch('central_rag.embed', return_value=None) as embed:
+            result = search(self.client, {**self.task, 'query': '자기주식'})
+        embed.assert_called_once_with('자기주식', 'test-model')
+        self.assertEqual((result['state'], result['mode']), ('no_evidence', 'keyword'))
+        self.assertIsNone(self.client.json.call_args.kwargs['body']['p_embedding'])
+
+    def test_planned_lookup_requires_published_series_and_pins_the_scheduled_edition(self):
+        task = {'kind': 'regulation', 'series': 'commercial-decree', 'article': '42조의8',
+                'as_of': '2027-01-01', 'planned': True}
+        scheduled = {'version_id': 'comm-36511-20270101', 'effective_on': '2027-01-01', 'available_on': '2026-07-21'}
+        self.client.json.return_value = []
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [scheduled], [self.batch]]) as reader:
+            result = search(self.client, task)
+        self.assertTrue(result['planned'])
+        self.assertIn('effective_on.lte.2027-01-01', reader.call_args_list[1].kwargs['and'])
+        self.assertEqual(reader.call_args_list[1].kwargs['available_on'], 'lte.2026-12-16')
+        self.assertEqual(self.client.json.call_args.kwargs['body']['p_version'], scheduled['version_id'])
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [], [self.batch]]):
+            self.assertEqual(search(self.client, task)['state'], 'no_scheduled_version')
+        with self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
+            filters_for({**task, 'series': ''})
+        with self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
+            filters_for({**self.task, 'planned': True})
+
+    def test_opens_only_bound_official_pdf_with_matching_bytes(self):
+        body = b'%PDF-fixture'
+        sha = hashlib.sha256(body).hexdigest()
+        file = 'https://www.fss.or.kr/fss/cmmn/file/fileDown.do?a=1'
+        row = {'source_url': file + '#page=11', 'source_sha256': sha, 'location': {'format': 'PDF'}}
+        with patch('central_rag.reader_rows', return_value=[row]) as lookup, patch('central_rag.fetch', return_value=body) as fetch:
+            self.assertEqual(original_pdf(self.client, 'fss-form:general-453:p11', sha), body)
+            self.assertEqual(lookup.call_args.kwargs['source_sha256'], 'eq.' + sha)
+            self.assertEqual(fetch.call_args.args[0], file)
+        with patch('central_rag.reader_rows', return_value=[row]), patch('central_rag.fetch', return_value=body + b'wrong'):
+            with self.assertRaisesRegex(SyncError, 'original_hash_or_size_mismatch'):
+                original_pdf(self.client, 'fss-form:general-453:p11', sha)
+        with patch('central_rag.reader_rows', return_value=[{**row, 'source_url': self.url}]), patch('central_rag.fetch') as fetch:
+            with self.assertRaises(FileNotFoundError):
+                original_pdf(self.client, 'fss-form:general-453:p11', sha)
+            fetch.assert_not_called()
+
+    def test_dart_highlight_uses_exact_xpath_and_preserves_table_headers_and_units(self):
+        body = b'''<html><body><p>Unit label</p><table><thead><tr><th>Field</th><th>Amount</th></tr></thead>
+                 <tbody><tr><td>Other item</td><td>8</td></tr><tr><td onclick="alert('x')">Selected</td>
+                 <td><a href="https://example.test">10</a><script>DO_NOT_RENDER</script></td></tr></tbody></table></body></html>'''
+        sha = hashlib.sha256(body).hexdigest()
+        url = 'https://dart.fss.or.kr/report/viewer.do?rcpNo=' + self.task['receipt']
+        row = {'source_url': url, 'source_sha256': sha, 'location': {'xpath': '/html/body/table/tbody/tr[2]',
+               'rows': [{'url': url + '#:~:text=Other', 'xpath': '/html/body/table/tbody/tr[1]', 'anchor': 'Other item'},
+                        {'url': url, 'xpath': '/html/body/table/tbody/tr[1]', 'anchor': 'Wrong item'}]}}
+        passage = 'filing:20261012000414:test'
+        with patch('central_rag.reader_rows', return_value=[row]), patch('central_rag.fetch', return_value=body):
+            preview = original_dart(self.client, passage, sha)
+        nodes = preview['nodes'][0]['children']
+        head = next(node for node in nodes if node.get('tag') == 'thead')
+        self.assertEqual(head['children'][0]['children'][1]['children'], [{'text': 'Amount', 'marked': False}])
+        selections = [node for node in nodes if node.get('tag') == 'tbody'][0]['children']
+        first, selected = [node for node in selections if node.get('tag') == 'tr']
+        self.assertEqual(first['children'][0]['children'][0], {'text': 'Other item', 'marked': False})
+        self.assertEqual(selected['children'][1]['children'], [{'text': '10', 'marked': True}])
+        self.assertNotIn('onclick', str(preview))
+        self.assertNotIn('DO_NOT_RENDER', str(preview))
+        with patch('central_rag.reader_rows', return_value=[row]), patch('central_rag.fetch', return_value=body):
+            selected_row = original_dart(self.client, passage, sha, 0)
+            self.assertIn("'text': 'Other item', 'marked': True", str(selected_row))
+            with self.assertRaises(FileNotFoundError):
+                original_dart(self.client, passage, sha, 1)
+        for source, locator in [(url.replace(self.task['receipt'], '20261012000415'), row['location']),
+                                (url, {'xpath': '/html/body/table//tr'}), (url, {'xpath': '/html/body/table/tbody/tr'})]:
+            with patch('central_rag.reader_rows', return_value=[{**row, 'source_url': source, 'location': locator}]), \
+                 patch('central_rag.fetch', return_value=body):
+                with self.assertRaises(FileNotFoundError):
+                    original_dart(self.client, passage, sha)

@@ -406,6 +406,7 @@ try {
             Import-DevelopmentConnection
             Invoke-DevCommand node @('scripts/build-evidence.mjs')
             Write-Output 'Central intake: http://127.0.0.1:8770/#intake'
+            Write-Output 'Central disclosure evidence: http://127.0.0.1:8770/#search'
             Invoke-DevCommand $python @('scripts/serve_evidence.py','--cloud','--target',$targetPath,'--port','8770')
         }
     }

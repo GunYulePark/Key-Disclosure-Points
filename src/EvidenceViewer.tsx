@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {ArrowDownToLine, ExternalLink, FileSearch, Search} from 'lucide-react';
 import EvidenceDocument, {centerInside, type Evidence} from './EvidenceDocument';
 import CentralIntake from './CentralIntake';
+import CentralRagSearch from './CentralRagSearch';
 import DisclosureChat from './DisclosureChat';
 import './evidence-viewer.css';
 
@@ -108,6 +109,7 @@ function EvidenceApp({cloud, onAuthRequired, onLogout}: {
       <h1>원문 검토</h1><span className="ev-mode">{cloud ? 'Supabase 원본' : '개발 미리보기'}</span>
       {cloud && <a className="ci-nav-link" href="#intake">중앙 자료 접수</a>}
       {cloud && <a className="ci-nav-link" href="#chat">공시 챗봇</a>}
+      {cloud && <a className="ci-nav-link" href="#search">중앙 근거 검색</a>}
       {cloud && <button className="ev-session-button" disabled={logoutPending} onClick={() => void signOut()}>로그아웃</button>}
     </header>
     {logoutError && <p className="ev-notice" role="alert">로그아웃하지 못했습니다. 다시 시도하세요.</p>}
@@ -193,7 +195,7 @@ function SignIn({csrf, completed}: {csrf: string; completed: (value: ViewerSessi
       <h1>원문 검토</h1><span className="ev-mode">Supabase 원본</span></header>
     <section className="ev-signin" aria-labelledby="ev-signin-title">
       <h2 id="ev-signin-title">프로젝트 Auth 로그인</h2>
-      <p>개발 프로젝트에 등록한 계정으로 비공개 원본을 엽니다.</p>
+      <p>개발 프로젝트에 등록한 계정으로 중앙 근거와 비공개 원본을 엽니다.</p>
       <form onSubmit={e => void submit(e)}>
         <label>회사 아이디 또는 이메일<input name="identifier" type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false}/></label>
         <label>비밀번호<input name="password" type="password" required autoComplete="current-password"/></label>
@@ -239,6 +241,7 @@ function ViewerRoot() {
     return <main className="ev-app ci-app">
       <header className="ev-top">
         <div className="ev-brand">공시 검토실</div><h1>공시 챗봇</h1>
+        <a href="#search" className="ci-nav-link">중앙 근거 검색</a>
         <a href="#intake" className="ci-nav-link">중앙 자료 접수</a>
         <button className="ev-session-button" onClick={() => {void logout().catch(() => setLogoutError(true));}}>로그아웃</button>
       </header>
@@ -248,6 +251,9 @@ function ViewerRoot() {
         sharedGemini: session.shared_gemini === true,
         onGeminiReady: () => setSession(current => current?.mode === 'supabase' ? {...current, gemini_ready: true} : current)}}/>
     </main>;
+  }
+  if (session.mode === 'supabase' && (route === '#search' || route.startsWith('#search?'))) {
+    return <CentralRagSearch key={route} route={route} csrf={session.csrf} onAuthRequired={requireLogin} onLogout={logout}/>;
   }
   if (session.mode === 'supabase' && (route === '#intake' || /^#intake\/[0-9a-f-]{36}$/i.test(route))) {
     return <CentralIntake csrf={session.csrf} entryId={route.split('/')[1]} onAuthRequired={requireLogin} onLogout={logout}/>;

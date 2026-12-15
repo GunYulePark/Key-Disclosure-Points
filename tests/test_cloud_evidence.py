@@ -160,6 +160,32 @@ class CloudViewerTests(unittest.TestCase):
         self.assertEqual(lookup.call_args.args[1], body)
         self.assertEqual(self.request(path, headers=headers)[0], 404)
 
+    def test_central_rag_requires_session_and_same_origin_and_keeps_credentials_server_side(self):
+        path = '/api/rag/search'
+        body = {'kind': 'filing', 'company': 'hold', 'as_of': '2026-12-16', 'receipt': '20261012000414'}
+        pdf = '/api/rag/pdf/filing%3A20261012000414%3Atest?sha256=' + 'a' * 64
+        self.assertEqual(self.request(path, body=body)[0], 403)
+        self.assertEqual(self.request(path, body=body, headers=self.form())[0], 401)
+        self.assertEqual(self.request(pdf)[0], 401)
+        headers = {**self.form(), **self.login()}
+        self.assertEqual(self.request(path, body={**body, 'workspace': 'other'}, headers=headers)[0], 400)
+        self.assertEqual(self.request(path, body={**body, 'as_of': '2026-02-30'}, headers=headers)[0], 400)
+        self.assertEqual(self.request(path, body=body, headers={**headers, 'X-KDP-CSRF': 'bad'})[0], 403)
+        with patch('serve_evidence.search_central_rag', return_value={'state': 'no_evidence', 'rows': []}) as search:
+            status, response_headers, raw = self.request(path, body=body, headers=headers)
+            self.assertEqual(status, 200)
+            self.assertEqual(response_headers['Cache-Control'], 'no-store')
+            self.assertNotIn(b'must-stay-server-side', raw)
+            self.assertEqual(search.call_args.args[1], body)
+        with patch('serve_evidence.central_rag_pdf', return_value=b'%PDF-fixture') as original:
+            status, response_headers, raw = self.request(pdf, headers=headers)
+            self.assertEqual((status, response_headers['Content-Type'], raw), (200, 'application/pdf', b'%PDF-fixture'))
+            self.assertEqual(original.call_args.args[1:], ('filing:20261012000414:test', 'a' * 64))
+            self.assertEqual(self.request(pdf, headers={**headers, 'Sec-Fetch-Site': 'cross-site'})[0], 403)
+        with patch('serve_evidence.search_central_rag', side_effect=SyncError('http_401')):
+            self.assertEqual(self.request(path, body=body, headers=headers)[0], 401)
+        self.assertEqual(self.request(pdf, headers=headers)[0], 401)
+
     def test_gemini_registration_is_session_local_and_uses_public_ids(self):
         setup = '/api/chat/gemini-key'
         query = '/api/chat/gemini'

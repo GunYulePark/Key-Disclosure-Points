@@ -131,6 +131,7 @@ export default function CentralIntake({csrf, onAuthRequired, onLogout, entryId}:
       <h1>중앙 자료 접수</h1>
       {!company && <a href="#" className="ci-nav-link">원문 검토</a>}
       <a href="#chat" className="ci-nav-link">공시 챗봇</a>
+      <a href="#search" className="ci-nav-link">중앙 근거 검색</a>
       <button className="ev-session-button" onClick={() => void onLogout().catch(() => setError('로그아웃하지 못했습니다.'))}>로그아웃</button>
     </header>
     <nav className="ci-tabs" aria-label="중앙 자료 종류">

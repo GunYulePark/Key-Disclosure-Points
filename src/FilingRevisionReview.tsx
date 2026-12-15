@@ -13,6 +13,7 @@ import {kyongboCourtBaseline, kyongboCourtConflictUnconfirmed, kyongboCourtForRe
 import {kyongboTradingForRevision} from "./kyongbo-trading-status";
 import {kyongboFundingForRevision} from "./kyongbo-facility-funding";
 import {treasuryRevisionKindLinks} from "./treasury-correction-receipts";
+import {centralFilingHref} from "./central-rag-route";
 import "./filing-revision-review.css";
 
 const reviewTimes = new Intl.DateTimeFormat("ko-KR", {
@@ -87,6 +88,9 @@ function ReviewEntry({item, snapshot, stale, historical, asOf, notes, family, pr
       </div>
       <span className="change-status">{historical ? "조회일의 공시 원문" : reviewFilterNames[status]}</span>
     </header>
+    {(item.company === "ckd" || item.company === "hold" || item.company === "kb") && <p className="change-case-return">
+      <a href={centralFilingHref({company:item.company,receipt:item.receipt,asOf:cutoff})}>이 접수의 중앙 근거 검색</a>
+    </p>}
     {!!family.length && <details className="revision-family">
       <summary>같은 공시의 다른 정정 접수</summary>
       <ul>{family.map(edition => <li key={edition.receipt}>

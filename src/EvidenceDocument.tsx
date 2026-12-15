@@ -3,7 +3,7 @@ import {RotateCw} from 'lucide-react';
 import type {PDFDocumentProxy} from 'pdfjs-dist';
 import './evidence-document.css';
 
-type InertNode = {text: string; marked?: boolean} |
+export type InertNode = {text: string; marked?: boolean} |
   {tag: string; id?: string; children: InertNode[]; rowspan?: number; colspan?: number};
 type Meta = {source_id: string; version_id: string; anchor_id: string; title: string; sha256: string;
   version_label: string; source_url: string; raw_url: string; bytes: number; format: string; text?: string;
@@ -37,7 +37,7 @@ export function centerInside(container: HTMLElement | null, child: Element | nul
   }
 }
 
-function HtmlDocument({data}: {data: Extract<Evidence, {nodes: InertNode[]}>}) {
+export function HtmlDocument({data}: {data: Pick<Extract<Evidence, {nodes: InertNode[]}>, 'kind' | 'nodes'>}) {
   const documentBody = useRef<HTMLDivElement>(null);
   useEffect(() => {
     centerInside(documentBody.current, documentBody.current?.querySelector('mark') || null);

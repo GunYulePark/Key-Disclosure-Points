@@ -1,0 +1,267 @@
+"""Read the active development RAG through the viewer's Supabase session."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import subprocess
+from datetime import date
+from threading import BoundedSemaphore
+from time import perf_counter
+from urllib.parse import parse_qs, urlsplit
+
+from central_sync import SyncError
+from collector import CollectionError, ROOT, fetch, validate_url
+from disclosure_revision_review import parse_html, words
+from evidence_cloud import reader_rows
+from evidence_view import SPANS, TAGS
+
+KINDS = {'regulation', 'filing', 'precedent'}
+COMPANIES = {'ckd': '종근당', 'hold': '종근당홀딩스', 'kb': '경보제약'}
+HOSTS = {'www.law.go.kr', 'law.go.kr', 'www.fss.or.kr', 'dart.fss.or.kr', 'kind.krx.co.kr',
+         'engkind.krx.co.kr', 'rule.krx.co.kr', 'www.fsc.go.kr', 'www.moj.go.kr', 'www.immigration.go.kr'}
+PDF_HOSTS = {'www.fss.or.kr', 'kind.krx.co.kr', 'www.moj.go.kr', 'www.immigration.go.kr'}
+KEY = re.compile(r'[a-zA-Z0-9:_-]{1,400}')
+RECEIPT = re.compile(r'[0-9]{14}')
+SHA = re.compile(r'[a-f0-9]{64}')
+XPATH = re.compile(r'(?:/[a-z][a-z0-9-]*(?:\[[1-9][0-9]{0,5}\])?){2,30}')
+EMBED_WORKER = BoundedSemaphore(1)
+
+
+def iso_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+        raise ValueError('invalid_rag_query')
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise ValueError('invalid_rag_query') from None
+
+
+def filters_for(task):
+    fields = {'query', 'as_of', 'kind', 'company', 'receipt', 'series', 'article', 'version', 'keyword_only', 'planned'}
+    if not isinstance(task, dict) or task.keys() - fields:
+        raise ValueError('invalid_rag_query')
+    texts = {}
+    for field, limit in (('query', 480), ('company', 64), ('receipt', 14), ('series', 120),
+                         ('article', 120), ('version', 250), ('kind', 20)):
+        value = task.get(field, '')
+        if (not isinstance(value, str) or len(value) > limit
+                or any(ord(ch) < 32 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)):
+            raise ValueError('invalid_rag_query')
+        texts[field] = value.strip()
+    kind, company, receipt = (texts[key] for key in ('kind', 'company', 'receipt'))
+    if (kind not in KINDS or kind == 'filing' and company not in COMPANIES
+            or kind == 'regulation' and (company or receipt) or receipt and not RECEIPT.fullmatch(receipt)
+            or not (texts['query'] or receipt or texts['article'])
+            or any(texts[key] and not KEY.fullmatch(texts[key]) for key in ('series', 'version'))
+            or not all(isinstance(task.get(key, False), bool) for key in ('keyword_only', 'planned'))
+            or task.get('planned') and (kind != 'regulation' or not texts['series'] or texts['version'])):
+        raise ValueError('invalid_rag_query')
+    return {'p_as_of': iso_date(task.get('as_of')).isoformat(),
+            **{f'p_{key}': value or None for key, value in texts.items()}}
+
+
+def embed(query, model):
+    if not EMBED_WORKER.acquire(timeout=2):
+        return None
+    try:
+        done = subprocess.run(['node', 'scripts/merger-rag/embed-central-query.mjs'], cwd=ROOT,
+                              input=query.encode('utf8'), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              check=True, timeout=25)
+        response = json.loads(done.stdout)
+        vector = json.loads(response['vector'])
+        if (response['model'] == model and len(vector) == 384
+                and all(type(value) in (int, float) and math.isfinite(value) for value in vector)):
+            return response['vector']
+    except (OSError, subprocess.SubprocessError, KeyError, ValueError, TypeError, OverflowError):
+        pass
+    finally:
+        EMBED_WORKER.release()
+    return None
+
+
+def official_link(url):
+    try:
+        return validate_url(url, HOSTS) if isinstance(url, str) else None
+    except (ValueError, CollectionError):
+        return None
+
+
+def active_batch(client):
+    rows = reader_rows(client, 'kdp_rag_batches', 'batch_id,checked_on,embedding_model', active='eq.true')
+    if not rows:
+        client.check_workspace()
+        return None
+    if len(rows) != 1 or not SHA.fullmatch(rows[0]['batch_id']):
+        raise SyncError('cloud_response_invalid')
+    return rows[0]
+
+
+def scheduled_version(client, batch, series, date_to_apply):
+    checked = batch['checked_on']
+    rows = reader_rows(client, 'kdp_rag_versions', 'version_id,effective_on,available_on',
+                       batch_id='eq.' + batch['batch_id'], kind='eq.regulation', series='eq.' + series,
+                       available_on='lte.' + checked, **{'and': f'(effective_on.gt.{checked},effective_on.lte.{date_to_apply})'},
+                       order='effective_on.desc,available_on.desc,version_id.desc', limit='1')
+    if not rows:
+        return None
+    version = rows[0]
+    if not KEY.fullmatch(version['version_id']) or not (version['available_on'] <= checked < version['effective_on'] <= date_to_apply):
+        raise SyncError('cloud_response_invalid')
+    return version['version_id']
+
+
+def search(client, task):
+    started = perf_counter()
+    params = filters_for(task)
+    batch = active_batch(client)
+    if batch is None:
+        return {'state': 'no_batch', 'rows': []}
+    iso_date(batch['checked_on'])
+    result = {'checked_on': batch['checked_on'], 'batch_id': batch['batch_id']}
+    planned = task.get('planned', False)
+    if params['p_as_of'] > batch['checked_on'] and not planned:
+        return {**result, 'state': 'outside_snapshot', 'rows': []}
+    if planned:
+        if params['p_as_of'] <= batch['checked_on']:
+            return {**result, 'state': 'planned_before_snapshot', 'rows': []}
+        version = scheduled_version(client, batch, params['p_series'], params['p_as_of'])
+        if not version:
+            state = 'no_scheduled_version' if batch == active_batch(client) else 'batch_changed'
+            return {**result, 'state': state, 'rows': []}
+        params['p_version'] = version
+        result['planned'] = True
+    query = params['p_query'] or ''
+    vector = embed(query, batch['embedding_model']) if query and not task.get('keyword_only') else None
+    mode = 'hybrid' if vector else 'keyword' if query else 'filter'
+    rows = client.json('/rest/v1/rpc/kdp_search_disclosure_rag', method='POST', timeout=25,
+                       body={**params, 'p_query': query, 'p_workspace': client.workspace,
+                             'p_embedding': vector, 'p_limit': 20})
+    if not isinstance(rows, list) or len(rows) > 20:
+        raise SyncError('cloud_response_invalid')
+    versions = {}
+    if rows:
+        ids = list(dict.fromkeys(row['version_id'] for row in rows))
+        if any(not KEY.fullmatch(key) for key in ids):
+            raise SyncError('cloud_response_invalid')
+        versions = {row['version_id']: row for row in reader_rows(client, 'kdp_rag_versions',
+                    'version_id,title,series,kind,company_id,receipt,details,source_url,published_on,available_on,effective_on',
+                    batch_id='eq.' + batch['batch_id'], version_id='in.(' + ','.join(ids) + ')')}
+    if batch != active_batch(client):
+        return {'state': 'batch_changed', 'rows': []}
+    for row in rows:
+        version = versions.get(row['version_id'])
+        if (not version or version['kind'] != params['p_kind'] or not official_link(row['source_url'])
+                or version['receipt'] != row['receipt']
+                or params['p_receipt'] and row['receipt'] != params['p_receipt']
+                or params['p_version'] and row['version_id'] != params['p_version']
+                or params['p_article'] and row['article'] != params['p_article']
+                or params['p_series'] and version['series'] != params['p_series']
+                or params['p_kind'] == 'filing' and version['company_id'] != params['p_company']
+                or any(row[field] != version[field] for field in ('published_on', 'available_on', 'effective_on'))):
+            raise SyncError('cloud_response_invalid')
+        details = version['details']
+        row['document'] = {'title': version['title'], 'series': version['series'], 'number': details.get('number'),
+                           'notice_url': official_link(details.get('notice_url')),
+                           'original_url': official_link(version['source_url']), 'authority': details.get('authority'),
+                           'stock_code': details.get('stock_code'), 'period_end': details.get('period_end'),
+                           'published_at': details.get('published_at')}
+    return {**result, 'state': 'matched' if rows else 'no_evidence', 'rows': rows,
+            'mode': mode, 'elapsed_ms': round((perf_counter() - started) * 1000)}
+
+
+def source_row(client, passage_id, sha):
+    if not KEY.fullmatch(passage_id) or not SHA.fullmatch(sha):
+        raise FileNotFoundError('original_unavailable')
+    rows = reader_rows(client, 'kdp_rag_passages', 'source_url,source_sha256,location',
+                       passage_id='eq.' + passage_id, source_sha256='eq.' + sha)
+    if len(rows) != 1 or rows[0]['source_sha256'] != sha or not official_link(rows[0]['source_url']):
+        raise FileNotFoundError('original_unavailable')
+    return rows[0]
+
+
+def checked_bytes(source, sha, allowed, *, limit=24 * 1024 * 1024):
+    try:
+        raw = fetch(source._replace(fragment='').geturl(), limit, allowed=allowed)
+    except CollectionError:
+        raise SyncError('official_source_unavailable') from None
+    if hashlib.sha256(raw).hexdigest() != sha:
+        raise SyncError('original_hash_or_size_mismatch')
+    return raw
+
+
+def original_pdf(client, passage_id, sha):
+    row = source_row(client, passage_id, sha)
+    source = urlsplit(row['source_url'])
+    allowed_path = (source.hostname == 'www.fss.or.kr' and source.path == '/fss/cmmn/file/fileDown.do'
+                    or source.hostname in {'www.moj.go.kr', 'www.immigration.go.kr'}
+                    and re.fullmatch(r'/bbs/moj/[0-9]+/[0-9]+/download\.do', source.path)
+                    or source.hostname == 'kind.krx.co.kr' and source.path.startswith('/external/')
+                    and source.path.lower().endswith('.pdf'))
+    if row['location'].get('format') != 'PDF' or not allowed_path:
+        raise FileNotFoundError('original_unavailable')
+    raw = checked_bytes(source, sha, PDF_HOSTS)
+    if not raw.startswith(b'%PDF-'):
+        raise SyncError('original_hash_or_size_mismatch')
+    return raw
+
+
+def inert_nodes(node, selected, marked=False):
+    if not isinstance(node.tag, str) or node.tag in ('script', 'style', 'iframe', 'object', 'template'):
+        return []
+    marked = marked or node is selected
+    children = []
+    if node.text:
+        children.append({'text': node.text, 'marked': marked})
+    for child in node:
+        children.extend(inert_nodes(child, selected, marked))
+        if child.tail:
+            children.append({'text': child.tail, 'marked': marked})
+    if node.tag not in TAGS:
+        return children
+    if node.tag in ('table', 'thead', 'tbody', 'tfoot', 'tr'):
+        children = [child for child in children if 'tag' in child or child['text'].strip()]
+    spans = {key: int(node.attrib[key]) for key in SPANS if node.tag in ('td', 'th')
+             and re.fullmatch(r'[1-9][0-9]?|100', node.get(key, ''))}
+    return [{'tag': node.tag, 'children': children, **spans}]
+
+
+def original_dart(client, passage_id, sha, row_index=None):
+    row = source_row(client, passage_id, sha)
+    source = urlsplit(row['source_url'])
+    receipt = re.match(r'(?:filing|precedent):([0-9]{14}):', passage_id)
+    location = row['location']
+    xpath = location.get('xpath')
+    anchor = None
+    if row_index is not None:
+        registered = location.get('rows', [])
+        if not 0 <= row_index < len(registered):
+            raise FileNotFoundError('original_unavailable')
+        pointer = registered[row_index]
+        if pointer.get('url') and (not official_link(pointer['url']) or
+                                  urlsplit(pointer['url'])._replace(fragment='') != source._replace(fragment='')):
+            raise FileNotFoundError('original_unavailable')
+        xpath, anchor = pointer.get('xpath'), pointer.get('anchor')
+    if (not receipt or source.hostname != 'dart.fss.or.kr' or source.path != '/report/viewer.do'
+            or parse_qs(source.query, max_num_fields=20).get('rcpNo') != [receipt[1]]
+            or not isinstance(xpath, str) or not XPATH.fullmatch(xpath)):
+        raise FileNotFoundError('original_unavailable')
+    raw = checked_bytes(source, sha, {'dart.fss.or.kr'}, limit=8 * 1024 * 1024)
+    matched = parse_html(raw).xpath(xpath)
+    if len(matched) != 1 or matched[0].tag not in {'tr', 'td', 'th', 'p', 'li', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'div'}:
+        raise FileNotFoundError('original_unavailable')
+    selected = matched[0]
+    if anchor and ''.join(anchor.split()) not in ''.join(words(selected).split()):
+        raise FileNotFoundError('original_unavailable')
+    tables = selected.xpath('ancestor::table[1]')
+    context = tables[0] if tables else selected
+    if len(list(context.iter())) > 10000:
+        raise FileNotFoundError('original_unavailable')
+    before = context.getprevious()
+    units = []
+    if tables and before is not None and before.tag in {'p', 'table', 'div'}:
+        label = ' '.join(before.text_content().split())
+        if len(label) <= 200 and re.search(r'단위\s*[:：]', label):
+            units.append({'tag': 'p', 'children': [{'text': label}]})
+    return {'kind': 'html', 'xpath': xpath, 'nodes': units + inert_nodes(context, selected)}

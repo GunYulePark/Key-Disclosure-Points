@@ -22,6 +22,8 @@ MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 �
 
 개발 Supabase의 `kdp_rag_batches`, `kdp_rag_versions`, `kdp_rag_passages`에 첫 배치를 게시했다. 원본 위치, 청크 해시, 공개일, 시행일, 회사와 접수번호를 검색 결과에서 확인할 수 있다. 회원은 활성 배치만 조회하고, 초기 적재는 승인된 개발 DB의 관리자 연결을 사용한다. `regulation`은 규정 조문·지침, `filing`은 지정 세 회사의 접수, `precedent`는 선별 타사 사례다. `location_only`는 제목과 위치까지 확인한 근거다.
 
+`./scripts/resume-dev.ps1 -Action Intake`로 실행한 뒤 [중앙 공시 근거 검색](http://127.0.0.1:8770/#search)에서 기존 viewer 계정으로 로그인한다. 검색은 현재 로그인한 사용자의 권한으로 진행한다. 로컬 E5 캐시가 있으면 의미 검색과 키워드를 결합하고, 캐시가 없으면 키워드 검색을 표시한다. 접수·조문만 입력하면 식별자로 조회한다. DART 행과 PDF 색칠은 공식 원본을 다시 받아 등록 SHA-256과 대조한 뒤 제공한다. 다른 PC의 별도 Auth 확인은 인수 항목으로 남겨 둔다.
+
 ```powershell
 # 승인 환경 정보, 해당 프로젝트의 Auth 토큰과 publishable 키가 있는 개발 셸
 @'

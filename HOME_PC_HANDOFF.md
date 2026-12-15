@@ -11,6 +11,7 @@
 | 조사 원본 76개, 27,024,097 bytes | 회사 PC 캐시에 76개 보관. 집 PC에서 Supabase로부터 법령 HTML 2개 복원 가능. 나머지 74개는 보관 근거 확인 중 |
 | Supabase 중앙 DB·private 원본 Storage | 전용 Free DB와 비공개 버킷 생성 완료. 회사 PC에서 실제 viewer 로그인으로 법령 원본 2개 복원 확인. 집 PC의 실제 로그인·복원 검증 예정 |
 | 중앙 자료 접수와 참고 사이트 | 동일 개발 작업공간의 DB에 사이트 9개 등록. 조회는 viewer 이상, 접수는 editor 이상 |
+| 중앙 규정·공시 근거 검색 | 승인한 개발 연결 구성 후 `./scripts/resume-dev.ps1 -Action Intake`와 [중앙 공시 근거 검색](http://127.0.0.1:8770/#search)에서 기존 viewer로 조회. 집 PC 실제 확인 예정 |
 | 환경변수·인증·API 키·브라우저 개인 업로드 | Git으로 공유하지 않음. 집 PC에서 필요한 연결을 별도 설정 |
 | 저장소 밖 legacy/private Sites 소스·로컬 데이터 | 이 저장소의 clone에 포함되지 않음 |
 
