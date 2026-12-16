@@ -10,7 +10,7 @@ import re
 from urllib.parse import urlsplit
 
 from case_pack import compact
-from check_asset_evidence import asset_table_passage, source_receipt, verify_source
+from check_asset_evidence import asset_prior_column, asset_table_passage, source_receipt, verify_source
 from check_rag_parsing import local_path
 from check_public_citation_targets import locator_state, source_blocks
 from collector import COMPANIES, ROOT, decode, fetch, write_json
@@ -103,12 +103,17 @@ def build_snapshot(specification, cache, refresh=False, passages=None):
         root = parse_html(raw)
         row, = root.xpath(fact["rowPath"])
         table, = root.xpath(spec["tablePath"])
+        context, = root.xpath(spec["contextPath"])
+        blocks = source_blocks(root)
+        if prior := asset_prior_column(table,row,context,fact["periodEnd"]):
+            prior_row = proof(spec["url"],raw,row,prior["display"],anchor="자산총계",end=prior["display"])
+            if locator_state(root,blocks,(prior_row["xpath"],),urlsplit(prior_row["url"]).fragment)["state"] == "matched":
+                assets[key]["prior"] = {**prior,"url":prior_row["url"]}
         passage = asset_table_passage(table,row,fact["unit"])
         assets[key].update(receipt=receipt, publishedOn=published, passageSha256=sha256(passage.encode("utf-8")).hexdigest())
         if passages is not None:
             passages[f"{receipt}:{fact['scope']}"] = passage
         equity = equity_facts(table, fact, spec["url"], raw, check["cell"])
-        blocks = source_blocks(root)
         for field, (source, original) in equity.items():
             if locator_state(root, blocks, (source["xpath"],), urlsplit(source["url"]).fragment)["state"] != "matched":
                 raise ValueError(f"group_equity_amount_location_unverified: {receipt}:{field}")
@@ -117,7 +122,7 @@ def build_snapshot(specification, cache, refresh=False, passages=None):
         assets[key]["equity"] = {field:source for field, (source, _) in equity.items()}
         if edition := spec.get("edition"):
             source = proof(spec["url"], raw, row, fact["display"], anchor="자산총계", end=fact["display"])
-            if locator_state(root, source_blocks(root), (source["xpath"],), urlsplit(source["url"]).fragment)["state"] != "matched":
+            if locator_state(root, blocks, (source["xpath"],), urlsplit(source["url"]).fragment)["state"] != "matched":
                 raise ValueError("group_asset_amount_location_unverified")
             assets[key].update(edition=edition, rowUrl=source["url"])
         originals[spec["sha256"]] = raw

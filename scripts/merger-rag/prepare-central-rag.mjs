@@ -175,7 +175,8 @@ for (const [name, {corpus}] of [['event',event],['treasury',await inspectTreasur
     const registeredRows = Array.isArray(c.verifiedRows) ? c.verifiedRows : Object.entries(c.verifiedRows ?? {})
       .map(([field,r])=>({...r,field}));
     const knownRows = registeredRows.slice(0,6).map(r=>({label:r.label,field:r.field,xpath:r.xpath,page:r.page,
-      url:r.url ? official(r.url) : undefined,excerpt:r.excerpt ? short(r.excerpt,140) : undefined,anchor:r.anchor}));
+      url:r.url ? official(r.url) : undefined,excerpt:r.excerpt ? short(r.excerpt,140) : undefined,anchor:r.anchor,
+      ...(r.periodEnd && {period_end:r.periodEnd})}));
     const url = official(c.rowUrl ?? knownRows?.[0]?.url ?? source);
     const location = {xpath:c.xpath ?? knownRows?.[0]?.xpath,rows:knownRows,anchors:c.locations?.slice(0,10),
       section_url:source,role:c.filingRole ?? c.role ?? c.version,field:c.field ?? c.category,

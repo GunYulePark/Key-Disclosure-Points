@@ -448,11 +448,13 @@ function searchAssetStatements(query,summary,corpus,forQuery,diagnostics) {
   if (query.asset.lookup.edition === 'compare' && query.asset.companies.length !== 1) {
     return {...summary,state:'no_evidence',unavailable:['asset_edition']};
   }
-  const {eligible,unavailable,ambiguous,fieldFor} = assetSearchScope(query.asset,query,corpus);
+  const {eligible,unavailable,ambiguous,fieldFor,priorFor} = assetSearchScope(query.asset,query,corpus);
   if (!eligible.length && ambiguous.length) return {...summary,state:'choose_revision',choices:ambiguous};
   if (eligible.length > candidateLimit) return {...summary,state:'no_evidence',unavailable:['asset_scope_too_wide']};
-  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,
-    row => matchingRows(row,proof => proof.field === fieldFor(row)));
+  return rankSelectedPassages(query,summary,eligible,unavailable,forQuery,diagnostics,row => {
+    const prior = priorFor(row);
+    return matchingRows(row,proof => proof.field === fieldFor(row) || proof === prior);
+  });
 }
 
 function searchGovernanceFiling(query,summary,corpus,forQuery,diagnostics) {

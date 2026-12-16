@@ -293,6 +293,36 @@ test("a published statement keeps its own assets and leaves later threshold stat
   assert.deepEqual(later.receiptChoices.map(choice => choice.receipt),["20261022000386","20261022000682","20261022000721"]);
 });
 
+test("asset comparisons cite the prior fiscal column in the requested Korean filing", () => {
+  const decide = request => reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request)).details;
+  const half = "종근당 2026년 반기보고서에서 연결·별도 자산총계와 직전 사업연도 말 자산총계를 알려줘";
+  for (const [authority,receipt] of [["KIND","/002962/20260814010446/11012.htm"],["DART","rcpNo=20260814003547"]]) {
+    const details = decide(`${half} ${authority} 원문`);
+    for (const [scope,current,prior] of [["연결","1,866,182,332,736","1,800,298,497,462"],
+      ["별도","1,852,707,803,304","1,786,937,713,807"]]) {
+      const direct = details.find(row => row.label === `${scope} 자산총계`);
+      const comparison = details.find(row => row.label === `직전 ${scope} 자산총계`);
+      assert.match(direct.text,new RegExp(current));
+      assert.match(comparison.text,new RegExp(`${prior}원.*2025-12-31`));
+      assert.ok(comparison.source.url.includes(receipt));
+      assert.ok(decodeURIComponent(new URL(comparison.source.url).hash).includes(prior));
+      assert.equal(comparison.source.xpath,direct.source.xpath);
+    }
+  }
+  const annual = decide("종근당 2025년 사업보고서에서 연결 자산총계와 직전 사업연도 말 비교 열을 KIND 원문으로 알려줘");
+  assert.ok(annual.some(row => row.text.includes("1,458,764,796,383원") && row.text.includes("2024-12-31") && row.source?.url.includes("/001977/")));
+  const quarter = "종근당 2026년 3분기 최초 분기보고서에서 연결 자산총계를 KIND 원문으로 알려줘";
+  const explicit = decide(`${quarter}. 같은 보고서의 2026년 6월 30일 비교 열도 확인해줘.`);
+  assert.ok(explicit.some(row => row.text.includes("1,873,783,806,096원") && row.source?.url.includes("/002285/")));
+  assert.ok(explicit.some(row => row.label.includes("2026-06-30") && /미확인/u.test(row.text) && !row.source));
+  assert.ok(explicit.every(row => !row.text.includes("1,800,298,497,462원") && !row.source?.url.includes("/002962/")));
+  const previousQuarter = decide(`${quarter}. 직전 분기 말 비교 열도 보여줘.`);
+  assert.ok(previousQuarter.some(row => row.label.includes("직전 분기") && /미확인/u.test(row.text) && !row.source));
+  const firstQuarter = decide("종근당 2026년 1분기 최초 분기보고서에서 연결 자산총계와 직전 분기 말 비교 열을 KIND 원문으로 보여줘.");
+  assert.ok(firstQuarter.some(row => row.label.includes("직전 분기") && row.text.includes("2025-12-31") &&
+    row.text.includes("1,800,298,497,462원") && row.source?.url.includes("/002893/")));
+});
+
 test("the electronic meeting notice comparison preserves the issuer and release sequence", () => {
   const answer = (date, text, company = "all") => {
     const request = `${date} 기준 ${text}`;

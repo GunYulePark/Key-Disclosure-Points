@@ -89,6 +89,8 @@ const eventMissingLabel: Record<string,string> = {
   asset_edition:"지정 회사·보고기간·접수의 재무상태표",
   asset_amendment:"조회일까지 해당 보고기간의 정정 재무상태표",
   asset_meeting_approval:"결산 재무제표의 정기주총 승인",
+  prior_consolidated:"지정 판본에서 요청한 연결 자산총계의 비교 열",
+  prior_separate:"지정 판본에서 요청한 별도 자산총계의 비교 열",
   asset_scope_too_wide:"회사 수나 보고기간을 줄여 한 번에 대조할 원문 범위를 지정해 주세요.",
   initial_note_amounts:"최초본 주석 11의 금액과 지분율(제목만 기재)",
   amended_note:"지정 접수·조회 시점의 정정 주석 11",

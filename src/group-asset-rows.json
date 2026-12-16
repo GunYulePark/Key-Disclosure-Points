@@ -14,6 +14,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[25]",
       "header": "제 13 기",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 12 기",
+        "periodEnd": "2024-12-31",
+        "display": "1,458,764,796,383",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C458%2C764%2C796%2C383"
+      },
       "receipt": "20260318001376",
       "publishedOn": "2026-03-18",
       "passageSha256": "dad5e9b39c113a8f086355fd4f39681c4a93bba019cde4013007d3214b96d7db",
@@ -51,6 +57,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[27]",
       "header": "제 13 기",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 12 기",
+        "periodEnd": "2024-12-31",
+        "display": "1,430,387,083,843",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=62&offset=2897087&length=59760&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C430%2C387%2C083%2C843"
+      },
       "receipt": "20260318001376",
       "publishedOn": "2026-03-18",
       "passageSha256": "f923d64394f852e745b45b1fe54342e19c23eb06fecaf635496e27cc5fdcefa3",
@@ -79,6 +91,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[24]",
       "header": "제 71 기",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 70 기",
+        "periodEnd": "2024-12-31",
+        "display": "1,495,801,604,857",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=20&offset=971223&length=54739&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C495%2C801%2C604%2C857"
+      },
       "receipt": "20260318001530",
       "publishedOn": "2026-03-18",
       "passageSha256": "af4e14a165f809ea58d3bbf6019b7ba9b078d89cc2bada2707fb147fecbaf2fe",
@@ -116,6 +134,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[21]",
       "header": "제 71 기",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 70 기",
+        "periodEnd": "2024-12-31",
+        "display": "415,830,426,130",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001530&dcmNo=11143531&eleId=65&offset=3217672&length=43976&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,415%2C830%2C426%2C130"
+      },
       "receipt": "20260318001530",
       "publishedOn": "2026-03-18",
       "passageSha256": "02af5f51debbddbb50dc9489fe96b9757ab3d5e687524c63bf7413dec0937e51",
@@ -144,6 +168,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[19]",
       "header": "제 39 기",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 38 기",
+        "periodEnd": "2024-12-31",
+        "display": "283,886,655,960",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001475&dcmNo=11143149&eleId=22&offset=322624&length=43654&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,283%2C886%2C655%2C960"
+      },
       "receipt": "20260318001475",
       "publishedOn": "2026-03-18",
       "passageSha256": "ba4e36a413de79ca33e194d62e9be8c79c888d51e1178209eddcaf03efcaa499",
@@ -172,6 +202,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[27]",
       "header": "제 14 기 3분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,800,298,497,462",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=22&offset=474047&length=43939&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C800%2C298%2C497%2C462"
+      },
       "receipt": "20261116002243",
       "publishedOn": "2026-11-16",
       "passageSha256": "b0efa394dcdcf0608a4ed0796c57daf596a162e22ebfd1cabffb974e554da6b3",
@@ -211,6 +247,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[28]",
       "header": "제 14 기 3분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,786,937,713,807",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=61&offset=2736722&length=44267&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C786%2C937%2C713%2C807"
+      },
       "receipt": "20261116002243",
       "publishedOn": "2026-11-16",
       "passageSha256": "f5f96ee716b9a47656d17321c52e9e774ae018da8cf78d7018b9702dc5c6c2ee",
@@ -241,6 +283,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[24]",
       "header": "제 72 기 3분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,628,780,738,713",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=20&offset=1033913&length=40723&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C628%2C780%2C738%2C713"
+      },
       "receipt": "20261116002123",
       "publishedOn": "2026-11-16",
       "passageSha256": "dd8228e88f6e5e9b9b2ea73640a31fbb877f7a5bf25c8683221acaa03d24cc05",
@@ -278,6 +326,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[19]",
       "header": "제 72 기 3분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "444,745,023,793",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=66&offset=1718048&length=30734&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,444%2C745%2C023%2C793"
+      },
       "receipt": "20261116002123",
       "publishedOn": "2026-11-16",
       "passageSha256": "d726563774c8eafa42585d12050104aff9f2af826abd5ccb170fce76ac6aa75d",
@@ -306,6 +360,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[20]",
       "header": "제 40 기 3분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 39 기말",
+        "periodEnd": "2025-12-31",
+        "display": "319,537,836,305",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=22&offset=316065&length=31670&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,319%2C537%2C836%2C305"
+      },
       "receipt": "20261116001891",
       "publishedOn": "2026-11-16",
       "passageSha256": "e179d29a49698778513539e9e1cab3e4c3a96fafbd826cce295cbde97c6c5252",
@@ -334,6 +394,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[26]",
       "header": "제 14 기 1분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,800,298,497,462",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002659&dcmNo=11387501&eleId=20&offset=397561&length=44043&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C800%2C298%2C497%2C462"
+      },
       "receipt": "20260515002659",
       "publishedOn": "2026-05-15",
       "passageSha256": "8cb3d019ba8e7211d21f6edbfa4de7cf1264ba2cfc3f8501a061d67c7b8095ae",
@@ -373,6 +439,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[28]",
       "header": "제 14 기 1분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,786,937,713,807",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002659&dcmNo=11387501&eleId=60&offset=2430340&length=44915&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C786%2C937%2C713%2C807"
+      },
       "receipt": "20260515002659",
       "publishedOn": "2026-05-15",
       "passageSha256": "05bf36fe96a874c7709918abda4f0e1450f863213fc7e80ca7e3781e19b8d2e4",
@@ -403,6 +475,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[23]",
       "header": "제 72 기 1분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,628,780,738,713",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002752&dcmNo=11387789&eleId=20&offset=930576&length=39309&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C628%2C780%2C738%2C713"
+      },
       "receipt": "20260515002752",
       "publishedOn": "2026-05-15",
       "passageSha256": "18dfc05285d0c5691627700eafaa76de26a9039bd3ac5af7ae2762e80c2aba4b",
@@ -442,6 +520,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[19]",
       "header": "제 72 기 1분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "444,745,023,793",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515002752&dcmNo=11387789&eleId=64&offset=1559723&length=31570&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,444%2C745%2C023%2C793"
+      },
       "receipt": "20260515002752",
       "publishedOn": "2026-05-15",
       "passageSha256": "d33ea4621242c37992ea2fa94940ee8a8ad340d7e2592648a701427d52843fcb",
@@ -472,6 +556,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[20]",
       "header": "제 40 기 1분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 39 기말",
+        "periodEnd": "2025-12-31",
+        "display": "319,537,836,305",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260515001275&dcmNo=11383784&eleId=22&offset=326250&length=31300&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,319%2C537%2C836%2C305"
+      },
       "receipt": "20260515001275",
       "publishedOn": "2026-05-15",
       "passageSha256": "89917881c898be29e5f36442dd977c46c1975ddd6e52576fd78e18fca8a45290",
@@ -502,6 +592,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[26]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,800,298,497,462",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=20&offset=406154&length=43373&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C800%2C298%2C497%2C462"
+      },
       "receipt": "20260814003547",
       "publishedOn": "2026-08-14",
       "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09",
@@ -541,6 +637,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[28]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,786,937,713,807",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003547&dcmNo=11537548&eleId=59&offset=2545088&length=44253&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C786%2C937%2C713%2C807"
+      },
       "receipt": "20260814003547",
       "publishedOn": "2026-08-14",
       "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba",
@@ -571,6 +673,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[24]",
       "header": "제 72 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,628,780,738,713",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=20&offset=961259&length=40684&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C628%2C780%2C738%2C713"
+      },
       "receipt": "20260814003989",
       "publishedOn": "2026-08-14",
       "passageSha256": "65623b54366d5486ff040714a10b3be535b9275f9751d42cfb1c0661d2f7320e",
@@ -610,6 +718,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[19]",
       "header": "제 72 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "444,745,023,793",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003989&dcmNo=11539320&eleId=67&offset=2919563&length=30767&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,444%2C745%2C023%2C793"
+      },
       "receipt": "20260814003989",
       "publishedOn": "2026-08-14",
       "passageSha256": "b319f1f6a031e741fcf1e9cc31b0dffd9da383f3fe54aab10be891b2c0717c76",
@@ -640,6 +754,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[20]",
       "header": "제 40 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 39 기말",
+        "periodEnd": "2025-12-31",
+        "display": "319,537,836,305",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=22&offset=323900&length=32066&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,319%2C537%2C836%2C305"
+      },
       "receipt": "20260814003323",
       "publishedOn": "2026-08-14",
       "passageSha256": "4378d7c314762824eed637565db364d8d092213a04b8a932f226f82522fedae7",
@@ -670,6 +790,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[26]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,800,298,497,462",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=22&offset=504766&length=43373&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C800%2C298%2C497%2C462"
+      },
       "receipt": "20261022000303",
       "publishedOn": "2026-10-22",
       "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09",
@@ -709,6 +835,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[28]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,786,937,713,807",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000303&dcmNo=11623761&eleId=61&offset=2439900&length=44253&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C786%2C937%2C713%2C807"
+      },
       "receipt": "20261022000303",
       "publishedOn": "2026-10-22",
       "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba",
@@ -739,6 +871,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[26]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,800,298,497,462",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=22&offset=504747&length=43365&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C800%2C298%2C497%2C462"
+      },
       "receipt": "20261022000477",
       "publishedOn": "2026-10-22",
       "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09",
@@ -778,6 +916,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[28]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,786,937,713,807",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000477&dcmNo=11624610&eleId=61&offset=2628444&length=44245&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C786%2C937%2C713%2C807"
+      },
       "receipt": "20261022000477",
       "publishedOn": "2026-10-22",
       "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba",
@@ -808,6 +952,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[26]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,800,298,497,462",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=22&offset=504747&length=43365&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C800%2C298%2C497%2C462"
+      },
       "receipt": "20261022000500",
       "publishedOn": "2026-10-22",
       "passageSha256": "9c3e8bf0637eb6c0f1ef16b0e5dbaf6d4d893e4548d2060781f15cdd69a1be09",
@@ -847,6 +997,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[28]",
       "header": "제 14 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,786,937,713,807",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261022000500&dcmNo=11624747&eleId=61&offset=2643623&length=44245&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C786%2C937%2C713%2C807"
+      },
       "receipt": "20261022000500",
       "publishedOn": "2026-10-22",
       "passageSha256": "5d876bc4d3c29f24ef85a4f6433c426b9214bf4d2ac57bf89c42c362c41ebaba",
@@ -877,6 +1033,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[24]",
       "header": "제 72 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,628,780,738,713",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=22&offset=1070219&length=40684&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C628%2C780%2C738%2C713"
+      },
       "receipt": "20261012000414",
       "publishedOn": "2026-10-12",
       "passageSha256": "65623b54366d5486ff040714a10b3be535b9275f9751d42cfb1c0661d2f7320e",
@@ -916,6 +1078,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[19]",
       "header": "제 72 기 반기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 71 기말",
+        "periodEnd": "2025-12-31",
+        "display": "444,745,023,793",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261012000414&dcmNo=11610440&eleId=69&offset=3028523&length=30767&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,444%2C745%2C023%2C793"
+      },
       "receipt": "20261012000414",
       "publishedOn": "2026-10-12",
       "passageSha256": "b319f1f6a031e741fcf1e9cc31b0dffd9da383f3fe54aab10be891b2c0717c76",
@@ -946,6 +1114,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[27]",
       "header": "제 14 기 3분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,800,298,497,462",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=20&offset=451144&length=43939&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C800%2C298%2C497%2C462"
+      },
       "receipt": "20261116001990",
       "publishedOn": "2026-11-16",
       "passageSha256": "b0efa394dcdcf0608a4ed0796c57daf596a162e22ebfd1cabffb974e554da6b3",
@@ -985,6 +1159,12 @@
       "rowPath": "/html/body/table[2]/tbody/tr[28]",
       "header": "제 14 기 3분기말",
       "headerPath": "/html/body/table[2]/thead/tr/th[2]",
+      "prior": {
+        "header": "제 13 기말",
+        "periodEnd": "2025-12-31",
+        "display": "1,786,937,713,807",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001990&dcmNo=11662054&eleId=59&offset=2713838&length=44267&dtd=dart4.xsd#:~:text=%EC%9E%90%EC%82%B0%EC%B4%9D%EA%B3%84,1%2C786%2C937%2C713%2C807"
+      },
       "receipt": "20261116001990",
       "publishedOn": "2026-11-16",
       "passageSha256": "f5f96ee716b9a47656d17321c52e9e774ae018da8cf78d7018b9702dc5c6c2ee",

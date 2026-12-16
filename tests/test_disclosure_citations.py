@@ -50,15 +50,15 @@ class DisclosureCitationsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             receipt_number(url.replace('dart.fss.or.kr', 'example.com'))
 
-    def test_kind_equity_opens_the_first_amount_only_if_it_is_in_the_verified_row(self):
+    def test_kind_equity_disambiguates_a_number_repeated_outside_the_verified_row(self):
         url = 'https://kind.krx.co.kr/external/2026/11/16/002430/20261116005774/11013.htm'
         hit = {'url': url + '#:~:text=자본총계,1%2C234', 'display': '1,234', 'xpath': '/html/body/table/tbody/tr[1]'}
         table = '<table><tbody><tr><td>자본총계</td><td>1,234</td></tr><tr><td>기말자본</td><td>1,234</td></tr></tbody></table>'
-        valid = parse_html(('<html><body>' + table + '</body></html>').encode('utf-8'))
-        self.assertEqual(checked_equity_link(hit,valid,source_blocks(valid))['url'],url + '#:~:text=1%2C234')
-        invalid = parse_html(('<html><body><p>요약표 1,234</p>' + table + '</body></html>').encode('utf-8'))
-        with self.assertRaisesRegex(ValueError,'kind_equity_first_amount_outside_row'):
-            checked_equity_link(hit,invalid,source_blocks(invalid))
+        root = parse_html(('<html><body><p>요약표 1,234</p>' + table + '</body></html>').encode('utf-8'))
+        checked = checked_equity_link(hit,root,source_blocks(root))
+        self.assertEqual(unquote(urlsplit(checked['url']).fragment),':~:text=자본총계,1,234')
+        with self.assertRaisesRegex(ValueError,'kind_equity_row_locator_unverified'):
+            checked_equity_link({**hit,'xpath':'/html/body/table/tbody/tr[2]'},root,source_blocks(root))
 
     def test_same_value_in_an_amendment_does_not_replace_the_requested_receipt(self):
         amended = {'receipt': '20260331804256', 'field': 'meeting-date', 'value': '2026-03-26', 'spanId': 'date'}

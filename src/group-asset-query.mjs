@@ -7,6 +7,17 @@ export const kindByDart = new Map(kindSnapshot.editions.map(edition => [edition.
 export const kindByReceipt = new Map(kindSnapshot.editions.map(edition => [edition.kindReceipt,edition]));
 export const financialEquityLabels = {noncontrollingInterest:'연결 비지배지분',consolidatedEquity:'연결 자본총계',separateEquity:'별도 자본총계'};
 
+export function assetPriorMatches(lookup, priorPeriodEnd) {
+  if (!lookup.asksPriorAssets || lookup.periodEnds.length !== 1 || !priorPeriodEnd ||
+      lookup.priorPeriod && lookup.priorPeriod !== priorPeriodEnd) return false;
+  if (!lookup.priorQuarter) return true;
+  const [periodEnd] = lookup.periodEnds;
+  const year = Number(periodEnd.slice(0,4));
+  const previousEnds = {'03-31':`${year - 1}-12-31`,'06-30':`${year}-03-31`,
+    '09-30':`${year}-06-30`,'12-31':`${year}-09-30`};
+  return priorPeriodEnd === previousEnds[periodEnd.slice(5)];
+}
+
 export function visibleAssetFilings(company, asOf, periodEnd) {
   return snapshot.assets.filter(row => row.companyId === company && row.scope === "separate" &&
     row.periodEnd === periodEnd && row.publishedOn <= asOf);
@@ -51,15 +62,24 @@ export function assetStatementLookup(text, titlePeriods, receipts) {
     .map(([,year,number]) => `${year}-${{1:"03-31",2:"06-30",3:"09-30"}[number]}`);
   const half = [...text.matchAll(/(?<!\d)(20\d{2})\s*년(?:도)?\s*(?:반기|상반기)/gu)].map(([,year]) => `${year}-06-30`);
   const numbered = receipts.length <= 2 ? receipts.flatMap(receipt => assetReceiptIdentity(receipt)?.periodEnd ?? []) : [];
-  const exactDates = [...text.matchAll(/(?<!\d)(20\d{2})[-./](12[-./]31|09[-./]30|06[-./]30|03[-./]31)(?!\d)/gu)]
-    .map(([,year,day]) => `${year}-${day.replace(/[./]/u,"-")}`);
   const publicationDates = reportPublicationDates(text);
+  const exactDates = [...text.matchAll(dateToken)].map(calendarDate)
+    .filter(day => day && /-(?:12-31|09-30|06-30|03-31)$/u.test(day) && !publicationDates.includes(day));
   const scope = disclosureQueryScope(text);
+  const namedReportPeriods = [...new Set(numbered.length ? numbered : titlePeriods.length ? titlePeriods :
+    /(?:반기|분기|사업)\s*보고서/u.test(text) ? scope.periodEnds : [])];
   const focusedPeriods = threshold ? (numbered.length ? numbered : titlePeriods.length ? titlePeriods :
-    publicationDates.length ? scope.periodEnds : []) : [];
-  const requestedPeriods = [...new Set(focusedPeriods.length ? focusedPeriods :
-    [...annual, ...quarter, ...half, ...titlePeriods, ...numbered, ...exactDates])];
+    namedReportPeriods.length ? namedReportPeriods : publicationDates.length ? scope.periodEnds : []) : [];
+  const mentionedPeriods = [...new Set([...annual, ...quarter, ...half, ...namedReportPeriods, ...exactDates])];
+  const requestedPeriods = focusedPeriods.length ? [...new Set(focusedPeriods)] : mentionedPeriods;
   if (threshold && requestedPeriods.length !== 1) return;
+  const reportPeriod = namedReportPeriods.length === 1 ? namedReportPeriods[0] : undefined;
+  const periodInSameReport = /(?:같은|해당)\s*(?:공시|보고서|판본)|(?:보고서|재무상태표)\s*(?:에서|의)|비교\s*열/u.test(text);
+  const priorQuarter = includeAssets && /(?:직전|이전|전기?)\s*분기(?=\s|말|의|를|와|과|도|[?.!,]|$)/u.test(text);
+  const priorPeriod = reportPeriod && periodInSameReport && mentionedPeriods.length === 2 &&
+    mentionedPeriods.includes(reportPeriod) ? mentionedPeriods.find(period => period < reportPeriod) : undefined;
+  const asksPriorAssets = includeAssets && (Boolean(priorPeriod) || priorQuarter ||
+    /직전\s*(?:사업\s*)?(?:연도|년도|연말|기말)|전년(?:도)?\s*말|(?<![가-힣])전기(?:\s*말|의|와|를|는|\s*대비)?(?!\s*분기|[가-힣])/u.test(text));
   const separate = /별도|개별/u.test(text);
   const consolidated = /연결/u.test(text);
   const separateNci = /(?:별도|개별)\s*(?:재무\s*상태표(?:의)?\s*)?비지배\s*지분/u.test(text);
@@ -81,7 +101,9 @@ export function assetStatementLookup(text, titlePeriods, receipts) {
   const compare = receipts.length !== 1 && (original && /정정/u.test(text) || /정정\s*전\s*(?:[·/→-]|과|및)?\s*후/u.test(text) ||
     receipts.length === 2 && /비교|대조|차이|같은\s*값/u.test(text));
   return {issuerPeriods:scope.issuerPeriods,
-    periodEnds:receipts.length && requestedPeriods.length > 1 && !equityFields.length ? [] : requestedPeriods.sort(),
+    periodEnds:priorPeriod && asksPriorAssets ? [reportPeriod] :
+      receipts.length && requestedPeriods.length > 1 && !equityFields.length ? [] : requestedPeriods.sort(),
+    asksPriorAssets,priorPeriod,priorQuarter,
     publicationDates, threshold, laterThreshold:threshold && /연말|20\d{2}\s*년(?:도)?\s*말|이후|향후|다음\s*(?:결산|보고)/u.test(text),
     authority:wantsKind === wantsDart ? undefined : wantsKind ? "KIND" : "DART",
     edition: compare ? "compare" : /정정/u.test(text) ? "amended" : /최신|최종/u.test(text) ? "latest" : original ? "original" : "registered",

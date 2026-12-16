@@ -8,8 +8,8 @@ import json
 import re
 from urllib.parse import quote, urlsplit
 
-from check_asset_evidence import asset_table_passage, verify_source
-from check_public_citation_targets import candidates_for, directive, locator_state, source_blocks
+from check_asset_evidence import asset_prior_column, asset_table_passage, verify_source
+from check_public_citation_targets import locator_state, source_blocks
 from check_rag_parsing import local_path
 from collector import ROOT, decode, fetch, write_json
 from dart_sections import nodes, viewer_url
@@ -90,7 +90,16 @@ def amount_proof(entry, dart, kind, raw, blocks, cache, refresh):
         raise ValueError("kind_asset_scaled_amount_differs")
     excerpt = f"자산총계 | {dart['header']} | {dart['display']}{dart['unit']}"
     hit = proof(entry["kindUrl"],raw,row,excerpt,anchor="자산총계",end=dart["display"])
-    result = {dart["scope"]:(checked_link(hit,anchor,kind,blocks),asset_table_passage(table,row,dart["unit"]))}
+    prior = asset_prior_column(table,row,context,dart["periodEnd"])
+    dart_table = dart_row.getparent().getparent()
+    if prior != asset_prior_column(dart_table,dart_row,dart_table.getprevious(),dart["periodEnd"]):
+        raise ValueError("kind_asset_comparative_header_or_period_differs")
+    hit = checked_link(hit,anchor,kind,blocks)
+    if prior:
+        prior_row = proof(entry["kindUrl"],raw,row,prior["display"],anchor="자산총계",end=prior["display"])
+        if locator_state(kind,blocks,(prior_row["xpath"],),urlsplit(prior_row["url"]).fragment)["state"] == "matched":
+            hit["prior"] = {**prior,"url":checked_link(prior_row,anchor,kind,blocks)["url"]}
+    result = {dart["scope"]:(hit,asset_table_passage(table,row,dart["unit"]))}
     equity = equity_facts(table,dart,entry["kindUrl"],raw,1)
     if equity.keys() != dart.get("equity", {}).keys():
         raise ValueError("kind_equity_field_scope_differs")
@@ -115,12 +124,13 @@ def checked_equity_link(hit, root, blocks):
     path = hit["xpath"]
     if locator_state(root,blocks,(path,),parsed.fragment)["state"] != "matched":
         raise ValueError("kind_equity_row_locator_unverified: " + path)
-    # On KIND the range can start at an earlier named section. The first amount match must be in this row.
-    fragment = ":~:text=" + quote(hit["display"],safe="").replace("-","%2D")
-    first = next(candidates_for(blocks,directive(fragment)),"")
-    if first != path and not first.startswith(path + "/"):
-        raise ValueError("kind_equity_first_amount_outside_row: " + path)
-    return {**hit,"url":parsed._replace(fragment=fragment).geturl()}
+    row, = root.xpath(path)
+    label, *amounts = row_cells(row)
+    encode = lambda value: quote(value,safe="").replace("-","%2D")
+    fragment = ":~:text=" + encode(label) + "," + encode(" ".join(amounts))
+    if locator_state(root,blocks,(path,),fragment)["state"] == "matched":
+        return {**hit,"url":parsed._replace(fragment=fragment).geturl()}
+    return hit
 
 
 def absence_proof(entry, absent, kind, raw, blocks, cache, refresh):

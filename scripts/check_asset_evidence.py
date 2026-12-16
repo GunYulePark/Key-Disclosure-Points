@@ -43,6 +43,23 @@ def asset_table_passage(table, row, unit):
     return "\n".join((f"(단위 : {unit})", " | ".join(headers), " | ".join(values)))
 
 
+def asset_prior_column(table, row, context, current_period):
+    headers = [text(cell) for cell in table.xpath("./thead/tr/th|./thead/tr/td")]
+    values = [text(cell) for cell in row.xpath("./th|./td")]
+    if len(headers) != len(values) or len(values) < 3:
+        return None
+    prior = headers[2]
+    if not re.fullmatch(r"제\s*\d+\s*기(?:\s*말)?", prior) or not re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+)", values[2]):
+        return None
+    dates = re.findall(rf"(?<!\w){re.escape(prior)}\s+(20\d{{2}}\.\d{{2}}\.\d{{2}})\s*현재", text(context))
+    if len(dates) != 1:
+        return None
+    period_end = date.fromisoformat(dates[0].replace(".", "-")).isoformat()
+    if period_end >= current_period:
+        return None
+    return {"header": prior, "periodEnd": period_end, "display": values[2]}
+
+
 def source_receipt(url):
     validate_url(url, ASSET_HOSTS)
     location = urlsplit(url)

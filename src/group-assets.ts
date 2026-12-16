@@ -1,7 +1,7 @@
 import snapshot from "./group-asset-rows.json";
 import annualMeetings from "./treasury-approval-meetings.json";
 import {dividendRowUrl, verifiedAnnualApproval} from "./dividend-review";
-import {assetEditionSelection,assetFilingChoices,assetStatementLookup,financialEquityLabels,kindByDart,kindByReceipt,visibleAssetFilings,type EquityField} from "./group-asset-query.mjs";
+import {assetEditionSelection,assetFilingChoices,assetPriorMatches,assetStatementLookup,financialEquityLabels,kindByDart,kindByReceipt,visibleAssetFilings,type EquityField} from "./group-asset-query.mjs";
 export {assetStatementIssuer,assetStatementLookup} from "./group-asset-query.mjs";
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 
@@ -44,7 +44,8 @@ function assetReport(standalone?: Amount) {
   const mirror = kindByDart.get(receipt);
   const kindSource = (field: AssetField): ChatSource | undefined => {
     const proof = mirror?.sources[field];
-    return proof && {...proof,label:`KIND ${assetFieldLabels[field]} · ${mirror.kindReceipt}`};
+    return proof && {url:proof.url,xpath:proof.xpath,sha256:proof.sha256,excerpt:proof.excerpt,
+      label:`KIND ${assetFieldLabels[field]} · ${mirror.kindReceipt}`};
   };
   return {separate:exactAmount(standalone),consolidated:consolidated && exactAmount(consolidated),noConsolidated,kindSource};
 }
@@ -196,6 +197,25 @@ export function assetStatementDetails(company: ChatCompany, lookup: AssetLookup,
       text:report.consolidated ? `${report.consolidated.display}${report.consolidated.unit} · ${period}` :
         report.noConsolidated ? "공시상 연결재무제표 해당사항 없음" : "공시 원문에서 미확인",
       ...original(report.consolidated ? "consolidated" : "noConsolidated",report.consolidated?.source ?? report.noConsolidated)});
+    if (lookup.asksPriorAssets && !multi) {
+      for (const [wanted,field] of [[lookup.includeSeparate,"separate"],[lookup.includeConsolidated,"consolidated"]] as const) {
+        if (!wanted) continue;
+        const amount = report[field];
+        const kindPrior = kindByDart.get(report.separate.receipt)?.sources[field]?.prior;
+        const prior = authority === "KIND" ? kindPrior : amount?.prior;
+        const comparison = lookup.priorPeriod ?? (lookup.priorQuarter ? "직전 분기" : "직전");
+        const name = label(`${comparison} ${assetFieldLabels[field]}`);
+        if (!amount || !prior || !assetPriorMatches(lookup,prior.periodEnd)) {
+          details.push({label:name,text:"지정 판본의 요청한 비교 열에서 미확인입니다."});
+          continue;
+        }
+        const originalRow = original(field,amount.source);
+        const excerpt = `자산총계 | ${prior.header} (${prior.periodEnd}) | ${prior.display}${amount.unit}`;
+        details.push({label:name,text:`${prior.display}${amount.unit} · ${prior.header} (${prior.periodEnd}) · 같은 판본의 비교 열`,
+          source:originalRow.source && {...originalRow.source,url:prior.url,excerpt},
+          alternative:originalRow.alternative && kindPrior ? {...originalRow.alternative,url:kindPrior.url,excerpt} : undefined});
+      }
+    }
     if (lookup.threshold) {
       const assets = report.consolidated?.valueWon;
       const limit = 2_000_000_000_000n;
