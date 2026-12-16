@@ -3653,6 +3653,42 @@
               "영업정지금액 (원)",
               "13,483,043,756"
             ]
+          },
+          "courtUpdate": {
+            "label": "영업정지 본문의 집행정지 결정문 송달일",
+            "xpath": "/html/body/table[8]/tbody/tr[9]",
+            "anchor": [
+              "5. 향후대책",
+              "2026년 9월 30일 결정문을 송달받아"
+            ],
+            "quotes": [
+              "법원의 집행정지 인용이 결정되어",
+              "2026년 9월 30일 결정문을 송달받아"
+            ]
+          },
+          "injunctionPeriod": {
+            "label": "본문에 적힌 집행정지 기간",
+            "xpath": "/html/body/table[8]/tbody/tr[9]",
+            "anchor": [
+              "5. 향후대책",
+              "판결 선고일로부터 30일이 되는 날까지 그 효력을 정지한다"
+            ],
+            "quotes": [
+              "항소심 본안",
+              "판결 선고일로부터 30일이 되는 날까지 그 효력을 정지한다"
+            ]
+          },
+          "firstInstanceReceived": {
+            "label": "정정표 정정 전의 제1심 판결문 송달일",
+            "xpath": "/html/body/table[5]/tbody/tr[1]",
+            "anchor": [
+              "5.향후대책",
+              "2026년 8월 31일 판결문을 송달받아"
+            ],
+            "quotes": [
+              "제1심 판결과 관련하여",
+              "2026년 8월 31일 판결문을 송달받아"
+            ]
           }
         },
         "dartPair": {
@@ -3673,6 +3709,15 @@
                 },
                 "suspensionSales": {
                   "xpath": "/html/body/table[8]/tbody/tr[2]"
+                },
+                "courtUpdate": {
+                  "xpath": "/html/body/table[8]/tbody/tr[9]"
+                },
+                "injunctionPeriod": {
+                  "xpath": "/html/body/table[8]/tbody/tr[9]"
+                },
+                "firstInstanceReceived": {
+                  "xpath": "/html/body/table[5]/tbody/tr[1]"
                 }
               }
             }
@@ -4700,6 +4745,42 @@
               "영업정지금액 (원)",
               "13,483,043,756"
             ]
+          },
+          "courtUpdate": {
+            "label": "영업정지 본문의 집행정지 결정문 송달일",
+            "xpath": "/html/body/table[7]/tbody/tr[9]",
+            "anchor": [
+              "5. 향후대책",
+              "2026년 9월 30일 결정문을 송달받아"
+            ],
+            "quotes": [
+              "법원의 집행정지 인용이 결정되어",
+              "2026년 9월 30일 결정문을 송달받아"
+            ]
+          },
+          "injunctionPeriod": {
+            "label": "본문에 적힌 집행정지 기간",
+            "xpath": "/html/body/table[7]/tbody/tr[9]",
+            "anchor": [
+              "5. 향후대책",
+              "판결 선고일로부터 30일이 되는 날까지 그 효력을 정지한다"
+            ],
+            "quotes": [
+              "항소심 본안",
+              "판결 선고일로부터 30일이 되는 날까지 그 효력을 정지한다"
+            ]
+          },
+          "firstInstanceReceived": {
+            "label": "정정표 정정 전의 제1심 판결문 송달일",
+            "xpath": "/html/body/table[5]/tbody/tr[1]",
+            "anchor": [
+              "5.향후대책",
+              "2026년 8월 31일 판결문을 송달받아"
+            ],
+            "quotes": [
+              "제1심 판결과 관련하여",
+              "2026년 8월 31일 판결문을 송달받아"
+            ]
           }
         },
         "dartPair": {
@@ -4714,6 +4795,9 @@
               "fields": {
                 "initialDate": {
                   "xpath": "/html/body/table[3]/tbody/tr"
+                },
+                "firstInstanceReceived": {
+                  "xpath": "/html/body/table[5]/tbody/tr[1]"
                 }
               }
             },
@@ -4723,6 +4807,12 @@
               "fields": {
                 "suspensionSales": {
                   "xpath": "/html/body/table[1]/tbody/tr[2]"
+                },
+                "courtUpdate": {
+                  "xpath": "/html/body/table[1]/tbody/tr[9]"
+                },
+                "injunctionPeriod": {
+                  "xpath": "/html/body/table[1]/tbody/tr[9]"
                 }
               }
             }

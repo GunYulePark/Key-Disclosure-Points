@@ -682,21 +682,26 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
     scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview || scope?.ownershipTransfer || scope?.treasuryWorkflow);
   const explicitCentralFiling = submitted && /중앙\s*(?:db|색인|검색|(?:공시\s*)?근거)/iu.test(submitted.question);
-  const filingPlan = central && scope && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow &&
-    (!hasDedicatedReview || explicitCentralFiling) ? centralFilingPlan(scope) : undefined;
+  const receiptPlan = central && scope && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
+    ? centralFilingPlan(scope) : undefined;
   const comparisonPlan = central && scope && explicitCentralFiling && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
     ? centralFilingComparisonPlan(scope) : undefined;
   const annualPlan = central && scope && explicitCentralFiling && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
     ? centralAnnualPeriodPlan(scope) : undefined;
   const unresolvedCentralFiling = Boolean(central && explicitCentralFiling && scope?.receipts.length &&
-    !filingPlan && !comparisonPlan && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow);
-  const scopedPublicOnly = hasDedicatedReview || Boolean(filingPlan || comparisonPlan || annualPlan) || unresolvedCentralFiling;
+    !receiptPlan && !comparisonPlan && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow);
+  const scopedPublicOnly = hasDedicatedReview || Boolean(receiptPlan || comparisonPlan || annualPlan) || unresolvedCentralFiling;
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
   const requireAuth = central?.onAuthRequired;
   const publicMatches = useMemo(() => submitted && !useMilestone && !useFormRule
     ? searchDisclosureLibrary(submitted.question, submitted.company, filings) : [], [filings, submitted, useMilestone, useFormRule]);
+  const verifiedAttachmentScope = scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial;
+  const dedicatedEvidence = receiptPlan && scope && hasDedicatedReview && !explicitCentralFiling && !verifiedAttachmentScope
+    ? reviewDisclosureDecision(scope, publicMatches) : undefined;
+  const filingPlan = receiptPlan && (explicitCentralFiling || !hasDedicatedReview || !verifiedAttachmentScope &&
+    !dedicatedEvidence?.details.some(detail => detail.source) && !dedicatedEvidence?.ruleSources?.length) ? receiptPlan : undefined;
   const geminiCandidates = useMemo(() => publicMatches
     .filter(item => item.kind === "rule" || item.kind === "fact" || item.kind === "example")
     .slice(0, 8).map(item => item.id), [publicMatches]);

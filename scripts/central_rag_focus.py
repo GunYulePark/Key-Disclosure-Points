@@ -50,6 +50,19 @@ SUBSIDIARY_DIVIDEND_FIELDS = (
     ('이사회 결의일', r'이사회.{0,8}(?:결의|결정)\s*일', 'dividendBoardDate'),
     ('주주총회의 실제 배당 승인 여부', r'확정|가결|배당.{0,10}(?:승인|실제\s*지급)|(?:실제|최종).{0,6}배당', 'dividendApproved'),
 )
+DIVIDEND_RECORD_FIELDS = (
+    ('배당을 위한 주주명부 기준일', r'기준\s*일|권리\s*주주', 'dividendRecordDate'),
+    ('주주명부 기준일 설정 목적', r'목적|권리\s*주주', 'recordPurpose'),
+    ('기준일 설정 공시의 범위', r'배당|확정|지급', 'recordOnly'),
+    ('해당 접수의 배당금 액수', r'배당금|액수|금액|주당', 'dividendAmount'),
+    ('해당 접수의 지급 여부', r'지급|확정', 'dividendPayment'),
+)
+SUSPENSION_FIELDS = (
+    ('제1심 판결문 송달일', r'제\s*1\s*심|8월|판결문\s*송달', 'firstInstanceReceived'),
+    ('이번 집행정지 결정문 송달일', r'결정문|송달|집행\s*정지|정정', 'courtUpdate'),
+    ('효력정지 기간과 종료 조건', r'기간|종료|30\s*일|효력', 'injunctionPeriod'),
+    ('본안 사건 결과의 최종 확정 여부', r'본안|최종|확정', 'finalMerits'),
+)
 ANNUAL_REPORT_FIELDS = (
     ('사업연도 시작일', r'결산\s*기|사업\s*연도|시작\s*일', 'periodStart'),
     ('사업연도 종료일', r'결산\s*기|사업\s*연도|종료\s*일', 'periodEnd'),
@@ -104,7 +117,8 @@ def filing_evidence_focus(query, rows):
               ('contract_termination', TERMINATION_FIELDS), ('cp_operations', CP_OPERATIONS_FIELDS),
               ('agm_convocation', CONVOCATION_FIELDS), ('regulatory_milestone', [field for field in REGULATORY_MILESTONE_FIELDS
                 if field[2] not in {'completionDate','applicationDate'} or field[2] in by_role.get('regulatory_milestone', {})]),
-              ('subsidiary_dividend', SUBSIDIARY_DIVIDEND_FIELDS), ('archived_annual_report', annual_fields(query, annual))]
+              ('subsidiary_dividend', SUBSIDIARY_DIVIDEND_FIELDS), ('dividend_record_date', DIVIDEND_RECORD_FIELDS),
+              ('suspension_correction', SUSPENSION_FIELDS), ('archived_annual_report', annual_fields(query, annual))]
     return [{'label': label, 'passage_id': locations.get(field)}
             for role, candidates in scopes if (locations := by_role.get(role))
             for label, pattern, field in candidates if re.search(pattern, query)]

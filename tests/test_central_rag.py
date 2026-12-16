@@ -192,6 +192,18 @@ class CentralRagViewerTests(unittest.TestCase):
         fields = filing_evidence_focus('어느 회사 주당 배당금과 총액, 기준일이고 배당이 확정됐나', dividend)
         self.assertEqual([field['passage_id'] for field in fields], ['subject', 'per_share', 'amount', 'record', None])
 
+        record_date = [row('dividend_record_date', 'dividendRecordDate', 'record'),
+                       row('dividend_record_date', 'recordPurpose', 'purpose'),
+                       row('dividend_record_date', 'recordOnly', 'scope')]
+        fields = filing_evidence_focus('배당 기준일 설정 목적, 주당 배당금 액수와 최종 지급이 확정됐나', record_date)
+        self.assertEqual([field['passage_id'] for field in fields], ['record', 'purpose', 'scope', None, None])
+
+        suspension = [row('suspension_correction', 'firstInstanceReceived', 'judgment'),
+                      row('suspension_correction', 'courtUpdate', 'order'),
+                      row('suspension_correction', 'injunctionPeriod', 'condition')]
+        fields = filing_evidence_focus('제1심 판결문 송달과 결정문 송달, 효력정지 기간, 본안 결과 확정 여부', suspension)
+        self.assertEqual([field['passage_id'] for field in fields], ['judgment', 'order', 'condition', None])
+
     def test_full_question_used_for_filing_focus_stays_inside_the_local_server(self):
         row = {**self.row, 'passage_id': 'filing:20261012000414:after', 'source_sha256': 'a' * 64,
                'location': {'role': 'director_change', 'field': 'totalAfter', 'xpath': '/html/body/p'}}
