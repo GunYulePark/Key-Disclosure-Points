@@ -85,6 +85,14 @@ test("a planned personal transfer resolves the buyer shorthand and keeps unconfi
   assert.ok(!decide("2026년 12월 8일 기준 " + question).ownershipCase);
   assert.ok(!decide(question + " DART 접수 20261008000694").ownershipCase);
   assert.match(decide(question.replace("29년 7월에 ", "")).ownershipCase.scope[0].text, /예정월은 미확인/u);
+  const example = "\n가정: 수량 80,000주, 단가 62,500원, 계약일 2027-01-12, 결제일 2027-01-22";
+  const withScenario = decide(question.replace("29년 7월에 ", "") + example).ownershipCase;
+  assert.equal(withScenario.scenario.plan.amount, 5_000_000_000n);
+  assert.equal(withScenario.scenario.disposition.largeHolding.buyer, "2027-01-19");
+  assert.deepEqual(withScenario.drafts, drafts);
+  assert.deepEqual(withScenario.missing, missing);
+  assert.deepEqual(withScenario.publicFacts, publicFacts);
+  assert.ok(!decide(question.replace("홀딩스에", "샘플홀딩스에") + example).ownershipCase);
 });
 
 test("a numbered ministry guide question retains the institution and is gated by publication date", () => {

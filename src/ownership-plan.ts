@@ -11,10 +11,16 @@ function whole(value: string, zeroAllowed = false) {
   return amount > 0n || zeroAllowed ? amount : undefined;
 }
 
-function daysBefore(start: string) {
+export function planCivilDate(start: string) {
   if (!isoShape.test(start)) return;
   const value = new Date(start + 'T00:00:00Z');
   if (!Number.isFinite(value.getTime()) || value.toISOString().slice(0, 10) !== start) return;
+  return value;
+}
+
+function daysBefore(start: string) {
+  const value = planCivilDate(start);
+  if (!value) return;
   value.setUTCDate(value.getUTCDate() - 30);
   return value.toISOString().slice(0, 10);
 }
@@ -37,6 +43,8 @@ export function assessPlanSize(plan: PlanNumbers, parties: {seller: PriorTrades;
     return {aggregateShares, aggregateWon, quantityReached, moneyReached, size};
   }
   const referenceDate = daysBefore(plan.start);
-  return {shares, unitWon, amount, minimumShares, referenceDate, start: referenceDate ? plan.start : undefined,
+  const plannedSizeReached = (amount !== undefined && amount >= wonThreshold) ||
+    (shares !== undefined && minimumShares !== undefined && shares >= minimumShares);
+  return {shares, unitWon, amount, minimumShares, plannedSizeReached, referenceDate, start: referenceDate ? plan.start : undefined,
     seller: assessParty(parties.seller), buyer: assessParty(parties.buyer)};
 }

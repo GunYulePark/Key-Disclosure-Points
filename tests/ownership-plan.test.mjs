@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {build} from 'esbuild';
 
-const {outputFiles: [module]} = await build({entryPoints:['src/ownership-plan.ts'], bundle:true, platform:'node', format:'esm', write:false});
-const {assessPlanSize} = await import('data:text/javascript;base64,' + Buffer.from(module.contents).toString('base64'));
+const {outputFiles: [module]} = await build({
+  stdin:{contents:"export * from './src/ownership-plan'; export * from './src/ownership-scenario';",resolveDir:process.cwd()},
+  bundle:true, platform:'node', format:'esm', write:false,
+});
+const {assessPlanSize, ownershipScenario, ownershipScenarioExample} = await import('data:text/javascript;base64,' + Buffer.from(module.contents).toString('base64'));
 
 const plan = {start:'2027-01-15',shares:'100,000',unitWon:'49,999',totalSecurities:'10,000,001'};
 const noPreviousTrades = {shares:'0',won:'0'};
@@ -36,4 +39,48 @@ test('does not invent dates for a month or invalid calendars and handles leap ye
   assert.equal(assessPlanSize({...plan,start:'2027-01'},parties).referenceDate,undefined);
   assert.equal(assessPlanSize({...plan,start:'2027-02-30'},parties).referenceDate,undefined);
   assert.equal(assessPlanSize({...plan,start:'2028-03-01'},parties).referenceDate,'2028-01-31');
+});
+
+test('a 50억원 case reaches both advance thresholds and keeps contract and settlement clocks distinct',()=>{
+  const scenario = ownershipScenario(`양수도 공시를 알려줘.\n${ownershipScenarioExample}`);
+  assert.deepEqual(scenario.issues,[]);
+  assert.equal(scenario.plan.amount,5_000_000_000n);
+  assert.equal(scenario.plan.seller.aggregateWon,undefined);
+  assert.equal(scenario.plan.buyer.aggregateWon,undefined);
+  assert.deepEqual(scenario.advance,{seller:'reached',buyer:'reached'});
+  assert.equal(scenario.plan.referenceDate,'2026-12-23');
+  assert.deepEqual(scenario.disposition, {ownershipNeeded:true, ownershipDate:'2027-01-29',
+    largeHolding:{seller:'2027-01-29',buyer:'2027-01-19'}});
+});
+
+test('low current amount stays unknown without history and may produce different advance reports for the two parties',()=>{
+  const scenario = '가정: 수량 4만주, 단가 5만원, 계약일 2027년 1월 12일, 결제일 2027-01-22';
+  assert.deepEqual(ownershipScenario(scenario).advance,{seller:'unknown',buyer:'unknown'});
+  const before = ownershipScenario(scenario + ', 특정증권등 총수량 1000만주');
+  assert.deepEqual(before.advance,{seller:'unknown',buyer:'unknown'});
+  const after = ownershipScenario(scenario + ', 특정증권등 총수량 1000만주, 매도인 6개월 수량 6만주, 매도인 6개월 금액 28억원, 매수인 6개월 수량 0주, 매수인 6개월 금액 0원');
+  assert.deepEqual(after.issues,[]);
+  assert.equal(after.plan.amount,2_000_000_000n);
+  assert.equal(after.plan.seller.aggregateShares,100000n);
+  assert.equal(after.plan.seller.moneyReached,false);
+  assert.deepEqual(after.advance,{seller:'reached',buyer:'below'});
+});
+
+test('checks actual-time exclusions and rejects conflicting or reversed hypothetical fields',()=>{
+  const holiday = ownershipScenario('가정: 수량 999주, 단가 9,999원, 계약일 2027-02-04, 결제일 2027-02-04');
+  assert.equal(holiday.disposition.ownershipNeeded,false);
+  assert.equal(holiday.disposition.ownershipDate,'2027-02-15');
+  assert.equal(ownershipScenario('가정: 결제일 2027-01-31').advanceExcluded,true);
+  const reversed = ownershipScenario('가정: 수량 1000주, 단가 10,000원, 계약일 2027-01-23, 결제일 2027-01-22');
+  assert.equal(reversed.disposition.ownershipNeeded,true);
+  assert.equal(reversed.plan.referenceDate,undefined);
+  assert.deepEqual(reversed.disposition.largeHolding,{seller:undefined,buyer:undefined});
+  const conflicting = ownershipScenario('가정: 수량 1000주, 수량 2000주, 결제일 2027-02-30, 단가 10,000원');
+  assert.equal(conflicting.issues.length,2);
+  assert.equal(conflicting.plan.amount,undefined);
+  assert.equal(conflicting.disposition.ownershipDate,undefined);
+  assert.equal(ownershipScenario('가정: 결제일 2028-01-15').disposition.ownershipDate,undefined);
+  assert.equal(ownershipScenario('수량 10만주, 단가 5만원, 계약일 2027-01-12, 결제일 2027-01-22로 가정하면?').plan.amount,5_000_000_000n);
+  assert.equal(ownershipScenario('가정값:\n100,000주\n주당 50,000원\n계약일 2027-01-12\n결제일 2027-01-22로 두고 검증해줘.').plan.start,'2027-01-22');
+  assert.equal(ownershipScenario('수량 10만주, 단가 5만원, 계약일 2027-01-12, 결제일 2027-01-22'),undefined);
 });

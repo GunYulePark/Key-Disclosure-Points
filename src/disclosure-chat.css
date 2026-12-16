@@ -111,6 +111,13 @@
 .ownership-case-missing p { margin-top: 0; }
 .ownership-case-answer h3 { font-size: 16px; }
 .ownership-case-answer section > div + div { margin-top: 10px; }
+.ownership-scenario-guide summary, .ownership-scenario-forms summary { cursor: pointer; color: #186166; font-weight: 700; }
+.ownership-scenario-guide code { overflow-wrap: anywhere; font-size: .92em; }
+.ownership-scenario-parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin-block: 12px; }
+.ownership-scenario-parties article { min-width: 0; padding: 10px 12px; border: 1px solid #dce5e8; border-radius: 6px; overflow-wrap: anywhere; }
+.ownership-scenario h4 { margin: 0; font-size: 14px; }
+.ownership-scenario-forms { margin-top: 13px; }
+.ownership-scenario-forms > div { margin-top: 10px; }
 
 .chat-correction-history { display: grid; gap: 12px; }
 .chat-correction-original { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 13px; }

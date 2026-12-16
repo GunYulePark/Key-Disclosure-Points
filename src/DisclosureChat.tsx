@@ -18,6 +18,7 @@ import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {ownershipCentralOriginal, ownershipReviewThrough, type OwnershipCaseReview} from "./ownership-review";
+import OwnershipScenarioAnswer from "./OwnershipScenarioAnswer";
 import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
@@ -351,6 +352,7 @@ function OwnershipCaseAnswer({review, onAuthRequired}: {review: OwnershipCaseRev
   return <div className="ownership-case-answer">
     <DecisionDetails details={review.scope}/>
     <div className="ownership-case-missing"><DecisionDetails details={[review.missing]}/></div>
+    <OwnershipScenarioAnswer scenario={review.scenario}/>
     <section aria-label="제출 주체·기한·적용 규정">
       <h3>제출 주체·기한·적용 규정</h3>
       <DecisionDetails details={review.procedures} ownershipCentral={ownershipCentral}/>

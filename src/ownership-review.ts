@@ -1,5 +1,6 @@
 import type {ChatCompany, ChatDetail, ChatSource} from "./disclosure-library";
 import evidence from "./ownership-review-sources.json";
+import {ownershipScenario, type OwnershipScenario} from "./ownership-scenario";
 
 export const ownershipReviewThrough = evidence.checkedThrough;
 
@@ -47,6 +48,7 @@ export function ownershipCentralOriginal(source: ChatSource) {
 
 export type OwnershipCaseReview = {
   asOf: string;
+  scenario?: OwnershipScenario;
   scope: ChatDetail[];
   missing: ChatDetail;
   procedures: ChatDetail[];
@@ -149,7 +151,8 @@ export function reviewOwnershipTransfer({text, companies, outside, asOf, receipt
     ];
     return {title:"이주원 → 종근당홀딩스 주식 양수도 공시 검토",
       details:[...scope, missing, ...procedures, ...publicFacts, ...drafts],
-      ownershipCase:{asOf: asOf > ownershipReviewThrough ? ownershipReviewThrough : asOf, scope, missing, procedures, publicFacts, drafts}};
+      ownershipCase:{asOf: asOf > ownershipReviewThrough ? ownershipReviewThrough : asOf, scenario: ownershipScenario(text),
+        scope, missing, procedures, publicFacts, drafts}};
   }
   const unmatched = receipts.length > 0 && ![...publicFacts,...drafts].some(item => item.source?.xpath);
   const details: ChatDetail[] = [
