@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "checkedThrough": "2026-12-12",
+  "verifiedPriorityReceipts": ["20251015000611"],
   "filings": [
     {
       "receipt": "20261116001990",

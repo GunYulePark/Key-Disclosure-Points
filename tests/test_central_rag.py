@@ -209,6 +209,10 @@ class CentralRagViewerTests(unittest.TestCase):
                   row('treasury_disposal_result', 'actualTiming', 'condition')]
         fields = filing_evidence_focus('얼마로 처분한 걸로 쓰였고 실제 교환 확정됐나요?', report)
         self.assertEqual([field['passage_id'] for field in fields], ['amount', 'deemed', 'condition', None])
+        planned = [row('treasury_disposal_decision', 'plannedAmount', 'planned'),
+                   row('treasury_disposal_decision', 'actualTiming', 'condition')]
+        fields = filing_evidence_focus('처분예정금액이 얼마며 교환권 행사도 확정됐나요?', planned)
+        self.assertEqual([field['passage_id'] for field in fields], ['planned', 'condition', None])
 
         trust = [row('trust_result', 'trustHolding', 'balance'), row('trust_result', 'trustHoldingNote', 'note'),
                  row('trust_result', 'trustResult', 'total')]

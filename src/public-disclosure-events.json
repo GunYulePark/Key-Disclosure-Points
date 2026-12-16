@@ -10707,6 +10707,152 @@
         }
       ],
       "dartReceipt": "20241216801795"
+    },
+    {
+      "receipt": "20251015000611",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "treasury_disposal_decision",
+      "title": "자기주식 처분 결정",
+      "primaryAuthority": "KIND",
+      "publishedAt": "17:09",
+      "publishedOn": "2025-10-15",
+      "rows": [
+        {
+          "key": "plannedShares",
+          "label": "처분예정 보통주 수량(주)",
+          "value": "1. 처분예정주식(주) | 보통주식 | 249,303",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 처분예정 보통주 수량(주)",
+            "url": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm#:~:text=1.%20%EC%B2%98%EB%B6%84%EC%98%88%EC%A0%95%EC%A3%BC%EC%8B%9D%28%EC%A3%BC%29,249%2C303",
+            "excerpt": "1. 처분예정주식(주) | 보통주식 | 249,303",
+            "sha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+            "xpath": "/html/body/table[2]/tbody/tr[1]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 처분예정 보통주 수량(주)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd#:~:text=1.%20%EC%B2%98%EB%B6%84%EC%98%88%EC%A0%95%EC%A3%BC%EC%8B%9D%28%EC%A3%BC%29,249%2C303",
+            "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "excerpt": "1. 처분예정주식(주) | 보통주식 | 249,303"
+          }
+        },
+        {
+          "key": "plannedPrice",
+          "label": "처분 대상 주당 가격(원)",
+          "value": "2. 처분 대상 주식가격(원) | 보통주식 | 56,500",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 처분 대상 주당 가격(원)",
+            "url": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm#:~:text=2.%20%EC%B2%98%EB%B6%84%20%EB%8C%80%EC%83%81%20%EC%A3%BC%EC%8B%9D%EA%B0%80%EA%B2%A9%28%EC%9B%90%29,56%2C500",
+            "excerpt": "2. 처분 대상 주식가격(원) | 보통주식 | 56,500",
+            "sha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+            "xpath": "/html/body/table[2]/tbody/tr[3]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 처분 대상 주당 가격(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd#:~:text=2.%20%EC%B2%98%EB%B6%84%20%EB%8C%80%EC%83%81%20%EC%A3%BC%EC%8B%9D%EA%B0%80%EA%B2%A9%28%EC%9B%90%29,56%2C500",
+            "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+            "xpath": "/html/body/table[1]/tbody/tr[3]",
+            "excerpt": "2. 처분 대상 주식가격(원) | 보통주식 | 56,500"
+          }
+        },
+        {
+          "key": "plannedAmount",
+          "label": "처분예정금액(원)",
+          "value": "3. 처분예정금액(원) | 보통주식 | 14,085,619,500",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 처분예정금액(원)",
+            "url": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm#:~:text=3.%20%EC%B2%98%EB%B6%84%EC%98%88%EC%A0%95%EA%B8%88%EC%95%A1%28%EC%9B%90%29,14%2C085%2C619%2C500",
+            "excerpt": "3. 처분예정금액(원) | 보통주식 | 14,085,619,500",
+            "sha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+            "xpath": "/html/body/table[2]/tbody/tr[5]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 처분예정금액(원)",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd#:~:text=3.%20%EC%B2%98%EB%B6%84%EC%98%88%EC%A0%95%EA%B8%88%EC%95%A1%28%EC%9B%90%29,14%2C085%2C619%2C500",
+            "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+            "xpath": "/html/body/table[1]/tbody/tr[5]",
+            "excerpt": "3. 처분예정금액(원) | 보통주식 | 14,085,619,500"
+          }
+        },
+        {
+          "key": "plannedDay",
+          "label": "처분예정기간의 시작일",
+          "value": "4. 처분예정기간 | 시작일 | 2025년 10월 23일",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 처분예정기간의 시작일",
+            "url": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm#:~:text=4.%20%EC%B2%98%EB%B6%84%EC%98%88%EC%A0%95%EA%B8%B0%EA%B0%84,2025%EB%85%84%2010%EC%9B%94%2023%EC%9D%BC",
+            "excerpt": "4. 처분예정기간 | 시작일 | 2025년 10월 23일",
+            "sha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+            "xpath": "/html/body/table[2]/tbody/tr[7]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 처분예정기간의 시작일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd#:~:text=4.%20%EC%B2%98%EB%B6%84%EC%98%88%EC%A0%95%EA%B8%B0%EA%B0%84,2025%EB%85%84%2010%EC%9B%94%2023%EC%9D%BC",
+            "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+            "xpath": "/html/body/table[1]/tbody/tr[7]",
+            "excerpt": "4. 처분예정기간 | 시작일 | 2025년 10월 23일"
+          }
+        },
+        {
+          "key": "decisionDate",
+          "label": "처분결정일",
+          "value": "9. 처분결정일 | 2025년 10월 15일",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 처분결정일",
+            "url": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm#:~:text=9.%20%EC%B2%98%EB%B6%84%EA%B2%B0%EC%A0%95%EC%9D%BC,2025%EB%85%84%2010%EC%9B%94%2015%EC%9D%BC",
+            "excerpt": "9. 처분결정일 | 2025년 10월 15일",
+            "sha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+            "xpath": "/html/body/table[2]/tbody/tr[19]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 처분결정일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd#:~:text=9.%20%EC%B2%98%EB%B6%84%EA%B2%B0%EC%A0%95%EC%9D%BC,2025%EB%85%84%2010%EC%9B%94%2015%EC%9D%BC",
+            "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+            "xpath": "/html/body/table[1]/tbody/tr[19]",
+            "excerpt": "9. 처분결정일 | 2025년 10월 15일"
+          }
+        },
+        {
+          "key": "actualTiming",
+          "label": "실제 자기주식 처분의 확정 시점",
+          "value": "자기주식의 실제 처분은 교환권의 행사시점에 확정됩니다.",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 실제 자기주식 처분의 확정 시점",
+            "url": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm#:~:text=%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%EC%9D%98%20%EC%8B%A4%EC%A0%9C%20%EC%B2%98%EB%B6%84%EC%9D%80%20%EA%B5%90%ED%99%98%EA%B6%8C%EC%9D%98%20%ED%96%89%EC%82%AC%EC%8B%9C%EC%A0%90%EC%97%90%20%ED%99%95%EC%A0%95%EB%90%A9%EB%8B%88%EB%8B%A4.",
+            "excerpt": "자기주식의 실제 처분은 교환권의 행사시점에 확정됩니다.",
+            "sha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+            "xpath": "/html/body/p[7]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 실제 자기주식 처분의 확정 시점",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd#:~:text=%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%EC%9D%98%20%EC%8B%A4%EC%A0%9C%20%EC%B2%98%EB%B6%84%EC%9D%80%20%EA%B5%90%ED%99%98%EA%B6%8C%EC%9D%98%20%ED%96%89%EC%82%AC%EC%8B%9C%EC%A0%90%EC%97%90%20%ED%99%95%EC%A0%95%EB%90%A9%EB%8B%88%EB%8B%A4.",
+            "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+            "xpath": "/html/body/p[4]",
+            "excerpt": "자기주식의 실제 처분은 교환권의 행사시점에 확정됩니다."
+          }
+        },
+        {
+          "key": "purpose",
+          "label": "자기주식 처분 목적",
+          "value": "5. 처분목적 | 자기주식을 교환대상으로 하는 사모 교환사채의발행으로 인한 자기주식 처분",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 자기주식 처분 목적",
+            "url": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm#:~:text=5.%20%EC%B2%98%EB%B6%84%EB%AA%A9%EC%A0%81,%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%EC%9D%84%20%EA%B5%90%ED%99%98%EB%8C%80%EC%83%81%EC%9C%BC%EB%A1%9C%20%ED%95%98%EB%8A%94",
+            "excerpt": "5. 처분목적 | 자기주식을 교환대상으로 하는 사모 교환사채의발행으로 인한 자기주식 처분",
+            "sha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+            "xpath": "/html/body/table[2]/tbody/tr[9]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 자기주식 처분 목적",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd#:~:text=5.%20%EC%B2%98%EB%B6%84%EB%AA%A9%EC%A0%81,%EC%9E%90%EA%B8%B0%EC%A3%BC%EC%8B%9D%EC%9D%84%20%EA%B5%90%ED%99%98%EB%8C%80%EC%83%81%EC%9C%BC%EB%A1%9C%20%ED%95%98%EB%8A%94",
+            "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+            "xpath": "/html/body/table[1]/tbody/tr[9]",
+            "excerpt": "5. 처분목적 | 자기주식을 교환대상으로 하는 사모 교환사채의발행으로 인한 자기주식 처분"
+          }
+        }
+      ],
+      "dartReceipt": "20251015000376"
     }
   ]
 }

@@ -5721,6 +5721,12 @@
               "2025년 10월 15일"
             ]
           },
+          "actualTiming": {
+            "label": "실제 자기주식 처분의 확정 시점",
+            "xpath": "/html/body/p[7]",
+            "anchor": ["자기주식의 실제 처분은 교환권의 행사시점에 확정됩니다."],
+            "quotes": ["자기주식의 실제 처분은 교환권의 행사시점에 확정됩니다."]
+          },
           "purpose": {
             "label": "자기주식 처분 목적",
             "xpath": "/html/body/table[2]/tbody/tr[9]",
@@ -5754,6 +5760,9 @@
                 },
                 "decisionDate": {
                   "xpath": "/html/body/table[1]/tbody/tr[19]"
+                },
+                "actualTiming": {
+                  "xpath": "/html/body/p[4]"
                 },
                 "purpose": {
                   "xpath": "/html/body/table[1]/tbody/tr[9]"

@@ -27,6 +27,8 @@ export const publicEventTopics = {
   treasury_trust: {title:'자기주식 신탁계약 체결·취득·해지', match:/자기\s*주식|자사주|신탁\s*계약\s*(?:에\s*의한|해지\s*결과)\s*/u,
     context:/신탁.{0,15}(?:체결|해지|취득|매수|만기)|신탁\s*계약\s*(?:금액|내역|이력)/u,
     fields:['trustPlan','trustStart','trustEnd','trustProgress','trustScheduledDate','trustScheduledShares','trustTerminated','trustResult','trustAmounts']},
+  treasury_disposal_decision: {title:'자기주식 처분결정 공시', match:/(?:자기\s*주식|자사주)\s*처분\s*결정/u,
+    context:/공시|보통주|교환\s*권|수량|단가|금액/u, fields:['plannedShares','plannedPrice','plannedAmount','plannedDay','purpose','decisionDate','actualTiming']},
   bonus_issue: {title:'무상증자 결정·권배락·추가상장', match:/무상\s*증자|권배락/u,
     context:/무상\s*증자|권배락/u,
     fields:['bonusPlanShares','bonusRecord','bonusExDate','bonusListed','bonusActual','bonusTotals']},
@@ -112,6 +114,15 @@ const incomeMeasurePatterns = [['sales',/매출|영업\s*수익/u],['profit',/�
 const expensePatterns = [['CostOfSales','매출원가',/매출\s*원가/u],['SellingAndAdmin','판매비와관리비',/판매비\s*(?:와|및)\s*관리비|판관비/u],
   ['ResearchExpenses','경상연구개발비',/경상\s*연구\s*개발비/u],['IncomeTax','법인세비용',/법인세\s*비용(?!\s*차감\s*전)/u]];
 const eventRequestedFields = {
+  treasury_disposal_decision: {
+    plannedShares:/수량|몇\s*주|주식\s*수/u,
+    plannedPrice:/주당|단가|처분\s*가격/u,
+    plannedAmount:/금액|가액|총액/u,
+    plannedDay:/예정\s*(?:일|기간)/u,
+    purpose:/목적|이유/u,
+    decisionDate:/결의\s*일|결정\s*일/u,
+    actualTiming:/실제|확정|교환\s*권\s*행사/u,
+  },
   bonus_issue: {
     bonusPlanShares:/예정\s*(?:수량|주식)|신주\s*(?:수량|보통주)/u,
     bonusPriorPlan:/결정.{0,12}(?:증자\s*전|발행\s*주식\s*총수)/u,
@@ -361,7 +372,7 @@ function eventTopicLookup(text, receipts) {
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
 }
 
-const authorityScopedTopics = new Set(['treasury_trust','debt_offering','director_change','separate_investment_note']);
+const authorityScopedTopics = new Set(['treasury_trust','treasury_disposal_decision','debt_offering','director_change','separate_investment_note','annual_result_change']);
 
 export function publicEventLookup(text, receipts, kindMinute) {
   const lookup = eventTopicLookup(text,receipts);
@@ -965,6 +976,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
         !((marketingApproval || rumor || contract || debt || trust || bonus) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series)) return false;
+    if (topic === 'treasury_disposal_decision' && !receipts.length && /그날|당일|해당\s*일/u.test(text) && filing.publishedOn !== asOf) return false;
     if (authority) {
       const officialReceipt = authorityReceipt(filing,authority);
       if (!officialReceipt || inputReceipts.length && !inputReceipts.includes(officialReceipt)) return false;

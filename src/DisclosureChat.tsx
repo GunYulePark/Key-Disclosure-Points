@@ -313,20 +313,22 @@ function OwnershipCentralOriginals({sources, onAuthRequired}: {sources: ChatSour
 }
 
 type OwnershipCentralContext = {asOf: string; onAuthRequired: () => void};
-function DecisionDetails({details, verifiedDartRows, inlineOriginals, ownershipCentral}: {
-  details: ChatDetail[]; verifiedDartRows?: boolean; inlineOriginals?: boolean; ownershipCentral?: OwnershipCentralContext;
+function DecisionDetails({details, verifiedDartRows, inlineOriginals, directKindRows, ownershipCentral}: {
+  details: ChatDetail[]; verifiedDartRows?: boolean; inlineOriginals?: boolean; directKindRows?: boolean;
+  ownershipCentral?: OwnershipCentralContext;
 }) {
   return details.map(({label,text,source,alternative}) => {
     const sources = [source, alternative].filter((item): item is ChatSource => Boolean(item));
-    const jumpLabel = source?.xpath && inlineOriginals &&
+    const kindRow = Boolean(source?.xpath && source.sha256 &&
+      /^https:\/\/(?:eng)?kind\.krx\.co\.kr\/external\//u.test(source.url) && /#[^#]*:~:text=/u.test(source.url));
+    const jumpLabel = source?.xpath && (inlineOriginals || directKindRows && kindRow) &&
       (/#toc_\d+$/u.test(source.url) ? "원문 절 열기" : "원문 해당 행 바로 열기");
     return <div key={`${label}:${source?.url ?? text}`}>
       <p><strong>{label}</strong> · {text}</p>
       {source && <div className="chat-sources">
         <SourceLink href={source.url} excerpt={source.excerpt} location={source.xpath}
           alternative={alternative}
-          verifiedKindRow={verifiedDartRows && Boolean(source.xpath && source.sha256) &&
-            /^https:\/\/(?:eng)?kind\.krx\.co\.kr\/external\//u.test(source.url) && /#[^#]*:~:text=/u.test(source.url)}
+          verifiedKindRow={verifiedDartRows && kindRow}
           verifiedDartRow={verifiedDartRows && source.url.startsWith("https://dart.fss.or.kr/") && !source.url.endsWith("#att")}>
           {source.label}
         </SourceLink>
@@ -670,6 +672,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {decision && !decision.ownershipCase && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && (scope.ownershipTransfer || !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length)) &&
           <DecisionDetails details={decision.details}
             inlineOriginals={scope.ownershipTransfer}
+            directKindRows={scope.publicEvent?.authority === "KIND"}
             verifiedDartRows={scope.ownershipTransfer || scope.cpReview || scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.kindTreasury || scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}
         {decision?.receiptChoices && <div className="chat-sources" role="group" aria-label="조회할 정정 접수">
           {decision.receiptChoices.map(row => <button key={row.receipt} type="button" className="secondary"

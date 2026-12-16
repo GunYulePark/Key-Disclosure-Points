@@ -71,6 +71,7 @@ DISPOSAL_DECISION_FIELDS = (
     ('처분예정일', r'예정\s*(?:일|기한|기간)|언제', 'plannedDay'),
     ('자기주식 처분 목적', r'목적|이유|교환\s*사채', 'purpose'),
     ('처분결정일', r'결의\s*일|결정\s*일', 'decisionDate'),
+    ('실제 처분이 확정되는 조건', r'실제|확정|교환권\s*행사', 'actualTiming'),
     ('실제 교환권 행사 여부', r'실제|확정|교환권\s*행사', 'actualExchange'),
 )
 DISPOSAL_RESULT_FIELDS = (
@@ -158,7 +159,7 @@ def filing_evidence_focus(query, rows):
               ('subsidiary_dividend', SUBSIDIARY_DIVIDEND_FIELDS), ('dividend_record_date', DIVIDEND_RECORD_FIELDS),
               ('suspension_correction', SUSPENSION_FIELDS), ('archived_annual_report', annual_fields(query, annual)),
               ('treasury_disposal_decision', [field for field in DISPOSAL_DECISION_FIELDS
-                if field[2] != 'reporter' or 'reporter' in by_role.get('treasury_disposal_decision', {})]),
+                if field[2] not in {'reporter','actualTiming'} or field[2] in by_role.get('treasury_disposal_decision', {})]),
               ('treasury_disposal_result', DISPOSAL_RESULT_FIELDS), ('trust_result', TRUST_RESULT_FIELDS),
               ('annual_result_change', annual_result_fields(query))]
     return [{'label': label, 'passage_id': locations.get(field)}

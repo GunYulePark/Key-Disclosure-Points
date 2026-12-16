@@ -93,6 +93,9 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
   const paymentProof = /소유권|등기|지급했|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text);
   const actualSettlement = paymentProof || /취득\s*(?:완료|했)/u.test(text);
   switch (lookup.topic) {
+    case "treasury_disposal_decision":
+      return /실제|확정|교환\s*권\s*행사/u.test(text) ? [{label:"실제 교환권 행사 여부",
+        text:"처분결정 공시는 예정 조건을 설명합니다. 이 접수에서 실제 교환권 행사는 미확인입니다."}] : [];
     case "investment_rumor":
       return [{label:"시설 투자 확정 여부",text:"이 해명 공시에서는 구체적인 시설 투자계획이 미확정입니다."},
         ...(/토지\s*(?:매매\s*)?계약.{0,24}(?:실제|체결|확인)/u.test(text) && !filings.some(filing => filing.rows.some(row => row.key === "landContract"))

@@ -27,6 +27,38 @@ const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입�
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
 
+test("KIND earnings questions keep the source authority, units and preliminary status", () => {
+  const question = "2025년 1월 23일 기준, 경보제약이 그날 KIND에 공개한 매출액 또는 손익구조 변경 공시의 당해와 직전 영업이익, 재무제표 종류와 표 단위를 각각 알려줘. 이 접수에서 외부감사 후 확정 수치까지 알 수 있나요?";
+  const review = input => {
+    const query = chatQuery(input, "all");
+    return reviewDisclosureDecision(query, searchDisclosureLibrary(input, "all"));
+  };
+  const details = review(question).details;
+  assert.ok(details.some(row => row.text.includes("KIND 접수번호 20250123001015")));
+  assert.ok(details.some(row => /10,453,728천원.*5,544,772천원/u.test(row.text) &&
+    row.source?.url.includes("kind.krx.co.kr/external/2025/01/23/001015/")));
+  assert.ok(details.some(row => /확정 수치는 이 공시에서 미확인/u.test(row.text)));
+  assert.ok(!review(question.replace("1월 23일", "1월 22일")).details.some(row => /10,453,728|20250123001015/u.test(row.text)));
+});
+
+test("a registered disposition decision answers with plan rows and withholds actual exercise", () => {
+  const question = "2025년 10월 15일 기준, 종근당홀딩스가 그날 KIND에 공개한 자기주식 처분결정에 적힌 보통주 수량, 주당 처분 가격, 처분예정금액은 얼마이며 그 공시에서 실제 교환권 행사도 확인되나요?";
+  const decide = input => reviewDisclosureDecision(chatQuery(input, "all"),searchDisclosureLibrary(input, "all"));
+  const details = decide(question).details;
+  assert.ok(details.some(row => row.text.includes("KIND 접수번호 20251015000611")));
+  for (const value of ["249,303", "56,500", "14,085,619,500"]) {
+    assert.ok(details.some(row => row.text.includes(value) && row.source?.url.includes("/000611/20251015001603/11333.htm#:~:text=")));
+  }
+  assert.ok(details.some(row => row.source?.xpath === "/html/body/p[7]" && /행사시점/u.test(row.text)));
+  assert.ok(details.some(row => /실제 교환권 행사는 미확인/u.test(row.text)));
+  for (const variant of [question.replace("10월 15일", "10월 14일"), question.replace("10월 15일", "10월 16일"),
+    question.replace("10월 15일 기준", "10월 15일 17시 08분 기준"),
+    question.replace("종근당홀딩스", "종근당")]) {
+    assert.ok(!decide(variant).details.some(row => /20251015000611|14,085,619,500/u.test(row.text)));
+  }
+  assert.ok(decide(question.replace("10월 15일 기준", "10월 15일 17시 09분 기준")).details.some(row => row.text.includes("20251015000611")));
+});
+
 test("planned off-exchange sales show drafts and verified examples with the requested agency and scope", () => {
   const review = question => {
     const query = chatQuery(question, "all");

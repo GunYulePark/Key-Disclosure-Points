@@ -1068,6 +1068,13 @@ def main():
     cache_mode.add_argument("--restore", action="store_true", help="Fetch only originals missing from the local cache.")
     options = parser.parse_args()
     spec = json.loads((CENTRAL_PRIORITY_MANIFEST if options.central_priority else MANIFEST).read_text(encoding="utf-8"))
+    public_priority = spec.get("verifiedPriorityReceipts", [])
+    if public_priority:
+        priority = json.loads(CENTRAL_PRIORITY_MANIFEST.read_text(encoding="utf-8"))
+        filings = {row["receipt"]: row for row in priority["filings"]}
+        if len(set(public_priority)) != len(public_priority) or not set(public_priority) <= filings.keys():
+            raise ValueError("event_public_priority_receipt_invalid")
+        spec["filings"].extend(filings[receipt] for receipt in public_priority)
     snapshot = build_snapshot(spec, options.cache, refresh=options.refresh, restore=options.restore)
     if options.expected and snapshot != json.loads(options.expected.read_text(encoding="utf-8")):
         raise ValueError("public_event_snapshot_mismatch")

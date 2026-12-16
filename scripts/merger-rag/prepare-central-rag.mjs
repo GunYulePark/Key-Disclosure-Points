@@ -24,6 +24,7 @@ import ownershipSources from '../../src/ownership-review-sources.json' with {typ
 import eventMirrors from '../../src/public-event-kind-rows.json' with {type:'json'};
 import agmNoticeSpec from '../../src/agm-meeting-notice.json' with {type:'json'};
 import prioritySpec from '../../research/central-priority-filing-sources.json' with {type:'json'};
+import publicEventSpec from '../../research/public-event-sources.json' with {type:'json'};
 import {disclosureCompanyNames, disclosureStockCodes, matchesReceiptPublication} from '../../src/disclosure-query-base.mjs';
 
 const workspace = JSON.parse(await readFile('.local/task01/approved-target.json','utf8')).workspace_id;
@@ -148,9 +149,12 @@ for (const c of event.corpus.chunks.filter(c => c.documentId === mojVersion && c
 }
 
 const release = await revisionRelease();
+const priorityEventReceipts = new Set(publicEventSpec.verifiedPriorityReceipts);
 for (const [name, {corpus}] of [['event',event],['treasury',await inspectTreasuryIndex()],
   ['dividend',await inspectDividendIndex()],['revision',await inspectRevisionIndex(release.index)]]) {
   for (const c of corpus.chunks) {
+    // Priority filings retain their established verified passage IDs in the central DB.
+    if (name === 'event' && priorityEventReceipts.has(c.receipt)) continue;
     if (!companies.has(c.company) || !/^\d{14}$/u.test(c.receipt ?? '')) continue;
     const source = official(c.url);
     const sourceQuery = new URL(source).searchParams;
@@ -232,7 +236,7 @@ function addVerifiedFiling({issuer,receipt,title,publishedOn,periodEnd,authority
   priorPositions.add(position);
 }
 
-for (const chunk of event.corpus.chunks.filter(row => row.dartAlternative)) {
+for (const chunk of event.corpus.chunks.filter(row => row.dartAlternative && !priorityEventReceipts.has(row.receipt))) {
   const alternative = chunk.dartAlternative;
   const issuer = companies.get(chunk.company);
   const [row] = alternative.verifiedRows;
