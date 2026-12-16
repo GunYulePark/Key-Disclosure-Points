@@ -40,7 +40,7 @@ MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 �
 
 새 배치는 `RestorePublicReview`로 회사 원문을 복원하고 `RefreshRuleSearch`로 규정을 확인한 뒤 `node scripts/merger-rag/prepare-central-rag.mjs`로 만든다. 출력된 배치 ID로 `node scripts/merger-rag/central-rag-sql.mjs <batch>`를 실행하면 ignored 폴더에 SQL이 생긴다. 검증한 현재 활성 배치의 로컬 산출물이 있으면 두 명령에 `--reuse-from <active batch>`를 사용한다. 읽어온 활성 배치의 manifest가 같을 때만 해당 행을 DB 안에서 복사한다.
 
-승인된 개발 DB에서 `begin.sql`과 `parts.json`의 SQL을 순서대로 적용한다. `reuse`가 `parent_matched: false`를 반환하면 다시 게시하기 전에 활성 배치와 로컬 기준을 대조한다. 같은 part는 재시도할 수 있고 이미 넣은 행은 재삽입하지 않는다. 전체 건수·해시와 추가한 판본의 검색을 검증한 뒤 `publish.sql`을 실행한다. 서울 개발 DB의 12월 16일 장외 양수도 반영 후 측정은 92,255,923바이트이며 이전 배치 3건을 포함한다. [Supabase Free 프로젝트 용량](https://supabase.com/docs/guides/platform/billing-on-supabase#variable-usage-fees-and-quotas)
+승인된 개발 DB에서 `begin.sql`과 `parts.json`의 SQL을 순서대로 적용한다. `reuse`가 `parent_matched: false`를 반환하면 다시 게시하기 전에 활성 배치와 로컬 기준을 대조한다. 같은 part는 재시도할 수 있고 이미 넣은 행은 재삽입하지 않는다. 전체 건수·해시와 추가한 판본의 검색을 검증한 뒤 `publish.sql`을 실행한다. 서울 개발 DB의 12월 16일 서식 제8-1-5조 반영 후 측정은 266,925,747바이트이며 이전 배치 11건을 포함한다. [Supabase Free 프로젝트 용량](https://supabase.com/docs/guides/platform/billing-on-supabase#variable-usage-fees-and-quotas)
 
 `node scripts/check_central_rag_restore.mjs <준비된 배치>`는 이전 배치 없이 빈 로컬 PostgreSQL·pgvector에 전체 공개 RAG 배치를 복원한다. SQL은 배치의 ignored `recovery/`에 생성한다. 불완전 적재 차단, manifest 검증, 일부 벡터의 원본 바이트·출처 위치, 재시도와 역할별 검색을 확인한다. 비공개 Storage 원본, Auth 계정 및 업무 메모의 복구는 별도 절차다.
 

@@ -35,6 +35,7 @@ const [reuseFlag, basisId, ...extra] = process.argv.slice(2);
 if (reuseFlag && (reuseFlag !== '--reuse-from' || !/^[a-f0-9]{64}$/u.test(basisId ?? '') || extra.length))
   throw new Error('Use --reuse-from <approved central batch ID>');
 const priorLawRows = new Map();
+const priorPassageIds = new Set();
 if (basisId) {
   const path = join('.local/central-rag',basisId);
   const prior = JSON.parse(await readFile(join(path,'manifest.json'),'utf8'));
@@ -42,7 +43,10 @@ if (basisId) {
       hash(`${prior.checked}\n${embeddingModel}\n${prior.manifest}`) !== basisId) throw new Error('Invalid embedding reuse basis');
   const rows = JSON.parse(await readFile(join(path,'passages.json'),'utf8'));
   if (rows.length !== prior.passages) throw new Error('Incomplete embedding reuse basis');
-  for (const row of rows) if (row.content_kind === 'official_text') priorLawRows.set(row.passage_id,row);
+  for (const row of rows) {
+    priorPassageIds.add(row.passage_id);
+    if (row.content_kind === 'official_text') priorLawRows.set(row.passage_id,row);
+  }
 }
 const strongHash = value => /^[a-f\d]{64}$/u.test(value ?? '') ? value : null;
 const officialHosts = new Set(['www.law.go.kr','law.go.kr','www.fss.or.kr','dart.fss.or.kr','kind.krx.co.kr',
@@ -116,7 +120,8 @@ for (const group of groups) {
         lines:c.locations,table_headers:c.tableHeaders,unit:c.tableUnit,preview_sha256:c.previewSha256} :
         {article:c.article,paragraph:c.paragraph,item:c.item,subitem:c.subitem,line:c.line,xpath:c.xpath,
           book:e.book,anchor:e.articles?.[c.article]?.anchor};
-      savePassage(version,c.id,{title:c.title,body:short(c.text,table ? 420 : 190),
+      const textLimit = table ? 420 : group.series === 'fss-form' && c.article === '8-1-5' ? 820 : 190;
+      savePassage(version,c.id,{title:c.title,body:short(c.text,textLimit),
         kind:table ? 'table_fields' : group.series === 'krx-bio' ? 'summary' : 'excerpt',
         article:c.article ?? c.topic,url,sha:c.sha256 ?? e.sha256,location,context:short(c.retrievalContext,160)});
     }
@@ -396,6 +401,8 @@ for (const item of mergerCases) {
 }
 
 const pending = [...passages.values()].filter(({row,vector}) => !vector && row.content_kind !== 'location_only');
+// Appending new passages keeps the existing embedding groups stable when sources are added.
+pending.sort((left,right) => Number(priorPassageIds.has(right.row.passage_id)) - Number(priorPassageIds.has(left.row.passage_id)));
 const embedder = await openEmbedder('.local/merger-rag/models',{offline:true});
 try {
   for (let i=0;i<pending.length;i+=16) {

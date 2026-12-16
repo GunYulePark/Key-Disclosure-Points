@@ -103,6 +103,7 @@ function linkFor(value?: string) {
     const link = new URL(value);
     if (link.protocol === 'https:' && !link.username && !link.password && !link.port &&
         (/^(?:(?:www\.)?law\.go\.kr|www\.(?:fss|fsc|ftc|moj|immigration)\.go\.kr|dart\.fss\.or\.kr|(?:kind|engkind|rule)\.krx\.co\.kr|eiec\.kdi\.re\.kr)$/u.test(link.hostname) ||
+          link.hostname === 'www.fss.or.kr' && link.pathname === '/fss/cmmn/file/fileDown.do' ||
           link.hostname === 'nedrug.mfds.go.kr' && link.pathname === '/searchClinic')) return link.href;
   } catch { /* Leave an invalid link inert. */ }
   return undefined;

@@ -31,3 +31,19 @@ class FormClauseLayoutTests(unittest.TestCase):
         lines = [(193, 2, "제8-1-3조(주식의분포) 제목"), (193, 44, "소액주주의 정의를 기재한다."),
                  (194, 2, "제8-1-4조삭제<2021.7.13>"), (194, 3, "제8-1-5조(주가및주식거래실적) 제목")]
         self.assertEqual(clause_lines(None, {"8-1-3"}, lines=lines)["8-1-3"][1], lines[:2])
+
+    def test_same_page_guide_follows_its_article_in_visual_order(self):
+        import pymupdf
+
+        with pymupdf.open() as document:
+            page = document.new_page()
+            page.insert_text((60, 60), "제8-1-5조(주가및주식거래실적) 최근 6개월", fontname="korea")
+            page.insert_text((60, 180), "제8-1-6조(추가기재사항) 다음 조문", fontname="korea")
+            page.insert_text((60, 200), "그 회사의 기재사항을 밝힌다.", fontname="korea")
+            page.insert_text((60, 106), "【 작성지침 】", fontname="korea")
+            page.insert_text((60, 130), "일자의 종가를 기준으로 한다.", fontname="korea")
+            raw = document.tobytes()
+
+        sections = clause_lines(raw, {"8-1-5", "8-1-6"}, lines=document_lines(raw))
+        self.assertIn("종가를 기준", sections["8-1-5"][1][-1][2])
+        self.assertFalse(any("종가" in line for _, _, line in sections["8-1-6"][1]))
