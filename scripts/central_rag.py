@@ -104,7 +104,7 @@ def official_link(url):
 
 
 def active_batch(client):
-    rows = reader_rows(client, 'kdp_rag_batches', 'batch_id,checked_on,embedding_model', active='eq.true')
+    rows = reader_rows(client, 'kdp_rag_batches', 'batch_id,checked_on,embedding_model,version_count,passage_count', active='eq.true')
     if not rows:
         client.check_workspace()
         return None
@@ -114,7 +114,7 @@ def active_batch(client):
 
 
 def scheduled_version(client, batch, series, date_to_apply):
-    checked = batch['checked_on']
+    checked = batch['verified_on']
     rows = reader_rows(client, 'kdp_rag_versions', 'version_id,effective_on,available_on',
                        batch_id='eq.' + batch['batch_id'], kind='eq.regulation', series='eq.' + series,
                        available_on='lte.' + checked, **{'and': f'(effective_on.gt.{checked},effective_on.lte.{date_to_apply})'},
@@ -125,6 +125,28 @@ def scheduled_version(client, batch, series, date_to_apply):
     if not KEY.fullmatch(version['version_id']) or not (version['available_on'] <= checked < version['effective_on'] <= date_to_apply):
         raise SyncError('cloud_response_invalid')
     return version['version_id']
+
+
+def source_through(client, batch, kind):
+    checked = batch['checked_on']
+    if kind != 'regulation':
+        return checked, None
+    checks = reader_rows(client, 'kdp_rag_rule_checks', 'checked_on,observed_at', batch_id='eq.' + batch['batch_id'],
+                        order='checked_on.desc', limit='1')
+    if not checks:
+        return checked, None
+    if len(checks) != 1 or iso_date(checks[0]['checked_on']).isoformat() < checked:
+        raise SyncError('cloud_response_invalid')
+    return checks[0]['checked_on'], checks[0].get('observed_at')
+
+
+def status(client):
+    batch = active_batch(client)
+    if not batch:
+        return {'state': 'no_batch'}
+    verified_on, observed_at = source_through(client, batch, 'regulation')
+    return {key: batch[key] for key in ('checked_on', 'version_count', 'passage_count')} | {
+        'state': 'ready', 'rules_checked_on': verified_on, 'rules_observed_at': observed_at}
 
 
 def exact_clause_rows(client, batch, version, article, clause):
@@ -154,14 +176,15 @@ def search(client, task):
     if batch is None:
         return {'state': 'no_batch', 'rows': []}
     iso_date(batch['checked_on'])
-    result = {'checked_on': batch['checked_on'], 'batch_id': batch['batch_id']}
+    verified_on, observed_at = source_through(client, batch, params['p_kind'])
+    result = {'checked_on': verified_on, 'observed_at': observed_at, 'batch_id': batch['batch_id']}
     planned = task.get('planned', False)
-    if params['p_as_of'] > batch['checked_on'] and not planned:
+    if params['p_as_of'] > verified_on and not planned:
         return {**result, 'state': 'outside_snapshot', 'rows': []}
     if planned:
-        if params['p_as_of'] <= batch['checked_on']:
+        if params['p_as_of'] <= verified_on:
             return {**result, 'state': 'planned_before_snapshot', 'rows': []}
-        version = scheduled_version(client, batch, params['p_series'], params['p_as_of'])
+        version = scheduled_version(client, {**batch, 'verified_on': verified_on}, params['p_series'], params['p_as_of'])
         if not version:
             state = 'no_scheduled_version' if batch == active_batch(client) else 'batch_changed'
             return {**result, 'state': state, 'rows': []}
@@ -188,7 +211,9 @@ def search(client, task):
         if clause and versions:
             if len(ids) != 1 or len(versions) != 1 or versions[ids[0]]['series'] != params['p_series']:
                 raise SyncError('cloud_response_invalid')
-            rows = exact_clause_rows(client, batch['batch_id'], versions[ids[0]], params['p_article'], clause)
+            version = versions[ids[0]]
+            version = {**version, 'checked_through': max(version['checked_through'], verified_on)}
+            rows = exact_clause_rows(client, batch['batch_id'], version, params['p_article'], clause)
     if batch != active_batch(client):
         return {'state': 'batch_changed', 'rows': []}
     for row in rows:

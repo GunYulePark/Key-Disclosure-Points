@@ -1,5 +1,7 @@
 .rag-app { max-width: 1180px; }
 .rag-app .ev-top nav { display: flex; gap: 14px; align-items: center; }
+.rag-inventory { margin: 14px 0 0; color: #355467; font-size: .9rem; }
+.rag-inventory span { display: inline-block; margin-inline-start: 12px; }
 .rag-form { margin: 22px 0 16px; border: 1px solid #cad7df; background: #fff; }
 .rag-form fieldset { margin: 0; min-width: 0; border: 0; padding: 18px; display: grid;
   grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; }
@@ -46,5 +48,6 @@
   .rag-app .ev-brand { grid-column: 1 / -1; }
   .rag-app .ev-top nav { grid-column: 1 / -1; grid-row: 3; }
   .rag-form fieldset { padding: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .rag-inventory span { display: block; margin-inline-start: 0; }
   .rag-result { padding: 13px 11px; }
 }

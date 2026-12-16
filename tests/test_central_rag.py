@@ -69,13 +69,13 @@ class CentralRagViewerTests(unittest.TestCase):
         origin = {'version_id': 'cd-version', 'source_url': version['source_url'], 'article': '200의3',
                   'location': {'paragraph': 5, 'item': '2', 'xpath': '/html/body/div/p[9]'}}
         self.client.json.return_value = [{**origin, 'location': {'paragraph': 1}}]
-        with patch('central_rag.reader_rows', side_effect=[[self.batch], [version], [origin], [self.batch]]) as reader, \
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [], [version], [origin], [self.batch]]) as reader, \
              patch('central_rag.embed') as embed:
             result = search(self.client, task)
         embed.assert_not_called()
         self.assertEqual(self.client.json.call_args.kwargs['body']['p_query'], '')
-        self.assertEqual(reader.call_args_list[2].kwargs['location->>paragraph'], 'eq.5')
-        self.assertEqual(reader.call_args_list[2].kwargs['location->>item'], 'eq.2')
+        self.assertEqual(reader.call_args_list[3].kwargs['location->>paragraph'], 'eq.5')
+        self.assertEqual(reader.call_args_list[3].kwargs['location->>item'], 'eq.2')
         self.assertEqual(result['rows'][0]['location'], origin['location'])
         with self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
             filters_for({**task, 'item': '', 'subitem': '가'})
@@ -97,18 +97,28 @@ class CentralRagViewerTests(unittest.TestCase):
                 'as_of': '2027-01-01', 'planned': True}
         scheduled = {'version_id': 'comm-36511-20270101', 'effective_on': '2027-01-01', 'available_on': '2026-07-21'}
         self.client.json.return_value = []
-        with patch('central_rag.reader_rows', side_effect=[[self.batch], [scheduled], [self.batch]]) as reader:
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [], [scheduled], [self.batch]]) as reader:
             result = search(self.client, task)
         self.assertTrue(result['planned'])
-        self.assertIn('effective_on.lte.2027-01-01', reader.call_args_list[1].kwargs['and'])
-        self.assertEqual(reader.call_args_list[1].kwargs['available_on'], 'lte.2026-12-16')
+        self.assertIn('effective_on.lte.2027-01-01', reader.call_args_list[2].kwargs['and'])
+        self.assertEqual(reader.call_args_list[2].kwargs['available_on'], 'lte.2026-12-16')
         self.assertEqual(self.client.json.call_args.kwargs['body']['p_version'], scheduled['version_id'])
-        with patch('central_rag.reader_rows', side_effect=[[self.batch], [], [self.batch]]):
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [], [], [self.batch]]):
             self.assertEqual(search(self.client, task)['state'], 'no_scheduled_version')
         with self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
             filters_for({**task, 'series': ''})
         with self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
             filters_for({**self.task, 'planned': True})
+
+    def test_later_rule_verification_does_not_extend_company_filing_coverage(self):
+        task = {'kind': 'regulation', 'series': 'ftc-cp', 'article': '17', 'as_of': '2026-12-17'}
+        self.client.json.return_value = []
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [{'checked_on': '2026-12-17'}], [self.batch]]):
+            self.assertEqual(search(self.client, task)['checked_on'], '2026-12-17')
+        self.assertEqual(self.client.json.call_args.kwargs['body']['p_as_of'], '2026-12-17')
+        with patch('central_rag.reader_rows', return_value=[self.batch]) as reader:
+            self.assertEqual(search(self.client, {**self.task, 'as_of': '2026-12-17'})['state'], 'outside_snapshot')
+        self.assertEqual(reader.call_count, 1)
 
     def test_opens_only_bound_official_pdf_with_matching_bytes(self):
         body = b'%PDF-fixture'

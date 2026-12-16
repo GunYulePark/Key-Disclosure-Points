@@ -16,6 +16,7 @@ from case_pack import validate_pack
 from central_ingest import read_json
 from central_intake import PDF_LIMIT, add_site, entry, file_for, intake_list, notes_for, store_entry
 from central_rag import original_filing as central_rag_filing, original_pdf as central_rag_pdf, search as search_central_rag
+from central_rag import status as central_rag_status
 from central_sync import SyncError, identity, safe_target
 from ai_analyzer import Deferred, ReviewError
 from chat_gemini import ChatGemini, SharedGemini, clean_key
@@ -365,6 +366,8 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                             raise FileNotFoundError()
                     except (SyncError, ValueError, TypeError, KeyError, FileNotFoundError) as error:
                         self.intake_error(error)
+                elif sessions and path == '/api/rag/status':
+                    self.json(central_rag_status(user))
                 elif sessions and len(parts) == 4 and parts[:2] == ['api', 'rag'] and parts[2] in ('pdf', 'dart', 'kind'):
                     params = parse_qs(urlsplit(self.path).query, max_num_fields=2)
                     sha = params.get('sha256', [])

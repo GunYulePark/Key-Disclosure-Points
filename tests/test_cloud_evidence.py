@@ -167,7 +167,12 @@ class CloudViewerTests(unittest.TestCase):
         self.assertEqual(self.request(path, body=body)[0], 403)
         self.assertEqual(self.request(path, body=body, headers=self.form())[0], 401)
         self.assertEqual(self.request(pdf)[0], 401)
+        self.assertEqual(self.request('/api/rag/status')[0], 401)
         headers = {**self.form(), **self.login()}
+        with patch('serve_evidence.central_rag_status', return_value={'state': 'ready', 'version_count': 237}) as inventory:
+            status, _, raw = self.request('/api/rag/status', headers=headers)
+            self.assertEqual((status, json.loads(raw)['version_count']), (200, 237))
+            self.assertEqual(inventory.call_args.args[0].workspace, WORKSPACE)
         self.assertEqual(self.request(path, body={**body, 'workspace': 'other'}, headers=headers)[0], 400)
         self.assertEqual(self.request(path, body={**body, 'as_of': '2026-02-30'}, headers=headers)[0], 400)
         self.assertEqual(self.request(path, body=body, headers={**headers, 'X-KDP-CSRF': 'bad'})[0], 403)

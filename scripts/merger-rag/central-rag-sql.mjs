@@ -1,10 +1,9 @@
-import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {readPreparedBatch, shaPattern} from './central-rag-batch.mjs';
 
 const [batch, reuseFlag, parentId, ...extra] = process.argv.slice(2);
-const sha = /^[a-f0-9]{64}$/u;
-if (!sha.test(batch ?? '') || reuseFlag && (reuseFlag !== '--reuse-from' || !sha.test(parentId ?? '') || parentId === batch || extra.length)) {
+if (!shaPattern.test(batch ?? '') || reuseFlag && (reuseFlag !== '--reuse-from' || !shaPattern.test(parentId ?? '') || parentId === batch || extra.length)) {
   throw new Error('Use the prepared RAG batch ID and optionally --reuse-from <current active batch ID>');
 }
 const path = name => join('.local/central-rag',batch,name);
@@ -13,38 +12,8 @@ const workspace = approved.workspace_id;
 if (approved.approved !== true || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(workspace ?? ''))
   throw new Error('Invalid approved workspace');
 
-function hash(value) {
-  return createHash('sha256').update(value).digest('hex');
-}
-
-function hashes(rows, key) {
-  let last = '';
-  const all = new Map();
-  for (const {row_sha256, ...payload} of rows) {
-    const id = payload[key];
-    if (!/^[A-Za-z0-9:_-]+$/u.test(id ?? '') || id <= last || row_sha256 !== hash(JSON.stringify(payload)))
-      throw new Error('Unverified or unordered RAG row');
-    all.set(id,row_sha256);
-    last = id;
-  }
-  return all;
-}
-
-async function readBatch(id) {
-  const read = name => readFile(join('.local/central-rag',id,name),'utf8').then(JSON.parse);
-  const [manifest, versions, passages] = await Promise.all([read('manifest.json'),read('versions.json'),read('passages.json')]);
-  if (manifest.workspace !== workspace || manifest.batch !== id ||
-      versions.length !== manifest.versions || passages.length !== manifest.passages ||
-      !/^\d{4}-\d{2}-\d{2}$/u.test(manifest.checked) ||
-      id !== hash(`${manifest.checked}\n${manifest.embeddingModel}\n${manifest.manifest}`)) throw new Error('Invalid central RAG manifest');
-  const versionHashes = hashes(versions,'version_id');
-  const passageHashes = hashes(passages,'passage_id');
-  if (hash([...versionHashes.values(),...passageHashes.values()].join('')) !== manifest.manifest) throw new Error('Central RAG manifest has changed');
-  return {manifest, versions, passages, versionHashes, passageHashes};
-}
-
-const {manifest, versions, passages, versionHashes, passageHashes} = await readBatch(batch);
-const parent = parentId ? await readBatch(parentId) : undefined;
+const {manifest, versions, passages, versionHashes, passageHashes} = await readPreparedBatch(batch,workspace);
+const parent = parentId ? await readPreparedBatch(parentId,workspace) : undefined;
 const {checked,embeddingModel} = manifest;
 if (parent && (parent.manifest.checked > checked || parent.manifest.embeddingModel !== embeddingModel))
   throw new Error('Use an active batch from the same embedding model and a prior source check');

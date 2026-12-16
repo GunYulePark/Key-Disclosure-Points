@@ -24,6 +24,7 @@ import ownershipSources from '../../src/ownership-review-sources.json' with {typ
 const workspace = JSON.parse(await readFile('.local/task01/approved-target.json','utf8')).workspace_id;
 if (!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/iu.test(workspace ?? '')) throw new Error('Invalid approved workspace');
 const hash = value => createHash('sha256').update(value).digest('hex');
+const preparedAt = new Date().toISOString();
 const embeddingModel = `${model}@${revision}:q8`;
 const [reuseFlag, basisId, ...extra] = process.argv.slice(2);
 if (reuseFlag && (reuseFlag !== '--reuse-from' || !/^[a-f0-9]{64}$/u.test(basisId ?? '') || extra.length))
@@ -292,7 +293,7 @@ const groupCounts = Object.fromEntries(['regulation','filing','precedent'].map(k
   versions:versionRows.filter(row=>row.kind===kind).length,
   passages:passageRows.filter(row=>versions.get(row.version_id).kind===kind).length,
 }]));
-await writeFile(join(folder,'manifest.json'),JSON.stringify({workspace,batch,checked,embeddingModel,manifest,
+await writeFile(join(folder,'manifest.json'),JSON.stringify({workspace,batch,checked,embeddingModel,manifest,preparedAt,
   versions:versionRows.length,passages:passageRows.length,vectors:passageRows.filter(r=>r.embedding).length,groups:groupCounts},null,2)+'\n');
 await writeFile(join(folder,'versions.json'),JSON.stringify(versionRows));
 await writeFile(join(folder,'passages.json'),JSON.stringify(passageRows));

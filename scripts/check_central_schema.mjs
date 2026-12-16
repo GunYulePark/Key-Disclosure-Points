@@ -113,9 +113,9 @@ try {
       await asUser(outsider, async()=>assert.equal((await db.query(`select name from storage.objects where name='${candidate}'`)).rows.length,0));
     } finally {await db.exec('rollback');}
   });
-  await test('all sixteen development tables enable RLS', async()=>{
+  await test('all seventeen development tables enable RLS', async()=>{
     const r=await db.query("select count(*)::int n from pg_tables where schemaname='public' and tablename like 'kdp_%' and rowsecurity");
-    assert.equal(r.rows[0].n,16);
+    assert.equal(r.rows[0].n,17);
   });
   await test('central RAG transfer preserves signed binary32 components', async()=>{
     const vectorBytes=Buffer.alloc(384*4);
@@ -159,6 +159,37 @@ try {
     } finally { await db.exec('rollback'); }
     assert.equal((await db.query(`select has_function_privilege('anon',
       'public.kdp_search_disclosure_rag_scoped(uuid,text,date,text,text,text,text,text,text,extensions.vector,integer,date,text)','execute') as allowed`)).rows[0].allowed,false);
+  });
+  await test('a verified unchanged rule set extends only the active regulatory coverage',async()=>{
+    await db.exec(`begin;
+      insert into public.kdp_rag_batches(workspace_id,batch_id,checked_on,embedding_model,version_count,passage_count,manifest_sha256,active)
+      values ('${ws}','${hash}',(now() at time zone 'Asia/Seoul')::date-1,'fixture',1,1,'${hash}',true);
+      insert into public.kdp_rag_versions(workspace_id,batch_id,version_id,series,kind,title,
+        published_on,available_on,effective_on,checked_through,source_url,details,row_sha256)
+      values ('${ws}','${hash}','rule-test','test','regulation','검증 규정','2024-01-01','2024-01-01','2024-01-01',
+        (now() at time zone 'Asia/Seoul')::date-1,'https://www.law.go.kr','{}','${hash}');
+      insert into public.kdp_rag_passages(workspace_id,batch_id,passage_id,version_id,title,body,content_kind,source_url,article,location,row_sha256)
+      values ('${ws}','${hash}','rule-test:1','rule-test','검증 규정','공개 규정 원문','official_text','https://www.law.go.kr','1',
+        '{"xpath":"/html/body/p"}','${hash}')`);
+    try {
+      const today = `(now() at time zone 'Asia/Seoul')::date`;
+      const visible = () => db.query(`select checked_through::text from public.kdp_search_disclosure_rag(
+        '${ws}','',${today},'regulation',p_series=>'test',p_article=>'1')`);
+      await asUser(viewer,async()=>assert.equal((await visible()).rows.length,0));
+      await db.exec('savepoint wrong_manifest');
+      await rejected(`select * from kdp_private.kdp_record_rag_rule_check('${ws}','${hash}','${'b'.repeat(64)}',
+        ${today},'${hash}',1,1,now())`,/does not match/);
+      await db.exec('rollback to savepoint wrong_manifest');
+      const ok = await db.query(`select recorded,checked_on::text from kdp_private.kdp_record_rag_rule_check(
+        '${ws}','${hash}','${hash}',${today},'${hash}',1,1,now())`);
+      assert.equal(ok.rows[0].recorded,true);
+      await asUser(viewer,async()=>{
+        assert.deepEqual((await visible()).rows,[{checked_through:ok.rows[0].checked_on}]);
+        assert.equal((await db.query(`select count(*)::int as n from public.kdp_rag_rule_checks`)).rows[0].n,1);
+      });
+      await asUser(outsider,async()=>assert.equal((await visible()).rows.length,0));
+      assert.equal((await db.query("select has_table_privilege('anon','public.kdp_rag_rule_checks','select') as allowed")).rows[0].allowed,false);
+    } finally { await db.exec('rollback'); }
   });
   await test('member sees only own workspace',async()=>asUser(user,async()=>{
     const r=await db.query('select id from public.kdp_workspaces'); assert.deepEqual(r.rows,[{id:ws}]);

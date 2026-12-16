@@ -31,7 +31,10 @@ export type Passage = {rank: number; passage_id: string; version_id: string; tit
     authority?: string; stock_code?: string; period_end?: string; published_at?: string}};
 export type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'batch_changed' | 'no_batch' |
     'planned_before_snapshot' | 'no_scheduled_version';
-  rows: Passage[]; batch_id?: string; checked_on?: string; mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean};
+  rows: Passage[]; batch_id?: string; checked_on?: string; observed_at?: string | null;
+  mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean};
+type Inventory = {state: 'ready'; checked_on: string; rules_checked_on: string; rules_observed_at?: string | null;
+  version_count: number; passage_count: number} | {state: 'no_batch'};
 
 const textScopes = {official_text: '공식 원문', excerpt: '원문 발췌', table_fields: '표 구조 발췌',
   summary: '검토 요약', location_only: '본문 미확인 · 위치만 등록'};
@@ -172,6 +175,12 @@ export function koreanToday() {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
+const koreanClock = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', hour12:false});
+function sourceClock(value?: string | null) {
+  if (value && Number.isFinite(Date.parse(value))) return ` ${koreanClock.format(new Date(value))} KST`;
+  return '';
+}
+
 export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}: {
   csrf: string; onAuthRequired: () => void; onLogout: () => Promise<void>; route: string;
 }) {
@@ -192,9 +201,18 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
   const [label, setLabel] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [inventory, setInventory] = useState<Inventory>();
   const [preview, setPreview] = useState('');
   const task = useRef<AbortController | undefined>(undefined);
   useEffect(() => () => task.current?.abort(), []);
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch('/api/rag/status', {signal:abort.signal}).then(async response => {
+      if (response.status === 401) onAuthRequired();
+      if (response.ok) setInventory(await response.json() as Inventory);
+    }).catch(() => {/* The search route reports connection errors when a query is submitted. */});
+    return () => abort.abort();
+  }, [onAuthRequired]);
 
   async function search(pinned?: string) {
     if (kind === 'regulation' && !query.trim() && !article.trim() ||
@@ -245,6 +263,10 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
         <a href="#intake" className="ci-nav-link">중앙 자료 접수</a></nav>
       <button type="button" className="ev-session-button" onClick={() => void onLogout().catch(() => setError('로그아웃하지 못했습니다.'))}>로그아웃</button>
     </header>
+    {inventory?.state === 'ready' && <p className="rag-inventory">
+      중앙 활성 색인 {inventory.version_count.toLocaleString('ko-KR')}판본·접수, {inventory.passage_count.toLocaleString('ko-KR')}항목
+      <span>규정 확인 {inventory.rules_checked_on}{sourceClock(inventory.rules_observed_at)} · 공시 배치 {inventory.checked_on}</span>
+    </p>}
     <form className="rag-form" onSubmit={submit} onChange={() => {setResult(undefined); setError('');}} aria-label="공시 근거 검색 조건">
       <fieldset disabled={loading}>
         <label><span id="rag-kind-label">검색 범위</span><select aria-labelledby="rag-kind-label" value={kind}
@@ -287,7 +309,7 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
       <div className="rag-results-head">
         <h2>{result.state === 'matched' ? `근거 후보 ${result.rows.length}건` : '검색 결과'}</h2>
         <p>{label}</p>
-        {result.checked_on && <p>중앙 색인 확인일 {result.checked_on}{result.mode && ` · ${modes[result.mode]}`}
+        {result.checked_on && <p>공식 확인 {result.checked_on}{sourceClock(result.observed_at)}{result.mode && ` · ${modes[result.mode]}`}
           {result.elapsed_ms != null && ` · ${(result.elapsed_ms / 1000).toFixed(2)}초`}</p>}
       </div>
       {result.state !== 'matched' && <p className="rag-notice" role="status">{states[result.state]}</p>}
