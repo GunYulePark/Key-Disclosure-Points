@@ -128,13 +128,24 @@
       "analysisDate": "2026-12-16",
       "totalChunks": 22,
       "completedChunks": 0
+    },
+    "baseline-fsc": {
+      "id": "baseline-fsc",
+      "title": "금융위 6.23 시행령 의결 보도자료",
+      "signature": "5c41047f885cc3a131e2ec8418913ab405354c0f07f537808955b1a25a8b743f",
+      "status": "failed",
+      "error": "gemini_transport_or_json_error",
+      "updatedAt": "2026-12-16T19:09:54+09:00",
+      "analysisDate": "2026-12-16",
+      "totalChunks": 2,
+      "completedChunks": 0
     }
   },
   "cache": {},
   "ledger": {
     "2026-12": {
-      "reservedUSD": 0.2735,
-      "calls": 5,
+      "reservedUSD": 0.329,
+      "calls": 6,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -153,8 +164,8 @@
           "calls": 1
         },
         "2026-12-16": {
-          "reservedUSD": 0.0555,
-          "calls": 1
+          "reservedUSD": 0.111,
+          "calls": 2
         }
       }
     }
@@ -194,12 +205,19 @@
       "status": "failed",
       "reservedUSD": 0.0555,
       "error": "gemini_http_503"
+    },
+    {
+      "at": "2026-12-16T19:09:58+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0555,
+      "error": "gemini_transport_or_json_error"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-16T01:38:02+09:00",
+  "lastAttemptAt": "2026-12-16T19:09:54+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -217,5 +235,5 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "baseline-fsc"
+  "nextTaskId": "baseline-bio-guidance"
 }
