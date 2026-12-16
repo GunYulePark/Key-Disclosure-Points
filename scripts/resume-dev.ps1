@@ -237,6 +237,20 @@ function Restore-PublicReview {
             Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py',
                 '--cache','.local/event-search/official','--output',$verified,
                 '--expected','src/public-disclosure-events.json','--restore')
+            try {
+                Invoke-DevCommand $python @('-X','utf8','scripts/check_event_kind_rows.py','--restore',
+                    '--cache','.local/event-search/kind-mirrors','--passages-output','.local/central-rag/event-kind-mirrors.json')
+            } catch {
+                Write-Warning "KIND mirrored event originals could not be verified. $($_.Exception.Message)"
+            }
+            Invoke-DevCommand $python @('-X','utf8','scripts/agm_meeting_notice.py','--restore',
+                '--cache','.local/event-search/agm-notice-official','--output','.local/central-rag/agm-notice-rows.json')
+            try {
+                Invoke-DevCommand $python @('-X','utf8','scripts/prepare_public_event_evidence.py','--central-priority','--restore',
+                    '--cache','.local/event-search/priority-official','--output','.local/central-rag/central-priority-filings.json')
+            } catch {
+                Write-Warning "Priority filing originals could not be verified. $($_.Exception.Message)"
+            }
             Invoke-DevCommand $python @('-X','utf8','scripts/check_kyongbo_facility_funding.py',
                 '--cache','.local/event-search/funding-official','--output',$verifiedFunding)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_treasury_procedure_sources.py',

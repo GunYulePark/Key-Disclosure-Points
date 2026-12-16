@@ -29,7 +29,7 @@ def date_hour(day, half, hour):
     return datetime.strptime(day, "%Y년 %m월 %d일").replace(hour=hour_value % 12 + (12 if half == "오후" else 0))
 
 
-def notice_voting_document(company, case, meeting_on, fiscal_year, cache, refresh):
+def notice_voting_document(company, case, meeting_on, fiscal_year, cache, refresh, restore=False):
     receipt = case["notice"]["receipt"]
     if not re.fullmatch(r"\d{14}", receipt):
         raise ValueError("notice_invalid_receipt")
@@ -38,7 +38,7 @@ def notice_voting_document(company, case, meeting_on, fiscal_year, cache, refres
 
     def read(name, url):
         cached = cache / f"{receipt}-{name}.html"
-        if refresh:
+        if refresh or restore and not cached.is_file():
             raw = fetch(url, allowed={"dart.fss.or.kr"})
             cached.write_bytes(raw)
             return raw
@@ -83,15 +83,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=local_path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--refresh", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--refresh", action="store_true")
+    mode.add_argument("--restore", action="store_true", help="Fetch missing DART originals only.")
     options = parser.parse_args()
     spec = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if set(spec["companies"]) != set(COMPANIES):
         raise ValueError("notice_issuer_scope")
-    if options.refresh:
+    if options.refresh or options.restore:
         options.cache.mkdir(parents=True, exist_ok=True)
     companies = {company: notice_voting_document(company, case, spec["meetingDate"], spec["fiscalYear"],
-                                                options.cache, options.refresh)
+                                                options.cache, options.refresh, options.restore)
                  for company, case in spec["companies"].items()}
     write_json(options.output, {"meetingOn": spec["meetingDate"], "fiscalYear": spec["fiscalYear"], "companies": companies})
 

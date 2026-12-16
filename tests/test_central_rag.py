@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from central_rag import filters_for, original_dart, original_pdf, search, status
+from central_rag_focus import filing_evidence_focus
 from central_sync import SyncError
 
 
@@ -132,6 +133,39 @@ class CentralRagViewerTests(unittest.TestCase):
         self.client.json.return_value = []
         with patch('central_rag.reader_rows', side_effect=[[batch], [], [{**batch, 'batch_id': 'b' * 64}]]):
             self.assertEqual(status(self.client), {'state': 'batch_changed'})
+
+    def test_exact_filing_focus_keeps_requested_fields_separate_from_missing_evidence(self):
+        def row(role, field, passage):
+            return {'location': {'role': role, 'field': field, 'xpath': '/html/body/p'},
+                    'passage_id': passage, 'source_sha256': 'a' * 64, 'content_kind': 'excerpt'}
+
+        rows = [row('marketing_approval', 'confirmDate', 'confirm'),
+                row('marketing_approval', 'applicationDate', 'apply'),
+                row('marketing_approval', 'approvalDate', 'approval'),
+                row('marketing_approval', 'correctionReason', 'why')]
+        fields = filing_evidence_focus('품목허가 신청일과 승인일, 사실확인일, 정정 사유', rows)
+        self.assertEqual([field['passage_id'] for field in fields], ['apply', 'approval', 'confirm', 'why'])
+        termination = [row('contract_termination', 'noticeMeaning', 'received'),
+                       row('contract_termination', 'noticeDate', 'date')]
+        fields = filing_evidence_focus('해지일과 해지 공문 접수일, 상대방 발송일', termination)
+        self.assertEqual([field['passage_id'] for field in fields], ['date','received',None])
+        director = [row('director_change', 'totalBefore', 'before'),
+                    row('director_change', 'totalAfter', 'after'), row('director_change', 'ratioAfter', 'ratio')]
+        fields = filing_evidence_focus('선임 후 등기이사 수와 사외이사 비율', director)
+        self.assertEqual([field['passage_id'] for field in fields], ['after','ratio'])
+
+    def test_full_question_used_for_filing_focus_stays_inside_the_local_server(self):
+        row = {**self.row, 'passage_id': 'filing:20261012000414:after', 'source_sha256': 'a' * 64,
+               'location': {'role': 'director_change', 'field': 'totalAfter', 'xpath': '/html/body/p'}}
+        self.client.json.return_value = [row]
+        task = {**self.task, 'focus_query': '선임 후 등기이사 수'}
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [self.version], [self.batch]]):
+            response = search(self.client, task)
+        self.assertEqual(response['focus'], [{'label': '변경 후 등기이사 수', 'passage_id': row['passage_id']}])
+        self.assertNotIn('focus_query', self.client.json.call_args.kwargs['body'])
+        self.assertEqual(self.client.json.call_args.kwargs['body']['p_query'], '')
+        with self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
+            filters_for({**task, 'receipt': '', 'query': '등기이사'})
 
     def test_opens_only_bound_official_pdf_with_matching_bytes(self):
         body = b'%PDF-fixture'

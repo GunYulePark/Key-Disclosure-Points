@@ -32,6 +32,7 @@ export type Passage = {rank: number; passage_id: string; version_id: string; tit
 export type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'batch_changed' | 'no_batch' |
     'planned_before_snapshot' | 'no_scheduled_version';
   rows: Passage[]; batch_id?: string; checked_on?: string; observed_at?: string | null;
+  focus?: {label: string; passage_id: string | null}[];
   mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean};
 const inventoryLabels = {regulation:'공시 규정·가이드', ...companies, precedent:'선별 타사 사례'};
 type Coverage = {scope: keyof typeof inventoryLabels; version_count: number; passage_count: number;

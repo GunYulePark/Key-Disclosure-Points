@@ -5,7 +5,7 @@ import type {chatQuery} from './disclosure-library';
 type Company = 'ckd' | 'hold' | 'kb';
 type FilingScope = {company: Company; receipt: string; asOf: string; periodEnd?: string; kindClock?: string};
 type RuleScope = {series: string; article: string; asOf: string};
-export type CentralFilingPlan = Required<FilingScope> & {query: string};
+export type CentralFilingPlan = Required<FilingScope> & {query: string; focusQuery: string};
 
 const receiptShape = /^[0-9]{14}$/u;
 const dateShape = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u;
@@ -32,7 +32,8 @@ export function centralFilingPlan(scope: ReturnType<typeof chatQuery>): CentralF
   if (cutoff.state === 'invalid' && !timed) return;
   const asOf = cutoff.state === 'dated' ? cutoff.date : timed?.cutoff.date ?? receiptDay;
   const query = terms.filter(term => term !== receipt && !navigationTerms.has(term)).join(' ');
-  return {company, receipt, asOf, periodEnd, kindClock:knownClock ?? timed?.minute ?? '', query};
+  const focusQuery = cutoff.text.replace(/\s+/gu,' ').trim();
+  return {company, receipt, asOf, periodEnd, kindClock:knownClock ?? timed?.minute ?? '', query, focusQuery};
 }
 
 export function centralFilingHref({company, receipt, asOf, periodEnd, kindClock}: FilingScope) {

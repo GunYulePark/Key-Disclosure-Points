@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 1,
+  "checkedThrough": "2026-12-16",
+  "filings": [
+    {
+      "receipt": "20260311000001",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "marketing_approval",
+      "title": "투자판단 관련 주요경영사항(듀비엠폴서방정(CKD383) 식품의약품안전처 국내 품목허가 승인)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "07:35",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/03/11/000001/20260310000246/92008.htm",
+        "kindSha256": "ec2f02f404bd6c9b568e4395b646761601b0f6896f620571d96670aeb571f703",
+        "fields": {
+          "milestone": {
+            "label": "국내 품목허가 공시 제목",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "식품의약품안전처 국내 품목허가 승인"
+            ]
+          },
+          "applicationDate": {
+            "label": "품목허가 신청일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "신청일: 2025년 04월 23일"
+            ],
+            "quotes": [
+              "신청일: 2025년 04월 23일"
+            ]
+          },
+          "approvalDate": {
+            "label": "품목허가 승인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "허가일: 2026년 03월 10일"
+            ],
+            "quotes": [
+              "허가일: 2026년 03월 10일"
+            ]
+          },
+          "confirmDate": {
+            "label": "품목허가 사실확인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 이사회결의일(결정일) 또는 사실확인일",
+              "2026-03-10"
+            ]
+          },
+          "confirmationWording": {
+            "label": "사실확인일의 의미",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "품목허가 승인 획득일입니다"
+            ],
+            "quotes": [
+              "품목허가 승인 획득일입니다"
+            ]
+          },
+          "plan": {
+            "label": "공시상 국내 시장 진출 계획",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2026년 국내 시장 진출"
+            ],
+            "quotes": [
+              "2026년 국내 시장 진출"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260311800001",
+          "titleIncludes": [
+            "투자판단관련주요경영사항"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800001&dcmNo=11106065&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "8bbf14e08a4cb7c15cd7bd88aca4a7891d66a30271a2b4b5f4bba68a35fd661f",
+              "fields": {
+                "milestone": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "applicationDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "approvalDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "confirmDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "confirmationWording": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "plan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260311000004",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "marketing_approval",
+      "title": "투자판단 관련 주요경영사항(듀비엠폴서방정(CKD383) 식품의약품안전처 국내 품목허가 승인)(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "07:38",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/03/11/000004/20260311000013/92008.htm",
+        "kindSha256": "11fb14721b8046a1881c6fa853a529c312362a42af2aeae4e3ea5b2511d9e834",
+        "fields": {
+          "milestone": {
+            "label": "국내 품목허가 공시 제목",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "식품의약품안전처 국내 품목허가 승인"
+            ]
+          },
+          "applicationDate": {
+            "label": "품목허가 신청일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "신청일: 2025년 04월 23일"
+            ],
+            "quotes": [
+              "신청일: 2025년 04월 23일"
+            ]
+          },
+          "approvalDate": {
+            "label": "품목허가 승인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "허가일: 2026년 03월 10일"
+            ],
+            "quotes": [
+              "허가일: 2026년 03월 10일"
+            ]
+          },
+          "confirmDate": {
+            "label": "품목허가 사실확인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 이사회결의일(결정일) 또는 사실확인일",
+              "2026-03-10"
+            ]
+          },
+          "confirmationWording": {
+            "label": "사실확인일의 의미",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "품목허가 승인 획득일입니다"
+            ],
+            "quotes": [
+              "품목허가 승인 획득일입니다"
+            ]
+          },
+          "plan": {
+            "label": "공시상 국내 시장 진출 계획",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2026년 국내 시장 진출"
+            ],
+            "quotes": [
+              "2026년 국내 시장 진출"
+            ]
+          },
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)종근당"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260311800004",
+          "titleIncludes": [
+            "투자판단관련주요경영사항"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800004&dcmNo=11106031&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "79c8245fb6c0294c727bcb078e2deb4d5c9058e2b2eb100803bdc2f62057c980",
+              "fields": {
+                "milestone": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "applicationDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "approvalDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "confirmDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "confirmationWording": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "plan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20251219000789",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "marketing_approval",
+      "title": "투자판단 관련 주요경영사항(듀비엠파정(CKD398) 식품의약품안전처 국내 품목허가 승인)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "17:24",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/12/19/000789/20251218001048/92008.htm",
+        "kindSha256": "26156d5c67cd9fa942b0f6d15d85708132b60912632e0a398f79cefe0cd78101",
+        "fields": {
+          "milestone": {
+            "label": "국내 품목허가 공시 제목",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "식품의약품안전처 국내 품목허가 승인"
+            ]
+          },
+          "applicationDate": {
+            "label": "품목허가 신청일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "신청일: 2025년 4월 23일"
+            ],
+            "quotes": [
+              "신청일: 2025년 4월 23일"
+            ]
+          },
+          "approvalDate": {
+            "label": "품목허가 승인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "허가일: 2025년 12월 19일"
+            ],
+            "quotes": [
+              "허가일: 2025년 12월 19일"
+            ]
+          },
+          "confirmDate": {
+            "label": "품목허가 사실확인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 이사회결의일(결정일) 또는 사실확인일",
+              "2025-12-19"
+            ]
+          },
+          "confirmationWording": {
+            "label": "사실확인일의 의미",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "품목허가 승인 획득일입니다"
+            ],
+            "quotes": [
+              "품목허가 승인 획득일입니다"
+            ]
+          },
+          "plan": {
+            "label": "공시상 국내 시장 진출 계획",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2026년 국내 시장 진출"
+            ],
+            "quotes": [
+              "2026년 국내 시장 진출"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20251219800789",
+          "titleIncludes": [
+            "투자판단관련주요경영사항"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251219800789&dcmNo=10934064&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "d358d24275380c979dbdfe7d4fc1d61ef2475da634c8d2b0fe51871441ca0d01",
+              "fields": {
+                "milestone": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "applicationDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "approvalDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "confirmDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "confirmationWording": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "plan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20251219000799",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "marketing_approval",
+      "title": "투자판단 관련 주요경영사항(듀비엠파정(CKD398) 식품의약품안전처 국내 품목허가 승인)(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:33",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/12/19/000799/20251219001829/92008.htm",
+        "kindSha256": "b568a5b690d03ed6c92a28a104feea031009d23a51cd3da92b6eb2b3f6caf9ff",
+        "fields": {
+          "milestone": {
+            "label": "국내 품목허가 공시 제목",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "식품의약품안전처 국내 품목허가 승인"
+            ]
+          },
+          "applicationDate": {
+            "label": "품목허가 신청일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "신청일: 2025년 4월 23일"
+            ],
+            "quotes": [
+              "신청일: 2025년 4월 23일"
+            ]
+          },
+          "approvalDate": {
+            "label": "품목허가 승인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "허가일: 2025년 12월 19일"
+            ],
+            "quotes": [
+              "허가일: 2025년 12월 19일"
+            ]
+          },
+          "confirmDate": {
+            "label": "품목허가 사실확인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 이사회결의일(결정일) 또는 사실확인일",
+              "2025-12-19"
+            ]
+          },
+          "confirmationWording": {
+            "label": "사실확인일의 의미",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "품목허가 승인 획득일입니다"
+            ],
+            "quotes": [
+              "품목허가 승인 획득일입니다"
+            ]
+          },
+          "plan": {
+            "label": "공시상 국내 시장 진출 계획",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2026년 국내 시장 진출"
+            ],
+            "quotes": [
+              "2026년 국내 시장 진출"
+            ]
+          },
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)종근당"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20251219800799",
+          "titleIncludes": [
+            "투자판단관련주요경영사항"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251219800799&dcmNo=10933991&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "f8cd893b101b9b36794251ae760badb7c88f290c78de79c0c927b79eabefe412",
+              "fields": {
+                "milestone": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "applicationDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "approvalDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "confirmDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "confirmationWording": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "plan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260122000326",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "cp_operations",
+      "title": "공정거래 자율준수프로그램 운영현황(안내공시)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:06",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/01/22/000326/20260120000084/99752.htm",
+        "kindSha256": "77cf6084d264f5b945cc72051bf987d4fb337108b5153a5b3ba56db8d350fbb0",
+        "fields": {
+          "operationsTitle": {
+            "label": "종근당 공정거래 자율준수 프로그램 운영현황",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "프로그램(CP) 운영 실적"
+            ]
+          },
+          "operationsReport": {
+            "label": "2025년 하반기 CP 운영 실적",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "CP 가이드라인 개정 및 공지"
+            ],
+            "quotes": [
+              "2025년 하반기 CP운영 주요 실적",
+              "CP 가이드라인 개정 및 공지"
+            ]
+          },
+          "evaluationPlan": {
+            "label": "2026년 상반기 CP 등급평가 신청 계획",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "CP 등급평가 신청"
+            ],
+            "quotes": [
+              "2026년 상반기 CP운영 주요 계획",
+              "CP 등급평가 신청"
+            ]
+          },
+          "planMayChange": {
+            "label": "CP 운영계획 변경 가능성",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "상기 계획은 회사 내 사정에 따라 변경 또는 조정될 수 있음"
+            ],
+            "quotes": [
+              "상기 계획은 회사 내 사정에 따라 변경 또는 조정될 수 있음"
+            ]
+          },
+          "decisionDate": {
+            "label": "CP 운영현황 결정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 결정일자",
+              "2026-01-22"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260122800326",
+          "titleIncludes": [
+            "공정거래자율준수프로그램운영현황"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260122800326&dcmNo=10975679&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "e0005ef105c360d089232d89bd5554c15b70b79561e84ccbd303164c79782519",
+              "fields": {
+                "operationsTitle": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "operationsReport": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "evaluationPlan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "planMayChange": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "decisionDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260224001182",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "17:25",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/24/001182/20260223002676/91471.htm",
+        "kindSha256": "1a799f4f7627259c01285dded6c3cafe3c39571e12ca215b6b2f9fe41df57b2d",
+        "fields": {
+          "meetingDate": {
+            "label": "정기주주총회 예정 일시",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2. 일시",
+              "2026-03-26"
+            ]
+          },
+          "boardDate": {
+            "label": "주주총회 소집 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2026-02-24"
+            ]
+          },
+          "dividendProposal": {
+            "label": "정기주총에 올린 현금배당안",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "현금배당 1주당 50원"
+            ],
+            "quotes": [
+              "현금배당 1주당 50원"
+            ]
+          },
+          "charterAgenda": {
+            "label": "주주총회 정관변경 안건",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "정관 변경의 건"
+            ],
+            "quotes": [
+              "정관 변경의 건"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260224801182",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801182&dcmNo=11049302&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "5ab574c324d0b07879f537c24dc683277c36a89adc72be0e8148a9ad109508a4",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "dividendProposal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "charterAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260225000581",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "14:30",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/25/000581/20260212000671/91471.htm",
+        "kindSha256": "5b714367390883e4493b0c0d1f32b79bbe726d851743c79946d825117a58d625",
+        "fields": {
+          "meetingDate": {
+            "label": "정기주주총회 예정 일시",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2. 일시",
+              "2026-03-26"
+            ]
+          },
+          "boardDate": {
+            "label": "주주총회 소집 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2026-02-25"
+            ]
+          },
+          "dividendProposal": {
+            "label": "정기주총에 올린 현금배당안",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "현금배당 : 1주당 1,400원"
+            ],
+            "quotes": [
+              "현금배당 : 1주당 1,400원"
+            ]
+          },
+          "charterAgenda": {
+            "label": "주주총회 정관변경 안건",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "정관 일부 변경의 건(제28조. 이사 임기 변경)"
+            ],
+            "quotes": [
+              "정관 일부 변경의 건(제28조. 이사 임기 변경)"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260225800581",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800581&dcmNo=11053589&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "02d83de80d7e86373822a4d0d3795b9baa1d435bf43232408d3b8505660913d2",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "dividendProposal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "charterAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260311000770",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "14:36",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/03/11/000770/20260310000856/91471.htm",
+        "kindSha256": "f8969dcf44f88344d442164ee6ab79d9e7c73fb5865837c3d1730cf5e7c395bc",
+        "fields": {
+          "meetingDate": {
+            "label": "정기주주총회 예정 일시",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2. 일시",
+              "2026-03-26"
+            ]
+          },
+          "boardDate": {
+            "label": "주주총회 소집 이사회 결의일",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[5]",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2026-03-11"
+            ]
+          },
+          "voteRecordDate": {
+            "label": "주주총회 의결권행사기준일",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[4]",
+            "anchor": [
+              "4. 의결권행사기준일",
+              "2025-12-31"
+            ]
+          },
+          "charterAgenda": {
+            "label": "주주총회 정관변경 안건",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[3]",
+            "anchor": [
+              "제2호 의안: 정관 일부 변경의 건"
+            ],
+            "quotes": [
+              "제2호 의안: 정관 일부 변경의 건"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260311800770",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800770&dcmNo=11107635&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "f6479d1af59c1c8df110ded6cd68921a908294b6a9be4f2e82b08242608d4e0a",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[5]"
+                },
+                "voteRecordDate": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[4]"
+                },
+                "charterAgenda": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[3]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    }
+  ]
+}

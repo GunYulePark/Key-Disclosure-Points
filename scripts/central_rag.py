@@ -12,6 +12,7 @@ from time import perf_counter
 from urllib.parse import parse_qs, urlsplit
 
 from central_sync import SyncError
+from central_rag_focus import filing_evidence_focus
 from collector import CollectionError, ROOT, fetch, validate_url
 from disclosure_revision_review import parse_html, words
 from evidence_cloud import reader_rows
@@ -42,13 +43,13 @@ def iso_date(value):
 
 def filters_for(task):
     fields = {'query', 'as_of', 'kind', 'company', 'receipt', 'series', 'article', 'version', 'keyword_only', 'planned',
-              'period_end', 'kind_clock', 'paragraph', 'item', 'subitem'}
+              'period_end', 'kind_clock', 'paragraph', 'item', 'subitem', 'focus_query'}
     if not isinstance(task, dict) or task.keys() - fields:
         raise ValueError('invalid_rag_query')
     texts = {}
     for field, limit in (('query', 480), ('company', 64), ('receipt', 14), ('series', 120),
                          ('article', 120), ('version', 250), ('kind', 20), ('period_end', 10), ('kind_clock', 5),
-                         ('paragraph', 3), ('item', 12), ('subitem', 1)):
+                         ('paragraph', 3), ('item', 12), ('subitem', 1), ('focus_query', 480)):
         value = task.get(field, '')
         if (not isinstance(value, str) or len(value) > limit
                 or any(ord(ch) < 32 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)):
@@ -57,11 +58,13 @@ def filters_for(task):
     kind, company, receipt = (texts[key] for key in ('kind', 'company', 'receipt'))
     period = texts.pop('period_end')
     clock = texts.pop('kind_clock')
+    focus_query = texts.pop('focus_query')
     clause = {key: texts.pop(key) for key in ('paragraph', 'item', 'subitem')}
     clause = {key: value for key, value in clause.items() if value}
     if (kind not in KINDS or kind == 'filing' and company not in COMPANIES
             or kind == 'regulation' and (company or receipt) or receipt and not RECEIPT.fullmatch(receipt)
             or (period or clock) and kind != 'filing' or clock and not KIND_CLOCK.fullmatch(clock)
+            or focus_query and (kind != 'filing' or not receipt)
             or clause and (kind != 'regulation' or not texts['series'] or not texts['article'])
             or 'paragraph' in clause and not re.fullmatch(r'[1-9][0-9]{0,2}', clause['paragraph'])
             or 'item' in clause and not re.fullmatch(r'[1-9][0-9]*(?:의[1-9][0-9]*)?', clause['item'])
@@ -73,6 +76,7 @@ def filters_for(task):
         raise ValueError('invalid_rag_query')
     return {'p_as_of': iso_date(task.get('as_of')).isoformat(),
             **({'clause': clause} if clause else {}),
+            **({'focus_query': focus_query} if focus_query else {}),
             **({'p_period_end': iso_date(period).isoformat(), 'p_kind_clock': clock or None} if period or clock else {}),
             **{f'p_{key}': value or None for key, value in texts.items()}}
 
@@ -190,6 +194,7 @@ def search(client, task):
     started = perf_counter()
     params = filters_for(task)
     clause = params.pop('clause', None)
+    focus_query = params.pop('focus_query', None)
     batch = active_batch(client)
     if batch is None:
         return {'state': 'no_batch', 'rows': []}
@@ -261,7 +266,8 @@ def search(client, task):
                            'original_url': official_link(version['source_url']), 'authority': details.get('authority'),
                            'stock_code': details.get('stock_code'), 'period_end': details.get('period_end'),
                            'published_at': details.get('published_at')}
-    return {**result, 'state': 'matched' if rows else 'no_evidence', 'rows': rows,
+    focus = filing_evidence_focus(focus_query or query, rows) if params['p_kind'] == 'filing' and params['p_receipt'] else []
+    return {**result, 'state': 'matched' if rows else 'no_evidence', 'rows': rows, **({'focus': focus} if focus else {}),
             'mode': mode, 'elapsed_ms': round((perf_counter() - started) * 1000)}
 
 

@@ -25,10 +25,11 @@ from treasury_holdings import compact
 
 
 MANIFEST = ROOT / "research" / "public-event-sources.json"
+CENTRAL_PRIORITY_MANIFEST = ROOT / "research" / "central-priority-filing-sources.json"
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
           "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing",
-          "treasury_trust", "bonus_issue", "separate_investment_note"}
+          "treasury_trust", "bonus_issue", "separate_investment_note", "cp_operations", "agm_convocation"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
@@ -702,7 +703,8 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore, read_
     fields = kind["fields"]
     allowed = filing["topic"] in {"land_progress", "contract_signing"} or (
         filing["topic"] == "bonus_issue" and issuer == subject == "ckd" and filing.get("role") in {"bonus_ex", "bonus_listing", "bonus_record"}) or (
-        filing["topic"] == "debt_offering" and filing.get("role") in {"offer", "offer_revision", "spread_terms"})
+        filing["topic"] == "debt_offering" and filing.get("role") in {"offer", "offer_revision", "spread_terms"}) or (
+        filing["topic"] in {"marketing_approval", "cp_operations", "agm_convocation"} and kind.get("dartPair"))
     if not allowed or not fields or filing.get("documents"):
         raise ValueError("event_kind_scope_invalid")
     proof = {**kind, "kindReceipt": receipt, "company": issuer, "publishedOn": published,
@@ -974,11 +976,12 @@ def main():
     parser.add_argument("--cache", required=True, type=local_path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--expected", type=Path, help="Verify the reproduced rows against the committed snapshot.")
+    parser.add_argument("--central-priority", action="store_true", help="Verify the central-only dual-portal list.")
     cache_mode = parser.add_mutually_exclusive_group()
     cache_mode.add_argument("--refresh", action="store_true", help="Fetch every registered original from DART.")
     cache_mode.add_argument("--restore", action="store_true", help="Fetch only originals missing from the local cache.")
     options = parser.parse_args()
-    spec = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    spec = json.loads((CENTRAL_PRIORITY_MANIFEST if options.central_priority else MANIFEST).read_text(encoding="utf-8"))
     snapshot = build_snapshot(spec, options.cache, refresh=options.refresh, restore=options.restore)
     if options.expected and snapshot != json.loads(options.expected.read_text(encoding="utf-8")):
         raise ValueError("public_event_snapshot_mismatch")

@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
 import {build} from 'esbuild';
 import {revisionRelease} from '../revision-release.mjs';
 import {encode, model, openEmbedder, revision} from './local-retrieval.mjs';
@@ -20,6 +21,10 @@ import statuteSpec from '../../research/statutory-search-sources.json' with {typ
 import moj from '../../src/electronic-agm-guide.json' with {type:'json'};
 import mergerCases from '../../src/merger-filing-cases.json' with {type:'json'};
 import ownershipSources from '../../src/ownership-review-sources.json' with {type:'json'};
+import eventMirrors from '../../src/public-event-kind-rows.json' with {type:'json'};
+import agmNoticeSpec from '../../src/agm-meeting-notice.json' with {type:'json'};
+import prioritySpec from '../../research/central-priority-filing-sources.json' with {type:'json'};
+import {disclosureCompanyNames, disclosureStockCodes} from '../../src/disclosure-query-base.mjs';
 
 const workspace = JSON.parse(await readFile('.local/task01/approved-target.json','utf8')).workspace_id;
 if (!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/iu.test(workspace ?? '')) throw new Error('Invalid approved workspace');
@@ -171,6 +176,117 @@ const verifiedRowsFile = name => readFile(join('.local/central-rag',name),'utf8'
   if (error.code === 'ENOENT') throw new Error(`Run RestorePublicReview to generate ${name}`);
   throw error;
 });
+
+const priorPositions = new Set([...passages.values()].map(({row}) =>
+  JSON.stringify([row.version_id,row.source_sha256,row.location.xpath,row.body])));
+function addVerifiedFiling({issuer,receipt,title,publishedOn,periodEnd,authority,publishedAt,sectionURL,field,label,text,
+                            url,sha,xpath,role,subject,pairedReceipt,checkedThrough = event.corpus.checkedThrough}) {
+  const source = official(url);
+  const docURL = official(sectionURL);
+  const path = new URL(source);
+  const isDart = authority === 'DART' && path.hostname === 'dart.fss.or.kr' && path.pathname === '/report/viewer.do' &&
+    path.searchParams.getAll('rcpNo').join(',') === receipt;
+  const isKind = authority === 'KIND' && path.hostname === 'kind.krx.co.kr' &&
+    path.pathname.startsWith(`/external/${publishedOn.replaceAll('-','/')}/${receipt.slice(-6)}/`) &&
+    /^([01]\d|2[0-3]):[0-5]\d$/u.test(publishedAt ?? '');
+  if (!Object.hasOwn(disclosureCompanyNames,issuer) || !/^\d{14}$/u.test(receipt ?? '') ||
+      receipt.slice(0,8) !== publishedOn.replaceAll('-','') || !strongHash(sha) ||
+      !/^\/html\/body\//u.test(xpath ?? '') || !/^[-\w:]+$/u.test(field ?? '') ||
+      (!isDart && !isKind) || source.split('#')[0] !== docURL) throw new Error(`Invalid verified filing position: ${receipt}`);
+  const id = `filing:${receipt}`;
+  const body = short(text,420);
+  const position = JSON.stringify([id,sha,xpath,body]);
+  if (priorPositions.has(position)) return;
+  const company = disclosureCompanyNames[issuer];
+  if (!versions.has(id)) saveVersion({id,series:`filing:${issuer}`,kind:'filing',title,company,receipt,publishedOn,
+    checkedThrough,url:isDart ? dart(receipt) : docURL,sha:isKind ? sha : undefined,
+    details:{authority, stock_code:disclosureStockCodes[issuer],period_end:periodEnd,published_at:publishedAt,
+      ...(pairedReceipt && {[isDart ? 'kind_counterpart' : 'dart_counterpart']:pairedReceipt})}});
+  const existing = versions.get(id);
+  if (existing.company_id !== issuer || existing.details.authority !== authority || existing.published_on !== publishedOn ||
+      isKind && (existing.details.published_at !== publishedAt || existing.source_url !== docURL))
+    throw new Error(`Verified filing edition mismatch: ${receipt}`);
+  savePassage(id,`verified:${field}`,{title:label,body,kind:'excerpt',url:source,sha,
+    location:{xpath,period_end:periodEnd,published_at:publishedAt,role,subject,field,section_url:docURL,
+      rows:[{label,field,xpath,url:source}]},context:`${company} · ${title} · ${label}`});
+  priorPositions.add(position);
+}
+
+for (const chunk of event.corpus.chunks.filter(row => row.dartAlternative)) {
+  const alternative = chunk.dartAlternative;
+  const issuer = companies.get(chunk.company);
+  const [row] = alternative.verifiedRows;
+  addVerifiedFiling({issuer,receipt:alternative.receipt,title:chunk.title,publishedOn:chunk.publishedOn,
+    periodEnd:chunk.periodEnd,authority:'DART',sectionURL:alternative.url,field:row.field,label:row.label,
+    text:alternative.text,url:row.url,sha:alternative.sha256,xpath:row.xpath,role:chunk.filingRole,
+    subject:chunk.subject,pairedReceipt:chunk.receipt});
+}
+
+const mirroredEvents = await verifiedRowsFile('event-kind-mirrors.json');
+const mirrorSources = new Map(eventMirrors.filings.map(row => [row.kindReceipt,row]));
+const mirroredFields = new Set();
+if (mirroredEvents.schemaVersion !== 1 || !Array.isArray(mirroredEvents.passages) ||
+    mirroredEvents.passages.length !== eventMirrors.filings.reduce((count,row) => count + Object.keys(row.fields).length,0))
+  throw new Error('Restore the verified KIND event rows before preparing the central batch');
+for (const row of mirroredEvents.passages) {
+  const source = mirrorSources.get(row.receipt);
+  const entry = source?.fields[row.field];
+  const original = event.corpus.chunks.find(chunk => chunk.receipt === row.dart_receipt && chunk.field === row.field);
+  const fieldIdentity = `${row.receipt}:${row.field}`;
+  const fragment = (typeof entry === 'string' ? undefined : entry?.kindFragment) ??
+    (original && new URL(original.verifiedRows[0].url).hash);
+  if (!entry || !original || mirroredFields.has(fieldIdentity) || row.company !== source.company ||
+      original.company !== disclosureCompanyNames[row.company] || row.sha256 !== source.kindSha256 ||
+      row.published_on !== source.publishedOn || row.kind_clock !== source.kindPublishedAt || row.dart_receipt !== source.dartReceipt ||
+      row.xpath !== (typeof entry === 'string' ? entry : entry.xpath) || row.url !== source.kindUrl + fragment || row.text !== original.text)
+    throw new Error(`Verified KIND event row mismatch: ${fieldIdentity}`);
+  mirroredFields.add(fieldIdentity);
+  addVerifiedFiling({issuer:row.company,receipt:row.receipt,title:original.title,publishedOn:row.published_on,periodEnd:original.periodEnd,
+    authority:'KIND',publishedAt:row.kind_clock,sectionURL:source.kindUrl,field:row.field,label:original.report,text:row.text,
+    url:row.url,sha:row.sha256,xpath:row.xpath,role:original.filingRole,subject:original.subject,pairedReceipt:row.dart_receipt});
+}
+
+const agmNotice = await verifiedRowsFile('agm-notice-rows.json');
+if (!isDeepStrictEqual(agmNotice,agmNoticeSpec)) throw new Error('The DART notice evidence does not match verified prior notices');
+for (const [issuer,notice] of Object.entries(agmNotice.companies)) {
+  const labels = {heading:'전자투표 안내 제목',purpose:'전자투표·전자위임장 안내',window:'전자투표 행사 기간'};
+  for (const [field,label] of Object.entries(labels)) {
+    const row = notice[field];
+    addVerifiedFiling({issuer,receipt:notice.receipt,title:'주주총회소집공고',publishedOn:notice.publishedOn,
+      authority:'DART',sectionURL:row.url.split('#')[0],field:`agm:${field}`,label,text:row.excerpt,
+      url:row.url,sha:row.sha256,xpath:row.xpath,role:'agm_notice'});
+  }
+}
+
+const priorityFilings = await verifiedRowsFile('central-priority-filings.json');
+if (priorityFilings.schemaVersion !== 1 || priorityFilings.checkedThrough !== prioritySpec.checkedThrough ||
+    priorityFilings.filings?.length !== prioritySpec.filings.length)
+  throw new Error('Restore the verified central priority filings before preparing the central batch');
+const verifiedPriority = new Map(priorityFilings.filings.map(row => [row.receipt,row]));
+for (const plan of prioritySpec.filings) {
+  const filing = verifiedPriority.get(plan.receipt);
+  const {kind} = plan;
+  const dartProof = kind.dartPair.documents[0];
+  if (!filing || filing.issuer !== plan.issuer || filing.subject !== plan.subject || filing.topic !== plan.topic ||
+      filing.dartReceipt !== kind.dartPair.receipt || filing.publishedAt !== kind.kindPublishedAt ||
+      filing.periodEnd !== plan.periodEnd || filing.rows?.length !== Object.keys(kind.fields).length)
+    throw new Error(`Priority filing verification mismatch: ${plan.receipt}`);
+  for (const row of filing.rows) {
+    const rawField = kind.fields[row.key];
+    if (!rawField || row.source.sha256 !== kind.kindSha256 || row.source.xpath !== rawField.xpath ||
+        row.dartSource?.sha256 !== dartProof.sha256 || row.dartSource?.xpath !== dartProof.fields[row.key]?.xpath ||
+        row.dartSource.excerpt !== row.source.excerpt)
+      throw new Error(`Priority filing location mismatch: ${plan.receipt}:${row.key}`);
+    const common = {issuer:plan.issuer,title:plan.title,publishedOn:filing.publishedOn,periodEnd:plan.periodEnd,
+      field:row.key,label:rawField.label,text:row.source.excerpt,role:plan.topic,subject:disclosureCompanyNames[plan.subject],
+      checkedThrough:priorityFilings.checkedThrough};
+    addVerifiedFiling({...common,receipt:plan.receipt,authority:'KIND',publishedAt:kind.kindPublishedAt,sectionURL:kind.kindUrl,
+      url:row.source.url,sha:row.source.sha256,xpath:row.source.xpath,pairedReceipt:filing.dartReceipt});
+    addVerifiedFiling({...common,receipt:filing.dartReceipt,authority:'DART',sectionURL:dartProof.url,
+      url:row.dartSource.url,sha:row.dartSource.sha256,xpath:row.dartSource.xpath,pairedReceipt:plan.receipt});
+  }
+}
+
 const timedTreasury = await verifiedRowsFile('ckd-treasury-kind-rows.json');
 if (timedTreasury.schemaVersion !== 1 || timedTreasury.editions?.length !== 3)
   throw new Error('Restore the verified KIND correction rows before preparing the central batch');
