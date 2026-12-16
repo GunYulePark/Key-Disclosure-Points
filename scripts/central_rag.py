@@ -145,8 +145,26 @@ def status(client):
     if not batch:
         return {'state': 'no_batch'}
     verified_on, observed_at = source_through(client, batch, 'regulation')
+    coverage = client.json('/rest/v1/rpc/kdp_rag_coverage_summary', method='POST', timeout=15,
+                           body={'p_workspace': client.workspace, 'p_batch': batch['batch_id']})
+    if not isinstance(coverage, list) or len(coverage) > 5:
+        raise SyncError('cloud_response_invalid')
+    if not coverage and active_batch(client) != batch:
+        return {'state': 'batch_changed'}
+    scopes = set()
+    for row in coverage:
+        scope = row['scope']
+        counts = [row[key] for key in ('version_count', 'passage_count', 'dart_count', 'kind_count')]
+        if (scope not in {*COMPANIES, 'regulation', 'precedent'} or scope in scopes
+                or any(type(count) is not int or count < 0 for count in counts)
+                or counts[0] == 0 or counts[2] + counts[3] > counts[0]
+                or iso_date(row['first_published']) > iso_date(row['last_published'])):
+            raise SyncError('cloud_response_invalid')
+        scopes.add(scope)
+    if any(sum(row[key] for row in coverage) != batch[key] for key in ('version_count', 'passage_count')):
+        raise SyncError('cloud_response_invalid')
     return {key: batch[key] for key in ('checked_on', 'version_count', 'passage_count')} | {
-        'state': 'ready', 'rules_checked_on': verified_on, 'rules_observed_at': observed_at}
+        'state': 'ready', 'rules_checked_on': verified_on, 'rules_observed_at': observed_at, 'coverage': coverage}
 
 
 def exact_clause_rows(client, batch, version, article, clause):

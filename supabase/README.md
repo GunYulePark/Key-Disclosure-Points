@@ -17,6 +17,7 @@ Supabase 대시보드에서 비공개 `kdp-dev-originals`를 만들고 법령 HT
 | `20261215231353_kdp_central_rag.sql` | `20261215232023 kdp_central_rag` | `4370515cd5dccf13ab5dc4dc451f2d48a3fedf1c9ea7ab8000ab9841e1538880` |
 | `20261216000417_kdp_central_rag_filing_scope.sql` | `20261216000837 kdp_central_rag_filing_scope` | `6297d61db0e33594b0f7620c07089f3be3dc21b8a83a69e76ee5ef50e0e1c8b4` |
 | `20261216003928_kdp_rag_rule_verification.sql` | `20261216004347 kdp_rag_rule_verification` | `f5872a8a3994c77919a74d0f50a0e047d786b813e560aa2d470c5c74a0407031` |
+| `20261216010842_kdp_rag_coverage_summary.sql` | `20261216011039 kdp_rag_coverage_summary` | `523b3f3f0f14d03da2daeccec942a8da7a3b2290234ea919f5f0fa070245381d` |
 
 MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 파일명과 다르다. 같은 SQL을 `db push`로 중복 적용하지 않는다. CLI 연결 전 migration history 대응을 확인하고 필요 시 `migration repair --help`와 실제 history를 검토한다. 현재 적용 SQL은 로컬 SHA와 같다. core 파일의 NOT applied 주석은 생성 당시 기록이며 hash 보존을 위해 바꾸지 않았다.
 
@@ -34,6 +35,8 @@ MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 �
 ```
 
 위 명령은 `SUPABASE_DEV_ACCESS_TOKEN`과 `SUPABASE_DEV_PUBLISHABLE_KEY`를 읽고 승인된 개발 프로젝트의 REST RPC를 호출한다. 규정의 `asOf`는 조회 기준일이고, `company`에 `ckd`, `hold`, `kb`를 쓰거나 `receipt`를 지정해 공시를 제한할 수 있다. 임베딩 모델 캐시가 없는 PC는 JSON에 `"keywordOnly":true`를 지정해 키워드 조회를 수행한다. 응답에는 선택된 판본과 공식 URL, PDF 쪽·XPath 등 위치를 포함한다.
+
+`kdp_rag_coverage_summary`는 회원의 RLS로 현재 배치를 집계한다. 회사의 접수 수에는 각 DART·KIND 접수 행이 포함된다. 첫·최근 공개일은 등록된 문서의 공개일이며 전체 공시 목록의 수집 기간은 별도다. 개발 챗봇에서 회사와 중앙 조회할 접수 한 건을 명시하면 판본과 원문 후보를 열 수 있다.
 
 새 배치는 `RestorePublicReview`로 회사 원문을 복원하고 `RefreshRuleSearch`로 규정을 확인한 뒤 `node scripts/merger-rag/prepare-central-rag.mjs`로 만든다. 출력된 배치 ID로 `node scripts/merger-rag/central-rag-sql.mjs <batch>`를 실행하면 ignored 폴더에 SQL이 생긴다. 검증한 현재 활성 배치의 로컬 산출물이 있으면 두 명령에 `--reuse-from <active batch>`를 사용한다. 읽어온 활성 배치의 manifest가 같을 때만 해당 행을 DB 안에서 복사한다.
 

@@ -1,7 +1,15 @@
 .rag-app { max-width: 1180px; }
 .rag-app .ev-top nav { display: flex; gap: 14px; align-items: center; }
 .rag-inventory { margin: 14px 0 0; color: #355467; font-size: .9rem; }
+.rag-inventory p { margin: 0 0 8px; }
 .rag-inventory span { display: inline-block; margin-inline-start: 12px; }
+.rag-inventory summary { margin-bottom: 8px; cursor: pointer; }
+.rag-coverage-table { overflow-x: auto; border: 1px solid #cad7df; background: #fff; }
+.rag-coverage-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.rag-coverage-table :is(th,td) { padding: 7px 10px; vertical-align: top; border-bottom: 1px solid #dbe5ea; }
+.rag-coverage-table tr:last-child td, .rag-coverage-table tbody tr:last-child th { border-bottom: 0; }
+.rag-coverage-table thead { background: #eff5f8; }
+.rag-coverage-table small { display: block; }
 .rag-form { margin: 22px 0 16px; border: 1px solid #cad7df; background: #fff; }
 .rag-form fieldset { margin: 0; min-width: 0; border: 0; padding: 18px; display: grid;
   grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; }

@@ -57,6 +57,11 @@ try {
     from public.kdp_rag_batches b where b.workspace_id=$1 and active`,[workspace]);
   const embeddings = passages.filter(row=>row.embedding).length;
   assert.deepEqual(restored.rows,[{manifest_sha256:manifest.manifest,version_count:versions.length,passage_count:passages.length,embedded:embeddings}]);
+  const readCoverage = async () => (await db.query('select * from public.kdp_rag_coverage_summary($1,$2)',[workspace,batch])).rows;
+  const coverage = await readCoverage();
+  assert.deepEqual(coverage.map(row=>row.scope),['ckd','hold','kb','precedent','regulation']);
+  assert.equal(coverage.reduce((total,row)=>total+row.version_count,0),versions.length);
+  assert.equal(coverage.reduce((total,row)=>total+row.passage_count,0),passages.length);
   for (const sample of samples) {
     const version = rules.get(sample.version_id);
     const bytes = Buffer.from(sample.embedding,'base64');
@@ -75,8 +80,10 @@ try {
   }
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[outsider]);
   assert.equal((await db.query('select count(*)::int as n from public.kdp_rag_passages')).rows[0].n,0);
+  assert.deepEqual(await readCoverage(),[]);
   await db.exec('reset role; set role anon');
   await assert.rejects(db.query('select version_id from public.kdp_rag_versions'),/permission denied/u);
+  await assert.rejects(readCoverage(),/permission denied/u);
   console.log(JSON.stringify({versions:versions.length,passages:passages.length,embeddings,parts:parts.length,
     verifiedScopes:samples.length,elapsedSeconds:Math.round((performance.now()-elapsed)/1000),
     engine:'local PostgreSQL/pgvector',hostedAuth:false,storageObjectsReplayed:false}));

@@ -21,6 +21,7 @@ import {ownershipReviewThrough} from "./ownership-review";
 import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
+import {centralFilingPlan} from "./central-rag-route";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
   type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -37,6 +38,7 @@ const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_C
   ? lazy(() => import("./FormRuleAnswer")) : null;
 const OwnershipPlanCheck = lazy(() => import("./OwnershipPlanCheck"));
 const CentralRuleAnswer = lazy(() => import("./CentralRuleAnswer"));
+const CentralFilingAnswer = lazy(() => import("./CentralFilingAnswer"));
 const centralPreview = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__;
 
 const sourceLinks = {
@@ -672,11 +674,17 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       statutoryRuleQuery(submitted.question)?.requested.length ? "statutory-rule" :
         krxRuleQuery(submitted.question)?.requested.length ? "krx-rule" :
           governanceRuleQuery(submitted.question) ? "governance-rule" : undefined);
-  const scopedPublicOnly = Boolean(useFormRule || useCentralRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
+  const hasDedicatedReview = Boolean(useFormRule || useCentralRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
     scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview || scope?.ownershipTransfer || scope?.treasuryWorkflow);
+  const explicitCentralFiling = submitted && /중앙\s*(?:db|색인|검색|(?:공시\s*)?근거)/iu.test(submitted.question);
+  const filingPlan = central && scope && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow &&
+    (!hasDedicatedReview || explicitCentralFiling) ? centralFilingPlan(scope) : undefined;
+  const unresolvedCentralFiling = Boolean(central && explicitCentralFiling && scope?.receipts.length &&
+    !filingPlan && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow);
+  const scopedPublicOnly = hasDedicatedReview || Boolean(filingPlan) || unresolvedCentralFiling;
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
@@ -775,6 +783,11 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{central && useCentralRule
       ? <Suspense fallback={<p role="status">중앙 규정 근거를 여는 중입니다.</p>}>
         <CentralRuleAnswer question={submitted.question} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
+      : central && filingPlan
+      ? <Suspense fallback={<p role="status">지정 접수의 중앙 근거를 여는 중입니다.</p>}>
+        <CentralFilingAnswer plan={filingPlan} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
+      : unresolvedCentralFiling
+      ? <p className="chat-answer-body" role="status">미확인 · 중앙 공시의 대상 회사와 접수번호 한 건, 조회 기준을 확인해 주세요.</p>
       : FormRuleAnswer && useFormRule
       ? <Suspense fallback={<p role="status">규정 검색을 여는 중입니다.</p>}><FormRuleAnswer question={submitted.question} kind={useFormRule}/></Suspense>
       : useMilestone

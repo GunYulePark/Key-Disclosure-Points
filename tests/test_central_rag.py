@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from central_rag import filters_for, original_dart, original_pdf, search
+from central_rag import filters_for, original_dart, original_pdf, search, status
 from central_sync import SyncError
 
 
@@ -119,6 +119,19 @@ class CentralRagViewerTests(unittest.TestCase):
         with patch('central_rag.reader_rows', return_value=[self.batch]) as reader:
             self.assertEqual(search(self.client, {**self.task, 'as_of': '2026-12-17'})['state'], 'outside_snapshot')
         self.assertEqual(reader.call_count, 1)
+
+    def test_coverage_matches_the_active_batch_and_counts_portal_editions_separately(self):
+        batch = {**self.batch, 'version_count': 2, 'passage_count': 9}
+        coverage = [{'scope': 'ckd', 'version_count': 2, 'passage_count': 9, 'dart_count': 1, 'kind_count': 1,
+                     'first_published': '2026-10-22', 'last_published': '2026-10-22'}]
+        self.client.json.return_value = coverage
+        with patch('central_rag.reader_rows', side_effect=[[batch], []]):
+            self.assertEqual(status(self.client)['coverage'], coverage)
+        self.assertEqual(self.client.json.call_args.kwargs['body'],
+                         {'p_workspace': self.client.workspace, 'p_batch': batch['batch_id']})
+        self.client.json.return_value = []
+        with patch('central_rag.reader_rows', side_effect=[[batch], [], [{**batch, 'batch_id': 'b' * 64}]]):
+            self.assertEqual(status(self.client), {'state': 'batch_changed'})
 
     def test_opens_only_bound_official_pdf_with_matching_bytes(self):
         body = b'%PDF-fixture'

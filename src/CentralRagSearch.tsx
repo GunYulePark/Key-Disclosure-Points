@@ -33,8 +33,11 @@ export type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'b
     'planned_before_snapshot' | 'no_scheduled_version';
   rows: Passage[]; batch_id?: string; checked_on?: string; observed_at?: string | null;
   mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean};
+const inventoryLabels = {regulation:'공시 규정·가이드', ...companies, precedent:'선별 타사 사례'};
+type Coverage = {scope: keyof typeof inventoryLabels; version_count: number; passage_count: number;
+  dart_count: number; kind_count: number; first_published: string; last_published: string};
 type Inventory = {state: 'ready'; checked_on: string; rules_checked_on: string; rules_observed_at?: string | null;
-  version_count: number; passage_count: number} | {state: 'no_batch'};
+  version_count: number; passage_count: number; coverage: Coverage[]} | {state: 'no_batch' | 'batch_changed'};
 
 const textScopes = {official_text: '공식 원문', excerpt: '원문 발췌', table_fields: '표 구조 발췌',
   summary: '검토 요약', location_only: '본문 미확인 · 위치만 등록'};
@@ -192,8 +195,8 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
   const [article, setArticle] = useState(starting?.kind === 'regulation' ? starting.article : '');
   const [receipt, setReceipt] = useState(starting?.kind === 'filing' ? starting.receipt : '');
   const [asOf, setAsOf] = useState(() => starting?.asOf ?? koreanToday());
-  const [periodEnd, setPeriodEnd] = useState('');
-  const [kindClock, setKindClock] = useState('');
+  const [periodEnd, setPeriodEnd] = useState(starting?.kind === 'filing' ? starting.periodEnd ?? '' : '');
+  const [kindClock, setKindClock] = useState(starting?.kind === 'filing' ? starting.kindClock ?? '' : '');
   const [query, setQuery] = useState('');
   const [keywordOnly, setKeywordOnly] = useState(false);
   const [planned, setPlanned] = useState(false);
@@ -263,10 +266,23 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
         <a href="#intake" className="ci-nav-link">중앙 자료 접수</a></nav>
       <button type="button" className="ev-session-button" onClick={() => void onLogout().catch(() => setError('로그아웃하지 못했습니다.'))}>로그아웃</button>
     </header>
-    {inventory?.state === 'ready' && <p className="rag-inventory">
-      중앙 활성 색인 {inventory.version_count.toLocaleString('ko-KR')}판본·접수, {inventory.passage_count.toLocaleString('ko-KR')}항목
-      <span>규정 확인 {inventory.rules_checked_on}{sourceClock(inventory.rules_observed_at)} · 공시 배치 {inventory.checked_on}</span>
-    </p>}
+    {inventory?.state === 'ready' && <section className="rag-inventory" aria-label="중앙 색인의 적재 범위">
+      <p>중앙 활성 색인 {inventory.version_count.toLocaleString('ko-KR')}판본·접수, {inventory.passage_count.toLocaleString('ko-KR')}항목
+        <span>규정 확인 {inventory.rules_checked_on}{sourceClock(inventory.rules_observed_at)} · 배치 기준일 {inventory.checked_on}</span></p>
+      <details><summary>회사별 접수 수와 첫·최근 등록 공개일</summary>
+        <p>공시 검토에 쓰는 근거 구간을 등록한 접수입니다. DART와 KIND 양쪽에 등록한 판본은 각 접수에 집계합니다.</p>
+        <div className="rag-coverage-table"><table>
+          <thead><tr><th scope="col">범위</th><th scope="col">판본·접수</th><th scope="col">근거 항목</th><th scope="col">등록된 첫·최근 공개일</th></tr></thead>
+          <tbody>{Object.entries(inventoryLabels).map(([scope,label]) => {
+            const row = inventory.coverage?.find(entry => entry.scope === scope);
+            return <tr key={scope}><th scope="row">{label}</th><td>{row?.version_count.toLocaleString('ko-KR') ?? '0'}
+              {row && Object.hasOwn(companies,scope) && <small>DART {row.dart_count} · KIND {row.kind_count}</small>}</td>
+              <td>{row?.passage_count.toLocaleString('ko-KR') ?? '0'}</td>
+              <td>{row ? `${row.first_published} ~ ${row.last_published}` : '등록 없음'}</td></tr>;
+          })}</tbody>
+        </table></div>
+      </details>
+    </section>}
     <form className="rag-form" onSubmit={submit} onChange={() => {setResult(undefined); setError('');}} aria-label="공시 근거 검색 조건">
       <fieldset disabled={loading}>
         <label><span id="rag-kind-label">검색 범위</span><select aria-labelledby="rag-kind-label" value={kind}
