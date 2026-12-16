@@ -15,6 +15,7 @@ import {inspectEventIndex} from './event-index.mjs';
 import {inspectTreasuryIndex} from './treasury-index.mjs';
 import {inspectDividendIndex} from './dividend-index.mjs';
 import {inspectRevisionIndex} from './revision-index.mjs';
+import {readPreparedBatch, shaPattern} from './central-rag-batch.mjs';
 import fssBio from '../../research/fss-bio-hwp-search-sources.json' with {type:'json'};
 import kindMirrors from '../../research/group-asset-kind-sources.json' with {type:'json'};
 import statuteSpec from '../../research/statutory-search-sources.json' with {type:'json'};
@@ -35,18 +36,21 @@ const embeddingModel = `${model}@${revision}:q8`;
 const [reuseFlag, basisId, ...extra] = process.argv.slice(2);
 if (reuseFlag && (reuseFlag !== '--reuse-from' || !/^[a-f0-9]{64}$/u.test(basisId ?? '') || extra.length))
   throw new Error('Use --reuse-from <approved central batch ID>');
-const priorLawRows = new Map();
-const priorPassageIds = new Set();
+const priorPassages = new Map();
+let priorInputs = {};
 if (basisId) {
   const path = join('.local/central-rag',basisId);
-  const prior = JSON.parse(await readFile(join(path,'manifest.json'),'utf8'));
-  if (prior.workspace !== workspace || prior.batch !== basisId || prior.embeddingModel !== embeddingModel ||
-      hash(`${prior.checked}\n${embeddingModel}\n${prior.manifest}`) !== basisId) throw new Error('Invalid embedding reuse basis');
-  const rows = JSON.parse(await readFile(join(path,'passages.json'),'utf8'));
-  if (rows.length !== prior.passages) throw new Error('Incomplete embedding reuse basis');
-  for (const row of rows) {
-    priorPassageIds.add(row.passage_id);
-    if (row.content_kind === 'official_text') priorLawRows.set(row.passage_id,row);
+  const {manifest,passages} = await readPreparedBatch(basisId,workspace);
+  if (manifest.embeddingModel !== embeddingModel) throw new Error('Invalid embedding reuse basis');
+  for (const row of passages) priorPassages.set(row.passage_id,row);
+  if (manifest.embeddingInputsSha256) {
+    const inputs = await readFile(join(path,'embedding-inputs.json'),'utf8');
+    if (hash(inputs) !== manifest.embeddingInputsSha256) throw new Error('Embedding inputs have changed');
+    const records = JSON.parse(inputs);
+    if (!records || Array.isArray(records) || typeof records !== 'object' ||
+        !Object.entries(records).every(([id,digest]) => priorPassages.get(id)?.embedding && shaPattern.test(digest)))
+      throw new Error('Invalid embedding inputs');
+    priorInputs = records;
   }
 }
 const strongHash = value => /^[a-f\d]{64}$/u.test(value ?? '') ? value : null;
@@ -418,17 +422,35 @@ for (const item of mergerCases) {
   }
 }
 
-const pending = [...passages.values()].filter(({row,vector}) => !vector && row.content_kind !== 'location_only');
-// Appending new passages keeps the existing embedding groups stable when sources are added.
-pending.sort((left,right) => Number(priorPassageIds.has(right.row.passage_id)) - Number(priorPassageIds.has(left.row.passage_id)));
-const embedder = await openEmbedder('.local/merger-rag/models',{offline:true});
-try {
-  for (let i=0;i<pending.length;i+=16) {
-    const rows = pending.slice(i,i+16);
-    const vectors = await encode(embedder,rows.map(({row,context})=>`${row.title}\n${context}\n${row.body}`),'passage');
-    rows.forEach((item,j)=>{item.vector=vectors[j];});
+const validPacked = value => /^[A-Za-z0-9+/]{2048}$/u.test(value ?? '');
+const inputDigests = new Map();
+const pending = [];
+const reusedGenerated = new Map();
+for (const item of passages.values()) {
+  const {row,vector,context} = item;
+  if (vector || row.content_kind === 'location_only') continue;
+  const input = `${row.title}\n${context}\n${row.body}`;
+  const digest = hash(input);
+  const id = row.passage_id;
+  inputDigests.set(id,digest);
+  const saved = priorPassages.get(id)?.embedding;
+  if (digest === priorInputs[id] && validPacked(saved)) reusedGenerated.set(id,saved);
+  else pending.push({item,input});
+}
+// A legacy batch has no input digests. Keep its existing inputs ahead of new rows while seeding them.
+pending.sort((a,b) => Number(priorPassages.has(b.item.row.passage_id)) - Number(priorPassages.has(a.item.row.passage_id)));
+if (pending.length) {
+  const embedder = await openEmbedder('.local/merger-rag/models',{offline:true});
+  try {
+    for (let i=0;i<pending.length;i+=16) {
+      const rows = pending.slice(i,i+16);
+      const vectors = await encode(embedder,rows.map(({input})=>input),'passage');
+      rows.forEach(({item},j)=>{item.vector=vectors[j];});
+    }
+  } finally {
+    await embedder.dispose();
   }
-} finally { await embedder.dispose(); }
+}
 
 function packed(embedding) {
   if (!embedding) return null;
@@ -443,9 +465,11 @@ const withHash = data => ({...data,row_sha256:hash(JSON.stringify(data))});
 const versionRows = [...versions.values()].sort((a,b)=>byId(a.version_id,b.version_id)).map(withHash);
 let reusedLawVectors = 0;
 const passageRows = [...passages.values()].map(({row,vector})=>{
-  const prior = priorLawRows.get(row.passage_id);
+  const reusable = reusedGenerated.get(row.passage_id);
+  if (reusable) return {...row,embedding:reusable};
+  const prior = priorPassages.get(row.passage_id);
   // Law chunks embed their exact title and text. An unchanged row retains both inputs and its source identity.
-  if (prior && /^[A-Za-z0-9+/]{2048}$/u.test(prior.embedding ?? '') &&
+  if (row.content_kind === 'official_text' && prior && validPacked(prior.embedding) &&
       prior.row_sha256 === hash(JSON.stringify({...row,embedding:prior.embedding}))) {
     reusedLawVectors++;
     return {...row,embedding:prior.embedding};
@@ -457,13 +481,18 @@ const manifest = hash([...versionRows,...passageRows].map(row=>row.row_sha256).j
 const batch = hash(`${checked}\n${embeddingModel}\n${manifest}`);
 const folder = `.local/central-rag/${batch}`;
 await mkdir(folder,{recursive:true});
+const embeddingInputs = JSON.stringify(Object.fromEntries([...inputDigests].sort(([a],[b])=>byId(a,b))));
 
 const groupCounts = Object.fromEntries(['regulation','filing','precedent'].map(kind=>[kind,{
   versions:versionRows.filter(row=>row.kind===kind).length,
   passages:passageRows.filter(row=>versions.get(row.version_id).kind===kind).length,
 }]));
-await writeFile(join(folder,'manifest.json'),JSON.stringify({workspace,batch,checked,embeddingModel,manifest,preparedAt,
-  versions:versionRows.length,passages:passageRows.length,vectors:passageRows.filter(r=>r.embedding).length,groups:groupCounts},null,2)+'\n');
 await writeFile(join(folder,'versions.json'),JSON.stringify(versionRows));
 await writeFile(join(folder,'passages.json'),JSON.stringify(passageRows));
-console.log(JSON.stringify({batch,checked,groups:groupCounts,vectors:passageRows.filter(r=>r.embedding).length,reusedLawVectors,prepared:folder}));
+await writeFile(join(folder,'embedding-inputs.json'),embeddingInputs);
+const vectors = passageRows.filter(row=>row.embedding).length;
+await writeFile(join(folder,'manifest.json'),JSON.stringify({workspace,batch,checked,embeddingModel,manifest,preparedAt,
+  versions:versionRows.length,passages:passageRows.length,vectors,groups:groupCounts,
+  embeddingInputsSha256:hash(embeddingInputs)},null,2)+'\n');
+console.log(JSON.stringify({batch,checked,groups:groupCounts,vectors,reusedLawVectors,
+  reusedGeneratedVectors:reusedGenerated.size,generatedVectors:pending.length,prepared:folder}));
