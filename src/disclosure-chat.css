@@ -101,6 +101,17 @@
 .chat-decision p, .chat-answer-section p { margin: 7px 0 0; color: #314d5b; font-size: 14px; line-height: 1.75; }
 .chat-answer-body { padding: 20px 22px; }
 
+.ownership-case-answer { display: grid; gap: 12px; margin-top: 12px; }
+.ownership-case-answer > section, .ownership-case-missing {
+  padding: 13px 16px;
+  border: 1px solid #e4ded0;
+  border-radius: 8px;
+  background: #fff;
+}
+.ownership-case-missing p { margin-top: 0; }
+.ownership-case-answer h3 { font-size: 16px; }
+.ownership-case-answer section > div + div { margin-top: 10px; }
+
 .chat-correction-history { display: grid; gap: 12px; }
 .chat-correction-original { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 13px; }
 .chat-correction-original a { color: #086c74; text-decoration: underline; }

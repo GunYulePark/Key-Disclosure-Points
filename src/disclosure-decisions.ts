@@ -44,7 +44,7 @@ import {publicEventCheckedThrough, publicEventDetails} from "./public-event-revi
 import {electronicAgmAssetLookup, electronicAgmConveningDecree, electronicAgmDecree, electronicAgmGuideAnnouncement, electronicAgmGuideSource,
   type ElectronicAgmField, type ElectronicAgmQuery} from "./electronic-agm-query.mjs";
 import electronicGuide from "./electronic-agm-guide.json";
-import {ownershipReviewThrough, reviewOwnershipTransfer} from "./ownership-review";
+import {ownershipReviewThrough, reviewOwnershipTransfer, type OwnershipCaseReview} from "./ownership-review";
 import {runTreasuryWorkflow} from "./treasury-review-workflow";
 
 export type DisclosureDecision = {
@@ -57,6 +57,7 @@ export type DisclosureDecision = {
   governanceComparison?: {before:string; after:string};
   treasuryComparison?: TreasuryComparison;
   treasuryWorkflow?: ReturnType<typeof runTreasuryWorkflow>;
+  ownershipCase?: OwnershipCaseReview;
   level: "priority" | "review";
 };
 

@@ -17,7 +17,7 @@ import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {ownershipReviewThrough} from "./ownership-review";
+import {ownershipReviewThrough, type OwnershipCaseReview} from "./ownership-review";
 import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
@@ -309,9 +309,32 @@ function DecisionDetails({details, verifiedDartRows, inlineOriginals}: {details:
         </SourceLink>
         {jumpLabel && <a href={source.url} target="_blank" rel="noopener noreferrer"
           aria-label={`${source.label} ${jumpLabel}`}>{jumpLabel} ↗</a>}
+        {inlineOriginals && alternative?.xpath && alternative.url.includes("#:~:text=") &&
+          <a href={alternative.url} target="_blank" rel="noopener noreferrer"
+            aria-label={`${alternative.label} 원문 해당 행 바로 열기`}>DART 같은 행 ↗</a>}
       </div>}
     </div>;
   });
+}
+
+function OwnershipCaseAnswer({review}: {review: OwnershipCaseReview}) {
+  return <div className="ownership-case-answer">
+    <DecisionDetails details={review.scope}/>
+    <div className="ownership-case-missing"><DecisionDetails details={[review.missing]}/></div>
+    <section aria-label="제출 주체·기한·적용 규정">
+      <h3>제출 주체·기한·적용 규정</h3>
+      <DecisionDetails details={review.procedures}/>
+    </section>
+    {!!review.publicFacts.length && <section aria-label="종근당과 종근당홀딩스의 과거 공시">
+      <h3>종근당과 종근당홀딩스의 과거 공시</h3>
+      <DecisionDetails details={review.publicFacts} verifiedDartRows inlineOriginals/>
+    </section>}
+    <section aria-label="제출 문구 초안">
+      <h3>제출 문구 초안</h3>
+      <p>의무에 해당하는 서식에만 사용합니다. 거래를 가정한 작성 예시이며, 대괄호 안은 확인 후 채울 항목입니다.</p>
+      <DecisionDetails details={review.drafts} verifiedDartRows inlineOriginals/>
+    </section>
+  </div>;
 }
 
 const workflowStepStatus = {confirmed:"확인",partial:"일부 확인",withheld:"보류"};
@@ -594,7 +617,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
         {decision?.governanceComparison && <GovernanceEditions details={decision.details} {...decision.governanceComparison}/>}
-        {decision && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && (scope.ownershipTransfer || !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length)) &&
+        {decision?.ownershipCase && <OwnershipCaseAnswer review={decision.ownershipCase}/>}
+        {decision && !decision.ownershipCase && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && (scope.ownershipTransfer || !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length)) &&
           <DecisionDetails details={decision.details}
             inlineOriginals={scope.ownershipTransfer}
             verifiedDartRows={scope.ownershipTransfer || scope.cpReview || scope.referenceCorrectionLookup || scope.treasuryReceiptLookup || Boolean(scope.kindTreasury || scope.annualDividend || scope.agmCharter || scope.meetingNotice || scope.electronicAgm || scope.englishAgm || scope.treasuryExercise || scope.treasuryRatio || scope.treasuryTransition || scope.ckdTreasuryInitial || scope.krxMarketReview || scope.agmVotes || scope.governancePreparation || scope.assetStatement || scope.publicEvent || scope.compensation || scope.ckd510Filing || scope.kyongboSuspension || scope.kyongboTrading || scope.kyongboCourt || scope.kyongboFunding)}/>}

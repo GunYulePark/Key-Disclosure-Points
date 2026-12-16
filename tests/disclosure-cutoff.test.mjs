@@ -49,6 +49,36 @@ test("planned off-exchange sales show drafts and verified examples with the requ
   assert.equal(chatQuery("종근당 자기주식 신탁계약 체결 공시의 배당과 취득한도 차이는?", "all").ownershipTransfer, false);
 });
 
+test("a planned personal transfer resolves the buyer shorthand and keeps unconfirmed terms out of the drafts", () => {
+  const question = "종근당 이주원 상무가 29년 7월에 홀딩스에 지분을 매도한다고 가정하면 무슨 공시를 언제 내야 하나?";
+  const decide = text => reviewDisclosureDecision(chatQuery(text, "all"), []);
+  const review = decide(question);
+  const {scope, missing, procedures, publicFacts, drafts} = review.ownershipCase;
+  assert.match(review.title, /이주원 → 종근당홀딩스/u);
+  assert.match(scope[0].text, /2029년 7월.*실제 거래와 확정 일정은 미확인/u);
+  assert.match(missing.text, /수량·단가·총액.*계약일·최초 지급일·주식 인도일/u);
+  assert.match(procedures[0].label, /30일 전/u);
+  assert.match(procedures[0].text, /1% 이상 또는 50억원 이상/u);
+  const largeHolding = procedures.find(row => row.label.includes("대량보유"));
+  assert.match(largeHolding.text, /5일 이내.*계약체결일.*인도일 중 빠른 날/u);
+  assert.ok(procedures.some(row => row.label.includes("취득 결정 당일") && row.source.url.includes("kind.krx.co.kr")));
+  assert.ok(procedures.some(row => row.label.includes("결의 다음 날") && row.source.url.includes("1032985263")));
+  assert.ok(publicFacts.some(row => row.source.url.includes("/000885/") && row.alternative.url.includes("20260828001906")));
+  assert.ok(publicFacts.some(row => row.source.url.includes("/000868/") && row.alternative.url.includes("20261008000694")));
+  assert.ok(publicFacts.some(row => row.source.url.includes("/001997/") && row.alternative.url.includes("20260323001384")));
+  assert.ok(publicFacts.some(row => row.source.url.includes("/000901/")));
+  assert.ok(drafts.some(row => row.source?.url.includes("/000916/") && row.source.xpath.endsWith("tr[5]")));
+  const fields = drafts.filter(row => /^초안 [1-6] ·/u.test(row.label));
+  assert.equal(fields.length, 6);
+  assert.ok(fields.every(row => /미확인/u.test(row.text) && !/733,620|204,813|88,686|94,044|528,807/u.test(row.text)));
+  assert.match(fields[1].text, /이주원 신고 행은 장외매도.*종근당홀딩스 신고 행은 장외매수/u);
+  assert.ok(!decide(question.replace("홀딩스에", "샘플홀딩스에")).ownershipCase);
+  assert.ok(!decide(question.replace("종근당 ", "종근당바이오 ")).ownershipCase);
+  assert.ok(!decide("2026년 12월 8일 기준 " + question).ownershipCase);
+  assert.ok(!decide(question + " DART 접수 20261008000694").ownershipCase);
+  assert.match(decide(question.replace("29년 7월에 ", "")).ownershipCase.scope[0].text, /예정월은 미확인/u);
+});
+
 test("a numbered ministry guide question retains the institution and is gated by publication date", () => {
   const question = "법무부 자기주식 제3차 개정 상법 길라잡이 문답 11에서 보유처분계획을 고치면 이사회 재결의를 해야 하나요?";
   const lookup = day => {

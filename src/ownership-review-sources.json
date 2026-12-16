@@ -20,6 +20,25 @@
         "excerpt": "수증(+) · 2026-10-02 · 보통주 · 204,813 → 733,620주 (+528,807주)"
       }
     },
+    "priorSellerPlan": {
+      "receipt": "20260828000885",
+      "publishedOn": "2026-08-28",
+      "source": {
+        "label": "KIND 3.다 (2) 거래계획 · 수증 예정 행 · 20260828000885",
+        "url": "https://kind.krx.co.kr/external/2026/08/28/000885/20260828001986/00633.htm#:~:text=2026%EB%85%84%2010%EC%9B%94%2029%EC%9D%BC",
+        "xpath": "/html/body/table[10]/tbody/tr[1]",
+        "sha256": "48bd5cfb50a2b45913ae3d7f8d7ec4a16e811a53fdeb6994ad92463ba626a131",
+        "excerpt": "2026-09-30~2026-10-29 · 수증(+) · 보통주 528,807주 · 단가 및 금액 ‘-’"
+      },
+      "dartReceipt": "20260828001906",
+      "alternative": {
+        "label": "DART 3.다 (2) 거래계획 · 수증 예정 행 · 20260828001906",
+        "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260828001906&dcmNo=11558890&eleId=4&offset=10500&length=29685&dtd=dart4.xsd#:~:text=2026%EB%85%84%2010%EC%9B%94%2029%EC%9D%BC",
+        "xpath": "/html/body/table[5]/tbody/tr[1]",
+        "sha256": "ead3dda8f613cddbe38b53aa1a31f810cb2d9d18b8f4a80e7afd9c8017fb6acb",
+        "excerpt": "2026-09-30~2026-10-29 · 수증(+) · 보통주 528,807주 · 단가 및 금액 ‘-’"
+      }
+    },
     "issuerRegister": {
       "receipt": "20261008000916",
       "publishedOn": "2026-10-08",
