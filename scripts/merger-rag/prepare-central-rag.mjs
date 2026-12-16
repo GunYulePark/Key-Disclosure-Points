@@ -46,7 +46,7 @@ if (basisId) {
 }
 const strongHash = value => /^[a-f\d]{64}$/u.test(value ?? '') ? value : null;
 const officialHosts = new Set(['www.law.go.kr','law.go.kr','www.fss.or.kr','dart.fss.or.kr','kind.krx.co.kr',
-  'engkind.krx.co.kr','rule.krx.co.kr','www.fsc.go.kr','www.ftc.go.kr','www.moj.go.kr','www.immigration.go.kr']);
+  'engkind.krx.co.kr','rule.krx.co.kr','www.fsc.go.kr','www.ftc.go.kr','www.moj.go.kr','www.immigration.go.kr','nedrug.mfds.go.kr']);
 function official(value) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || !officialHosts.has(url.hostname) || url.username || url.password || url.port)
@@ -180,7 +180,8 @@ const verifiedRowsFile = name => readFile(join('.local/central-rag',name),'utf8'
 const priorPositions = new Set([...passages.values()].map(({row}) =>
   JSON.stringify([row.version_id,row.source_sha256,row.location.xpath,row.body])));
 function addVerifiedFiling({issuer,receipt,title,publishedOn,periodEnd,authority,publishedAt,sectionURL,field,label,text,
-                            url,sha,xpath,role,subject,pairedReceipt,tableHeader,checkedThrough = event.corpus.checkedThrough}) {
+                            url,sha,xpath,role,subject,pairedReceipt,tableHeader,tableContext,edition,correctsReceipt,clinicalRegistry,
+                            checkedThrough = event.corpus.checkedThrough}) {
   const source = official(url);
   const docURL = official(sectionURL);
   const path = new URL(source);
@@ -201,15 +202,27 @@ function addVerifiedFiling({issuer,receipt,title,publishedOn,periodEnd,authority
   const company = disclosureCompanyNames[issuer];
   if (!versions.has(id)) saveVersion({id,series:`filing:${issuer}`,kind:'filing',title,company,receipt,publishedOn,
     checkedThrough,url:isDart ? dart(receipt) : docURL,sha:isKind ? sha : undefined,
-    details:{authority, stock_code:disclosureStockCodes[issuer],period_end:periodEnd,published_at:publishedAt,
+    details:{authority, stock_code:disclosureStockCodes[issuer],period_end:periodEnd,published_at:publishedAt,edition,
+      corrects_receipt:correctsReceipt,
       ...(pairedReceipt && {[isDart ? 'kind_counterpart' : 'dart_counterpart']:pairedReceipt})}});
   const existing = versions.get(id);
   if (existing.company_id !== issuer || existing.details.authority !== authority || existing.published_on !== publishedOn ||
       isKind && (existing.details.published_at !== publishedAt || existing.source_url !== docURL))
     throw new Error(`Verified filing edition mismatch: ${receipt}`);
-  savePassage(id,`verified:${field}`,{title:label,body,kind:'excerpt',url:source,sha,
-    location:{xpath,period_end:periodEnd,published_at:publishedAt,role,subject,field,section_url:docURL,
+  if (role === 'archived_annual_report') {
+    if ((existing.details.period_end && existing.details.period_end !== periodEnd) ||
+        (existing.details.edition && existing.details.edition !== edition) ||
+        (existing.details.corrects_receipt && existing.details.corrects_receipt !== correctsReceipt))
+      throw new Error(`Conflicting archived annual edition: ${receipt}`);
+    existing.title = title;
+    Object.assign(existing.details,{period_end:periodEnd,edition,corrects_receipt:correctsReceipt});
+  }
+  savePassage(id,`verified:${field}`,{title:label,body,kind:tableContext ? 'table_fields' : 'excerpt',url:source,sha,
+    article:role === 'archived_annual_report' ? 'archived-annual-report' : undefined,
+    location:{xpath,period_end:periodEnd,published_at:publishedAt,role,subject,field,section_url:docURL,source_checked_on:checkedThrough,
       ...(tableHeader && {table_headers:[tableHeader]}),
+      ...(tableContext && {unit:tableContext.unit,statement_period:tableContext.period}),
+      ...(clinicalRegistry && {clinical_registry:clinicalRegistry,clinical_wording_conflict:true}),
       rows:[{label,field,xpath,url:source}]},context:`${company} · ${title} · ${label}`});
   priorPositions.add(position);
 }
@@ -272,9 +285,17 @@ for (const plan of prioritySpec.filings) {
     Object.entries(document.fields).map(([key, field]) => [key, {document, field}])));
   if (!filing || filing.issuer !== plan.issuer || filing.subject !== plan.subject || filing.topic !== plan.topic ||
       filing.dartReceipt !== kind.dartPair.receipt || filing.publishedAt !== kind.kindPublishedAt ||
-      filing.periodEnd !== plan.periodEnd || (plan.publishedOn && filing.publishedOn !== plan.publishedOn) ||
+      filing.periodEnd !== plan.periodEnd || filing.edition !== plan.edition || !isDeepStrictEqual(filing.corrects,plan.corrects) ||
+      (plan.publishedOn && filing.publishedOn !== plan.publishedOn) ||
       filing.rows?.length !== Object.keys(kind.fields).length)
     throw new Error(`Priority filing verification mismatch: ${plan.receipt}`);
+  const registry = filing.clinicalRegistry;
+  if (Boolean(registry) !== Boolean(plan.clinicalApproval) || registry && (
+      registry.product !== plan.clinicalApproval.product || registry.approved_on !== plan.clinicalApproval.approvedOn ||
+      registry.observed_on !== plan.clinicalApproval.observedOn || registry.entry !== plan.clinicalApproval.entry ||
+      registry.sponsor !== disclosureCompanyNames[plan.subject] || registry.xpath !== plan.clinicalApproval.xpath ||
+      registry.url !== official(plan.clinicalApproval.url) || !strongHash(registry.sha256)))
+    throw new Error(`Priority filing clinical registry proof mismatch: ${plan.receipt}`);
   for (const row of filing.rows) {
     const rawField = kind.fields[row.key];
     const proof = dartProofs.get(row.key);
@@ -284,12 +305,13 @@ for (const plan of prioritySpec.filings) {
       throw new Error(`Priority filing location mismatch: ${plan.receipt}:${row.key}`);
     const common = {issuer:plan.issuer,title:plan.title,publishedOn:filing.publishedOn,periodEnd:plan.periodEnd,
       field:row.key,label:rawField.label,text:row.source.excerpt,role:plan.topic,subject:disclosureCompanyNames[plan.subject],
-      tableHeader:rawField.tableHeader,
+      tableHeader:rawField.tableHeader,tableContext:rawField.tableContext,edition:plan.edition,
+      clinicalRegistry:row.key === 'completionDate' ? registry : undefined,
       checkedThrough:priorityFilings.checkedThrough};
     addVerifiedFiling({...common,receipt:plan.receipt,authority:'KIND',publishedAt:kind.kindPublishedAt,sectionURL:kind.kindUrl,
-      url:row.source.url,sha:row.source.sha256,xpath:row.source.xpath,pairedReceipt:filing.dartReceipt});
+      url:row.source.url,sha:row.source.sha256,xpath:row.source.xpath,pairedReceipt:filing.dartReceipt,correctsReceipt:plan.corrects?.kind});
     addVerifiedFiling({...common,receipt:filing.dartReceipt,authority:'DART',sectionURL:proof.document.url,
-      url:row.dartSource.url,sha:row.dartSource.sha256,xpath:row.dartSource.xpath,pairedReceipt:plan.receipt});
+      url:row.dartSource.url,sha:row.dartSource.sha256,xpath:row.dartSource.xpath,pairedReceipt:plan.receipt,correctsReceipt:plan.corrects?.dart});
   }
 }
 

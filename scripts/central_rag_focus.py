@@ -34,9 +34,12 @@ CONVOCATION_FIELDS = (
 )
 REGULATORY_MILESTONE_FIELDS = (
     ('공시의 단계', r'승인|신청|어떤\s*단계', 'milestone'),
-    ('신청 사실확인일', r'신청|사실\s*확인\s*일', 'confirmDate'),
-    ('신청 사실확인일의 원문 설명', r'신청.{0,12}(?:일|날짜)|사실\s*확인\s*일', 'confirmationWording'),
-    ('승인일', r'승인\s*(?:일|날짜)|언제\s*승인|승인\s*(?:됐|받았|되었)|승인\s*여부', 'approvalDate'),
+    ('본문에 기재된 신청일', r'신청\s*(?:일|날짜)|언제\s*신청', 'applicationDate'),
+    ('본문에 기재된 완료일', r'완료\s*(?:일|날짜)|(?:승인|충돌|불일치)', 'completionDate'),
+    ('공시에 적힌 사실확인일', r'신청|사실\s*확인\s*일', 'confirmDate'),
+    ('사실확인일의 원문 설명', r'신청.{0,12}(?:일|날짜)|사실\s*확인\s*일|충돌|불일치|문구', 'confirmationWording'),
+    ('식약처 공식 승인일', r'승인\s*(?:일|날짜)|언제\s*승인|승인\s*(?:됐|받았|되었)|승인\s*여부|충돌|불일치', 'approvalDate'),
+    ('회사 내부의 승인 통지 수령 시점', r'통지|수령\s*(?:일|시각|시점)', 'internalNoticeDate'),
 )
 SUBSIDIARY_DIVIDEND_FIELDS = (
     ('실제 배당 대상 회사', r'어느\s*회사|어느\s*법인|자회사|실제\s*대상|홀딩스\s*자체', 'reporter'),
@@ -50,10 +53,10 @@ SUBSIDIARY_DIVIDEND_FIELDS = (
 ANNUAL_REPORT_FIELDS = (
     ('사업연도 시작일', r'결산\s*기|사업\s*연도|시작\s*일', 'periodStart'),
     ('사업연도 종료일', r'결산\s*기|사업\s*연도|종료\s*일', 'periodEnd'),
-    ('별도 자산총계', r'자산', 'separateAssets'),
-    ('표에서 확인한 기준연도', r'자산|기준\s*연도', 'statementYear'),
-    ('표에서 확인한 표시 단위', r'자산|단위', 'statementUnit'),
-    ('연결 자산총계', r'연결.{0,8}자산|자산.{0,7}연결', 'consolidatedAssets'),
+    ('표에서 확인한 기준연도', r'기준\s*연도', 'statementYear'),
+    ('표에서 확인한 표시 단위', r'단위', 'statementUnit'),
+    ('사업보고서 정정 항목', r'정정\s*(?:내용|사항|항목|범위)|바뀐|달라진', 'correctionScope'),
+    ('별도 재무제표 정정 항목', r'정정\s*(?:내용|사항|항목|범위)|바뀐|달라진', 'correctionSeparate'),
 )
 
 
@@ -66,6 +69,17 @@ def director_fields(query):
             for label, pattern, field in DIRECTOR_FIELDS for edition, suffix in editions]
 
 
+def annual_fields(query, locations):
+    separate = bool(re.search(r'별도|개별', query))
+    connected = '연결' in query
+    assets = []
+    if separate or not connected:
+        assets.append(('별도 자산총계', r'자산', 'separateAssets'))
+    if connected or not separate:
+        assets.append(('연결 자산총계', r'자산', 'consolidatedAssets'))
+    return assets + [field for field in ANNUAL_REPORT_FIELDS if field[2] != 'correctionSeparate' or field[2] in locations]
+
+
 def filing_evidence_focus(query, rows):
     if not query:
         return []
@@ -74,11 +88,23 @@ def filing_evidence_focus(query, rows):
         if not row.get('source_sha256') or not row.get('location', {}).get('xpath') or row.get('content_kind') == 'location_only':
             continue
         loc = row['location']
-        by_role.setdefault(loc.get('role'), {}).setdefault(loc.get('field'), row['passage_id'])
+        locations = by_role.setdefault(loc.get('role'), {})
+        locations.setdefault(loc.get('field'), row['passage_id'])
+        if loc.get('role') == 'regulatory_milestone' and loc.get('clinical_registry'):
+            locations.setdefault('approvalDate', row['passage_id'])
+        if loc.get('role') == 'archived_annual_report' and loc.get('field') == 'separateAssets':
+            if loc.get('statement_period'):
+                locations.setdefault('statementYear', row['passage_id'])
+            if loc.get('unit'):
+                locations.setdefault('statementUnit', row['passage_id'])
+    annual = by_role.get('archived_annual_report', {})
+    if no_consolidated := annual.get('noConsolidated'):
+        annual.setdefault('consolidatedAssets', no_consolidated)
     scopes = [('marketing_approval', APPROVAL_FIELDS), ('director_change', director_fields(query)),
               ('contract_termination', TERMINATION_FIELDS), ('cp_operations', CP_OPERATIONS_FIELDS),
-              ('agm_convocation', CONVOCATION_FIELDS), ('regulatory_milestone', REGULATORY_MILESTONE_FIELDS),
-              ('subsidiary_dividend', SUBSIDIARY_DIVIDEND_FIELDS), ('archived_annual_report', ANNUAL_REPORT_FIELDS)]
+              ('agm_convocation', CONVOCATION_FIELDS), ('regulatory_milestone', [field for field in REGULATORY_MILESTONE_FIELDS
+                if field[2] not in {'completionDate','applicationDate'} or field[2] in by_role.get('regulatory_milestone', {})]),
+              ('subsidiary_dividend', SUBSIDIARY_DIVIDEND_FIELDS), ('archived_annual_report', annual_fields(query, annual))]
     return [{'label': label, 'passage_id': locations.get(field)}
             for role, candidates in scopes if (locations := by_role.get(role))
             for label, pattern, field in candidates if re.search(pattern, query)]

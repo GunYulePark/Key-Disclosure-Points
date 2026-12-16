@@ -19,16 +19,21 @@ type Kind = keyof typeof kinds;
 type Scope = '' | keyof typeof scopes;
 type Company = keyof typeof companies;
 type RowLink = {label?: string; field?: string; xpath?: string; url?: string; excerpt?: string; page?: number};
-type Location = {page?: number; format?: string; xpath?: string; period_end?: string; published_at?: string;
+type ClinicalRegistry = {url: string; xpath: string; sha256: string; approved_on: string; observed_on: string;
+  product: string; sponsor: string; entry: string};
+type Location = {page?: number; format?: string; xpath?: string; period_end?: string; published_at?: string; statement_period?: string;
+  source_checked_on?: string;
+  clinical_registry?: ClinicalRegistry; clinical_wording_conflict?: boolean;
   unit?: string; table_headers?: string[][]; coordinates?: {pageCount: number; width: number; height: number; boxes: number[][]};
-  rows?: RowLink[]; section_url?: string; section?: string; role?: string; precision?: string; book?: string; anchor?: string | number;
+  rows?: RowLink[]; section_url?: string; section?: string; role?: string; field?: string; precision?: string; book?: string; anchor?: string | number;
   paragraph?: string | number; item?: string | number; subitem?: string | number; line?: number | string};
 export type Passage = {rank: number; passage_id: string; version_id: string; title: string; body: string;
   content_kind: keyof typeof textScopes; company_name: string | null; receipt: string | null;
   published_on: string; available_on: string; effective_on: string | null; checked_through: string;
   article: string | null; source_url: string; source_sha256: string | null; location: Location;
   document: {title: string; number?: string | number; notice_url?: string; original_url?: string;
-    authority?: string; stock_code?: string; period_end?: string; published_at?: string}};
+    authority?: string; stock_code?: string; period_end?: string; published_at?: string; edition?: 'original' | 'amended';
+    corrects_receipt?: string}};
 export type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'batch_changed' | 'no_batch' |
     'planned_before_snapshot' | 'no_scheduled_version';
   rows: Passage[]; batch_id?: string; checked_on?: string; observed_at?: string | null;
@@ -65,7 +70,8 @@ function linkFor(value?: string) {
   try {
     const link = new URL(value);
     if (link.protocol === 'https:' && !link.username && !link.password && !link.port &&
-        /^(?:(?:www\.)?law\.go\.kr|www\.(?:fss|fsc|ftc|moj|immigration)\.go\.kr|dart\.fss\.or\.kr|(?:kind|engkind|rule)\.krx\.co\.kr|eiec\.kdi\.re\.kr)$/u.test(link.hostname)) return link.href;
+        (/^(?:(?:www\.)?law\.go\.kr|www\.(?:fss|fsc|ftc|moj|immigration)\.go\.kr|dart\.fss\.or\.kr|(?:kind|engkind|rule)\.krx\.co\.kr|eiec\.kdi\.re\.kr)$/u.test(link.hostname) ||
+          link.hostname === 'nedrug.mfds.go.kr' && link.pathname === '/searchClinic')) return link.href;
   } catch { /* Leave an invalid link inert. */ }
   return undefined;
 }
@@ -102,6 +108,7 @@ export function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: 
   const [selectedRow, setSelectedRow] = useState('');
   const loc = row.location;
   const official = linkFor(row.source_url);
+  const registry = loc.clinical_registry;
   const notice = linkFor(row.document.notice_url);
   const original = linkFor(row.document.original_url);
   const citation = loc.format === 'PDF' ? citationFor(loc) : undefined;
@@ -115,24 +122,29 @@ export function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: 
   const originalPath = filing && (selectedRow === '' ? filing : filing + '&row=' + selectedRow);
   const end = loc.period_end || row.document.period_end;
   const time = loc.published_at || row.document.published_at;
+  const edition = row.document.edition === 'original' ? '최초본' : row.document.edition === 'amended' ? '정정본' : '';
   const dateRows = [['공개일', row.published_on + (time ? ` ${time} KST` : '')],
     ['검색 가능일', row.available_on !== row.published_on ? row.available_on : null], ['시행일', row.effective_on],
-    ['결산기 종료일', end], ['출처 확인일', row.checked_through]];
+    ['결산기 종료일', end], ['출처 확인일', loc.source_checked_on || row.checked_through]];
   const position = [loc.page && `${loc.format === 'HWP' ? '인쇄 ' : 'PDF '}${loc.page}쪽`,
     loc.paragraph && `제${loc.paragraph}항`, loc.item && `${loc.item}호`, loc.subitem && `${loc.subitem}목`, loc.section].filter(Boolean).join(' · ');
   return <article className="rag-result">
     <p className="rag-origin">{[row.company_name, row.document.title, row.document.number && `제${row.document.number}호`].filter(Boolean).join(' · ')}</p>
     <h3>{row.title}</h3>
     <dl className="rag-dates">{dateRows.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    {row.receipt && <p className="rag-identity"><span>{row.document.authority ?? '접수'} {row.receipt}</span>
+    {row.receipt && <p className="rag-identity"><span>{row.document.authority ?? '접수'} {row.receipt}{edition && ` · ${edition}`}</span>
       {onSelect && <button type="button" onClick={() => onSelect(row.receipt!)}>이 접수만 검색</button>}</p>}
     <p className="rag-scope">{textScopes[row.content_kind]}{position && ` · ${position}`}</p>
     {row.content_kind !== 'location_only' && <blockquote>{row.body}</blockquote>}
+    {registry && <p className="rag-locator">식약처 공개 목록의 승인일 · {registry.approved_on} · {registry.sponsor} · {registry.product}
+      <br/>공식 목록 확인일 {registry.observed_on}</p>}
+    {loc.statement_period && <p className="rag-locator">표 기준일 · {loc.statement_period}</p>}
     {loc.unit && <p className="rag-locator">표 단위 · {loc.unit}</p>}
     {loc.table_headers?.map((line, index) => <p className="rag-locator" key={index}>{line.filter(Boolean).join(' · ')}</p>)}
     <div className="rag-links">
       {notice && <a href={notice} target="_blank" rel="noopener noreferrer">기관 공지 ↗</a>}
       {official && <a href={official} target="_blank" rel="noopener noreferrer">{loc.page ? `공식 원문 ${loc.page}쪽 ↗` : '공식 원문 ↗'}</a>}
+      {registry && <a href={linkFor(registry.url)} target="_blank" rel="noopener noreferrer">식약처 승인 행 ↗</a>}
       {original && original !== official && <a href={original} target="_blank" rel="noopener noreferrer">문서 전체 ↗</a>}
       {(pdf || filing) && <button type="button" aria-expanded={active} onClick={onOpen}>{active ? '원문 강조 닫기' : '원문 강조 보기'}</button>}
     </div>

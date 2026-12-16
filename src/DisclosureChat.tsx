@@ -21,7 +21,7 @@ import {ownershipReviewThrough} from "./ownership-review";
 import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
-import {centralFilingPlan} from "./central-rag-route";
+import {centralAnnualPeriodPlan, centralFilingComparisonPlan, centralFilingPlan} from "./central-rag-route";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
   type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -39,6 +39,8 @@ const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_C
 const OwnershipPlanCheck = lazy(() => import("./OwnershipPlanCheck"));
 const CentralRuleAnswer = lazy(() => import("./CentralRuleAnswer"));
 const CentralFilingAnswer = lazy(() => import("./CentralFilingAnswer"));
+const CentralEditionComparison = lazy(() => import("./CentralFilingAnswer").then(module => ({default:module.CentralEditionComparison})));
+const CentralAnnualPeriodComparison = lazy(() => import("./CentralFilingAnswer").then(module => ({default:module.CentralAnnualPeriodComparison})));
 const centralPreview = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__;
 
 const sourceLinks = {
@@ -682,9 +684,13 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const explicitCentralFiling = submitted && /중앙\s*(?:db|색인|검색|(?:공시\s*)?근거)/iu.test(submitted.question);
   const filingPlan = central && scope && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow &&
     (!hasDedicatedReview || explicitCentralFiling) ? centralFilingPlan(scope) : undefined;
+  const comparisonPlan = central && scope && explicitCentralFiling && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
+    ? centralFilingComparisonPlan(scope) : undefined;
+  const annualPlan = central && scope && explicitCentralFiling && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
+    ? centralAnnualPeriodPlan(scope) : undefined;
   const unresolvedCentralFiling = Boolean(central && explicitCentralFiling && scope?.receipts.length &&
-    !filingPlan && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow);
-  const scopedPublicOnly = hasDedicatedReview || Boolean(filingPlan) || unresolvedCentralFiling;
+    !filingPlan && !comparisonPlan && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow);
+  const scopedPublicOnly = hasDedicatedReview || Boolean(filingPlan || comparisonPlan || annualPlan) || unresolvedCentralFiling;
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
@@ -783,6 +789,12 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{central && useCentralRule
       ? <Suspense fallback={<p role="status">중앙 규정 근거를 여는 중입니다.</p>}>
         <CentralRuleAnswer question={submitted.question} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
+      : central && comparisonPlan
+      ? <Suspense fallback={<p role="status">두 판본의 중앙 근거를 여는 중입니다.</p>}>
+        <CentralEditionComparison plans={comparisonPlan} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
+      : central && annualPlan
+      ? <Suspense fallback={<p role="status">결산기의 최초본과 정정본을 찾고 있습니다.</p>}>
+        <CentralAnnualPeriodComparison plan={annualPlan} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
       : central && filingPlan
       ? <Suspense fallback={<p role="status">지정 접수의 중앙 근거를 여는 중입니다.</p>}>
         <CentralFilingAnswer plan={filingPlan} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>

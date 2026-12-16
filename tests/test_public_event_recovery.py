@@ -117,7 +117,7 @@ class PublicEventRecoveryTest(unittest.TestCase):
         manifest = {"schemaVersion": 1, "checkedThrough": "2026-03-26", "filings": filings}
         unavailable = True
 
-        def verify_kind(filing, cache, published, listing, refresh, restore, read_original):
+        def verify_kind(filing, cache, published, listing, refresh, restore, read_original, *, original_filing=None):
             receipt = filing["receipt"]
             read_original(receipt + "-pair.html", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + receipt, receipt)
             if unavailable and receipt == receipts[1]:

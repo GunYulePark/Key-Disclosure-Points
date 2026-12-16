@@ -1025,13 +1025,779 @@
       "periodEnd": "2025-12-31"
     },
     {
+      "receipt": "20220317001778",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인)(2021.12)",
+      "edition": "original",
+      "periodEnd": "2021-12-31",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "18:32",
+        "kindUrl": "https://kind.krx.co.kr/external/2022/03/17/001778/20220317006926/11011.htm",
+        "kindSha256": "850a91ea3b664a25c76a763b22361d04cd83bc3f601b09f2d6e6be35e40845ab",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2021년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2021년 12월 31일"
+            ],
+            "prefix": "사업연도 2021년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2021년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[585]/tbody/tr[23]",
+            "anchor": [
+              "자산총계",
+              "434,209,664,192"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 67 기",
+              "제 66 기",
+              "제 65 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 67 기 2021.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "434,209,664,192"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2021년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[359]/tbody/tr[29]",
+            "anchor": [
+              "자산총계",
+              "1,367,635,164,913"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 67 기",
+              "제 66 기",
+              "제 65 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 67 기 2021.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,367,635,164,913"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20220317001328",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220317001328&dcmNo=8474632&eleId=1&offset=796&length=4018&dtd=dart3.xsd",
+              "sha256": "b25a383422751bef5ee78b9d3d364d108b1d4d40939972416c5cc93d8b7ae9ca",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220317001328&dcmNo=8474632&eleId=21&offset=1491604&length=81632&dtd=dart3.xsd",
+              "sha256": "a860347b08561d515801d5462f61c994ff3bb3836f3bfb0688d1900db4247c69",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[23]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220317001328&dcmNo=8474632&eleId=19&offset=905562&length=135086&dtd=dart3.xsd",
+              "sha256": "30ae5fa835f7015ad731b28d21bd2610f7b3059c5a9e667ac9558a0477841884",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[29]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20220317001488",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인)(2021.12)",
+      "edition": "original",
+      "periodEnd": "2021-12-31",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "17:25",
+        "kindUrl": "https://kind.krx.co.kr/external/2022/03/17/001488/20220317005751/11011.htm",
+        "kindSha256": "69b36c9c9653c1bd11ffa025b6c7a7b088f13a57b44fdac0bff005e912d27b55",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2021년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2021년 12월 31일"
+            ],
+            "prefix": "사업연도 2021년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2021년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[230]/tbody/tr[27]",
+            "anchor": [
+              "자산총계",
+              "1,017,135,387,860"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 9 기",
+              "제 8 기",
+              "제 7 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 9 기 2021.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,017,135,387,860"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2021년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[114]/tbody/tr[26]",
+            "anchor": [
+              "자산총계",
+              "1,046,700,072,179"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 9 기",
+              "제 8 기",
+              "제 7 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 9 기 2021.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,046,700,072,179"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20220317001126",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220317001126&dcmNo=8473377&eleId=1&offset=794&length=4087&dtd=dart3.xsd",
+              "sha256": "7b8fb5bb69976748e591c3f22a47c1a5bed6eed09e5ddd020b7fcdffacecedf6",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220317001126&dcmNo=8473377&eleId=21&offset=805940&length=104025&dtd=dart3.xsd",
+              "sha256": "ddb79502dc75a118d1d0ddfd87ab51fc22da5720e338bb5d67ec46bd3e4fa81b",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[27]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220317001126&dcmNo=8473377&eleId=19&offset=317398&length=112161&dtd=dart3.xsd",
+              "sha256": "83f4375c22da17a3861b638f9dded56ba956514a62fa06a695eee27137b86da0",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[26]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20220316000889",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "archived_annual_report",
+      "title": "사업보고서(일반법인)(2021.12)",
+      "edition": "original",
+      "periodEnd": "2021-12-31",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "15:13",
+        "kindUrl": "https://kind.krx.co.kr/external/2022/03/16/000889/20220316002697/11011.htm",
+        "kindSha256": "d180079417f3cef09d2c453266176b4412ecc42599579f94ebb550e81b34ea68",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2021년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2021년 12월 31일"
+            ],
+            "prefix": "사업연도 2021년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2021년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[74]/tbody/tr[19]",
+            "anchor": [
+              "자산총계",
+              "236,979,153,344"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 35 기",
+              "제 34 기",
+              "제 33 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 35 기 2021.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "236,979,153,344"
+            ]
+          },
+          "noConsolidated": {
+            "label": "연결재무제표 해당사항 없음",
+            "xpath": "/html/body/p[377]",
+            "anchor": [
+              "해당사항 없음"
+            ],
+            "prefix": "2. 연결재무제표",
+            "quotes": [
+              "해당사항 없음"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20220316000564",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220316000564&dcmNo=8464526&eleId=1&offset=796&length=4034&dtd=dart3.xsd",
+              "sha256": "e736d2378745c172fb31877c1a2f813fd67fa1bdc0c50a09289896a4221f178f",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220316000564&dcmNo=8464526&eleId=21&offset=300263&length=62431&dtd=dart3.xsd",
+              "sha256": "92b41a954b67ca15589a64089abeab342c49214f4535a16d1871965b39ae87f3",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[19]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20220316000564&dcmNo=8464526&eleId=19&offset=299964&length=145&dtd=dart3.xsd",
+              "sha256": "ce99eb743b2daf0b075b588b2d71e656dcd2646045d0e5212a49ec40222538d3",
+              "fields": {
+                "noConsolidated": {
+                  "xpath": "/html/body/p[3]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20230316000489",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "archived_annual_report",
+      "title": "[정정][연결포함]사업보고서(일반법인)(2022.12)",
+      "edition": "amended",
+      "periodEnd": "2022-12-31",
+      "corrects": {
+        "dart": "20230314001184",
+        "kind": "20230314001931"
+      },
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "13:28",
+        "kindUrl": "https://kind.krx.co.kr/external/2023/03/16/000489/20230316001433/11011.htm",
+        "kindSha256": "3e4be4b8eff15b896dfb4e7b0b983478cc0035145de637cb0827603e1307fcea",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[3]/tbody/tr[1]",
+            "anchor": [
+              "2022년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[3]/tbody/tr[2]",
+            "anchor": [
+              "2022년 12월 31일"
+            ],
+            "prefix": "사업연도 2022년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2022년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[231]/tbody/tr[28]",
+            "anchor": [
+              "자산총계",
+              "1,097,011,146,278"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 10 기",
+              "제 9 기",
+              "제 8 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 10 기 2022.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,097,011,146,278"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2022년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[112]/tbody/tr[26]",
+            "anchor": [
+              "자산총계",
+              "1,124,882,797,791"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 10 기",
+              "제 9 기",
+              "제 8 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 10 기 2022.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,124,882,797,791"
+            ]
+          },
+          "correctionScope": {
+            "label": "정정표의 이사·감사 보수지급금액",
+            "xpath": "/html/body/table[2]/tbody/tr",
+            "anchor": [
+              "단순오기"
+            ],
+            "quotes": [
+              "단순오기",
+              "8 1,291 161",
+              "8 1,719 215"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20230316000376",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230316000376&dcmNo=9062772&eleId=3&offset=11754&length=4033&dtd=dart3.xsd",
+              "sha256": "8e33b43d3938b12a8bc97f84f389c67a541f4555880ba67ac3c38109ce2d7230",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230316000376&dcmNo=9062772&eleId=23&offset=828261&length=103359&dtd=dart3.xsd",
+              "sha256": "18cf8a56e1c42b87effba9a8f06705ac636035196cda0d5d8d8a76b8c9cab485",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[28]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230316000376&dcmNo=9062772&eleId=21&offset=339166&length=112529&dtd=dart3.xsd",
+              "sha256": "7b63d9ce12e4e03b107b9089ce7634522a03a01adae31ea2c22c88a47623ae3a",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[26]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230316000376&dcmNo=9062772&eleId=1&offset=855&length=10439&dtd=dart3.xsd",
+              "sha256": "89e964b0bf94527f21718c72ec980c87442369386781601d0adcf276017a07e5",
+              "fields": {
+                "correctionScope": {
+                  "xpath": "/html/body/table[2]/tbody/tr"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20230314001942",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인)(2022.12)",
+      "edition": "original",
+      "periodEnd": "2022-12-31",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:34",
+        "kindUrl": "https://kind.krx.co.kr/external/2023/03/14/001942/20230314004413/11011.htm",
+        "kindSha256": "884103f47a36a4cb57ef9b176554b78e00821da1a394de33b7b83c094247a4a5",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2022년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2022년 12월 31일"
+            ],
+            "prefix": "사업연도 2022년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2022년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[633]/tbody/tr[22]",
+            "anchor": [
+              "자산총계",
+              "430,365,491,251"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 68 기",
+              "제 67 기",
+              "제 66 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 68 기 2022.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "430,365,491,251"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2022년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[405]/tbody/tr[30]",
+            "anchor": [
+              "자산총계",
+              "1,376,372,969,554"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 68 기",
+              "제 67 기",
+              "제 66 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 68 기 2022.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,376,372,969,554"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20230314001191",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230314001191&dcmNo=9055570&eleId=1&offset=810&length=4020&dtd=dart3.xsd",
+              "sha256": "8445e7423119ea37acffe0d93800e43be704b947b61a2ee0914308ec6a21dad6",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230314001191&dcmNo=9055570&eleId=21&offset=1462222&length=79750&dtd=dart3.xsd",
+              "sha256": "eefbc45e13f88b314d0f67364fd6e303b199ed0f134d8e80df3c79a7b17dd8b9",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[22]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230314001191&dcmNo=9055570&eleId=19&offset=888026&length=134035&dtd=dart3.xsd",
+              "sha256": "b2b818f1a9ac6ca37debae9182090ffa1b2aa55a860d6996554f1f23de62c9fd",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[30]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20230314001931",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인) (2022.12)",
+      "edition": "original",
+      "periodEnd": "2022-12-31",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "17:32",
+        "kindUrl": "https://kind.krx.co.kr/external/2023/03/14/001931/20230314004387/11011.htm",
+        "kindSha256": "5aa902a0abc4cd88b7abe6b2bf5f23d3e15a294ade53188b9a8a5f59676b122c",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2022년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2022년 12월 31일"
+            ],
+            "prefix": "사업연도 2022년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2022년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[229]/tbody/tr[28]",
+            "anchor": [
+              "자산총계",
+              "1,097,011,146,278"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 10 기",
+              "제 9 기",
+              "제 8 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 10 기 2022.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,097,011,146,278"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2022년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[110]/tbody/tr[26]",
+            "anchor": [
+              "자산총계",
+              "1,124,882,797,791"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 10 기",
+              "제 9 기",
+              "제 8 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 10 기 2022.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,124,882,797,791"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20230314001184",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230314001184&dcmNo=9055557&eleId=1&offset=797&length=4033&dtd=dart3.xsd",
+              "sha256": "8e33b43d3938b12a8bc97f84f389c67a541f4555880ba67ac3c38109ce2d7230",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230314001184&dcmNo=9055557&eleId=21&offset=803506&length=103359&dtd=dart3.xsd",
+              "sha256": "6678d0b727f4c88d3b7315ed5645c81f4a08f514963a151dcb49489f2c23f051",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[28]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230314001184&dcmNo=9055557&eleId=19&offset=314365&length=112529&dtd=dart3.xsd",
+              "sha256": "714ff903a7c0536f01bb59a760f63a45453bfd1281f00adede42e2707b42c2df",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[26]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "receipt": "20230313001432",
       "issuer": "kb",
       "subject": "kb",
       "topic": "archived_annual_report",
       "title": "사업보고서(일반법인)(2022.12)",
-      "publishedOn": "2023-03-14",
+      "edition": "original",
       "periodEnd": "2022-12-31",
+      "publishedOn": "2023-03-14",
       "kind": {
         "stockCode": "214390",
         "kindPublishedAt": "07:30",
@@ -1043,7 +1809,9 @@
             "xpath": "/html/body/table[1]/tbody/tr[1]",
             "anchor": [
               "2022년 01월 01일"
-            ]
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
           },
           "periodEnd": {
             "label": "사업연도 종료일",
@@ -1052,6 +1820,44 @@
               "2022년 12월 31일"
             ],
             "prefix": "사업연도 2022년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2022년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[96]/tbody/tr[20]",
+            "anchor": [
+              "자산총계",
+              "240,544,942,124"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 36 기",
+              "제 35 기",
+              "제 34 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 36 기 2022.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "240,544,942,124"
+            ]
+          },
+          "noConsolidated": {
+            "label": "연결재무제표 해당사항 없음",
+            "xpath": "/html/body/p[361]",
+            "anchor": [
+              "해당사항 없음"
+            ],
+            "prefix": "2. 연결재무제표",
+            "quotes": [
+              "해당사항 없음"
+            ]
           },
           "separateStatement": {
             "label": "별도 재무상태표",
@@ -1075,28 +1881,6 @@
               "(단위 : 원)"
             ],
             "prefix": "제 34 기 2020.12.31 현재"
-          },
-          "separateAssets": {
-            "label": "2022년 말 별도 자산총계(원)",
-            "xpath": "/html/body/table[96]/tbody/tr[20]",
-            "anchor": [
-              "자산총계",
-              "240,544,942,124"
-            ],
-            "quotes": [
-              "자산총계",
-              "240,544,942,124"
-            ],
-            "columns": [
-              0,
-              1
-            ],
-            "tableHeader": [
-              "",
-              "제 36 기",
-              "제 35 기",
-              "제 34 기"
-            ]
           }
         },
         "dartPair": {
@@ -1121,6 +1905,9 @@
               "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230313000946&dcmNo=9051976&eleId=21&offset=303382&length=68923&dtd=dart3.xsd",
               "sha256": "88b89a3f3f65b4af447f97da65150b6cd863fe075a3c948740baef23e7b76b42",
               "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[20]"
+                },
                 "separateStatement": {
                   "xpath": "/html/body/table[1]/tbody/tr[1]"
                 },
@@ -1129,9 +1916,3388 @@
                 },
                 "statementUnit": {
                   "xpath": "/html/body/table[1]/tbody/tr[5]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230313000946&dcmNo=9051976&eleId=19&offset=303117&length=127&dtd=dart3.xsd",
+              "sha256": "3a4bb772e2e8e2d06e9f248d0e6fec01314122faa2b892bbcf4515fb24b15b88",
+              "fields": {
+                "noConsolidated": {
+                  "xpath": "/html/body/p[3]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20240320002397",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인)(2023.12)",
+      "edition": "original",
+      "periodEnd": "2023-12-31",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "18:04",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/03/20/002397/20240320011161/11011.htm",
+        "kindSha256": "2188a62c0c07525d4de8725a018e5276d6d7d4656b2300cbada1b25134353104",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2023년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2023년 12월 31일"
+            ],
+            "prefix": "사업연도 2023년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2023년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[570]/tbody/tr[23]",
+            "anchor": [
+              "자산총계",
+              "430,545,321,331"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 69 기",
+              "제 68 기",
+              "제 67 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 69 기 2023.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "430,545,321,331"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2023년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[333]/tbody/tr[30]",
+            "anchor": [
+              "자산총계",
+              "1,456,003,650,511"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 69 기",
+              "제 68 기",
+              "제 67 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 69 기 2023.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,456,003,650,511"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20240320001873",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240320001873&dcmNo=9743718&eleId=1&offset=967&length=4032&dtd=dart4.xsd",
+              "sha256": "ddb71b0eda1443511f27e812ab1d8185827969d5cf9697b0459c506b34a99da1",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
                 },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240320001873&dcmNo=9743718&eleId=27&offset=1553326&length=25208&dtd=dart4.xsd",
+              "sha256": "bc98f796871fae192a5adb4d4e9eb32ef3e462133b6aa46584587f51ce747587",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[23]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240320001873&dcmNo=9743718&eleId=20&offset=949727&length=34735&dtd=dart4.xsd",
+              "sha256": "44963072756e54bbd663f0f58aa8ce44a0f351abadfef331863f0f1dd68ca906",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[30]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20240320001397",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인)(2023.12)",
+      "edition": "original",
+      "periodEnd": "2023-12-31",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "16:28",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/03/20/001397/20240320006479/11011.htm",
+        "kindSha256": "c6a24a6b84cf2000af53b51553664c5d81baa7f76453cbd0496f03ebaf12fd5e",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2023년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2023년 12월 31일"
+            ],
+            "prefix": "사업연도 2023년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2023년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[237]/tbody/tr[27]",
+            "anchor": [
+              "자산총계",
+              "1,376,782,373,113"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 11 기",
+              "제 10 기",
+              "제 9 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 11 기 2023.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,376,782,373,113"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2023년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[116]/tbody/tr[26]",
+            "anchor": [
+              "자산총계",
+              "1,402,428,435,512"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 11 기",
+              "제 10 기",
+              "제 9 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 11 기 2023.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,402,428,435,512"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20240320001136",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240320001136&dcmNo=9738452&eleId=1&offset=968&length=4047&dtd=dart4.xsd",
+              "sha256": "ba0c077f9ebec1f0aac37cacd6b3caea744bf00f378d8b4619f97af675fbf5e9",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240320001136&dcmNo=9738452&eleId=27&offset=842605&length=33000&dtd=dart4.xsd",
+              "sha256": "42bc0124b62a0537303a71214f7fd17d5e5996d2bab0a559fa54b0a7f5fd9af0",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[27]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240320001136&dcmNo=9738452&eleId=20&offset=349191&length=33080&dtd=dart4.xsd",
+              "sha256": "957307d243b565d9e46e8e9f3e2d496b59fa79bc6ec93f90f4496c7f4a882078",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[26]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20240318000905",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "archived_annual_report",
+      "title": "사업보고서(일반법인)(2023.12)",
+      "edition": "original",
+      "periodEnd": "2023-12-31",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "16:59",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/03/18/000905/20240318003951/11011.htm",
+        "kindSha256": "dee65c6699261cd75c20b3518674e8a297893776ba63cf9c0c5debc0e5dc558b",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2023년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2023년 12월 31일"
+            ],
+            "prefix": "사업연도 2023년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2023년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[98]/tbody/tr[20]",
+            "anchor": [
+              "자산총계",
+              "266,305,016,913"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 37 기",
+              "제 36 기",
+              "제 35 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 37 기 2023.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "266,305,016,913"
+            ]
+          },
+          "noConsolidated": {
+            "label": "연결재무제표 해당사항 없음",
+            "xpath": "/html/body/p[336]",
+            "anchor": [
+              "해당사항 없습니다."
+            ],
+            "prefix": "2. 연결재무제표",
+            "quotes": [
+              "해당사항 없습니다."
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20240318000672",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240318000672&dcmNo=9726371&eleId=1&offset=953&length=4043&dtd=dart4.xsd",
+              "sha256": "3ab971b35f886d42214bb4d58d73d04b42bbe657311aa92ddf532c51767e4734",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240318000672&dcmNo=9726371&eleId=22&offset=300276&length=24434&dtd=dart4.xsd",
+              "sha256": "904468260cf7d9fc5e8c4e50229d443e232324b868efe999f8f0ed6953c50f6c",
+              "fields": {
                 "separateAssets": {
                   "xpath": "/html/body/table[2]/tbody/tr[20]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240318000672&dcmNo=9726371&eleId=19&offset=299881&length=141&dtd=dart4.xsd",
+              "sha256": "d1427bcc7679e56ef15edd073306fa2e0917a8462d988e20ee40c10556df865e",
+              "fields": {
+                "noConsolidated": {
+                  "xpath": "/html/body/p[3]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20250325000383",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "archived_annual_report",
+      "title": "[정정][연결포함]사업보고서(일반법인)(2024.12)",
+      "edition": "amended",
+      "periodEnd": "2024-12-31",
+      "corrects": {
+        "dart": "20250318001450",
+        "kind": "20250318001968"
+      },
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "13:47",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/03/25/000383/20250325001610/11011.htm",
+        "kindSha256": "21df87999b1ce68bf9ee38c3304c69da8b9fad7f1b27cc22d1474f18fe880a65",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[6]/tbody/tr[1]",
+            "anchor": [
+              "2024년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[6]/tbody/tr[2]",
+            "anchor": [
+              "2024년 12월 31일"
+            ],
+            "prefix": "사업연도 2024년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2024년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[834]/tbody/tr[27]",
+            "anchor": [
+              "자산총계",
+              "1,430,387,083,843"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 12 기",
+              "제 11 기",
+              "제 10 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 12 기 2024.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,430,387,083,843"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2024년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[131]/tbody/tr[26]",
+            "anchor": [
+              "자산총계",
+              "1,458,764,796,383"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 12 기",
+              "제 11 기",
+              "제 10 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 12 기 2024.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,458,764,796,383"
+            ]
+          },
+          "correctionScope": {
+            "label": "정정표의 연결 손익·자본변동표 및 주석",
+            "xpath": "/html/body/table[5]/tbody/tr[1]",
+            "anchor": [
+              "연결재무제표 본문 및 주석 미흡사항 수정"
+            ],
+            "quotes": [
+              "연결재무제표 본문 및 주석 미흡사항 수정"
+            ]
+          },
+          "correctionSeparate": {
+            "label": "정정표의 별도 자본변동표 및 주석",
+            "xpath": "/html/body/table[5]/tbody/tr[2]",
+            "anchor": [
+              "4-4. 자본변동표",
+              "재무제표 본문 및 주석 미흡사항 수정"
+            ],
+            "quotes": [
+              "4-4. 자본변동표",
+              "재무제표 본문 및 주석 미흡사항 수정"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250325000403",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=3&offset=6679&length=4519&dtd=dart4.xsd",
+              "sha256": "4fcbe319a5912e4b452ed78fe5ede62f7f5f453b36d356ac35a264cac1190039",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=63&offset=1714907&length=60734&dtd=dart4.xsd",
+              "sha256": "b5d8090e1809b17d8550b543e2fa2d456fcb83536870e6b0b18cfb277b031954",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[27]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=22&offset=400888&length=60543&dtd=dart4.xsd",
+              "sha256": "684704e7db4332c6cbca3eb2f02429a48ee56025eff1f255dcb30ee0ec25dd11",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[26]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250325000403&dcmNo=10456377&eleId=1&offset=1015&length=5162&dtd=dart4.xsd",
+              "sha256": "c5b228943402b2433199f0af24e5cfc2f1576b293985058b109f6428cd88b2de",
+              "fields": {
+                "correctionScope": {
+                  "xpath": "/html/body/table[5]/tbody/tr[1]"
+                },
+                "correctionSeparate": {
+                  "xpath": "/html/body/table[5]/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20250318001968",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인) (2024.12)",
+      "edition": "original",
+      "periodEnd": "2024-12-31",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "18:49",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/03/18/001968/20250318009346/11011.htm",
+        "kindSha256": "8601d0d7ea421e3d284e2761f3fbc7b210fa31a11e14b6c10e67915174a4f29c",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2024년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2024년 12월 31일"
+            ],
+            "prefix": "사업연도 2024년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2024년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[823]/tbody/tr[27]",
+            "anchor": [
+              "자산총계",
+              "1,430,387,083,843"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 12 기",
+              "제 11 기",
+              "제 10 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 12 기 2024.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,430,387,083,843"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2024년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[126]/tbody/tr[26]",
+            "anchor": [
+              "자산총계",
+              "1,458,764,796,383"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 12 기",
+              "제 11 기",
+              "제 10 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 12 기 2024.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,458,764,796,383"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250318001450",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=1&offset=957&length=4519&dtd=dart4.xsd",
+              "sha256": "4fcbe319a5912e4b452ed78fe5ede62f7f5f453b36d356ac35a264cac1190039",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=62&offset=1704058&length=60724&dtd=dart4.xsd",
+              "sha256": "8d410eb48f50c90bcc16955ba3539e7cb55e6d6f8f360aee6ba80d87ff3ee216",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[27]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001450&dcmNo=10426045&eleId=20&offset=395169&length=60533&dtd=dart4.xsd",
+              "sha256": "cbbdc42cae9cb01fcd13d00b07d0d6b271ddc9a10946723c1b21b0150c5b891f",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[26]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20250318001888",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "archived_annual_report",
+      "title": "사업보고서(일반법인)(2024.12)",
+      "edition": "original",
+      "periodEnd": "2024-12-31",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "18:10",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/03/18/001888/20250318008894/11011.htm",
+        "kindSha256": "f3945bbb73673bde646b27bb9aca8f2934e12e0f2ebe7ae9d8f69404b585d22c",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2024년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2024년 12월 31일"
+            ],
+            "prefix": "사업연도 2024년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2024년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[100]/tbody/tr[19]",
+            "anchor": [
+              "자산총계",
+              "283,886,655,960"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 38 기",
+              "제 37 기",
+              "제 36 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 38 기 2024.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "283,886,655,960"
+            ]
+          },
+          "noConsolidated": {
+            "label": "연결재무제표 해당사항 없음",
+            "xpath": "/html/body/p[309]",
+            "anchor": [
+              "해당사항 없습니다."
+            ],
+            "prefix": "2. 연결재무제표",
+            "quotes": [
+              "해당사항 없습니다."
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250318001404",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001404&dcmNo=10425574&eleId=1&offset=953&length=4519&dtd=dart4.xsd",
+              "sha256": "f8dd7ab40de1dc59e6e22ca00b7ba989fa0a3091149032dc50dd1293b7c94973",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001404&dcmNo=10425574&eleId=22&offset=302319&length=43466&dtd=dart4.xsd",
+              "sha256": "720a240d778d1ede5375a7d6f52f70be92e7f68c832815e6631e6c92561191ba",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[19]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001404&dcmNo=10425574&eleId=19&offset=301781&length=186&dtd=dart4.xsd",
+              "sha256": "4de02713653c5bc04adf9fb14f62a3a3fed5a926029f40a31f5f8ef3d26366dc",
+              "fields": {
+                "noConsolidated": {
+                  "xpath": "/html/body/p[3]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20250318001665",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "archived_annual_report",
+      "title": "[연결포함]사업보고서(일반법인)(2024.12)",
+      "edition": "original",
+      "periodEnd": "2024-12-31",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:37",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/03/18/001665/20250318007798/11011.htm",
+        "kindSha256": "53d2a3f2df213dad2167915ab0f2ceedd6c46dbe9cfa1ed38018f843cdfa0846",
+        "fields": {
+          "periodStart": {
+            "label": "사업연도 시작일",
+            "xpath": "/html/body/table[1]/tbody/tr[1]",
+            "anchor": [
+              "2024년 01월 01일"
+            ],
+            "prefix": "사업연도",
+            "suffix": "부터"
+          },
+          "periodEnd": {
+            "label": "사업연도 종료일",
+            "xpath": "/html/body/table[1]/tbody/tr[2]",
+            "anchor": [
+              "2024년 12월 31일"
+            ],
+            "prefix": "사업연도 2024년 01월 01일 부터"
+          },
+          "separateAssets": {
+            "label": "2024년 말 별도 자산총계(원)",
+            "xpath": "/html/body/table[570]/tbody/tr[23]",
+            "anchor": [
+              "자산총계",
+              "415,830,426,130"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 70 기",
+              "제 69 기",
+              "제 68 기"
+            ],
+            "tableContext": {
+              "statement": "재무상태표",
+              "period": "제 70 기 2024.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "415,830,426,130"
+            ]
+          },
+          "consolidatedAssets": {
+            "label": "2024년 말 연결 자산총계(원)",
+            "xpath": "/html/body/table[323]/tbody/tr[30]",
+            "anchor": [
+              "자산총계",
+              "1,495,801,604,857"
+            ],
+            "columns": [
+              0,
+              1
+            ],
+            "tableHeader": [
+              "",
+              "제 70 기",
+              "제 69 기",
+              "제 68 기"
+            ],
+            "tableContext": {
+              "statement": "연결 재무상태표",
+              "period": "제 70 기 2024.12.31 현재",
+              "unit": "원"
+            },
+            "quotes": [
+              "자산총계",
+              "1,495,801,604,857"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250318001235",
+          "titleIncludes": [
+            "사업보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001235&dcmNo=10424335&eleId=1&offset=956&length=4512&dtd=dart4.xsd",
+              "sha256": "1040db0677abf8267bd695bb71b3ec0fdbd2e6c69eb5f820b183f6d46fd117aa",
+              "fields": {
+                "periodStart": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "periodEnd": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001235&dcmNo=10424335&eleId=27&offset=1869349&length=45937&dtd=dart4.xsd",
+              "sha256": "10214508dc16e3cd31632bbb4a7766cd282c549101f46fd281c3190c72c8913c",
+              "fields": {
+                "separateAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[23]"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250318001235&dcmNo=10424335&eleId=20&offset=994247&length=64002&dtd=dart4.xsd",
+              "sha256": "f1664406d4fbdc01d8a9f1c6f1164df2dd8d3f96ba246e5073bb8fad33749aa3",
+              "fields": {
+                "consolidatedAssets": {
+                  "xpath": "/html/body/table[2]/tbody/tr[30]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20261030000726",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:10",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/10/30/000726/20261013000230/99620.htm",
+        "kindSha256": "090dcf21ec5a4d51244c5f67c25c900a2e208be45c4afb46572deca70392a9f3",
+        "fields": {
+          "currentPeriod": {
+            "label": "당기 잠정실적 기간",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]",
+            "anchor": [
+              "당기실적",
+              "2026-09-30"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "잠정실적과 확정치의 범위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+            "anchor": [
+              "잠정치로서 향후 확정치와는 다를 수 있음"
+            ]
+          },
+          "financialUnit": {
+            "label": "실적 표의 표시 단위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]",
+            "anchor": [
+              "1. 실적내용",
+              "단위 : 백만원, %"
+            ]
+          },
+          "sales": {
+            "label": "분기 매출액",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+            "anchor": [
+              "매출액",
+              "430,729"
+            ]
+          },
+          "operatingProfit": {
+            "label": "분기 영업이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "영업이익",
+              "23,670"
+            ]
+          },
+          "netIncome": {
+            "label": "분기 당기순이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]",
+            "anchor": [
+              "당기순이익",
+              "18,770"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20261030800726",
+          "titleIncludes": [
+            "영업(잠정)실적(공정공시)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800726&dcmNo=11635798&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "1ad9898277f0b85881fb04cbf3cfa755de972ed675dd12d2787d68e40236da71",
+              "fields": {
+                "currentPeriod": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[1]"
+                },
+                "financialUnit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2026-09-30"
+    },
+    {
+      "receipt": "20260731000724",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:21",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/07/31/000724/20260724000122/99620.htm",
+        "kindSha256": "521d94d6fe272a6a1ecab7842ae3b64fbb5fa46a79a874ab56c83c9e2e839e15",
+        "fields": {
+          "currentPeriod": {
+            "label": "당기 잠정실적 기간",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]",
+            "anchor": [
+              "당기실적",
+              "2026-06-30"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "잠정실적과 확정치의 범위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+            "anchor": [
+              "잠정치로서 향후 확정치와는 다를 수 있음"
+            ]
+          },
+          "financialUnit": {
+            "label": "실적 표의 표시 단위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]",
+            "anchor": [
+              "1. 실적내용",
+              "단위 : 백만원, %"
+            ]
+          },
+          "sales": {
+            "label": "분기 매출액",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+            "anchor": [
+              "매출액",
+              "475,424"
+            ]
+          },
+          "operatingProfit": {
+            "label": "분기 영업이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "영업이익",
+              "19,919"
+            ]
+          },
+          "netIncome": {
+            "label": "분기 당기순이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]",
+            "anchor": [
+              "당기순이익",
+              "17,981"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260731800724",
+          "titleIncludes": [
+            "영업(잠정)실적(공정공시)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800724&dcmNo=11504525&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "74892548fabe7b6baa41fae9d5bf01aebbdc5945bb8fc11e0e848d7531cf642d",
+              "fields": {
+                "currentPeriod": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[1]"
+                },
+                "financialUnit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2026-06-30"
+    },
+    {
+      "receipt": "20260727000806",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단 관련 주요경영사항(고혈압 치료제로 개발중인 CKD339의 식약처(MFDS) 제3상 임상시험 계획 승인)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "18:24",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/07/27/000806/20260727001565/92008.htm",
+        "kindSha256": "e7de2f3476e3bbe8dcc8536c44796249942f63673d4bf55e459c41e4e870debf",
+        "fields": {
+          "milestone": {
+            "label": "공시 제목의 임상시험계획 단계",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "1. 제목",
+              "고혈압 치료제로 개발중인 ckd-339의 식약처(mfds) 제3상 임상시험 계획 승인"
+            ],
+            "quotes": [
+              "제3상 임상시험 계획 승인"
+            ]
+          },
+          "applicationDate": {
+            "label": "본문에 기재된 임상시험계획 신청일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "신청일 : 2026년 05월 14일"
+            ],
+            "quotes": [
+              "신청일 : 2026년 05월 14일"
+            ]
+          },
+          "completionDate": {
+            "label": "주요내용에 기재된 완료일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "완료일 : 2026년 07월 27일"
+            ],
+            "quotes": [
+              "완료일 : 2026년 07월 27일"
+            ]
+          },
+          "confirmDate": {
+            "label": "일자 항목에 기재된 사실확인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 이사회결의일(결정일) 또는 사실확인일",
+              "2026-07-27"
+            ]
+          },
+          "confirmationWording": {
+            "label": "기타 중요사항의 사실확인일 설명",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다"
+            ],
+            "quotes": [
+              "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260727800806",
+          "titleIncludes": [
+            "투자판단관련주요경영사항"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800806&dcmNo=11496610&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "3a373390c4d64381cea3fcb83bd5c1fc209a9528b78258aa988f95788af3bd62",
+              "fields": {
+                "milestone": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "applicationDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "completionDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "confirmDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "confirmationWording": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "clinicalApproval": {
+        "url": "https://nedrug.mfds.go.kr/searchClinic?page=1&searchYn=true&searchType=ST2&searchKeyword=CKD-339&approvalDtStart=2026-07-20&approvalDtEnd=2026-08-01",
+        "xpath": "/html/body/div[3]/div/div/div[2]/div[2]/table/tbody/tr",
+        "entry": "202600585",
+        "product": "CKD-339",
+        "approvedOn": "2026-07-27",
+        "observedOn": "2026-12-16"
+      }
+    },
+    {
+      "receipt": "20260611000406",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "facility_investment",
+      "title": "신규시설투자등",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:02",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/06/11/000406/20250416000026/61361.htm",
+        "kindSha256": "b1e535a326c9f2e96f4977b360f7e77af428bce2239a69fefd8589ee77a13f37",
+        "fields": {
+          "facilityType": {
+            "label": "시설투자 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "1. 투자구분",
+              "신규시설투자"
+            ]
+          },
+          "investmentAmount": {
+            "label": "신규시설 투자금액(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "2. 투자내역",
+              "392,500,000,000"
+            ]
+          },
+          "capitalBase": {
+            "label": "시설투자의 기준 자기자본(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "자기자본(원)",
+              "1,006,355,957,106"
+            ]
+          },
+          "capitalRatio": {
+            "label": "자기자본 대비 투자 비율(%)",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "자기자본대비(%)",
+              "39.00"
+            ]
+          },
+          "facilityEnd": {
+            "label": "투자 종료 예정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]",
+            "anchor": [
+              "종료일",
+              "2028-08-31"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260611800406",
+          "titleIncludes": [
+            "신규시설투자등"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800406&dcmNo=11428715&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "237a434e2c38f49e89b9b12575cd40a881f58441da0a59aa8e16646f1b0924cd",
+              "fields": {
+                "facilityType": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "investmentAmount": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "capitalBase": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "capitalRatio": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "facilityEnd": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[9]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260514000849",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단 관련 주요경영사항(고혈압 치료제로 개발중인 CKD339의 식약처(MFDS) 제3상 임상시험 계획 승인 신청)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:43",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/05/14/000849/20260513000879/92008.htm",
+        "kindSha256": "f7ca266c5926ab590372877e3c930db3cd9e75691fff6562b4ca68d7eafa9c27",
+        "fields": {
+          "milestone": {
+            "label": "공시 제목의 임상시험계획 단계",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "제3상 임상시험 계획 승인 신청"
+            ],
+            "quotes": [
+              "제3상 임상시험 계획 승인 신청"
+            ]
+          },
+          "applicationDate": {
+            "label": "본문에 기재된 임상시험계획 신청일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "신청일 : 2026년 05월 14일"
+            ],
+            "quotes": [
+              "신청일 : 2026년 05월 14일"
+            ]
+          },
+          "confirmDate": {
+            "label": "일자 항목에 기재된 사실확인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 이사회결의일(결정일) 또는 사실확인일",
+              "2026-05-14"
+            ]
+          },
+          "confirmationWording": {
+            "label": "기타 중요사항의 사실확인일 설명",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다"
+            ],
+            "quotes": [
+              "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260514800849",
+          "titleIncludes": [
+            "투자판단관련주요경영사항"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260514800849&dcmNo=11379083&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "be8577c0f9f698ee0c34aa92b37668545f273c3ee0a5278d6d8e9007bd1c6ca9",
+              "fields": {
+                "milestone": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "applicationDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "confirmDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "confirmationWording": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260429000623",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:43",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/04/29/000623/20260424000304/99620.htm",
+        "kindSha256": "57bcf1e92c92d9ce4d40a8d87d7bc60626164b3abc10d8cd98744a9c7f5a0439",
+        "fields": {
+          "currentPeriod": {
+            "label": "당기 잠정실적 기간",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]",
+            "anchor": [
+              "당기실적",
+              "2026-03-31"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "잠정실적과 확정치의 범위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+            "anchor": [
+              "잠정치로서 향후 확정치와는 다를 수 있음"
+            ]
+          },
+          "financialUnit": {
+            "label": "실적 표의 표시 단위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]",
+            "anchor": [
+              "1. 실적내용",
+              "단위 : 백만원, %"
+            ]
+          },
+          "sales": {
+            "label": "분기 매출액",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+            "anchor": [
+              "매출액",
+              "447,695"
+            ]
+          },
+          "operatingProfit": {
+            "label": "분기 영업이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "영업이익",
+              "17,573"
+            ]
+          },
+          "netIncome": {
+            "label": "분기 당기순이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]",
+            "anchor": [
+              "당기순이익",
+              "14,888"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260429800623",
+          "titleIncludes": [
+            "영업(잠정)실적(공정공시)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800623&dcmNo=11354077&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "f615c65abe805b8a945dd8ed4b85f27843f6a5c9c75c0bb8e56f07a23ba781cb",
+              "fields": {
+                "currentPeriod": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[1]"
+                },
+                "financialUnit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2026-03-31"
+    },
+    {
+      "receipt": "20260311001286",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_notice",
+      "title": "주주총회소집공고",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:51",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/03/11/001286/20260311003182/00591.htm",
+        "kindSha256": "23cb42a0cf16bafa46fc65dcbb9c307cd1fa09e9331d56c6f6bdbb26b62e4e27",
+        "fields": {
+          "heading": {
+            "label": "전자투표 원문 항목",
+            "xpath": "/html/body/p[22]",
+            "quotes": [
+              "나. 전자투표에 관한 사항"
+            ],
+            "anchor": [
+              "나. 전자투표에 관한 사항"
+            ]
+          },
+          "purpose": {
+            "label": "전자투표와 전자위임장의 권리 행사 방법",
+            "xpath": "/html/body/p[23]",
+            "quotes": [
+              "주주총회에 참석하지 아니하고 전자투표방식으로 의결권을 행사하시거나, 전자위임장을 수여하실 수 있습니다."
+            ],
+            "anchor": [
+              "주주총회에 참석하지 아니하고 전자투표방식으로 의결권을 행사하시거나, 전자위임장을 수여하실 수 있습니다."
+            ]
+          },
+          "window": {
+            "label": "전자투표·전자위임장 행사기간",
+            "xpath": "/html/body/p[26]",
+            "quotes": [
+              "2) 전자투표 행사, 전자위임장 수여기간 : 2026년 03월 16일 오전 9시 ~ 2026년 03월 25일 오후 5시"
+            ],
+            "anchor": [
+              "2026년 03월 16일 오전 9시 ~ 2026년 03월 25일 오후 5시"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260311003926",
+          "titleIncludes": [
+            "주주총회소집공고"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311003926&dcmNo=11108617&eleId=2&offset=2676&length=4238&dtd=dart4.xsd",
+              "sha256": "857aed57d71ebe08faa6cda7079eb9864852c783f6c9b842d0f1125826570543",
+              "fields": {
+                "heading": {
+                  "xpath": "/html/body/p[18]"
+                },
+                "purpose": {
+                  "xpath": "/html/body/p[19]"
+                },
+                "window": {
+                  "xpath": "/html/body/p[22]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260311000880",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "subsidiary_dividend",
+      "title": "현금ㆍ현물 배당 결정",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "14:51",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/03/11/000880/20260310001019/61500.htm",
+        "kindSha256": "f20ffb09e8087209202065336b97e3478852ab46054ace9aeca5d5998ca02c87",
+        "fields": {
+          "dividendPerShare": {
+            "label": "보통주 1주당 결산배당금(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "3. 1주당 배당금(원)",
+              "500"
+            ]
+          },
+          "dividendTotal": {
+            "label": "총 결산배당금(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]",
+            "anchor": [
+              "5. 배당금총액(원)",
+              "6,588,034,000"
+            ]
+          },
+          "dividendRecordDate": {
+            "label": "결산배당 기준일",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "6. 배당기준일",
+              "2025-12-31"
+            ]
+          },
+          "dividendMeetingPlan": {
+            "label": "배당 안건 주주총회 예정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]",
+            "anchor": [
+              "9. 주주총회 예정일자",
+              "2026-03-26"
+            ]
+          },
+          "dividendBoardDate": {
+            "label": "배당에 관한 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[14]",
+            "anchor": [
+              "10. 이사회결의일(결정일)",
+              "2026-03-11"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260311800880",
+          "titleIncludes": [
+            "현금ㆍ현물배당결정"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260311800880&dcmNo=11107787&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "6b55d8f4755cec1dca8930a4a6b7d2b6c61b26d97b528cbecf1b5320b46b4b11",
+              "fields": {
+                "dividendPerShare": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "dividendTotal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[9]"
+                },
+                "dividendRecordDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                },
+                "dividendMeetingPlan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[13]"
+                },
+                "dividendBoardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[14]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260202000941",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:04",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/02/000941/20260127000276/91443.htm",
+        "kindSha256": "37ee7da03b771d65caaee4b94022c9f586c6de132ee2afd93f8742133f4c5322",
+        "fields": {
+          "preliminaryStatus": {
+            "label": "외부감사 전 공시와 확정치 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "외부감사인의 감사결과 수치가 변경 될 수 있으므로"
+            ]
+          },
+          "statement": {
+            "label": "공시상 재무제표 종류",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "1. 재무제표의 종류",
+              "연결"
+            ]
+          },
+          "financialHeaders": {
+            "label": "결산 연도와 표의 단위",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]",
+            "anchor": [
+              "당해사업연도",
+              "흑자적자전환여부"
+            ]
+          },
+          "sales": {
+            "label": "결산 매출액",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "anchor": [
+              "- 매출액",
+              "1,692,403,987"
+            ]
+          },
+          "operatingProfit": {
+            "label": "결산 영업이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "- 영업이익",
+              "80,567,678"
+            ]
+          },
+          "netIncome": {
+            "label": "결산 당기순이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "- 당기순이익",
+              "77,826,741"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260202800941",
+          "titleIncludes": [
+            "매출액또는손익구조30%(대규모법인은15%)이상변경"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202800941&dcmNo=10991306&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "172968974e13ccd06dc99cd86f8e28cc7a66366d3b4bbb88aed6a9fa7ae69dcf",
+              "fields": {
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "statement": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "financialHeaders": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[6]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[7]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260930000443",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "suspension_correction",
+      "title": "[정정]영업정지(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "14:32",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000443/20260930001131/11303.htm",
+        "kindSha256": "1d37e211c2c78f5157a81c474106190167594ca50d934931e8e536667cda2a78",
+        "fields": {
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/table[6]/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)경보제약"
+            ]
+          },
+          "initialDate": {
+            "label": "정정표에 있는 최초 제출일",
+            "xpath": "/html/body/table[3]/tbody/tr",
+            "anchor": [
+              "최초제출일",
+              "2025년 6월 12일"
+            ]
+          },
+          "suspensionSales": {
+            "label": "영업정지금액과 단위",
+            "xpath": "/html/body/table[8]/tbody/tr[2]",
+            "anchor": [
+              "영업정지금액 (원)",
+              "13,483,043,756"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260930800443",
+          "titleIncludes": [
+            "주요사항보고서(영업정지)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930800443&dcmNo=11596619&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "69d232581d4b7b35189a280479afd96e23adf90dd7c5cc8db6c85ce9de617519",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/table[6]/tbody/tr"
+                },
+                "initialDate": {
+                  "xpath": "/html/body/table[3]/tbody/tr"
+                },
+                "suspensionSales": {
+                  "xpath": "/html/body/table[8]/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260831000474",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "suspension_correction",
+      "title": "[정정]영업정지(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "15:54",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/08/31/000474/20260831001167/11303.htm",
+        "kindSha256": "9cf316b4b76cc3def3c333cdda02ed12a31e189e31e636f4ab6c42e0e8e69901",
+        "fields": {
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/table[6]/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)경보제약"
+            ]
+          },
+          "initialDate": {
+            "label": "정정표에 있는 최초 제출일",
+            "xpath": "/html/body/table[3]/tbody/tr",
+            "anchor": [
+              "최초제출일",
+              "2025년 6월 12일"
+            ]
+          },
+          "suspensionSales": {
+            "label": "영업정지금액과 단위",
+            "xpath": "/html/body/table[8]/tbody/tr[2]",
+            "anchor": [
+              "영업정지금액 (원)",
+              "13,483,043,756"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260831800474",
+          "titleIncludes": [
+            "주요사항보고서(영업정지)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260831800474&dcmNo=11560948&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "7397c8bf8c4f146856d28b1b337b5833462956bc9549e86039056d2a7865d074",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/table[6]/tbody/tr"
+                },
+                "initialDate": {
+                  "xpath": "/html/body/table[3]/tbody/tr"
+                },
+                "suspensionSales": {
+                  "xpath": "/html/body/table[8]/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260727000807",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "regulatory_milestone",
+      "title": "투자판단 관련 주요경영사항(고혈압 치료제로 개발중인 CKD339의 식약처(MFDS) 제3상 임상시험 계획 승인)(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "18:26",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/07/27/000807/20260727001839/92008.htm",
+        "kindSha256": "9facd4bf84188b30b5d6cffb6e49e759a3aae0a58e173a918d44d153c8fba68a",
+        "fields": {
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)종근당"
+            ]
+          },
+          "milestone": {
+            "label": "공시 제목의 임상시험계획 단계",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "1. 제목",
+              "고혈압 치료제로 개발중인 ckd-339의 식약처(mfds) 제3상 임상시험 계획 승인"
+            ],
+            "quotes": [
+              "제3상 임상시험 계획 승인"
+            ]
+          },
+          "applicationDate": {
+            "label": "본문에 기재된 임상시험계획 신청일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "신청일 : 2026년 05월 14일"
+            ],
+            "quotes": [
+              "신청일 : 2026년 05월 14일"
+            ]
+          },
+          "completionDate": {
+            "label": "주요내용에 기재된 완료일",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "완료일 : 2026년 07월 27일"
+            ],
+            "quotes": [
+              "완료일 : 2026년 07월 27일"
+            ]
+          },
+          "confirmDate": {
+            "label": "일자 항목에 기재된 사실확인일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 이사회결의일(결정일) 또는 사실확인일",
+              "2026-07-27"
+            ]
+          },
+          "confirmationWording": {
+            "label": "기타 중요사항의 사실확인일 설명",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다"
+            ],
+            "quotes": [
+              "식품의약품안전처에 임상시험계획(IND) 신청을 확인한 날짜입니다"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260727800807",
+          "titleIncludes": [
+            "투자판단관련주요경영사항"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260727800807&dcmNo=11496551&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "c9a89b1f34c3397adfabdf385343b1d5018bc3aca9b1f067ac3444f2855c524f",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+                },
+                "milestone": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "applicationDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "completionDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "confirmDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "confirmationWording": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "clinicalApproval": {
+        "url": "https://nedrug.mfds.go.kr/searchClinic?page=1&searchYn=true&searchType=ST2&searchKeyword=CKD-339&approvalDtStart=2026-07-20&approvalDtEnd=2026-08-01",
+        "xpath": "/html/body/div[3]/div/div/div[2]/div[2]/table/tbody/tr",
+        "entry": "202600585",
+        "product": "CKD-339",
+        "approvedOn": "2026-07-27",
+        "observedOn": "2026-12-16"
+      }
+    },
+    {
+      "receipt": "20260611000425",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "facility_investment",
+      "title": "신규시설투자등(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "15:13",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/06/11/000425/20260611001040/61361.htm",
+        "kindSha256": "6ea51f65d230da428b1af698d4c52eeb6a2dfe29c67177d6ebdd5e33e73089af",
+        "fields": {
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)종근당"
+            ]
+          },
+          "facilityType": {
+            "label": "시설투자 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "1. 투자구분",
+              "신규시설투자"
+            ]
+          },
+          "investmentAmount": {
+            "label": "신규시설 투자금액(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "2. 투자내역",
+              "392,500,000,000"
+            ]
+          },
+          "capitalBase": {
+            "label": "시설투자의 기준 자기자본(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "자기자본(원)",
+              "1,006,355,957,106"
+            ]
+          },
+          "capitalRatio": {
+            "label": "자기자본 대비 투자 비율(%)",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "자기자본대비(%)",
+              "39.00"
+            ]
+          },
+          "facilityEnd": {
+            "label": "투자 종료 예정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]",
+            "anchor": [
+              "종료일",
+              "2028-08-31"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260611800425",
+          "titleIncludes": [
+            "신규시설투자등"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260611800425&dcmNo=11428724&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "ae5baee30cec4782aa6613337b2854bfe38846897e57846bf134cef03d39f831",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+                },
+                "facilityType": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "investmentAmount": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                },
+                "capitalBase": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "capitalRatio": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "facilityEnd": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[9]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260225000661",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "agm_notice",
+      "title": "주주총회소집공고",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "14:46",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/25/000661/20260225002007/00591.htm",
+        "kindSha256": "611f2b5fce5e223b666f6c49030ef119ef06f2115c0c93aba0cb025a80311e34",
+        "fields": {
+          "heading": {
+            "label": "전자투표 원문 항목",
+            "xpath": "/html/body/p[16]",
+            "quotes": [
+              "나. 전자투표에 관한 사항"
+            ],
+            "anchor": [
+              "나. 전자투표에 관한 사항"
+            ]
+          },
+          "purpose": {
+            "label": "전자투표와 전자위임장의 권리 행사 방법",
+            "xpath": "/html/body/p[17]",
+            "quotes": [
+              "주주총회에 참석하지 아니하고 전자투표방식으로 의결권을 행사하시거나, 전자위임장을 수여하실 수 있습니다."
+            ],
+            "anchor": [
+              "주주총회에 참석하지 아니하고 전자투표방식으로 의결권을 행사하시거나, 전자위임장을 수여하실 수 있습니다."
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260225003126",
+          "titleIncludes": [
+            "주주총회소집공고"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225003126&dcmNo=11054225&eleId=2&offset=2638&length=4381&dtd=dart4.xsd",
+              "sha256": "8fd1c15d44f0087b6c23213654bba4a822754e844e60cd9a26891df98f033fee",
+              "fields": {
+                "heading": {
+                  "xpath": "/html/body/p[12]"
+                },
+                "purpose": {
+                  "xpath": "/html/body/p[13]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260225000635",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "subsidiary_dividend",
+      "title": "현금ㆍ현물 배당 결정",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "14:39",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/25/000635/20260212000757/61500.htm",
+        "kindSha256": "62df723ac45cdc0a808c8e66fb2c8acc48a5b6c7a85ff0b241c4b831be638047",
+        "fields": {
+          "dividendPerShare": {
+            "label": "보통주 1주당 결산배당금(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "3. 1주당 배당금(원)",
+              "1,400"
+            ]
+          },
+          "dividendTotal": {
+            "label": "총 결산배당금(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]",
+            "anchor": [
+              "5. 배당금총액(원)",
+              "6,664,781,200"
+            ]
+          },
+          "dividendRecordDate": {
+            "label": "결산배당 기준일",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "6. 배당기준일",
+              "2026-03-31"
+            ]
+          },
+          "dividendMeetingPlan": {
+            "label": "배당 안건 주주총회 예정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]",
+            "anchor": [
+              "9. 주주총회 예정일자",
+              "2026-03-26"
+            ]
+          },
+          "dividendBoardDate": {
+            "label": "배당에 관한 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[14]",
+            "anchor": [
+              "10. 이사회결의일(결정일)",
+              "2026-02-25"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260225800635",
+          "titleIncludes": [
+            "현금ㆍ현물배당결정"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800635&dcmNo=11054070&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "519435d77a22fd9e8c88e50ec8ebfd3872b5d0579f98c258ef4ba088a50136b4",
+              "fields": {
+                "dividendPerShare": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "dividendTotal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[9]"
+                },
+                "dividendRecordDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                },
+                "dividendMeetingPlan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[13]"
+                },
+                "dividendBoardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[14]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260225000628",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "dividend_record_date",
+      "title": "현금ㆍ현물배당을 위한 주주명부폐쇄(기준일) 결정",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "14:37",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/25/000628/20260212000771/91444.htm",
+        "kindSha256": "a594a239f0cb9462256bf10283ddebbca8ba5cef5ff3c8e1fe9a1df7371fd2e9",
+        "fields": {
+          "dividendRecordDate": {
+            "label": "배당을 위한 주주명부 기준일",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "기준일",
+              "2026-03-31"
+            ]
+          },
+          "recordPurpose": {
+            "label": "권리주주 확정 목적",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "3. 주주명부폐쇄(기준일) 목적",
+              "권리주주 확정"
+            ]
+          },
+          "recordOnly": {
+            "label": "기준일 설정 공시의 범위",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "결산배당(현금배당) 결정 공시가 아니며"
+            ],
+            "quotes": [
+              "결산배당(현금배당) 결정 공시가 아니며"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260225800628",
+          "titleIncludes": [
+            "현금ㆍ현물배당을위한주주명부폐쇄(기준일)결정"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225800628&dcmNo=11054012&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "eb580c2c67f17646f4d8b071b92ef6dcad9890fa7c25b9bd2fb5ea544aa36c12",
+              "fields": {
+                "dividendRecordDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "recordPurpose": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "recordOnly": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260211001328",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:05",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/11/001328/20260128003320/91443.htm",
+        "kindSha256": "18efa224c0e2b391d0bef44c82a5bacfef1daf79bbd5e0f55d34648139d3090a",
+        "fields": {
+          "preliminaryStatus": {
+            "label": "외부감사 전 공시와 확정치 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "외부감사인의 감사결과 수치가 변경 될 수 있으므로"
+            ]
+          },
+          "statement": {
+            "label": "공시상 재무제표 종류",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "1. 재무제표의 종류",
+              "연결"
+            ]
+          },
+          "financialHeaders": {
+            "label": "결산 연도와 표의 단위",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]",
+            "anchor": [
+              "당해사업연도",
+              "흑자적자전환여부"
+            ]
+          },
+          "sales": {
+            "label": "결산 매출액",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "anchor": [
+              "- 매출액",
+              "959,011,774"
+            ]
+          },
+          "operatingProfit": {
+            "label": "결산 영업이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "- 영업이익",
+              "58,281,284"
+            ]
+          },
+          "netIncome": {
+            "label": "결산 당기순이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "- 당기순이익",
+              "54,317,390"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260211801328",
+          "titleIncludes": [
+            "매출액또는손익구조30%(대규모법인은15%)이상변경"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260211801328&dcmNo=11017669&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "9ffea6c4b8bf054cc2c8e0645d7c4d2925a83343ed788a4630a4a8e9176d483f",
+              "fields": {
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "statement": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "financialHeaders": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[6]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[7]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260202001620",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "16:28",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/02/001620/20260202005291/91443.htm",
+        "kindSha256": "7c308250a323321a07b234df1d7c75b7eb6a976dbdaa1700d1df10a4bab7ddf3",
+        "fields": {
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)경보제약"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "외부감사 전 공시와 확정치 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "외부감사인의 감사결과 수치가 변경 될 수 있으므로"
+            ]
+          },
+          "statement": {
+            "label": "공시상 재무제표 종류",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "1. 재무제표의 종류",
+              "개별"
+            ]
+          },
+          "financialHeaders": {
+            "label": "결산 연도와 표의 단위",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]",
+            "anchor": [
+              "당해사업연도",
+              "흑자적자전환여부"
+            ]
+          },
+          "sales": {
+            "label": "결산 매출액",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "anchor": [
+              "- 매출액",
+              "264,104,057"
+            ]
+          },
+          "operatingProfit": {
+            "label": "결산 영업이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "- 영업이익",
+              "3,518,577"
+            ]
+          },
+          "netIncome": {
+            "label": "결산 당기순이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "- 당기순이익",
+              "108,045"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260202801620",
+          "titleIncludes": [
+            "매출액또는손익구조30%(대규모법인은15%)이상변경"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202801620&dcmNo=10993415&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "4bdc6e2d5eb686d022167fc5ae09ee0b4637e6ebf294e97bd71869ed6c24c039",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "statement": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "financialHeaders": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[6]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[7]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260202000992",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "15:06",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/02/000992/20260202003337/91443.htm",
+        "kindSha256": "c8c564dd8b416ab8e0fa1eb791d2357f59c7f9dcfc729f2504dd0d579bf7f08f",
+        "fields": {
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)종근당"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "외부감사 전 공시와 확정치 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "외부감사인의 감사결과 수치가 변경 될 수 있으므로"
+            ]
+          },
+          "statement": {
+            "label": "공시상 재무제표 종류",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "1. 재무제표의 종류",
+              "연결"
+            ]
+          },
+          "financialHeaders": {
+            "label": "결산 연도와 표의 단위",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]",
+            "anchor": [
+              "당해사업연도",
+              "흑자적자전환여부"
+            ]
+          },
+          "sales": {
+            "label": "결산 매출액",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "anchor": [
+              "- 매출액",
+              "1,692,403,987"
+            ]
+          },
+          "operatingProfit": {
+            "label": "결산 영업이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "- 영업이익",
+              "80,567,678"
+            ]
+          },
+          "netIncome": {
+            "label": "결산 당기순이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "- 당기순이익",
+              "77,826,741"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260202800992",
+          "titleIncludes": [
+            "매출액또는손익구조30%(대규모법인은15%)이상변경"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202800992&dcmNo=10991749&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "8dc55ee652172d7d26d19f465e2edcd321432826a00c05e43b4eef2be8ecbaa9",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[2]/div/div/table/tbody/tr"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "statement": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "financialHeaders": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[6]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[7]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260202000837",
+      "issuer": "hold",
+      "subject": "kb",
+      "topic": "facility_investment",
+      "title": "[정정]신규시설투자등(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "14:37",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/02/000837/20260202002743/61361.htm",
+        "kindSha256": "6c66d810d91a4453b8c58e1b1a4b06cc230532ec9cdc5ace2c9f7fc2bef9c1e8",
+        "fields": {
+          "reporter": {
+            "label": "자회사 공시의 실제 대상 회사",
+            "xpath": "/html/body/div/div/div[3]/div/div/table/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)경보제약"
+            ]
+          },
+          "facilityType": {
+            "label": "시설투자 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "1. 투자구분",
+              "별도공장의 신설"
+            ]
+          },
+          "capitalBase": {
+            "label": "시설투자의 기준 자기자본(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "자기자본(원)",
+              "144,381,421,229"
+            ]
+          },
+          "capitalRatio": {
+            "label": "자기자본 대비 투자 비율(%)",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "자기자본대비(%) 66.49"
+            ]
+          },
+          "facilityEnd": {
+            "label": "투자 종료 예정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]",
+            "anchor": [
+              "종료일",
+              "2026-12-31"
+            ]
+          },
+          "correctionReason": {
+            "label": "시설투자 정정 사유",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[3]",
+            "anchor": [
+              "3. 정정사유",
+              "투자금액 변경"
+            ]
+          },
+          "investmentBeforeAfter": {
+            "label": "정정표의 투자금액 전후",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+            "anchor": [
+              "85,460,000,000",
+              "96,000,000,000"
+            ]
+          },
+          "ratioBeforeAfter": {
+            "label": "정정표의 투자비율 전후",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "59.19",
+              "66.49"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260202800837",
+          "titleIncludes": [
+            "신규시설투자등"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202800837&dcmNo=10991358&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "ae158a8d39de5d3e380fbe33cfac9dfbb966173b43e6bd2126f4d43c46e52e70",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/div/div/div[3]/div/div/table/tbody/tr"
+                },
+                "facilityType": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "capitalBase": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "capitalRatio": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "facilityEnd": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[9]"
+                },
+                "correctionReason": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[3]"
+                },
+                "investmentBeforeAfter": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]"
+                },
+                "ratioBeforeAfter": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[7]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20261030000523",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "13:51",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/10/30/000523/20261026000476/99620.htm",
+        "kindSha256": "ec9a71fb29f64cf72d18ad427a5c174569e83949f407f71008c82ed1ed45c51e",
+        "fields": {
+          "currentPeriod": {
+            "label": "당기 잠정실적 기간",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]",
+            "anchor": [
+              "당기실적",
+              "2026-09-30"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "잠정실적과 확정치의 범위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+            "anchor": [
+              "잠정치로서 향후 확정치와는 다를 수 있음"
+            ]
+          },
+          "financialUnit": {
+            "label": "실적 표의 표시 단위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]",
+            "anchor": [
+              "1. 실적내용",
+              "단위 : 백만원, %"
+            ]
+          },
+          "sales": {
+            "label": "분기 매출액",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+            "anchor": [
+              "매출액",
+              "66,155"
+            ]
+          },
+          "operatingProfit": {
+            "label": "분기 영업이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "영업이익",
+              "100"
+            ]
+          },
+          "netIncome": {
+            "label": "분기 당기순이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]",
+            "anchor": [
+              "당기순이익",
+              "-867"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20261030800523",
+          "titleIncludes": [
+            "영업(잠정)실적(공정공시)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261030800523&dcmNo=11635303&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "95b1635be9a97d434d5e99abde9a5d7c90ad64914132bb4d1b6df6fd91470461",
+              "fields": {
+                "currentPeriod": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[1]"
+                },
+                "financialUnit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2026-09-30"
+    },
+    {
+      "receipt": "20260930000430",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "suspension_correction",
+      "title": "[정정]영업정지",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "14:10",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/09/30/000430/20260930001094/11303.htm",
+        "kindSha256": "b445e8830dc49ce373f55493b3672572d57d8efc6ddea2db74302c3abaf000dc",
+        "fields": {
+          "initialDate": {
+            "label": "정정표에 있는 최초 제출일",
+            "xpath": "/html/body/table[3]/tbody/tr",
+            "anchor": [
+              "최초제출일",
+              "2025년 6월 12일"
+            ]
+          },
+          "suspensionSales": {
+            "label": "영업정지금액과 단위",
+            "xpath": "/html/body/table[7]/tbody/tr[2]",
+            "anchor": [
+              "영업정지금액 (원)",
+              "13,483,043,756"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260930000336",
+          "titleIncludes": [
+            "주요사항보고서(영업정지)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930000336&dcmNo=11596500&eleId=1&offset=620&length=3792&dtd=dart4.xsd",
+              "sha256": "68cc9b8c4bb23893727f5ec9a95457f552eb7227ec1409f5370837f70b01e29f",
+              "fields": {
+                "initialDate": {
+                  "xpath": "/html/body/table[3]/tbody/tr"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260930000336&dcmNo=11596500&eleId=3&offset=7207&length=5919&dtd=dart4.xsd",
+              "sha256": "f6b26da47ff349165f2f1839862dc9fa5e2f8c631c4953c080057fbaffb0fcae",
+              "fields": {
+                "suspensionSales": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260831000457",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "suspension_correction",
+      "title": "[정정]영업정지",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "15:52",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/08/31/000457/20260831001125/11303.htm",
+        "kindSha256": "0233b916b760fe9ba06b34b55ef6934e13091eee4686a46758bbb82c875096ca",
+        "fields": {
+          "initialDate": {
+            "label": "정정표에 있는 최초 제출일",
+            "xpath": "/html/body/table[3]/tbody/tr",
+            "anchor": [
+              "최초제출일",
+              "2025년 6월 12일"
+            ]
+          },
+          "suspensionSales": {
+            "label": "영업정지금액과 단위",
+            "xpath": "/html/body/table[7]/tbody/tr[2]",
+            "anchor": [
+              "영업정지금액 (원)",
+              "13,483,043,756"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260831001253",
+          "titleIncludes": [
+            "주요사항보고서(영업정지)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260831001253&dcmNo=11560937&eleId=1&offset=620&length=3214&dtd=dart4.xsd",
+              "sha256": "32574f3ba1afc72ae8640259e524f2e7eb0d68bdb471170ff5334ca608d265a5",
+              "fields": {
+                "initialDate": {
+                  "xpath": "/html/body/table[3]/tbody/tr"
+                }
+              }
+            },
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260831001253&dcmNo=11560937&eleId=3&offset=6654&length=5986&dtd=dart4.xsd",
+              "sha256": "735f78730efd223618c77868719147931f1718da49250e64b51d6aa5ae509b34",
+              "fields": {
+                "suspensionSales": {
+                  "xpath": "/html/body/table[1]/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20260731000820",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "15:54",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/07/31/000820/20260731001625/99620.htm",
+        "kindSha256": "018e741246dfcc579147fe2e38a4b196181d8f96f23647e011ac43c9b563bcbf",
+        "fields": {
+          "currentPeriod": {
+            "label": "당기 잠정실적 기간",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]",
+            "anchor": [
+              "당기실적",
+              "2026-06-30"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "잠정실적과 확정치의 범위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+            "anchor": [
+              "잠정치로서 향후 확정치와는 다를 수 있음"
+            ]
+          },
+          "financialUnit": {
+            "label": "실적 표의 표시 단위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]",
+            "anchor": [
+              "1. 실적내용",
+              "단위 : 백만원, %"
+            ]
+          },
+          "sales": {
+            "label": "분기 매출액",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+            "anchor": [
+              "매출액",
+              "75,222"
+            ]
+          },
+          "operatingProfit": {
+            "label": "분기 영업이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "영업이익",
+              "930"
+            ]
+          },
+          "netIncome": {
+            "label": "분기 당기순이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]",
+            "anchor": [
+              "당기순이익",
+              "2,974"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260731800820",
+          "titleIncludes": [
+            "영업(잠정)실적(공정공시)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260731800820&dcmNo=11504819&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "c050616bb8ee375987920472bc4c099bfb622563aac2d671f3b9a1acd48f1053",
+              "fields": {
+                "currentPeriod": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[1]"
+                },
+                "financialUnit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2026-06-30"
+    },
+    {
+      "receipt": "20260429000652",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "provisional_results",
+      "title": "영업(잠정)실적(공정공시)",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "15:48",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/04/29/000652/20260423002214/99620.htm",
+        "kindSha256": "dab9df562f92c4b92028d0b7b80e74048afcc4b5a2146328e550f5f143503296",
+        "fields": {
+          "currentPeriod": {
+            "label": "당기 잠정실적 기간",
+            "xpath": "/html/body/div/div/table[1]/tbody/tr[2]",
+            "anchor": [
+              "당기실적",
+              "2026-03-31"
+            ]
+          },
+          "preliminaryStatus": {
+            "label": "잠정실적과 확정치의 범위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[1]",
+            "anchor": [
+              "잠정치로서 향후 확정치와는 다를 수 있음"
+            ]
+          },
+          "financialUnit": {
+            "label": "실적 표의 표시 단위",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[2]",
+            "anchor": [
+              "1. 실적내용",
+              "단위 : 백만원, %"
+            ]
+          },
+          "sales": {
+            "label": "분기 매출액",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+            "anchor": [
+              "매출액",
+              "66,127"
+            ]
+          },
+          "operatingProfit": {
+            "label": "분기 영업이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "영업이익",
+              "713"
+            ]
+          },
+          "netIncome": {
+            "label": "분기 당기순이익",
+            "xpath": "/html/body/div/div/table[2]/tbody/tr[11]",
+            "anchor": [
+              "당기순이익",
+              "-530"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260429800652",
+          "titleIncludes": [
+            "영업(잠정)실적(공정공시)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260429800652&dcmNo=11354103&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "4461a8c25d2405662dce08803254890e5c8e64d8c40fb2f54a74b738505af9f9",
+              "fields": {
+                "currentPeriod": {
+                  "xpath": "/html/body/div/div/table[1]/tbody/tr[2]"
+                },
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[1]"
+                },
+                "financialUnit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[2]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[5]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[7]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table[2]/tbody/tr[11]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2026-03-31"
+    },
+    {
+      "receipt": "20260225001455",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "agm_notice",
+      "title": "주주총회소집공고",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "16:46",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/25/001455/20260225003630/00591.htm",
+        "kindSha256": "223b508b3b08a18474e5b782b0e118e12117739f36197dd97fc4384fb65578ef",
+        "fields": {
+          "heading": {
+            "label": "전자투표 원문 항목",
+            "xpath": "/html/body/p[30]",
+            "quotes": [
+              "나. 전자투표 및 전자위임장에 관한 사항"
+            ],
+            "anchor": [
+              "나. 전자투표 및 전자위임장에 관한 사항"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260225004961",
+          "titleIncludes": [
+            "주주총회소집공고"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260225004961&dcmNo=11057219&eleId=2&offset=2637&length=3299&dtd=dart4.xsd",
+              "sha256": "67b5946a13aa0ee2e91bc90ec5bc1a4ce7636e60fe6f6d6e4904aebda528fa1a",
+              "fields": {
+                "heading": {
+                  "xpath": "/html/body/p[26]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260224001313",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "subsidiary_dividend",
+      "title": "현금ㆍ현물 배당 결정",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "17:50",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/24/001313/20260224003258/61500.htm",
+        "kindSha256": "9c360ff38cf63e9e31a8dd456d41d5d012788e5f46c15e69c23519583aedb524",
+        "fields": {
+          "dividendPerShare": {
+            "label": "보통주 1주당 결산배당금(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "3. 1주당 배당금(원)",
+              "50"
+            ]
+          },
+          "dividendTotal": {
+            "label": "총 결산배당금(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]",
+            "anchor": [
+              "5. 배당금총액(원)",
+              "1,195,343,000"
+            ]
+          },
+          "dividendRecordDate": {
+            "label": "결산배당 기준일",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "6. 배당기준일",
+              "2025-12-31"
+            ]
+          },
+          "dividendMeetingPlan": {
+            "label": "배당 안건 주주총회 예정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[13]",
+            "anchor": [
+              "9. 주주총회 예정일자",
+              "2026-03-26"
+            ]
+          },
+          "dividendBoardDate": {
+            "label": "배당에 관한 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[14]",
+            "anchor": [
+              "10. 이사회결의일(결정일)",
+              "2026-02-24"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260224801313",
+          "titleIncludes": [
+            "현금ㆍ현물배당결정"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260224801313&dcmNo=11049684&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "4739d5d6720b8099b3f6ebfe1c1c4c99df746669611d2288e1ec931948d7fce4",
+              "fields": {
+                "dividendPerShare": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "dividendTotal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[9]"
+                },
+                "dividendRecordDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                },
+                "dividendMeetingPlan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[13]"
+                },
+                "dividendBoardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[14]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260202001559",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "annual_result_change",
+      "title": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "16:27",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/02/001559/20260127001543/91443.htm",
+        "kindSha256": "a34765ab639b6c712e76d2aa1bc47b0fc196c01487d1ce260446da86266ee8cd",
+        "fields": {
+          "preliminaryStatus": {
+            "label": "외부감사 전 공시와 확정치 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "외부감사인의 감사결과 수치가 변경 될 수 있으므로"
+            ]
+          },
+          "statement": {
+            "label": "공시상 재무제표 종류",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "1. 재무제표의 종류",
+              "개별"
+            ]
+          },
+          "financialHeaders": {
+            "label": "결산 연도와 표의 단위",
+            "xpath": "/html/body/div/div/table/tbody/tr[6]",
+            "anchor": [
+              "당해사업연도",
+              "흑자적자전환여부"
+            ]
+          },
+          "sales": {
+            "label": "결산 매출액",
+            "xpath": "/html/body/div/div/table/tbody/tr[7]",
+            "anchor": [
+              "- 매출액",
+              "264,104,057"
+            ]
+          },
+          "operatingProfit": {
+            "label": "결산 영업이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[8]",
+            "anchor": [
+              "- 영업이익",
+              "3,518,577"
+            ]
+          },
+          "netIncome": {
+            "label": "결산 당기순이익",
+            "xpath": "/html/body/div/div/table/tbody/tr[10]",
+            "anchor": [
+              "- 당기순이익",
+              "108,045"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260202801559",
+          "titleIncludes": [
+            "매출액또는손익구조30%(대규모법인은15%)이상변경"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202801559&dcmNo=10993013&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "d4f28a6b040a69b4899016843f3779ce022e49625a6ad010ae29e62fc15ebf49",
+              "fields": {
+                "preliminaryStatus": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "statement": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "financialHeaders": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[6]"
+                },
+                "sales": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[7]"
+                },
+                "operatingProfit": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[8]"
+                },
+                "netIncome": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[10]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2025-12-31"
+    },
+    {
+      "receipt": "20260202000827",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "facility_investment",
+      "title": "[정정]신규시설투자등",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "14:29",
+        "kindUrl": "https://kind.krx.co.kr/external/2026/02/02/000827/20260202002418/61361.htm",
+        "kindSha256": "5c974dc80cbd47b574f47ce53aec8a457357887916656139be207ead7df653c3",
+        "fields": {
+          "facilityType": {
+            "label": "시설투자 구분",
+            "xpath": "/html/body/div/div/table/tbody/tr[1]",
+            "anchor": [
+              "1. 투자구분",
+              "별도공장의 신설"
+            ]
+          },
+          "capitalBase": {
+            "label": "시설투자의 기준 자기자본(원)",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "자기자본(원)",
+              "144,381,421,229"
+            ]
+          },
+          "capitalRatio": {
+            "label": "자기자본 대비 투자 비율(%)",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "자기자본대비(%) 66.49"
+            ]
+          },
+          "facilityEnd": {
+            "label": "투자 종료 예정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[9]",
+            "anchor": [
+              "종료일",
+              "2026-12-31"
+            ]
+          },
+          "correctionReason": {
+            "label": "시설투자 정정 사유",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[3]",
+            "anchor": [
+              "3. 정정사유",
+              "투자금액 변경"
+            ]
+          },
+          "investmentBeforeAfter": {
+            "label": "정정표의 투자금액 전후",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+            "anchor": [
+              "85,460,000,000",
+              "96,000,000,000"
+            ]
+          },
+          "ratioBeforeAfter": {
+            "label": "정정표의 투자비율 전후",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[7]",
+            "anchor": [
+              "59.19",
+              "66.49"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20260202800827",
+          "titleIncludes": [
+            "신규시설투자등"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260202800827&dcmNo=10991189&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "b0b122d80520178645c1c3eb63937a4df65fae61821a38670b3730637e5f4cc0",
+              "fields": {
+                "facilityType": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[1]"
+                },
+                "capitalBase": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "capitalRatio": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "facilityEnd": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[9]"
+                },
+                "correctionReason": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[3]"
+                },
+                "investmentBeforeAfter": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]"
+                },
+                "ratioBeforeAfter": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[7]"
                 }
               }
             }

@@ -10,6 +10,9 @@
 .rag-coverage-table tr:last-child td, .rag-coverage-table tbody tr:last-child th { border-bottom: 0; }
 .rag-coverage-table thead { background: #eff5f8; }
 .rag-coverage-table small { display: block; }
+.rag-comparison span { display: block; font-variant-numeric: tabular-nums; }
+.rag-comparison button, .rag-chat-answer li > button { padding: 2px 5px; margin-block-start: 3px;
+  border: 1px solid #a9c0cd; border-radius: 3px; background: #fff; color: #145d82; cursor: pointer; }
 .rag-form { margin: 22px 0 16px; border: 1px solid #cad7df; background: #fff; }
 .rag-form fieldset { margin: 0; min-width: 0; border: 0; padding: 18px; display: grid;
   grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; }

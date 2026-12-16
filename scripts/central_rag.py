@@ -21,7 +21,8 @@ from evidence_view import SPANS, TAGS
 KINDS = {'regulation', 'filing', 'precedent'}
 COMPANIES = {'ckd': '종근당', 'hold': '종근당홀딩스', 'kb': '경보제약'}
 HOSTS = {'www.law.go.kr', 'law.go.kr', 'www.fss.or.kr', 'dart.fss.or.kr', 'kind.krx.co.kr',
-         'engkind.krx.co.kr', 'rule.krx.co.kr', 'www.fsc.go.kr', 'www.ftc.go.kr', 'www.moj.go.kr', 'www.immigration.go.kr', 'eiec.kdi.re.kr'}
+         'engkind.krx.co.kr', 'rule.krx.co.kr', 'www.fsc.go.kr', 'www.ftc.go.kr', 'www.moj.go.kr', 'www.immigration.go.kr',
+         'eiec.kdi.re.kr', 'nedrug.mfds.go.kr'}
 PDF_HOSTS = {'www.fss.or.kr', 'kind.krx.co.kr', 'www.moj.go.kr', 'www.immigration.go.kr'}
 KEY = re.compile(r'[a-zA-Z0-9:_-]{1,400}')
 RECEIPT = re.compile(r'[0-9]{14}')
@@ -77,7 +78,8 @@ def filters_for(task):
     return {'p_as_of': iso_date(task.get('as_of')).isoformat(),
             **({'clause': clause} if clause else {}),
             **({'focus_query': focus_query} if focus_query else {}),
-            **({'p_period_end': iso_date(period).isoformat(), 'p_kind_clock': clock or None} if period or clock else {}),
+            **({'p_period_end': iso_date(period).isoformat() if period else None,
+                'p_kind_clock': clock or None} if period or clock else {}),
             **{f'p_{key}': value or None for key, value in texts.items()}}
 
 
@@ -265,7 +267,12 @@ def search(client, task):
                            'notice_url': official_link(details.get('notice_url')),
                            'original_url': official_link(version['source_url']), 'authority': details.get('authority'),
                            'stock_code': details.get('stock_code'), 'period_end': details.get('period_end'),
-                           'published_at': details.get('published_at')}
+                           'published_at': details.get('published_at'), 'edition': details.get('edition'),
+                           'corrects_receipt': details.get('corrects_receipt')}
+        location = row.get('location', {})
+        if (registry := location.get('clinical_registry')) and (registry['observed_on'] > params['p_as_of'] or
+                not official_link(registry['url']) or urlsplit(registry['url']).hostname != 'nedrug.mfds.go.kr'):
+            row['location'] = {key:value for key,value in location.items() if key != 'clinical_registry'}
     focus = filing_evidence_focus(focus_query or query, rows) if params['p_kind'] == 'filing' and params['p_receipt'] else []
     return {**result, 'state': 'matched' if rows else 'no_evidence', 'rows': rows, **({'focus': focus} if focus else {}),
             'mode': mode, 'elapsed_ms': round((perf_counter() - started) * 1000)}

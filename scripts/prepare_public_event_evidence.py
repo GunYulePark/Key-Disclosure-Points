@@ -31,8 +31,9 @@ DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
           "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing",
           "treasury_trust", "bonus_issue", "separate_investment_note", "cp_operations", "agm_convocation",
-          "subsidiary_dividend", "archived_annual_report"}
+          "subsidiary_dividend", "archived_annual_report", "dividend_record_date", "suspension_correction", "agm_notice"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
+MFDS_HOST = "nedrug.mfds.go.kr"
 
 
 def locate_row(root, field):
@@ -44,9 +45,16 @@ def locate_row(root, field):
         raise ValueError("event_row_path_not_unique")
     node = originals[0]
     if header := field.get("tableHeader"):
-        headers = node.xpath("ancestor::table[1]/thead/tr")
+        table, = node.xpath("ancestor::table[1]")
+        headers = table.xpath("./thead/tr")
         if len(headers) != 1 or list(row_cells(headers[0])) != header:
             raise ValueError("event_table_header_changed")
+        if context := field.get("tableContext"):
+            previous = table.getprevious()
+            facts = [canonical(words(row)) for row in previous.xpath("./tbody/tr")] if previous is not None else []
+            if previous is None or previous.tag != "table" or not all(canonical(value) in facts for value in (
+                    context["statement"], context["period"], f"(단위 : {context['unit']})")):
+                raise ValueError("event_table_context_changed")
     cells = row_cells(node) if node.tag == "tr" else [words(node)]
     full = " | ".join(cells).strip()
     if not full:
@@ -648,6 +656,34 @@ def verify_event_subject(rows, issuer, subject, receipt):
         raise ValueError(f"event_subsidiary_identity_unverified: {receipt}")
 
 
+def verify_clinical_approval(spec, filing, cache, refresh, restore, checked):
+    parsed = urlsplit(spec["url"])
+    if (filing["topic"] != "regulatory_milestone" or filing["subject"] != "ckd" or parsed.scheme != "https" or
+            parsed.netloc != MFDS_HOST or parsed.path != "/searchClinic" or parsed.fragment or
+            not re.fullmatch(r"[A-Z0-9-]{1,20}", spec["product"]) or not re.fullmatch(r"\d{9}", spec["entry"]) or
+            parse_qs(parsed.query).get("searchKeyword") != [spec["product"]] or
+            not spec["approvedOn"] <= spec["observedOn"] <= checked):
+        raise ValueError("event_clinical_approval_scope_invalid")
+    path = cache / f"mfds-{spec['entry']}.html"
+    raw = fetch(spec["url"], allowed={MFDS_HOST}) if refresh or restore and not path.is_file() else path.read_bytes()
+    root = parse_html(raw)
+    matching = root.xpath(spec["xpath"])
+    if len(matching) != 1:
+        raise ValueError("event_clinical_approval_row_missing")
+    cells = row_cells(matching[0])
+    sponsor = COMPANIES[filing["subject"]][0]
+    if (len(cells) < 8 or tuple(cells[1:4]) != ("진행현황승인완료", "의뢰자(주)" + sponsor, "제품명" + spec["product"]) or
+            cells[-1] != "승인일" + spec["approvedOn"]):
+        raise ValueError("event_clinical_approval_cell_mismatch")
+    links = matching[0].xpath('.//a[contains(@href,"nexacroPageOpen")]/@href')
+    if len(links) != 1 or parse_qs(urlsplit(links[0]).query).get("clinicExamSeq") != [spec["entry"]]:
+        raise ValueError("event_clinical_approval_entry_mismatch")
+    if refresh or restore:
+        save_original(path, raw)
+    return {"url":spec["url"],"xpath":spec["xpath"],"sha256":sha256(raw).hexdigest(),"approved_on":spec["approvedOn"],
+            "observed_on":spec["observedOn"],"product":spec["product"],"sponsor":sponsor,"entry":spec["entry"]}
+
+
 def verify_contract_reference(root, filing):
     reference = filing["contractReference"]
     related = filing["linkedDartReceipt"]
@@ -673,7 +709,20 @@ def verify_dart_pair(pair, filing, kind_root, read_original):
             not matches_receipt_publication("DART", filing["issuer"], receipt, published) or
             not title.endswith("/" + published.replace("-", "."))):
         raise ValueError("event_dart_pair_publication_unverified")
-    lineage = {viewer_url(item) for item in nodes(decode(main)) if item["rcpNo"] == receipt}
+    hierarchy = [item for item in nodes(decode(main)) if item["rcpNo"] == receipt]
+    if expected := filing.get("edition"):
+        correction = [item for item in hierarchy if re.sub(r"\s+", "", item["text"]) == "정정신고(보고)"]
+        known = expected == "amended"
+        if expected not in {"original", "amended"} or len(correction) != int(known) or filing["title"].startswith("[정정]") != known:
+            raise ValueError("event_dart_pair_correction_edition_unverified")
+        if known and not any(section["url"] == viewer_url(correction[0]) for section in pair["documents"]):
+            raise ValueError("event_dart_pair_correction_original_missing")
+    if original := filing.get("corrects"):
+        originals = parse_html(main).xpath('//select[@id="family"]/option[@value=$reference]',
+                                             reference="rcpNo=" + original["dart"])
+        if len(originals) != 1 or "[정정]" in words(originals[0]) or "사업보고서" not in words(originals[0]):
+            raise ValueError("event_dart_pair_original_not_in_family")
+    lineage = {viewer_url(item) for item in hierarchy}
     lineage.update(content_sources(decode(main), receipt, ""))
     references = {}
     for section in pair["documents"]:
@@ -706,7 +755,7 @@ def verify_dart_pair(pair, filing, kind_root, read_original):
     return references
 
 
-def kind_event_filing(filing, cache, published, listing, refresh, restore, read_original):
+def kind_event_filing(filing, cache, published, listing, refresh, restore, read_original, *, original_filing=None):
     receipt, issuer, subject = (filing[key] for key in ("receipt", "issuer", "subject"))
     company = COMPANIES[issuer][0]
     kind = filing["kind"]
@@ -715,11 +764,14 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore, read_
         filing["topic"] == "bonus_issue" and issuer == subject == "ckd" and filing.get("role") in {"bonus_ex", "bonus_listing", "bonus_record"}) or (
         filing["topic"] == "debt_offering" and filing.get("role") in {"offer", "offer_revision", "spread_terms"}) or (
         filing["topic"] in {"marketing_approval", "cp_operations", "agm_convocation", "regulatory_milestone",
-                            "subsidiary_dividend", "archived_annual_report"} and kind.get("dartPair"))
+                            "subsidiary_dividend", "archived_annual_report", "provisional_results", "annual_result_change",
+                            "dividend_record_date", "facility_investment", "suspension_correction", "agm_notice"} and kind.get("dartPair"))
     if not allowed or not fields or filing.get("documents"):
         raise ValueError("event_kind_scope_invalid")
     proof = {**kind, "kindReceipt": receipt, "company": issuer, "publishedOn": published,
              "kindTitle": filing["title"]}
+    if original_filing:
+        proof["kindFamilyDocuments"] = [urlsplit(original_filing["kind"]["kindUrl"]).path.split("/")[-2]]
     paths = [f"{issuer}-{published}-listing.html", *(f"{receipt}-{name}.html" for name in ("viewer", "contents", "body"))]
     recheck = refresh or restore and not all((cache / path).is_file() for path in paths)
     original = verified_kind_body(proof, cache, listing, recheck, verify_listing=True)
@@ -842,7 +894,24 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
                 not re.fullmatch(r"20[0-9]{2}", filing["bonusYear"])):
             raise ValueError("event_bonus_issue_scope_invalid")
         if "kind" in filing:
-            results.append(kind_event_filing(filing, cache, published, kind_listing, refresh, restore, read_original))
+            original_filing = None
+            if reference := filing.get("corrects"):
+                original_filing = known_receipts.get(reference["kind"])
+                if (not original_filing or filing.get("edition") != "amended" or original_filing.get("edition") != "original" or
+                        any(original_filing.get(key) != filing.get(key) for key in ("issuer", "topic", "periodEnd")) or
+                        original_filing["kind"]["dartPair"]["receipt"] != reference["dart"] or reference["kind"] >= receipt):
+                    raise ValueError("event_pair_original_scope_invalid")
+            result = kind_event_filing(filing, cache, published, kind_listing, refresh, restore, read_original,
+                                       original_filing=original_filing)
+            if approval := filing.get("clinicalApproval"):
+                evidence = {row["key"]:row["value"] for row in result["rows"]}
+                if (approval["approvedOn"] != published or "완료일" not in evidence.get("completionDate", "") or
+                        "신청을 확인한 날짜" not in evidence.get("confirmationWording", "") or
+                        not evidence.get("milestone", "").endswith("계획 승인")):
+                    raise ValueError("event_clinical_approval_filing_not_linked")
+                result.pop("clinicalApproval")
+                result["clinicalRegistry"] = verify_clinical_approval(approval, filing, cache, refresh, restore, checked)
+            results.append(result)
             if restore:
                 for path, raw in latest_sources.items():
                     save_original(path, raw)

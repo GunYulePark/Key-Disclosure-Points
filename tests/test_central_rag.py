@@ -48,6 +48,22 @@ class CentralRagViewerTests(unittest.TestCase):
             with self.assertRaisesRegex(SyncError, 'cloud_response_invalid'):
                 search(self.client, self.task)
 
+    def test_independent_approval_confirmation_obeys_the_lookup_cutoff(self):
+        proof = {'url': 'https://nedrug.mfds.go.kr/searchClinic?searchKeyword=CKD-339',
+                 'approved_on': '2026-10-12', 'observed_on': '2026-12-16'}
+        position = {'field': 'completionDate', 'role': 'regulatory_milestone', 'xpath': '/html/body/div/tr',
+                    'clinical_registry': proof, 'clinical_wording_conflict': True}
+        for day, available in [('2026-12-15',False), ('2026-12-16',True)]:
+            row = {**self.row, 'location': position, 'source_sha256': 'a' * 64, 'passage_id': 'completion'}
+            self.client.json.return_value = [row]
+            with patch('central_rag.reader_rows', side_effect=[[self.batch], [self.version], [self.batch]]):
+                result = search(self.client, {**self.task, 'as_of': day, 'focus_query': '식약처 승인일과 통지 수령일'})
+            self.assertEqual('clinical_registry' in result['rows'][0]['location'], available)
+            self.assertTrue(result['rows'][0]['location']['clinical_wording_conflict'])
+            focus = {field['label']:field['passage_id'] for field in result['focus']}
+            self.assertEqual(focus['식약처 공식 승인일'], 'completion' if available else None)
+            self.assertIsNone(focus['회사 내부의 승인 통지 수령 시점'])
+
     def test_period_and_same_day_kind_clock_reject_incompatible_rpc_result(self):
         self.client.json.return_value = [{**self.row, 'location': {'period_end': '2026-06-30'}}]
         task = {**self.task, 'as_of': '2026-10-12', 'period_end': '2026-06-30', 'kind_clock': '17:26'}
@@ -59,6 +75,9 @@ class CentralRagViewerTests(unittest.TestCase):
         version = {**self.version, 'details': {**self.version['details'], 'authority': 'KIND', 'published_at': '17:26'}}
         with patch('central_rag.reader_rows', side_effect=[[self.batch], [version], [self.batch]]):
             self.assertEqual(search(self.client, task)['state'], 'matched')
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [version], [self.batch]]):
+            self.assertEqual(search(self.client, {**task, 'period_end': ''})['state'], 'matched')
+        self.assertIsNone(self.client.json.call_args.kwargs['body']['p_period_end'])
 
     def test_clause_finds_the_exact_paragraph_and_item_after_resolving_the_edition(self):
         task = {'kind': 'regulation', 'query': '규모', 'series': 'capital-decree', 'article': '200의3',
