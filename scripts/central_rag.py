@@ -146,6 +146,28 @@ def source_through(client, batch, kind):
     return checks[0]['checked_on'], checks[0].get('observed_at')
 
 
+def filing_audits(client, batch):
+    try:
+        rows = reader_rows(client, 'kdp_rag_filing_audits', 'start_on,through_on,observed_at,portal_groups',
+                           batch_id='eq.' + batch['batch_id'], order='through_on.desc,start_on.asc', limit='5')
+    except SyncError as error:
+        if str(error) == 'http_404':
+            return []
+        raise
+    expected = {(authority, company) for authority in ('DART','KIND') for company in COMPANIES}
+    for row in rows:
+        groups = row['portal_groups']
+        if (not isinstance(groups,list) or len(groups) != len(expected) or
+                {(group['authority'], group['company']) for group in groups} != expected or
+                not iso_date(row['start_on']) <= iso_date(row['through_on']) <= iso_date(batch['checked_on'])):
+            raise SyncError('cloud_response_invalid')
+        for group in groups:
+            listed, candidates, indexed, excluded = (group[key] for key in ('listed','candidates','indexed','excluded'))
+            if any(type(n) is not int or n < 0 for n in (listed,candidates,indexed,excluded)) or indexed + excluded > candidates or candidates > listed:
+                raise SyncError('cloud_response_invalid')
+    return rows
+
+
 def status(client):
     batch = active_batch(client)
     if not batch:
@@ -170,7 +192,8 @@ def status(client):
     if any(sum(row[key] for row in coverage) != batch[key] for key in ('version_count', 'passage_count')):
         raise SyncError('cloud_response_invalid')
     return {key: batch[key] for key in ('checked_on', 'version_count', 'passage_count')} | {
-        'state': 'ready', 'rules_checked_on': verified_on, 'rules_observed_at': observed_at, 'coverage': coverage}
+        'state': 'ready', 'rules_checked_on': verified_on, 'rules_observed_at': observed_at, 'coverage': coverage,
+        'filing_audits': filing_audits(client, batch)}
 
 
 def exact_clause_rows(client, batch, version, article, clause):

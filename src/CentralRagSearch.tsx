@@ -42,8 +42,12 @@ export type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'b
 const inventoryLabels = {regulation:'공시 규정·가이드', ...companies, precedent:'선별 타사 사례'};
 type Coverage = {scope: keyof typeof inventoryLabels; version_count: number; passage_count: number;
   dart_count: number; kind_count: number; first_published: string; last_published: string};
+type FilingAudit = {start_on: string; through_on: string; observed_at: string; portal_groups: {
+  authority: 'DART' | 'KIND'; company: Company; listed: number; candidates: number; indexed: number; excluded: number;
+}[]};
 type Inventory = {state: 'ready'; checked_on: string; rules_checked_on: string; rules_observed_at?: string | null;
-  version_count: number; passage_count: number; coverage: Coverage[]} | {state: 'no_batch' | 'batch_changed'};
+  version_count: number; passage_count: number; coverage: Coverage[]; filing_audits?: FilingAudit[]} |
+  {state: 'no_batch' | 'batch_changed'};
 
 const textScopes = {official_text: '공식 원문', excerpt: '원문 발췌', table_fields: '표 구조 발췌',
   summary: '검토 요약', location_only: '본문 미확인 · 위치만 등록'};
@@ -54,6 +58,34 @@ const states = {no_evidence: '미확인 · 지정한 조건의 근거가 중앙 
   planned_before_snapshot: '예정판 검색의 적용 예정일은 중앙 색인 확인일 이후로 입력해 주세요.',
   no_scheduled_version: '미확인 · 지정한 적용 예정일까지 해당 규정의 공표된 시행 예정판이 등록되어 있지 않습니다.',
   no_batch: '중앙 색인이 아직 게시되지 않았습니다.'};
+
+function auditTotals(audit: FilingAudit) {
+  return audit.portal_groups.reduce((sum,row) => ({listed:sum.listed + row.listed, candidates:sum.candidates + row.candidates,
+    indexed:sum.indexed + row.indexed, excluded:sum.excluded + row.excluded}), {listed:0,candidates:0,indexed:0,excluded:0});
+}
+
+function FilingAuditSummary({audits}: {audits: FilingAudit[]}) {
+  const [latest, ...history] = audits;
+  if (!latest) return null;
+  const totals = auditTotals(latest);
+  return <details className="rag-audit">
+    <summary>공식 목록 대비 공시 적재 · {totals.indexed}/{totals.candidates - totals.excluded}접수</summary>
+    <p>{latest.start_on} ~ {latest.through_on} · DART·KIND 목록 {totals.listed}접수 · 업무 범위 밖 {totals.excluded}접수</p>
+    <p>포털별 접수번호를 각각 세며, 원문 위치가 확인된 접수를 집계합니다. 목록 확인 기준 {koreanToday(new Date(latest.observed_at))}{sourceClock(latest.observed_at)}</p>
+    <div className="rag-coverage-table"><table>
+      <thead><tr><th scope="col">회사</th><th scope="col">포털</th><th scope="col">검토 대상</th><th scope="col">원문 근거 등록</th>
+        <th scope="col">미확인</th><th scope="col">범위 밖</th></tr></thead>
+      <tbody>{latest.portal_groups.map(row => <tr key={`${row.authority}:${row.company}`}>
+        <th scope="row">{companies[row.company]}</th><td>{row.authority}</td><td>{row.candidates - row.excluded}</td>
+        <td>{row.indexed}</td><td>{row.candidates - row.excluded - row.indexed}</td><td>{row.excluded}</td>
+      </tr>)}</tbody>
+    </table></div>
+    {history.length > 0 && <details><summary>다른 기간의 적재 범위</summary><ul>{history.map(audit => {
+      const sum = auditTotals(audit);
+      return <li key={`${audit.start_on}:${audit.through_on}`}>{audit.start_on} ~ {audit.through_on} · {sum.indexed}/{sum.candidates - sum.excluded}접수</li>;
+    })}</ul></details>}
+  </details>;
+}
 
 export async function requestCentralRag(csrf: string, body: Record<string, string | boolean>, signal: AbortSignal,
   onAuthRequired: () => void): Promise<Result | undefined> {
@@ -185,9 +217,9 @@ export function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: 
   </article>;
 }
 
-export function koreanToday() {
+export function koreanToday(day = new Date()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en', {timeZone: 'Asia/Seoul', year: 'numeric',
-    month: '2-digit', day: '2-digit'}).formatToParts(new Date()).map(part => [part.type, part.value]));
+    month: '2-digit', day: '2-digit'}).formatToParts(day).map(part => [part.type, part.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
@@ -282,6 +314,7 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
     {inventory?.state === 'ready' && <section className="rag-inventory" aria-label="중앙 색인의 적재 범위">
       <p>중앙 활성 색인 {inventory.version_count.toLocaleString('ko-KR')}판본·접수, {inventory.passage_count.toLocaleString('ko-KR')}항목
         <span>규정 확인 {inventory.rules_checked_on}{sourceClock(inventory.rules_observed_at)} · 배치 기준일 {inventory.checked_on}</span></p>
+      {inventory.filing_audits && <FilingAuditSummary audits={inventory.filing_audits}/>}
       <details><summary>회사별 접수 수와 첫·최근 등록 공개일</summary>
         <p>공시 검토에 쓰는 근거 구간을 등록한 접수입니다. DART와 KIND 양쪽에 등록한 판본은 각 접수에 집계합니다.</p>
         <div className="rag-coverage-table"><table>

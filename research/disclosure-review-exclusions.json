@@ -1,0 +1,43 @@
+{
+  "filingCompany": "hold",
+  "subject": "종근당바이오",
+  "subjectXPath": "/html/body/div/div/div[2]/div/div/table/tbody/tr",
+  "receipts": [
+    {
+      "authority": "DART",
+      "receipt": "20260814803807",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814803807&dcmNo=11540584&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "e9c52533aefeb32878ee9e5b01bfa52f67730437e033ded6b8e2f5f1305725a4"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20260814003807",
+      "url": "https://kind.krx.co.kr/external/2026/08/14/003807/20260814013257/92008.htm",
+      "sha256": "df308303f9f1f9225faf15f163b0c123349e0f3ea818fd0178085710d1999f56"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20260130801149",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260130801149&dcmNo=10989302&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "f41cc554260cfa8346ef22c44030eb58a95841ca40a9b4f928068db4224ab6cc"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20260130001149",
+      "url": "https://kind.krx.co.kr/external/2026/01/30/001149/20260130002899/91443.htm",
+      "sha256": "d24fbe48c2d312255d381a2776bb16ed931db702d8f99cf0040e58423beafc8b"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20260119800979",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260119800979&dcmNo=10971814&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "b1104aa56e4b0a3caa1f07e8adbe6934d68e901b5981b64c6db562f712bd6d83"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20260119000979",
+      "url": "https://kind.krx.co.kr/external/2026/01/19/000979/20260119002186/92008.htm",
+      "sha256": "f773ed9f92c9b6a68a645047db5225468cf73ebc82c7d43b47b0f3920b0f35ec"
+    }
+  ]
+}

@@ -91,9 +91,9 @@ try {
       await asUser(outsider, async()=>assert.equal((await db.query(`select name from storage.objects where name='${candidate}'`)).rows.length,0));
     } finally {await db.exec('rollback');}
   });
-  await test('all seventeen development tables enable RLS', async()=>{
-    const r=await db.query("select count(*)::int n from pg_tables where schemaname='public' and tablename like 'kdp_%' and rowsecurity");
-    assert.equal(r.rows[0].n,17);
+  await test('all development tables enable RLS', async()=>{
+    const r=await db.query("select count(*)::int n from pg_tables where schemaname='public' and tablename like 'kdp_%' and not rowsecurity");
+    assert.equal(r.rows[0].n,0);
   });
   await test('central RAG transfer preserves signed binary32 components', async()=>{
     const vectorBytes=Buffer.alloc(384*4);
@@ -116,9 +116,9 @@ try {
         ('20261022000682','2026-10-22','KIND','17:26','2026-06-30'),('20261022000721','2026-10-22','KIND','17:46','2026-06-30'),
         ('20261022000500','2026-10-22','DART',null,'2026-06-30'),('20260814003547','2026-08-14','DART',null,'2025-06-30'))
         entries(receipt,published,authority,minute,period);
-      insert into public.kdp_rag_passages(workspace_id,batch_id,passage_id,version_id,title,body,content_kind,source_url,location,row_sha256)
-      select workspace_id,batch_id,version_id||':row',version_id,'자기주식','자기주식 보유행','excerpt',source_url,
-         jsonb_build_object('period_end',details->>'period_end'),'${hash}' from public.kdp_rag_versions where batch_id='${hash}'`);
+      insert into public.kdp_rag_passages(workspace_id,batch_id,passage_id,version_id,title,body,content_kind,source_url,source_sha256,location,row_sha256)
+      select workspace_id,batch_id,version_id||':row',version_id,'자기주식','자기주식 보유행','excerpt',source_url,'${hash}',
+         jsonb_build_object('period_end',details->>'period_end','xpath','/html/body/p'),'${hash}' from public.kdp_rag_versions where batch_id='${hash}'`);
     try {
       const receipts = async (period, clock, pinned) => (await db.query(`select receipt from public.kdp_search_disclosure_rag_scoped(
         '${ws}','자기주식','2026-10-22','filing','ckd',p_receipt=>$3,p_period_end=>$1,p_kind_clock=>$2) order by receipt`,
@@ -134,7 +134,26 @@ try {
           '${ws}','자기주식','2026-10-22','filing','ckd')`)).rows[0].n,5);
       });
       await asUser(outsider,async()=>assert.deepEqual(await receipts('2026-06-30','17:26',null),[]));
+      const groups = ['DART','KIND'].flatMap(authority => ['ckd','hold','kb'].map(company => ({
+        authority,company,listed:2,candidates:company === 'ckd' && authority === 'KIND' ? 2 : 0,
+        excluded:company === 'ckd' && authority === 'KIND' ? 1 : 0,indexed:company === 'ckd' && authority === 'KIND' ? 1 : 0,
+      })));
+      const cohort = [{authority:'KIND',company:'ckd',receipt:'20261022000682',published:'2026-10-22',excluded:false},
+        {authority:'KIND',company:'ckd',receipt:'20261022007999',published:'2026-10-22',excluded:true}];
+      const saveAudit = `select kdp_private.kdp_record_rag_filing_audit($1,$2,$3,'2026-01-01','2026-10-22',now()-interval '1 second',
+        $4,$5::jsonb,$6::jsonb) as saved`;
+      const readAudit = () => db.query('select portal_groups from public.kdp_rag_filing_audits');
+      const args = [ws,hash,hash,hash,JSON.stringify(groups),JSON.stringify(cohort)];
+      assert.equal((await db.query(saveAudit,args)).rows[0].saved,true);
+      assert.equal((await db.query(saveAudit,args)).rows[0].saved,false);
+      await asUser(viewer,async()=>assert.deepEqual((await readAudit()).rows,[{portal_groups:groups}]));
+      await asUser(outsider,async()=>assert.equal((await readAudit()).rows.length,0));
+      await db.exec('savepoint wrong_count');
+      const wrong = groups.map(group => group.indexed ? {...group,indexed:2} : group);
+      await assert.rejects(db.query(saveAudit,[...args.slice(0,4),JSON.stringify(wrong),args[5]]),/counts differ/u);
+      await db.exec('rollback to savepoint wrong_count');
     } finally { await db.exec('rollback'); }
+    assert.equal((await db.query("select has_table_privilege('anon','public.kdp_rag_filing_audits','select') as allowed")).rows[0].allowed,false);
     assert.equal((await db.query(`select has_function_privilege('anon',
       'public.kdp_search_disclosure_rag_scoped(uuid,text,date,text,text,text,text,text,text,extensions.vector,integer,date,text)','execute') as allowed`)).rows[0].allowed,false);
   });

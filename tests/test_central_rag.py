@@ -145,8 +145,14 @@ class CentralRagViewerTests(unittest.TestCase):
         coverage = [{'scope': 'ckd', 'version_count': 2, 'passage_count': 9, 'dart_count': 1, 'kind_count': 1,
                      'first_published': '2026-10-22', 'last_published': '2026-10-22'}]
         self.client.json.return_value = coverage
-        with patch('central_rag.reader_rows', side_effect=[[batch], []]):
-            self.assertEqual(status(self.client)['coverage'], coverage)
+        groups = [{'authority': portal, 'company': company, 'listed': 4, 'candidates': 2, 'excluded': 1, 'indexed': 1}
+                  for portal in ('DART', 'KIND') for company in ('ckd', 'hold', 'kb')]
+        audit = {'start_on': '2026-01-01', 'through_on': '2026-12-16', 'observed_at': '2026-12-16T11:30:00+09:00',
+                 'portal_groups': groups}
+        with patch('central_rag.reader_rows', side_effect=[[batch], [], [audit]]):
+            result = status(self.client)
+            self.assertEqual(result['coverage'], coverage)
+            self.assertEqual(result['filing_audits'], [audit])
         self.assertEqual(self.client.json.call_args.kwargs['body'],
                          {'p_workspace': self.client.workspace, 'p_batch': batch['batch_id']})
         self.client.json.return_value = []
