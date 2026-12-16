@@ -79,6 +79,17 @@ DISPOSAL_RESULT_FIELDS = (
     ('실제 처분 내용을 확정하는 조건', r'교환|실제|조건|확정|수량|금액|가액|처분', 'actualTiming'),
     ('실제 교환권 행사 또는 처분 확정 여부', r'실제|확정|교환권\s*행사', 'actualExchange'),
 )
+TRUST_RESULT_FIELDS = (
+    ('신탁계약 해지일', r'해지s*(?:일|날짜)|언제s*해지', 'trustTerminated'),
+    ('해지 뒤 보통주 보유상황 A', r'보유s*상황|해지s*(?:후|뒤).{0,14}보유', 'trustHolding'),
+    ('기존 보유 수량과 해지 후 계좌 입고 수량', r'기존s*보유|입고|합산|보유s*상황.{0,6}[Aa]', 'trustHoldingNote'),
+)
+ANNUAL_RESULT_VALUES = (
+    ('당해·직전 사업연도의 매출액과 증감', r'매출s*액|매출.{0,5}증감', 'sales'),
+    ('당해·직전 사업연도의 영업이익과 증감', r'영업s*이익', 'profit'),
+    ('당해·직전 사업연도의 법인세비용차감전계속사업이익과 증감', r'법인세.{0,8}(?:이익|차감)|계속s*사업s*이익', 'pretax'),
+    ('당해·직전 사업연도의 당기순이익과 증감', r'당기s*순s*이익|순s*이익', 'netIncome'),
+)
 ANNUAL_REPORT_FIELDS = (
     ('사업연도 시작일', r'결산\s*기|사업\s*연도|시작\s*일', 'periodStart'),
     ('사업연도 종료일', r'결산\s*기|사업\s*연도|종료\s*일', 'periodEnd'),
@@ -109,6 +120,17 @@ def annual_fields(query, locations):
     return assets + [field for field in ANNUAL_REPORT_FIELDS if field[2] != 'correctionSeparate' or field[2] in locations]
 
 
+def annual_result_fields(query):
+    values = '|'.join(pattern for _, pattern, _ in ANNUAL_RESULT_VALUES)
+    return [
+        ('재무제표의 종류', rf'개별|별도|연결|재무제표의?\s*종류|{values}', 'statementBasis'),
+        ('표의 단위와 당해·직전 열', rf'단위|열\s*제목|{values}', 'unit'),
+        *ANNUAL_RESULT_VALUES,
+        ('외부감사 후 변동 가능성', r'감사|잠정|확정', 'warning'),
+        ('외부감사 후 최종 수치', r'(?:감사.{0,14}(?:최종|확정)|(?:최종|확정).{0,9}(?:금액|값|수치))', 'auditedResult'),
+    ]
+
+
 def filing_evidence_focus(query, rows):
     if not query:
         return []
@@ -137,7 +159,8 @@ def filing_evidence_focus(query, rows):
               ('suspension_correction', SUSPENSION_FIELDS), ('archived_annual_report', annual_fields(query, annual)),
               ('treasury_disposal_decision', [field for field in DISPOSAL_DECISION_FIELDS
                 if field[2] != 'reporter' or 'reporter' in by_role.get('treasury_disposal_decision', {})]),
-              ('treasury_disposal_result', DISPOSAL_RESULT_FIELDS)]
+              ('treasury_disposal_result', DISPOSAL_RESULT_FIELDS), ('trust_result', TRUST_RESULT_FIELDS),
+              ('annual_result_change', annual_result_fields(query))]
     return [{'label': label, 'passage_id': locations.get(field)}
             for role, candidates in scopes if (locations := by_role.get(role))
             for label, pattern, field in candidates if re.search(pattern, query)]

@@ -1,6 +1,7 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {hash, readPreparedBatch} from './central-rag-batch.mjs';
+import {readPreparedBatch} from './central-rag-batch.mjs';
+import {compareRuleSnapshots, ruleSnapshotDigest} from './central-rag-rule-diff.mjs';
 import {ruleSearchStatus} from './rule-search-status.mjs';
 
 const [activeId, candidateId, ...extra] = process.argv.slice(2);
@@ -14,27 +15,27 @@ const [active,candidate,status] = await Promise.all([
 ]);
 const prepared = Date.parse(candidate.manifest.preparedAt);
 const sourceTimes = [...status.rows.map(row=>row.sourceAt), ...status.references.map(row=>row.checkedAt)];
+const issuePath = join('.local/central-rag',candidateId,'rule-review-required.json');
+async function reviewRequired(state, data) {
+  await writeFile(issuePath,JSON.stringify({state,checkedOn:status.today,active:activeId,candidate:candidateId,...data},null,2)+'\n');
+  throw new Error(`Official rule review required. See ${issuePath}`);
+}
 if (candidate.manifest.checked !== status.today || !Number.isFinite(prepared) ||
     !status.rows.length || !status.references.some(row=>row.id === 'moj-electronic') ||
     status.rows.some(row=>row.state !== 'indexed' || row.sourceThrough !== status.today || row.indexThrough !== status.today) ||
     status.references.some(row=>row.state !== 'original_verified' || row.checkedThrough !== status.today || row.followupUnverified) ||
-    sourceTimes.some(at=>!Number.isFinite(Date.parse(at)) || Date.parse(at) > prepared))
-  throw new Error('Refresh all rule sources successfully, then prepare the comparison batch again');
-
-function rules({versions,passages}) {
-  const editions = versions.filter(row=>row.kind === 'regulation');
-  const ids = new Set(editions.map(row=>row.version_id));
-  const segments = passages.filter(row=>ids.has(row.version_id));
-  // Source bytes, location and text must match. A renewed check date or re-encoding the same text does not alter the official source.
-  const payload = [editions.map(({checked_through,row_sha256,...row})=>row),
-    segments.map(({embedding,row_sha256,...row})=>row)];
-  return {versions:editions.length, passages:segments.length, digest:hash(JSON.stringify(payload))};
+    sourceTimes.some(at=>!Number.isFinite(Date.parse(at)) || Date.parse(at) > prepared)) {
+  const sources = status.rows.map(({id,title,state,sourceThrough,indexThrough,pendingCount,sourceAt})=>
+    ({id,title,state,sourceThrough,indexThrough,pendingCount,sourceAt}));
+  const references = status.references.map(({id,title,state,checkedThrough,checkedAt,followupUnverified})=>
+    ({id,title,state,checkedThrough,checkedAt,followupUnverified}));
+  await reviewRequired('refresh_or_rebuild_needed',{candidatePreparedAt:candidate.manifest.preparedAt,sources,references});
 }
 
-const sameRules = rules(active);
-const newlyChecked = rules(candidate);
+const sameRules = ruleSnapshotDigest(active);
+const newlyChecked = ruleSnapshotDigest(candidate);
 if (!sameRules.versions || !sameRules.passages || sameRules.digest !== newlyChecked.digest)
-  throw new Error('Rule source identity, edition, location or text changed. Review and publish the changed batch.');
+  await reviewRequired('verified_source_changes',{before:sameRules,after:newlyChecked,changes:compareRuleSnapshots(active,candidate)});
 
 const quoted = value => `'${value.replaceAll("'","''")}'`;
 const args = [approved.workspace_id,activeId,active.manifest.manifest,status.today,sameRules.digest].map(quoted);

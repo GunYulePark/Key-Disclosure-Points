@@ -65,7 +65,7 @@ export function reviewOwnershipTransfer({text, companies, outside, asOf, receipt
   const fullBuyer = companies.includes("hold") &&
     /종근당\s*홀딩스\s*(?:[)）]\s*)?(?:에게|에(?!서)|로|(?:가|는)\s*[^.!?]{0,25}(?:매수|취득|양수))/u.test(text);
   const shortBuyer = namedSeller &&
-    /(?:^|\s)홀딩스(?:에게|에(?!서)|로)\s+(?:(?:종근당|보유|지분|보통주|주식|일부|전부)(?:을|를|의)?\s+){0,5}(?:매도|양도)/u.test(text);
+    /(?:^|\s)홀딩스(?:에게|에(?!서)|로)\s+(?:(?:종근당|보유|지분|보통주|주식|일부|전부)(?:을|를|의)?\s+){0,5}(?:장외\s*)?(?:매도|양도)/u.test(text);
   const holdingsBuyer = caseScope && (fullBuyer || shortBuyer);
   const namedCase = namedSeller && holdingsBuyer && !receipts.length;
   const buyer = namedCase ? "종근당홀딩스" : "매수회사";

@@ -210,6 +210,16 @@ class CentralRagViewerTests(unittest.TestCase):
         fields = filing_evidence_focus('얼마로 처분한 걸로 쓰였고 실제 교환 확정됐나요?', report)
         self.assertEqual([field['passage_id'] for field in fields], ['amount', 'deemed', 'condition', None])
 
+        trust = [row('trust_result', 'trustHolding', 'balance'), row('trust_result', 'trustHoldingNote', 'note'),
+                 row('trust_result', 'trustResult', 'total')]
+        fields = filing_evidence_focus('신탁 해지 후 보통주 보유상황 A와 기존 보유·계좌 입고 수량', trust)
+        self.assertEqual([field['passage_id'] for field in fields], ['balance', 'note'])
+
+        annual = [row('annual_result_change', 'profit', 'profit'), row('annual_result_change', 'statementBasis', 'basis'),
+                  row('annual_result_change', 'unit', 'unit'), row('annual_result_change', 'warning', 'caveat')]
+        fields = filing_evidence_focus('영업이익이 얼마고 외부감사 후 확정 수치까지 알 수 있나요?', annual)
+        self.assertEqual([field['passage_id'] for field in fields], ['basis', 'unit', 'profit', 'caveat', None])
+
     def test_full_question_used_for_filing_focus_stays_inside_the_local_server(self):
         row = {**self.row, 'passage_id': 'filing:20261012000414:after', 'source_sha256': 'a' * 64,
                'location': {'role': 'director_change', 'field': 'totalAfter', 'xpath': '/html/body/p'}}

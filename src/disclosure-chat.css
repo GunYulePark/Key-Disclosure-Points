@@ -111,6 +111,8 @@
 .ownership-case-missing p { margin-top: 0; }
 .ownership-case-answer h3 { font-size: 16px; }
 .ownership-case-answer section > div + div { margin-top: 10px; }
+.ownership-review-download { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ownership-review-download label { display: inline-flex; align-items: center; gap: 5px; font-size: .9rem; }
 .ownership-scenario-guide summary, .ownership-scenario-forms summary { cursor: pointer; color: #186166; font-weight: 700; }
 .ownership-scenario-guide code { overflow-wrap: anywhere; font-size: .92em; }
 .ownership-scenario-parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin-block: 12px; }

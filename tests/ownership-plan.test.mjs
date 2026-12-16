@@ -84,3 +84,31 @@ test('checks actual-time exclusions and rejects conflicting or reversed hypothet
   assert.equal(ownershipScenario('가정값:\n100,000주\n주당 50,000원\n계약일 2027-01-12\n결제일 2027-01-22로 두고 검증해줘.').plan.start,'2027-01-22');
   assert.equal(ownershipScenario('수량 10만주, 단가 5만원, 계약일 2027-01-12, 결제일 2027-01-22'),undefined);
 });
+
+test('uses the earlier completed leg for five-day filings and holds the start of a split transaction',()=>{
+  const base = '가정: 수량 10만주, 단가 5만원, 계약일 2027-01-18';
+  const paymentFirst = ownershipScenario(base + ', 지급일 2027-01-20, 인도일 2027-01-29');
+  const deliveryFirst = ownershipScenario(base + ', 지급일 2027-01-29, 인도일 2027-01-20');
+  for (const scenario of [paymentFirst, deliveryFirst]) {
+    assert.equal(scenario.variationDay,'2027-01-20');
+    assert.equal(scenario.simultaneousDay,undefined);
+    assert.equal(scenario.plan.referenceDate,undefined);
+    assert.equal(scenario.disposition.ownershipDate,'2027-01-27');
+    assert.deepEqual(scenario.disposition.largeHolding,{buyer:'2027-01-25',seller:'2027-01-27'});
+  }
+  const supplied = ownershipScenario(base + ', 지급일 2027-01-20, 인도일 2027-01-29, 거래개시일 2027-01-20');
+  assert.equal(supplied.plan.referenceDate,'2026-12-21');
+  assert.equal(supplied.disposition.ownershipDate,'2027-01-27');
+  const openingConflict = ownershipScenario(base + ', 결제일 2027-01-29, 거래개시일 2027-01-20');
+  assert.match(openingConflict.issues[0],/거래개시일/u);
+  assert.equal(openingConflict.plan.referenceDate,undefined);
+  assert.equal(openingConflict.disposition.ownershipDate,'2027-02-05');
+  const partial = ownershipScenario(base + ', 지급일 2027-01-20');
+  assert.equal(partial.disposition.ownershipDate,undefined);
+  assert.equal(partial.disposition.largeHolding.buyer,'2027-01-25');
+  const conflict = ownershipScenario(base + ', 결제일 2027-01-29, 지급일 2027-01-20, 인도일 2027-01-29');
+  assert.equal(conflict.issues.length,1);
+  assert.equal(conflict.variationDay,undefined);
+  assert.equal(conflict.plan.referenceDate,undefined);
+  assert.equal(conflict.disposition.largeHolding.buyer,undefined);
+});

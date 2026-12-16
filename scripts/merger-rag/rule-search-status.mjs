@@ -50,7 +50,8 @@ const ruleIndexes = [
   {inspect:inspectKrxRuleIndex,source:readKrxRuleSourceStatus,families:krx.editions.map(edition=>({
     id:"krx-"+edition.id,title:edition.title,unit:"조항",topic:row=>row.article,
     belongs:row=>(row.documentId ?? row.id)===edition.id,noticeUrl:"https://rule.krx.co.kr/out/index.do",
-    example:row=>row.article===(edition.id==="rule" ? "48" : "18의4") && row.paragraph===2,
+    example:row=>edition.id==="listing" ? row.article==="83" && row.paragraph===1 :
+      row.article===(edition.id==="rule" ? "48" : "18의4") && row.paragraph===2,
     url:row=>"api/krx-rule-text/"+row.documentId+"/"+encodeURIComponent(row.article)+"#line-"+row.line,
   }))},
 ];

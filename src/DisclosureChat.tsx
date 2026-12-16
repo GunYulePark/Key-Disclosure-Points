@@ -19,6 +19,7 @@ import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
 import {ownershipCentralOriginal, ownershipReviewThrough, type OwnershipCaseReview} from "./ownership-review";
 import OwnershipScenarioAnswer from "./OwnershipScenarioAnswer";
+import {ownershipReviewReport} from "./ownership-review-report";
 import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
@@ -349,9 +350,25 @@ function DecisionDetails({details, verifiedDartRows, inlineOriginals, ownershipC
 
 function OwnershipCaseAnswer({review, onAuthRequired}: {review: OwnershipCaseReview; onAuthRequired?: () => void}) {
   const ownershipCentral = onAuthRequired ? {asOf: review.asOf, onAuthRequired} : undefined;
+  const [includeScenario, setIncludeScenario] = useState(false);
+  function download() {
+    const include = includeScenario && Boolean(review.scenario);
+    const file = new Blob([ownershipReviewReport(review, include)], {type:"text/markdown;charset=utf-8"});
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `종근당_지분양수도_검토_${review.asOf}${include ? "_가정포함" : ""}.md`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   return <div className="ownership-case-answer">
     <DecisionDetails details={review.scope}/>
     <div className="ownership-case-missing"><DecisionDetails details={[review.missing]}/></div>
+    <div className="ownership-review-download">
+      <button type="button" className="secondary" onClick={download}>공시 검토표 내려받기</button>
+      {review.scenario && <label><input type="checkbox" checked={includeScenario} onChange={event => setIncludeScenario(event.target.checked)}/>
+        검토표에 가정값 포함</label>}
+    </div>
     <OwnershipScenarioAnswer scenario={review.scenario}/>
     <section aria-label="제출 주체·기한·적용 규정">
       <h3>제출 주체·기한·적용 규정</h3>
@@ -649,7 +666,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
         {decision?.governanceComparison && <GovernanceEditions details={decision.details} {...decision.governanceComparison}/>}
-        {decision?.ownershipCase && <OwnershipCaseAnswer review={decision.ownershipCase} onAuthRequired={central?.onAuthRequired}/>}
+        {decision?.ownershipCase && <OwnershipCaseAnswer key={question} review={decision.ownershipCase} onAuthRequired={central?.onAuthRequired}/>}
         {decision && !decision.ownershipCase && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && (scope.ownershipTransfer || !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length)) &&
           <DecisionDetails details={decision.details}
             inlineOriginals={scope.ownershipTransfer}

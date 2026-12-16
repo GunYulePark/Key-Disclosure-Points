@@ -19,6 +19,9 @@ const fields = [
   ['unitWon', '단가', /^(?:(?:주당\s*)?단가|주당(?:\s*(?:거래)?가격)?)\s*[:=]?\s*(.+)$/u, '원'],
   ['contract', '계약일', /^계약(?:\s*체결)?\s*일\s*[:=]?\s*(.+)$/u, 'date'],
   ['settlement', '결제일', /^결제\s*일\s*[:=]?\s*(.+)$/u, 'date'],
+  ['payment', '대금 지급일', /^(?:대금\s*)?(?:지급|수령)\s*일\s*[:=]?\s*(.+)$/u, 'date'],
+  ['delivery', '주식 인도일', /^(?:주식\s*)?(?:인도|인수)\s*일\s*[:=]?\s*(.+)$/u, 'date'],
+  ['opening', '거래개시일', /^거래\s*개시\s*일\s*[:=]?\s*(.+)$/u, 'date'],
   ['issued', '특정증권등 총수량', /^(?:특정\s*증권\s*등\s*총\s*수량|분모)\s*[:=]?\s*(.+)$/u, '주'],
   ['sellerShares', '매도인 6개월 수량', /^매도인\s*(?:직전\s*|과거\s*)?6\s*개월\s*수량\s*[:=]?\s*(.+)$/u, '주'],
   ['sellerWon', '매도인 6개월 금액', /^매도인\s*(?:직전\s*|과거\s*)?6\s*개월\s*금액\s*[:=]?\s*(.+)$/u, '원'],
@@ -64,7 +67,9 @@ export function ownershipScenario(question: string) {
     : /(?:^|\s)((?:거래\s*)?수량\s*[:=]?\s*\d[^\r\n]*?)\s*(?:으로|로)?\s*가정(?:하면|하고|해|하여|한다|할)/u.exec(question);
   if (!blocks.length && !inline) return;
   const issues: string[] = [];
-  const values: Partial<Record<(typeof fields)[number][0], string>> = {};
+  type Field = (typeof fields)[number][0];
+  const values: Partial<Record<Field, string>> = {};
+  const invalid = new Set<Field>();
   if (blocks.length > 1) issues.push('가정값은 한 건씩 입력해 주세요.');
   else {
     const marker = blocks[0];
@@ -75,15 +80,30 @@ export function ownershipScenario(question: string) {
     for (const [key, label, pattern, unit] of fields) {
       const supplied = entries.flatMap(entry => pattern.exec(entry)?.[1] ?? []);
       const unique = [...new Set(supplied.map(value => assumptionValue(value, unit, key.startsWith('seller') || key.startsWith('buyer'))))];
-      if (supplied.length && (unique.length !== 1 || unique[0] === undefined)) issues.push(`${label}의 형식 또는 중복 값을 확인해 주세요.`);
+      if (supplied.length && (unique.length !== 1 || unique[0] === undefined)) {
+        invalid.add(key);
+        issues.push(`${label}의 형식 또는 중복 값을 확인해 주세요.`);
+      }
       else if (unique[0] !== undefined) values[key] = unique[0];
     }
     if (!Object.keys(values).length && !issues.length) issues.push('가정값 예시처럼 수량·단가·계약일·결제일을 입력해 주세요.');
   }
-  const {contract, settlement} = values;
-  const reversed = Boolean(contract && settlement && settlement < contract);
-  if (reversed) issues.push('결제일이 계약일보다 앞섭니다. 날짜를 다시 입력해 주세요.');
-  const plan = assessPlanSize({start: reversed ? '' : settlement ?? '', shares: values.shares ?? '',
+  const {contract, settlement, payment, delivery, opening} = values;
+  const contradictory = Boolean(settlement && ((payment && payment !== settlement) || (delivery && delivery !== settlement)));
+  if (contradictory) issues.push('동시 결제일과 별도로 입력한 지급·인도일이 다릅니다. 두 날짜를 따로 검산하려면 결제일 항목을 빼 주세요.');
+  const reversed = Boolean(contract && [settlement, payment, delivery].some(date => date && date < contract));
+  if (reversed) issues.push('지급·인도 일정이 계약일보다 앞섭니다. 날짜를 다시 입력해 주세요.');
+  const uncertainTransfer = contradictory || reversed || (['settlement', 'payment', 'delivery'] as const).some(key => invalid.has(key));
+  const paymentDay = uncertainTransfer ? undefined : payment ?? settlement;
+  const deliveryDay = uncertainTransfer ? undefined : delivery ?? settlement;
+  const variationDay = paymentDay && deliveryDay ? (paymentDay < deliveryDay ? paymentDay : deliveryDay) : undefined;
+  const simultaneousDay = paymentDay === deliveryDay ? paymentDay : undefined;
+  if ((payment || delivery) && !uncertainTransfer && !variationDay) issues.push('변동일을 계산하려면 대금 지급일과 주식 인도일이 모두 필요합니다.');
+  const conflictingOpening = Boolean(opening && ((contract && opening < contract) ||
+    (simultaneousDay && opening !== simultaneousDay)));
+  if (conflictingOpening) issues.push('거래개시일이 계약·동시 결제 일정과 맞지 않습니다. 사전보고 기한을 계산하려면 날짜를 다시 확인해 주세요.');
+  const planStart = uncertainTransfer || invalid.has('opening') || conflictingOpening ? undefined : opening ?? simultaneousDay;
+  const plan = assessPlanSize({start: planStart ?? '', shares: values.shares ?? '',
     unitWon: values.unitWon ?? '', totalSecurities: values.issued ?? ''}, {
     seller: {shares: values.sellerShares ?? '', won: values.sellerWon ?? ''},
     buyer: {shares: values.buyerShares ?? '', won: values.buyerWon ?? ''},
@@ -94,15 +114,16 @@ export function ownershipScenario(question: string) {
   const reference = referenceDay ? planCivilDate(referenceDay) : undefined;
   const advanceExcluded = referenceDay && referenceDay >= calendarStart && referenceDay <= calendarEnd && reference
     ? excluded(referenceDay, reference.getUTCDay()) : undefined;
-  const afterSettlement = reversed ? undefined : filingDate(settlement);
+  const afterVariation = filingDate(variationDay);
+  const contractDay = contradictory || reversed ? undefined : contract;
   return {
-    issues, contract, settlement, reversed, plan, advanceExcluded, plannedSizeReached,
+    issues, contractDay, paymentDay, deliveryDay, variationDay, simultaneousDay, plan, advanceExcluded, plannedSizeReached,
     advance: {seller: statusFor(plan.seller.size), buyer: statusFor(plan.buyer.size)},
     disposition: {
       ownershipNeeded: (plan.shares !== undefined && plan.shares >= 1_000n) ||
         (plan.amount !== undefined && plan.amount >= 10_000_000n),
-      ownershipDate: afterSettlement,
-      largeHolding: {seller: afterSettlement, buyer: reversed ? undefined : filingDate(contract)},
+      ownershipDate: afterVariation,
+      largeHolding: {seller: afterVariation, buyer: filingDate(contractDay)},
     },
   };
 }
