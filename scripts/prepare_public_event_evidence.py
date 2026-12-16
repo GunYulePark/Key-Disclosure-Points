@@ -19,6 +19,7 @@ from collector import COMPANIES, ROOT, CollectionError, decode, fetch, write_jso
 from dart_sections import cover_period_end, nodes, viewer_url
 from disclosure_revision_review import parse_html, related_filing_statement, row_cells, words
 from dividend_candidates import content_sources
+from public_filing_candidates import matches_receipt_publication
 from public_kind_mirrors import verified_kind_body, verifies_kind_location
 from treasury_attachment_review import FilingMenus, option_values, read_listing
 from treasury_holdings import compact
@@ -29,7 +30,8 @@ CENTRAL_PRIORITY_MANIFEST = ROOT / "research" / "central-priority-filing-sources
 DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
           "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing",
-          "treasury_trust", "bonus_issue", "separate_investment_note", "cp_operations", "agm_convocation"}
+          "treasury_trust", "bonus_issue", "separate_investment_note", "cp_operations", "agm_convocation",
+          "subsidiary_dividend", "archived_annual_report"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 
 
@@ -41,6 +43,10 @@ def locate_row(root, field):
     if len(originals) != 1:
         raise ValueError("event_row_path_not_unique")
     node = originals[0]
+    if header := field.get("tableHeader"):
+        headers = node.xpath("ancestor::table[1]/thead/tr")
+        if len(headers) != 1 or list(row_cells(headers[0])) != header:
+            raise ValueError("event_table_header_changed")
     cells = row_cells(node) if node.tag == "tr" else [words(node)]
     full = " | ".join(cells).strip()
     if not full:
@@ -663,6 +669,10 @@ def verify_dart_pair(pair, filing, kind_root, read_original):
     if (not title.startswith(company + "/") or not pair["titleIncludes"] or
             not all(canonical(term) in canonical(title) for term in pair["titleIncludes"])):
         raise ValueError("event_dart_pair_title_invalid")
+    if (published := filing.get("publishedOn")) and (
+            not matches_receipt_publication("DART", filing["issuer"], receipt, published) or
+            not title.endswith("/" + published.replace("-", "."))):
+        raise ValueError("event_dart_pair_publication_unverified")
     lineage = {viewer_url(item) for item in nodes(decode(main)) if item["rcpNo"] == receipt}
     lineage.update(content_sources(decode(main), receipt, ""))
     references = {}
@@ -704,7 +714,8 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore, read_
     allowed = filing["topic"] in {"land_progress", "contract_signing"} or (
         filing["topic"] == "bonus_issue" and issuer == subject == "ckd" and filing.get("role") in {"bonus_ex", "bonus_listing", "bonus_record"}) or (
         filing["topic"] == "debt_offering" and filing.get("role") in {"offer", "offer_revision", "spread_terms"}) or (
-        filing["topic"] in {"marketing_approval", "cp_operations", "agm_convocation"} and kind.get("dartPair"))
+        filing["topic"] in {"marketing_approval", "cp_operations", "agm_convocation", "regulatory_milestone",
+                            "subsidiary_dividend", "archived_annual_report"} and kind.get("dartPair"))
     if not allowed or not fields or filing.get("documents"):
         raise ValueError("event_kind_scope_invalid")
     proof = {**kind, "kindReceipt": receipt, "company": issuer, "publishedOn": published,
@@ -818,7 +829,11 @@ def build_snapshot(spec, cache, refresh=False, restore=False):
         if not re.fullmatch(r"[0-9]{14}", receipt) or receipt in seen_receipts or filing["topic"] not in TOPICS:
             raise ValueError("event_manifest_filing_invalid")
         seen_receipts.add(receipt)
-        published = date(int(receipt[:4]), int(receipt[4:6]), int(receipt[6:8])).isoformat()
+        receipt_day = date(int(receipt[:4]), int(receipt[4:6]), int(receipt[6:8])).isoformat()
+        published = date.fromisoformat(filing.get("publishedOn", receipt_day)).isoformat()
+        if published != receipt_day and not (filing.get("kind", {}).get("dartPair") and
+                matches_receipt_publication("KIND", filing["issuer"], receipt, published, filing["kind"]["kindPublishedAt"])):
+            raise ValueError("event_filing_publication_unverified")
         issuer, subject = filing["issuer"], filing["subject"]
         company = COMPANIES[issuer][0]
         if published > checked or filing.get("periodEnd") and date.fromisoformat(filing["periodEnd"]).isoformat() > published:

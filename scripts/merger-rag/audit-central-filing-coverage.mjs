@@ -1,7 +1,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {relative,resolve,sep,isAbsolute} from 'node:path';
 import {readPreparedBatch,shaPattern} from './central-rag-batch.mjs';
-import {disclosureCompanyNames} from '../../src/disclosure-query-base.mjs';
+import {disclosureCompanyNames, matchesReceiptPublication} from '../../src/disclosure-query-base.mjs';
 
 const [batch,dartFile,kindFile,output,...extra] = process.argv.slice(2);
 if (!shaPattern.test(batch ?? '') || !dartFile || !kindFile || !output || extra.length)
@@ -41,7 +41,7 @@ for (const [portal,snapshot] of [['dart',dart],['kind',kind]]) {
   for (const row of snapshot.candidates) {
     if (!companies.includes(row.company) || !date.test(row.publishedOn) ||
         row.publishedOn < snapshot.start || row.publishedOn > snapshot.through || !/^\d{14}$/u.test(row[idField] ?? '') ||
-        row[idField].slice(0,8) !== row.publishedOn.replaceAll('-','') || receipts.has(row[idField]))
+        !matchesReceiptPublication(channel,row.company,row[idField],row.publishedOn,row.publishedAt) || receipts.has(row[idField]))
       throw new Error(`Invalid or duplicate ${channel} receipt`);
     receipts.add(row[idField]);
   }

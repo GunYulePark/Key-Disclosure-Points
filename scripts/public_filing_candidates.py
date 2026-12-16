@@ -4,14 +4,26 @@ from __future__ import annotations
 import json
 import re
 
-from collector import write_json
+from collector import ROOT, write_json
 from disclosure_revision_review import snapshot_lock
+
+
+PUBLICATION_DATES = json.loads((ROOT / 'research' / 'disclosure-publication-dates.json').read_text(encoding='utf-8'))
+
+
+def matches_receipt_publication(authority, company, receipt, published_on, published_at=None):
+    known = PUBLICATION_DATES.get(receipt)
+    if known:
+        return (known['authority'] == authority and known['company'] == company and known['publishedOn'] == published_on
+                and known.get('publishedAt') == published_at)
+    return receipt[:8] == published_on.replace('-', '')
 
 
 def category(title):
     if re.match(r"^\[(?:기재|첨부)?정정\]", title):
         return "correction"
     plain = re.sub(r"\s+", "", title)
+    plain = plain.removeprefix("[연결포함]")
     if plain in {"무상증자결정", "주요사항보고서(무상증자결정)", "권배락기준가격안내", "추가상장(무상증자)"}:
         return "event"
     if "배당" in plain:

@@ -13,7 +13,7 @@ from urllib.request import Request, build_opener
 from check_rag_parsing import local_path
 from collector import COMPANIES, KST, ROOT, CollectionError, Redirect, validate_url
 from disclosure_revision_review import parse_html, words
-from public_filing_candidates import category, save_candidates
+from public_filing_candidates import category, matches_receipt_publication, save_candidates
 
 HOST = {"kind.krx.co.kr"}
 SEARCH = "https://kind.krx.co.kr/disclosure/details.do"
@@ -78,7 +78,8 @@ def result_page(raw, company, first, last):
         receipt = FILING_LINK.search(link[0].get("onclick"))[1]
         published = words(cells[1])
         received = datetime.strptime(published, "%Y-%m-%d %H:%M")
-        if not first <= received.date() <= last or received.strftime("%Y%m%d") != receipt[:8]:
+        if not first <= received.date() <= last or not matches_receipt_publication(
+                "KIND",company,receipt,received.date().isoformat(),received.strftime("%H:%M")):
             raise CollectionError("kind_filing_publication_mismatch")
         title = words(link[0])
         if not title:

@@ -1,7 +1,18 @@
 import {dividendFiscalGroups} from './dividend-fiscal-years.mjs';
+import publicationDates from '../research/disclosure-publication-dates.json' with {type:'json'};
 
 export const disclosureCompanyNames = Object.freeze({ckd:'종근당', hold:'종근당홀딩스', kb:'경보제약'});
 export const disclosureStockCodes = Object.freeze({ckd:'185750', hold:'001630', kb:'214390'});
+export function matchesReceiptPublication(authority, company, receipt, publishedOn, publishedAt) {
+  const listed = publicationDates[receipt];
+  return listed ? listed.authority === authority && listed.company === company && listed.publishedOn === publishedOn &&
+    listed.publishedAt === publishedAt : receipt.slice(0,8) === publishedOn.replaceAll('-','');
+}
+
+export function knownPublicationDay(company, receipt) {
+  const listed = publicationDates[receipt];
+  return listed?.company === company ? listed.publishedOn : undefined;
+}
 export const asksForDividendApproval = text => /승인|가결|부결|확정|최종|주총일/u.test(text);
 const issuerAliases = [
   ['hold', /종근당\s*홀딩스|\bckd[\s\-–‑]*홀딩스|\b(?:ckd[\s\-–‑]*holdings|chong\s+kun\s+dang\s+holdings)\b(?:\s+corp\.?)?|\b(?:ckdhd|001630)\b/giu],

@@ -5,6 +5,7 @@ import {publicEventCandidateSource, publicEventKindCandidateSource} from "./publ
 import {publicCaseReviewHref} from "./public-case-record";
 import {publicCaseRoutes} from "./public-case-catalog";
 import {publicEventCheckedThrough} from "./public-event-review";
+import {matchesReceiptPublication} from "./disclosure-query-base.mjs";
 import {matchingKindRevisionRow, revisionCompanyNames, revisionReviewHref, type FilingRevision, type RevisionReviewLocation} from "./revision-review";
 
 type Company = FilingRevision["company"];
@@ -41,7 +42,7 @@ function parseCandidateRows(rows: unknown[], source: Source, range: CollectionRa
     const publishedAt = typeof row.publishedAt === "string" ? row.publishedAt : undefined;
     if (!company(row.company) || !companies.includes(row.company) || !date(row.publishedOn) || row.publishedOn < range.start ||
         row.publishedOn > range.through || typeof receipt !== "string" || !/^[0-9]{14}$/.test(receipt) ||
-        receipt.slice(0, 8) !== row.publishedOn.replaceAll("-", "") ||
+        !matchesReceiptPublication(source,row.company,receipt,row.publishedOn,publishedAt) ||
         (source === "KIND" ? !publishedAt || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(publishedAt) : row.publishedAt !== undefined) ||
         typeof row.title !== "string" || !row.title.trim() || row.title.length > 300 ||
         row.category !== undefined && typeof row.category !== "string") throw new Error("invalid_filing_candidate_scope");

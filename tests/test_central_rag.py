@@ -154,6 +154,19 @@ class CentralRagViewerTests(unittest.TestCase):
         fields = filing_evidence_focus('선임 후 등기이사 수와 사외이사 비율', director)
         self.assertEqual([field['passage_id'] for field in fields], ['after','ratio'])
 
+        milestone = [row('regulatory_milestone', 'milestone', 'stage'),
+                     row('regulatory_milestone', 'confirmDate', 'confirmed'),
+                     row('regulatory_milestone', 'confirmationWording', 'scope')]
+        fields = filing_evidence_focus('승인 신청 사실확인일과 승인일을 확인해줘', milestone)
+        self.assertEqual([field['passage_id'] for field in fields], ['stage', 'confirmed', 'scope', None])
+
+        dividend = [row('subsidiary_dividend', 'reporter', 'subject'),
+                    row('subsidiary_dividend', 'dividendPerShare', 'per_share'),
+                    row('subsidiary_dividend', 'dividendTotal', 'amount'),
+                    row('subsidiary_dividend', 'dividendRecordDate', 'record')]
+        fields = filing_evidence_focus('어느 회사 주당 배당금과 총액, 기준일이고 배당이 확정됐나', dividend)
+        self.assertEqual([field['passage_id'] for field in fields], ['subject', 'per_share', 'amount', 'record', None])
+
     def test_full_question_used_for_filing_focus_stays_inside_the_local_server(self):
         row = {**self.row, 'passage_id': 'filing:20261012000414:after', 'source_sha256': 'a' * 64,
                'location': {'role': 'director_change', 'field': 'totalAfter', 'xpath': '/html/body/p'}}

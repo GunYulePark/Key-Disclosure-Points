@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 
 from check_rag_parsing import local_path
 from collector import COMPANIES, KST, ROOT, CollectionError, collect_filings
-from public_filing_candidates import category, save_candidates
+from public_filing_candidates import category, matches_receipt_publication, save_candidates
 
 SNAPSHOT_KIND = "dart-review-candidates"
 
@@ -18,7 +18,7 @@ def scan(first, last, companies, collect=collect_filings):
     for company in companies:
         try:
             rows, coverage = collect(company, start, through)
-            if any(row["receipt_no"][:8] != row["received_date"].replace("-", "") for row in rows):
+            if any(not matches_receipt_publication("DART",company,row["receipt_no"],row["received_date"]) for row in rows):
                 raise CollectionError("filing_receipt_day_mismatch")
         except CollectionError as error:
             failures.append({"company": company, "error": str(error)})

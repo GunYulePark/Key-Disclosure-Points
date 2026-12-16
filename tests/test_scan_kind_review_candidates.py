@@ -8,11 +8,16 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collector import CollectionError
+from public_filing_candidates import category
 from scan_dart_review_candidates import scan as scan_dart
 from scan_kind_review_candidates import HOST, KindRedirect, result_page, save_candidates
 
 
 class KindCandidateTests(unittest.TestCase):
+    def test_periodic_consolidated_notice_keeps_periodic_or_correction_category(self):
+        self.assertEqual(category('[연결포함]사업보고서(일반법인)(2024.12)'), 'periodic')
+        self.assertEqual(category('[정정][연결포함]사업보고서(일반법인)(2024.12)'), 'correction')
+
     def test_recognizes_the_exchange_notice_without_following_that_redirect(self):
         redirect = KindRedirect(HOST)
         arguments = (None, None, 302, "", {})
@@ -39,6 +44,31 @@ class KindCandidateTests(unittest.TestCase):
             result_page(raw.replace("'18575'", "'00163'").encode(), "ckd", day, day)
         with self.assertRaisesRegex(CollectionError, "publication_mismatch"):
             result_page(raw.replace("20261211000885", "20261212000885").encode(), "ckd", day, day)
+
+    @unittest.skipUnless(find_spec("lxml"), "requires lxml for exact list-row parsing")
+    def test_archived_annual_report_uses_the_verified_publication_day_and_minute(self):
+        raw = """<section class="scrarea type-00"><table><tbody><tr>
+        <td>1</td><td>2023-03-14 07:30</td>
+        <td><a onclick="companysummary_open('21439')">경보제약</a></td>
+        <td><a onclick="openDisclsViewer('20230313001432','')">사업보고서(일반법인)(2022.12)</a></td>
+        </tr></tbody></table></section>
+        <section class="paging-group"><div class="info type-00">전체 <em>1</em>건</div></section>"""
+        day = date(2023, 3, 14)
+        _, rows = result_page(raw.encode(), "kb", day, day)
+        self.assertEqual((rows[0]["publishedOn"], rows[0]["publishedAt"]), ("2023-03-14", "07:30"))
+        for alteration in (raw.replace("07:30", "07:29"), raw.replace("20230313001432", "20230313001433")):
+            with self.assertRaisesRegex(CollectionError, "publication_mismatch"):
+                result_page(alteration.encode(), "kb", day, day)
+
+        def collect(company, start, through):
+            return [{"receipt_no": "20230313000946", "received_date": "2023-03-14", "title": "사업보고서 (2022.12)"}], {
+                "total": 1, "response_hashes": ["d" * 64]}
+
+        dart = scan_dart(day, day, ("kb",), collect)
+        self.assertFalse(dart["failures"])
+        self.assertEqual(dart["candidates"][0]["publishedOn"], "2023-03-14")
+        different_issuer = scan_dart(day, day, ("hold",), collect)
+        self.assertEqual(different_issuer["failures"][0]["error"], "filing_receipt_day_mismatch")
 
     def test_failed_candidate_collection_preserves_complete_results_and_other_data(self):
         complete = {"kind": "kind-review-candidates", "start": "2026-12-09", "through": "2026-12-12",

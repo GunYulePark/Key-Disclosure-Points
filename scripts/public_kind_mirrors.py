@@ -7,17 +7,20 @@ from urllib.parse import urlsplit
 from check_public_citation_targets import canonical, locator_state
 from collector import decode, fetch, validate_url
 from disclosure_revision_review import parse_html, words
+from public_filing_candidates import matches_receipt_publication
 from scan_kind_review_candidates import HOST, VIEWER, kind_page, result_page
 
 
 def verified_kind_body(mirror, cache, listing, refresh, *, verify_listing=False):
     receipt = mirror["kindReceipt"]
     published = date.fromisoformat(mirror["publishedOn"])
-    if not re.fullmatch(r"\d{14}", receipt) or receipt[:8] != published.strftime("%Y%m%d"):
+    if not re.fullmatch(r"\d{14}", receipt) or not matches_receipt_publication(
+            "KIND",mirror["company"],receipt,published.isoformat(),mirror["kindPublishedAt"]):
         raise ValueError("kind_mirror_receipt_invalid")
     target = urlsplit(mirror["kindUrl"])
     validate_url(mirror["kindUrl"], HOST)
-    expected_path = f"/external/{published:%Y/%m/%d}/{receipt[-6:]}/"
+    receipt_day = date(int(receipt[:4]), int(receipt[4:6]), int(receipt[6:8]))
+    expected_path = f"/external/{receipt_day:%Y/%m/%d}/{receipt[-6:]}/"
     document = re.fullmatch(re.escape(expected_path) + r"(\d{14})/\d{5}\.htm", target.path)
     if not document or target.query or target.fragment:
         raise ValueError("kind_mirror_body_path_invalid")

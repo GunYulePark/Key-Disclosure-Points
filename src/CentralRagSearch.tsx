@@ -115,7 +115,7 @@ export function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: 
   const originalPath = filing && (selectedRow === '' ? filing : filing + '&row=' + selectedRow);
   const end = loc.period_end || row.document.period_end;
   const time = loc.published_at || row.document.published_at;
-  const dateRows = [['공개·접수일', row.published_on + (time ? ` ${time} KST` : '')],
+  const dateRows = [['공개일', row.published_on + (time ? ` ${time} KST` : '')],
     ['검색 가능일', row.available_on !== row.published_on ? row.available_on : null], ['시행일', row.effective_on],
     ['결산기 종료일', end], ['출처 확인일', row.checked_through]];
   const position = [loc.page && `${loc.format === 'HWP' ? '인쇄 ' : 'PDF '}${loc.page}쪽`,

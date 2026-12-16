@@ -1,6 +1,8 @@
 export const disclosureCompanyNames: Readonly<{ckd: string; hold: string; kb: string}>;
 type DisclosureCompany = keyof typeof disclosureCompanyNames;
 export const disclosureStockCodes: Readonly<Record<DisclosureCompany, string>>;
+export function matchesReceiptPublication(authority:'DART' | 'KIND', company:DisclosureCompany, receipt:string, publishedOn:string, publishedAt?:string):boolean;
+export function knownPublicationDay(company:DisclosureCompany, receipt:string):string | undefined;
 export const explicitDisclosureCompany: RegExp;
 export const meetingSubjectCompany: RegExp;
 export const genericDisclosureSubject: RegExp;

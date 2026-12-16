@@ -1,5 +1,5 @@
 import {minuteDisclosureCutoff} from './disclosure-cutoff-base.mjs';
-import {hasOutsideCorpusIssuer} from './disclosure-query-base.mjs';
+import {hasOutsideCorpusIssuer, knownPublicationDay} from './disclosure-query-base.mjs';
 import type {chatQuery} from './disclosure-library';
 
 type Company = 'ckd' | 'hold' | 'kb';
@@ -30,7 +30,7 @@ export function centralFilingPlan(scope: ReturnType<typeof chatQuery>): CentralF
   const timed = cutoff.state === 'invalid' && cutoff.reason === 'intraday' && !/\bdart\b|전자\s*공시\s*시스템/iu.test(cutoff.text)
     ? minuteDisclosureCutoff(cutoff.text) : undefined;
   if (cutoff.state === 'invalid' && !timed) return;
-  const asOf = cutoff.state === 'dated' ? cutoff.date : timed?.cutoff.date ?? receiptDay;
+  const asOf = cutoff.state === 'dated' ? cutoff.date : timed?.cutoff.date ?? knownPublicationDay(company,receipt) ?? receiptDay;
   const query = terms.filter(term => term !== receipt && !navigationTerms.has(term)).join(' ');
   const focusQuery = cutoff.text.replace(/\s+/gu,' ').trim();
   return {company, receipt, asOf, periodEnd, kindClock:knownClock ?? timed?.minute ?? '', query, focusQuery};
