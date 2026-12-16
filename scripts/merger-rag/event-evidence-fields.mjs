@@ -1,6 +1,7 @@
 import {annualAuditReplacementRows, annualComparisonBasis, asksForAnnualReplacementAmounts, asksForBoardGenderTotal, asksForFundDifference,
   asksForFundRealization, asksForPostBondUse, asksForTrustFractionalShares, asksForTrustLimit, asksOnlyForAnnualNoticePeriod,
-  asksForPreliminaryTax, debtFundDifference, eventAnswerRows, individualDirectorSelection, missingDirectorStages, missingSubsidiaryNote} from '../../src/public-event-query.mjs';
+  asksForPreliminaryTax, convocationVoteRequested, debtFundDifference, eventAnswerRows, individualDirectorSelection, missingDirectorStages,
+  missingSubsidiaryNote, requestedConvocationFields} from '../../src/public-event-query.mjs';
 
 const fields = {
   facility_investment: {
@@ -69,6 +70,12 @@ function annualComparisonPlan(filings, lookup) {
 export function eventEvidencePlan(filings, lookup) {
   const {topic,text} = lookup;
   if (lookup.annualMode) return annualComparisonPlan(filings,lookup);
+  if (topic === 'agm_convocation') {
+    const selected = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => ({id:filing.receipt + ':' + row.key,key:row.key})));
+    const unavailable = requestedConvocationFields(text).filter(({key}) => !selected.some(row => row.key === key)).map(({key}) => key);
+    if (convocationVoteRequested(text)) unavailable.push('convocation_vote');
+    return {ids:selected.map(row => row.id),count:selected.length,unavailable};
+  }
   if (topic === 'separate_investment_note') {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:missingSubsidiaryNote(filings,lookup)};

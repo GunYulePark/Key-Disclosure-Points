@@ -106,6 +106,35 @@ test("convocation plans preserve the issuer, publication and unverified vote out
   assert.ok(hold.some(row => /정관 변경 대상 조문/u.test(row.label) && /미확인/u.test(row.text)));
 });
 
+test("a same-day convocation amendment preserves the actual agenda number in each filing", () => {
+  const decide = input => reviewDisclosureDecision(chatQuery(input,"all"),searchDisclosureLibrary(input,"all"));
+  const question = "종근당 주주총회소집결의에서 이사와 감사의 보수 한도 안건 번호와 실제 가결 여부를 알려줘";
+  const original = "20240228000316";
+  const amended = "20240228000868";
+  const oldPath = "/000316/";
+  const newPath = "/000868/";
+  const choices = decide(`2024년 2월 28일 KIND ${question}`);
+  assert.deepEqual(choices.receiptChoices.map(({receipt,publishedAt}) => [receipt,publishedAt]),[[original,"13:53"],[amended,"16:23"]]);
+  const before = decide(`2024년 2월 28일 오후 4시 22분 기준 KIND ${question}`).details;
+  assert.ok(before.some(row => row.text.includes("제6호 의안: 감사 보수") && row.source?.url.includes(oldPath)));
+  assert.ok(before.every(row => !row.source?.url.includes(newPath)));
+  const corrected = decide(`2024-02-28 기준 KIND 접수 ${amended} ${question}. 정정표도 확인해줘.`).details;
+  assert.ok(corrected.some(row => row.text.includes("제4호 의안: 이사 보수") && row.source?.xpath.endsWith("table/tbody/tr[4]")));
+  assert.ok(corrected.some(row => row.text.includes("제6호 의안: 감사 보수") && row.source?.xpath.endsWith("table[2]/tbody/tr[6]")));
+  assert.ok(corrected.filter(row => row.source).every(row => row.source.url.includes(newPath)));
+  assert.ok(corrected.some(row => row.label === "정기주총 실제 의결 결과" && /미확인/u.test(row.text) && !row.source));
+  const compared = decide(`2024년 2월 28일 KIND ${question}. 정정 전후 비교`).details;
+  assert.ok(compared.some(row => row.source?.url.includes(oldPath) && row.text.includes("제6호 의안")));
+  assert.ok(compared.some(row => row.source?.url.includes(newPath) && row.text.includes("제4호 의안")));
+  const dart = decide(`2024-02-28 기준 DART 접수 20240228800868 ${question}`).details;
+  assert.ok(dart.some(row => row.source?.url.includes("rcpNo=20240228800868") && row.text.includes("제4호 의안")));
+  const wrong = decide(`2024-02-28 기준 KIND 접수 ${amended} ${question.replace("종근당","종근당홀딩스")}`).details;
+  assert.ok(wrong.every(row => !row.source));
+  const kb = decide("2024년 2월 26일 경보제약이 KIND에 낸 주주총회 소집결의의 주당 현금배당안하고 실제 가결 여부").details;
+  assert.ok(kb.some(row => row.text.includes("1주당 50원") && row.source?.url.includes("/000665/")));
+  assert.ok(kb.some(row => row.label === "정기주총 실제 의결 결과" && /미확인/u.test(row.text)));
+});
+
 test("a registered disposition decision answers with plan rows and withholds actual exercise", () => {
   const question = "2025년 10월 15일 기준, 종근당홀딩스가 그날 KIND에 공개한 자기주식 처분결정에 적힌 보통주 수량, 주당 처분 가격, 처분예정금액은 얼마이며 그 공시에서 실제 교환권 행사도 확인되나요?";
   const decide = input => reviewDisclosureDecision(chatQuery(input, "all"),searchDisclosureLibrary(input, "all"));

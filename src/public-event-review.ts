@@ -3,7 +3,7 @@ import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse, asksForPriorQuarter,
   asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, individualDirectorSelection, missingDirectorStages, publicEventKindReceipt,
   missingSubsidiaryNote, publicEventLookup, publicEventRowForReceipt, publicEventSourceReceipts, publicEventTopics, requestedEventKindReceipt,
-  requestedConvocationFields, resolvePublicEventReceipts, subsidiaryInvestmentText, usesPairedDartReceipt} from "./public-event-query.mjs";
+  convocationVoteRequested, requestedConvocationFields, resolvePublicEventReceipts, subsidiaryInvestmentText, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {asksForBondRegistry, holdBondRegistryEvidence} from "./hold-bond-registry.mjs";
@@ -103,10 +103,11 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
   switch (lookup.topic) {
     case "agm_convocation":
       return [
-        ...requestedConvocationFields(text).flatMap(({key,label}) => filings.filter(filing => !filing.rows.some(row => row.key === key))
+        ...requestedConvocationFields(text).flatMap(({key,label}) => filings.filter(filing => !filing.rows.some(row => row.key === key) &&
+          !(key.startsWith("agendaCorrection") && filings.some(other => other.rows.some(row => row.key === key))))
           .map(filing => ({label:filings.length === 1 ? label : `${disclosureCompanyNames[filing.issuer as ChatCompany]} · ${label}`,
             text:"이 소집결의 공시의 등록 원문에서 미확인입니다."}))),
-        ...(/가결|실제.{0,12}(?:승인|선임|결과)|(?:확정|승인)\s*여부|주총.{0,8}결과|의결\s*결과/u.test(text)
+        ...(convocationVoteRequested(text)
           ? [{label:"정기주총 실제 의결 결과",text:"소집결의 공시는 개최와 상정 안건을 알립니다. 실제 가결 또는 승인 여부는 이 공시에서 미확인입니다."}] : []),
       ];
     case "treasury_disposal_decision":
@@ -245,9 +246,15 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
   if (state === "no_evidence") return {title:"미확인 · 지정 범위의 원문",details:[{label:"제출회사·접수·조회일",
     text:lookup.authority ? `지정한 회사와 조회일의 ${lookup.authority} 공시 원문과 요청 항목은 미확인입니다.`
       : "미확인 · 지정한 회사와 접수, 조회 기준일에서 요청 항목의 공시 원문 행을 확인하지 못했습니다."}]};
-  if (state === "choose_revision") return {title:"조회할 사업보고서 선택",details:[
-    {label:"사업보고서 접수",text:"공개일과 접수번호를 확인해 선택해 주세요."}],
-    receiptChoices:filings.map(({receipt,publishedOn,title}) => ({receipt,publishedOn,title}))};
+  if (state === "choose_revision") {
+    const convocation = lookup.topic === "agm_convocation";
+    const label = convocation ? "주주총회 소집결의" : "사업보고서";
+    return {title:`조회할 ${label} 선택`,details:[
+      {label:`${label} 접수`,text:"공개일과 접수번호를 확인해 선택해 주세요."}],
+      receiptChoices:filings.map(filing => ({receipt:convocation && lookup.authority === "DART"
+        ? filing.dartReceipt ?? filing.receipt : filing.receipt,publishedOn:filing.publishedOn,title:filing.title,
+        ...(convocation && lookup.authority !== "DART" && "publishedAt" in filing && {publishedAt:filing.publishedAt})}))};
+  }
   if (state === "ambiguous_period") return {title:`보고기간 확인 · ${publicEventTopics[lookup.topic].title}`,details:[
     {label:"조회할 보고기간",text:lookup.topic === "annual_result_change" ? "질문에 결산 연도 또는 접수번호를 넣어 주세요."
       : "질문에 연도와 분기 또는 접수번호를 넣어 주세요."},

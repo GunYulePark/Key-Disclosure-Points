@@ -711,7 +711,8 @@ def verify_dart_pair(pair, filing, kind_root, read_original):
             not title.endswith("/" + published.replace("-", "."))):
         raise ValueError("event_dart_pair_publication_unverified")
     hierarchy = [item for item in nodes(decode(main)) if item["rcpNo"] == receipt]
-    if expected := filing.get("edition"):
+    expected = filing.get("edition")
+    if expected and filing["topic"] != "agm_convocation":
         correction = [item for item in hierarchy if re.sub(r"\s+", "", item["text"]) == "정정신고(보고)"]
         known = expected == "amended"
         if expected not in {"original", "amended"} or len(correction) != int(known) or filing["title"].startswith("[정정]") != known:
@@ -721,8 +722,14 @@ def verify_dart_pair(pair, filing, kind_root, read_original):
     if original := filing.get("corrects"):
         originals = parse_html(main).xpath('//select[@id="family"]/option[@value=$reference]',
                                              reference="rcpNo=" + original["dart"])
-        if len(originals) != 1 or "[정정]" in words(originals[0]) or "사업보고서" not in words(originals[0]):
+        title_type = "주주총회소집결의" if filing["topic"] == "agm_convocation" else "사업보고서"
+        if len(originals) != 1 or "[정정]" in words(originals[0]) or title_type not in compact(words(originals[0])):
             raise ValueError("event_dart_pair_original_not_in_family")
+    if expected and filing["topic"] == "agm_convocation":
+        own = parse_html(main).xpath('//select[@id="family"]/option[@value=$reference]',reference="rcpNo=" + receipt)
+        if (expected not in {"original", "amended"} or len(own) != 1 or "주주총회소집결의" not in compact(words(own[0])) or
+                ("[정정]" in words(own[0])) != (expected == "amended") or filing["title"].startswith("[정정]") != (expected == "amended")):
+            raise ValueError("event_dart_convocation_edition_unverified")
     lineage = {viewer_url(item) for item in hierarchy}
     lineage.update(content_sources(decode(main), receipt, ""))
     references = {}
@@ -756,6 +763,27 @@ def verify_dart_pair(pair, filing, kind_root, read_original):
     return references
 
 
+def verify_convocation_amendment(root, fields, original_filing, cache):
+    prior_kind = original_filing["kind"]
+    prior_raw = (cache / (original_filing["receipt"] + "-body.html")).read_bytes()
+    if sha256(prior_raw).hexdigest() != prior_kind["kindSha256"]:
+        raise ValueError("event_convocation_original_changed")
+    before_field, after_field = fields["agendaCorrectionBefore"], fields["agendaCorrectionAfter"]
+    rows = root.xpath(before_field["xpath"])
+    header = rows[0].getprevious() if len(rows) == 1 else None
+    if (header is None or before_field["xpath"] != after_field["xpath"] or
+            row_cells(header) != ("정정항목", "정정전", "정정후") or
+            row_cells(rows[0])[0] != "4. 의안 주요내용" or before_field.get("columns") != [1] or after_field.get("columns") != [2]):
+        raise ValueError("event_convocation_amendment_columns_unverified")
+    before, _ = locate_row(root,before_field)
+    after, _ = locate_row(root,after_field)
+    stated_before, _ = locate_row(parse_html(prior_raw),prior_kind["fields"]["compensationAgenda"])
+    stated_after, _ = locate_row(root,fields["compensationAgenda"])
+    if (canonical(before) == canonical(after) or canonical(before) != canonical(stated_before.replace(" · ", " ")) or
+            canonical(after) != canonical(stated_after.replace(" · ", " "))):
+        raise ValueError("event_convocation_amendment_disagrees_with_body")
+
+
 def kind_event_filing(filing, cache, published, listing, refresh, restore, read_original, *, original_filing=None):
     receipt, issuer, subject = (filing[key] for key in ("receipt", "issuer", "subject"))
     company = COMPANIES[issuer][0]
@@ -779,6 +807,8 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore, read_
     original = verified_kind_body(proof, cache, listing, recheck, verify_listing=True)
     digest = kind["kindSha256"]
     root, blocks = source_tree(original, digest, {})
+    if original_filing and filing["topic"] == "agm_convocation":
+        verify_convocation_amendment(root,fields,original_filing,cache)
     pair = kind.get("dartPair")
     dart_rows = verify_dart_pair(pair, filing, root, read_original) if pair else {}
     rows = []

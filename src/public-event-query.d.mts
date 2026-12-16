@@ -25,6 +25,7 @@ export function asksForDirectorFiling(text:string): boolean;
 export function asksForDirectorWorkflow(text:string): boolean;
 export function asksForConvocationFiling(text:string): boolean;
 export function requestedConvocationFields(text:string): {key:string;label:string}[];
+export function convocationVoteRequested(text:string): boolean;
 export function asksForGroupDirectorFiling(text:string): boolean;
 export function asksForTrustLimit(text:string): boolean;
 export function asksForTrustFractionalShares(text:string): boolean;

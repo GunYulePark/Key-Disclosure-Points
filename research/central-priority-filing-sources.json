@@ -6154,6 +6154,273 @@
         }
       },
       "periodEnd": "2024-12-31"
+    },
+    {
+      "receipt": "20240228000316",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "13:53",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/02/28/000316/20240215000191/91471.htm",
+        "kindSha256": "b45b0c535a84953ee69680425b5e1ba0ac73d9d7eec5e07014dabfa257c4554e",
+        "fields": {
+          "meetingDate": {
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "label": "주주총회 예정 일시",
+            "anchor": [
+              "2. 일시",
+              "2024-03-28"
+            ],
+            "columns": [
+              1,
+              2
+            ]
+          },
+          "boardDate": {
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "label": "소집 이사회 결의일",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2024-02-28"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "compensationAgenda": {
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "label": "상정 안건 번호 · 이사·감사 보수 한도",
+            "anchor": [
+              "4. 제5호 의안: 이사 보수 한도액 승인의 건",
+              "5. 제6호 의안: 감사 보수 한도액 승인의 건"
+            ],
+            "quotes": [
+              "4. 제5호 의안: 이사 보수 한도액 승인의 건",
+              "5. 제6호 의안: 감사 보수 한도액 승인의 건"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20240228800316",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800316&dcmNo=9671808&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "5ab3a4f3d5b6d99746ec75804cf00591ef69f2345cd2077d2637ac747c4f496a",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "compensationAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2023-12-31",
+      "edition": "original"
+    },
+    {
+      "receipt": "20240228000868",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_convocation",
+      "title": "[정정]주주총회소집결의",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "16:23",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/02/28/000868/20240228001226/91471.htm",
+        "kindSha256": "68af2ed9fc6e03d2986ac6d23bd9c8e6c556142bb699ecbdf9486c16027acc6f",
+        "fields": {
+          "meetingDate": {
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "label": "주주총회 예정 일시",
+            "anchor": [
+              "2. 일시",
+              "2024-03-28"
+            ],
+            "columns": [
+              1,
+              2
+            ]
+          },
+          "boardDate": {
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "label": "소집 이사회 결의일",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2024-02-28"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "compensationAgenda": {
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "label": "상정 안건 번호 · 이사·감사 보수 한도",
+            "anchor": [
+              "사내이사 후보 이동하",
+              "5. 제5호 의안: 감사 보수 한도액 승인의 건"
+            ],
+            "quotes": [
+              "4. 제4호 의안: 이사 보수 한도액 승인의 건",
+              "5. 제5호 의안: 감사 보수 한도액 승인의 건"
+            ]
+          },
+          "agendaCorrectionBefore": {
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+            "label": "정정표 · 정정 전 안건 번호",
+            "anchor": [
+              "5. 제6호 의안: 감사 보수 한도액 승인의 건",
+              "4. 제4호 의안: 이사 보수 한도액 승인의 건"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "agendaCorrectionAfter": {
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+            "label": "정정표 · 정정 후 안건 번호",
+            "anchor": [
+              "5. 제6호 의안: 감사 보수 한도액 승인의 건",
+              "4. 제4호 의안: 이사 보수 한도액 승인의 건"
+            ],
+            "columns": [
+              2
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20240228800868",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800868&dcmNo=9675539&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "849f844a2d6f5d12a7b031cf2f6952c896d2bc7a3edd8a96ca13ebd5dde80502",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "compensationAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "agendaCorrectionBefore": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]"
+                },
+                "agendaCorrectionAfter": {
+                  "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2023-12-31",
+      "edition": "amended",
+      "corrects": {
+        "kind": "20240228000316",
+        "dart": "20240228800316"
+      }
+    },
+    {
+      "receipt": "20240226000665",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "16:09",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/02/26/000665/20240215000266/91471.htm",
+        "kindSha256": "0d7f450eefb00bc678006cbfb1d7d83034ce7dcf7dcbe78160adf7829039564b",
+        "fields": {
+          "meetingDate": {
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "label": "주주총회 예정 일시",
+            "anchor": [
+              "2. 일시",
+              "2024-03-26"
+            ],
+            "columns": [
+              1,
+              2
+            ]
+          },
+          "boardDate": {
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "label": "소집 이사회 결의일",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2024-02-26"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "dividendProposal": {
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "label": "주총에 올린 현금배당안",
+            "anchor": [
+              "현금배당 1주당 50원"
+            ],
+            "quotes": [
+              "현금배당 1주당 50원"
+            ]
+          },
+          "charterAgenda": {
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "label": "정관 변경안",
+            "anchor": [
+              "제 2호 의안 : 정관 변경의 건"
+            ],
+            "quotes": [
+              "제 2호 의안 : 정관 변경의 건"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20240226800665",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240226800665&dcmNo=9653146&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "4bc42474f9a077fb56d734672b1454b3b0f3728f71a513fabf6a1a37ace83580",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "dividendProposal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "charterAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2023-12-31"
     }
   ]
 }

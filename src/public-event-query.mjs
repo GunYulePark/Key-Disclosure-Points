@@ -35,7 +35,7 @@ export const publicEventTopics = {
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
   agm_convocation: {title:'주주총회 소집결의',match:/(?:주주\s*총회|주총)\s*소집\s*결의/u,
-    context:/소집\s*결의/u,fields:['meetingDate','boardDate','dividendProposal','charterAgenda','directorAgenda']},
+    context:/소집\s*결의/u,fields:['meetingDate','boardDate','dividendProposal','charterAgenda','directorAgenda','compensationAgenda']},
   director_change: {title:'독립·사외이사 선임 신고', match:/사외\s*이사|독립\s*이사/u,
     context:/신규|재선임|선임|변경|임기|총수|비율|비중|구성/u, fields:['appointment','totalBefore','outsideBefore','ratioBefore','totalAfter','outsideAfter','ratioAfter']},
   separate_investment_note: {title:'별도 재무제표 주석 · 종속기업투자', match:/주석\s*11|(?:종속|관계)\s*기업.{0,14}투자/u,
@@ -327,10 +327,14 @@ const convocationFields = [
   ['charterArticles','정관 변경 대상 조문',/정관.{0,15}(?:조문|어느\s*조|몇\s*조)/u],
   ['directorAgenda','이사 선임안',/이사\s*선임|이사\s*후보/u],
   ['voteRecordDate','의결권 행사 기준일',/의결권.{0,12}기준일|권리\s*주주.{0,12}기준일/u],
+  ['compensationAgenda','이사·감사 보수 한도 안건 번호',/보수\s*한도|안건\s*번호/u],
+  ['agendaCorrectionBefore','정정표에서 확인할 정정 전 안건',/정정표|정정\s*전\s*(?:후|[·/→-]\s*후)|어떻게\s*(?:정정|바뀌)/u],
+  ['agendaCorrectionAfter','정정표에서 확인할 정정 후 안건',/정정표|정정\s*전\s*(?:후|[·/→-]\s*후)|어떻게\s*(?:정정|바뀌)/u],
 ];
 export function requestedConvocationFields(text) {
   return convocationFields.filter(([, , pattern]) => pattern.test(text)).map(([key,label]) => ({key,label}));
 }
+export const convocationVoteRequested = text => /가결|실제.{0,12}(?:승인|선임|결과)|(?:확정|승인)\s*여부|주총.{0,8}결과|의결\s*결과/u.test(text);
 
 export const asksForConvocationFiling = text => publicEventTopics.agm_convocation.match.test(text) &&
   !/전자\s*투표|전자\s*위임장|소집\s*공고.{0,10}(?:비교|대조)/u.test(text);
@@ -339,7 +343,7 @@ function convocationPublicationDates(text) {
   const dates = revisionPublicationScope(text);
   if (dates === null) return null;
   const dated = [...text.matchAll(dateToken)].filter(match =>
-    /^\s*(?:자|에|[,，])?\s*(?:(?:종근당홀딩스|종근당|경보제약)(?:이|가|의|은|는)?\s*)?(?:(?:kind|dart|한국거래소|거래소)(?:에|에서|의)?\s*)?(?:(?:낸|제출한|공시한|공개한)\s*)?(?:정기\s*)?(?:주주\s*총회|주총)\s*소집\s*결의/iu.test(text.slice(match.index + match[0].length)))
+    /^\s*(?:자|에|[,，])?\s*(?:(?:(?:종근당홀딩스|종근당|경보제약)(?:이|가|의|은|는)?|(?:kind|dart|한국거래소|거래소)(?:에서|에|의)?)\s*){0,2}(?:(?:낸|제출한|공시한|공개한)\s*)?(?:(?:\[정정\]|최초|정정|정기)\s*)*(?:주주\s*총회|주총)\s*소집\s*결의/iu.test(text.slice(match.index + match[0].length)))
     .map(calendarDate);
   return dated.includes(null) ? null : [...new Set([...dates,...dated])];
 }
@@ -1061,6 +1065,14 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       !periods.length || periods.includes(date.slice(5));
   });
   if (!candidates.length) return {state:'no_evidence',filings:candidates};
+  if (convocation && !receipts.length) {
+    const pair = candidates.some(filing => candidates.some(row => row.corrects?.kind === filing.receipt));
+    const compare = /정정\s*전\s*(?:(?:[·/→-]|과|및)\s*)?후|(?:최초|원본).{0,12}정정.{0,12}(?:비교|대조|나란히)/u.test(text);
+    const stage = compare ? undefined : /최초|첫\s*공시|정정\s*전(?!\s*(?:후|[·/→-]))/u.test(text) ? 'original' :
+      /정정\s*(?:본|후|표|공시|주주|주총)|\[정정\]/u.test(text) ? 'amended' : undefined;
+    const filings = !stage ? candidates : candidates.filter(filing => (filing.edition ?? 'original') === stage);
+    return {state:!filings.length ? 'no_evidence' : pair && !stage && !compare ? 'choose_revision' : 'evidence',filings};
+  }
   if (bonus) {
     const filings = candidates.filter(filing => eventAnswerRows(filing,lookup).length)
       .sort((a,b) => a.publishedOn.localeCompare(b.publishedOn));

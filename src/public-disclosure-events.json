@@ -11104,6 +11104,282 @@
         }
       ],
       "dartReceipt": "20250225800756"
+    },
+    {
+      "receipt": "20240228000316",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "periodEnd": "2023-12-31",
+      "edition": "original",
+      "primaryAuthority": "KIND",
+      "publishedAt": "13:53",
+      "publishedOn": "2024-02-28",
+      "rows": [
+        {
+          "key": "meetingDate",
+          "label": "주주총회 예정 일시",
+          "value": "2024-03-28 · 09 : 00",
+          "source": {
+            "label": "KIND 종근당 · 주주총회 예정 일시",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000316/20240215000191/91471.htm#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D28",
+            "excerpt": "2. 일시 | 2024-03-28 | 09 : 00",
+            "sha256": "b45b0c535a84953ee69680425b5e1ba0ac73d9d7eec5e07014dabfa257c4554e",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 주주총회 예정 일시",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800316&dcmNo=9671808&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D28",
+            "sha256": "5ab3a4f3d5b6d99746ec75804cf00591ef69f2345cd2077d2637ac747c4f496a",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "excerpt": "2. 일시 | 2024-03-28 | 09 : 00"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "소집 이사회 결의일",
+          "value": "2024-02-28",
+          "source": {
+            "label": "KIND 종근당 · 소집 이사회 결의일",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000316/20240215000191/91471.htm#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D28",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-28",
+            "sha256": "b45b0c535a84953ee69680425b5e1ba0ac73d9d7eec5e07014dabfa257c4554e",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 소집 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800316&dcmNo=9671808&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D28",
+            "sha256": "5ab3a4f3d5b6d99746ec75804cf00591ef69f2345cd2077d2637ac747c4f496a",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-28"
+          }
+        },
+        {
+          "key": "compensationAgenda",
+          "label": "상정 안건 번호 · 이사·감사 보수 한도",
+          "value": "4. 제5호 의안: 이사 보수 한도액 승인의 건 · 5. 제6호 의안: 감사 보수 한도액 승인의 건",
+          "source": {
+            "label": "KIND 종근당 · 상정 안건 번호 · 이사·감사 보수 한도",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000316/20240215000191/91471.htm#:~:text=4.%20%EC%A0%9C5%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4,5.%20%EC%A0%9C6%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "excerpt": "4. 제5호 의안: 이사 보수 한도액 승인의 건 · 5. 제6호 의안: 감사 보수 한도액 승인의 건",
+            "sha256": "b45b0c535a84953ee69680425b5e1ba0ac73d9d7eec5e07014dabfa257c4554e",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 상정 안건 번호 · 이사·감사 보수 한도",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800316&dcmNo=9671808&eleId=0&offset=0&length=0&dtd=HTML#:~:text=4.%20%EC%A0%9C5%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4,5.%20%EC%A0%9C6%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "sha256": "5ab3a4f3d5b6d99746ec75804cf00591ef69f2345cd2077d2637ac747c4f496a",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "4. 제5호 의안: 이사 보수 한도액 승인의 건 · 5. 제6호 의안: 감사 보수 한도액 승인의 건"
+          }
+        }
+      ],
+      "dartReceipt": "20240228800316"
+    },
+    {
+      "receipt": "20240228000868",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_convocation",
+      "title": "[정정]주주총회소집결의",
+      "periodEnd": "2023-12-31",
+      "edition": "amended",
+      "corrects": {
+        "kind": "20240228000316",
+        "dart": "20240228800316"
+      },
+      "primaryAuthority": "KIND",
+      "publishedAt": "16:23",
+      "publishedOn": "2024-02-28",
+      "rows": [
+        {
+          "key": "meetingDate",
+          "label": "주주총회 예정 일시",
+          "value": "2024-03-28 · 09 : 00",
+          "source": {
+            "label": "KIND 종근당 · 주주총회 예정 일시",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000868/20240228001226/91471.htm#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D28",
+            "excerpt": "2. 일시 | 2024-03-28 | 09 : 00",
+            "sha256": "68af2ed9fc6e03d2986ac6d23bd9c8e6c556142bb699ecbdf9486c16027acc6f",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 주주총회 예정 일시",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800868&dcmNo=9675539&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D28",
+            "sha256": "849f844a2d6f5d12a7b031cf2f6952c896d2bc7a3edd8a96ca13ebd5dde80502",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "excerpt": "2. 일시 | 2024-03-28 | 09 : 00"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "소집 이사회 결의일",
+          "value": "2024-02-28",
+          "source": {
+            "label": "KIND 종근당 · 소집 이사회 결의일",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000868/20240228001226/91471.htm#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D28",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-28",
+            "sha256": "68af2ed9fc6e03d2986ac6d23bd9c8e6c556142bb699ecbdf9486c16027acc6f",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 소집 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800868&dcmNo=9675539&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D28",
+            "sha256": "849f844a2d6f5d12a7b031cf2f6952c896d2bc7a3edd8a96ca13ebd5dde80502",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-28"
+          }
+        },
+        {
+          "key": "compensationAgenda",
+          "label": "상정 안건 번호 · 이사·감사 보수 한도",
+          "value": "4. 제4호 의안: 이사 보수 한도액 승인의 건 · 5. 제5호 의안: 감사 보수 한도액 승인의 건",
+          "source": {
+            "label": "KIND 종근당 · 상정 안건 번호 · 이사·감사 보수 한도",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000868/20240228001226/91471.htm#:~:text=%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EC%9D%B4%EB%8F%99%ED%95%98,5.%20%EC%A0%9C5%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "excerpt": "4. 제4호 의안: 이사 보수 한도액 승인의 건 · 5. 제5호 의안: 감사 보수 한도액 승인의 건",
+            "sha256": "68af2ed9fc6e03d2986ac6d23bd9c8e6c556142bb699ecbdf9486c16027acc6f",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 상정 안건 번호 · 이사·감사 보수 한도",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800868&dcmNo=9675539&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%20%ED%9B%84%EB%B3%B4%20%EC%9D%B4%EB%8F%99%ED%95%98,5.%20%EC%A0%9C5%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "sha256": "849f844a2d6f5d12a7b031cf2f6952c896d2bc7a3edd8a96ca13ebd5dde80502",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "4. 제4호 의안: 이사 보수 한도액 승인의 건 · 5. 제5호 의안: 감사 보수 한도액 승인의 건"
+          }
+        },
+        {
+          "key": "agendaCorrectionBefore",
+          "label": "정정표 · 정정 전 안건 번호",
+          "value": "4. 제5호 의안: 이사 보수 한도액 승인의 건 5. 제6호 의안: 감사 보수 한도액 승인의 건",
+          "source": {
+            "label": "KIND 종근당 · 정정표 · 정정 전 안건 번호",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000868/20240228001226/91471.htm#:~:text=5.%20%EC%A0%9C6%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4,4.%20%EC%A0%9C4%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "excerpt": "4. 의안 주요내용 | 4. 제5호 의안: 이사 보수 한도액 승인의 건 5. 제6호 의안: 감사 보수 한도액 승인의 건 | 4. 제4호 의안: 이사 보수 한도액 승인의 건 5. 제5호 의안: 감사 보수 한도액 승인의 건",
+            "sha256": "68af2ed9fc6e03d2986ac6d23bd9c8e6c556142bb699ecbdf9486c16027acc6f",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 정정표 · 정정 전 안건 번호",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800868&dcmNo=9675539&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%A0%9C6%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4,4.%20%EC%A0%9C4%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "sha256": "849f844a2d6f5d12a7b031cf2f6952c896d2bc7a3edd8a96ca13ebd5dde80502",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+            "excerpt": "4. 의안 주요내용 | 4. 제5호 의안: 이사 보수 한도액 승인의 건 5. 제6호 의안: 감사 보수 한도액 승인의 건 | 4. 제4호 의안: 이사 보수 한도액 승인의 건 5. 제5호 의안: 감사 보수 한도액 승인의 건"
+          }
+        },
+        {
+          "key": "agendaCorrectionAfter",
+          "label": "정정표 · 정정 후 안건 번호",
+          "value": "4. 제4호 의안: 이사 보수 한도액 승인의 건 5. 제5호 의안: 감사 보수 한도액 승인의 건",
+          "source": {
+            "label": "KIND 종근당 · 정정표 · 정정 후 안건 번호",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000868/20240228001226/91471.htm#:~:text=5.%20%EC%A0%9C6%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4,4.%20%EC%A0%9C4%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "excerpt": "4. 의안 주요내용 | 4. 제5호 의안: 이사 보수 한도액 승인의 건 5. 제6호 의안: 감사 보수 한도액 승인의 건 | 4. 제4호 의안: 이사 보수 한도액 승인의 건 5. 제5호 의안: 감사 보수 한도액 승인의 건",
+            "sha256": "68af2ed9fc6e03d2986ac6d23bd9c8e6c556142bb699ecbdf9486c16027acc6f",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 정정표 · 정정 후 안건 번호",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800868&dcmNo=9675539&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%A0%9C6%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EA%B0%90%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4,4.%20%EC%A0%9C4%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EB%B3%B4%EC%88%98%20%ED%95%9C%EB%8F%84%EC%95%A1%20%EC%8A%B9%EC%9D%B8%EC%9D%98%20%EA%B1%B4",
+            "sha256": "849f844a2d6f5d12a7b031cf2f6952c896d2bc7a3edd8a96ca13ebd5dde80502",
+            "xpath": "/html/body/div/div/div[1]/div/div/table[2]/tbody/tr[6]",
+            "excerpt": "4. 의안 주요내용 | 4. 제5호 의안: 이사 보수 한도액 승인의 건 5. 제6호 의안: 감사 보수 한도액 승인의 건 | 4. 제4호 의안: 이사 보수 한도액 승인의 건 5. 제5호 의안: 감사 보수 한도액 승인의 건"
+          }
+        }
+      ],
+      "dartReceipt": "20240228800868"
+    },
+    {
+      "receipt": "20240226000665",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "periodEnd": "2023-12-31",
+      "primaryAuthority": "KIND",
+      "publishedAt": "16:09",
+      "publishedOn": "2024-02-26",
+      "rows": [
+        {
+          "key": "meetingDate",
+          "label": "주주총회 예정 일시",
+          "value": "2024-03-26 · 09:00",
+          "source": {
+            "label": "KIND 경보제약 · 주주총회 예정 일시",
+            "url": "https://kind.krx.co.kr/external/2024/02/26/000665/20240215000266/91471.htm#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D26",
+            "excerpt": "2. 일시 | 2024-03-26 | 09:00",
+            "sha256": "0d7f450eefb00bc678006cbfb1d7d83034ce7dcf7dcbe78160adf7829039564b",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 주주총회 예정 일시",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240226800665&dcmNo=9653146&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D26",
+            "sha256": "4bc42474f9a077fb56d734672b1454b3b0f3728f71a513fabf6a1a37ace83580",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "excerpt": "2. 일시 | 2024-03-26 | 09:00"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "소집 이사회 결의일",
+          "value": "2024-02-26",
+          "source": {
+            "label": "KIND 경보제약 · 소집 이사회 결의일",
+            "url": "https://kind.krx.co.kr/external/2024/02/26/000665/20240215000266/91471.htm#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D26",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-26",
+            "sha256": "0d7f450eefb00bc678006cbfb1d7d83034ce7dcf7dcbe78160adf7829039564b",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 소집 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240226800665&dcmNo=9653146&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D26",
+            "sha256": "4bc42474f9a077fb56d734672b1454b3b0f3728f71a513fabf6a1a37ace83580",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-26"
+          }
+        },
+        {
+          "key": "dividendProposal",
+          "label": "주총에 올린 현금배당안",
+          "value": "현금배당 1주당 50원",
+          "source": {
+            "label": "KIND 경보제약 · 주총에 올린 현금배당안",
+            "url": "https://kind.krx.co.kr/external/2024/02/26/000665/20240215000266/91471.htm#:~:text=%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%201%EC%A3%BC%EB%8B%B9%2050%EC%9B%90",
+            "excerpt": "현금배당 1주당 50원",
+            "sha256": "0d7f450eefb00bc678006cbfb1d7d83034ce7dcf7dcbe78160adf7829039564b",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 주총에 올린 현금배당안",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240226800665&dcmNo=9653146&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%201%EC%A3%BC%EB%8B%B9%2050%EC%9B%90",
+            "sha256": "4bc42474f9a077fb56d734672b1454b3b0f3728f71a513fabf6a1a37ace83580",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "현금배당 1주당 50원"
+          }
+        },
+        {
+          "key": "charterAgenda",
+          "label": "정관 변경안",
+          "value": "제 2호 의안 : 정관 변경의 건",
+          "source": {
+            "label": "KIND 경보제약 · 정관 변경안",
+            "url": "https://kind.krx.co.kr/external/2024/02/26/000665/20240215000266/91471.htm#:~:text=%EC%A0%9C%202%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%95%EA%B4%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+            "excerpt": "제 2호 의안 : 정관 변경의 건",
+            "sha256": "0d7f450eefb00bc678006cbfb1d7d83034ce7dcf7dcbe78160adf7829039564b",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 정관 변경안",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240226800665&dcmNo=9653146&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C%202%ED%98%B8%20%EC%9D%98%EC%95%88%20%3A%20%EC%A0%95%EA%B4%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+            "sha256": "4bc42474f9a077fb56d734672b1454b3b0f3728f71a513fabf6a1a37ace83580",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "제 2호 의안 : 정관 변경의 건"
+          }
+        }
+      ],
+      "dartReceipt": "20240226800665"
     }
   ]
 }

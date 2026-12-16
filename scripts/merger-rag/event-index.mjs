@@ -579,7 +579,9 @@ export async function loadEventSearch(filename = eventIndexFile) {
     if (state === 'no_evidence') return {...summary,state};
     if (state === 'no_verified_fact') return {...summary,state,unavailable:['statement_basis']};
     if (state === 'ambiguous_period' || state === 'choose_revision') return {...summary,state,
-      choices:filings.map(filing => ({receipt:filing.receipt,publishedOn:filing.publishedOn,company:disclosureCompanyNames[filing.issuer]}))};
+      choices:filings.map(filing => ({receipt:lookup.topic === 'agm_convocation' && lookup.authority === 'DART' ? filing.dartReceipt ?? filing.receipt : filing.receipt,
+        publishedOn:filing.publishedOn,company:disclosureCompanyNames[filing.issuer],
+        ...(lookup.topic === 'agm_convocation' && lookup.authority !== 'DART' && filing.publishedAt && {publishedAt:filing.publishedAt})}))};
     const kindProofs = new Map();
     const originalMissing = new Set();
     function evidenceId(filing,row) {

@@ -10,7 +10,7 @@
 
 세 등록 공시의 질문과 유료 GPT 첫 답변은 [면접 브리프 비교표](INTERVIEW_BRIEF.md#같은-질문의-첫-답변-비교)의 범위로 다시 묻는다. 홀딩스 처분결정의 교환권 행사 조건은 준비 배치 d7bf5086b7a5bf8657d5e5ab809b5aaedb95d9bc152e408859eb2e8b90d7474d에서 DART·KIND 두 행으로 추가했다. 활성 배치의 7,169개 근거 ID와 원문 위치를 보존했으며, 새 중앙 게시의 검토는 그다음 자료 묶음과 함께 한다. 공개 개발판에는 해당 원문 행 링크가 적용됐다.
 
-재무상태표 비교 열과 보강된 원문 위치를 포함한 중앙 활성 배치는 `040aae21ac7c83404d7e86f6f5b6d6d45eda1a1a961788058b40e306554d5465`다. 06:46 KST 실제 개발 DB에서 374판본·7,236근거·6,900벡터를 확인했고, 06:48 KST 공식 규정 확인을 기록했다. `node scripts/check_central_rag_restore.mjs <활성 배치>`로 복구를 재현한다. 비교 열의 로컬 검색 결과는 `.local/interview-2026-12-17/asset-comparative/search.json`에서 확인한다. 앞선 잠정·결산 보강의 로컬 RPC 비교는 `.local/interview-2026-12-17/registered-batch-search-result.json`에 있으며 19건 중 18건 통과, 기존 필수 행 Top 20은 양쪽 23/25다. 접수번호 없이 홀딩스 결산을 묻는 항목의 중앙 검색에서 두 행이 빠진 상태를 기록했다.
+재무상태표 비교 열과 종근당 소집결의 정정표를 포함한 중앙 활성 배치는 `ec8d4fc58459dd7c118a3233dd5b118f93880fa1c11b2b65e4001ada738f2f4c`다. 07:02 KST 실제 개발 DB에서 380판본·7,258근거·6,922벡터를 확인했고, 06:48 KST 공식 규정 확인을 기록했다. `node scripts/check_central_rag_restore.mjs <활성 배치>`로 복구를 재현한다. 로컬 근거 검색은 `.local/interview-2026-12-17/asset-comparative/search.json`과 `.local/interview-2026-12-17/agm-correction/local-search.json`에서 확인한다. 다음 중앙 발행 전에 DB 사용량을 확인하고 변경 위치와 5개 기간의 공식 목록을 대조한다. 앞선 잠정·결산 보강에서는 접수번호 없이 홀딩스 결산을 묻는 질문이 두 행을 놓쳤다.
 
 새 배치를 만들 때 `node scripts/merger-rag/prepare-central-rag.mjs --reuse-from <검증한 준비 배치>`를 사용한다. 준비 배치 재현과 검색 맥락 변경 1건의 검산은 `.local/interview-2026-12-17/embedding-input-replay.json`에 있다. `node scripts/merger-rag/central-rag-sql.mjs <준비 배치> --reuse-from <직전 활성 배치>`로 변경분과 복사될 행의 수를 확인한다. 공식 규정 확인이 새로 끝나면 활성 배치와 원문 차이를 다시 확인한다.
 
