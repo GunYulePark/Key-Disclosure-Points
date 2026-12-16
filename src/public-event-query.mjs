@@ -980,7 +980,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
         !((marketingApproval || rumor || contract || debt || trust || bonus) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series)) return false;
-    if ((quarterly || topic === 'treasury_disposal_decision') && !receipts.length &&
+    if ((quarterly || annual && !lookup.annualMode || topic === 'treasury_disposal_decision') && !receipts.length &&
         /그날|당일|해당\s*일/u.test(text) && filing.publishedOn !== asOf) return false;
     if (authority) {
       const officialReceipt = authorityReceipt(filing,authority);

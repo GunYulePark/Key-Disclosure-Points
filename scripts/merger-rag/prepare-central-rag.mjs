@@ -248,7 +248,8 @@ for (const chunk of event.corpus.chunks.filter(row => row.dartAlternative && !pr
 
 const mirroredEvents = await verifiedRowsFile('event-kind-mirrors.json');
 const mirrorSources = new Map(eventMirrors.filings.map(row => [row.kindReceipt,row]));
-const priorityKindPositions = new Map(prioritySpec.filings.filter(row=>row.topic === 'provisional_results').map(row =>
+const priorityKindPositions = new Map(prioritySpec.filings
+  .filter(row => ['provisional_results','annual_result_change'].includes(row.topic)).map(row =>
   [row.receipt,new Set(Object.values(row.kind.fields).map(field=>field.xpath))]));
 const mirroredFields = new Set();
 const additionalPriorityMirrors = [];

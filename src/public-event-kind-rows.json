@@ -1113,6 +1113,33 @@
         "statementBasis": "/html/body/div/div/table[2]/tbody/tr[22]",
         "warning": "/html/body/div/div/table[2]/tbody/tr[22]"
       }
+    },
+    {
+      "company": "hold",
+      "stockCode": "001630",
+      "dartReceipt": "20260211801328",
+      "kindReceipt": "20260211001328",
+      "publishedOn": "2026-02-11",
+      "kindUrl": "https://kind.krx.co.kr/external/2026/02/11/001328/20260128003320/91443.htm",
+      "kindSha256": "18efa224c0e2b391d0bef44c82a5bacfef1daf79bbd5e0f55d34648139d3090a",
+      "kindPublishedAt": "17:05",
+      "kindTitle": "매출액또는손익구조30%(대규모법인은15%)이상변경",
+      "dartSha256": "9ffea6c4b8bf054cc2c8e0645d7c4d2925a83343ed788a4630a4a8e9176d483f",
+      "fields": {
+        "statementBasis": "/html/body/div/div/table/tbody/tr[2]",
+        "annualStart": "/html/body/div/div/table/tbody/tr[4]",
+        "annualEnd": "/html/body/div/div/table/tbody/tr[5]",
+        "unit": "/html/body/div/div/table/tbody/tr[6]",
+        "warning": "/html/body/div/div/table/tbody/tr[1]",
+        "sales": "/html/body/div/div/table/tbody/tr[7]",
+        "profit": "/html/body/div/div/table/tbody/tr[8]",
+        "pretax": "/html/body/div/div/table/tbody/tr[9]",
+        "netIncome": "/html/body/div/div/table/tbody/tr[10]",
+        "cause": "/html/body/div/div/table/tbody/tr[18]",
+        "boardDate": "/html/body/div/div/table/tbody/tr[19]",
+        "totalAssets": "/html/body/div/div/table/tbody/tr[13]",
+        "largeIssuer": "/html/body/div/div/table/tbody/tr[11]"
+      }
     }
   ]
 }

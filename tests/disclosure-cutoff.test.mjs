@@ -41,6 +41,30 @@ test("KIND earnings questions keep the source authority, units and preliminary s
   assert.ok(!review(question.replace("1월 23일", "1월 22일")).details.some(row => /10,453,728|20250123001015/u.test(row.text)));
 });
 
+test("Holdings annual earnings cite the requested portal and respect its release minute", () => {
+  const question = "2026년 2월 11일 기준, 종근당홀딩스가 당일 KIND에 공개한 2025년 결산 손익구조 변동 공시에서 당해·직전 영업이익 및 증감, 표 단위, 연결 여부, 감사 후 확정 실적을 알 수 있는지 알려줘.";
+  const decide = input => reviewDisclosureDecision(chatQuery(input, "all"), searchDisclosureLibrary(input, "all")).details;
+  const details = decide(question.replace("11일 기준", "11일 17시 05분 기준"));
+  assert.ok(details.some(row => row.text.includes("KIND 접수번호 20260211001328")));
+  const expectedRows = [
+    [2, /연결/u], [6, /단위 천원/u], [8, /58,281,284천원.*35,486,435천원.*22,794,849천원.*\+64\.2%/u],
+  ];
+  for (const [position, value] of expectedRows) {
+    assert.ok(details.some(row => value.test(row.text) &&
+      row.source?.xpath === '/html/body/div/div/table/tbody/tr[' + position + ']' &&
+      row.source.url.includes("/001328/20260128003320/91443.htm#:~:text=")));
+  }
+  assert.ok(details.some(row => /감사 후 확정 수치는 이 공시에서 미확인/u.test(row.text)));
+  assert.ok(decide(question.replace("KIND", "DART")).some(row =>
+    row.text.includes("58,281,284천원") && row.source?.url.includes("rcpNo=20260211801328")));
+  for (const variant of [question.replace("11일 기준", "11일 17시 04분 기준"),
+    question.replace("11일 기준", "12일 기준"), question.replace("종근당홀딩스가", "종근당이")]) {
+    const withheld = decide(variant);
+    assert.ok(withheld.some(row => /요청 항목은 미확인/u.test(row.text)));
+    assert.ok(withheld.every(row => !row.source && !/58,281,284|20260211001328/u.test(row.text)));
+  }
+});
+
 test("a registered disposition decision answers with plan rows and withholds actual exercise", () => {
   const question = "2025년 10월 15일 기준, 종근당홀딩스가 그날 KIND에 공개한 자기주식 처분결정에 적힌 보통주 수량, 주당 처분 가격, 처분예정금액은 얼마이며 그 공시에서 실제 교환권 행사도 확인되나요?";
   const decide = input => reviewDisclosureDecision(chatQuery(input, "all"),searchDisclosureLibrary(input, "all"));
