@@ -78,6 +78,7 @@ const directorWorkflowCases = eventCatalog.filings.flatMap(filing => {
 });
 
 function CkdCpReview() {
+  const [year,month,day] = ckdCpCheckedThrough.split("-").map(Number);
   return <>
     <div className="change-case-return"><a href="#changes-review-handoff">세 회사 인수 검토</a></div>
     <article className="change-overview change-cp-review" aria-labelledby="ckd-cp-review-title">
@@ -88,7 +89,7 @@ function CkdCpReview() {
         <span className="change-status">차기 안내공시 보완 후보</span>
       </header>
       <section className="change-notice-section change-cp-status" aria-labelledby="ckd-cp-status">
-        <h3 id="ckd-cp-status">2026년 12월 14일 공개자료 대조</h3>
+        <h3 id="ckd-cp-status">{year}년 {month}월 {day}일 공개자료 대조</h3>
         <dl>
           <div><dt>3월 평가 신청</dt><dd>확인</dd></div>
           <div><dt>2026년 지정·평가등급</dt><dd>미확인</dd></div>
@@ -136,7 +137,7 @@ function CkdCpReview() {
       </ol>
       <section className="change-notice-section" aria-labelledby="ckd-cp-unknown">
         <h3 id="ckd-cp-unknown">후속 공시와 미확인 항목</h3>
-        <p>5월 15일 1분기보고서는 3월 신청을 기재했고 11월 16일 정정 3분기보고서에도 같은 신청과 2024년 AA 이력이 나옵니다. 7월 22일~{ckdCpCheckedThrough.slice(5).replace("-", "월 ")}일 DART·KIND 목록에서 해당 안내공시의 정정 접수와 2026년 결과를 담은 후속 공시는 미확인입니다.</p>
+        <p>5월 15일 1분기보고서는 3월 신청을 기재했고 11월 16일 정정 3분기보고서에도 같은 신청과 2024년 AA 이력이 나옵니다. 7월 22일~{month}월 {day}일 DART·KIND 목록에서 해당 안내공시의 정정 접수와 2026년 결과를 담은 후속 공시는 미확인입니다.</p>
         <p>우수기업 명단은 지정 여부를, 회사별 결과나 평가증은 등급을 확인하는 데 사용합니다. 유효기간은 시작일과 종료일이 모두 명시된 근거를 대조한 뒤 반영합니다. 실제 혜택 적용과 기존 공시 정정 의무는 별도 근거가 필요합니다.</p>
         <div className="change-conflict-links">
           <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260722800459" target="_blank" rel="noreferrer">DART 접수·판본 보기</a>

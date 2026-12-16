@@ -13,7 +13,7 @@ const dateShape = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u;
 const isCompany = (value: string | null): value is Company => value === 'ckd' || value === 'hold' || value === 'kb';
 const closingDay: Record<string,string> = {'1분기':'03-31',반기:'06-30','3분기':'09-30',사업:'12-31'};
 const navigationTerms = new Set(['원문','접수','접수번호','번호','중앙','db','색인','검색','근거','보기','보여줘','찾아줘','찾아주세요']);
-const comparisonIntent = /비교|전후|전\s*[·/→-]\s*후|나란히|바뀐/u;
+const comparisonIntent = /비교|전후|전\s*[·/→-]\s*후|나란히|바뀐|바뀌|달라|차이/u;
 
 export function centralFilingPlan(scope: ReturnType<typeof chatQuery>): CentralFilingPlan | undefined {
   const {companies,receipts,cutoff,titlePeriods,year,periods,terms} = scope;

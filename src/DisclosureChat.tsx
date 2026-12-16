@@ -682,12 +682,14 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
     scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview || scope?.ownershipTransfer || scope?.treasuryWorkflow);
   const explicitCentralFiling = submitted && /중앙\s*(?:db|색인|검색|(?:공시\s*)?근거)/iu.test(submitted.question);
-  const receiptPlan = central && scope && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
-    ? centralFilingPlan(scope) : undefined;
-  const comparisonPlan = central && scope && explicitCentralFiling && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
-    ? centralFilingComparisonPlan(scope) : undefined;
-  const annualPlan = central && scope && explicitCentralFiling && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow
-    ? centralAnnualPeriodPlan(scope) : undefined;
+  const centralScope = central && scope && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow ? scope : undefined;
+  const receiptPlan = centralScope && centralFilingPlan(centralScope);
+  const annualChanges = centralScope && /사업\s*보고서/u.test(centralScope.cutoff.text) &&
+    /최초|정정/u.test(centralScope.cutoff.text) &&
+    /자산\s*(?:총계|합계)|(?:정정|수정)\s*(?:항목|내용|사유|표)/u.test(centralScope.cutoff.text);
+  const editionScope = explicitCentralFiling || annualChanges ? centralScope : undefined;
+  const comparisonPlan = editionScope && centralFilingComparisonPlan(editionScope);
+  const annualPlan = editionScope && centralAnnualPeriodPlan(editionScope);
   const unresolvedCentralFiling = Boolean(central && explicitCentralFiling && scope?.receipts.length &&
     !receiptPlan && !comparisonPlan && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow);
   const scopedPublicOnly = hasDedicatedReview || Boolean(receiptPlan || comparisonPlan || annualPlan) || unresolvedCentralFiling;

@@ -38,6 +38,78 @@
       "receipt": "20260119000979",
       "url": "https://kind.krx.co.kr/external/2026/01/19/000979/20260119002186/92008.htm",
       "sha256": "f773ed9f92c9b6a68a645047db5225468cf73ebc82c7d43b47b0f3920b0f35ec"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20251211800723",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251211800723&dcmNo=10919678&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "0c5b33df7f3aa060bf7793b579dacfd18c2367127db34482c9789baab9347c3a"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20250917800002",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250917800002&dcmNo=10812796&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "f947ee7e6c8698d30455ea79becef3e33d30971fa41d6a911ce81d5bb9e4a9e0"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20250409800387",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250409800387&dcmNo=10569016&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "cda7e78cad305f39c26587bcc89b1fac57bea60c3e9ab8051d0aaec4ccda25dd"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20250401800023",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250401800023&dcmNo=10492062&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "08a040df72bea61f3b9469799988793d1a5b0021fa51190b0e6b5c569ca10cbb"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20250225800253",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225800253&dcmNo=10339715&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "44f7a0fb9529f51ffe3797bfaf927fd81f1e4b66a7f7e174d41568e0d3baa612"
+    },
+    {
+      "authority": "DART",
+      "receipt": "20250124800207",
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250124800207&dcmNo=10276895&eleId=0&offset=0&length=0&dtd=HTML",
+      "sha256": "fa27840a308b7e5aad156e558f56092a9e13ab49edc51fbebb7053e8a85d550f"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20251211000723",
+      "url": "https://kind.krx.co.kr/external/2025/12/11/000723/20251211002002/91444.htm",
+      "sha256": "565a393e305c04b9d7ca9dfb51e935420e16754bc5f4d7775f3d307cf5279347"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20250917000002",
+      "url": "https://kind.krx.co.kr/external/2025/09/17/000002/20250917000004/92008.htm",
+      "sha256": "8c2e290df48dd67e2222ce657518fbfcc5c4ad1aaec4f74537925c7854adb74e"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20250409000387",
+      "url": "https://kind.krx.co.kr/external/2025/04/09/000387/20250409001114/92008.htm",
+      "sha256": "f14df10335b6ad48782aea3450dbc1928adc64941505ed3539e4c8910e74bc11"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20250401000023",
+      "url": "https://kind.krx.co.kr/external/2025/04/01/000023/20250401000042/92008.htm",
+      "sha256": "941f32bc5b00d8efb1af4f2dc7f609490834b5b23ce239eed8252c8ff5053385"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20250225000253",
+      "url": "https://kind.krx.co.kr/external/2025/02/25/000253/20250225000895/61500.htm",
+      "sha256": "db2964ad38275445e63741e3552858e8513a05ca15e099ff8510134ee3a30338"
+    },
+    {
+      "authority": "KIND",
+      "receipt": "20250124000207",
+      "url": "https://kind.krx.co.kr/external/2025/01/24/000207/20250124000656/91443.htm",
+      "sha256": "46f7b28ad2c4b4b1b3c9d35fafbd34d1b715c85d55b2cd901bda0300117c0aff"
     }
   ]
 }
