@@ -10,6 +10,7 @@ import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import eventCatalog from "./public-disclosure-events.json";
 import {publicEventAlternateReceipt,publicEventKindReceipt} from "./public-event-query.mjs";
 import {directorRecordRoute} from "./public-event-sources";
+import {centralRuleHref} from "./central-rag-route";
 
 const bondRoute = "#changes-hold-bond-offering";
 const fundingRoute = "#changes-kb-facility-funding";
@@ -103,7 +104,7 @@ function CkdCpReview() {
         <li className="change-step">
           <h3>기관 공지·시행일</h3>
           <p>공정위는 2025년 4월 23일 CP 운영 고시를 개정해 같은 날 시행했습니다. 평가를 AAA·AA·A 우수기업 지정제로 개편했습니다.</p>
-          <a className="change-source" href="https://eiec.kdi.re.kr/policy/materialView.do?num=265798" target="_blank" rel="noreferrer">공정위 개정 발표</a>
+          <a className="change-source" href={ckdCpSources.amendmentNotice} target="_blank" rel="noreferrer">공정위 개정 발표</a>
         </li>
         <li className="change-step">
           <h3>적용 조문</h3>
@@ -114,6 +115,7 @@ function CkdCpReview() {
             <a href={ckdCpSources.periodRule} target="_blank" rel="noreferrer">고시 제17조</a>
             <a href={ckdCpSources.certificateRule} target="_blank" rel="noreferrer">고시 제22조</a>
             <a href={ckdCpSources.rule + "#:~:text=" + encodeURIComponent("A등급 혜택 미부여에 따른 경과조치")} target="_blank" rel="noreferrer">고시 부칙 제2조</a>
+            <a href={centralRuleHref({series:"ftc-cp",article:"17",asOf:ckdCpCheckedThrough})}>제17조의 중앙 근거 검색</a>
           </div>
         </li>
         <li className="change-step">
@@ -134,7 +136,7 @@ function CkdCpReview() {
       </ol>
       <section className="change-notice-section" aria-labelledby="ckd-cp-unknown">
         <h3 id="ckd-cp-unknown">후속 공시와 미확인 항목</h3>
-        <p>5월 15일 1분기보고서는 3월 신청을 기재했고 11월 16일 정정 3분기보고서에도 같은 신청과 2024년 AA 이력이 나옵니다. 7월 22일~12월 14일 DART·KIND 목록에서 해당 안내공시의 정정 접수와 2026년 결과를 담은 후속 공시는 미확인입니다.</p>
+        <p>5월 15일 1분기보고서는 3월 신청을 기재했고 11월 16일 정정 3분기보고서에도 같은 신청과 2024년 AA 이력이 나옵니다. 7월 22일~{ckdCpCheckedThrough.slice(5).replace("-", "월 ")}일 DART·KIND 목록에서 해당 안내공시의 정정 접수와 2026년 결과를 담은 후속 공시는 미확인입니다.</p>
         <p>우수기업 명단은 지정 여부를, 회사별 결과나 평가증은 등급을 확인하는 데 사용합니다. 유효기간은 시작일과 종료일이 모두 명시된 근거를 대조한 뒤 반영합니다. 실제 혜택 적용과 기존 공시 정정 의무는 별도 근거가 필요합니다.</p>
         <div className="change-conflict-links">
           <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260722800459" target="_blank" rel="noreferrer">DART 접수·판본 보기</a>

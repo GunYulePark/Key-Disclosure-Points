@@ -20,12 +20,14 @@ from evidence_view import SPANS, TAGS
 KINDS = {'regulation', 'filing', 'precedent'}
 COMPANIES = {'ckd': '종근당', 'hold': '종근당홀딩스', 'kb': '경보제약'}
 HOSTS = {'www.law.go.kr', 'law.go.kr', 'www.fss.or.kr', 'dart.fss.or.kr', 'kind.krx.co.kr',
-         'engkind.krx.co.kr', 'rule.krx.co.kr', 'www.fsc.go.kr', 'www.moj.go.kr', 'www.immigration.go.kr'}
+         'engkind.krx.co.kr', 'rule.krx.co.kr', 'www.fsc.go.kr', 'www.ftc.go.kr', 'www.moj.go.kr', 'www.immigration.go.kr', 'eiec.kdi.re.kr'}
 PDF_HOSTS = {'www.fss.or.kr', 'kind.krx.co.kr', 'www.moj.go.kr', 'www.immigration.go.kr'}
 KEY = re.compile(r'[a-zA-Z0-9:_-]{1,400}')
 RECEIPT = re.compile(r'[0-9]{14}')
 SHA = re.compile(r'[a-f0-9]{64}')
 XPATH = re.compile(r'(?:/[a-z][a-z0-9-]*(?:\[[1-9][0-9]{0,5}\])?){2,30}')
+KIND_CLOCK = re.compile(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]')
+KIND_BODY = re.compile(r'/external/([0-9]{4})/([0-9]{2})/([0-9]{2})/([0-9]{6})/[0-9]{14}/[A-Za-z0-9_-]+\.htm')
 EMBED_WORKER = BoundedSemaphore(1)
 
 
@@ -39,26 +41,31 @@ def iso_date(value):
 
 
 def filters_for(task):
-    fields = {'query', 'as_of', 'kind', 'company', 'receipt', 'series', 'article', 'version', 'keyword_only', 'planned'}
+    fields = {'query', 'as_of', 'kind', 'company', 'receipt', 'series', 'article', 'version', 'keyword_only', 'planned',
+              'period_end', 'kind_clock'}
     if not isinstance(task, dict) or task.keys() - fields:
         raise ValueError('invalid_rag_query')
     texts = {}
     for field, limit in (('query', 480), ('company', 64), ('receipt', 14), ('series', 120),
-                         ('article', 120), ('version', 250), ('kind', 20)):
+                         ('article', 120), ('version', 250), ('kind', 20), ('period_end', 10), ('kind_clock', 5)):
         value = task.get(field, '')
         if (not isinstance(value, str) or len(value) > limit
                 or any(ord(ch) < 32 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)):
             raise ValueError('invalid_rag_query')
         texts[field] = value.strip()
     kind, company, receipt = (texts[key] for key in ('kind', 'company', 'receipt'))
+    period = texts.pop('period_end')
+    clock = texts.pop('kind_clock')
     if (kind not in KINDS or kind == 'filing' and company not in COMPANIES
             or kind == 'regulation' and (company or receipt) or receipt and not RECEIPT.fullmatch(receipt)
+            or (period or clock) and kind != 'filing' or clock and not KIND_CLOCK.fullmatch(clock)
             or not (texts['query'] or receipt or texts['article'])
             or any(texts[key] and not KEY.fullmatch(texts[key]) for key in ('series', 'version'))
             or not all(isinstance(task.get(key, False), bool) for key in ('keyword_only', 'planned'))
             or task.get('planned') and (kind != 'regulation' or not texts['series'] or texts['version'])):
         raise ValueError('invalid_rag_query')
     return {'p_as_of': iso_date(task.get('as_of')).isoformat(),
+            **({'p_period_end': iso_date(period).isoformat(), 'p_kind_clock': clock or None} if period or clock else {}),
             **{f'p_{key}': value or None for key, value in texts.items()}}
 
 
@@ -135,7 +142,9 @@ def search(client, task):
     query = params['p_query'] or ''
     vector = embed(query, batch['embedding_model']) if query and not task.get('keyword_only') else None
     mode = 'hybrid' if vector else 'keyword' if query else 'filter'
-    rows = client.json('/rest/v1/rpc/kdp_search_disclosure_rag', method='POST', timeout=25,
+    scoped = 'p_period_end' in params
+    path = '/rest/v1/rpc/kdp_search_disclosure_rag' + ('_scoped' if scoped else '')
+    rows = client.json(path, method='POST', timeout=25,
                        body={**params, 'p_query': query, 'p_workspace': client.workspace,
                              'p_embedding': vector, 'p_limit': 20})
     if not isinstance(rows, list) or len(rows) > 20:
@@ -162,6 +171,16 @@ def search(client, task):
                 or any(row[field] != version[field] for field in ('published_on', 'available_on', 'effective_on'))):
             raise SyncError('cloud_response_invalid')
         details = version['details']
+        if scoped:
+            period = params.get('p_period_end')
+            clock = params.get('p_kind_clock')
+            metadata_period = details.get('period_end')
+            published_at = details.get('published_at') or ''
+            if (period and ((row['location'].get('period_end') or metadata_period) != period
+                            or metadata_period not in (None, period))
+                    or clock and version['available_on'] == params['p_as_of'] and
+                    (details.get('authority') != 'KIND' or not KIND_CLOCK.fullmatch(published_at) or published_at > clock)):
+                raise SyncError('cloud_response_invalid')
         row['document'] = {'title': version['title'], 'series': version['series'], 'number': details.get('number'),
                            'notice_url': official_link(details.get('notice_url')),
                            'original_url': official_link(version['source_url']), 'authority': details.get('authority'),
@@ -228,6 +247,10 @@ def inert_nodes(node, selected, marked=False):
 
 
 def original_dart(client, passage_id, sha, row_index=None):
+    return original_filing(client, passage_id, sha, 'dart', row_index)
+
+
+def original_filing(client, passage_id, sha, authority, row_index=None):
     row = source_row(client, passage_id, sha)
     source = urlsplit(row['source_url'])
     receipt = re.match(r'(?:filing|precedent):([0-9]{14}):', passage_id)
@@ -243,11 +266,18 @@ def original_dart(client, passage_id, sha, row_index=None):
                                   urlsplit(pointer['url'])._replace(fragment='') != source._replace(fragment='')):
             raise FileNotFoundError('original_unavailable')
         xpath, anchor = pointer.get('xpath'), pointer.get('anchor')
-    if (not receipt or source.hostname != 'dart.fss.or.kr' or source.path != '/report/viewer.do'
-            or parse_qs(source.query, max_num_fields=20).get('rcpNo') != [receipt[1]]
-            or not isinstance(xpath, str) or not XPATH.fullmatch(xpath)):
+    if not receipt or not isinstance(xpath, str) or not XPATH.fullmatch(xpath):
         raise FileNotFoundError('original_unavailable')
-    raw = checked_bytes(source, sha, {'dart.fss.or.kr'}, limit=8 * 1024 * 1024)
+    if authority == 'dart':
+        matches = (source.hostname == 'dart.fss.or.kr' and source.path == '/report/viewer.do'
+                   and parse_qs(source.query, max_num_fields=20).get('rcpNo') == [receipt[1]])
+    else:
+        identity = KIND_BODY.fullmatch(source.path)
+        matches = (authority == 'kind' and source.hostname == 'kind.krx.co.kr' and identity
+                   and ''.join(identity.groups()) == receipt[1] and not source.query)
+    if not matches:
+        raise FileNotFoundError('original_unavailable')
+    raw = checked_bytes(source, sha, {source.hostname}, limit=8 * 1024 * 1024)
     matched = parse_html(raw).xpath(xpath)
     if len(matched) != 1 or matched[0].tag not in {'tr', 'td', 'th', 'p', 'li', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'div'}:
         raise FileNotFoundError('original_unavailable')

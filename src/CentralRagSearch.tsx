@@ -1,6 +1,6 @@
 import {lazy, Suspense, useEffect, useRef, useState, type FormEvent} from 'react';
 import type {InertNode} from './EvidenceDocument';
-import {centralFilingScope} from './central-rag-route';
+import {centralSearchScope} from './central-rag-route';
 import './central-rag-search.css';
 
 const PdfDocument = lazy(() => import('./EvidenceDocument').then(module => ({default: module.PdfDocument})));
@@ -8,6 +8,7 @@ const HtmlDocument = lazy(() => import('./EvidenceDocument').then(module => ({de
 const kinds = {regulation: '공시 규정·가이드', filing: '세 회사 공시', precedent: '등록된 타사 사례'} as const;
 const companies = {ckd: '종근당', hold: '종근당홀딩스', kb: '경보제약'} as const;
 const scopes = {'fss-form': '금감원 기업공시서식', 'fss-bio': '금감원 제약·바이오 모범사례',
+  'ftc-cp': '공정위 CP 운영·평가 고시',
   'krx-rule': 'KRX 유가증권시장 공시규정', 'krx-bylaw': 'KRX 공시규정 시행세칙',
   'krx-bio': 'KRX 제약·바이오 가이드', 'krx-governance': 'KRX 기업지배구조보고서 가이드',
   'capital-act': '자본시장법', 'capital-decree': '자본시장법 시행령', 'fsc-notice': '증권의 발행 및 공시 등에 관한 규정',
@@ -47,7 +48,7 @@ function linkFor(value?: string) {
   try {
     const link = new URL(value);
     if (link.protocol === 'https:' && !link.username && !link.password && !link.port &&
-        /^(?:(?:www\.)?law\.go\.kr|www\.(?:fss|fsc|moj|immigration)\.go\.kr|dart\.fss\.or\.kr|(?:kind|engkind|rule)\.krx\.co\.kr)$/u.test(link.hostname)) return link.href;
+        /^(?:(?:www\.)?law\.go\.kr|www\.(?:fss|fsc|ftc|moj|immigration)\.go\.kr|dart\.fss\.or\.kr|(?:kind|engkind|rule)\.krx\.co\.kr|eiec\.kdi\.re\.kr)$/u.test(link.hostname)) return link.href;
   } catch { /* Leave an invalid link inert. */ }
   return undefined;
 }
@@ -62,7 +63,7 @@ function citationFor({page, coordinates}: Location) {
     height: coordinates.height, boxes: coordinates.boxes};
 }
 
-function DartOriginal({url, onAuthRequired}: {url: string; onAuthRequired: () => void}) {
+function FilingOriginal({url, authority, onAuthRequired}: {url: string; authority: 'DART' | 'KIND'; onAuthRequired: () => void}) {
   const [data, setData] = useState<{kind: 'html'; nodes: InertNode[]}>();
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
@@ -74,14 +75,14 @@ function DartOriginal({url, onAuthRequired}: {url: string; onAuthRequired: () =>
     }).then(setData).catch(() => {if (!abort.signal.aborted) setUnavailable(true);});
     return () => abort.abort();
   }, [url, onAuthRequired]);
-  if (unavailable) return <p className="rag-notice" role="status">미확인 · DART 원문과 저장된 강조 위치를 다시 대조하지 못했습니다.</p>;
-  if (!data) return <p role="status">DART 원문을 대조하는 중입니다.</p>;
-  return <Suspense fallback={<p role="status">DART 원문을 여는 중입니다.</p>}><HtmlDocument data={data}/></Suspense>;
+  if (unavailable) return <p className="rag-notice" role="status">미확인 · {authority} 원문과 저장된 강조 위치를 다시 대조하지 못했습니다.</p>;
+  if (!data) return <p role="status">{authority} 원문을 대조하는 중입니다.</p>;
+  return <Suspense fallback={<p role="status">{authority} 원문을 여는 중입니다.</p>}><HtmlDocument data={data}/></Suspense>;
 }
 
 function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: {row: Passage; active: boolean;
   onOpen: () => void; onAuthRequired: () => void; onSelect: (id: string) => void}) {
-  const [dartRow, setDartRow] = useState('');
+  const [selectedRow, setSelectedRow] = useState('');
   const loc = row.location;
   const official = linkFor(row.source_url);
   const notice = linkFor(row.document.notice_url);
@@ -90,10 +91,11 @@ function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: {row: P
   const canBind = row.source_sha256 && /^[a-f0-9]{64}$/u.test(row.source_sha256) && /^[A-Za-z0-9:_-]+$/u.test(row.passage_id);
   const endpoint = encodeURIComponent(row.passage_id) + '?sha256=' + row.source_sha256;
   const pdf = citation && canBind ? '/api/rag/pdf/' + endpoint : undefined;
-  const dart = canBind && loc.xpath && official?.startsWith('https://dart.fss.or.kr/report/viewer.do?')
-    ? '/api/rag/dart/' + endpoint : undefined;
-  const direct = dart && dartRow !== '' ? linkFor(loc.rows?.[Number(dartRow)]?.url) : undefined;
-  const dartPath = dart && (dartRow === '' ? dart : dart + '&row=' + dartRow);
+  const authority = official?.startsWith('https://dart.fss.or.kr/report/viewer.do?') ? 'DART' :
+    official?.startsWith('https://kind.krx.co.kr/external/') && /\.htm(?:#|$)/u.test(official) ? 'KIND' : undefined;
+  const filing = authority && canBind && loc.xpath ? '/api/rag/' + authority.toLowerCase() + '/' + endpoint : undefined;
+  const direct = filing && selectedRow !== '' ? linkFor(loc.rows?.[Number(selectedRow)]?.url) : undefined;
+  const originalPath = filing && (selectedRow === '' ? filing : filing + '&row=' + selectedRow);
   const end = loc.period_end || row.document.period_end;
   const time = loc.published_at || row.document.published_at;
   const dateRows = [['공개·접수일', row.published_on + (time ? ` ${time} KST` : '')],
@@ -115,21 +117,21 @@ function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: {row: P
       {notice && <a href={notice} target="_blank" rel="noopener noreferrer">기관 공지 ↗</a>}
       {official && <a href={official} target="_blank" rel="noopener noreferrer">{loc.page ? `공식 원문 ${loc.page}쪽 ↗` : '공식 원문 ↗'}</a>}
       {original && original !== official && <a href={original} target="_blank" rel="noopener noreferrer">문서 전체 ↗</a>}
-      {(pdf || dart) && <button type="button" aria-expanded={active} onClick={onOpen}>{active ? '원문 강조 닫기' : '원문 강조 보기'}</button>}
+      {(pdf || filing) && <button type="button" aria-expanded={active} onClick={onOpen}>{active ? '원문 강조 닫기' : '원문 강조 보기'}</button>}
     </div>
     {active && pdf && <Suspense fallback={<p role="status">공식 PDF를 확인하는 중입니다.</p>}>
       <PdfDocument rawUrl={pdf} citation={citation} fitWidth onAuthRequired={onAuthRequired}/>
     </Suspense>}
-    {active && dartPath && <>
+    {active && authority && originalPath && <>
       {!!loc.rows?.some(hit => hit.xpath && hit.xpath !== loc.xpath) && <div className="rag-original-target">
-        <label>강조할 원문 행 <select value={dartRow} onChange={event => setDartRow(event.target.value)}>
+        <label>강조할 원문 행 <select value={selectedRow} onChange={event => setSelectedRow(event.target.value)}>
           <option value="">{loc.rows?.find(hit => hit.xpath === loc.xpath)?.label ?? '검색된 대표 위치'}</option>
           {loc.rows.map((hit, index) => hit.xpath && hit.xpath !== loc.xpath &&
             <option value={index} key={index}>{hit.label ?? hit.field ?? `${index + 1}번째 위치`}</option>)}
         </select></label>
         {direct && <a href={direct} target="_blank" rel="noopener noreferrer">선택 행의 공식 원문 ↗</a>}
       </div>}
-      <DartOriginal key={dartPath} url={dartPath} onAuthRequired={onAuthRequired}/>
+      <FilingOriginal key={originalPath} url={originalPath} authority={authority} onAuthRequired={onAuthRequired}/>
     </>}
     <details className="rag-locator">
       <summary>판본과 원문 위치</summary>
@@ -163,14 +165,16 @@ function koreanToday() {
 export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}: {
   csrf: string; onAuthRequired: () => void; onLogout: () => Promise<void>; route: string;
 }) {
-  const starting = centralFilingScope(route);
-  const [kind, setKind] = useState<Kind>(starting ? 'filing' : 'regulation');
-  const [company, setCompany] = useState<Company>(starting?.company ?? 'ckd');
+  const starting = centralSearchScope(route);
+  const [kind, setKind] = useState<Kind>(starting?.kind ?? 'regulation');
+  const [company, setCompany] = useState<Company>(starting?.kind === 'filing' ? starting.company : 'ckd');
   const [other, setOther] = useState('');
-  const [series, setSeries] = useState<Scope>('');
-  const [article, setArticle] = useState('');
-  const [receipt, setReceipt] = useState(starting?.receipt ?? '');
+  const [series, setSeries] = useState<Scope>(starting?.kind === 'regulation' && Object.hasOwn(scopes,starting.series) ? starting.series as Scope : '');
+  const [article, setArticle] = useState(starting?.kind === 'regulation' ? starting.article : '');
+  const [receipt, setReceipt] = useState(starting?.kind === 'filing' ? starting.receipt : '');
   const [asOf, setAsOf] = useState(() => starting?.asOf ?? koreanToday());
+  const [periodEnd, setPeriodEnd] = useState('');
+  const [kindClock, setKindClock] = useState('');
   const [query, setQuery] = useState('');
   const [keywordOnly, setKeywordOnly] = useState(false);
   const [planned, setPlanned] = useState(false);
@@ -197,15 +201,19 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
     setPreview('');
     const wantedCompany = kind === 'filing' ? companies[company] : kind === 'precedent' ? other.trim() : '';
     const exact = kind !== 'regulation' ? pinned ?? receipt.trim() : '';
-    const topic = kind === 'regulation' ? [series && scopes[series], article && `제${article}조`].filter(Boolean).join(' · ') : exact;
+    const topic = kind === 'regulation' ? [series && scopes[series], article && `조문 ${article}`].filter(Boolean).join(' · ') : exact;
     const scheduled = kind === 'regulation' && planned;
-    setLabel([kinds[kind], wantedCompany, topic, asOf + (scheduled ? ' 적용 예정일' : ' 기준')].filter(Boolean).join(' · '));
+    const period = kind === 'filing' ? periodEnd : '';
+    const clock = kind === 'filing' ? kindClock : '';
+    const cutoff = [asOf, clock && `KIND ${clock} KST`, scheduled ? '적용 예정일' : '기준'].filter(Boolean).join(' ');
+    setLabel([kinds[kind], wantedCompany, topic, period && `${period} 결산기`, cutoff].filter(Boolean).join(' · '));
     try {
       const response = await fetch('/api/rag/search', {method: 'POST', signal: abort.signal,
         headers: {'Content-Type': 'application/json', 'X-KDP-CSRF': csrf},
         body: JSON.stringify({query: pinned ? '' : query.trim(), kind, as_of: asOf, keyword_only: keywordOnly, planned: scheduled,
           company: kind === 'filing' ? company : kind === 'precedent' ? other.trim() : '', receipt: exact,
-          series: kind === 'regulation' ? series : '', article: kind === 'regulation' ? article.trim() : ''})});
+          series: kind === 'regulation' ? series : '', article: kind === 'regulation' ? article.trim() : '',
+          period_end: period, kind_clock: clock})});
       if (response.status === 401) {onAuthRequired(); return;}
       if (response.status === 400) throw new Error('조회일과 검색 조건의 형식을 확인해 주세요.');
       if (!response.ok) throw new Error('중앙 검색에 연결하지 못했습니다. 다시 시도해 주세요.');
@@ -256,6 +264,12 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
           onChange={event => setArticle(event.target.value)}/></label></>}
         <label className="rag-query">검색어<input type="search" value={query} maxLength={480} onChange={event => setQuery(event.target.value)}
           placeholder={kind === 'regulation' ? '예: 자기주식 보유현황' : '예: 감사위원회, 연결 자산총계'}/></label>
+        {kind === 'filing' && <details className="rag-advanced" open={Boolean(periodEnd || kindClock) || undefined}>
+          <summary>결산기와 당일 공개 시각</summary>
+          <div><label>결산기 종료일<input type="date" value={periodEnd} onChange={event => setPeriodEnd(event.target.value)}/></label>
+            <label>KIND 공개 기준 시각 (KST)<input type="time" value={kindClock} onChange={event => setKindClock(event.target.value)}/></label></div>
+          {kindClock && <p>조회 당일은 공개 시각이 확인된 KIND 판본을 보여줍니다.</p>}
+        </details>}
         <div className="rag-submit"><div className="rag-options"><label className="rag-checkbox"><input type="checkbox" checked={keywordOnly}
           onChange={event => setKeywordOnly(event.target.checked)}/> 키워드만 검색</label>
           {kind === 'regulation' && <label className="rag-checkbox"><input type="checkbox" checked={planned}

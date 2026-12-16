@@ -23,7 +23,8 @@ class CentralRagViewerTests(unittest.TestCase):
     def test_rejects_implied_company_scope_and_bad_date_selectors(self):
         for change in ({'company': '툴젠'}, {'kind': 'regulation'}, {'as_of': '20261216'},
                        {'as_of': '2026-02-30'}, {'receipt': '１２３４５６７８９０１２３４'}, {'query': '\ud800'},
-                       {'company': ''}, {'receipt': '', 'query': ''}, {'keyword_only': 'true'}, {'workspace': 'other'}):
+                       {'company': ''}, {'receipt': '', 'query': ''}, {'keyword_only': 'true'}, {'workspace': 'other'},
+                       {'period_end': '2026-06-31'}, {'kind_clock': '24:00'}, {'kind': 'precedent', 'kind_clock': '17:26'}):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
                 filters_for({**self.task, **change})
 
@@ -45,6 +46,18 @@ class CentralRagViewerTests(unittest.TestCase):
         with patch('central_rag.reader_rows', side_effect=[[self.batch], [{**self.version, 'company_id': 'ckd'}], [self.batch]]):
             with self.assertRaisesRegex(SyncError, 'cloud_response_invalid'):
                 search(self.client, self.task)
+
+    def test_period_and_same_day_kind_clock_reject_incompatible_rpc_result(self):
+        self.client.json.return_value = [{**self.row, 'location': {'period_end': '2026-06-30'}}]
+        task = {**self.task, 'as_of': '2026-10-12', 'period_end': '2026-06-30', 'kind_clock': '17:26'}
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [self.version], [self.batch]]):
+            with self.assertRaisesRegex(SyncError, 'cloud_response_invalid'):
+                search(self.client, task)
+        self.assertEqual(self.client.json.call_args.args[0], '/rest/v1/rpc/kdp_search_disclosure_rag_scoped')
+        self.assertEqual(self.client.json.call_args.kwargs['body']['p_kind_clock'], '17:26')
+        version = {**self.version, 'details': {**self.version['details'], 'authority': 'KIND', 'published_at': '17:26'}}
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [version], [self.batch]]):
+            self.assertEqual(search(self.client, task)['state'], 'matched')
 
     def test_refuses_past_coverage_and_marks_missing_vector_as_keyword(self):
         with patch('central_rag.reader_rows', return_value=[self.batch]), patch('central_rag.embed') as embed:

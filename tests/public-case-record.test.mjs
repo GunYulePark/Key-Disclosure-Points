@@ -121,7 +121,8 @@ test("the CP draft review keeps the selected receipt and its saved memo together
   assert.deepEqual([filing.receipt,mirror.receipt],[dart,kind]);
   assert.equal(caseReviewCounterpart(filing,[filing,mirror]),mirror);
   assert.deepEqual(publicCaseReviewChoices([dart],"2026-07-21"),[]);
-  assert.deepEqual(publicCaseReviewChoices([dart],"2026-12-15"),[]);
+  assert.deepEqual(publicCaseReviewChoices([dart],"2026-12-16").map(item => item.receipt),[dart,kind]);
+  assert.deepEqual(publicCaseReviewChoices([dart],"2026-12-17"),[]);
 
   const scope = await publicCaseRecordScope(filing,asOf);
   const other = await publicCaseRecordScope(mirror,asOf);

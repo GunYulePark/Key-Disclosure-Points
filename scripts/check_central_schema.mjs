@@ -125,6 +125,41 @@ try {
     assert.deepEqual(JSON.parse(decoded.rows[0].value).map(Math.fround),[...sample,...Array(384-sample.length).fill(0)]);
     await rejected("select kdp_private.kdp_decode_rag_vector('AAAA')",/Invalid RAG vector length/);
   });
+  await test('central RAG applies fiscal period and verified same-day KIND time before ranking',async()=>{
+    await db.exec(`begin;
+      insert into public.kdp_rag_batches(workspace_id,batch_id,checked_on,embedding_model,version_count,passage_count,manifest_sha256,active)
+      values ('${ws}','${hash}','2026-10-22','fixture',5,5,'${hash}',true);
+      insert into public.kdp_rag_versions(workspace_id,batch_id,version_id,series,kind,company_id,company_name,receipt,title,
+        published_on,available_on,checked_through,source_url,details,row_sha256)
+      select '${ws}','${hash}','filing:'||receipt,'filing:ckd','filing','ckd','종근당',receipt,'반기보고서',
+        published::date,published::date,'2026-10-22','https://dart.fss.or.kr',
+        jsonb_build_object('authority',authority,'published_at',minute,'period_end',period),'${hash}'
+      from (values ('20261022000386','2026-10-22','KIND','15:41','2026-06-30'),
+        ('20261022000682','2026-10-22','KIND','17:26','2026-06-30'),('20261022000721','2026-10-22','KIND','17:46','2026-06-30'),
+        ('20261022000500','2026-10-22','DART',null,'2026-06-30'),('20260814003547','2026-08-14','DART',null,'2025-06-30'))
+        entries(receipt,published,authority,minute,period);
+      insert into public.kdp_rag_passages(workspace_id,batch_id,passage_id,version_id,title,body,content_kind,source_url,location,row_sha256)
+      select workspace_id,batch_id,version_id||':row',version_id,'자기주식','자기주식 보유행','excerpt',source_url,
+         jsonb_build_object('period_end',details->>'period_end'),'${hash}' from public.kdp_rag_versions where batch_id='${hash}'`);
+    try {
+      const receipts = async (period, clock, pinned) => (await db.query(`select receipt from public.kdp_search_disclosure_rag_scoped(
+        '${ws}','자기주식','2026-10-22','filing','ckd',p_receipt=>$3,p_period_end=>$1,p_kind_clock=>$2) order by receipt`,
+        [period,clock,pinned])).rows.map(row=>row.receipt);
+      await asUser(viewer,async()=>{
+        assert.deepEqual(await receipts('2026-06-30','17:26',null),['20261022000386','20261022000682']);
+        assert.deepEqual(await receipts('2026-06-30','17:25','20261022000682'),[]);
+        assert.deepEqual(await receipts('2026-06-30','17:46','20261022000500'),[]);
+        assert.deepEqual(await receipts('2025-06-30','15:41',null),['20260814003547']);
+        assert.deepEqual(await receipts('2026-06-30','25:00',null),[]);
+        assert.deepEqual(await receipts('2026-06-30',null,'20261022000500'),['20261022000500']);
+        assert.equal((await db.query(`select count(*)::int as n from public.kdp_search_disclosure_rag(
+          '${ws}','자기주식','2026-10-22','filing','ckd')`)).rows[0].n,5);
+      });
+      await asUser(outsider,async()=>assert.deepEqual(await receipts('2026-06-30','17:26',null),[]));
+    } finally { await db.exec('rollback'); }
+    assert.equal((await db.query(`select has_function_privilege('anon',
+      'public.kdp_search_disclosure_rag_scoped(uuid,text,date,text,text,text,text,text,text,extensions.vector,integer,date,text)','execute') as allowed`)).rows[0].allowed,false);
+  });
   await test('member sees only own workspace',async()=>asUser(user,async()=>{
     const r=await db.query('select id from public.kdp_workspaces'); assert.deepEqual(r.rows,[{id:ws}]);
     assert.equal((await db.query('select * from public.kdp_workspace_members')).rows.length,1);

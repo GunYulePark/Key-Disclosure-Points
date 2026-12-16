@@ -2,10 +2,11 @@ import type {ChatCompany, ChatDetail} from "./disclosure-library";
 import {ckdCpCheckedThrough, cpFilingSelection} from "./ckd-cp-query.mjs";
 
 const fragment = (text: string) => "#:~:text=" + encodeURIComponent(text);
-const cpRule = "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000258072";
+const cpRule = "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000258072&chrClsCd=010202&joTpYn=Y&languageType=KO";
 const viewer = "https://dart.fss.or.kr/report/viewer.do?";
 
 export const ckdCpSources = {
+  amendmentNotice: "https://www.ftc.go.kr/www/selectBbsNttView.do?key=12&bordCd=3&searchCtgry=01%2C02&nttSn=46025",
   rule: cpRule,
   assessmentRule: cpRule + fragment("제12조(평가기준)"),
   periodRule: cpRule + fragment("평가신청 다음연도 1월 1일부터 2년"),

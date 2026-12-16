@@ -1,6 +1,7 @@
 import {disclosureCutoff} from "./disclosure-cutoff-base.mjs";
 
 const families = [
+  ["ftc-cp",/공정거래\s*자율준수(?:제도|프로그램).{0,20}(?:고시|운영\s*[·ㆍ]?\s*평가)|\bCP\b.{0,18}(?:고시|조문)|공정거래위원회\s*고시\s*제?\s*(?:2025\s*[-–]\s*3|2024\s*[-–]\s*(?:9|25))\s*호/iu],
   ["fsc-notice",/증권의\s*발행\s*및\s*공시\s*등에\s*관한\s*규정|증발공\s*규정|금융위(?:원회)?\s*고시\s*제?\s*2026\s*[-–]\s*(?:48|50)\s*호/u],
   ["capital-decree",/(?:자본시장법|자본시장과\s*금융투자업에\s*관한\s*법률)\s*시행령/u],
   ["capital-act",/(?:자본시장법|자본시장과\s*금융투자업에\s*관한\s*법률)(?!\s*시행령)/u],
@@ -11,6 +12,13 @@ const article = /제\s*(\d+(?:[-–]\d+)*)\s*조(?:\s*의\s*(\d+))?/gu;
 const explicitNotice = /제?\s*(2026)\s*[-–]\s*(48|50)\s*호/u;
 const amendmentNumber = /제\s*(\d{5})\s*호/u;
 const subjectArticles = {
+  "ftc-cp":[
+    [/평가\s*(?:기준|대상\s*기간)|직전\s*년도/u,"12"],
+    [/결과.{0,8}통지/u,"16"],
+    [/유효\s*기간/u,"17"],
+    [/평가증|평가\s*증서/u,"22"],
+    [/경과\s*조치|A\s*등급.{0,12}혜택/iu,"부칙2"],
+  ],
   "fsc-notice":[
     [/(?:대량\s*보유|5\s*%).{0,15}(?:기재\s*사항|보고서\s*항목)/u,"3-10"],
     [/연명\s*보고|공동\s*보고\s*방법/u,"3-11"],
@@ -61,11 +69,13 @@ export function statutoryRuleQuery(question) {
   const cutoff = disclosureCutoff(text);
   const matches = [...cutoff.text.matchAll(article)];
   const requested = matches.map((match,index) => {
+    const lead = cutoff.text.slice(0,match.index);
     const tail = cutoff.text.slice(match.index + match[0].length,matches[index+1]?.index);
     const paragraph = /제\s*(\d+)\s*항/u.exec(tail)?.[1];
     const item = /제\s*(\d+(?:의\d+)?)\s*호/u.exec(tail)?.[1];
     const subitem = /(?:^|[\s호항])([가나다라마바사아자차카타파하])\s*목(?!적|록)/u.exec(tail)?.[1];
-    return {article:match[1].replaceAll("–","-") + (match[2] ? "의"+match[2] : ""),
+    const prefix = family === "ftc-cp" && /부칙\s*$/u.test(lead) ? "부칙" : "";
+    return {article:prefix + match[1].replaceAll("–","-") + (match[2] ? "의"+match[2] : ""),
       paragraph:paragraph ? Number(paragraph) : undefined,item,subitem};
   });
   if (!requested.length && !/\d{4}\s*년\s*\d{1,2}\s*월.{0,10}(?:예정|매도|매수)|실제\s*(?:준수|이행|적용)\s*여부/u.test(cutoff.text)) {
@@ -73,7 +83,8 @@ export function statutoryRuleQuery(question) {
       if (pattern.test(cutoff.text)) requested.push({article,paragraph,item:undefined,subitem:undefined});
     }
   }
-  const number = family === "fsc-notice" ? explicitNotice.exec(cutoff.text)?.slice(1).join("-") :
+  const number = family === "ftc-cp" ? /제?\s*(2024|2025)\s*[-–]\s*(3|9|25)\s*호/u.exec(cutoff.text)?.slice(1).join("-") :
+    family === "fsc-notice" ? explicitNotice.exec(cutoff.text)?.slice(1).join("-") :
     family === "commercial-addendum" ? amendmentNumber.exec(cutoff.text)?.[1] : undefined;
   return {family,cutoff,requested,number,multipleFamilies:mentioned.length > 1,
     upcoming:/시행\s*예정|예정\s*조문|전자\s*주주\s*총회/u.test(cutoff.text),

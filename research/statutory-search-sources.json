@@ -3,6 +3,69 @@
   "reviewedThrough": "2026-12-15",
   "families": [
     {
+      "id": "ftc-cp",
+      "title": "공정거래 자율준수제도(CP) 운영·평가에 관한 규정",
+      "authority": "공정거래위원회",
+      "format": "administrative",
+      "currentUrl": "https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%EA%B3%B5%EC%A0%95%EA%B1%B0%EB%9E%98%EC%9E%90%EC%9C%A8%EC%A4%80%EC%88%98%EC%A0%9C%EB%8F%84%28CP%29%EC%9A%B4%EC%98%81%C2%B7%ED%8F%89%EA%B0%80%EC%97%90%EA%B4%80%ED%95%9C%EA%B7%9C%EC%A0%95",
+      "articles": ["12", "16", "17", "18", "19", "20", "22", "부칙2"],
+      "editions": [
+        {
+          "id": "ftc-cp-2024-9",
+          "sequence": "2100000242588",
+          "number": "2024-9",
+          "publishedOn": "2024-06-17",
+          "effectiveOn": "2024-06-21",
+          "articleDigests": {
+            "12": "fbae5a005383859c8128dcdcba7ef559e3b9f5f70dd6de95036dcf31f05375d1",
+            "16": "d65a35dec3635d172209fdf72732e30b08d02b1d00e12e177da865498a427ba9",
+            "17": "1ed33f62d73bc46e1db524adbde2db9babd45f64bac17c90770cbda9f0f33fc5",
+            "18": "cf3092d6528130e5f546573ab8f9a1dbfc721a8dc52fe7a1e224a24fcfcd4aab",
+            "19": "4bebcf35aad95906c76fad958d7170992831665001764359512ed39d43dfeab8",
+            "20": "35828fe4d9a00b31a24d11b49cdd1cc580da8f7f09d14f224055b3f79f62c273",
+            "22": "0371f49d31ef8b8e82d1e93b7ecfeba4e646c5d763b34822022fb4412c165a29",
+            "부칙2": null
+          }
+        },
+        {
+          "id": "ftc-cp-2024-25",
+          "sequence": "2100000248420",
+          "number": "2024-25",
+          "publishedOn": "2024-10-17",
+          "effectiveOn": "2024-10-17",
+          "articleDigests": {
+            "12": "fbae5a005383859c8128dcdcba7ef559e3b9f5f70dd6de95036dcf31f05375d1",
+            "16": "d65a35dec3635d172209fdf72732e30b08d02b1d00e12e177da865498a427ba9",
+            "17": "1ed33f62d73bc46e1db524adbde2db9babd45f64bac17c90770cbda9f0f33fc5",
+            "18": "cf3092d6528130e5f546573ab8f9a1dbfc721a8dc52fe7a1e224a24fcfcd4aab",
+            "19": "99a884b3f07b5f61c205d277c1dfad9ba27a765254cfc8d5a971631104cea2ab",
+            "20": "35828fe4d9a00b31a24d11b49cdd1cc580da8f7f09d14f224055b3f79f62c273",
+            "22": "0371f49d31ef8b8e82d1e93b7ecfeba4e646c5d763b34822022fb4412c165a29",
+            "부칙2": null
+          }
+        },
+        {
+          "id": "ftc-cp-2025-3",
+          "sequence": "2100000258072",
+          "number": "2025-3",
+          "publishedOn": "2025-04-23",
+          "effectiveOn": "2025-04-23",
+          "noticeUrl": "https://www.ftc.go.kr/www/selectBbsNttView.do?key=12&bordCd=3&searchCtgry=01%2C02&nttSn=46025",
+          "addenda": {"부칙2": "제2조 (A등급 혜택 미부여에 따른 경과조치)"},
+          "articleDigests": {
+            "12": "fbae5a005383859c8128dcdcba7ef559e3b9f5f70dd6de95036dcf31f05375d1",
+            "16": "3a1ae202454cb0e35fab264d9f03eb93ba6e3aea375f36ecad0fef8df2acba0e",
+            "17": "6ebe2ceee1bb85b86a02f507e694147e4e9bab27b4f51be2a4be9328791cb676",
+            "18": "d897b302e32d570c904b24c0facdef147c28da6a55c5d40cb7068c53a3ed5ef0",
+            "19": "ae8f0b37b6a57160468e322cfc66cd592db65e7e1cafd58e611e96028982c2d4",
+            "20": "35c676d524b6697d06f9ed44da01c989ff7ea84cdae80f3f6ae28184cbc5138f",
+            "22": "b1ddce1148542819649cfe2b65bcd337dff252ddc13db754e7dbf248eaab8257",
+            "부칙2": "9ef969b27041c67de19746c63d0a7767769504b6459642274d7848365bde0f59"
+          }
+        }
+      ]
+    },
+    {
       "id": "fsc-notice",
       "title": "증권의 발행 및 공시 등에 관한 규정",
       "authority": "금융위원회",

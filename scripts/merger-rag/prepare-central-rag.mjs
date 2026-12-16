@@ -15,6 +15,7 @@ import {inspectTreasuryIndex} from './treasury-index.mjs';
 import {inspectDividendIndex} from './dividend-index.mjs';
 import {inspectRevisionIndex} from './revision-index.mjs';
 import fssBio from '../../research/fss-bio-hwp-search-sources.json' with {type:'json'};
+import kindMirrors from '../../research/group-asset-kind-sources.json' with {type:'json'};
 import statuteSpec from '../../research/statutory-search-sources.json' with {type:'json'};
 import moj from '../../src/electronic-agm-guide.json' with {type:'json'};
 import mergerCases from '../../src/merger-filing-cases.json' with {type:'json'};
@@ -22,9 +23,23 @@ import mergerCases from '../../src/merger-filing-cases.json' with {type:'json'};
 const workspace = JSON.parse(await readFile('.local/task01/approved-target.json','utf8')).workspace_id;
 if (!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/iu.test(workspace ?? '')) throw new Error('Invalid approved workspace');
 const hash = value => createHash('sha256').update(value).digest('hex');
+const embeddingModel = `${model}@${revision}:q8`;
+const [reuseFlag, basisId, ...extra] = process.argv.slice(2);
+if (reuseFlag && (reuseFlag !== '--reuse-from' || !/^[a-f0-9]{64}$/u.test(basisId ?? '') || extra.length))
+  throw new Error('Use --reuse-from <approved central batch ID>');
+const priorLawRows = new Map();
+if (basisId) {
+  const path = join('.local/central-rag',basisId);
+  const prior = JSON.parse(await readFile(join(path,'manifest.json'),'utf8'));
+  if (prior.workspace !== workspace || prior.batch !== basisId || prior.embeddingModel !== embeddingModel ||
+      hash(`${prior.checked}\n${embeddingModel}\n${prior.manifest}`) !== basisId) throw new Error('Invalid embedding reuse basis');
+  const rows = JSON.parse(await readFile(join(path,'passages.json'),'utf8'));
+  if (rows.length !== prior.passages) throw new Error('Incomplete embedding reuse basis');
+  for (const row of rows) if (row.content_kind === 'official_text') priorLawRows.set(row.passage_id,row);
+}
 const strongHash = value => /^[a-f\d]{64}$/u.test(value ?? '') ? value : null;
 const officialHosts = new Set(['www.law.go.kr','law.go.kr','www.fss.or.kr','dart.fss.or.kr','kind.krx.co.kr',
-  'engkind.krx.co.kr','rule.krx.co.kr','www.fsc.go.kr','www.moj.go.kr','www.immigration.go.kr']);
+  'engkind.krx.co.kr','rule.krx.co.kr','www.fsc.go.kr','www.ftc.go.kr','www.moj.go.kr','www.immigration.go.kr']);
 function official(value) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || !officialHosts.has(url.hostname) || url.username || url.password || url.port)
@@ -62,7 +77,7 @@ if (checked !== dayInKorea() || statute.corpus.pending.length) throw new Error('
 for (const e of statute.corpus.editions) {
   saveVersion({id:e.id,series:e.familyId,kind:'regulation',title:specs.get(e.familyId).title,publishedOn:e.publishedOn,
     availableOn:e.availableOn,effectiveOn:e.effectiveOn,checkedThrough:checked,url:e.bodyUrl,sha:e.sha256,
-    details:{number:e.number,notice_url:e.noticeUrl,text_scope:'verified_articles'}});
+    details:{number:e.number,notice_url:official(e.noticeUrl),text_scope:'verified_articles'}});
 }
 statute.corpus.chunks.forEach((c,index) => savePassage(c.documentId,c.id,{title:c.title,body:c.text,kind:'official_text',
   article:c.article,url:c.url,sha:c.sha256,vector:statute.vectors[index],location:{xpath:c.xpath,paragraph:c.paragraph,
@@ -150,6 +165,36 @@ for (const [name, {corpus}] of [['event',event],['treasury',await inspectTreasur
   }
 }
 
+const timedTreasury = JSON.parse(await readFile('.local/central-rag/ckd-treasury-kind-rows.json','utf8').catch(error=>{
+  if (error.code === 'ENOENT') throw new Error('Run RestorePublicReview to verify the KIND correction rows');
+  throw error;
+}));
+if (timedTreasury.schemaVersion !== 1 || timedTreasury.editions?.length !== 3)
+  throw new Error('Restore the verified KIND correction rows before preparing the central batch');
+for (const edition of timedTreasury.editions) {
+  const id = `filing:${edition.receipt}`;
+  const registered = versions.get(id);
+  const pinned = kindMirrors.find(row => row.company === 'ckd' && row.kindReceipt === edition.receipt);
+  if (registered?.company_id !== 'ckd' || registered.published_on !== edition.published_on ||
+      registered.details.authority !== 'KIND' || registered.details.published_at !== edition.kind_clock ||
+      registered.details.period_end !== edition.period_end || registered.source_url !== official(edition.source_url) ||
+      pinned?.kindSha256 !== edition.sha256 || pinned?.dartReceipt !== edition.dart_receipt || edition.passages?.length !== 4)
+    throw new Error(`KIND treasury source identity mismatch: ${edition.receipt}`);
+  registered.title = edition.title;
+  registered.details.dart_counterpart = edition.dart_receipt;
+  for (const row of edition.passages) {
+    const url = official(row.url);
+    if (url.split('#')[0] !== registered.source_url || !/^\/html\/body\//u.test(row.xpath) ||
+        !['table_fields','excerpt'].includes(row.format) || !row.text?.trim())
+      throw new Error('Invalid verified KIND treasury position');
+    savePassage(id,`kind-treasury:${row.id}`,{title:row.label,body:short(row.text,1200),kind:row.format,
+      url,sha:edition.sha256,location:{xpath:row.xpath,period_end:edition.period_end,published_at:edition.kind_clock,
+        role:row.id.startsWith('correction-') ? 'corrected_table' : 'corrected_body',unit:row.unit,
+        field:row.id,section_url:registered.source_url,rows:[{label:row.label,xpath:row.xpath,url}]},
+      context:`종근당 2026년 반기보고서 10월 22일 자기주식보고서 정정 · KIND 공개 ${edition.kind_clock}`});
+  }
+}
+
 const selected = await build({entryPoints:['src/correction-reference-cases.ts'],write:false,bundle:true,platform:'node',format:'esm'});
 const {correctionReference} = await import(`data:text/javascript;base64,${Buffer.from(selected.outputFiles[0].text).toString('base64')}`);
 for (const receipt of ['20260205801275','20260311802453','20260331804256']) {
@@ -195,10 +240,19 @@ function packed(embedding) {
 const byId = (a,b) => a < b ? -1 : a > b ? 1 : 0;
 const withHash = data => ({...data,row_sha256:hash(JSON.stringify(data))});
 const versionRows = [...versions.values()].sort((a,b)=>byId(a.version_id,b.version_id)).map(withHash);
-const passageRows = [...passages.values()].map(({row,vector})=>({...row,embedding:packed(vector)}))
+let reusedLawVectors = 0;
+const passageRows = [...passages.values()].map(({row,vector})=>{
+  const prior = priorLawRows.get(row.passage_id);
+  // Law chunks embed their exact title and text. An unchanged row retains both inputs and its source identity.
+  if (prior && /^[A-Za-z0-9+/]{2048}$/u.test(prior.embedding ?? '') &&
+      prior.row_sha256 === hash(JSON.stringify({...row,embedding:prior.embedding}))) {
+    reusedLawVectors++;
+    return {...row,embedding:prior.embedding};
+  }
+  return {...row,embedding:packed(vector)};
+})
   .sort((a,b)=>byId(a.passage_id,b.passage_id)).map(withHash);
 const manifest = hash([...versionRows,...passageRows].map(row=>row.row_sha256).join(''));
-const embeddingModel = `${model}@${revision}:q8`;
 const batch = hash(`${checked}\n${embeddingModel}\n${manifest}`);
 const folder = `.local/central-rag/${batch}`;
 await mkdir(folder,{recursive:true});
@@ -211,4 +265,4 @@ await writeFile(join(folder,'manifest.json'),JSON.stringify({workspace,batch,che
   versions:versionRows.length,passages:passageRows.length,vectors:passageRows.filter(r=>r.embedding).length,groups:groupCounts},null,2)+'\n');
 await writeFile(join(folder,'versions.json'),JSON.stringify(versionRows));
 await writeFile(join(folder,'passages.json'),JSON.stringify(passageRows));
-console.log(JSON.stringify({batch,checked,groups:groupCounts,vectors:passageRows.filter(r=>r.embedding).length,prepared:folder}));
+console.log(JSON.stringify({batch,checked,groups:groupCounts,vectors:passageRows.filter(r=>r.embedding).length,reusedLawVectors,prepared:folder}));

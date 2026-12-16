@@ -15,6 +15,7 @@ Supabase 대시보드에서 비공개 `kdp-dev-originals`를 만들고 법령 HT
 | `20261127020921_kdp_intake_context.sql` | `20261127021710 kdp_intake_context` | `05cced07e936c33f04ce1ec1bb2b8ce4211aac8bd9f54257e5807747cdb7235c` |
 | `20261127022626_kdp_company_intake_scope.sql` | `20261127025727 kdp_company_intake_scope` | `f64d36240e576df6797297a2c6fe7af12984b838b86d71fad7d1219c4c103bba` |
 | `20261215231353_kdp_central_rag.sql` | `20261215232023 kdp_central_rag` | `4370515cd5dccf13ab5dc4dc451f2d48a3fedf1c9ea7ab8000ab9841e1538880` |
+| `20261216000417_kdp_central_rag_filing_scope.sql` | `20261216000837 kdp_central_rag_filing_scope` | `6297d61db0e33594b0f7620c07089f3be3dc21b8a83a69e76ee5ef50e0e1c8b4` |
 
 MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 파일명과 다르다. 같은 SQL을 `db push`로 중복 적용하지 않는다. CLI 연결 전 migration history 대응을 확인하고 필요 시 `migration repair --help`와 실제 history를 검토한다. 현재 적용 SQL은 로컬 SHA와 같다. core 파일의 NOT applied 주석은 생성 당시 기록이며 hash 보존을 위해 바꾸지 않았다.
 
@@ -33,7 +34,11 @@ MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 �
 
 위 명령은 `SUPABASE_DEV_ACCESS_TOKEN`과 `SUPABASE_DEV_PUBLISHABLE_KEY`를 읽고 승인된 개발 프로젝트의 REST RPC를 호출한다. 규정의 `asOf`는 조회 기준일이고, `company`에 `ckd`, `hold`, `kb`를 쓰거나 `receipt`를 지정해 공시를 제한할 수 있다. 임베딩 모델 캐시가 없는 PC는 JSON에 `"keywordOnly":true`를 지정해 키워드 조회를 수행한다. 응답에는 선택된 판본과 공식 URL, PDF 쪽·XPath 등 위치를 포함한다.
 
-새 배치는 `RefreshRuleSearch` 후 `node scripts/merger-rag/prepare-central-rag.mjs`로 만든다. 출력된 배치 ID로 `node scripts/merger-rag/central-rag-sql.mjs <batch>`를 실행하면 ignored 폴더에 SQL이 생긴다. 승인된 개발 DB에서 `begin.sql`과 `parts.json`의 SQL을 순서대로 적용하고 건수·판본·검색을 확인한 뒤 `publish.sql`을 실행한다. 일부 적재가 실패하면 해당 part를 다시 실행할 수 있다. 게시 시 전체 건수와 해시를 확인한다. 이전 활성 데이터는 새 배치 게시 트랜잭션이 완료될 때까지 조회할 수 있다.
+새 배치는 `RestorePublicReview`로 회사 원문을 복원하고 `RefreshRuleSearch`로 규정을 확인한 뒤 `node scripts/merger-rag/prepare-central-rag.mjs`로 만든다. 출력된 배치 ID로 `node scripts/merger-rag/central-rag-sql.mjs <batch>`를 실행하면 ignored 폴더에 SQL이 생긴다. 검증한 현재 활성 배치의 로컬 산출물이 있으면 두 명령에 `--reuse-from <active batch>`를 사용한다. 읽어온 활성 배치의 manifest가 같을 때만 해당 행을 DB 안에서 복사한다.
+
+승인된 개발 DB에서 `begin.sql`과 `parts.json`의 SQL을 순서대로 적용한다. `reuse`가 `parent_matched: false`를 반환하면 다시 게시하기 전에 활성 배치와 로컬 기준을 대조한다. 같은 part는 재시도할 수 있고 이미 넣은 행은 재삽입하지 않는다. 전체 건수·해시와 추가한 판본의 검색을 검증한 뒤 `publish.sql`을 실행한다. 서울 개발 DB의 12월 16일 마지막 측정은 72,308,403바이트이며 이전 배치 2건을 포함한다. [Supabase Free 프로젝트 용량](https://supabase.com/docs/guides/platform/billing-on-supabase#variable-usage-fees-and-quotas)
+
+평가 파일은 `.local/`에 `schemaVersion: 1`과 `cases` 배열을 둔다. 항목마다 `id`, 검색 API에 보내는 `task`, 예상 `state`, `required` 배열을 작성한다. 근거가 있어야 하는 문항은 `required`에 `passage_id`, 공식 `url`, `sha256`, `xpath` 또는 `page`를 기록한다. 보류 문항은 `required`를 빈 배열로 둔다. `python -X utf8 scripts/evaluate_central_rag.py .local/frozen-central.json --output .local/central-evaluation.json`은 기존 viewer로 로그인해 같은 배치의 키워드와 혼합 검색을 실행하고 검색 순위, 인용 일치, 보류, 응답시간을 저장한다. 평가 정답은 개발 뷰어로 전송하지 않는다.
 
 위치 migration은 전용 개발 DB에만 적용했다. `scripts/evidence_locations.py`는 승인 목록과 별도 다운로드한 원본을 대조해 ignored 경로에 backfill SQL만 생성한다. 승인/원본/근거/버전 일치가 확인되면 같은 추출기 버전을 중복 없이 저장한다. 기존 값과 다르면 트랜잭션 오류로 중단한다. 첫 배치 실제 SQL 권한 및 중복 검증은 `DEVELOPMENT_STATUS.md` 참조.
 

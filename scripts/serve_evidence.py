@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from case_pack import validate_pack
 from central_ingest import read_json
 from central_intake import PDF_LIMIT, add_site, entry, file_for, intake_list, notes_for, store_entry
-from central_rag import original_dart as central_rag_dart, original_pdf as central_rag_pdf, search as search_central_rag
+from central_rag import original_filing as central_rag_filing, original_pdf as central_rag_pdf, search as search_central_rag
 from central_sync import SyncError, identity, safe_target
 from ai_analyzer import Deferred, ReviewError
 from chat_gemini import ChatGemini, SharedGemini, clean_key
@@ -365,7 +365,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                             raise FileNotFoundError()
                     except (SyncError, ValueError, TypeError, KeyError, FileNotFoundError) as error:
                         self.intake_error(error)
-                elif sessions and len(parts) == 4 and parts[:2] == ['api', 'rag'] and parts[2] in ('pdf', 'dart'):
+                elif sessions and len(parts) == 4 and parts[:2] == ['api', 'rag'] and parts[2] in ('pdf', 'dart', 'kind'):
                     params = parse_qs(urlsplit(self.path).query, max_num_fields=2)
                     sha = params.get('sha256', [])
                     if len(sha) != 1:
@@ -376,7 +376,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                         selected = params.get('row', [])
                         if selected and (len(selected) != 1 or selected[0] not in ('0', '1', '2', '3', '4', '5')):
                             raise FileNotFoundError()
-                        self.json(central_rag_dart(user, parts[3], sha[0], int(selected[0]) if selected else None))
+                        self.json(central_rag_filing(user, parts[3], sha[0], parts[2], int(selected[0]) if selected else None))
                 elif path == '/api/catalog':
                     visible = catalog_for(user, sources, anchors, catalog) if sessions else catalog
                     self.json({'sources': visible})

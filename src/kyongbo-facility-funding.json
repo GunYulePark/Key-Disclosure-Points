@@ -87,7 +87,7 @@
         "label": "DART 경보제약 반기보고서 · 투자 계획",
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003323&dcmNo=11536681&eleId=12&offset=77538&length=36913&dtd=dart4.xsd#:~:text=960%EC%96%B5%EC%9B%90%20%ED%88%AC%EC%9E%90%EB%A5%BC%20%EA%B3%84%ED%9A%8D%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
         "xpath": "/html/body/p[18]",
-        "excerpt": "공장 건설을 위해 '26년까지 960억원 투자를 계획하고 있습니다.",
+        "excerpt": "당사는 충청남도 아산시 실옥동 부지에 ADC CDMO 공장 건설을 위해 '26년까지 960억원 투자를 계획하고 있습니다.",
         "sha256": "b475804bd40d5ecae9f691b4495746ba29df214d7fa1ee87b6443a766a4d6596"
       }
     },
@@ -109,7 +109,7 @@
         "label": "DART 경보제약 3분기보고서 · 투자 계획",
         "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001891&dcmNo=11661801&eleId=12&offset=71206&length=36632&dtd=dart4.xsd#:~:text=960%EC%96%B5%EC%9B%90%20%ED%88%AC%EC%9E%90%EB%A5%BC%20%EA%B3%84%ED%9A%8D%ED%95%98%EA%B3%A0%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.",
         "xpath": "/html/body/p[18]",
-        "excerpt": "공장 건설을 위해 '26년까지 960억원 투자를 계획하고 있습니다.",
+        "excerpt": "당사는 충청남도 아산시 실옥동 부지에 ADC CDMO 공장 건설을 위해 '26년까지 960억원 투자를 계획하고 있습니다.",
         "sha256": "b64a91b31be70657d40e7dd1ee73f042599945b9931cd02224391068d1888cab"
       }
     }

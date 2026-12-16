@@ -7,6 +7,10 @@
 .rag-form label > input:not([type=checkbox]), .rag-form select { width: 100%; min-height: 40px; min-width: 0;
   border: 1px solid #a9c0cd; border-radius: 3px; background: #fff; color: #172f41; padding: 6px 8px; }
 .rag-form .rag-query { grid-column: 1 / -1; }
+.rag-advanced { grid-column: 1 / -1; color: #254253; }
+.rag-advanced summary { cursor: pointer; }
+.rag-advanced > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 8px 0; }
+.rag-advanced p { margin: 6px 0; color: #3e5b6e; }
 .rag-submit { grid-column: 1 / -1; display: flex; gap: 16px; justify-content: space-between; align-items: center; }
 .rag-submit .rag-checkbox { display: flex; align-items: center; gap: 6px; font-weight: 500; }
 .rag-options { display: flex; flex-wrap: wrap; gap: 8px 15px; }

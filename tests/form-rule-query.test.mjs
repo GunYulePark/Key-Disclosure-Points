@@ -50,6 +50,15 @@ test("the statutory search resolves asset and meeting topics inside an explicitl
   assert.equal(statutoryRuleQuery("상법 자기거래 실제 거래와 공시 초안"),undefined);
 });
 
+test("CP rule lookup keeps the edition and transition separate from the company's assessment", () => {
+  const exact = statutoryRuleQuery("2026-12-16 기준 공정거래위원회 고시 제2025-3호 제17조와 부칙 제2조 원문");
+  assert.equal(exact.family,"ftc-cp");
+  assert.equal(exact.number,"2025-3");
+  assert.deepEqual(exact.requested.map(row=>row.article),["17","부칙2"]);
+  assert.deepEqual(statutoryRuleQuery("CP 운영 평가 고시 평가증의 유효기간").requested.map(row=>row.article),["17","22"]);
+  assert.equal(statutoryRuleQuery("종근당 2026년 CP 등급 결과와 유효기간"),undefined);
+});
+
 test("FSS pharmaceutical periodic-report guidance and KRX event guidance keep their own search topics", () => {
   const query = fssBioBestPracticeQuery("2026-08-28 기준 금감원 제약·바이오 모범사례 파이프라인 총괄표 3년 범위");
   assert.equal(query.cutoff.date,"2026-08-28");

@@ -120,6 +120,12 @@ def build_edition(family, edition, raw):
     else:
         articles = {code:(title,[(words(node),root.getroottree().getpath(node)) for node in paragraphs])
                     for code,(title,paragraphs) in article_nodes(root).items()}
+        for code, title in edition.get("addenda", {}).items():
+            rows = [node for node in root.xpath("//div[@id='arDivArea']/div[@class='pgroup']/p")
+                    if words(node).startswith(title)]
+            if len(rows) != 1 or code in articles:
+                raise ValueError(f"law_addendum_locator_ambiguous: {edition['number']} {code}")
+            articles[code] = title, [(words(rows[0]), root.getroottree().getpath(rows[0]))]
     positions = {}
     chunks = []
     full_text = words(root)
