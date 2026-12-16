@@ -3,7 +3,7 @@ import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
 import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse, asksForPriorQuarter,
   asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, individualDirectorSelection, missingDirectorStages, publicEventKindReceipt,
   missingSubsidiaryNote, publicEventLookup, publicEventRowForReceipt, publicEventSourceReceipts, publicEventTopics, requestedEventKindReceipt,
-  resolvePublicEventReceipts, subsidiaryInvestmentText, usesPairedDartReceipt} from "./public-event-query.mjs";
+  requestedConvocationFields, resolvePublicEventReceipts, subsidiaryInvestmentText, usesPairedDartReceipt} from "./public-event-query.mjs";
 import {annualAuditDetails} from "./annual-audit-review";
 import {publicEventDartSource,publicEventKindSource} from "./public-event-sources";
 import {asksForBondRegistry, holdBondRegistryEvidence} from "./hold-bond-registry.mjs";
@@ -101,6 +101,14 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
   const paymentProof = /소유권|등기|지급했|실제\s*(?:잔금|취득)|잔금.{0,18}(?:실제|지급\s*여부)/u.test(text);
   const actualSettlement = paymentProof || /취득\s*(?:완료|했)/u.test(text);
   switch (lookup.topic) {
+    case "agm_convocation":
+      return [
+        ...requestedConvocationFields(text).flatMap(({key,label}) => filings.filter(filing => !filing.rows.some(row => row.key === key))
+          .map(filing => ({label:filings.length === 1 ? label : `${disclosureCompanyNames[filing.issuer as ChatCompany]} · ${label}`,
+            text:"이 소집결의 공시의 등록 원문에서 미확인입니다."}))),
+        ...(/가결|실제.{0,12}(?:승인|선임|결과)|(?:확정|승인)\s*여부|주총.{0,8}결과|의결\s*결과/u.test(text)
+          ? [{label:"정기주총 실제 의결 결과",text:"소집결의 공시는 개최와 상정 안건을 알립니다. 실제 가결 또는 승인 여부는 이 공시에서 미확인입니다."}] : []),
+      ];
     case "treasury_disposal_decision":
       return /실제|확정|교환\s*권\s*행사/u.test(text) ? [{label:"실제 교환권 행사 여부",
         text:"처분결정 공시는 예정 조건을 설명합니다. 이 접수에서 실제 교환권 행사는 미확인입니다."}] : [];

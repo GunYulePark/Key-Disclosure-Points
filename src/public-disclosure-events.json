@@ -10853,6 +10853,257 @@
         }
       ],
       "dartReceipt": "20251015000376"
+    },
+    {
+      "receipt": "20250225001134",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "periodEnd": "2024-12-31",
+      "primaryAuthority": "KIND",
+      "publishedAt": "17:12",
+      "publishedOn": "2025-02-25",
+      "rows": [
+        {
+          "key": "meetingDate",
+          "label": "주주총회 예정 일시",
+          "value": "2025-03-26 · 09 : 00",
+          "source": {
+            "label": "KIND 종근당 · 주주총회 예정 일시",
+            "url": "https://kind.krx.co.kr/external/2025/02/25/001134/20250225002760/91471.htm#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2025%2D03%2D26",
+            "excerpt": "2. 일시 | 2025-03-26 | 09 : 00",
+            "sha256": "c1a9f3dc4c1bcb849b3124bd293a4833a0153bd8f34da4bcebc4763507f71b1a",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 주주총회 예정 일시",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225801134&dcmNo=10344095&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2025%2D03%2D26",
+            "sha256": "37250318d219f9cf653910de534acee776ed9d7017c9d237a3f9eb30896dc63b",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "excerpt": "2. 일시 | 2025-03-26 | 09 : 00"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "소집을 결정한 이사회 결의일",
+          "value": "2025-02-25",
+          "source": {
+            "label": "KIND 종근당 · 소집을 결정한 이사회 결의일",
+            "url": "https://kind.krx.co.kr/external/2025/02/25/001134/20250225002760/91471.htm#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D02%2D25",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-02-25",
+            "sha256": "c1a9f3dc4c1bcb849b3124bd293a4833a0153bd8f34da4bcebc4763507f71b1a",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 소집을 결정한 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225801134&dcmNo=10344095&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D02%2D25",
+            "sha256": "37250318d219f9cf653910de534acee776ed9d7017c9d237a3f9eb30896dc63b",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-02-25"
+          }
+        },
+        {
+          "key": "directorAgenda",
+          "label": "주총에 올린 이사 선임 안건",
+          "value": "제2호 의안: 이사 선임의 건",
+          "source": {
+            "label": "KIND 종근당 · 주총에 올린 이사 선임 안건",
+            "url": "https://kind.krx.co.kr/external/2025/02/25/001134/20250225002760/91471.htm#:~:text=%EC%A0%9C2%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4",
+            "excerpt": "제2호 의안: 이사 선임의 건",
+            "sha256": "c1a9f3dc4c1bcb849b3124bd293a4833a0153bd8f34da4bcebc4763507f71b1a",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 종근당 · 주총에 올린 이사 선임 안건",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225801134&dcmNo=10344095&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C2%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4",
+            "sha256": "37250318d219f9cf653910de534acee776ed9d7017c9d237a3f9eb30896dc63b",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "제2호 의안: 이사 선임의 건"
+          }
+        }
+      ],
+      "dartReceipt": "20250225801134"
+    },
+    {
+      "receipt": "20240228000414",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "periodEnd": "2023-12-31",
+      "primaryAuthority": "KIND",
+      "publishedAt": "14:22",
+      "publishedOn": "2024-02-28",
+      "rows": [
+        {
+          "key": "meetingDate",
+          "label": "주주총회 예정 일시",
+          "value": "2024-03-28 · 10 : 30",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 주주총회 예정 일시",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000414/20240126001703/91471.htm#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D28",
+            "excerpt": "2. 일시 | 2024-03-28 | 10 : 30",
+            "sha256": "48c88eb6e9f51893dc62b93f64e2738d1ea2624c4f7f5b75eac8ca09f99d05aa",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 주주총회 예정 일시",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800414&dcmNo=9672457&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2024%2D03%2D28",
+            "sha256": "d9526c8d70739bde56863dc8ae885ad258334dd589cba30ade2bc416f4df798c",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "excerpt": "2. 일시 | 2024-03-28 | 10 : 30"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "소집을 결정한 이사회 결의일",
+          "value": "2024-02-28",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 소집을 결정한 이사회 결의일",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000414/20240126001703/91471.htm#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D28",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-28",
+            "sha256": "48c88eb6e9f51893dc62b93f64e2738d1ea2624c4f7f5b75eac8ca09f99d05aa",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 소집을 결정한 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800414&dcmNo=9672457&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2024%2D02%2D28",
+            "sha256": "d9526c8d70739bde56863dc8ae885ad258334dd589cba30ade2bc416f4df798c",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "excerpt": "5. 이사회결의일(결정일) | 2024-02-28"
+          }
+        },
+        {
+          "key": "dividendProposal",
+          "label": "주총에 올린 현금배당안",
+          "value": "현금배당 : 1주당 1,400원",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 주총에 올린 현금배당안",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000414/20240126001703/91471.htm#:~:text=%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%20%3A%201%EC%A3%BC%EB%8B%B9%201%2C400%EC%9B%90",
+            "excerpt": "현금배당 : 1주당 1,400원",
+            "sha256": "48c88eb6e9f51893dc62b93f64e2738d1ea2624c4f7f5b75eac8ca09f99d05aa",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 주총에 올린 현금배당안",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800414&dcmNo=9672457&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%20%3A%201%EC%A3%BC%EB%8B%B9%201%2C400%EC%9B%90",
+            "sha256": "d9526c8d70739bde56863dc8ae885ad258334dd589cba30ade2bc416f4df798c",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "현금배당 : 1주당 1,400원"
+          }
+        },
+        {
+          "key": "charterAgenda",
+          "label": "주총에 올린 정관 변경안",
+          "value": "제2호 의안: 정관 일부 변경의 건",
+          "source": {
+            "label": "KIND 종근당홀딩스 · 주총에 올린 정관 변경안",
+            "url": "https://kind.krx.co.kr/external/2024/02/28/000414/20240126001703/91471.htm#:~:text=%EC%A0%9C2%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+            "excerpt": "제2호 의안: 정관 일부 변경의 건",
+            "sha256": "48c88eb6e9f51893dc62b93f64e2738d1ea2624c4f7f5b75eac8ca09f99d05aa",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 종근당홀딩스 · 주총에 올린 정관 변경안",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800414&dcmNo=9672457&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%A0%9C2%ED%98%B8%20%EC%9D%98%EC%95%88%3A%20%EC%A0%95%EA%B4%80%20%EC%9D%BC%EB%B6%80%20%EB%B3%80%EA%B2%BD%EC%9D%98%20%EA%B1%B4",
+            "sha256": "d9526c8d70739bde56863dc8ae885ad258334dd589cba30ade2bc416f4df798c",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "제2호 의안: 정관 일부 변경의 건"
+          }
+        }
+      ],
+      "dartReceipt": "20240228800414"
+    },
+    {
+      "receipt": "20250225000756",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "periodEnd": "2024-12-31",
+      "primaryAuthority": "KIND",
+      "publishedAt": "16:08",
+      "publishedOn": "2025-02-25",
+      "rows": [
+        {
+          "key": "meetingDate",
+          "label": "주주총회 예정 일시",
+          "value": "2025-03-26 · 09 :00",
+          "source": {
+            "label": "KIND 경보제약 · 주주총회 예정 일시",
+            "url": "https://kind.krx.co.kr/external/2025/02/25/000756/20250213000470/91471.htm#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2025%2D03%2D26",
+            "excerpt": "2. 일시 | 2025-03-26 | 09 :00",
+            "sha256": "d3012e37b8f500344eda8ca3643e526e1b49202c9cee179c83430d8c1afa1637",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 주주총회 예정 일시",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225800756&dcmNo=10342491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=2.%20%EC%9D%BC%EC%8B%9C,2025%2D03%2D26",
+            "sha256": "f5c87a99ba42abf55f7cb9610641d2f044d2694d946a240c8c8621dbe538958c",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "excerpt": "2. 일시 | 2025-03-26 | 09 :00"
+          }
+        },
+        {
+          "key": "boardDate",
+          "label": "소집을 결정한 이사회 결의일",
+          "value": "2025-02-25",
+          "source": {
+            "label": "KIND 경보제약 · 소집을 결정한 이사회 결의일",
+            "url": "https://kind.krx.co.kr/external/2025/02/25/000756/20250213000470/91471.htm#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D02%2D25",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-02-25",
+            "sha256": "d3012e37b8f500344eda8ca3643e526e1b49202c9cee179c83430d8c1afa1637",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 소집을 결정한 이사회 결의일",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225800756&dcmNo=10342491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=5.%20%EC%9D%B4%EC%82%AC%ED%9A%8C%EA%B2%B0%EC%9D%98%EC%9D%BC%28%EA%B2%B0%EC%A0%95%EC%9D%BC%29,2025%2D02%2D25",
+            "sha256": "f5c87a99ba42abf55f7cb9610641d2f044d2694d946a240c8c8621dbe538958c",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "excerpt": "5. 이사회결의일(결정일) | 2025-02-25"
+          }
+        },
+        {
+          "key": "dividendProposal",
+          "label": "주총에 올린 현금배당안",
+          "value": "현금배당 1주당 50원",
+          "source": {
+            "label": "KIND 경보제약 · 주총에 올린 현금배당안",
+            "url": "https://kind.krx.co.kr/external/2025/02/25/000756/20250213000470/91471.htm#:~:text=%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%201%EC%A3%BC%EB%8B%B9%2050%EC%9B%90",
+            "excerpt": "현금배당 1주당 50원",
+            "sha256": "d3012e37b8f500344eda8ca3643e526e1b49202c9cee179c83430d8c1afa1637",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 주총에 올린 현금배당안",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225800756&dcmNo=10342491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%ED%98%84%EA%B8%88%EB%B0%B0%EB%8B%B9%201%EC%A3%BC%EB%8B%B9%2050%EC%9B%90",
+            "sha256": "f5c87a99ba42abf55f7cb9610641d2f044d2694d946a240c8c8621dbe538958c",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "현금배당 1주당 50원"
+          }
+        },
+        {
+          "key": "directorAgenda",
+          "label": "주총에 올린 이사 선임 안건",
+          "value": "이사 선임의 건(사내이사 1명)",
+          "source": {
+            "label": "KIND 경보제약 · 주총에 올린 이사 선임 안건",
+            "url": "https://kind.krx.co.kr/external/2025/02/25/000756/20250213000470/91471.htm#:~:text=%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%201%EB%AA%85%29",
+            "excerpt": "이사 선임의 건(사내이사 1명)",
+            "sha256": "d3012e37b8f500344eda8ca3643e526e1b49202c9cee179c83430d8c1afa1637",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]"
+          },
+          "dartSource": {
+            "label": "DART 경보제약 · 주총에 올린 이사 선임 안건",
+            "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225800756&dcmNo=10342491&eleId=0&offset=0&length=0&dtd=HTML#:~:text=%EC%9D%B4%EC%82%AC%20%EC%84%A0%EC%9E%84%EC%9D%98%20%EA%B1%B4%28%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC%201%EB%AA%85%29",
+            "sha256": "f5c87a99ba42abf55f7cb9610641d2f044d2694d946a240c8c8621dbe538958c",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "excerpt": "이사 선임의 건(사내이사 1명)"
+          }
+        }
+      ],
+      "dartReceipt": "20250225800756"
     }
   ]
 }

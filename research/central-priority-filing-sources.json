@@ -5912,6 +5912,248 @@
           ]
         }
       }
+    },
+    {
+      "receipt": "20250225001134",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "17:12",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/02/25/001134/20250225002760/91471.htm",
+        "kindSha256": "c1a9f3dc4c1bcb849b3124bd293a4833a0153bd8f34da4bcebc4763507f71b1a",
+        "fields": {
+          "meetingDate": {
+            "label": "주주총회 예정 일시",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2. 일시",
+              "2025-03-26"
+            ],
+            "columns": [
+              1,
+              2
+            ]
+          },
+          "boardDate": {
+            "label": "소집을 결정한 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2025-02-25"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "directorAgenda": {
+            "label": "주총에 올린 이사 선임 안건",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "제2호 의안: 이사 선임의 건"
+            ],
+            "quotes": [
+              "제2호 의안: 이사 선임의 건"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250225801134",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225801134&dcmNo=10344095&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "37250318d219f9cf653910de534acee776ed9d7017c9d237a3f9eb30896dc63b",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "directorAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2024-12-31"
+    },
+    {
+      "receipt": "20240228000414",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "14:22",
+        "kindUrl": "https://kind.krx.co.kr/external/2024/02/28/000414/20240126001703/91471.htm",
+        "kindSha256": "48c88eb6e9f51893dc62b93f64e2738d1ea2624c4f7f5b75eac8ca09f99d05aa",
+        "fields": {
+          "meetingDate": {
+            "label": "주주총회 예정 일시",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2. 일시",
+              "2024-03-28"
+            ],
+            "columns": [
+              1,
+              2
+            ]
+          },
+          "boardDate": {
+            "label": "소집을 결정한 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2024-02-28"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "dividendProposal": {
+            "label": "주총에 올린 현금배당안",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "현금배당 : 1주당 1,400원"
+            ],
+            "quotes": [
+              "현금배당 : 1주당 1,400원"
+            ]
+          },
+          "charterAgenda": {
+            "label": "주총에 올린 정관 변경안",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "제2호 의안: 정관 일부 변경의 건"
+            ],
+            "quotes": [
+              "제2호 의안: 정관 일부 변경의 건"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20240228800414",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20240228800414&dcmNo=9672457&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "d9526c8d70739bde56863dc8ae885ad258334dd589cba30ade2bc416f4df798c",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "dividendProposal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "charterAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2023-12-31"
+    },
+    {
+      "receipt": "20250225000756",
+      "issuer": "kb",
+      "subject": "kb",
+      "topic": "agm_convocation",
+      "title": "주주총회소집결의",
+      "kind": {
+        "stockCode": "214390",
+        "kindPublishedAt": "16:08",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/02/25/000756/20250213000470/91471.htm",
+        "kindSha256": "d3012e37b8f500344eda8ca3643e526e1b49202c9cee179c83430d8c1afa1637",
+        "fields": {
+          "meetingDate": {
+            "label": "주주총회 예정 일시",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2. 일시",
+              "2025-03-26"
+            ],
+            "columns": [
+              1,
+              2
+            ]
+          },
+          "boardDate": {
+            "label": "소집을 결정한 이사회 결의일",
+            "xpath": "/html/body/div/div/table/tbody/tr[5]",
+            "anchor": [
+              "5. 이사회결의일(결정일)",
+              "2025-02-25"
+            ],
+            "columns": [
+              1
+            ]
+          },
+          "dividendProposal": {
+            "label": "주총에 올린 현금배당안",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "현금배당 1주당 50원"
+            ],
+            "quotes": [
+              "현금배당 1주당 50원"
+            ]
+          },
+          "directorAgenda": {
+            "label": "주총에 올린 이사 선임 안건",
+            "xpath": "/html/body/div/div/table/tbody/tr[4]",
+            "anchor": [
+              "이사 선임의 건(사내이사 1명)"
+            ],
+            "quotes": [
+              "이사 선임의 건(사내이사 1명)"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250225800756",
+          "titleIncludes": [
+            "주주총회소집결의"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250225800756&dcmNo=10342491&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "f5c87a99ba42abf55f7cb9610641d2f044d2694d946a240c8c8621dbe538958c",
+              "fields": {
+                "meetingDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "boardDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[5]"
+                },
+                "dividendProposal": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                },
+                "directorAgenda": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[4]"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "periodEnd": "2024-12-31"
     }
   ]
 }

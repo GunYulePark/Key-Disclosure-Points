@@ -29,7 +29,9 @@ CONVOCATION_FIELDS = (
     ('주주총회 예정 일시', r'(?:주총|주주\s*총회).{0,12}(?:일시|언제|예정\s*일)', 'meetingDate'),
     ('소집 이사회 결의일', r'이사회.{0,8}(?:결의|결정)\s*일', 'boardDate'),
     ('주주총회 의결권행사기준일', r'의결권.{0,6}기준\s*일', 'voteRecordDate'),
-    ('정기주총 현금배당안', r'배당\s*(?:안|예정|제안)|(?:계획|상정).{0,10}배당', 'dividendProposal'),
+    ('정기주총 현금배당안', r'배당\s*(?:안|예정|제안)|(?:계획|상정|부의|주당).{0,10}배당', 'dividendProposal'),
+    ('주주총회 정관 변경안', r'정관', 'charterAgenda'),
+    ('주주총회 이사 선임안', r'이사\s*선임|이사\s*후보', 'directorAgenda'),
     ('현금배당 승인 여부', r'배당.{0,10}(?:확정|가결|승인\s*여부)|실제\s*배당', 'dividendApproved'),
 )
 REGULATORY_MILESTONE_FIELDS = (

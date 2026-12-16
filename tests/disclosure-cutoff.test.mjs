@@ -84,6 +84,28 @@ test("Korean AM and PM cutoffs preserve the holding company's subsidiary filing"
   }
 });
 
+test("convocation plans preserve the issuer, publication and unverified vote outcome", () => {
+  const decide = input => reviewDisclosureDecision(chatQuery(input, "all"),searchDisclosureLibrary(input, "all"));
+  const kb = "2025년 2월 25일 경보제약이 KIND에 낸 주주총회 소집결의의 예정 일시, 주당 현금배당안, 실제 가결 여부를 알려줘.";
+  const details = decide(kb).details;
+  assert.ok(details.some(row => row.text.includes("KIND 접수번호 20250225000756")));
+  assert.ok(details.some(row => /2025-03-26.*09/u.test(row.text) && row.source?.url.includes("/000756/")));
+  assert.ok(details.some(row => /50원/u.test(row.text) && row.source?.url.includes("/000756/")));
+  assert.ok(details.some(row => /실제 가결 또는 승인 여부는 이 공시에서 미확인/u.test(row.text) && !row.source));
+  assert.ok(!details.some(row => row.source?.url.includes("/001134/")));
+  for (const input of [kb.replace("2월 25일","2월 24일"),"2025-02-25 16:07 기준 "+kb,kb+" 20250225001134"]) {
+    const result=decide(input);
+    assert.ok(result.details.some(row => /미확인/u.test(row.text)));
+    assert.ok(result.details.every(row => !row.source));
+  }
+
+  const ckd = decide("2025년 2월 25일 종근당 KIND 주주총회소집결의의 주총 예정일과 이사 선임안은?").details;
+  assert.ok(ckd.some(row => /이사 선임의 건/u.test(row.text) && row.source?.url.includes("/001134/")));
+  const hold = decide("2024년 2월 28일 종근당홀딩스 DART 주주총회소집결의의 주당 배당안과 정관 변경 조문을 알려줘.").details;
+  assert.ok(hold.some(row => /1,400원/u.test(row.text) && row.source?.url.includes("rcpNo=20240228800414")));
+  assert.ok(hold.some(row => /정관 변경 대상 조문/u.test(row.label) && /미확인/u.test(row.text)));
+});
+
 test("a registered disposition decision answers with plan rows and withholds actual exercise", () => {
   const question = "2025년 10월 15일 기준, 종근당홀딩스가 그날 KIND에 공개한 자기주식 처분결정에 적힌 보통주 수량, 주당 처분 가격, 처분예정금액은 얼마이며 그 공시에서 실제 교환권 행사도 확인되나요?";
   const decide = input => reviewDisclosureDecision(chatQuery(input, "all"),searchDisclosureLibrary(input, "all"));

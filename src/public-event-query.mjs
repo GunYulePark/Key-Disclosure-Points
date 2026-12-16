@@ -34,6 +34,8 @@ export const publicEventTopics = {
     fields:['bonusPlanShares','bonusRecord','bonusExDate','bonusListed','bonusActual','bonusTotals']},
   value_plan: {title:'기업가치 제고 계획 공시', match:/기업\s*가치\s*제고/u,
     context:/계획|공시|목표|첨부/u, fields:['objectives','attachment','forward']},
+  agm_convocation: {title:'주주총회 소집결의',match:/(?:주주\s*총회|주총)\s*소집\s*결의/u,
+    context:/소집\s*결의/u,fields:['meetingDate','boardDate','dividendProposal','charterAgenda','directorAgenda']},
   director_change: {title:'독립·사외이사 선임 신고', match:/사외\s*이사|독립\s*이사/u,
     context:/신규|재선임|선임|변경|임기|총수|비율|비중|구성/u, fields:['appointment','totalBefore','outsideBefore','ratioBefore','totalAfter','outsideAfter','ratioAfter']},
   separate_investment_note: {title:'별도 재무제표 주석 · 종속기업투자', match:/주석\s*11|(?:종속|관계)\s*기업.{0,14}투자/u,
@@ -317,6 +319,31 @@ export const asksForGroupDirectorFiling = text => asksForDirectorFiling(text) &&
 export const asksForDirectorWorkflow = text => asksForDirectorFiling(text) && /선임.{0,20}신고/u.test(text) &&
   /주주\s*총회|주총/u.test(text) && /가결|결의|의안|승인|결과/u.test(text);
 
+const convocationFields = [
+  ['meetingDate','주주총회 예정 일시',/일시|예정\s*(?:일|시각)|몇\s*시|언제\s*(?:열|개최)/u],
+  ['boardDate','소집 이사회 결의일',/이사회|결의\s*일/u],
+  ['dividendProposal','현금배당안',/배당/u],
+  ['charterAgenda','정관 변경안',/정관/u],
+  ['charterArticles','정관 변경 대상 조문',/정관.{0,15}(?:조문|어느\s*조|몇\s*조)/u],
+  ['directorAgenda','이사 선임안',/이사\s*선임|이사\s*후보/u],
+  ['voteRecordDate','의결권 행사 기준일',/의결권.{0,12}기준일|권리\s*주주.{0,12}기준일/u],
+];
+export function requestedConvocationFields(text) {
+  return convocationFields.filter(([, , pattern]) => pattern.test(text)).map(([key,label]) => ({key,label}));
+}
+
+export const asksForConvocationFiling = text => publicEventTopics.agm_convocation.match.test(text) &&
+  !/전자\s*투표|전자\s*위임장|소집\s*공고.{0,10}(?:비교|대조)/u.test(text);
+
+function convocationPublicationDates(text) {
+  const dates = revisionPublicationScope(text);
+  if (dates === null) return null;
+  const dated = [...text.matchAll(dateToken)].filter(match =>
+    /^\s*(?:자|에|[,，])?\s*(?:(?:종근당홀딩스|종근당|경보제약)(?:이|가|의|은|는)?\s*)?(?:(?:kind|dart|한국거래소|거래소)(?:에|에서|의)?\s*)?(?:(?:낸|제출한|공시한|공개한)\s*)?(?:정기\s*)?(?:주주\s*총회|주총)\s*소집\s*결의/iu.test(text.slice(match.index + match[0].length)))
+    .map(calendarDate);
+  return dated.includes(null) ? null : [...new Set([...dates,...dated])];
+}
+
 function eventTopicLookup(text, receipts) {
   const trustSigning = asksForTrustSigningFiling(text);
   const named = trustSigning ? 'treasury_trust' : Object.keys(publicEventTopics).find(topic => {
@@ -327,12 +354,15 @@ function eventTopicLookup(text, receipts) {
     if (topic === 'separate_investment_note' &&
         (/연결\s*(?:재무\s*제표|주석)/u.test(text) && !/별도|개별/u.test(text) ||
         !/별도|개별|(?:종속|관계)\s*기업|지분율|취득\s*원가|장부\s*금액/u.test(text))) return false;
-    return match.test(text) && context.test(text);
+    return topic === 'agm_convocation' ? asksForConvocationFiling(text) : match.test(text) && context.test(text);
   });
   const registered = resolvePublicEventReceipts(receipts).flatMap(receipt => byReceipt.get(receipt) ?? []);
   const exactFilings = registered.filter(filing => filing.role !== 'funds_usage');
   const exact = exactFilings.map(filing => filing.topic);
   const publicationDates = revisionPublicationScope(text);
+  if (asksForConvocationFiling(text) || !named && exact.includes('agm_convocation')) {
+    return {topic:'agm_convocation',text,publicationDates:convocationPublicationDates(text)};
+  }
   if (asksForDirectorWorkflow(text)) return {topic:'director_change',text,publicationDates,directorWorkflow:true};
   if (!named && exact.includes('separate_investment_note')) return;
   const fundUse = /(?:공모|미사용)\s*자금|자금\s*(?:의\s*)?(?:사용|집행|배정|운용)|(?:사용|집행)\s*(?:내역|실적|액)|운용\s*(?:원금|평가)/u.test(text);
@@ -372,7 +402,7 @@ function eventTopicLookup(text, receipts) {
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
 }
 
-const authorityScopedTopics = new Set(['treasury_trust','treasury_disposal_decision','debt_offering','director_change','separate_investment_note','annual_result_change','provisional_results']);
+const authorityScopedTopics = new Set(['treasury_trust','treasury_disposal_decision','debt_offering','director_change','separate_investment_note','annual_result_change','provisional_results','agm_convocation']);
 
 export function publicEventLookup(text, receipts, kindMinute) {
   const lookup = eventTopicLookup(text,receipts);
@@ -718,6 +748,10 @@ export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse
   const keys = new Set(publicEventTopics[topic].fields);
   if (topic === 'treasury_trust') return trustRows(filing,text,keys);
   if (topic === 'separate_investment_note') return subsidiaryRows(filing,text);
+  if (topic === 'agm_convocation') {
+    const requested = requestedConvocationFields(text);
+    return filing.rows.filter(row => requested.length ? requested.some(field => field.key === row.key) : keys.has(row.key));
+  }
   if (topic === 'director_change') {
     const names = directorWorkflow ? directorWorkflowNames(text) : [...directorResolutionNames].filter(name => text.includes(name));
     if (filing.role === 'director_agm_result') return filing.rows.filter(row => !names.length || names.includes(row.director.name));
@@ -970,6 +1004,7 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
       filing.rows.some(row => row.key === 'amount' + parts.join(''))))) return {state:'no_evidence',filings:[]};
   const quarterly = topic === 'provisional_results';
   const annual = topic === 'annual_result_change';
+  const convocation = topic === 'agm_convocation';
   const acquisition = topic === 'asset_acquisition';
   const rumor = topic === 'investment_rumor';
   const marketingApproval = topic === 'marketing_approval';
@@ -1009,6 +1044,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
         filing.role !== 'trust_signed') return false;
     if (annual && !receipts.length && !(annualRoles[lookup.annualMode] ?? ['notice']).includes(filing.role ?? 'notice')) return false;
     const date = filing.periodEnd ?? filing.publishedOn;
+    if (convocation) return scope.periodEnds.length ? scope.periodEnds.includes(date) :
+      !years.length || years.some(year => filing.publishedOn.startsWith(year + '-'));
     if (bonus) return (!years.length || years.includes(filing.bonusYear) ||
       filing.role === 'business' && (bonusReport === 'business' || receipts.length) && years.includes(date.slice(0,4))) &&
       (!bonusReport || filing.role === bonusReport) && (!bonusQuarter || date.endsWith(quarterEnds[bonusQuarter + '분기'])) &&
