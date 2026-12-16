@@ -9,31 +9,44 @@ export function asksForOwnershipTransferReview(text: string) {
     !/자기\s*주식|자사주|신탁\s*계약/u.test(text);
 }
 
-const rule = (label: string, url: string): ChatSource => ({label, url});
+const rule = (label: string, url: string, series?: string, ...articles: string[]): ChatSource =>
+  ({label, url, centralArticles: series ? articles.map(article => ({series, article})) : undefined});
 const fragment = (text: string) => "#:~:text=" + encodeURIComponent(text);
-const advance = rule("자본시장법 제173조의3", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033319025");
+const advance = rule("자본시장법 제173조의3", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033319025", "capital-act", "173의3");
 const advanceDecree = rule("시행령 제200조의3 · 거래기간·규모·예외", "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=292487&chrClsCd=010202&efYd=20261209&ancYnChk=0&urlMode=lsInfoP" +
-  fragment("제200조의3(임원 등의 특정증권등 거래계획 보고)"));
+  fragment("제200조의3(임원 등의 특정증권등 거래계획 보고)"), "capital-decree", "200의3");
 const sizeRule = rule("금융위 고시 제2026-44호 제9조의5 · 거래규모 산정", "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000286662&chrClsCd=010202&joTpYn=Y&languageType=KO" +
-  fragment("제9조의5(거래규모 산정방법)"));
+  fragment("제9조의5(거래규모 산정방법)"), "fsc-insider", "9의5");
 const notice = rule("금융위 2024-07-09 안내 · 2024-07-24 시행", "https://www.fsc.go.kr/no010101/82635");
 export const ownershipPlanSources = [notice, advanceDecree, sizeRule] as const;
-const ownership = rule("자본시장법 제173조", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033310385");
-const ownershipDecree = rule("시행령 제200조 제4·5항 · 변동일과 경미한 변동", "https://www.law.go.kr/법령/자본시장과금융투자업에관한법률시행령/제200조");
-const largeHolding = rule("자본시장법 제147조 제1·4항", "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032039837");
-const holdingDecree = rule("시행령 제153조 제3항 · 장외 보고기준일", "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033690103");
-const issuerRegister = rule("유가증권시장 상장규정 제83조", "https://law.krx.co.kr/las/LawBon.jsp?lawid=000015");
+const ownership = rule("자본시장법 제173조", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033310385", "capital-act", "173");
+const ownershipDecree = rule("시행령 제200조 제4·5항 · 변동일과 경미한 변동", "https://www.law.go.kr/법령/자본시장과금융투자업에관한법률시행령/제200조", "capital-decree", "200");
+const largeHolding = rule("자본시장법 제147조 제1·4항", "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032039837", "capital-act", "147");
+const holdingDecree = rule("시행령 제153조 제3항 · 장외 보고기준일", "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033690103", "capital-decree", "153");
+const issuerRegister = rule("유가증권시장 상장규정 제83조", "https://law.krx.co.kr/las/LawBon.jsp?lawid=000015", "krx-listing", "83");
 const krxGuide = "https://kind.krx.co.kr/external/dst/reference/11635/" + encodeURIComponent("유가증권시장 공시_상장 업무해설서.pdf");
 const issuerGuide = rule("유가증권시장 공시·상장 업무해설서 · 최대주주등 소유주식변동", krxGuide + "#page=308");
-const acquisition = rule("유가증권시장 공시규정 제7조 제1항 제2호 나목 (3) · KRX 업무해설서", krxGuide + "#page=361");
-const materialAsset = rule("자본시장법 제161조 제1항 제7호 · 주요사항보고", "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032985263");
-const assetReport = rule("자본시장법 시행령 제171조 제2항 제5호", "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=62197");
-const boardApproval = rule("상법 제398조 · 이사 등과 회사 간 거래", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028615911");
-const insideInformation = rule("자본시장법 제172조~제174조 · 금융위 유의사항", "https://www.fsc.go.kr/no010101/86910");
+const acquisition = rule("유가증권시장 공시규정 제7조 제1항 제2호 나목 (3) · KRX 업무해설서", krxGuide + "#page=361", "krx-rule", "7");
+const materialAsset = rule("자본시장법 제161조 제1항 제7호 · 주요사항보고", "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032985263", "capital-act", "161");
+const assetReport = rule("자본시장법 시행령 제171조 제2항 제5호", "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=62197", "capital-decree", "171");
+const boardApproval = rule("상법 제398조 · 이사 등과 회사 간 거래", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028615911", "commercial-act", "398");
+const insideInformation = rule("자본시장법 제172조·제174조 · 금융위 유의사항", "https://www.fsc.go.kr/no010101/86910", "capital-act", "172", "174");
 
 type EvidenceKey = keyof typeof evidence.rows;
 
+export function ownershipCentralOriginal(source: ChatSource) {
+  for (const key of ["priorSellerPlan", "priorSeller"] as const) {
+    const row = evidence.rows[key];
+    const matches = (proof: ChatSource) => source.url === proof.url && source.xpath === proof.xpath && source.sha256 === proof.sha256;
+    for (const [authority, receipt, proof] of [["KIND", row.receipt, row.source], ["DART", row.dartReceipt, row.alternative]] as const) {
+      if (matches(proof)) return {authority,
+        url: `/api/rag/${authority.toLowerCase()}/filing:${receipt}:ownership:${key}?sha256=${proof.sha256}`};
+    }
+  }
+}
+
 export type OwnershipCaseReview = {
+  asOf: string;
   scope: ChatDetail[];
   missing: ChatDetail;
   procedures: ChatDetail[];
@@ -99,7 +112,7 @@ export function reviewOwnershipTransfer({text, companies, outside, asOf, receipt
     {label:`${buyer} · 중요 자산 양수 결의 다음 날까지`, text:"중요한 자산을 양수하기로 결의하면 주요사항보고서를 결의 다음 날까지 제출합니다. 원칙적으로 장부가액과 거래금액 중 큰 금액을 최근 사업연도말 자산총액의 10%와 비교합니다. 적용 재무제표와 예외를 확인해야 하며 이 거래의 의무는 미확인입니다.", source:materialAsset, alternative:assetReport},
     {label:"계약·결제에서 별도 확인 · 대량보유 5% 보고", text:"합산 기준 최초 5%, 직전 보고 대비 1%포인트 이상 변동, 보유 목적 또는 주요계약 변경을 확인합니다. 일반적인 법정 기한은 사유 발생 후 5일 이내이며 보유 목적 등에 따른 특례를 확인합니다. 장외취득 변동은 계약체결일, 처분 변동은 대금 수령일과 주식 인도일 중 빠른 날이 기준입니다. 같은 연명집단에서 합산 보유가 유지되는 경우에도 구성원·보유형태 및 주요계약을 대조한 뒤 판단합니다.", source:largeHolding, alternative:holdingDecree},
     {label:"거래 후 5일 이내 · 매도인과 매수인의 소유상황보고", text:"제173조 대상자는 각자 변동보고를 합니다. 장외매도는 대금 수령일과 주식 인도일 중 빠른 날, 장외매수는 대금 지급일과 주식 인수일 중 빠른 날이 기준입니다. 토요일·공휴일·근로자의 날을 제외합니다. 경미한 변동 예외는 규정에 따라 산정한 수량이 1천주 미만이고 금액도 1천만원 미만일 때 검토합니다.", source:ownership, alternative:ownershipDecree},
-    {label:`${issuer} · 최대주주등 소유주식변동 시 지체 없이`, text:"최대주주와 특수관계인의 소유 주식 수에 변동이 있으면 발행회사 명의로 신고합니다. 주주별 제147조·제173조 보고와 발행회사 신고를 각각 검토하고 동일 변동의 별도 신고 생략이 가능한지는 거래소에 확인합니다.", source:issuerRegister, alternative:issuerGuide},
+    {label:`${issuer} · 최대주주등 소유주식변동 시 지체 없이`, text:"최대주주와 특수관계인의 소유 주식 수에 변동이 있으면 발행회사 명의로 신고합니다. 동일한 변동에 대한 제147조 또는 제173조 보고가 사유 발생일부터 2일 이내에 이루어지면 상장규정 제83조 제3항에 따라 신고를 생략할 수 있습니다. 이번 거래에 그 요건이 충족되는지는 미확인입니다.", source:issuerRegister, alternative:issuerGuide},
   ];
   const drafts: ChatDetail[] = [
     {label:"초안 1 · 특정증권등 거래계획보고서", text:namedCase
@@ -136,7 +149,7 @@ export function reviewOwnershipTransfer({text, companies, outside, asOf, receipt
     ];
     return {title:"이주원 → 종근당홀딩스 주식 양수도 공시 검토",
       details:[...scope, missing, ...procedures, ...publicFacts, ...drafts],
-      ownershipCase:{scope, missing, procedures, publicFacts, drafts}};
+      ownershipCase:{asOf: asOf > ownershipReviewThrough ? ownershipReviewThrough : asOf, scope, missing, procedures, publicFacts, drafts}};
   }
   const unmatched = receipts.length > 0 && ![...publicFacts,...drafts].some(item => item.source?.xpath);
   const details: ChatDetail[] = [

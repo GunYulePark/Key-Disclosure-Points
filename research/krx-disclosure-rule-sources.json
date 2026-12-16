@@ -94,6 +94,24 @@
           "digest": "1fa38bccb3b11d8e804fdbaaaf5b3b56780404a2562a699cc464441c949ee323"
         }
       }
+    },
+    {
+      "id": "listing",
+      "book": "330014540",
+      "catalog": "15",
+      "number": "2506",
+      "title": "유가증권시장 상장규정",
+      "searchTitle": "유가증권시장 상장규정",
+      "publishedOn": "2026-09-23",
+      "effectiveOn": "2026-09-23",
+      "sha256": "2c1d39bdee92eefa1b2b919c8a627b209650ed20dd8086837406742732aa9ffb",
+      "articles": {
+        "83": {
+          "node": "206001097",
+          "anchor": "bon83",
+          "digest": "d348003bc0cb4cd6deae27f2cbba45b1203ab880e913def5bed333c47a1131d5"
+        }
+      }
     }
   ]
 }

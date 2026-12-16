@@ -54,13 +54,13 @@ class LegalPortal:
             raise CollectionError("krx_rule_response_too_large")
         return raw
 
-    def listing(self):
+    def listing(self, title="유가증권시장 공시규정"):
         main = self.fetch(MAIN, {"_csrf": csrf(self.fetch(HOME)), "Menucd": "BYLAW", "index": "law_rule",
                                  "gbn": "out", "mtype": "recent", "smType": "recent"})
         listing = self.fetch(LIST, {"_csrf": csrf(main), "Menucd": "BYLAW", "gbn2": "out",
                                     "gbnid": "0", "mtype": "recent"}, MAIN)
         data = json.loads(self.fetch(RESULTS, {"_csrf": csrf(listing), "Menucd": "BYLAW", "webgbn": "OUT",
-            "Schtxt": "유가증권시장 공시규정", "stitle": "Y", "scontent": "N", "start": 0, "limit": 100,
+            "Schtxt": title, "stitle": "Y", "scontent": "N", "start": 0, "limit": 100,
             "mtype": "recent", "gbnid": "0", "gbn2": "out", "stit": "규정"}, LIST))
         rows = data["result"]
         if len(rows) != int(data["total"]):
@@ -162,12 +162,16 @@ def build_edition(view, raw, expected):
 
 
 def audit(portal, now, specs, cache):
-    listing,rows = portal.listing()
     editions = []
     chunks = []
     pending = []
+    catalogs = {}
     cache.mkdir(parents=True, exist_ok=True)
     for spec in specs:
+        title = spec.get("searchTitle", "유가증권시장 공시규정")
+        if title not in catalogs:
+            catalogs[title] = portal.listing(title)
+        listing, rows = catalogs[title]
         matches = [row for row in rows if row.get("TITLE")==spec["title"] and str(row.get("OBOOKID"))==spec["catalog"]]
         if len(matches)!=1:
             raise ValueError(f"krx_rule_catalog_identity: {spec['id']}")

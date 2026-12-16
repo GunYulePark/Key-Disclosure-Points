@@ -63,6 +63,14 @@ test("a planned personal transfer resolves the buyer shorthand and keeps unconfi
   assert.match(largeHolding.text, /5일 이내.*계약체결일.*인도일 중 빠른 날/u);
   assert.ok(procedures.some(row => row.label.includes("취득 결정 당일") && row.source.url.includes("kind.krx.co.kr")));
   assert.ok(procedures.some(row => row.label.includes("결의 다음 날") && row.source.url.includes("1032985263")));
+  const articles = procedures.flatMap(({source, alternative}) =>
+    [source, alternative].flatMap(proof => proof?.centralArticles ?? []).map(({series, article}) => `${series}:${article}`));
+  assert.deepEqual(new Set(articles), new Set([
+    "capital-act:147", "capital-act:161", "capital-act:172", "capital-act:173", "capital-act:173의3", "capital-act:174",
+    "capital-decree:153", "capital-decree:171", "capital-decree:200", "capital-decree:200의3",
+    "commercial-act:398", "fsc-insider:9의5", "krx-rule:7", "krx-listing:83",
+  ]));
+  assert.match(procedures.find(row => row.source?.centralArticles?.some(article => article.series === "krx-listing")).text, /2일 이내.*미확인/u);
   assert.ok(publicFacts.some(row => row.source.url.includes("/000885/") && row.alternative.url.includes("20260828001906")));
   assert.ok(publicFacts.some(row => row.source.url.includes("/000868/") && row.alternative.url.includes("20261008000694")));
   assert.ok(publicFacts.some(row => row.source.url.includes("/001997/") && row.alternative.url.includes("20260323001384")));

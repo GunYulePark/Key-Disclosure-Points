@@ -104,7 +104,7 @@ http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end();}
   return;
  }
- const krxProof=devPreview&&/^api\/krx-rule-(original|text)\/(rule|bylaw)(?:\/([\d%a-f]+))?$/iu.exec(pathname.slice(base.length));
+ const krxProof=devPreview&&/^api\/krx-rule-(original|text)\/(rule|bylaw|listing)(?:\/([\d%a-f]+))?$/iu.exec(pathname.slice(base.length));
  if(krxProof&&req.method==='GET'&&['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){
   try{
    const [,kind,edition,encoded]=krxProof;

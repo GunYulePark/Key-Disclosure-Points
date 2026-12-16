@@ -138,9 +138,13 @@ def build_edition(family, edition, raw):
             continue
         title, paragraphs = result
         article_hash = sha256("\n".join(text for text,_ in paragraphs).encode()).hexdigest()
-        if article_hash != expected or full_text.count(title) != 1:
+        if article_hash != expected:
             raise ValueError(f"law_article_changed: {edition['number']} {code}")
-        article_url = source + "#:~:text=" + quote(title, safe="").replace("-", "%2D")
+        # An appendix can cite the same heading. Use the article's own opening words in that case.
+        anchor_text = title if full_text.count(title) == 1 else paragraphs[0][0][:110].rsplit(" ", 1)[0]
+        if not anchor_text.startswith(title) or full_text.count(anchor_text) != 1:
+            raise ValueError(f"law_article_anchor_ambiguous: {edition['number']} {code}")
+        article_url = source + "#:~:text=" + quote(anchor_text, safe="").replace("-", "%2D")
         positions[code] = {"title": title, "digest": article_hash,
                            "xpath": paragraphs[0][1], "url": article_url}
         paragraph = item = subitem = None

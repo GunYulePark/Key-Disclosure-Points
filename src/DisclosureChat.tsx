@@ -17,11 +17,11 @@ import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {ownershipReviewThrough, type OwnershipCaseReview} from "./ownership-review";
+import {ownershipCentralOriginal, ownershipReviewThrough, type OwnershipCaseReview} from "./ownership-review";
 import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
-import {centralAnnualPeriodPlan, centralFilingComparisonPlan, centralFilingPlan} from "./central-rag-route";
+import {centralAnnualPeriodPlan, centralFilingComparisonPlan, centralFilingPlan, centralRuleHref} from "./central-rag-route";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
   type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -39,6 +39,7 @@ const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_C
 const OwnershipPlanCheck = lazy(() => import("./OwnershipPlanCheck"));
 const CentralRuleAnswer = lazy(() => import("./CentralRuleAnswer"));
 const CentralFilingAnswer = lazy(() => import("./CentralFilingAnswer"));
+const CentralFilingOriginal = lazy(() => import("./CentralRagSearch").then(module => ({default: module.FilingOriginal})));
 const CentralEditionComparison = lazy(() => import("./CentralFilingAnswer").then(module => ({default:module.CentralEditionComparison})));
 const CentralAnnualPeriodComparison = lazy(() => import("./CentralFilingAnswer").then(module => ({default:module.CentralAnnualPeriodComparison})));
 const centralPreview = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__;
@@ -293,8 +294,28 @@ function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryCo
   </section>;
 }
 
-function DecisionDetails({details, verifiedDartRows, inlineOriginals}: {details: ChatDetail[]; verifiedDartRows?: boolean; inlineOriginals?: boolean}) {
+function OwnershipCentralOriginals({sources, onAuthRequired}: {sources: ChatSource[]; onAuthRequired: () => void}) {
+  const [active, setActive] = useState<string>();
+  const originals = sources.flatMap(source => ownershipCentralOriginal(source) ?? []);
+  if (!originals.length) return null;
+  const selected = originals.find(original => original.url === active);
+  return <>
+    <div className="chat-sources">{originals.map(original => <button key={original.url} type="button" className="secondary"
+      aria-expanded={active === original.url} onClick={() => setActive(active === original.url ? undefined : original.url)}>
+      중앙 DB {original.authority} 원문 강조
+    </button>)}</div>
+    {selected && <Suspense fallback={<p role="status">중앙 DB의 원문 위치를 여는 중입니다.</p>}>
+      <CentralFilingOriginal key={selected.url} url={selected.url} authority={selected.authority} onAuthRequired={onAuthRequired}/>
+    </Suspense>}
+  </>;
+}
+
+type OwnershipCentralContext = {asOf: string; onAuthRequired: () => void};
+function DecisionDetails({details, verifiedDartRows, inlineOriginals, ownershipCentral}: {
+  details: ChatDetail[]; verifiedDartRows?: boolean; inlineOriginals?: boolean; ownershipCentral?: OwnershipCentralContext;
+}) {
   return details.map(({label,text,source,alternative}) => {
+    const sources = [source, alternative].filter((item): item is ChatSource => Boolean(item));
     const jumpLabel = source?.xpath && inlineOriginals &&
       (/#toc_\d+$/u.test(source.url) ? "원문 절 열기" : "원문 해당 행 바로 열기");
     return <div key={`${label}:${source?.url ?? text}`}>
@@ -312,22 +333,31 @@ function DecisionDetails({details, verifiedDartRows, inlineOriginals}: {details:
         {inlineOriginals && alternative?.xpath && alternative.url.includes("#:~:text=") &&
           <a href={alternative.url} target="_blank" rel="noopener noreferrer"
             aria-label={`${alternative.label} 원문 해당 행 바로 열기`}>DART 같은 행 ↗</a>}
+        {ownershipCentral && sources.flatMap(proof => proof.centralArticles?.map(({series, article}) => {
+          const [main, suffix] = article.split("의");
+          const clause = `제${main}조${suffix ? "의" + suffix : ""}`;
+          return <a href={new URL(centralRuleHref({series, article, asOf: ownershipCentral.asOf})).hash}
+            key={`${series}:${article}`} target="_blank" rel="noopener noreferrer"
+            aria-label={`중앙 DB ${proof.label} ${clause}`}>중앙 규정 {clause} ↗</a>;
+        }) ?? [])}
       </div>}
+      {ownershipCentral && inlineOriginals && <OwnershipCentralOriginals sources={sources} onAuthRequired={ownershipCentral.onAuthRequired}/>}
     </div>;
   });
 }
 
-function OwnershipCaseAnswer({review}: {review: OwnershipCaseReview}) {
+function OwnershipCaseAnswer({review, onAuthRequired}: {review: OwnershipCaseReview; onAuthRequired?: () => void}) {
+  const ownershipCentral = onAuthRequired ? {asOf: review.asOf, onAuthRequired} : undefined;
   return <div className="ownership-case-answer">
     <DecisionDetails details={review.scope}/>
     <div className="ownership-case-missing"><DecisionDetails details={[review.missing]}/></div>
     <section aria-label="제출 주체·기한·적용 규정">
       <h3>제출 주체·기한·적용 규정</h3>
-      <DecisionDetails details={review.procedures}/>
+      <DecisionDetails details={review.procedures} ownershipCentral={ownershipCentral}/>
     </section>
     {!!review.publicFacts.length && <section aria-label="종근당과 종근당홀딩스의 과거 공시">
       <h3>종근당과 종근당홀딩스의 과거 공시</h3>
-      <DecisionDetails details={review.publicFacts} verifiedDartRows inlineOriginals/>
+      <DecisionDetails details={review.publicFacts} verifiedDartRows inlineOriginals ownershipCentral={ownershipCentral}/>
     </section>}
     <section aria-label="제출 문구 초안">
       <h3>제출 문구 초안</h3>
@@ -617,7 +647,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
         {decision?.governanceComparison && <GovernanceEditions details={decision.details} {...decision.governanceComparison}/>}
-        {decision?.ownershipCase && <OwnershipCaseAnswer review={decision.ownershipCase}/>}
+        {decision?.ownershipCase && <OwnershipCaseAnswer review={decision.ownershipCase} onAuthRequired={central?.onAuthRequired}/>}
         {decision && !decision.ownershipCase && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && (scope.ownershipTransfer || !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length)) &&
           <DecisionDetails details={decision.details}
             inlineOriginals={scope.ownershipTransfer}

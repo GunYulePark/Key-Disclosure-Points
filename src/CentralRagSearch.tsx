@@ -9,7 +9,7 @@ const kinds = {regulation: '공시 규정·가이드', filing: '세 회사 공�
 const companies = {ckd: '종근당', hold: '종근당홀딩스', kb: '경보제약'} as const;
 const scopes = {'fss-form': '금감원 기업공시서식', 'fss-bio': '금감원 제약·바이오 모범사례',
   'ftc-cp': '공정위 CP 운영·평가 고시', 'fsc-insider': '금융위 단기매매차익·거래계획 고시',
-  'krx-rule': 'KRX 유가증권시장 공시규정', 'krx-bylaw': 'KRX 공시규정 시행세칙',
+  'krx-rule': 'KRX 유가증권시장 공시규정', 'krx-bylaw': 'KRX 공시규정 시행세칙', 'krx-listing': 'KRX 유가증권시장 상장규정',
   'krx-bio': 'KRX 제약·바이오 가이드', 'krx-governance': 'KRX 기업지배구조보고서 가이드',
   'capital-act': '자본시장법', 'capital-decree': '자본시장법 시행령', 'fsc-notice': '증권의 발행 및 공시 등에 관한 규정',
   'commercial-act': '상법', 'commercial-decree': '상법 시행령', 'commercial-addendum': '상법 부칙',
@@ -119,7 +119,7 @@ function citationFor({page, coordinates}: Location) {
     height: coordinates.height, boxes: coordinates.boxes};
 }
 
-function FilingOriginal({url, authority, onAuthRequired}: {url: string; authority: 'DART' | 'KIND'; onAuthRequired: () => void}) {
+export function FilingOriginal({url, authority, onAuthRequired}: {url: string; authority: 'DART' | 'KIND'; onAuthRequired: () => void}) {
   const [data, setData] = useState<{kind: 'html'; nodes: InertNode[]}>();
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {

@@ -349,6 +349,7 @@ for (const edition of timedTreasury.editions) {
 
 const ownership = await verifiedRowsFile('ownership-review-rows.json');
 const precedents = new Set(['planExample','saleExample','acquisitionExample']);
+const sellerReports = new Set(['priorSellerPlan','priorSeller']);
 const expectedOwnership = Object.values(ownershipSources.rows).reduce((sum,row)=>sum + (row.alternative ? 2 : 1),0);
 if (ownership.schemaVersion !== 1 || ownership.passages?.length !== expectedOwnership)
   throw new Error('Restore all registered ownership review rows before preparing the central batch');
@@ -364,6 +365,7 @@ for (const row of ownership.passages) {
   const id = `${kind}:${row.receipt}`;
   const officialBody = official(proof.url);
   const periodEnd = row.key === 'periodicRole' ? '2026-09-30' : undefined;
+  const reporter = sellerReports.has(row.key) ? '이주원' : undefined;
   if (!versions.has(id)) saveVersion({id,series:kind === 'filing' ? 'filing:ckd' : 'selected-ownership',kind,title:row.title,
     company:row.issuer,receipt:row.receipt,publishedOn:row.published_on,checkedThrough:ownershipSources.checkedThrough,
     url:dartBody ? dart(row.receipt) : officialBody.split('#')[0],
@@ -371,7 +373,9 @@ for (const row of ownership.passages) {
   const stored = versions.get(id);
   if (stored.company_name !== row.issuer || stored.published_on !== row.published_on || stored.details.authority !== row.authority)
     throw new Error('Ownership filing version scope mismatch');
-  savePassage(id,`ownership:${row.key}`,{title:proof.label,body:short(proof.excerpt),kind:'summary',url:officialBody,sha:proof.sha256,
+  if (reporter) stored.details.reporter_name = reporter;
+  savePassage(id,`ownership:${row.key}`,{title:reporter ? reporter + ' · ' + proof.label : proof.label,
+    body:short(proof.excerpt),kind:'summary',url:officialBody,sha:proof.sha256,
     location:{xpath:proof.xpath,field:row.key,role:'ownership_review',period_end:periodEnd,
       rows:[{label:proof.label,xpath:proof.xpath,url:officialBody}]},context:`${row.issuer} · ${row.title} · 지분 거래 공시 검토`});
 }

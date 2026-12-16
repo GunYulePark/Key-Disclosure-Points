@@ -24,7 +24,7 @@ function checkedAt(timestamp:string,through:string|null) {
 }
 
 function EvidenceLink({href,children}: {href:string;children:React.ReactNode}) {
-  if (/^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?#line-\d+$/u.test(href))
+  if (/^api\/krx-rule-text\/(?:rule|bylaw|listing)\/\d+(?:%EC%9D%98\d+)?#line-\d+$/u.test(href))
     return <a href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
   if (/^api\/fss-bio-proof\/[a-f0-9]{24}$/u.test(href)) return <a href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
   try {
