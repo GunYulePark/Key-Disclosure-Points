@@ -6,11 +6,11 @@
 
 중앙 미등록 10건과 중앙 등록 10건의 KIND 첫 답변을 각각 사전 고정해 비교했다. [미등록](INTERVIEW_BRIEF.md#중앙에-미등록된-kind-판본의-첫-답변) · [등록](INTERVIEW_BRIEF.md#중앙에-등록된-새-공시-10건의-첫-답변). 등록 공시의 실제 중앙 검색은 접수번호 없이 필수 행 27/31이었다. 공개 개발판의 보강 후 같은 질문에서는 사실 전체 1→3/10, 필수 행 전부 0→3/10, 항목별 미확인 2→3/10을 확인했다. [회귀 검증](DEVELOPMENT_STATUS.md#2026-12-17--중앙-등록-공시-고정-10문항의-회귀-검증). 다음에는 이 평가 문서와 겹치지 않는 세 회사의 공개 공시에서 자기주식 처분결정의 수량·단가·기간과 실제 처분 여부를 구분해 답하는 경로를 보강한다. 원문을 찾기 어려우면 소집결의 문단의 예정·결의·가결 범위를 별도 검증한다. `node --test tests/disclosure-cutoff.test.mjs`로 공개일과 원문 경계를 확인한다.
 
-새 규정이나 원문 위치 차이로 갱신이 멈추면 `.local/central-rag/<준비 배치>/rule-review-required.json`에서 거절 사유, 시행일, 조문별 본문과 근거 위치 변경을 확인한다. 검토를 끝낸 뒤 승인된 중앙 개발 배치에 반영한다. 현재 중앙 개발 규정의 마지막 비교 확인일은 2026-12-17이다.
+새 규정이나 원문 위치 차이로 갱신이 멈추면 `.local/central-rag/<준비 배치>/rule-review-required.json`에서 거절 사유, 시행일, 조문별 본문과 근거 위치 변경을 확인한다. 검토를 끝낸 뒤 승인된 중앙 개발 배치에 반영한다. 현재 중앙 개발 규정의 마지막 비교 확인은 2026-12-17 07:46 KST다.
 
 홀딩스 처분결정과 결과보고서 `20251015000611`·`20251023000514`를 각각 검토한다. 결과보고서의 표와 교환청구 간주 주석은 중앙 개발 배치와 개발판에 연결됐다. 배치 발행 이력 17개를 포함한 DB의 실측 크기는 약 386 MB다. 다음 적재 전 승인된 자료 범위와 이전 배치 복원에 필요한 보존 구조를 확인한다. [결과보고서 검증](DEVELOPMENT_STATUS.md#2026-12-17--결과보고서의-보고-수치와-실제-처분-구분)
 
-재무상태표 비교 열과 종근당 소집결의 정정표를 포함한 중앙 활성 배치는 `ec8d4fc58459dd7c118a3233dd5b118f93880fa1c11b2b65e4001ada738f2f4c`다. 07:02 KST 실제 개발 DB에서 380판본·7,258근거·6,922벡터를 확인했고, 06:48 KST 공식 규정 확인을 기록했다. `node scripts/check_central_rag_restore.mjs <활성 배치>`로 복구를 재현한다. 로컬 근거 검색은 `.local/interview-2026-12-17/asset-comparative/search.json`과 `.local/interview-2026-12-17/agm-correction/local-search.json`에서 확인한다. 다음 중앙 발행 전에 DB 사용량을 확인하고 변경 위치와 5개 기간의 공식 목록을 대조한다. 앞선 잠정·결산 보강에서는 접수번호 없이 홀딩스 결산을 묻는 질문이 두 행을 놓쳤다.
+재무상태표 비교 열과 종근당 소집결의 정정표를 포함한 중앙 활성 배치는 `ec8d4fc58459dd7c118a3233dd5b118f93880fa1c11b2b65e4001ada738f2f4c`다. 07:02 KST 실제 개발 DB에서 380판본·7,258근거·6,922벡터를 확인했다. `node scripts/check_central_rag_restore.mjs <활성 배치>`로 복구를 재현한다. 로컬 근거 검색은 `.local/interview-2026-12-17/asset-comparative/search.json`과 `.local/interview-2026-12-17/agm-correction/local-search.json`에서 확인한다. 다음 중앙 발행 전에 DB 사용량을 확인하고 변경 위치와 5개 기간의 공식 목록을 대조한다. 앞선 잠정·결산 보강에서는 접수번호 없이 홀딩스 결산을 묻는 질문이 두 행을 놓쳤다.
 
 새 배치를 만들 때 `node scripts/merger-rag/prepare-central-rag.mjs --reuse-from <검증한 준비 배치>`를 사용한다. 준비 배치 재현과 검색 맥락 변경 1건의 검산은 `.local/interview-2026-12-17/embedding-input-replay.json`에 있다. `node scripts/merger-rag/central-rag-sql.mjs <준비 배치> --reuse-from <직전 활성 배치>`로 변경분과 복사될 행의 수를 확인한다. 공식 규정 확인이 새로 끝나면 활성 배치와 원문 차이를 다시 확인한다.
 
@@ -22,7 +22,7 @@
 
 공시 의무와 확정 기한 산정에는 계약·지급·인도 예정일, 주식 종류·수량·단가, 당사자별 직전 6개월 거래, 현재 보유와 담보, 연명 범위 및 매수회사 승인·재무자료가 필요하다. 실제 최초 거래 예정일 기준 시행 법령과 예외를 한 번 더 대조한다.
 
-`npm run check`, `node --test 'tests/*.test.mjs'`, `python -X utf8 scripts/check_ownership_review_sources.py --passages-output .local/central-rag/ownership-review-rows.json`으로 재현한다. 상단의 중앙 활성 배치 ID를 `node scripts/check_central_rag_restore.mjs <활성 배치>`에 넘겨 복구를 확인한다. 일반 판본 찾기 작업은 보류한다.
+새 클론에서는 `npm ci`와 `npm ci --prefix scripts/merger-rag`를 실행한 뒤 `npm run check`와 `node --test 'tests/*.test.mjs'`로 확인한다. `python -X utf8 scripts/check_ownership_review_sources.py --passages-output .local/central-rag/ownership-review-rows.json`으로 장외 주식 검토 근거를 재현한다. 상단의 중앙 활성 배치 ID를 `node scripts/check_central_rag_restore.mjs <활성 배치>`에 넘겨 복구를 확인한다. 일반 판본 찾기 작업은 보류한다.
 
 ## 우선 검토 범위
 
