@@ -196,6 +196,16 @@ export function assetStatementDetails(company: ChatCompany, lookup: AssetLookup,
       text:report.consolidated ? `${report.consolidated.display}${report.consolidated.unit} · ${period}` :
         report.noConsolidated ? "공시상 연결재무제표 해당사항 없음" : "공시 원문에서 미확인",
       ...original(report.consolidated ? "consolidated" : "noConsolidated",report.consolidated?.source ?? report.noConsolidated)});
+    if (lookup.threshold) {
+      const assets = report.consolidated?.valueWon;
+      const limit = 2_000_000_000_000n;
+      const relation = assets === undefined ? undefined : assets === limit ? "2조원과 같음" : assets > limit ? "2조원 초과" : "2조원 미만";
+      details.push({label:label("보고기간 말 연결 자산과 2조원 대조"),
+        text:relation ? `${periodEnd} 기준 ${relation}입니다.` : "공시에서 연결 자산총계를 확인할 수 없어 미확인입니다.",
+        ...original(report.consolidated ? "consolidated" : "noConsolidated",report.consolidated?.source ?? report.noConsolidated)});
+      if (lookup.laterThreshold) details.push({label:label("이후 2조원 도달 여부"),
+        text:"이 공시의 재무상태표 기준일 이후 2조원에 도달했는지는 미확인입니다."});
+    }
     if (equity) details.push(...equityAmounts(choices[0],lookup,authority,!exact && !lookup.authority,multi ? `${periodEnd} · ` : "").details);
     const approval = fiscal && !receipts.length ? verifiedAnnualApproval(company,periodEnd.slice(0,4),asOf) : undefined;
     const kindApproval = approval && kindAssetApproval(company,approval.date);

@@ -9,7 +9,7 @@ const dateJoin = /^\s*(?:과|와|및|또는|부터|에서|[·,~～])\s*$/u;
 const timeAfterDate = /^(?:[Tt]\s*|\s*,?\s*)(?:(?:오전|오후)\s*)?(?:\d{1,2}\s*:\s*\d{2}(?:\s*:\s*\d{2}(?:\.\d+)?)?|\d{1,2}\s*시(?:\s*(?:\d{1,2}\s*분|반))?)(?!\d)(?:\s*(?:\([^\r\n()]{1,24}\)|Z|KST|UTC|[+-]\d{2}:?\d{2}))?/iu;
 const timeCutoffSuffix = /^\s*(?:까지|이전|이후|보다\s*전)/u;
 const timeCutoffPrefix = /(?:판단|검토|조회|검색)\s*기준\s*(?:시각|시간)\s*(?:은|는|이|을|[:=])?\s*$/u;
-const minuteAfterDate = /^(?:T\s*|\s+)([01]?\d|2[0-3])\s*(?::\s*([0-5]\d)|시\s*([0-5]?\d)\s*분)(?:\s*(?:\(\s*(?:한국\s*(?:표준시|시간)|KST)\s*\)|KST|\+09:?00))?/iu;
+const minuteAfterDate = /^(?:T\s*|\s+)(?:(오전|오후)\s*)?([01]?\d|2[0-3])\s*(?::\s*([0-5]\d)|시\s*([0-5]?\d)\s*분)(?:\s*(?:\(\s*(?:한국\s*(?:표준시|시간)|KST)\s*\)|KST|\+09:?00))?/iu;
 const unsupportedMinuteSuffix = /^\s*(?:[+\-:.]\s*\d|\d|\(|(?:UTC|GMT|JST|Z)\b)/iu;
 const directionalMinuteSuffix = /^\s*(?:이전|이후|보다\s*전)/u;
 
@@ -72,7 +72,11 @@ export function minuteDisclosureCutoff(text) {
     if (!time) return [];
     const tail = text.slice(position + time[0].length);
     if (unsupportedMinuteSuffix.test(tail) || directionalMinuteSuffix.test(tail)) return [];
-    const minute = `${time[1].padStart(2,'0')}:${(time[2] ?? time[3]).padStart(2,'0')}`;
+    const [, meridiem, hourText, colonMinutes, koreanMinutes] = time;
+    const hour = Number(hourText);
+    if (meridiem && (hour < 1 || hour > 12)) return [];
+    const clockHour = meridiem ? hour % 12 + (meridiem === '오후' ? 12 : 0) : hour;
+    const minute = `${String(clockHour).padStart(2,'0')}:${(colonMinutes ?? koreanMinutes).padStart(2,'0')}`;
     return [{day:calendarDate(match),remaining:text.slice(0,position) + tail,minute}];
   });
   if (candidates.length !== 1) return;

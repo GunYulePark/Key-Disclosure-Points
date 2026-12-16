@@ -65,6 +65,25 @@ test("Holdings annual earnings cite the requested portal and respect its release
   }
 });
 
+test("Korean AM and PM cutoffs preserve the holding company's subsidiary filing", () => {
+  const question = "2025년 1월 23일 오후 6시 4분 기준, 종근당홀딩스가 경보제약에 대해 KIND에 낸 2024년 결산 매출액 또는 손익구조 변경 공시에서 영업이익과 표 단위, 감사 후 확정 수치를 알려줘.";
+  const decide = input => reviewDisclosureDecision(chatQuery(input, "all"),searchDisclosureLibrary(input, "all"));
+  const result = decide(question);
+  assert.ok(result.details.some(row => /종근당홀딩스/u.test(row.label) && /KIND 접수번호 20250123001091.*경보제약/u.test(row.text)));
+  assert.ok(result.details.some(row => row.text.includes("10,453,728천원") &&
+    row.source?.url.includes("/001091/20250123002610/91443.htm#:~:text=")));
+  assert.ok(result.details.some(row => /감사 후 확정 수치는 이 공시에서 미확인/u.test(row.text)));
+  assert.ok(!result.details.some(row => row.label === "경보제약의 원문"));
+  for (const time of ["오후 6시 3분","오전 6시 4분"]) {
+    const withheld = decide(question.replace("오후 6시 4분",time)).details;
+    assert.ok(withheld.some(row=>/미확인/u.test(row.text)));
+    assert.ok(withheld.every(row => !row.source));
+  }
+  for (const time of ["오후 18시 4분","오전 0시 4분"]) {
+    assert.equal(chatQuery(question.replace("오후 6시 4분",time), "all").cutoff.state,"invalid");
+  }
+});
+
 test("a registered disposition decision answers with plan rows and withholds actual exercise", () => {
   const question = "2025년 10월 15일 기준, 종근당홀딩스가 그날 KIND에 공개한 자기주식 처분결정에 적힌 보통주 수량, 주당 처분 가격, 처분예정금액은 얼마이며 그 공시에서 실제 교환권 행사도 확인되나요?";
   const decide = input => reviewDisclosureDecision(chatQuery(input, "all"),searchDisclosureLibrary(input, "all"));
@@ -229,6 +248,27 @@ test("interim assets use the requested published edition and require a same-day 
   assert.deepEqual(paired.map(row => new URL(row.source.url).searchParams.get("rcpNo")),["20260814003989","20260515002659"]);
   const transaction = decide("2025-06-12 기준 종근당 2025년 시흥 배곧 연구부지 유형자산 취득의 자산총액과 2024년 말 연결 재무 기준, 자산총액 대비 비율을 알려줘.");
   assert.ok(transaction.details.some(row => row.text.includes("1,458,764,796,383원") && row.source?.url.includes("20250612800223")));
+});
+
+test("a published statement keeps its own assets and leaves later threshold status unverified", () => {
+  const decide = request => reviewDisclosureDecision(chatQuery(request,"all"),searchDisclosureLibrary(request));
+  const request = "2026년 8월 14일 종근당이 KIND에 제출한 2026년 반기보고서의 연결 자산총계와 별도 자산총계, 연결 자본총계와 비지배지분을 알려줘. 반기말 연결자산이 2조 원 이상인지와 2026년 말 도달 여부도 확인해줘.";
+  const details = decide(request).details;
+  assert.ok(details.some(row => row.label === "보고기간 말 연결 자산과 2조원 대조" &&
+    row.text === "2026-06-30 기준 2조원 미만입니다."));
+  assert.ok(details.some(row => row.label === "이후 2조원 도달 여부" && /미확인/u.test(row.text) && !row.source));
+  for (const amount of ["1,866,182,332,736", "1,852,707,803,304", "1,018,331,725,952", "2,847,510,268"]) {
+    assert.ok(details.some(row => row.text.includes(amount) && row.source?.url.includes("/002962/20260814010446/11012.htm")));
+  }
+  assert.ok(!details.some(row => row.label === "별도 자본총계"));
+  for (const prompt of [request.replace("8월 14일","8월 13일"), request.replace("8월 14일","8월 32일"),
+    "2026-08-13 기준 " + request, request + " KIND 접수 20261022000682"]) {
+    const result = decide(prompt);
+    assert.ok(result.details.some(row => /미확인/u.test(row.text)));
+    assert.ok(result.details.every(row => !row.source));
+  }
+  const later = decide(request.replace("8월 14일","10월 22일"));
+  assert.deepEqual(later.receiptChoices.map(choice => choice.receipt),["20261022000386","20261022000682","20261022000721"]);
 });
 
 test("the electronic meeting notice comparison preserves the issuer and release sequence", () => {

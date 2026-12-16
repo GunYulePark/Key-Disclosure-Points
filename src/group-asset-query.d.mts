@@ -8,6 +8,7 @@ type KindEdition = typeof kindAssets.editions[number];
 type Authority = 'DART' | 'KIND';
 export type EquityField = 'noncontrollingInterest' | 'consolidatedEquity' | 'separateEquity';
 type AssetLookup = {periodEnds:string[];issuerPeriods?:Record<string,string>;authority?:Authority;
+  publicationDates?:(string|null)[];threshold?:boolean;laterThreshold?:boolean;
   edition:'registered'|'original'|'amended'|'latest'|'compare';includeSeparate:boolean;includeConsolidated:boolean;asksApproval:boolean;asksComparison:boolean;
   equityFields?:EquityField[];ratioRequested?:boolean;separateNci?:boolean};
 

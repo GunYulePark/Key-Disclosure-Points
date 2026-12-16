@@ -320,7 +320,7 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     }
   }
   const checked = [...filings,...basisMismatches];
-  const includesSubject = lookup.topic === "annual_result_change" && (receipts.length > 0 || /자회사|종속회사/u.test(lookup.text));
+  const includesSubject = lookup.topic === "annual_result_change";
   for (const company of companies.filter(company => !checked.some(filing => filing.issuer === company || includesSubject && filing.subject === company))) {
     details.push({label:`${disclosureCompanyNames[company]}의 원문`,text:"지정 범위에서 제출본의 근거는 미확인입니다."});
   }

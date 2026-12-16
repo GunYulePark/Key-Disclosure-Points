@@ -390,9 +390,12 @@ export function publicEventKindCutoff(text, standard) {
   const timed = minuteDisclosureCutoff(text);
   if (!timed || hasOutsideCorpusIssuer(timed.cutoff.text) || /\bdart\b|전자\s*공시\s*시스템/iu.test(timed.cutoff.text)) return;
   const {issuers,receipts} = disclosureQueryScope(timed.cutoff.text);
-  if (receipts.length > 1 || issuers.length > 1 ||
-      !/\bkind\b/iu.test(timed.cutoff.text) && !(receipts.length === 1 && publicEventKindReceipt(receipts[0]))) return;
   const lookup = eventTopicLookup(timed.cutoff.text,receipts);
+  const subsidiary = lookup?.topic === 'annual_result_change' && issuers.length === 2 &&
+    issuers.includes(disclosureCompanyNames.hold) && annualSubsidiaryFiling(timed.cutoff.text) &&
+    !/양사|두\s*회사|각\s*회사/u.test(timed.cutoff.text);
+  if (receipts.length > 1 || issuers.length > 1 && !subsidiary ||
+      !/\bkind\b/iu.test(timed.cutoff.text) && !(receipts.length === 1 && publicEventKindReceipt(receipts[0]))) return;
   if (lookup && authorityScopedTopics.has(lookup.topic)) return timed;
 }
 
@@ -863,11 +866,16 @@ function applyStatementBasis(filings, {text,topic}) {
     filings:matching,requestedBasis:requested,basisMismatches,supplementary};
 }
 
+function annualSubsidiaryFiling(text) {
+  return /자회사|종속회사/u.test(text) ||
+    /종근당\s*홀딩스(?:가|에서)\s*(?:경보제약|종근당(?!\s*홀딩스))\s*(?:에\s*대해(?:서)?|에\s*대한)\s*(?:(?:kind|거래소)(?:에|에서)?\s*)?(?:낸|제출한|공개한|공시한)/iu.test(text);
+}
+
 function annualFilingIssuer(filing, text, companies, hasReceipt) {
   if (hasReceipt) {
     return companies.every(company => company === filing.issuer || company === filing.subject);
   }
-  const subsidiary = /자회사|종속회사/u.test(text);
+  const subsidiary = annualSubsidiaryFiling(text);
   if (!subsidiary) return companies.includes(filing.issuer) && filing.issuer === filing.subject;
   const subjects = companies.filter(company => company !== 'hold');
   if (filing.issuer !== 'hold') return false;
