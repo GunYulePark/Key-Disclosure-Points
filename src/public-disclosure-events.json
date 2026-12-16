@@ -9961,7 +9961,7 @@
         {
           "key": "useBondRedemption41",
           "label": "제4-1회 관련 상환 대상 사채",
-          "value": "제2회 무보증사채 만기도래 · 30,000",
+          "value": "제2회 무보증사채 만기도래 · 30,000 · 2024.07.01 · 2026.07.01",
           "source": {
             "label": "DART 종근당홀딩스 · 제4-1회 관련 상환 대상 사채",
             "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=%EC%A0%9C2%ED%9A%8C%20%EB%AC%B4%EB%B3%B4%EC%A6%9D%EC%82%AC%EC%B1%84%20%EB%A7%8C%EA%B8%B0%EB%8F%84%EB%9E%98,30%2C000",
@@ -9973,7 +9973,7 @@
         {
           "key": "useBankRedemption41",
           "label": "제4-1회 관련 상환 대상 대출",
-          "value": "신한은행 일반대출 상환 · 5,000 · 부족자금은 회사가 보유한 자체자금으로 상환",
+          "value": "신한은행 일반대출 상환 · 5,000 · 2025.08.24 · 2026.08.24 · 부족자금은 회사가 보유한 자체자금으로 상환",
           "source": {
             "label": "DART 종근당홀딩스 · 제4-1회 관련 상환 대상 대출",
             "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002123&dcmNo=11662425&eleId=107&offset=2145704&length=86246&dtd=dart4.xsd#:~:text=4.05%25-,%EB%B6%80%EC%A1%B1%EC%9E%90%EA%B8%88%EC%9D%80%20%ED%9A%8C%EC%82%AC%EA%B0%80%20%EB%B3%B4%EC%9C%A0%ED%95%9C%20%EC%9E%90%EC%B2%B4%EC%9E%90%EA%B8%88%EC%9C%BC%EB%A1%9C%20%EC%83%81%ED%99%98",

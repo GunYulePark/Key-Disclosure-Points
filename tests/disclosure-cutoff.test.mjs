@@ -361,6 +361,32 @@ test("a verified KIND correction preserves its exact edition and the actual I.4 
   assert.match(decide("2026-10-22 17:46 기준 경보제약 KIND 20261022000682 자기주식 정정").details[0].text,/미확인/u);
 });
 
+test("a natural Korean as-of time chooses the latest verified treasury edition without a portal name", () => {
+  const question = "2026년 10월 22일 17시 30분(한국시간) 기준으로 종근당의 2026년 반기보고서 정정 공시에서 가장 최근에 공개된 자기주식 보유 수량과 교환사채 권리행사 가능기간을 알려줘.";
+  const scope = chatQuery(question,"all");
+  const decision = reviewDisclosureDecision(scope,searchDisclosureLibrary(question));
+  assert.equal(scope.kindTreasury.minute,"17:30");
+  assert.match(decision.title,/20261022000682/u);
+  assert.match(decision.details[0].text,/17:26.*20261022000477/u);
+  assert.ok(decision.details.some(row => row.text.includes("626,712주") && row.source?.xpath.endsWith("tr[7]")));
+  assert.ok(decision.details.some(row => row.text === "2025-11-14~2030-09-14" && row.source?.xpath.endsWith("p[106]")));
+  for (const zone of ["(미국시간)","(UTC)"]) {
+    assert.equal(chatQuery(question.replace("(한국시간)",zone),"all").cutoff.state,"invalid");
+  }
+  assert.equal(chatQuery(question.replace("가장 최근에 공개된","DART에서 가장 최근에 공개된"),"all").cutoff.state,"invalid");
+});
+
+test("disclosure answers separate table dates, derived totals and an absent dispatch date", () => {
+  const decide = question => reviewDisclosureDecision(chatQuery(question,"all"),searchDisclosureLibrary(question)).details;
+  const debt = decide("종근당홀딩스 2026년 3분기보고서 제4-1회 회사채 채무상환 계획과 사용액, 제2회 사채와 신한은행 대출의 차입일·만기일, 합계를 확인해 줘.");
+  assert.ok(debt.some(row => /차입일 2024\.07\.01 · 만기일 2026\.07\.01/u.test(row.text) && row.source?.xpath.endsWith("table[32]/tbody/tr[1]")));
+  assert.ok(debt.some(row => /차입일 2025\.08\.24 · 만기일 2026\.08\.24/u.test(row.text) && row.source?.xpath.endsWith("table[32]/tbody/tr[2]")));
+  assert.ok(debt.some(row => /합계 35,000백만원.*차이 3,000백만원/u.test(row.text) && !row.source));
+  const termination = decide("경보제약 2026년 4월 광동 Landu 단일판매·공급계약 해지 공시의 회사 공문 접수일과 상대방의 발송일은?");
+  assert.ok(termination.some(row => row.label === "공시상 해지일" && row.text === "2026-04-10" && row.source?.url.includes("20260410800707")));
+  assert.ok(termination.some(row => row.label === "상대방의 공문 발송일" && row.text.includes("미확인") && !row.source));
+});
+
 test("a dividend notice confirmation and a question about the board date produce separate answers", () => {
   const question = "2026년 12월 11일 기준 185750의 2026년 결산배당 안내 공시 결정(확인)일이 배당을 결의한 이사회 날짜와 같은지 확인해줘.";
   const decision = reviewDisclosureDecision(chatQuery(question, "all"), searchDisclosureLibrary(question));

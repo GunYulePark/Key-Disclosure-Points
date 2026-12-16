@@ -1,12 +1,16 @@
-import {readFile, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {readPreparedBatch, shaPattern} from './central-rag-batch.mjs';
 
-const [batch, reuseFlag, parentId, ...extra] = process.argv.slice(2);
-if (!shaPattern.test(batch ?? '') || reuseFlag && (reuseFlag !== '--reuse-from' || !shaPattern.test(parentId ?? '') || parentId === batch || extra.length)) {
-  throw new Error('Use the prepared RAG batch ID and optionally --reuse-from <current active batch ID>');
+const [batch, mode, parentId, ...extra] = process.argv.slice(2);
+const recovery = mode === '--recovery';
+const validMode = !mode || recovery && !parentId ||
+  mode === '--reuse-from' && shaPattern.test(parentId ?? '') && parentId !== batch;
+if (!shaPattern.test(batch ?? '') || !validMode || extra.length) {
+  throw new Error('Use a prepared RAG batch ID, optionally with --recovery or --reuse-from <active batch ID>');
 }
-const path = name => join('.local/central-rag',batch,name);
+const directory = join('.local/central-rag',batch,recovery ? 'recovery' : '');
+const path = name => join(directory,name);
 const approved = JSON.parse(await readFile('.local/task01/approved-target.json','utf8'));
 const workspace = approved.workspace_id;
 if (approved.approved !== true || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(workspace ?? ''))
@@ -20,6 +24,7 @@ if (parent && (parent.manifest.checked > checked || parent.manifest.embeddingMod
 const literal = value => `'${value.replaceAll("'","''")}'`;
 const prefix = `select ${literal(workspace)}::uuid,${literal(batch)}`;
 
+if (recovery) await mkdir(directory,{recursive:true});
 await writeFile(path('begin.sql'),`insert into public.kdp_rag_batches
   (workspace_id,batch_id,checked_on,embedding_model,version_count,passage_count,manifest_sha256)
 values (${literal(workspace)},${literal(batch)},${literal(checked)},${literal(embeddingModel)},

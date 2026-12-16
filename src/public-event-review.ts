@@ -21,7 +21,7 @@ function reportedChange(rate: string, flag = "-") {
     rate !== "-" ? rate : flag === "-" ? "증감률 미기재" : flag;
 }
 
-function displayValue(filing: Filing, row: Filing["rows"][number]) {
+function displayValue(filing: Filing, row: Filing["rows"][number], question: string) {
   if (row.key === "bonusTotals") return row.value.split(" · ").map(value => value + "주").join(" → ");
   if (row.key.startsWith("bonus") && row.label.endsWith("(주)")) return row.value + "주";
   if (filing.topic === "treasury_trust") {
@@ -44,7 +44,12 @@ function displayValue(filing: Filing, row: Filing["rows"][number]) {
     if (["useDebt41","useOperations42","useAcquisition42"].includes(row.key)) return `계획 ${first}백만원 · 실제 사용 ${second}백만원`;
     if (["useBalance","useMMF","useOcio","useKodex","useRP"].includes(row.key)) return `운용 원금 ${first}백만원 · 평가금액 ${second}백만원`;
     if (row.key === "useBondRedemption41" || row.key === "useBankRedemption41") {
-      return `${first} · 상환 대상 ${second}백만원${note ? ` · ${note}` : ""}`;
+      const [, , borrowed, maturity, remark] = row.value.split(" · ");
+      const hasDates = [borrowed,maturity].every(date => /^\d{4}\.\d{2}\.\d{2}$/u.test(date ?? ""));
+      const dates = /날짜|차입\s*일|만기\s*일|언제/u.test(question) ? hasDates
+        ? ` · 차입일 ${borrowed} · 만기일 ${maturity}` : " · 차입일·만기일 미확인" : "";
+      const comment = hasDates ? remark : note;
+      return `${first} · 상환 대상 ${second}백만원${dates}${comment ? ` · ${comment}` : ""}`;
     }
   }
   if (row.key === "revisedTotal") return row.value.replace(" · "," → ");
@@ -69,6 +74,18 @@ function displayValue(filing: Filing, row: Filing["rows"][number]) {
   if (row.label.endsWith("(명)")) return row.value + "명";
   if (row.label.endsWith("(%)")) return row.value + "%";
   return row.value;
+}
+
+function redemptionComparison(rows: Filing["rows"], question: string): ChatDetail[] {
+  if (!/합계|차액|차이/u.test(question)) return [];
+  const keys = ["useDebt41","useBondRedemption41","useBankRedemption41"];
+  const amounts = keys.map(key => rows.find(row => row.key === key)?.value.split(" · ")[1]?.replaceAll(",",""));
+  if (!amounts.every((amount): amount is string => /^\d+$/u.test(amount ?? ""))) return [];
+  const [used,bond,loan] = amounts.map(BigInt);
+  const total = bond + loan;
+  const difference = total - used;
+  return [{label:"제4-1회 사용액과 상환 대상 합계",text:`위 세 원문 행을 계산하면 상환 대상 합계 ${total.toLocaleString("ko-KR")}백만원, ` +
+    `회사채 사용액 ${used.toLocaleString("ko-KR")}백만원, 상환 대상 합계에서 사용액을 뺀 차이 ${difference.toLocaleString("ko-KR")}백만원입니다.`}];
 }
 
 function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: string): ChatDetail[] {
@@ -109,6 +126,8 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
           text:(filings.some(filing => filing.topic === "contract_termination") ? "해지금액은 공시상 계약 미이행 잔액입니다. " : "") +
             "손해배상과 실제 확정 손실은 미확인입니다."}] : []),
         ...(/수금|(?:최종|실제)\s*이행/u.test(text) ? [{label:"실제 수금과 이행",text:"실제 수금액과 최종 이행액은 미확인입니다."}] : []),
+        ...(/발송\s*(?:일|날짜|시점)|(?:공문|통보서).{0,10}보낸\s*(?:날짜|날)/u.test(text)
+          ? [{label:"상대방의 공문 발송일",text:"이 공시에서 상대방의 공문 발송일은 미확인입니다."}] : []),
       ];
     case "treasury_trust":
       return [
@@ -238,10 +257,10 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     const otherMissing = separatelyStated ? [["영업이익",/영업\s*이익/u],["순이익",/순이익|순손익|순익/u],
       ["자산총계",/자산\s*총계/u],["세전이익",/법인세|세전/u]] as const : [];
     return [...(separatelyStated ? [{label:`${company} · ${separatelyStated.row.label}`,
-      text:displayValue(filing,separatelyStated.row),source:separatelyStated.row.source},
+      text:displayValue(filing,separatelyStated.row,lookup.text),source:separatelyStated.row.source},
       ...otherMissing.flatMap(([label,pattern]) => pattern.test(lookup.text) ? [{label,text:`별도 ${label}은 미확인입니다.`}] : [])]
       : [{label:`${company} · 조회한 재무제표 범위`,text:`요청한 ${requestedBasis} 수치는 미확인입니다.`}]),
-      ...(originalBasis ? [{label:`${company} · 원문에 적힌 범위`,text:displayValue(filing,originalBasis),source:originalBasis.source}] : [])];
+      ...(originalBasis ? [{label:`${company} · 원문에 적힌 범위`,text:displayValue(filing,originalBasis,lookup.text),source:originalBasis.source}] : [])];
   });
   for (const filing of filings) {
     const issuer = disclosureCompanyNames[filing.issuer as ChatCompany];
@@ -258,18 +277,20 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     details.push({label:`${issuer} · ${filing.title}`, text:publication + " · " + publicationSubject +
       (filing.role === "funds_usage" ? ` · 사용 내역 기준일 ${filing.periodEnd}` : "")});
     if (!lookup.kindMinute) details.push(...aliasDetails(filing));
-    for (const row of eventAnswerRows(filing,lookup)) {
+    const answerRows = eventAnswerRows(filing,lookup);
+    for (const row of answerRows) {
       const kind = publicEventKindSource(filing,row);
       const dart = publicEventDartSource(row);
       const useKind = kind && requestedEventKindReceipt(filing,sourceReceipts);
       const investment = "investment" in row ? row.investment : undefined;
       const label = "director" in row && row.director ? `${row.director.name} · ${row.label}` : investment ? `${investment.name} · ${row.label}` : row.label;
       const text = investment ? subsidiaryInvestmentText(investment,lookup.text,filing.periodEnd) : row.key === "initialNoteHeading" ?
-        "최초 별도 주석 11에는 제목만 기재돼 있습니다. 이 주석의 지분율·취득원가·장부금액은 미확인입니다." : displayValue(filing,row);
+        "최초 별도 주석 11에는 제목만 기재돼 있습니다. 이 주석의 지분율·취득원가·장부금액은 미확인입니다." : displayValue(filing,row,lookup.text);
       details.push({label:filings.length > 1 ? `${issuer} · ${label}` : label,text,
         source:useKind ? kind : showDart ? dart : row.source,
         alternative:lookup.kindMinute ? undefined : useKind || showDart ? row.source : dart ?? kind});
     }
+    if (filing.role === "funds_usage" && lookup.debtUse) details.push(...redemptionComparison(answerRows,lookup.text));
     if (filing.role === "funds_usage" && lookup.debtUse && asksForFundDifference(lookup.text)) {
       const difference = debtFundDifference(filing,lookup.text);
       details.push({label:difference?.spread ? "두 상품 평가금액 차이" : difference?.portfolio ? "전체 운용표 평가차액" : "지정 상품 평가차액 합계",

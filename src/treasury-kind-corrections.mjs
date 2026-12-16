@@ -25,7 +25,7 @@ const sections = [
 const editions = new Map();
 for (const row of matched.filter(row => row.kindReceipt.startsWith('20261022') && row.kindPublishedAt &&
   row.kindUrl.includes('/11012.htm') && Object.hasOwn(tableFields,row.kindXPath))) {
-  const edition = editions.get(row.kindReceipt) ?? {receipt:row.kindReceipt,publishedOn,publishedAt:row.kindPublishedAt,title,
+  const edition = editions.get(row.kindReceipt) ?? {receipt:row.kindReceipt,dartReceipt:row.dartReceipt,publishedOn,publishedAt:row.kindPublishedAt,title,
     url:row.kindUrl.split('#')[0],sha256:row.kindSha256,table:[]};
   edition.table.push({...tableFields[row.kindXPath],xpath:row.kindXPath,url:row.kindUrl,role:'correction_table'});
   editions.set(row.kindReceipt,edition);
@@ -47,11 +47,13 @@ export function kindTreasuryCorrectionReview(text, dateLimit, issuer) {
   const {receipts} = disclosureQueryScope(text);
   const treasurySubject = /자기\s*주식|주식의\s*총수|교환\s*(?:권|사채)|첨부|보유\s*(?:현황|수량)/u.test(text);
   if (!treasurySubject && /\bxbrl\b|재무제표|자산|실적|감사|임원|정관|소집\s*공고|배당/iu.test(text)) return;
-  const named = /\bkind\b|거래소/iu.test(text) && /정정/u.test(text) && (treasurySubject || /반기\s*보고서/u.test(text));
-  if (receipts.length ? !receipts.every(receipt => editions.has(receipt)) : !named) return;
   const standard = disclosureCutoff(text);
   if (standard.state === 'invalid' && /\bdart\b|전자\s*공시\s*시스템/iu.test(text)) return;
   const timed = standard.state === 'invalid' && standard.reason === 'intraday' ? minuteDisclosureCutoff(text) : undefined;
+  const halfYear = /반기\s*보고서/u.test(text);
+  const hasKindScope = /\bkind\b|거래소/iu.test(text) || Boolean(timed && treasurySubject && halfYear);
+  const named = hasKindScope && /정정/u.test(text) && (treasurySubject || halfYear);
+  if (receipts.length ? !receipts.every(receipt => editions.has(receipt)) : !named) return;
   const cutoff = timed?.cutoff ?? standard;
   if (cutoff.state !== 'dated' && cutoff.state !== 'none') return;
   const asOf = cutoff.state === 'dated' ? cutoff.date : dateLimit;

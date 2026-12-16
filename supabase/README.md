@@ -39,6 +39,8 @@ MCP `apply_migration`은 적용 시각으로 이력을 생성하므로 로컬 �
 
 승인된 개발 DB에서 `begin.sql`과 `parts.json`의 SQL을 순서대로 적용한다. `reuse`가 `parent_matched: false`를 반환하면 다시 게시하기 전에 활성 배치와 로컬 기준을 대조한다. 같은 part는 재시도할 수 있고 이미 넣은 행은 재삽입하지 않는다. 전체 건수·해시와 추가한 판본의 검색을 검증한 뒤 `publish.sql`을 실행한다. 서울 개발 DB의 12월 16일 장외 양수도 반영 후 측정은 92,255,923바이트이며 이전 배치 3건을 포함한다. [Supabase Free 프로젝트 용량](https://supabase.com/docs/guides/platform/billing-on-supabase#variable-usage-fees-and-quotas)
 
+`node scripts/check_central_rag_restore.mjs <준비된 배치>`는 이전 배치 없이 빈 로컬 PostgreSQL·pgvector에 전체 공개 RAG 배치를 복원한다. SQL은 배치의 ignored `recovery/`에 생성한다. 불완전 적재 차단, manifest 검증, 일부 벡터의 원본 바이트·출처 위치, 재시도와 역할별 검색을 확인한다. 비공개 Storage 원본, Auth 계정 및 업무 메모의 복구는 별도 절차다.
+
 새 배치를 게시하지 않고 규정 확인일을 갱신하려면 `RefreshRuleSearch`가 성공한 뒤 비교용 배치를 준비한다. `node scripts/merger-rag/central-rag-verify-rules.mjs <활성 배치> <비교 배치>`는 공식 원본 해시, 시행 판본, 위치와 텍스트가 동일할 때만 `verify-rules-<확인시각>.sql`을 생성한다. 승인된 개발 연결에서 해당 SQL을 실행한다. 이 SQL은 활성 배치의 manifest와 규정 건수를 대조하고 상태만 기록한다. 공시 목록의 확인일은 해당 수집으로 갱신한다. 실제 첫 기록은 배치와 청크 수를 유지한 채 16,384바이트를 사용했다.
 
 평가 파일은 `.local/`에 `schemaVersion: 1`과 `cases` 배열을 둔다. 항목마다 `id`, 검색 API에 보내는 `task`, 예상 `state`, `required` 배열을 작성한다. 근거가 있어야 하는 문항은 `required`에 `passage_id`, 공식 `url`, `sha256`, `xpath` 또는 `page`를 기록한다. 보류 문항은 `required`를 빈 배열로 둔다. `python -X utf8 scripts/evaluate_central_rag.py .local/frozen-central.json --output .local/central-evaluation.json`은 기존 viewer로 로그인해 같은 배치의 키워드와 혼합 검색을 실행하고 검색 순위, 인용 일치, 보류, 응답시간을 저장한다. 평가 정답은 개발 뷰어로 전송하지 않는다.

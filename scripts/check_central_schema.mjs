@@ -1,14 +1,10 @@
 // Local PostgreSQL/WASM check. Supabase Auth/Storage tables below are fixtures;
 // this does NOT verify hosted Auth, Storage HTTP, advisors, or two physical PCs.
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const dependencyRoot = resolve(process.env.KDP_SQL_CHECK_DEPS || 'scripts/merger-rag');
-const require = createRequire(resolve(dependencyRoot, 'package.json'));
-const { PGlite } = require('@electric-sql/pglite');
-const { vector } = require('@electric-sql/pglite-pgvector');
-const db = new PGlite({extensions:{vector}});
+import {createLocalCentralPostgres, setupLocalCentralPostgres} from './local_central_postgres.mjs';
+const db = createLocalCentralPostgres();
 let passed = 0;
 async function test(name, fn) {
   await fn(); passed++; console.log(`PASS ${name}`);
@@ -31,26 +27,8 @@ const version='55555555-5555-4555-8555-555555555555';
 const file='66666666-6666-4666-8666-666666666666';
 const hash='a'.repeat(64);
 const object=`${ws}/originals/${doc}/${version}/${hash}.pdf`;
-const migrationRoot = resolve('supabase/migrations');
 try {
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role bypassrls;
-    create schema auth; create schema storage; create schema extensions;
-    grant usage on schema extensions to anon,authenticated,service_role;
-    create table auth.users(id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-    grant usage on schema auth,storage to anon,authenticated,service_role;
-    grant execute on function auth.uid() to anon,authenticated,service_role;
-    create table storage.objects(bucket_id text,name text,metadata jsonb,primary key(bucket_id,name));
-    alter table storage.objects enable row level security;
-    grant select,insert,update,delete on storage.objects to anon,authenticated,service_role;
-  `);
-  await test('all migrations execute in PostgreSQL', async()=>{
-    for (const filename of (await readdir(migrationRoot)).filter(x=>x.endsWith('.sql')).sort()) {
-      await db.exec(await readFile(resolve(migrationRoot,filename),'utf8'));
-    }
-  });
+  await test('all migrations execute in PostgreSQL',()=>setupLocalCentralPostgres(db));
   await test('complete file identity FK has a covering index',async()=>{
     const r=await db.query("select indexdef from pg_indexes where schemaname='public' and indexname='kdp_files_version_identity_idx'");
     assert.equal(r.rows.length,1);

@@ -391,7 +391,10 @@ export function reviewDisclosureDecision(query: Query, sources: ChatEvidence[]):
     if (!selected) return {title:"미확인 · 지정한 시점의 KIND 정정본",level:"review",evidenceIds:[],
       details:[{label:"원문 공개 여부",text:"조회 조건에서 해당 KIND 정정본은 미확인입니다."}]};
     return {title:`KIND 정정본 · ${selected.receipt}`,level:"review",evidenceIds:[],details:[
-      {label:"KIND 공개 시각",text:`${selected.publishedOn} ${selected.publishedAt} (한국시간)`},
+      {label:"KIND 공개 시각",text:`${selected.publishedOn} ${selected.publishedAt} (한국시간) · 같은 판본의 DART 접수 ${selected.dartReceipt}`},
+      ...(/공시\s*목록/u.test(query.cutoff.text) ? [{label:"기관 공시 목록",
+        text:`KIND 상세검색에서 종근당과 ${selected.publishedOn}을 선택하면 공개 시각을 확인할 수 있습니다.`,
+        source:{label:"한국거래소 공시 상세검색",url:"https://kind.krx.co.kr/disclosure/details.do?method=searchDetailsMain"}}] : []),
       ...rows.map(row => ({label:row.label,text:row.text,source:{label:row.section ? `KIND 원문 I.4 · ${row.label}` : row.label,
         url:row.url,xpath:row.xpath,excerpt:row.excerpt,sha256:selected.sha256}})),
       {label:"실제 최초 첨부 접수와 시각",text:"미확인 · 정정표에는 첨부 기재가 있고 첨부 메뉴는 누적 목록입니다."},
