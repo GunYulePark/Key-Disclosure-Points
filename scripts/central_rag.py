@@ -42,12 +42,13 @@ def iso_date(value):
 
 def filters_for(task):
     fields = {'query', 'as_of', 'kind', 'company', 'receipt', 'series', 'article', 'version', 'keyword_only', 'planned',
-              'period_end', 'kind_clock'}
+              'period_end', 'kind_clock', 'paragraph', 'item', 'subitem'}
     if not isinstance(task, dict) or task.keys() - fields:
         raise ValueError('invalid_rag_query')
     texts = {}
     for field, limit in (('query', 480), ('company', 64), ('receipt', 14), ('series', 120),
-                         ('article', 120), ('version', 250), ('kind', 20), ('period_end', 10), ('kind_clock', 5)):
+                         ('article', 120), ('version', 250), ('kind', 20), ('period_end', 10), ('kind_clock', 5),
+                         ('paragraph', 3), ('item', 12), ('subitem', 1)):
         value = task.get(field, '')
         if (not isinstance(value, str) or len(value) > limit
                 or any(ord(ch) < 32 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)):
@@ -56,15 +57,22 @@ def filters_for(task):
     kind, company, receipt = (texts[key] for key in ('kind', 'company', 'receipt'))
     period = texts.pop('period_end')
     clock = texts.pop('kind_clock')
+    clause = {key: texts.pop(key) for key in ('paragraph', 'item', 'subitem')}
+    clause = {key: value for key, value in clause.items() if value}
     if (kind not in KINDS or kind == 'filing' and company not in COMPANIES
             or kind == 'regulation' and (company or receipt) or receipt and not RECEIPT.fullmatch(receipt)
             or (period or clock) and kind != 'filing' or clock and not KIND_CLOCK.fullmatch(clock)
+            or clause and (kind != 'regulation' or not texts['series'] or not texts['article'])
+            or 'paragraph' in clause and not re.fullmatch(r'[1-9][0-9]{0,2}', clause['paragraph'])
+            or 'item' in clause and not re.fullmatch(r'[1-9][0-9]*(?:의[1-9][0-9]*)?', clause['item'])
+            or 'subitem' in clause and ('item' not in clause or not re.fullmatch(r'[가-하]', clause['subitem']))
             or not (texts['query'] or receipt or texts['article'])
             or any(texts[key] and not KEY.fullmatch(texts[key]) for key in ('series', 'version'))
             or not all(isinstance(task.get(key, False), bool) for key in ('keyword_only', 'planned'))
             or task.get('planned') and (kind != 'regulation' or not texts['series'] or texts['version'])):
         raise ValueError('invalid_rag_query')
     return {'p_as_of': iso_date(task.get('as_of')).isoformat(),
+            **({'clause': clause} if clause else {}),
             **({'p_period_end': iso_date(period).isoformat(), 'p_kind_clock': clock or None} if period or clock else {}),
             **{f'p_{key}': value or None for key, value in texts.items()}}
 
@@ -119,9 +127,29 @@ def scheduled_version(client, batch, series, date_to_apply):
     return version['version_id']
 
 
+def exact_clause_rows(client, batch, version, article, clause):
+    if version['kind'] != 'regulation' or not KEY.fullmatch(version['version_id']):
+        raise SyncError('cloud_response_invalid')
+    filters = {'location->>' + key: 'eq.' + value for key, value in clause.items()}
+    if 'item' in clause and 'paragraph' not in clause:
+        filters['location->>paragraph'] = 'is.null'
+    rows = reader_rows(client, 'kdp_rag_passages',
+                       'passage_id,version_id,title,body,content_kind,article,source_url,source_sha256,location',
+                       batch_id='eq.' + batch, version_id='eq.' + version['version_id'],
+                       article='eq.' + article, order='passage_id', limit='20', **filters)
+    for row in rows:
+        if any(str(row['location'].get(key)) != value for key, value in clause.items()):
+            raise SyncError('cloud_response_invalid')
+    rows.sort(key=lambda row: [int(value) if value.isdecimal() else value
+                              for value in re.split(r'([0-9]+)', row['location'].get('xpath', ''))])
+    fields = {key: version[key] for key in ('company_name','receipt','published_on','available_on','effective_on','checked_through')}
+    return [{**row, **fields, 'rank': rank, 'score': 0.0} for rank, row in enumerate(rows, 1)]
+
+
 def search(client, task):
     started = perf_counter()
     params = filters_for(task)
+    clause = params.pop('clause', None)
     batch = active_batch(client)
     if batch is None:
         return {'state': 'no_batch', 'rows': []}
@@ -139,7 +167,7 @@ def search(client, task):
             return {**result, 'state': state, 'rows': []}
         params['p_version'] = version
         result['planned'] = True
-    query = params['p_query'] or ''
+    query = '' if clause else params['p_query'] or ''
     vector = embed(query, batch['embedding_model']) if query and not task.get('keyword_only') else None
     mode = 'hybrid' if vector else 'keyword' if query else 'filter'
     scoped = 'p_period_end' in params
@@ -155,8 +183,12 @@ def search(client, task):
         if any(not KEY.fullmatch(key) for key in ids):
             raise SyncError('cloud_response_invalid')
         versions = {row['version_id']: row for row in reader_rows(client, 'kdp_rag_versions',
-                    'version_id,title,series,kind,company_id,receipt,details,source_url,published_on,available_on,effective_on',
+                    'version_id,title,series,kind,company_id,company_name,receipt,details,source_url,published_on,available_on,effective_on,checked_through',
                     batch_id='eq.' + batch['batch_id'], version_id='in.(' + ','.join(ids) + ')')}
+        if clause and versions:
+            if len(ids) != 1 or len(versions) != 1 or versions[ids[0]]['series'] != params['p_series']:
+                raise SyncError('cloud_response_invalid')
+            rows = exact_clause_rows(client, batch['batch_id'], versions[ids[0]], params['p_article'], clause)
     if batch != active_batch(client):
         return {'state': 'batch_changed', 'rows': []}
     for row in rows:

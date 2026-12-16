@@ -18,6 +18,8 @@
 
 실제 viewer로 첫 중앙 HTTP 평가를 수행할 때는 비공개 `.local/`에 고정 질문과 정답 위치를 준비하고 `python -X utf8 scripts/evaluate_central_rag.py .local/frozen-central.json --output .local/central-evaluation.json`을 실행한다. 정상 JWT의 HTTP 측정치, 실제 SQL 검증, 담당자 확인을 각각 기록한다. [평가 입력 형식과 중앙 반영](supabase/README.md#중앙-공시-규정과-접수판-검색)
 
+[인증 공시 챗봇](http://127.0.0.1:8770/#chat)에서 `2026-12-16 기준 자본시장법 시행령 제200조의3 제5항 제2호 원문`을 입력한다. 12월 9일 시행판의 제2호와 원문 링크를 확인한다. 제99항을 지정하면 미확인으로 보류된다. `2027-01-01 기준 상법 시행령 전자주주총회 시행 예정 제42조의8 원문`은 공표된 시행 예정판과 확인일을 표시한다.
+
 ## 공시 규정 최신화와 RAG 반영
 
 개발판의 [공시 규정 RAG 적재 현황](http://127.0.0.1:4174/Key-Disclosure-Points/#rules-search-status)에서 공식 확인 날짜·시각과 인덱스 확인 범위를 대조한다. 행별 **저장 예시**에서 청크 ID, SHA-256, PDF 쪽 또는 XPath와 공식 원문을 확인한다. `./scripts/resume-dev.ps1 -Action RefreshRuleSearch`로 금감원·거래소·금융위·국가법령정보센터의 관련 판본과 로컬 검색을 일괄 점검한다.

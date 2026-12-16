@@ -59,6 +59,27 @@ class CentralRagViewerTests(unittest.TestCase):
         with patch('central_rag.reader_rows', side_effect=[[self.batch], [version], [self.batch]]):
             self.assertEqual(search(self.client, task)['state'], 'matched')
 
+    def test_clause_finds_the_exact_paragraph_and_item_after_resolving_the_edition(self):
+        task = {'kind': 'regulation', 'query': '규모', 'series': 'capital-decree', 'article': '200의3',
+                'as_of': '2026-12-16', 'paragraph': '5', 'item': '2'}
+        version = {'version_id': 'cd-version', 'kind': 'regulation', 'series': 'capital-decree',
+                   'company_name': None, 'receipt': None, 'published_on': '2026-12-08', 'available_on': '2026-12-08',
+                   'effective_on': '2026-12-09', 'checked_through': '2026-12-16', 'title': '자본시장법 시행령',
+                   'source_url': 'https://www.law.go.kr/example', 'details': {}}
+        origin = {'version_id': 'cd-version', 'source_url': version['source_url'], 'article': '200의3',
+                  'location': {'paragraph': 5, 'item': '2', 'xpath': '/html/body/div/p[9]'}}
+        self.client.json.return_value = [{**origin, 'location': {'paragraph': 1}}]
+        with patch('central_rag.reader_rows', side_effect=[[self.batch], [version], [origin], [self.batch]]) as reader, \
+             patch('central_rag.embed') as embed:
+            result = search(self.client, task)
+        embed.assert_not_called()
+        self.assertEqual(self.client.json.call_args.kwargs['body']['p_query'], '')
+        self.assertEqual(reader.call_args_list[2].kwargs['location->>paragraph'], 'eq.5')
+        self.assertEqual(reader.call_args_list[2].kwargs['location->>item'], 'eq.2')
+        self.assertEqual(result['rows'][0]['location'], origin['location'])
+        with self.assertRaisesRegex(ValueError, 'invalid_rag_query'):
+            filters_for({**task, 'item': '', 'subitem': '가'})
+
     def test_refuses_past_coverage_and_marks_missing_vector_as_keyword(self):
         with patch('central_rag.reader_rows', return_value=[self.batch]), patch('central_rag.embed') as embed:
             self.assertEqual(search(self.client, {**self.task, 'as_of': '2026-12-17'})['state'], 'outside_snapshot')

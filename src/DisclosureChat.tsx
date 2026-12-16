@@ -36,6 +36,7 @@ const PublicCaseAnswerLinks = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && 
 const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
   ? lazy(() => import("./FormRuleAnswer")) : null;
 const OwnershipPlanCheck = lazy(() => import("./OwnershipPlanCheck"));
+const CentralRuleAnswer = lazy(() => import("./CentralRuleAnswer"));
 const centralPreview = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__;
 
 const sourceLinks = {
@@ -663,13 +664,15 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
   const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
+  const useCentralRule = central && submitted && !scope?.treasuryWorkflow && !scope?.ownershipTransfer &&
+    (statutoryRuleQuery(submitted.question) || formRuleQuery(submitted.question));
   const useFormRule = FormRuleAnswer && !central && submitted && !scope?.treasuryWorkflow &&
     (formRuleQuery(submitted.question) ? "form-rule" : bioRuleQuery(submitted.question) ? "bio-rule" :
       fssBioBestPracticeQuery(submitted.question) ? "fss-bio-rule" :
       statutoryRuleQuery(submitted.question)?.requested.length ? "statutory-rule" :
         krxRuleQuery(submitted.question)?.requested.length ? "krx-rule" :
           governanceRuleQuery(submitted.question) ? "governance-rule" : undefined);
-  const scopedPublicOnly = Boolean(useFormRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
+  const scopedPublicOnly = Boolean(useFormRule || useCentralRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
@@ -769,7 +772,10 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       </div>
       <p className="chat-note">{central ? "사이트의 공개 자료와 이 계정에서 읽을 수 있는 중앙 DB 자료를 확인합니다." : "공시 검토실에 등록된 공개 자료를 확인합니다."}</p>
     </form>
-    {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{FormRuleAnswer && useFormRule
+    {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{central && useCentralRule
+      ? <Suspense fallback={<p role="status">중앙 규정 근거를 여는 중입니다.</p>}>
+        <CentralRuleAnswer question={submitted.question} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
+      : FormRuleAnswer && useFormRule
       ? <Suspense fallback={<p role="status">규정 검색을 여는 중입니다.</p>}><FormRuleAnswer question={submitted.question} kind={useFormRule}/></Suspense>
       : useMilestone
       ? <MilestoneAnswer question={submitted.question} amount={parsed.amount} facts={facts} setFacts={setFacts}/>

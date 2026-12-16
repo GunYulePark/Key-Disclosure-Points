@@ -23,15 +23,15 @@ type Location = {page?: number; format?: string; xpath?: string; period_end?: st
   unit?: string; table_headers?: string[][]; coordinates?: {pageCount: number; width: number; height: number; boxes: number[][]};
   rows?: RowLink[]; section_url?: string; section?: string; role?: string; precision?: string; book?: string; anchor?: string | number;
   paragraph?: string | number; item?: string | number; subitem?: string | number; line?: number | string};
-type Passage = {rank: number; passage_id: string; version_id: string; title: string; body: string;
+export type Passage = {rank: number; passage_id: string; version_id: string; title: string; body: string;
   content_kind: keyof typeof textScopes; company_name: string | null; receipt: string | null;
   published_on: string; available_on: string; effective_on: string | null; checked_through: string;
   article: string | null; source_url: string; source_sha256: string | null; location: Location;
   document: {title: string; number?: string | number; notice_url?: string; original_url?: string;
     authority?: string; stock_code?: string; period_end?: string; published_at?: string}};
-type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'batch_changed' | 'no_batch' |
+export type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'batch_changed' | 'no_batch' |
     'planned_before_snapshot' | 'no_scheduled_version';
-  rows: Passage[]; checked_on?: string; mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean};
+  rows: Passage[]; batch_id?: string; checked_on?: string; mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean};
 
 const textScopes = {official_text: '공식 원문', excerpt: '원문 발췌', table_fields: '표 구조 발췌',
   summary: '검토 요약', location_only: '본문 미확인 · 위치만 등록'};
@@ -42,6 +42,16 @@ const states = {no_evidence: '미확인 · 지정한 조건의 근거가 중앙 
   planned_before_snapshot: '예정판 검색의 적용 예정일은 중앙 색인 확인일 이후로 입력해 주세요.',
   no_scheduled_version: '미확인 · 지정한 적용 예정일까지 해당 규정의 공표된 시행 예정판이 등록되어 있지 않습니다.',
   no_batch: '중앙 색인이 아직 게시되지 않았습니다.'};
+
+export async function requestCentralRag(csrf: string, body: Record<string, string | boolean>, signal: AbortSignal,
+  onAuthRequired: () => void): Promise<Result | undefined> {
+  const response = await fetch('/api/rag/search', {method: 'POST', signal, body: JSON.stringify(body),
+    headers: {'Content-Type': 'application/json', 'X-KDP-CSRF': csrf}});
+  if (response.status === 401) {onAuthRequired(); return;}
+  if (response.status === 400) throw new Error('조회일과 검색 조건의 형식을 확인해 주세요.');
+  if (!response.ok) throw new Error('중앙 검색에 연결하지 못했습니다. 다시 시도해 주세요.');
+  return response.json() as Promise<Result>;
+}
 
 function linkFor(value?: string) {
   if (!value) return undefined;
@@ -80,8 +90,8 @@ function FilingOriginal({url, authority, onAuthRequired}: {url: string; authorit
   return <Suspense fallback={<p role="status">{authority} 원문을 여는 중입니다.</p>}><HtmlDocument data={data}/></Suspense>;
 }
 
-function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: {row: Passage; active: boolean;
-  onOpen: () => void; onAuthRequired: () => void; onSelect: (id: string) => void}) {
+export function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: {row: Passage; active: boolean;
+  onOpen: () => void; onAuthRequired: () => void; onSelect?: (id: string) => void}) {
   const [selectedRow, setSelectedRow] = useState('');
   const loc = row.location;
   const official = linkFor(row.source_url);
@@ -108,7 +118,7 @@ function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: {row: P
     <h3>{row.title}</h3>
     <dl className="rag-dates">{dateRows.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     {row.receipt && <p className="rag-identity"><span>{row.document.authority ?? '접수'} {row.receipt}</span>
-      <button type="button" onClick={() => onSelect(row.receipt!)}>이 접수만 검색</button></p>}
+      {onSelect && <button type="button" onClick={() => onSelect(row.receipt!)}>이 접수만 검색</button>}</p>}
     <p className="rag-scope">{textScopes[row.content_kind]}{position && ` · ${position}`}</p>
     {row.content_kind !== 'location_only' && <blockquote>{row.body}</blockquote>}
     {loc.unit && <p className="rag-locator">표 단위 · {loc.unit}</p>}
@@ -156,7 +166,7 @@ function EvidenceResult({row, active, onOpen, onAuthRequired, onSelect}: {row: P
   </article>;
 }
 
-function koreanToday() {
+export function koreanToday() {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en', {timeZone: 'Asia/Seoul', year: 'numeric',
     month: '2-digit', day: '2-digit'}).formatToParts(new Date()).map(part => [part.type, part.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
@@ -208,16 +218,10 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
     const cutoff = [asOf, clock && `KIND ${clock} KST`, scheduled ? '적용 예정일' : '기준'].filter(Boolean).join(' ');
     setLabel([kinds[kind], wantedCompany, topic, period && `${period} 결산기`, cutoff].filter(Boolean).join(' · '));
     try {
-      const response = await fetch('/api/rag/search', {method: 'POST', signal: abort.signal,
-        headers: {'Content-Type': 'application/json', 'X-KDP-CSRF': csrf},
-        body: JSON.stringify({query: pinned ? '' : query.trim(), kind, as_of: asOf, keyword_only: keywordOnly, planned: scheduled,
+      setResult(await requestCentralRag(csrf, {query: pinned ? '' : query.trim(), kind, as_of: asOf, keyword_only: keywordOnly, planned: scheduled,
           company: kind === 'filing' ? company : kind === 'precedent' ? other.trim() : '', receipt: exact,
           series: kind === 'regulation' ? series : '', article: kind === 'regulation' ? article.trim() : '',
-          period_end: period, kind_clock: clock})});
-      if (response.status === 401) {onAuthRequired(); return;}
-      if (response.status === 400) throw new Error('조회일과 검색 조건의 형식을 확인해 주세요.');
-      if (!response.ok) throw new Error('중앙 검색에 연결하지 못했습니다. 다시 시도해 주세요.');
-      setResult(await response.json() as Result);
+          period_end: period, kind_clock: clock}, abort.signal, onAuthRequired));
     } catch (cause) {
       if (!abort.signal.aborted) setError(cause instanceof Error ? cause.message : '중앙 검색에 연결하지 못했습니다.');
     } finally {
