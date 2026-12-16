@@ -248,7 +248,10 @@ for (const chunk of event.corpus.chunks.filter(row => row.dartAlternative && !pr
 
 const mirroredEvents = await verifiedRowsFile('event-kind-mirrors.json');
 const mirrorSources = new Map(eventMirrors.filings.map(row => [row.kindReceipt,row]));
+const priorityKindPositions = new Map(prioritySpec.filings.filter(row=>row.topic === 'provisional_results').map(row =>
+  [row.receipt,new Set(Object.values(row.kind.fields).map(field=>field.xpath))]));
 const mirroredFields = new Set();
+const additionalPriorityMirrors = [];
 if (mirroredEvents.schemaVersion !== 1 || !Array.isArray(mirroredEvents.passages) ||
     mirroredEvents.passages.length !== eventMirrors.filings.reduce((count,row) => count + Object.keys(row.fields).length,0))
   throw new Error('Restore the verified KIND event rows before preparing the central batch');
@@ -265,9 +268,12 @@ for (const row of mirroredEvents.passages) {
       row.xpath !== (typeof entry === 'string' ? entry : entry.xpath) || row.url !== source.kindUrl + fragment || row.text !== original.text)
     throw new Error(`Verified KIND event row mismatch: ${fieldIdentity}`);
   mirroredFields.add(fieldIdentity);
-  addVerifiedFiling({issuer:row.company,receipt:row.receipt,title:original.title,publishedOn:row.published_on,periodEnd:original.periodEnd,
+  const evidence = {issuer:row.company,receipt:row.receipt,title:original.title,publishedOn:row.published_on,periodEnd:original.periodEnd,
     authority:'KIND',publishedAt:row.kind_clock,sectionURL:source.kindUrl,field:row.field,label:original.report,text:row.text,
-    url:row.url,sha:row.sha256,xpath:row.xpath,role:original.filingRole,subject:original.subject,pairedReceipt:row.dart_receipt});
+    url:row.url,sha:row.sha256,xpath:row.xpath,role:original.filingRole,subject:original.subject,pairedReceipt:row.dart_receipt};
+  const priorityPositions = priorityKindPositions.get(row.receipt);
+  if (!priorityPositions) addVerifiedFiling(evidence);
+  else if (!priorityPositions.has(row.xpath)) additionalPriorityMirrors.push(evidence);
 }
 
 const agmNotice = await verifiedRowsFile('agm-notice-rows.json');
@@ -323,6 +329,9 @@ for (const plan of prioritySpec.filings) {
       url:row.dartSource.url,sha:row.dartSource.sha256,xpath:row.dartSource.xpath,pairedReceipt:plan.receipt,correctsReceipt:plan.corrects?.dart});
   }
 }
+
+// Keep the existing priority version metadata and passage IDs, then supplement its mirror locations.
+for (const evidence of additionalPriorityMirrors) addVerifiedFiling(evidence);
 
 const timedTreasury = await verifiedRowsFile('ckd-treasury-kind-rows.json');
 if (timedTreasury.schemaVersion !== 1 || timedTreasury.editions?.length !== 3)

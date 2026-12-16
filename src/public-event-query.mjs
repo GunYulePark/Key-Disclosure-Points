@@ -372,7 +372,7 @@ function eventTopicLookup(text, receipts) {
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
 }
 
-const authorityScopedTopics = new Set(['treasury_trust','treasury_disposal_decision','debt_offering','director_change','separate_investment_note','annual_result_change']);
+const authorityScopedTopics = new Set(['treasury_trust','treasury_disposal_decision','debt_offering','director_change','separate_investment_note','annual_result_change','provisional_results']);
 
 export function publicEventLookup(text, receipts, kindMinute) {
   const lookup = eventTopicLookup(text,receipts);
@@ -708,6 +708,8 @@ export function missingSubsidiaryNote(filings, lookup) {
   ];
 }
 
+export const asksForPriorQuarter = text => /전기\s*(?:실적|대비|영업|매출|당기|순|와|과|의)|직전\s*분기|흑자전환|적자전환/u.test(text);
+
 export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse, directorWorkflow}, requestedBasis = requestedStatementBasis(text)) {
   if (contractLifecycle) topic = filing.topic;
   const keys = new Set(publicEventTopics[topic].fields);
@@ -787,7 +789,9 @@ export function eventAnswerRows(filing, {text, topic, contractLifecycle, debtUse
     const measures = [...(/매출/u.test(text) ? ['sales'] : []), ...(/순이익|순손익|순익|당기손익/u.test(text) ? ['netIncome'] : [])];
     if (!measures.length || /영업\s*이익/u.test(text)) measures.push('profit');
     const cumulative = /누계|누적/u.test(text);
-    const current = !cumulative || /당해|당기\s*실적|3\s*개월|각각|나란히/u.test(text);
+    const separateQuarter = /(?:매출(?:액)?|영업\s*이익|순\s*이익)\s*(?:과|와|및)\s*(?:반기\s*)?(?:누계|누적)/u.test(text);
+    const current = !cumulative || separateQuarter || asksForPriorQuarter(text) ||
+      /당해|당기\s*(?:실적|매출|영업\s*이익)|3\s*개월|각각|나란히/u.test(text);
     if (current) { keys.add('period'); for (const measure of measures) keys.add(measure); }
     if (cumulative) { keys.add('cumulativePeriod'); for (const measure of measures) keys.add(measure + 'Cumulative'); }
   }
@@ -976,7 +980,8 @@ export function eventFilingScope(lookup, companies, receipts, asOf) {
         !((marketingApproval || rumor || contract || debt || trust || bonus) && receipts.length) && !matchesRevisionPublication(filing.publishedOn, publicationDates) ||
         receipts.length && !receipts.includes(filing.receipt) || directOnly && filing.issuer !== filing.subject ||
         series.length && !series.includes(filing.series)) return false;
-    if (topic === 'treasury_disposal_decision' && !receipts.length && /그날|당일|해당\s*일/u.test(text) && filing.publishedOn !== asOf) return false;
+    if ((quarterly || topic === 'treasury_disposal_decision') && !receipts.length &&
+        /그날|당일|해당\s*일/u.test(text) && filing.publishedOn !== asOf) return false;
     if (authority) {
       const officialReceipt = authorityReceipt(filing,authority);
       if (!officialReceipt || inputReceipts.length && !inputReceipts.includes(officialReceipt)) return false;

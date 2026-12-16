@@ -81,16 +81,31 @@ DISPOSAL_RESULT_FIELDS = (
     ('실제 교환권 행사 또는 처분 확정 여부', r'실제|확정|교환권\s*행사', 'actualExchange'),
 )
 TRUST_RESULT_FIELDS = (
-    ('신탁계약 해지일', r'해지s*(?:일|날짜)|언제s*해지', 'trustTerminated'),
-    ('해지 뒤 보통주 보유상황 A', r'보유s*상황|해지s*(?:후|뒤).{0,14}보유', 'trustHolding'),
-    ('기존 보유 수량과 해지 후 계좌 입고 수량', r'기존s*보유|입고|합산|보유s*상황.{0,6}[Aa]', 'trustHoldingNote'),
+    ('신탁계약 해지일', r'해지\s*(?:일|날짜)|언제\s*해지', 'trustTerminated'),
+    ('해지 뒤 보통주 보유상황 A', r'보유\s*상황|해지\s*(?:후|뒤).{0,14}보유', 'trustHolding'),
+    ('기존 보유 수량과 해지 후 계좌 입고 수량', r'기존\s*보유|입고|합산|보유\s*상황.{0,6}[Aa]', 'trustHoldingNote'),
 )
 ANNUAL_RESULT_VALUES = (
-    ('당해·직전 사업연도의 매출액과 증감', r'매출s*액|매출.{0,5}증감', 'sales'),
-    ('당해·직전 사업연도의 영업이익과 증감', r'영업s*이익', 'profit'),
-    ('당해·직전 사업연도의 법인세비용차감전계속사업이익과 증감', r'법인세.{0,8}(?:이익|차감)|계속s*사업s*이익', 'pretax'),
-    ('당해·직전 사업연도의 당기순이익과 증감', r'당기s*순s*이익|순s*이익', 'netIncome'),
+    ('당해·직전 사업연도의 매출액과 증감', r'매출\s*액|매출.{0,5}증감', 'sales'),
+    ('당해·직전 사업연도의 영업이익과 증감', r'영업\s*이익', 'profit'),
+    ('당해·직전 사업연도의 법인세비용차감전계속사업이익과 증감', r'법인세.{0,8}(?:이익|차감)|계속\s*사업\s*이익', 'pretax'),
+    ('당해·직전 사업연도의 당기순이익과 증감', r'당기\s*순\s*이익|순\s*이익', 'netIncome'),
 )
+PROVISIONAL_METRICS = (
+    ('매출액', r'매출', 'sales'),
+    ('영업이익', r'영업\s*이익', 'profit'),
+    ('당기순이익', r'순\s*(?:이익|손익|익)|당기\s*손익', 'netIncome'),
+)
+RESULT_FIELD_ALIASES = {
+    'provisional_results': (
+        ('period', 'currentPeriod'), ('unit', 'financialUnit'),
+        ('profit', 'operatingProfit'), ('warning', 'preliminaryStatus'),
+    ),
+    'annual_result_change': (
+        ('statementBasis', 'statement'), ('unit', 'financialHeaders'),
+        ('profit', 'operatingProfit'), ('warning', 'preliminaryStatus'),
+    ),
+}
 ANNUAL_REPORT_FIELDS = (
     ('사업연도 시작일', r'결산\s*기|사업\s*연도|시작\s*일', 'periodStart'),
     ('사업연도 종료일', r'결산\s*기|사업\s*연도|종료\s*일', 'periodEnd'),
@@ -132,6 +147,30 @@ def annual_result_fields(query):
     ]
 
 
+def provisional_fields(query):
+    metric_patterns = '|'.join(pattern for _, pattern, _ in PROVISIONAL_METRICS)
+    cumulative = re.search(r'누계|누적', query)
+    previous = r'전기|직전\s*분기|전환'
+    current = not cumulative or re.search(rf'당기|당해|각각|나란히|{previous}', query)
+    fields = [
+        ('표의 표시 단위', rf'단위|{metric_patterns}', 'unit'),
+        ('공시의 재무제표 범위', r'연결|별도|개별|재무\s*제표', 'statementBasis'),
+    ]
+    if current:
+        fields.append(('당기실적 기간', rf'기간|{metric_patterns}', 'period'))
+        fields.extend((f'당기 {name} 및 공시상의 전기·전년 열', pattern, key)
+                      for name, pattern, key in PROVISIONAL_METRICS)
+    if cumulative:
+        fields.append(('당기누계실적 기간', r'누계|누적', 'cumulativePeriod'))
+        fields.extend((f'누계 {name}', pattern, key + 'Cumulative')
+                      for name, pattern, key in PROVISIONAL_METRICS)
+    fields.extend([
+        ('잠정실적과 감사 확인 범위', r'잠정|감사|확정|최종', 'warning'),
+        ('감사 후 확정 실적', r'감사|확정|최종', 'auditedResult'),
+    ])
+    return fields
+
+
 def filing_evidence_focus(query, rows):
     if not query:
         return []
@@ -152,6 +191,11 @@ def filing_evidence_focus(query, rows):
     annual = by_role.get('archived_annual_report', {})
     if no_consolidated := annual.get('noConsolidated'):
         annual.setdefault('consolidatedAssets', no_consolidated)
+    for role, aliases in RESULT_FIELD_ALIASES.items():
+        locations = by_role.get(role, {})
+        for field, alias in aliases:
+            if passage := locations.get(alias):
+                locations.setdefault(field, passage)
     scopes = [('marketing_approval', APPROVAL_FIELDS), ('director_change', director_fields(query)),
               ('contract_termination', TERMINATION_FIELDS), ('cp_operations', CP_OPERATIONS_FIELDS),
               ('agm_convocation', CONVOCATION_FIELDS), ('regulatory_milestone', [field for field in REGULATORY_MILESTONE_FIELDS
@@ -161,7 +205,7 @@ def filing_evidence_focus(query, rows):
               ('treasury_disposal_decision', [field for field in DISPOSAL_DECISION_FIELDS
                 if field[2] not in {'reporter','actualTiming'} or field[2] in by_role.get('treasury_disposal_decision', {})]),
               ('treasury_disposal_result', DISPOSAL_RESULT_FIELDS), ('trust_result', TRUST_RESULT_FIELDS),
-              ('annual_result_change', annual_result_fields(query))]
+              ('annual_result_change', annual_result_fields(query)), ('provisional_results', provisional_fields(query))]
     return [{'label': label, 'passage_id': locations.get(field)}
             for role, candidates in scopes if (locations := by_role.get(role))
             for label, pattern, field in candidates if re.search(pattern, query)]

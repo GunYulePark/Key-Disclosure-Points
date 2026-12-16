@@ -35,6 +35,7 @@ export function publicEventKindCutoff(text:string, standard:Cutoff): ReturnType<
 export function bondSeries(text:string): string[][];
 export function asksForPostBondUse(text:string): boolean;
 export function eventAnswerRows(filing:Filing, lookup:Lookup, requestedBasis?:'별도' | '연결'): Filing['rows'];
+export function asksForPriorQuarter(text:string): boolean;
 export function individualDirectorSelection(filing:Filing,text:string): {rows:Filing['rows']; missing:{name:string;label:string;field:string}[]} | undefined;
 export function missingDirectorStages(filings:Filing[],lookup:Lookup): {issuer:string;field:string;label:string}[];
 type InvestmentColumn = {ownership:string;cost:string;book:string};

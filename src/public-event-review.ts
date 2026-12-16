@@ -1,6 +1,6 @@
 import catalog from "./public-disclosure-events.json";
 import {disclosureCompanyNames} from "./disclosure-query-base.mjs";
-import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse,
+import {asksForAnnualNoticePeriod, asksForBoardGenderTotal, asksForFundDifference, asksForFundRealization, asksForPostBondUse, asksForPriorQuarter,
   asksForPreliminaryTax, asksForTrustFractionalShares, bondSeries, debtFundDifference, eventAnswerRows, eventFilingScope, eventStatementBasis, individualDirectorSelection, missingDirectorStages, publicEventKindReceipt,
   missingSubsidiaryNote, publicEventLookup, publicEventRowForReceipt, publicEventSourceReceipts, publicEventTopics, requestedEventKindReceipt,
   resolvePublicEventReceipts, subsidiaryInvestmentText, usesPairedDartReceipt} from "./public-event-query.mjs";
@@ -55,7 +55,15 @@ function displayValue(filing: Filing, row: Filing["rows"][number], question: str
   if (row.key === "revisedTotal") return row.value.replace(" · "," → ");
   if (filing.topic === "provisional_results" && /^(sales|profit|netIncome)(Cumulative)?$/u.test(row.key)) {
     const [amount, yearOverYear, change] = row.value.split(" · ");
-    return `${amount}백만원 · 전년 동기 대비 ${reportedChange(yearOverYear,change)}`;
+    const yearly = `전년 동기 대비 ${reportedChange(yearOverYear,change)}`;
+    if (row.key.endsWith("Cumulative") || !asksForPriorQuarter(question)) return `${amount}백만원 · ${yearly}`;
+    const cells = row.source.excerpt?.split(" | ") ?? [];
+    const [, period, current, previous, rate, flag] = cells;
+    if (![7,9].includes(cells.length) || period !== "당해실적" || current !== amount || !/^-?\d[\d,]*$/u.test(previous ?? "")) {
+      return `${amount}백만원 · 전기 실적 미확인 · ${yearly}`;
+    }
+    const quarterly = reportedChange(rate,cells.length === 9 ? flag : undefined);
+    return `${amount}백만원 · 전기 ${previous}백만원 · 전기 대비 ${quarterly} · ${yearly}`;
   }
   if (filing.topic === "annual_result_change") {
     const [current,prior,difference,rate,flag] = row.value.split(" · ");
@@ -227,7 +235,8 @@ export function publicEventDetails(lookup: Lookup, companies: ChatCompany[], rec
     supplementary:scoped.supplementary?.filter(({filing,row}) => publicEventRowForReceipt(filing,row,publicEventSourceReceipts(filing,lookup,receipts)))};
   const {state, filings, requestedBasis, basisMismatches = [], supplementary = []} = selection;
   if (state === "no_evidence") return {title:"미확인 · 지정 범위의 원문",details:[{label:"제출회사·접수·조회일",
-    text:"미확인 · 지정한 회사와 접수, 조회 기준일에서 요청 항목의 공시 원문 행을 확인하지 못했습니다."}]};
+    text:lookup.authority ? `지정한 회사와 조회일의 ${lookup.authority} 공시 원문과 요청 항목은 미확인입니다.`
+      : "미확인 · 지정한 회사와 접수, 조회 기준일에서 요청 항목의 공시 원문 행을 확인하지 못했습니다."}]};
   if (state === "choose_revision") return {title:"조회할 사업보고서 선택",details:[
     {label:"사업보고서 접수",text:"공개일과 접수번호를 확인해 선택해 주세요."}],
     receiptChoices:filings.map(({receipt,publishedOn,title}) => ({receipt,publishedOn,title}))};

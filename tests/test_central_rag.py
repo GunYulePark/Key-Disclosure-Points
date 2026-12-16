@@ -223,6 +223,23 @@ class CentralRagViewerTests(unittest.TestCase):
                   row('annual_result_change', 'unit', 'unit'), row('annual_result_change', 'warning', 'caveat')]
         fields = filing_evidence_focus('영업이익이 얼마고 외부감사 후 확정 수치까지 알 수 있나요?', annual)
         self.assertEqual([field['passage_id'] for field in fields], ['basis', 'unit', 'profit', 'caveat', None])
+        annual_with_alternate_labels = [
+            row('annual_result_change', 'operatingProfit', 'profit'),
+            row('annual_result_change', 'statement', 'basis'),
+            row('annual_result_change', 'financialHeaders', 'unit'),
+            row('annual_result_change', 'preliminaryStatus', 'caveat'),
+        ]
+        fields = filing_evidence_focus('영업 이익의 단위와 외부감사 후 확정 수치', annual_with_alternate_labels)
+        self.assertEqual([field['passage_id'] for field in fields], ['basis', 'unit', 'profit', 'caveat', None])
+        provisional = [row('provisional_results', 'operatingProfit', 'profit'),
+                       row('provisional_results', 'profitCumulative', 'cumulative'),
+                       row('provisional_results', 'currentPeriod', 'quarter'),
+                       row('provisional_results', 'cumulativePeriod', 'half'),
+                       row('provisional_results', 'financialUnit', 'unit'),
+                       row('provisional_results', 'preliminaryStatus', 'warning')]
+        fields = filing_evidence_focus('당기 영업 이익과 누계 영업 이익, 감사 후 확정 실적을 알려줘', provisional)
+        self.assertEqual([field['passage_id'] for field in fields],
+                         ['unit', 'quarter', 'profit', 'half', 'cumulative', 'warning', None])
 
     def test_full_question_used_for_filing_focus_stays_inside_the_local_server(self):
         row = {**self.row, 'passage_id': 'filing:20261012000414:after', 'source_sha256': 'a' * 64,

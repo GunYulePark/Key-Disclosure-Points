@@ -388,6 +388,25 @@ test("an earnings alias in a fair disclosure question still requires the specifi
   assert.ok(current.details.some(row => row.source?.label.includes("당해 당기순이익")));
 });
 
+test("registered KIND provisional reports separate prior-quarter, cumulative and audited results", () => {
+  const ckd = " 종근당 2026년 2분기 KIND 영업 잠정실적의 영업 이익과 반기 누계 영업 이익, 표 단위와 확정 여부를 알려줘.";
+  assert.ok(decide("2026-07-31 15시 20분 기준" + ckd).details.every(row => !row.source));
+  const ckdRows = decide("2026-07-31 15시 21분 기준" + ckd).details;
+  assert.ok(ckdRows.some(row => row.text.includes("접수번호 20260731000724")));
+  assert.ok(ckdRows.some(row => row.text.includes("19,919백만원") && row.source?.xpath.endsWith("tr[7]")));
+  assert.ok(ckdRows.some(row => row.text.includes("37,492백만원") && row.source?.xpath.endsWith("tr[8]")));
+  assert.ok(ckdRows.filter(row => row.source).every(row => row.source.url.includes("/000724/")));
+
+  const kb = "2026-07-31 15시 54분 기준 경보제약의 2분기 KIND 영업 잠정실적은 당기 순이익이 전기와 비교해 흑자전환했나요? 금액 단위와 확정 여부도 알려줘.";
+  const kbRows = decide(kb).details;
+  assert.ok(kbRows.some(row => row.text.includes("접수번호 20260731000820")));
+  assert.ok(kbRows.some(row => row.text.includes("2,974백만원 · 전기 -530백만원 · 전기 대비 흑자전환") &&
+    row.source?.url.includes("/000820/")));
+  assert.ok(kbRows.some(row => row.label === "확정 실적" && row.text.includes("미확인")));
+  const differentDay = "2026-08-01 기준 경보제약이 그날 KIND에 공개한 2026년 2분기 영업 잠정실적 순이익은?";
+  assert.ok(decide(differentDay).details.every(row => !row.source));
+});
+
 test("an incomplete lookup date cannot use the newest available dividend notice", () => {
   const subject = "종근당 2026년 결산배당 기준일";
   for (const date of ["12월 10일", "2026.12", "26.12.10", "2026-12.10"]) {
