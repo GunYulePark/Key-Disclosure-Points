@@ -697,10 +697,11 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const requireAuth = central?.onAuthRequired;
   const publicMatches = useMemo(() => submitted && !useMilestone && !useFormRule
     ? searchDisclosureLibrary(submitted.question, submitted.company, filings) : [], [filings, submitted, useMilestone, useFormRule]);
-  const verifiedAttachmentScope = scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial;
-  const dedicatedEvidence = receiptPlan && scope && hasDedicatedReview && !explicitCentralFiling && !verifiedAttachmentScope
+  const treasuryAttachmentScope = scope?.kindTreasury || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial ||
+    scope?.treasuryReceiptLookup && /첨부|별도\s*제출|날인본|누락/u.test(scope.cutoff.text);
+  const dedicatedEvidence = receiptPlan && scope && hasDedicatedReview && !explicitCentralFiling && !treasuryAttachmentScope
     ? reviewDisclosureDecision(scope, publicMatches) : undefined;
-  const filingPlan = receiptPlan && (explicitCentralFiling || !hasDedicatedReview || !verifiedAttachmentScope &&
+  const filingPlan = receiptPlan && (explicitCentralFiling || !hasDedicatedReview || !treasuryAttachmentScope &&
     !dedicatedEvidence?.details.some(detail => detail.source) && !dedicatedEvidence?.ruleSources?.length) ? receiptPlan : undefined;
   const geminiCandidates = useMemo(() => publicMatches
     .filter(item => item.kind === "rule" || item.kind === "fact" || item.kind === "example")

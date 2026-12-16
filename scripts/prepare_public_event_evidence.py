@@ -31,7 +31,8 @@ DART = "https://dart.fss.or.kr"
 TOPICS = {"investment_rumor", "facility_investment", "asset_acquisition", "regulatory_milestone", "contract_termination", "debt_offering",
           "value_plan", "director_change", "provisional_results", "annual_result_change", "marketing_approval", "land_progress", "contract_signing",
           "treasury_trust", "bonus_issue", "separate_investment_note", "cp_operations", "agm_convocation",
-          "subsidiary_dividend", "archived_annual_report", "dividend_record_date", "suspension_correction", "agm_notice"}
+          "subsidiary_dividend", "archived_annual_report", "dividend_record_date", "suspension_correction", "agm_notice",
+          "treasury_disposal_decision", "treasury_disposal_result"}
 APPROVAL_REPORT = "투자판단관련주요경영사항"
 MFDS_HOST = "nedrug.mfds.go.kr"
 
@@ -765,7 +766,8 @@ def kind_event_filing(filing, cache, published, listing, refresh, restore, read_
         filing["topic"] == "debt_offering" and filing.get("role") in {"offer", "offer_revision", "spread_terms"}) or (
         filing["topic"] in {"marketing_approval", "cp_operations", "agm_convocation", "regulatory_milestone",
                             "subsidiary_dividend", "archived_annual_report", "provisional_results", "annual_result_change",
-                            "dividend_record_date", "facility_investment", "suspension_correction", "agm_notice"} and kind.get("dartPair"))
+                            "dividend_record_date", "facility_investment", "suspension_correction", "agm_notice",
+                            "treasury_disposal_decision", "treasury_disposal_result"} and kind.get("dartPair"))
     if not allowed or not fields or filing.get("documents"):
         raise ValueError("event_kind_scope_invalid")
     proof = {**kind, "kindReceipt": receipt, "company": issuer, "publishedOn": published,

@@ -204,6 +204,12 @@ class CentralRagViewerTests(unittest.TestCase):
         fields = filing_evidence_focus('제1심 판결문 송달과 결정문 송달, 효력정지 기간, 본안 결과 확정 여부', suspension)
         self.assertEqual([field['passage_id'] for field in fields], ['judgment', 'order', 'condition', None])
 
+        report = [row('treasury_disposal_result', 'reportedResult', 'amount'),
+                  row('treasury_disposal_result', 'assumption', 'deemed'),
+                  row('treasury_disposal_result', 'actualTiming', 'condition')]
+        fields = filing_evidence_focus('얼마로 처분한 걸로 쓰였고 실제 교환 확정됐나요?', report)
+        self.assertEqual([field['passage_id'] for field in fields], ['amount', 'deemed', 'condition', None])
+
     def test_full_question_used_for_filing_focus_stays_inside_the_local_server(self):
         row = {**self.row, 'passage_id': 'filing:20261012000414:after', 'source_sha256': 'a' * 64,
                'location': {'role': 'director_change', 'field': 'totalAfter', 'xpath': '/html/body/p'}}

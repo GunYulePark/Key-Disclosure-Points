@@ -63,6 +63,22 @@ SUSPENSION_FIELDS = (
     ('효력정지 기간과 종료 조건', r'기간|종료|30\s*일|효력', 'injunctionPeriod'),
     ('본안 사건 결과의 최종 확정 여부', r'본안|최종|확정', 'finalMerits'),
 )
+DISPOSAL_DECISION_FIELDS = (
+    ('자회사 공시에서 실제 처분을 결정한 회사', r'어느\s*회사|주체|자회사', 'reporter'),
+    ('처분하기로 한 보통주 수량', r'수량|몇\s*주|주식\s*수', 'plannedShares'),
+    ('예정된 주당 처분 가격', r'주당|처분\s*가격', 'plannedPrice'),
+    ('처분예정금액', r'금액|가액|총액', 'plannedAmount'),
+    ('처분예정일', r'예정\s*(?:일|기한|기간)|언제', 'plannedDay'),
+    ('자기주식 처분 목적', r'목적|이유|교환\s*사채', 'purpose'),
+    ('처분결정일', r'결의\s*일|결정\s*일', 'decisionDate'),
+    ('실제 교환권 행사 여부', r'실제|확정|교환권\s*행사', 'actualExchange'),
+)
+DISPOSAL_RESULT_FIELDS = (
+    ('결과보고서의 수량·주당가액·총액', r'수량|금액|가액|가격|얼마|몇\s*주|보고\s*일|처분\s*일', 'reportedResult'),
+    ('교환청구된 것으로 간주한 근거', r'간주|교환|실제|확정|보유\s*량|수량|금액|가액|처분', 'assumption'),
+    ('실제 처분 내용을 확정하는 조건', r'교환|실제|조건|확정|수량|금액|가액|처분', 'actualTiming'),
+    ('실제 교환권 행사 또는 처분 확정 여부', r'실제|확정|교환권\s*행사', 'actualExchange'),
+)
 ANNUAL_REPORT_FIELDS = (
     ('사업연도 시작일', r'결산\s*기|사업\s*연도|시작\s*일', 'periodStart'),
     ('사업연도 종료일', r'결산\s*기|사업\s*연도|종료\s*일', 'periodEnd'),
@@ -118,7 +134,10 @@ def filing_evidence_focus(query, rows):
               ('agm_convocation', CONVOCATION_FIELDS), ('regulatory_milestone', [field for field in REGULATORY_MILESTONE_FIELDS
                 if field[2] not in {'completionDate','applicationDate'} or field[2] in by_role.get('regulatory_milestone', {})]),
               ('subsidiary_dividend', SUBSIDIARY_DIVIDEND_FIELDS), ('dividend_record_date', DIVIDEND_RECORD_FIELDS),
-              ('suspension_correction', SUSPENSION_FIELDS), ('archived_annual_report', annual_fields(query, annual))]
+              ('suspension_correction', SUSPENSION_FIELDS), ('archived_annual_report', annual_fields(query, annual)),
+              ('treasury_disposal_decision', [field for field in DISPOSAL_DECISION_FIELDS
+                if field[2] != 'reporter' or 'reporter' in by_role.get('treasury_disposal_decision', {})]),
+              ('treasury_disposal_result', DISPOSAL_RESULT_FIELDS)]
     return [{'label': label, 'passage_id': locations.get(field)}
             for role, candidates in scopes if (locations := by_role.get(role))
             for label, pattern, field in candidates if re.search(pattern, query)]

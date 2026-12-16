@@ -5394,6 +5394,515 @@
           ]
         }
       }
+    },
+    {
+      "receipt": "20250930000655",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "treasury_disposal_decision",
+      "title": "자기주식 처분 결정",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "16:13",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/09/30/000655/20250930001467/11333.htm",
+        "kindSha256": "45ccba17977e482735030bd8a99a0863724e3a56aa751d0cf265f118de3ec3c3",
+        "fields": {
+          "plannedShares": {
+            "label": "처분예정 보통주 수량(주)",
+            "xpath": "/html/body/table[2]/tbody/tr[1]",
+            "anchor": [
+              "1. 처분예정주식(주)",
+              "626,712"
+            ]
+          },
+          "plannedPrice": {
+            "label": "처분 대상 주당 가격(원)",
+            "xpath": "/html/body/table[2]/tbody/tr[3]",
+            "anchor": [
+              "2. 처분 대상 주식가격(원)",
+              "97,500"
+            ]
+          },
+          "plannedAmount": {
+            "label": "처분예정금액(원)",
+            "xpath": "/html/body/table[2]/tbody/tr[5]",
+            "anchor": [
+              "3. 처분예정금액(원)",
+              "61,104,420,000"
+            ]
+          },
+          "plannedDay": {
+            "label": "처분예정기간의 시작일",
+            "xpath": "/html/body/table[2]/tbody/tr[7]",
+            "anchor": [
+              "4. 처분예정기간",
+              "2025년 10월 14일"
+            ]
+          },
+          "decisionDate": {
+            "label": "처분결정일",
+            "xpath": "/html/body/table[2]/tbody/tr[19]",
+            "anchor": [
+              "9. 처분결정일",
+              "2025년 09월 30일"
+            ]
+          },
+          "purpose": {
+            "label": "자기주식 처분 목적",
+            "xpath": "/html/body/table[2]/tbody/tr[9]",
+            "anchor": [
+              "5. 처분목적",
+              "자기주식을 교환대상으로 하는"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250930000634",
+          "titleIncludes": [
+            "주요사항보고서(자기주식처분결정)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250930000634&dcmNo=10829883&eleId=2&offset=3365&length=27848&dtd=dart4.xsd",
+              "sha256": "1f4825bb3672c666c027d9bdb12c81abdac8ca7e4ce041f492ef8973d6eca9d0",
+              "fields": {
+                "plannedShares": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "plannedPrice": {
+                  "xpath": "/html/body/table[1]/tbody/tr[3]"
+                },
+                "plannedAmount": {
+                  "xpath": "/html/body/table[1]/tbody/tr[5]"
+                },
+                "plannedDay": {
+                  "xpath": "/html/body/table[1]/tbody/tr[7]"
+                },
+                "decisionDate": {
+                  "xpath": "/html/body/table[1]/tbody/tr[19]"
+                },
+                "purpose": {
+                  "xpath": "/html/body/table[1]/tbody/tr[9]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20251015000501",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "treasury_disposal_result",
+      "title": "자기주식처분결과보고서",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "16:31",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/10/15/000501/20251015001365/00683.htm",
+        "kindSha256": "631037b3dbb4b07b97865f3e271b1e051fd0dd20041c2f6b60e387a3d1ac4bcb",
+        "fields": {
+          "reportedResult": {
+            "label": "결과보고서 기재일·수량(주)·주당가액(원)·가액총액(원)",
+            "xpath": "/html/body/table[4]/tbody/tr[1]",
+            "anchor": [
+              "2025년 10월 14일",
+              "61,104,420,000"
+            ],
+            "quotes": [
+              "2025년 10월 14일",
+              "보통주식",
+              "626,712",
+              "97,500",
+              "61,104,420,000"
+            ]
+          },
+          "assumption": {
+            "label": "교환청구로 간주한 보고 범위",
+            "xpath": "/html/body/p[17]",
+            "anchor": [
+              "동일자에 교환청구된 것으로 간주하여 작성하였습니다"
+            ],
+            "quotes": [
+              "동일자에 교환청구된 것으로 간주하여 작성하였습니다"
+            ]
+          },
+          "actualTiming": {
+            "label": "실제 처분의 확정 시점",
+            "xpath": "/html/body/p[17]",
+            "anchor": [
+              "교환사채의 교환청구 시점에 확정되며"
+            ],
+            "quotes": [
+              "교환사채의 교환청구 시점에 확정되며"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20251015000315",
+          "titleIncludes": [
+            "자기주식처분결과보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000315&dcmNo=10840855&eleId=9&offset=5123&length=4637&dtd=dart4.xsd",
+              "sha256": "d1a2ac6300ad15a5245dbdf013a82c376b6785c9b5a5fcb3fb824e4f156ae1e5",
+              "fields": {
+                "reportedResult": {
+                  "xpath": "/html/body/table[2]/tbody/tr[1]"
+                },
+                "assumption": {
+                  "xpath": "/html/body/p[3]"
+                },
+                "actualTiming": {
+                  "xpath": "/html/body/p[3]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20250930000720",
+      "issuer": "hold",
+      "subject": "ckd",
+      "topic": "treasury_disposal_decision",
+      "title": "자기주식 처분 결정(자회사의 주요경영사항)",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "16:17",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/09/30/000720/20250930001565/11333.htm",
+        "kindSha256": "f8ccefe0b53e326274ad84cc61e929252096cb23672af346542f7ac153e67d3c",
+        "fields": {
+          "reporter": {
+            "label": "처분을 결정한 실제 회사",
+            "xpath": "/html/body/table[1]/tbody/tr",
+            "anchor": [
+              "자회사인",
+              "(주)종근당"
+            ]
+          },
+          "plannedShares": {
+            "label": "처분예정 보통주 수량(주)",
+            "xpath": "/html/body/table[3]/tbody/tr[1]",
+            "anchor": [
+              "1. 처분예정주식(주)",
+              "626,712"
+            ]
+          },
+          "plannedPrice": {
+            "label": "처분 대상 주당 가격(원)",
+            "xpath": "/html/body/table[3]/tbody/tr[3]",
+            "anchor": [
+              "2. 처분 대상 주식가격(원)",
+              "97,500"
+            ]
+          },
+          "plannedAmount": {
+            "label": "처분예정금액(원)",
+            "xpath": "/html/body/table[3]/tbody/tr[5]",
+            "anchor": [
+              "3. 처분예정금액(원)",
+              "61,104,420,000"
+            ]
+          },
+          "plannedDay": {
+            "label": "처분예정기간의 시작일",
+            "xpath": "/html/body/table[3]/tbody/tr[7]",
+            "anchor": [
+              "4. 처분예정기간",
+              "2025년 10월 14일"
+            ]
+          },
+          "decisionDate": {
+            "label": "처분결정일",
+            "xpath": "/html/body/table[3]/tbody/tr[19]",
+            "anchor": [
+              "9. 처분결정일",
+              "2025년 09월 30일"
+            ]
+          },
+          "purpose": {
+            "label": "자기주식 처분 목적",
+            "xpath": "/html/body/table[3]/tbody/tr[9]",
+            "anchor": [
+              "5. 처분목적",
+              "자기주식을 교환대상으로 하는"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250930800720",
+          "titleIncludes": [
+            "주요사항보고서(자기주식처분결정)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250930800720&dcmNo=10829906&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "06bb7a4d283c371cce2e2be597392a4ed6359ba70bbebe870a3e21a4a8b475ec",
+              "fields": {
+                "reporter": {
+                  "xpath": "/html/body/table[1]/tbody/tr"
+                },
+                "plannedShares": {
+                  "xpath": "/html/body/table[3]/tbody/tr[1]"
+                },
+                "plannedPrice": {
+                  "xpath": "/html/body/table[3]/tbody/tr[3]"
+                },
+                "plannedAmount": {
+                  "xpath": "/html/body/table[3]/tbody/tr[5]"
+                },
+                "plannedDay": {
+                  "xpath": "/html/body/table[3]/tbody/tr[7]"
+                },
+                "decisionDate": {
+                  "xpath": "/html/body/table[3]/tbody/tr[19]"
+                },
+                "purpose": {
+                  "xpath": "/html/body/table[3]/tbody/tr[9]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20251015000611",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "treasury_disposal_decision",
+      "title": "자기주식 처분 결정",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:09",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/10/15/000611/20251015001603/11333.htm",
+        "kindSha256": "c1b518cd938d3e0410e0da64aa32b9884191013eb647a89417fee938005f0595",
+        "fields": {
+          "plannedShares": {
+            "label": "처분예정 보통주 수량(주)",
+            "xpath": "/html/body/table[2]/tbody/tr[1]",
+            "anchor": [
+              "1. 처분예정주식(주)",
+              "249,303"
+            ]
+          },
+          "plannedPrice": {
+            "label": "처분 대상 주당 가격(원)",
+            "xpath": "/html/body/table[2]/tbody/tr[3]",
+            "anchor": [
+              "2. 처분 대상 주식가격(원)",
+              "56,500"
+            ]
+          },
+          "plannedAmount": {
+            "label": "처분예정금액(원)",
+            "xpath": "/html/body/table[2]/tbody/tr[5]",
+            "anchor": [
+              "3. 처분예정금액(원)",
+              "14,085,619,500"
+            ]
+          },
+          "plannedDay": {
+            "label": "처분예정기간의 시작일",
+            "xpath": "/html/body/table[2]/tbody/tr[7]",
+            "anchor": [
+              "4. 처분예정기간",
+              "2025년 10월 23일"
+            ]
+          },
+          "decisionDate": {
+            "label": "처분결정일",
+            "xpath": "/html/body/table[2]/tbody/tr[19]",
+            "anchor": [
+              "9. 처분결정일",
+              "2025년 10월 15일"
+            ]
+          },
+          "purpose": {
+            "label": "자기주식 처분 목적",
+            "xpath": "/html/body/table[2]/tbody/tr[9]",
+            "anchor": [
+              "5. 처분목적",
+              "자기주식을 교환대상으로 하는"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20251015000376",
+          "titleIncludes": [
+            "주요사항보고서(자기주식처분결정)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251015000376&dcmNo=10841168&eleId=2&offset=3363&length=29786&dtd=dart4.xsd",
+              "sha256": "3518a0a38a0e18558dea41adbc25ab4f37cce187148b6766d58a1d2d962ae460",
+              "fields": {
+                "plannedShares": {
+                  "xpath": "/html/body/table[1]/tbody/tr[1]"
+                },
+                "plannedPrice": {
+                  "xpath": "/html/body/table[1]/tbody/tr[3]"
+                },
+                "plannedAmount": {
+                  "xpath": "/html/body/table[1]/tbody/tr[5]"
+                },
+                "plannedDay": {
+                  "xpath": "/html/body/table[1]/tbody/tr[7]"
+                },
+                "decisionDate": {
+                  "xpath": "/html/body/table[1]/tbody/tr[19]"
+                },
+                "purpose": {
+                  "xpath": "/html/body/table[1]/tbody/tr[9]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20251023000514",
+      "issuer": "hold",
+      "subject": "hold",
+      "topic": "treasury_disposal_result",
+      "title": "자기주식처분결과보고서",
+      "kind": {
+        "stockCode": "001630",
+        "kindPublishedAt": "17:40",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/10/23/000514/20251023001351/00683.htm",
+        "kindSha256": "330758ca21d3ae2f36f26eab98a9a7a7f6e424c5a52fad06f08689acb4a3f310",
+        "fields": {
+          "reportedResult": {
+            "label": "결과보고서 기재일·수량(주)·주당가액(원)·가액총액(원)",
+            "xpath": "/html/body/table[4]/tbody/tr[1]",
+            "anchor": [
+              "2025년 10월 23일",
+              "14,085,619,500"
+            ],
+            "quotes": [
+              "2025년 10월 23일",
+              "보통주식",
+              "249,303",
+              "56,500",
+              "14,085,619,500"
+            ]
+          },
+          "assumption": {
+            "label": "교환청구로 간주한 보고 범위",
+            "xpath": "/html/body/table[5]/tbody/tr[1]",
+            "anchor": [
+              "동일자에 교환청구된 것으로 간주하여 작성하였습니다"
+            ],
+            "quotes": [
+              "동일자에 교환청구된 것으로 간주하여 작성하였습니다"
+            ]
+          },
+          "actualTiming": {
+            "label": "실제 처분의 확정 시점",
+            "xpath": "/html/body/table[5]/tbody/tr[2]",
+            "anchor": [
+              "교환사채의 교환청구 시점에 확정되며"
+            ],
+            "quotes": [
+              "교환사채의 교환청구 시점에 확정되며"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20251023000406",
+          "titleIncludes": [
+            "자기주식처분결과보고서"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20251023000406&dcmNo=10850755&eleId=9&offset=5066&length=5738&dtd=dart4.xsd",
+              "sha256": "f8bd1f8250f259939fa456697e78591ced85c62deb9b14eb96e627c8eaa4f58f",
+              "fields": {
+                "reportedResult": {
+                  "xpath": "/html/body/table[2]/tbody/tr[1]"
+                },
+                "assumption": {
+                  "xpath": "/html/body/table[3]/tbody/tr[1]"
+                },
+                "actualTiming": {
+                  "xpath": "/html/body/table[3]/tbody/tr[2]"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "receipt": "20250724000345",
+      "issuer": "ckd",
+      "subject": "ckd",
+      "topic": "cp_operations",
+      "title": "공정거래 자율준수프로그램 운영현황(안내공시)",
+      "kind": {
+        "stockCode": "185750",
+        "kindPublishedAt": "15:32",
+        "kindUrl": "https://kind.krx.co.kr/external/2025/07/24/000345/20250721000260/99752.htm",
+        "kindSha256": "d2fdf7ba7f4b237c4eb2af055203a4a7bc81bf68b4b5b43f2a90190b56c6824d",
+        "fields": {
+          "operationsReport": {
+            "label": "2025년 상반기 CP 운영 실적",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2025년 상반기 CP운영 주요 실적"
+            ],
+            "quotes": [
+              "2025년 상반기 CP운영 주요 실적",
+              "공정거래자율준수선포식 진행"
+            ]
+          },
+          "operationsPlan": {
+            "label": "2025년 하반기 CP 운영 계획",
+            "xpath": "/html/body/div/div/table/tbody/tr[2]",
+            "anchor": [
+              "2025년 하반기 CP운영 주요 계획"
+            ],
+            "quotes": [
+              "2025년 하반기 CP운영 주요 계획"
+            ]
+          },
+          "decisionDate": {
+            "label": "CP 운영현황 결정일",
+            "xpath": "/html/body/div/div/table/tbody/tr[3]",
+            "anchor": [
+              "3. 결정일자",
+              "2025-07-24"
+            ]
+          }
+        },
+        "dartPair": {
+          "receipt": "20250724800345",
+          "titleIncludes": [
+            "공정거래자율준수프로그램운영현황(안내공시)"
+          ],
+          "documents": [
+            {
+              "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20250724800345&dcmNo=10733931&eleId=0&offset=0&length=0&dtd=HTML",
+              "sha256": "34cdadaee079a4f0e0f4b09c20c3faf5f9fa0fedc79cebc2acea72e7b4165b87",
+              "fields": {
+                "operationsReport": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "operationsPlan": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[2]"
+                },
+                "decisionDate": {
+                  "xpath": "/html/body/div/div/table/tbody/tr[3]"
+                }
+              }
+            }
+          ]
+        }
+      }
     }
   ]
 }
