@@ -41,23 +41,44 @@ async function writeParts(table, fields, allRows, id, current, previous) {
   const columns = names.map(name=>name==='embedding' ? 'kdp_private.kdp_decode_rag_vector(r.embedding)' : `r.${name}`).join(',');
   const excluded = previous ? [...previous].filter(([id,sha]) => current.get(id) !== sha).map(([id]) => id) : [];
   const copyCount = previous ? previous.size - excluded.length : 0;
-  const exclusion = JSON.stringify(excluded);
-  // For a large replacement, use the ordinary payload path and avoid oversized SQL statements.
-  const reuse = copyCount > 0 && Buffer.byteLength(exclusion) < 100_000;
-  if (reuse) {
+  async function writeReuse(ids, count, exclude) {
     const file = `${String(parts.length+1).padStart(3,'0')}-${table}-reuse.sql`;
+    const list = `select 1 from jsonb_array_elements_text(${literal(ids)}::jsonb) eligible(id) where eligible.id=r.${id}`;
     const sql = `with parent as (select workspace_id,batch_id from public.kdp_rag_batches\n`+
       `  where workspace_id=${literal(workspace)} and batch_id=${literal(parentId)} and active\n`+
       `    and manifest_sha256=${literal(parent.manifest.manifest)}),\n`+
       `  copied as (insert into public.kdp_rag_${table} (workspace_id,batch_id,${names.join(',')})\n`+
       `  ${prefix},${names.map(name=>`r.${name}`).join(',')} from parent p join public.kdp_rag_${table} r using (workspace_id,batch_id)\n`+
-      `  where not exists (select 1 from jsonb_array_elements_text(${literal(exclusion)}::jsonb) changed(id) where changed.id=r.${id})\n`+
+      `  where ${exclude ? 'not ' : ''}exists (${list})\n`+
       `  on conflict do nothing returning 1)\n`+
       `select exists(select 1 from parent) as parent_matched,count(*)::int as inserted from copied;\n`;
     await writeFile(path(file),sql);
-    parts.push({file,rows:copyCount,bytes:Buffer.byteLength(sql),mode:'reuse'});
+    parts.push({file,rows:count,bytes:Buffer.byteLength(sql),mode:'reuse'});
   }
-  const rows = reuse ? allRows.filter(row => row.row_sha256 !== previous.get(row[id])) : allRows;
+  if (copyCount > 0) {
+    const exclusion = JSON.stringify(excluded);
+    if (Buffer.byteLength(exclusion) < 100_000) {
+      await writeReuse(exclusion,copyCount,true);
+    } else {
+      // Copy unchanged rows in bounded groups even when the list of changes is large.
+      let included = [];
+      let size = 2;
+      for (const [key,sha] of previous) {
+        if (current.get(key) !== sha) continue;
+        const serialized = JSON.stringify(key);
+        const elementBytes = Buffer.byteLength(serialized) + 1;
+        if (size + elementBytes >= 100_000 && included.length) {
+          await writeReuse(`[${included.join(',')}]`,included.length,false);
+          included = [];
+          size = 2;
+        }
+        included.push(serialized);
+        size += elementBytes;
+      }
+      if (included.length) await writeReuse(`[${included.join(',')}]`,included.length,false);
+    }
+  }
+  const rows = copyCount ? allRows.filter(row => row.row_sha256 !== previous.get(row[id])) : allRows;
   let group = [];
   let bytes = 0;
   async function writeGroup() {
