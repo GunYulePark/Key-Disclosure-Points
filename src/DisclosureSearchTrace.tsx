@@ -86,6 +86,7 @@ const eventMissingLabel: Record<string,string> = {
   debt_post_report_use:"표의 집계 기준일 이후의 실제 사용액",
   bond_usage:"조회일까지 요청한 보고기간의 공모자금 실제 사용액",
   treasury_agenda:"지정 회사·회의·접수의 주총 안건표",
+  treasury_disposal_execution:"실제 교환청구일과 처분수량",
   convocation_vote:"소집결의 공시의 실제 주주총회 의결 결과",
   compensationAgenda:"지정 소집결의에 상정한 이사·감사 보수 한도 안건 번호",
   agendaCorrectionBefore:"지정 판본 정정표의 정정 전 안건 번호",

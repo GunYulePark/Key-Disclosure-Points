@@ -78,6 +78,10 @@ function displayValue(filing: Filing, row: Filing["rows"][number], question: str
     const basis = eventStatementBasis(filing);
     return basis ? `공시 표기 ${basis} · ${row.value}` : `별도·연결 구분은 미확인 · ${row.value}`;
   }
+  if (filing.topic === "treasury_disposal_result" && row.key === "reportedResult") {
+    const [date, kind, shares, unitPrice, total] = row.value.split(" · ");
+    return `${date} · ${kind} ${shares}주 · 1주당 ${unitPrice}원 · 총 ${total}원`;
+  }
   if (row.label.endsWith("(원)")) return row.value + "원";
   if (row.label.endsWith("(명)")) return row.value + "명";
   if (row.label.endsWith("(%)")) return row.value + "%";
@@ -113,6 +117,9 @@ function followUp(lookup: Lookup, filings: Filing[], receipts: string[], asOf: s
     case "treasury_disposal_decision":
       return /실제|확정|교환\s*권\s*행사/u.test(text) ? [{label:"실제 교환권 행사 여부",
         text:"처분결정 공시는 예정 조건을 설명합니다. 이 접수에서 실제 교환권 행사는 미확인입니다."}] : [];
+    case "treasury_disposal_result":
+      return [{label:"실제 교환청구·처분 여부",
+        text:"표의 수량과 가액은 교환청구를 가정한 보고 수치입니다. 이 공시에서 실제 교환청구일·처분수량은 미확인입니다."}];
     case "investment_rumor":
       return [{label:"시설 투자 확정 여부",text:"이 해명 공시에서는 구체적인 시설 투자계획이 미확정입니다."},
         ...(/토지\s*(?:매매\s*)?계약.{0,24}(?:실제|체결|확인)/u.test(text) && !filings.some(filing => filing.rows.some(row => row.key === "landContract"))

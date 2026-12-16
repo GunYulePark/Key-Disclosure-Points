@@ -29,6 +29,8 @@ export const publicEventTopics = {
     fields:['trustPlan','trustStart','trustEnd','trustProgress','trustScheduledDate','trustScheduledShares','trustTerminated','trustResult','trustAmounts']},
   treasury_disposal_decision: {title:'자기주식 처분결정 공시', match:/(?:자기\s*주식|자사주)\s*처분\s*결정/u,
     context:/공시|보통주|교환\s*권|수량|단가|금액/u, fields:['plannedShares','plannedPrice','plannedAmount','plannedDay','purpose','decisionDate','actualTiming']},
+  treasury_disposal_result: {title:'자기주식 처분결과보고서',match:/(?:자기\s*주식|자사주)\s*처분\s*결과\s*보고서/u,
+    context:/처분/u,fields:['reportedResult','assumption','actualTiming']},
   bonus_issue: {title:'무상증자 결정·권배락·추가상장', match:/무상\s*증자|권배락/u,
     context:/무상\s*증자|권배락/u,
     fields:['bonusPlanShares','bonusRecord','bonusExDate','bonusListed','bonusActual','bonusTotals']},
@@ -339,12 +341,15 @@ export const convocationVoteRequested = text => /가결|실제.{0,12}(?:승인|�
 export const asksForConvocationFiling = text => publicEventTopics.agm_convocation.match.test(text) &&
   !/전자\s*투표|전자\s*위임장|소집\s*공고.{0,10}(?:비교|대조)/u.test(text);
 
-function convocationPublicationDates(text) {
+const filingAfterDate = /^\s*(?:자|에|[,，])?\s*(?:(?:(?:종근당홀딩스|종근당|경보제약)(?:이|가|의|은|는)?|(?:kind|dart|한국거래소|거래소)(?:에서|에|의)?)\s*){0,2}(?:(?:낸|제출한|공시한|공개한)\s*)?(?:(?:\[정정\]|최초|정정|정기)\s*)*/iu;
+
+function eventPublicationDates(text, filingTitle) {
   const dates = revisionPublicationScope(text);
   if (dates === null) return null;
-  const dated = [...text.matchAll(dateToken)].filter(match =>
-    /^\s*(?:자|에|[,，])?\s*(?:(?:(?:종근당홀딩스|종근당|경보제약)(?:이|가|의|은|는)?|(?:kind|dart|한국거래소|거래소)(?:에서|에|의)?)\s*){0,2}(?:(?:낸|제출한|공시한|공개한)\s*)?(?:(?:\[정정\]|최초|정정|정기)\s*)*(?:주주\s*총회|주총)\s*소집\s*결의/iu.test(text.slice(match.index + match[0].length)))
-    .map(calendarDate);
+  const dated = [...text.matchAll(dateToken)].filter(match => {
+    const afterDate = text.slice(match.index + match[0].length).replace(filingAfterDate,'');
+    return afterDate.search(filingTitle) === 0;
+  }).map(calendarDate);
   return dated.includes(null) ? null : [...new Set([...dates,...dated])];
 }
 
@@ -365,7 +370,11 @@ function eventTopicLookup(text, receipts) {
   const exact = exactFilings.map(filing => filing.topic);
   const publicationDates = revisionPublicationScope(text);
   if (asksForConvocationFiling(text) || !named && exact.includes('agm_convocation')) {
-    return {topic:'agm_convocation',text,publicationDates:convocationPublicationDates(text)};
+    return {topic:'agm_convocation',text,publicationDates:eventPublicationDates(text,publicEventTopics.agm_convocation.match)};
+  }
+  const disposalResult = publicEventTopics.treasury_disposal_result.match;
+  if (named === 'treasury_disposal_result' || exact.length && exact.every(topic => topic === 'treasury_disposal_result')) {
+    return {topic:'treasury_disposal_result',text,publicationDates:eventPublicationDates(text,disposalResult)};
   }
   if (asksForDirectorWorkflow(text)) return {topic:'director_change',text,publicationDates,directorWorkflow:true};
   if (!named && exact.includes('separate_investment_note')) return;
@@ -406,7 +415,7 @@ function eventTopicLookup(text, receipts) {
   return {topic:named ?? exact[0], text, publicationDates:revisionPublicationScope(text)};
 }
 
-const authorityScopedTopics = new Set(['treasury_trust','treasury_disposal_decision','debt_offering','director_change','separate_investment_note','annual_result_change','provisional_results','agm_convocation']);
+const authorityScopedTopics = new Set(['treasury_trust','treasury_disposal_decision','treasury_disposal_result','debt_offering','director_change','separate_investment_note','annual_result_change','provisional_results','agm_convocation']);
 
 export function publicEventLookup(text, receipts, kindMinute) {
   const lookup = eventTopicLookup(text,receipts);

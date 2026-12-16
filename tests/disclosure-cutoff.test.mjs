@@ -153,6 +153,27 @@ test("a registered disposition decision answers with plan rows and withholds act
   assert.ok(decide(question.replace("10월 15일 기준", "10월 15일 17시 09분 기준")).details.some(row => row.text.includes("20251015000611")));
 });
 
+test("a disposal result report cites its accounting assumption and withholds actual exercise", () => {
+  const decide = input => reviewDisclosureDecision(chatQuery(input,"all"),searchDisclosureLibrary(input,"all")).details;
+  const question = "2025년 10월 23일 종근당홀딩스가 KIND에 낸 자기주식처분결과보고서의 주식수와 단가, 처분가액 및 실제 교환청구 여부를 알려줘.";
+  const kind = decide(question);
+  assert.ok(kind.some(row => row.text.includes("KIND 접수번호 20251023000514")));
+  assert.ok(kind.some(row => /249,303주.*56,500원.*14,085,619,500원/u.test(row.text) && row.source?.xpath === "/html/body/table[4]/tbody/tr[1]"));
+  assert.ok(kind.some(row => row.text.includes("교환청구된 것으로 간주") && row.source?.xpath === "/html/body/table[5]/tbody/tr[1]"));
+  assert.ok(kind.some(row => row.text.includes("교환청구 시점에 확정") && row.source?.xpath === "/html/body/table[5]/tbody/tr[2]"));
+  assert.ok(kind.some(row => /실제 교환청구일·처분수량은 미확인/u.test(row.text)));
+  assert.ok(kind.filter(row => row.source).every(row => row.source.url.includes("/000514/20251023001351/00683.htm")));
+  const dart = decide("2025-10-23 기준 종근당홀딩스 DART 접수 20251023000406의 자기주식 처분 결과와 교환권 실제 행사를 알려줘.");
+  assert.equal(dart.filter(row => row.source).length,3);
+  assert.ok(dart.filter(row => row.source).every(row => row.source.url.includes("rcpNo=20251023000406")));
+  for (const blocked of [question.replace("23일", "22일"), question.replace("종근당홀딩스", "종근당"),
+    `2025년 10월 23일 오후 5시 39분 기준 ${question}`]) {
+    const details = decide(blocked);
+    assert.ok(details.every(row => !row.source && !row.text.includes("249,303")));
+  }
+  assert.ok(decide(`2025년 10월 23일 오후 5시 40분 기준 ${question}`).some(row => row.text.includes("249,303주")));
+});
+
 test("planned off-exchange sales show drafts and verified examples with the requested agency and scope", () => {
   const review = question => {
     const query = chatQuery(question, "all");

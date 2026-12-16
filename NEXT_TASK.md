@@ -8,7 +8,7 @@
 
 새 규정이나 원문 위치 차이로 갱신이 멈추면 `.local/central-rag/<준비 배치>/rule-review-required.json`에서 거절 사유, 시행일, 조문별 본문과 근거 위치 변경을 확인한다. 검토를 끝낸 뒤 승인된 중앙 개발 배치에 반영한다. 현재 중앙 개발 규정의 마지막 비교 확인일은 2026-12-17이다.
 
-세 등록 공시의 질문과 유료 GPT 첫 답변은 [면접 브리프 비교표](INTERVIEW_BRIEF.md#같은-질문의-첫-답변-비교)의 범위로 다시 묻는다. 홀딩스 처분결정의 교환권 행사 조건은 준비 배치 d7bf5086b7a5bf8657d5e5ab809b5aaedb95d9bc152e408859eb2e8b90d7474d에서 DART·KIND 두 행으로 추가했다. 활성 배치의 7,169개 근거 ID와 원문 위치를 보존했으며, 새 중앙 게시의 검토는 그다음 자료 묶음과 함께 한다. 공개 개발판에는 해당 원문 행 링크가 적용됐다.
+홀딩스 처분결정과 결과보고서 `20251015000611`·`20251023000514`를 각각 검토한다. 결과보고서의 표와 교환청구 간주 주석은 중앙 개발 배치와 개발판에 연결됐다. 배치 발행 이력 17개를 포함한 DB의 실측 크기는 약 386 MB다. 다음 적재 전 승인된 자료 범위와 이전 배치 복원에 필요한 보존 구조를 확인한다. [결과보고서 검증](DEVELOPMENT_STATUS.md#2026-12-17--결과보고서의-보고-수치와-실제-처분-구분)
 
 재무상태표 비교 열과 종근당 소집결의 정정표를 포함한 중앙 활성 배치는 `ec8d4fc58459dd7c118a3233dd5b118f93880fa1c11b2b65e4001ada738f2f4c`다. 07:02 KST 실제 개발 DB에서 380판본·7,258근거·6,922벡터를 확인했고, 06:48 KST 공식 규정 확인을 기록했다. `node scripts/check_central_rag_restore.mjs <활성 배치>`로 복구를 재현한다. 로컬 근거 검색은 `.local/interview-2026-12-17/asset-comparative/search.json`과 `.local/interview-2026-12-17/agm-correction/local-search.json`에서 확인한다. 다음 중앙 발행 전에 DB 사용량을 확인하고 변경 위치와 5개 기간의 공식 목록을 대조한다. 앞선 잠정·결산 보강에서는 접수번호 없이 홀딩스 결산을 묻는 질문이 두 행을 놓쳤다.
 
@@ -22,7 +22,7 @@
 
 공시 의무와 확정 기한 산정에는 계약·지급·인도 예정일, 주식 종류·수량·단가, 당사자별 직전 6개월 거래, 현재 보유와 담보, 연명 범위 및 매수회사 승인·재무자료가 필요하다. 실제 최초 거래 예정일 기준 시행 법령과 예외를 한 번 더 대조한다.
 
-`npm run check`, `node --test 'tests/*.test.mjs'`, `python -X utf8 scripts/check_ownership_review_sources.py --passages-output .local/central-rag/ownership-review-rows.json`으로 재현한다. 활성 배치는 `ef37025c5305d752c9d294cc4638892787b891728f6c21ffc78a3a6f926b4329`이며 `node scripts/check_central_rag_restore.mjs <활성 배치>`로 복구를 확인한다. 일반 판본 찾기 작업은 보류한다.
+`npm run check`, `node --test 'tests/*.test.mjs'`, `python -X utf8 scripts/check_ownership_review_sources.py --passages-output .local/central-rag/ownership-review-rows.json`으로 재현한다. 상단의 중앙 활성 배치 ID를 `node scripts/check_central_rag_restore.mjs <활성 배치>`에 넘겨 복구를 확인한다. 일반 판본 찾기 작업은 보류한다.
 
 ## 우선 검토 범위
 

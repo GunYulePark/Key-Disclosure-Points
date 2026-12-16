@@ -5,7 +5,7 @@ import type {ChatSource} from './disclosure-library';
 type Filing = (typeof catalog.filings)[number];
 type Cutoff = ReturnType<typeof import('./disclosure-cutoff-base.mjs').disclosureCutoff>;
 type Topic = 'investment_rumor' | 'facility_investment' | 'asset_acquisition' | 'land_progress' | 'regulatory_milestone' | 'marketing_approval' | 'contract_termination' | 'contract_signing' |
-  'debt_offering' | 'treasury_trust' | 'treasury_disposal_decision' | 'bonus_issue' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change' | 'separate_investment_note' | 'agm_convocation';
+  'debt_offering' | 'treasury_trust' | 'treasury_disposal_decision' | 'treasury_disposal_result' | 'bonus_issue' | 'value_plan' | 'director_change' | 'provisional_results' | 'annual_result_change' | 'separate_investment_note' | 'agm_convocation';
 type Lookup = {topic:Topic; text:string; authority?:'DART' | 'KIND'; kindMinute?:string; contractLifecycle?:boolean; directorWorkflow?:boolean; debtUse?:boolean; annualReplacement?:boolean; annualMode?:'audit' | 'business' | 'compare' | 'compare_business' | 'compare_filed';
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 

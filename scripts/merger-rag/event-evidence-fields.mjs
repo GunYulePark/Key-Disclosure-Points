@@ -76,6 +76,10 @@ export function eventEvidencePlan(filings, lookup) {
     if (convocationVoteRequested(text)) unavailable.push('convocation_vote');
     return {ids:selected.map(row => row.id),count:selected.length,unavailable};
   }
+  if (topic === 'treasury_disposal_result') {
+    const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
+    return {ids,count:ids.length,unavailable:['treasury_disposal_execution']};
+  }
   if (topic === 'separate_investment_note') {
     const ids = filings.flatMap(filing => eventAnswerRows(filing,lookup).map(row => filing.receipt + ':' + row.key));
     return {ids,count:ids.length,unavailable:missingSubsidiaryNote(filings,lookup)};
