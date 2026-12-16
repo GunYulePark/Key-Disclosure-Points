@@ -35,6 +35,8 @@ const PublicCaseAnswerLinks = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && 
   ? lazy(() => import("./PublicCaseAnswerLinks")) : null;
 const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__
   ? lazy(() => import("./FormRuleAnswer")) : null;
+const OwnershipPlanCheck = lazy(() => import("./OwnershipPlanCheck"));
+const centralPreview = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__;
 
 const sourceLinks = {
   assets:"https://dart.fss.or.kr/report/viewer.do?rcpNo=20260318001376&dcmNo=11142292&eleId=20&offset=425596&length=58608&dtd=dart4.xsd",
@@ -509,6 +511,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
   onSelectReceipt: (receipt: string) => void;
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
+  const ownershipAsOf = knowledgeDate ?? ownershipReviewThrough;
   if (scope.treasuryWorkflow) return <TreasuryWorkflowAnswer question={question} query={scope.treasuryWorkflow}/>;
   const decision = reviewDisclosureDecision(scope, sources);
   const revisionQuery = RevisionChatAnswer && !central && !scope.kindTreasury && !scope.ownershipTransfer ? collectedRevisionQuery(scope, decision) : undefined;
@@ -608,6 +611,9 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
       {scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected[0] &&
         <CorrectionComparisonTable filing={selected[0]} showLater={asksForLaterCorrectionEvidence(scope.cutoff.text)}/>}
       {scope.correctionHistoryLookup && sources.length > 0 && <CorrectionHistory scope={scope} versions={sources}/>}
+      {(central || centralPreview) && scope.ownershipTransfer && !dateError && !scope.externalCompanies.length &&
+        scope.companies.includes("ckd") && !scope.companies.includes("kb") && ownershipAsOf >= "2026-12-09" &&
+        <Suspense fallback={null}><OwnershipPlanCheck key={question} asOf={ownershipAsOf} showCentralLink/></Suspense>}
       {assetGuideHref && <p className="chat-note"><a href={assetGuideHref}>같은 회사·조회일의 자산 2조원 검토 열기</a></p>}
       {dividendCaseHref && <p className="chat-note"><a href={dividendCaseHref}>같은 조회일의 종근당 배당 사례 열기</a></p>}
       {PublicCaseAnswerLinks && !dateError && !scope.annualDividendMinute && decision && (scope.cpReview || scope.publicEvent || scope.kyongboFunding || scope.annualDividend && scope.receipts.length === 1) &&

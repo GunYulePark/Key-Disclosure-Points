@@ -59,6 +59,15 @@ test("CP rule lookup keeps the edition and transition separate from the company'
   assert.equal(statutoryRuleQuery("종근당 2026년 CP 등급 결과와 유효기간"),undefined);
 });
 
+test("insider trade rule lookup selects the latest notice articles without routing an actual filing question", () => {
+  const query = statutoryRuleQuery("2026-12-16 기준 금융위 고시 제2026-44호 제9조의5 제2항 원문");
+  assert.equal(query.family,"fsc-insider");
+  assert.equal(query.number,"2026-44");
+  assert.deepEqual(query.requested.map(row=>[row.article,row.paragraph]),[["9의5",2]]);
+  assert.deepEqual(statutoryRuleQuery("단차규정 거래계획 예외와 거래규모 산정").requested.map(row=>row.article),["9의3","9의5"]);
+  assert.equal(statutoryRuleQuery("종근당 임원의 장외매도 공시 문구 초안"),undefined);
+});
+
 test("FSS pharmaceutical periodic-report guidance and KRX event guidance keep their own search topics", () => {
   const query = fssBioBestPracticeQuery("2026-08-28 기준 금감원 제약·바이오 모범사례 파이프라인 총괄표 3년 범위");
   assert.equal(query.cutoff.date,"2026-08-28");

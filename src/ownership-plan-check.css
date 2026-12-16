@@ -1,0 +1,24 @@
+.ownership-check { margin: 14px 0; padding: 12px 14px; border: 1px solid #b9cbd4; background: #f8fbfc; color: #213d4e; }
+.ownership-check summary { cursor: pointer; font-weight: 700; }
+.ownership-check p { margin: 8px 0 12px; }
+.ownership-check form { display: grid; gap: 10px; }
+.ownership-check fieldset { min-width: 0; margin: 0; border: 1px solid #c8d5dd; padding: 9px; }
+.ownership-fields, .ownership-party-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ownership-fields label { display: grid; gap: 4px; font-size: .9rem; }
+.ownership-fields input { display: block; width: 100%; min-width: 0; min-height: 36px; box-sizing: border-box;
+  padding: 5px; border: 1px solid #a9c0cd; border-radius: 3px; background: white; color: inherit; font: inherit; }
+.ownership-check form button { justify-self: start; }
+.ownership-results { margin-block: 14px; }
+.ownership-results dl { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.ownership-results dd { margin: 0; font-weight: 650; }
+.ownership-check .ownership-results table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse;
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums; font-size: .92rem; }
+.ownership-results th, .ownership-results td { padding: 5px; border: 1px solid #c8d5dd; text-align: left; vertical-align: top; }
+.ownership-results th { background: #eaf1f5; }
+.ownership-results td small { display: block; color: #355467; }
+.ownership-draft { margin-top: 10px; border-top: 1px solid #c8d5dd; padding-top: 8px; }
+.ownership-source-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .9rem; }
+@media (max-width: 600px) {
+  .ownership-party-fields { grid-template-columns: minmax(0, 1fr); }
+  .ownership-check { padding-inline: 8px; }
+}

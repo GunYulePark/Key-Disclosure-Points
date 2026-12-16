@@ -249,6 +249,8 @@ function Restore-PublicReview {
                 '--cache','.local/event-search/asset-kind-official','--dart-cache','.local/event-search/asset-dart-official','--passages-output',$verifiedKindAssets)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_treasury_kind_rows.py','--corrections',
                 '--cache','.local/event-search/asset-kind-official','--passages-output','.local/central-rag/ckd-treasury-kind-rows.json')
+            Invoke-DevCommand $python @('-X','utf8','scripts/check_ownership_review_sources.py',
+                '--passages-output','.local/central-rag/ownership-review-rows.json')
             Invoke-DevCommand $python @('-X','utf8','scripts/check_kyongbo_court_notices.py',
                 '--cache','.local/event-search/court-official','--output',$verifiedCourt)
             Invoke-DevCommand $python @('-X','utf8','scripts/check_electronic_agm_guide.py',

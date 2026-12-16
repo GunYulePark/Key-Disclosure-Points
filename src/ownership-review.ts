@@ -10,10 +10,14 @@ export function asksForOwnershipTransferReview(text: string) {
 }
 
 const rule = (label: string, url: string): ChatSource => ({label, url});
+const fragment = (text: string) => "#:~:text=" + encodeURIComponent(text);
 const advance = rule("자본시장법 제173조의3", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033319025");
-const advanceDecree = rule("시행령 제200조의3 · 거래기간·규모·예외", "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=189255");
-const sizeRule = rule("단기매매차익 규정 제9조의3~제9조의5", "https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000286662");
+const advanceDecree = rule("시행령 제200조의3 · 거래기간·규모·예외", "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=292487&chrClsCd=010202&efYd=20261209&ancYnChk=0&urlMode=lsInfoP" +
+  fragment("제200조의3(임원 등의 특정증권등 거래계획 보고)"));
+const sizeRule = rule("금융위 고시 제2026-44호 제9조의5 · 거래규모 산정", "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000286662&chrClsCd=010202&joTpYn=Y&languageType=KO" +
+  fragment("제9조의5(거래규모 산정방법)"));
 const notice = rule("금융위 2024-07-09 안내 · 2024-07-24 시행", "https://www.fsc.go.kr/no010101/82635");
+export const ownershipPlanSources = [notice, advanceDecree, sizeRule] as const;
 const ownership = rule("자본시장법 제173조", "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033310385");
 const ownershipDecree = rule("시행령 제200조 제4·5항 · 변동일과 경미한 변동", "https://www.law.go.kr/법령/자본시장과금융투자업에관한법률시행령/제200조");
 const largeHolding = rule("자본시장법 제147조 제1·4항", "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032039837");
@@ -68,7 +72,7 @@ export function reviewOwnershipTransfer({text, companies, outside, asOf, receipt
   ]};
   const procedures: ChatDetail[] = [
     {label:"가장 먼저 · 양쪽의 30일 전 보고", text:"매도인과 매수인이 각각 발행회사의 임원·주요주주에 해당하는지 확인합니다. 거래 개시일 기준 과거 6개월과 예정분을 당사자별로 합산해 특정증권등 총수량의 1% 이상 또는 50억원 이상이면 원칙적으로 개시일 30일 전까지 거래계획을 보고합니다. 규모 면제는 각 당사자의 수량과 금액이 모두 기준 미만일 때 검토합니다. 거래유형·보고자 예외도 확인합니다.", source:advance, alternative:advanceDecree},
-    {label:"합산 범위와 시행 안내", text:"수량·금액 합산과 제외 거래는 고시와 거래내역을 대조합니다. 장외계약의 구속력 발생일과 결제 예정일이 다르면 사전보고에 적용할 거래 개시일을 계약 서명 전에 확인합니다. 월만 정해졌으면 개시일과 30일 전 제출일은 미확인입니다.", source:notice, alternative:sizeRule},
+    {label:"합산 범위와 시행 안내", text:"1%의 분모는 고시 제9조의5 제2항의 특정증권등 총수량입니다. 자기주식을 포함한 발행주식과 규정에 따라 환산한 수량을 대조합니다. 장외계약의 구속력 발생일과 결제 예정일이 다르면 사전보고에 적용할 거래 개시일을 계약 서명 전에 확인합니다. 월만 정해졌으면 개시일과 30일 전 제출일은 미확인입니다.", source:notice, alternative:sizeRule},
     {label:"거래 후 · 매도인과 매수인 각각", text:"제173조 대상자는 각자 소유상황 변동보고를 합니다. 장외매도는 대금 수령일과 주식 인도일 중 빠른 날, 장외매수는 대금 지급일과 주식 인수일 중 빠른 날이 기준입니다. 토요일·공휴일·근로자의 날을 제외해 5일 이내로 계산합니다. 경미한 변동은 규정에 따라 산정한 수량이 1천주 미만이고 금액도 1천만원 미만일 때 검토합니다.", source:ownership, alternative:ownershipDecree},
     {label:"별도 · 대량보유 5% 보고", text:"대표보고자와 특별관계자 합산기준으로 최초 5%, 직전 보고 대비 1%포인트 이상 변동, 보유 목적 또는 주요계약의 변경을 확인합니다. 같은 연명집단 안에서 주식이 이동하고 합산 보유가 그대로라도 구성원, 보유형태, 계약 변동을 별도로 확인합니다. 장외취득의 보고기준일은 의무 발생 시 계약체결일이 될 수 있어 결제까지 기다리면 기한을 놓칠 수 있습니다.", source:largeHolding, alternative:holdingDecree},
     {label:"발행회사 · 최대주주등 소유주식변동", text:"최대주주와 특수관계인의 소유 변동을 대조하고 지체 없이 제출할 신고를 준비합니다. 동일한 변동의 제147조 또는 제173조 보고가 사유 발생일부터 2일 이내 이행된 경우에는 거래소 규정상 생략 가능 여부를 확인합니다. 매도·매수 두 행이 모두 포괄되는지도 확인합니다.", source:issuerRegister},

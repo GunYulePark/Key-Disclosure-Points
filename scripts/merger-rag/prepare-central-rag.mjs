@@ -19,6 +19,7 @@ import kindMirrors from '../../research/group-asset-kind-sources.json' with {typ
 import statuteSpec from '../../research/statutory-search-sources.json' with {type:'json'};
 import moj from '../../src/electronic-agm-guide.json' with {type:'json'};
 import mergerCases from '../../src/merger-filing-cases.json' with {type:'json'};
+import ownershipSources from '../../src/ownership-review-sources.json' with {type:'json'};
 
 const workspace = JSON.parse(await readFile('.local/task01/approved-target.json','utf8')).workspace_id;
 if (!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/iu.test(workspace ?? '')) throw new Error('Invalid approved workspace');
@@ -165,10 +166,11 @@ for (const [name, {corpus}] of [['event',event],['treasury',await inspectTreasur
   }
 }
 
-const timedTreasury = JSON.parse(await readFile('.local/central-rag/ckd-treasury-kind-rows.json','utf8').catch(error=>{
-  if (error.code === 'ENOENT') throw new Error('Run RestorePublicReview to verify the KIND correction rows');
+const verifiedRowsFile = name => readFile(join('.local/central-rag',name),'utf8').then(JSON.parse).catch(error=>{
+  if (error.code === 'ENOENT') throw new Error(`Run RestorePublicReview to generate ${name}`);
   throw error;
-}));
+});
+const timedTreasury = await verifiedRowsFile('ckd-treasury-kind-rows.json');
 if (timedTreasury.schemaVersion !== 1 || timedTreasury.editions?.length !== 3)
   throw new Error('Restore the verified KIND correction rows before preparing the central batch');
 for (const edition of timedTreasury.editions) {
@@ -193,6 +195,35 @@ for (const edition of timedTreasury.editions) {
         field:row.id,section_url:registered.source_url,rows:[{label:row.label,xpath:row.xpath,url}]},
       context:`종근당 2026년 반기보고서 10월 22일 자기주식보고서 정정 · KIND 공개 ${edition.kind_clock}`});
   }
+}
+
+const ownership = await verifiedRowsFile('ownership-review-rows.json');
+const precedents = new Set(['planExample','saleExample','acquisitionExample']);
+const expectedOwnership = Object.values(ownershipSources.rows).reduce((sum,row)=>sum + (row.alternative ? 2 : 1),0);
+if (ownership.schemaVersion !== 1 || ownership.passages?.length !== expectedOwnership)
+  throw new Error('Restore all registered ownership review rows before preparing the central batch');
+for (const row of ownership.passages) {
+  const registered = ownershipSources.rows[row.key];
+  const kind = precedents.has(row.key) ? 'precedent' : 'filing';
+  const dartBody = row.authority === 'DART';
+  const proof = dartBody ? registered?.alternative : registered?.source;
+  if (!proof || proof.url !== row.proof?.url || proof.sha256 !== row.proof?.sha256 || proof.xpath !== row.proof?.xpath ||
+      kind !== row.kind || (kind === 'filing') !== (row.issuer === '종근당') ||
+      registered.publishedOn !== row.published_on || row.receipt !== (dartBody ? registered.dartReceipt : registered.receipt))
+    throw new Error('Ownership filing identity or source changed');
+  const id = `${kind}:${row.receipt}`;
+  const officialBody = official(proof.url);
+  const periodEnd = row.key === 'periodicRole' ? '2026-09-30' : undefined;
+  if (!versions.has(id)) saveVersion({id,series:kind === 'filing' ? 'filing:ckd' : 'selected-ownership',kind,title:row.title,
+    company:row.issuer,receipt:row.receipt,publishedOn:row.published_on,checkedThrough:ownershipSources.checkedThrough,
+    url:dartBody ? dart(row.receipt) : officialBody.split('#')[0],
+    details:{authority:row.authority,stock_code:kind === 'filing' ? '185750' : undefined,period_end:periodEnd}});
+  const stored = versions.get(id);
+  if (stored.company_name !== row.issuer || stored.published_on !== row.published_on || stored.details.authority !== row.authority)
+    throw new Error('Ownership filing version scope mismatch');
+  savePassage(id,`ownership:${row.key}`,{title:proof.label,body:short(proof.excerpt),kind:'summary',url:officialBody,sha:proof.sha256,
+    location:{xpath:proof.xpath,field:row.key,role:'ownership_review',period_end:periodEnd,
+      rows:[{label:proof.label,xpath:proof.xpath,url:officialBody}]},context:`${row.issuer} · ${row.title} · 지분 거래 공시 검토`});
 }
 
 const selected = await build({entryPoints:['src/correction-reference-cases.ts'],write:false,bundle:true,platform:'node',format:'esm'});

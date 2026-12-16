@@ -3,6 +3,29 @@
   "reviewedThrough": "2026-12-15",
   "families": [
     {
+      "id": "fsc-insider",
+      "title": "단기매매차익 반환 및 불공정거래 조사·신고 등에 관한 규정",
+      "authority": "금융위원회",
+      "format": "administrative",
+      "currentUrl": "https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%EB%8B%A8%EA%B8%B0%EB%A7%A4%EB%A7%A4%EC%B0%A8%EC%9D%B5%EB%B0%98%ED%99%98%EB%B0%8F%EB%B6%88%EA%B3%B5%EC%A0%95%EA%B1%B0%EB%9E%98%EC%A1%B0%EC%82%AC%C2%B7%EC%8B%A0%EA%B3%A0%EB%93%B1%EC%97%90%EA%B4%80%ED%95%9C%EA%B7%9C%EC%A0%95",
+      "articles": ["9의3", "9의4", "9의5"],
+      "editions": [
+        {
+          "id": "fsc-insider-2026-44",
+          "sequence": "2100000286662",
+          "number": "2026-44",
+          "publishedOn": "2026-10-07",
+          "effectiveOn": "2026-10-07",
+          "noticeUrl": "https://www.fsc.go.kr/po040200/87895",
+          "articleDigests": {
+            "9의3": "2e7ac203a6ada2ab03d125a295ef56c3144ff1308a500ec5d019941615cdb146",
+            "9의4": "689e4dbad82945d0b75df9a9cd580110bfcbcc571d3b15552c299cc7fb89366e",
+            "9의5": "d89d724df76838df15e8d603a388cf46d9822b49ebb2bfb0032cc1e78d72d4c1"
+          }
+        }
+      ]
+    },
+    {
       "id": "ftc-cp",
       "title": "공정거래 자율준수제도(CP) 운영·평가에 관한 규정",
       "authority": "공정거래위원회",

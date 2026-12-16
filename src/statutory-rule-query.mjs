@@ -1,6 +1,7 @@
 import {disclosureCutoff} from "./disclosure-cutoff-base.mjs";
 
 const families = [
+  ["fsc-insider",/단기매매차익\s*반환\s*및\s*불공정거래\s*조사\s*[·ㆍ]\s*신고|단차\s*규정|금융위(?:원회)?\s*고시\s*제?\s*2026\s*[-–]\s*44\s*호/u],
   ["ftc-cp",/공정거래\s*자율준수(?:제도|프로그램).{0,20}(?:고시|운영\s*[·ㆍ]?\s*평가)|\bCP\b.{0,18}(?:고시|조문)|공정거래위원회\s*고시\s*제?\s*(?:2025\s*[-–]\s*3|2024\s*[-–]\s*(?:9|25))\s*호/iu],
   ["fsc-notice",/증권의\s*발행\s*및\s*공시\s*등에\s*관한\s*규정|증발공\s*규정|금융위(?:원회)?\s*고시\s*제?\s*2026\s*[-–]\s*(?:48|50)\s*호/u],
   ["capital-decree",/(?:자본시장법|자본시장과\s*금융투자업에\s*관한\s*법률)\s*시행령/u],
@@ -12,6 +13,11 @@ const article = /제\s*(\d+(?:[-–]\d+)*)\s*조(?:\s*의\s*(\d+))?/gu;
 const explicitNotice = /제?\s*(2026)\s*[-–]\s*(48|50)\s*호/u;
 const amendmentNumber = /제\s*(\d{5})\s*호/u;
 const subjectArticles = {
+  "fsc-insider":[
+    [/거래\s*계획.{0,10}(?:예외|면제)/u,"9의3"],
+    [/거래\s*계획.{0,12}(?:기재|항목|서식)/u,"9의4"],
+    [/거래\s*규모|총\s*수량|합산|분모/u,"9의5"],
+  ],
   "ftc-cp":[
     [/평가\s*(?:기준|대상\s*기간)|직전\s*년도/u,"12"],
     [/결과.{0,8}통지/u,"16"],
@@ -84,7 +90,8 @@ export function statutoryRuleQuery(question) {
     }
   }
   const number = family === "ftc-cp" ? /제?\s*(2024|2025)\s*[-–]\s*(3|9|25)\s*호/u.exec(cutoff.text)?.slice(1).join("-") :
-    family === "fsc-notice" ? explicitNotice.exec(cutoff.text)?.slice(1).join("-") :
+    family === "fsc-insider" && /제?\s*2026\s*[-–]\s*44\s*호/u.test(cutoff.text) ? "2026-44" :
+      family === "fsc-notice" ? explicitNotice.exec(cutoff.text)?.slice(1).join("-") :
     family === "commercial-addendum" ? amendmentNumber.exec(cutoff.text)?.[1] : undefined;
   return {family,cutoff,requested,number,multipleFamilies:mentioned.length > 1,
     upcoming:/시행\s*예정|예정\s*조문|전자\s*주주\s*총회/u.test(cutoff.text),
