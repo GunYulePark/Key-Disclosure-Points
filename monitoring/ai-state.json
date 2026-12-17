@@ -139,13 +139,24 @@
       "analysisDate": "2026-12-16",
       "totalChunks": 2,
       "completedChunks": 0
+    },
+    "baseline-bio-guidance": {
+      "id": "baseline-bio-guidance",
+      "title": "제약·바이오 모범사례 2026.8 HWP",
+      "signature": "d52a5385946565501cb7a7f52d07607f1fd7593860d74bb8b889c3525123e209",
+      "status": "failed",
+      "error": "gemini_http_503",
+      "updatedAt": "2026-12-17T12:10:21+09:00",
+      "analysisDate": "2026-12-17",
+      "totalChunks": 6,
+      "completedChunks": 0
     }
   },
   "cache": {},
   "ledger": {
     "2026-12": {
-      "reservedUSD": 0.329,
-      "calls": 6,
+      "reservedUSD": 0.3883,
+      "calls": 7,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -166,6 +177,10 @@
         "2026-12-16": {
           "reservedUSD": 0.111,
           "calls": 2
+        },
+        "2026-12-17": {
+          "reservedUSD": 0.0593,
+          "calls": 1
         }
       }
     }
@@ -212,12 +227,19 @@
       "status": "failed",
       "reservedUSD": 0.0555,
       "error": "gemini_transport_or_json_error"
+    },
+    {
+      "at": "2026-12-17T12:10:22+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0593,
+      "error": "gemini_http_503"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-16T19:09:54+09:00",
+  "lastAttemptAt": "2026-12-17T12:10:21+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -235,5 +257,5 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "baseline-bio-guidance"
+  "nextTaskId": "notice-general-447-3793acc6ecd2"
 }
