@@ -2,6 +2,7 @@ import {matchingKindRevisionRow, parseRevisionSnapshot, revisionKindPublishedAt,
 import {ckdTreasuryBody} from "./disclosure-changes";
 import {ckdTreasuryCorrectionDate,ckdTreasuryCorrectionVersions,ckdTreasuryInitialReceipt} from "./treasury-correction-receipts";
 import {bundledFormReview,formReviewAt} from "./form-revision-review";
+import type {Result} from "./CentralRagSearch";
 import {treasuryWorkflowSearchTargets, type TreasuryFormObservation, type TreasuryLawObservation, type TreasuryWorkflowObservation, type TreasuryWorkflowQuery,
   type TreasuryWorkflowSearchObservation, type TreasuryWorkflowSearchTarget} from "./treasury-review-workflow";
 
@@ -27,6 +28,7 @@ type FormPassage = {documentId:string;selected:boolean;article:string;page:numbe
   sha256:string;sectionDigest:string;pdf?:{boxes:unknown[]}};
 type FormResponse = {asOf:string;checkedThrough:string;state:string;refresh:string;editions:{id:string;effectiveOn:string}[];
   passages:FormPassage[]};
+type CentralAccess = {csrf: string; onAuthRequired: () => void};
 
 async function reviewApplicableLaw(asOf:string, endpoint:URL, signal:AbortSignal, request:typeof fetch):Promise<TreasuryLawObservation> {
   try {
@@ -171,10 +173,92 @@ async function reviewRevisionSnapshot(query: TreasuryWorkflowQuery, targets: Tre
   }
 }
 
+function centralLaw(result: Result | undefined, asOf: string): TreasuryLawObservation {
+  const signed = result?.rows.find(row => row.article === "176의2" && Number(row.location.paragraph) === 6 &&
+    !row.location.item && row.content_kind === "official_text");
+  const official = result?.official_rule;
+  const verified = official?.rows.find(row => row.excerpt.startsWith("⑥ 주권상장법인은 사업연도 개시일부터"));
+  const excerpt = signed?.body ?? verified?.excerpt;
+  const articleDigest = signed?.location.article_sha256 ?? official?.article_sha256;
+  const editionId = signed?.version_id ?? official?.version_id;
+  const effectiveOn = signed?.effective_on ?? official?.effective_on;
+  const url = signed?.source_url ?? verified?.url;
+  const sha256 = signed?.source_sha256 ?? official?.sha256;
+  const xpath = signed?.location.xpath ?? verified?.xpath;
+  const checkedThrough = signed ? result?.checked_on : asOf;
+  if (!excerpt?.startsWith("⑥ 주권상장법인은 사업연도 개시일부터") ||
+      !excerpt.includes("이사회의 승인을 받아야 한다") || !articleDigest || !/^cd-\d+$/u.test(editionId ?? "") ||
+      !editionId || !effectiveOn || !checkedThrough || checkedThrough < asOf ||
+      !url?.startsWith("https://www.law.go.kr/LSW/") || !sha256 || !xpath) return {state:"unverified"};
+  return {state:"matched",asOf,checkedThrough,editionId,effectiveOn,articleDigest,
+    source:{label:`${signed ? "중앙 RAG" : "공식 원문 추가 확인"} · 제176조의2 제6항`,url,excerpt,sha256,xpath}};
+}
+
+function centralForm(result: Result | undefined, asOf: string): TreasuryFormObservation {
+  const edition = formReviewAt(bundledFormReview,asOf).active;
+  const section = edition?.sections["3-4-2"];
+  if (!edition || !section) return {state:"unverified"};
+  const known = (page: number | undefined, url: string | undefined, hash: string | null | undefined, excerpt: string | undefined) =>
+    page && page >= section.page && page <= section.endPage && url === edition.files.text.url + "#page=" + page &&
+    hash === edition.files.text.sha256 && /교환청구되지않은.{0,200}별도의행/u.test(excerpt?.replace(/\s/gu,"") ?? "");
+  const signed = result?.rows.find(row => row.version_id === "fss-form:" + edition.id &&
+    known(row.location.page,row.source_url,row.source_sha256,row.body));
+  const official = result?.official_rule;
+  const verified = official?.effective_on === edition.effectiveOn ? official.rows
+    .find(row => known(row.page,row.url,official.sha256,row.excerpt)) : undefined;
+  const url = signed?.source_url ?? verified?.url;
+  if (!url) return {state:"unverified"};
+  return {state:"matched",asOf,effectiveOn:edition.effectiveOn,source:{
+    label:`${signed ? "중앙 RAG" : "공식 원문 추가 확인"} · 금감원 제3-4-2조 PDF ${signed?.location.page ?? verified?.page}쪽`,
+    url,sha256:edition.files.text.sha256,excerpt:signed?.body ?? verified?.excerpt}};
+}
+
+async function centralTreasuryEvidence(query: TreasuryWorkflowQuery, targets: TreasuryWorkflowSearchTarget[],
+  signal: AbortSignal, base: URL, request: typeof fetch, central: CentralAccess): Promise<TreasuryWorkflowObservation> {
+  const asOf = targets[0].asOf;
+  const batches = new Set<string>();
+  let batchChanged = false;
+  async function lookup(path: string, body: object): Promise<Result | undefined> {
+    try {
+      const response = await request(new URL(path,base),{method:"POST",headers:{"Content-Type":"application/json","X-KDP-CSRF":central.csrf},
+        signal,body:JSON.stringify({as_of:asOf,...body})});
+      if (response.status === 401 && !signal.aborted) central.onAuthRequired();
+      if (!response.ok) return;
+      const value = await response.json() as Result;
+      batchChanged ||= value.state === "batch_changed";
+      if (value.batch_id) batches.add(value.batch_id);
+      return value;
+    } catch (error) {
+      if (signal.aborted) throw error;
+    }
+  }
+  const law = lookup("api/rag/rule-review",{kind:"regulation",series:"capital-decree",article:"176의2",paragraph:"6"});
+  const form = lookup("api/rag/rule-review",{kind:"regulation",series:"fss-form",article:"3-4-2",review_focus:"treasury-unexchanged-row"});
+  const searchRows = targets.map(async target => {
+    const result = await lookup("api/rag/search",{kind:"filing",company:"ckd",receipt:target.receipt,period_end:"2026-06-30"});
+    if (!result || result.state === "outside_snapshot") return {receipt:target.receipt,state:"unavailable" as const,attempts:1,selected:0};
+    const selected = result.rows.filter(row => row.receipt === target.receipt && row.company_name === "종근당" &&
+      row.published_on <= target.asOf && row.source_sha256 === target.sha256 && row.document.authority === "DART");
+    const proofs = selected.flatMap(row => row.location.rows ?? []);
+    const required = target.initial ? initialRequired : correctedRequired;
+    const matched = [...required].every(([field,xpath]) => proofs.some(row => row.field === field && row.xpath === xpath &&
+      row.url?.startsWith("https://dart.fss.or.kr/report/viewer.do?rcpNo=" + target.receipt + "&")));
+    return {receipt:target.receipt,state:matched ? "matched" as const : "partial" as const,attempts:1,selected:selected.length};
+  });
+  const revision = targets.some(target => !target.initial)
+    ? reviewRevisionSnapshot(query,targets,new URL("data/disclosure-revisions.json",base),signal,request)
+    : Promise.resolve({revisions:[]});
+  const [searches,revisions,statute,formProof] = await Promise.all([Promise.all(searchRows),revision,law,form]);
+  if (batchChanged || batches.size > 1) return {...revisions,searches:targets.map(target => ({
+    receipt:target.receipt,state:"conflict",attempts:1,selected:0})),law:{state:"unverified"},form:{state:"unverified"}};
+  return {searches,...revisions,law:centralLaw(statute,asOf),form:centralForm(formProof,asOf)};
+}
+
 export async function collectTreasuryWorkflowEvidence(query: TreasuryWorkflowQuery, signal: AbortSignal,
-  base: URL, request: typeof fetch = fetch): Promise<TreasuryWorkflowObservation> {
+  base: URL, request: typeof fetch = fetch, central?: CentralAccess): Promise<TreasuryWorkflowObservation> {
   const targets = treasuryWorkflowSearchTargets(query);
   if (!targets.length) return {searches:[], revisions:[]};
+  if (central) return centralTreasuryEvidence(query,targets,signal,base,request,central);
   const law = reviewApplicableLaw(targets[0].asOf,new URL("api/statutory-rule-search",base),signal,request);
   const form = reviewApplicableForm(targets[0].asOf,new URL("api/form-rule-search",base),signal,request);
   const snapshot = targets.some(target => !target.initial)

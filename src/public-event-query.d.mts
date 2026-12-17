@@ -10,6 +10,7 @@ type Lookup = {topic:Topic; text:string; authority?:'DART' | 'KIND'; kindMinute?
   publicationDates:ReturnType<typeof import('./revision-query-base.mjs').revisionPublicationScope>};
 
 export const publicEventTopics: Record<Topic, {title:string; match:RegExp; context:RegExp; fields:string[]}>;
+export function eventPublicationDates(text:string, filingTitle:RegExp): Lookup['publicationDates'];
 export function publicEventKindReceipt(receipt:string): (typeof kindSources.filings)[number] | undefined;
 export function publicEventKindRow(filing:Filing,row:Filing['rows'][number]): ChatSource | undefined;
 export function requestedEventKindReceipt(filing:Filing,receipts:string[]): (typeof kindSources.filings)[number] | undefined;

@@ -32,13 +32,14 @@ def official_notice(row):
             "effectiveOn": date(*(int(item) for item in title.groups())).isoformat(), "url": row["url"]}
 
 
-def archived_notice(spec, cache: Path, refresh):
-    identifier = spec["notice"]
-    if not re.fullmatch(r"general-\d+",identifier):
+def form_notice_url(identifier):
+    if not re.fullmatch(r"general-[0-9]{1,8}", identifier):
         raise ValueError("form_archive_invalid_notice")
-    url = "https://dart.fss.or.kr/info/selectGuide.do?seqno="+identifier.removeprefix("general-")
-    filename = cache/f"{identifier}-notice.html"
-    raw = fetch(url,allowed={"dart.fss.or.kr"}) if refresh else filename.read_bytes()
+    return "https://dart.fss.or.kr/info/selectGuide.do?seqno=" + identifier.removeprefix("general-")
+
+
+def parse_archived_notice(identifier, raw):
+    url = form_notice_url(identifier)
     document = parse_html(raw)
     title = [node for node in document.xpath('//th[contains(@class,"bg_head")]') if NOTICE_TITLE.fullmatch(words(node))]
     posted = document.xpath('//th[normalize-space(.)="등록일"]/following-sibling::td[1]')
@@ -52,10 +53,19 @@ def archived_notice(spec, cache: Path, refresh):
             attachments.append({"url":"https://www.fss.or.kr/fss/cmmn/file/fileDown.do?"+params})
     if not attachments:
         raise ValueError("form_archive_attachments_missing")
-    if refresh:
-        filename.write_bytes(raw)
     return {"id":identifier,"title":words(title[0]),"date":words(posted[0]).replace(".","-"),
             "url":url,"attachments":attachments}
+
+
+def archived_notice(spec, cache: Path, refresh):
+    identifier = spec["notice"]
+    url = form_notice_url(identifier)
+    filename = cache / f"{identifier}-notice.html"
+    raw = fetch(url, allowed={"dart.fss.or.kr"}) if refresh else filename.read_bytes()
+    notice = parse_archived_notice(identifier, raw)
+    if refresh:
+        filename.write_bytes(raw)
+    return notice
 
 
 def file_proofs(spec, row, cache, refresh):

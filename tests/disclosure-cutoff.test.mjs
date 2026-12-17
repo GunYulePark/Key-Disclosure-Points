@@ -10,7 +10,7 @@ import {publicEventRowForReceipt} from "../src/public-event-query.mjs";
 
 const {outputFiles} = await build({
   stdin: {
-    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {ownershipReviewReport} from "../src/ownership-review-report"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {assetReviewHref, assetReviewLocation, ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {annualAuditCutoff, compareAnnualAmounts} from "../src/filing-financial-comparison"; export {default as KyongboAnnualAuditCase} from "../src/KyongboAnnualAuditCase"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json";',
+    contents: 'export * from "../src/disclosure-library"; export * from "../src/disclosure-decisions"; export {ownershipReviewReport} from "../src/ownership-review-report"; export {buildDividendVersionComparison} from "../src/dividend-version-comparison"; export {DividendVersionTable} from "../src/DividendVersionTable"; export {resolveCorrectionConflict} from "../src/correction-conflict"; export {compareRegisteredCorrectionBody} from "../src/correction-body-comparison"; export {assetReviewHref, assetReviewLocation, ckdAssetReview, ckdElectronicMeetingScenario} from "../src/ckd-asset-review"; export {krxThresholdScenario} from "../src/krx-market-threshold"; export {treasuryFilingAt} from "../src/treasury-filing-versions"; export {annualAuditCutoff, compareAnnualAmounts} from "../src/filing-financial-comparison"; export {default as KyongboAnnualAuditCase} from "../src/KyongboAnnualAuditCase"; export {default as attachmentRecords} from "../src/treasury-attachment-results.json"; export {centralFilingReviewPlan} from "../src/central-rag-route";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, write: false, platform: "node", format: "esm",
@@ -18,7 +18,7 @@ const {outputFiles} = await build({
 const {chatQuery, correctionReceiptEvidence, referenceCorrectionDecision, searchDisclosureLibrary, reviewDisclosureDecision,
   buildDividendVersionComparison, DividendVersionTable, resolveCorrectionConflict, compareRegisteredCorrectionBody,
   assetReviewHref, assetReviewLocation, ckdAssetReview, ckdElectronicMeetingScenario, krxThresholdScenario, treasuryFilingAt, annualAuditCutoff, compareAnnualAmounts,
-  KyongboAnnualAuditCase, attachmentRecords, ownershipReviewReport} = await import(
+  KyongboAnnualAuditCase, attachmentRecords, ownershipReviewReport, centralFilingReviewPlan} = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")
 );
 
@@ -26,6 +26,74 @@ const question = "종근당홀딩스 2026년 반기보고서의 자기주식보�
 const on = date => searchDisclosureLibrary("판단 기준일은 " + date + "입니다. " + question);
 const correctionReceipt = "20261012000414";
 const links = findings => findings.flatMap(item => item.links.map(link => link.url));
+
+test("central first answers use the question's public filing date and requested portal", () => {
+  const review = text => centralFilingReviewPlan(chatQuery(text, 'all'));
+  const agm = review('경보제약이 2024년 2월 26일 KIND에 낸 주주총회소집결의에서 주총 장소와 배당안 가결 여부를 알려줘.');
+  assert.equal(agm?.company, 'kb');
+  assert.equal(agm?.family, 'agm_convocation');
+  assert.equal(agm?.authority, 'KIND');
+  assert.equal(agm?.published_on, '2024-02-26');
+  assert.equal(agm?.receipt, undefined);
+  const dividend = review('2023년 2월 15일 DART에 공시한 경보제약 현금ㆍ현물 배당 결정의 배당기준일과 주당 배당금은?');
+  assert.equal(dividend?.published_on, '2023-02-15');
+  assert.equal(dividend?.family, 'cash_dividend');
+  assert.equal(dividend?.authority, 'DART');
+  const sameDay = review('2025년 1월 23일 기준, 경보제약이 그날 KIND에 공개한 매출액 또는 손익구조 변경 공시의 영업이익은?');
+  assert.equal(sameDay?.published_on, '2025-01-23');
+  assert.equal(sameDay?.as_of, '2025-01-23');
+  assert.equal(review('2024년 2월 26일 기준 경보제약 KIND 주주총회소집결의의 배당안은?'), undefined);
+  assert.equal(review('툴젠의 2024년 2월 26일 KIND 주주총회소집결의 장소는?'), undefined);
+});
+
+test('central periodic review preserves the report period separately from its publication', () => {
+  const review = text => centralFilingReviewPlan(chatQuery(text, 'all'));
+  const plan = review('2026년 3월 18일 KIND에 제출한 종근당의 2025년 사업보고서에서 연결 자산총계와 부채총계는?');
+  assert.equal(plan?.family, 'periodic_statement');
+  assert.equal(plan?.published_on, '2026-03-18');
+  assert.equal(plan?.period_end, '2025-12-31');
+  assert.equal(plan?.variant, 'annual');
+  const comparison = review('종근당 사업보고서 KIND 접수번호 20260318001977의 연결 자산총계가 2조원을 넘었나?');
+  assert.equal(comparison?.receipt, '20260318001977');
+  assert.equal(comparison?.period_end, '2025-12-31');
+  assert.equal(review('종근당 사업보고서 KIND 접수번호 20260318001977의 연결 자산총계와 2조원 이상이면 생기는 공시 의무는?'), undefined);
+});
+
+test('a named product and disclosure date scope an approval to the matching filing', () => {
+  const text = '2026년 1월 15일 기준 종근당 KIND의 테스트정 품목허가 공시의 신청일과 출시 계획은? 당일 공시를 기준으로 보여줘.';
+  const plan = centralFilingReviewPlan(chatQuery(text, 'all'));
+  assert.equal(plan?.family, 'marketing_approval');
+  assert.equal(plan?.product, '테스트정');
+  assert.equal(plan?.published_on, '2026-01-15');
+  assert.equal(plan?.authority, 'KIND');
+});
+
+test('public day stays attached to a title that follows a product or annual reporting period', () => {
+  const review = text => centralFilingReviewPlan(chatQuery(text, 'all'));
+  const approval = review('2025년 4월 9일 DART에 제출한 종근당 엠파맥스에스정 품목허가 정정본의 정정 사유는?');
+  assert.equal(approval?.published_on, '2025-04-09');
+  assert.equal(approval?.authority, 'DART');
+  assert.equal(approval?.edition, 'amended');
+  assert.equal(approval?.product, '엠파맥스에스정');
+  const earnings = review('2026년 2월 11일 KIND에 공개한 종근당홀딩스 자체 2025년 결산 손익구조 변경 공시의 연결 영업이익은?');
+  assert.equal(earnings?.published_on, '2026-02-11');
+  assert.equal(earnings?.period_end, '2025-12-31');
+  assert.equal(earnings?.variant, 'own');
+  const contract = review('2026년 4월 10일 DART에 낸 종근당홀딩스 자회사의 단일판매 공급계약 해지 공시의 해지금액은?');
+  assert.equal(contract?.published_on, '2026-04-10');
+  assert.equal(contract?.variant, 'subsidiary');
+});
+
+test('a timed subsidiary filing keeps the holding issuer and operating company distinct', () => {
+  const text = '2026년 2월 2일 오후 3시 6분 기준 종근당홀딩스가 종근당에 대해 KIND에 낸 2025년 결산 손익구조 변경 공시의 영업이익은?';
+  const plan = centralFilingReviewPlan(chatQuery(text, 'all'));
+  assert.equal(plan?.company, 'hold');
+  assert.equal(plan?.subject, 'ckd');
+  assert.equal(plan?.authority, 'KIND');
+  assert.equal(plan?.kind_clock, '15:06');
+  assert.equal(plan?.period_end, '2025-12-31');
+  assert.equal(plan?.published_on, undefined);
+});
 
 test("KIND earnings questions keep the source authority, units and preliminary status", () => {
   const question = "2025년 1월 23일 기준, 경보제약이 그날 KIND에 공개한 매출액 또는 손익구조 변경 공시의 당해와 직전 영업이익, 재무제표 종류와 표 단위를 각각 알려줘. 이 접수에서 외부감사 후 확정 수치까지 알 수 있나요?";

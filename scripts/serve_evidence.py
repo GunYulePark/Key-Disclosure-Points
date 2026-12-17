@@ -23,6 +23,9 @@ from chat_gemini import ChatGemini, SharedGemini, clean_key
 from chat_sources import find_chat_sources
 from evidence_cloud import ViewerSessions, catalog_for, check_saved_location, load_original
 from evidence_view import evidence_view
+from filing_review import review as review_central_filing
+from official_rule_review import review_rule
+from ownership_citations import ownership_citations
 
 
 def build_indexes(pack, workspace):
@@ -194,7 +197,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
             except (KeyError, TypeError, ValueError, SyncError, TimeoutError) as error:
                 self.intake_error(error)
 
-        def rag_post(self):
+        def rag_post(self, handler):
             user = sessions.get(self.session_id())
             if user is None:
                 self.json({'error': 'auth_required'}, 401, cookie=('', 0))
@@ -211,7 +214,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                 self.json({'error': 'invalid_rag_query'}, 400)
                 return
             try:
-                self.json(search_central_rag(user, task))
+                self.json(handler(user, task))
             except (ValueError, TypeError, KeyError, SyncError) as error:
                 code = str(error)
                 if code in ('http_401', 'http_403', 'approved_workspace_membership_required',
@@ -234,8 +237,10 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                 sessions.remove(self.session_id())
                 self.json(self.session_state(), cookie=('', 0))
                 return
-            if self.path == '/api/rag/search':
-                self.rag_post()
+            rag_routes = {'/api/rag/search': search_central_rag, '/api/rag/filing-review': review_central_filing,
+                          '/api/rag/rule-review': review_rule, '/api/rag/ownership-citations': ownership_citations}
+            if self.path in rag_routes:
+                self.rag_post(rag_routes[self.path])
                 return
             intake_routes = {'/api/intake/pdf': 'pdf', '/api/intake/text': 'text',
                              '/api/intake/link': 'link', '/api/intake/sites': 'site'}

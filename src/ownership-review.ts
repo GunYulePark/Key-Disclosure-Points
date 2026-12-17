@@ -35,14 +35,15 @@ const insideInformation = rule("자본시장법 제172조·제174조 · 금융�
 
 type EvidenceKey = keyof typeof evidence.rows;
 
-export function ownershipCentralOriginal(source: ChatSource) {
-  for (const key of ["priorSellerPlan", "priorSeller"] as const) {
-    const row = evidence.rows[key];
+const ownershipPrecedents = new Set<EvidenceKey>(['planExample', 'saleExample', 'acquisitionExample']);
+
+export function ownershipCitationId(source: ChatSource) {
+  for (const [field, row] of Object.entries(evidence.rows)) {
+    const key = field as EvidenceKey;
     const matches = (proof: ChatSource) => source.url === proof.url && source.xpath === proof.xpath && source.sha256 === proof.sha256;
-    for (const [authority, receipt, proof] of [["KIND", row.receipt, row.source], ["DART", row.dartReceipt, row.alternative]] as const) {
-      if (matches(proof)) return {authority,
-        url: `/api/rag/${authority.toLowerCase()}/filing:${receipt}:ownership:${key}?sha256=${proof.sha256}`};
-    }
+    const kind = ownershipPrecedents.has(key) ? 'precedent' : 'filing';
+    if (matches(row.source)) return `${kind}:${row.receipt}:ownership:${key}`;
+    if ('alternative' in row && matches(row.alternative)) return `${kind}:${row.dartReceipt}:ownership:${key}`;
   }
 }
 

@@ -17,13 +17,14 @@ import {isPublicEventAmendment} from "./public-event-query.mjs";
 import {treasuryProcedureQuestion} from "./treasury-procedure-query.mjs";
 import {ckdCpCheckedThrough} from "./ckd-cp-query.mjs";
 import {publicEventCheckedThrough} from "./public-event-review";
-import {ownershipCentralOriginal, ownershipReviewThrough, type OwnershipCaseReview} from "./ownership-review";
+import {ownershipCitationId, ownershipReviewThrough, type OwnershipCaseReview} from "./ownership-review";
+import {ruleCitationId, useOwnershipCitationReview, type OwnershipCitationResult} from "./ownership-citation-review";
 import OwnershipScenarioAnswer from "./OwnershipScenarioAnswer";
 import {ownershipReviewReport} from "./ownership-review-report";
 import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} from "./form-rule-query.mjs";
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
-import {centralAnnualPeriodPlan, centralFilingComparisonPlan, centralFilingPlan, centralRuleHref} from "./central-rag-route";
+import {centralAnnualPeriodPlan, centralFilingComparisonPlan, centralFilingPlan, centralFilingReviewPlan, centralRuleHref} from "./central-rag-route";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
   type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -41,9 +42,14 @@ const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_C
 const OwnershipPlanCheck = lazy(() => import("./OwnershipPlanCheck"));
 const CentralRuleAnswer = lazy(() => import("./CentralRuleAnswer"));
 const CentralFilingAnswer = lazy(() => import("./CentralFilingAnswer"));
+const CentralFilingReview = lazy(() => import("./CentralFilingReview"));
 const CentralFilingOriginal = lazy(() => import("./CentralRagSearch").then(module => ({default: module.FilingOriginal})));
 const CentralEditionComparison = lazy(() => import("./CentralFilingAnswer").then(module => ({default:module.CentralEditionComparison})));
 const CentralAnnualPeriodComparison = lazy(() => import("./CentralFilingAnswer").then(module => ({default:module.CentralAnnualPeriodComparison})));
+const centralReviewExamples = [
+  "경보제약이 2024년 2월 26일 KIND에 낸 주주총회소집결의에서 예정 일시, 장소, 현금배당안과 실제 배당 가결 여부를 알려줘.",
+  "2026년 3월 18일 DART에 제출한 종근당의 2025년 사업보고서에서 연결 자산총계와 부채총계는?",
+];
 const centralPreview = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_CENTRAL_PREVIEW__;
 
 const sourceLinks = {
@@ -296,9 +302,14 @@ function TreasuryVersionComparison({comparison, cutoff}: {comparison: TreasuryCo
   </section>;
 }
 
-function OwnershipCentralOriginals({sources, onAuthRequired}: {sources: ChatSource[]; onAuthRequired: () => void}) {
+function OwnershipCentralOriginals({sources, result, onAuthRequired}: {sources: ChatSource[];
+  result: OwnershipCitationResult; onAuthRequired: () => void}) {
   const [active, setActive] = useState<string>();
-  const originals = sources.flatMap(source => ownershipCentralOriginal(source) ?? []);
+  const originals = sources.flatMap(source => {
+    const id = ownershipCitationId(source);
+    const proof = id && result.filings[id];
+    return proof && proof.preview && proof.authority ? [{url: proof.preview, authority: proof.authority}] : [];
+  });
   if (!originals.length) return null;
   const selected = originals.find(original => original.url === active);
   return <>
@@ -312,7 +323,7 @@ function OwnershipCentralOriginals({sources, onAuthRequired}: {sources: ChatSour
   </>;
 }
 
-type OwnershipCentralContext = {asOf: string; onAuthRequired: () => void};
+type OwnershipCentralContext = {asOf: string; result: OwnershipCitationResult; onAuthRequired: () => void};
 function DecisionDetails({details, verifiedDartRows, inlineOriginals, directKindRows, ownershipCentral}: {
   details: ChatDetail[]; verifiedDartRows?: boolean; inlineOriginals?: boolean; directKindRows?: boolean;
   ownershipCentral?: OwnershipCentralContext;
@@ -340,18 +351,33 @@ function DecisionDetails({details, verifiedDartRows, inlineOriginals, directKind
         {ownershipCentral && sources.flatMap(proof => proof.centralArticles?.map(({series, article}) => {
           const [main, suffix] = article.split("의");
           const clause = `제${main}조${suffix ? "의" + suffix : ""}`;
+          const result = ownershipCentral.result;
+          const checked = result.batchChanged ? undefined : result.rules[ruleCitationId({series, article})];
+          if (checked?.url) return <SourceLink key={`${series}:${article}`} href={checked.url} excerpt={checked.excerpt}>
+            {`${checked.status === "central" ? "중앙 RAG" : "공식 원문"} ${clause}${checked.effectiveOn ? ` · 시행 ${checked.effectiveOn}` : ""}`}
+          </SourceLink>;
+          if (checked?.status === "unverified") return <span className="chat-note" key={`${series}:${article}`}>{clause} 원문 미확인</span>;
           return <a href={new URL(centralRuleHref({series, article, asOf: ownershipCentral.asOf})).hash}
             key={`${series}:${article}`} target="_blank" rel="noopener noreferrer"
             aria-label={`중앙 DB ${proof.label} ${clause}`}>중앙 규정 {clause} ↗</a>;
         }) ?? [])}
+        {ownershipCentral && !ownershipCentral.result.batchChanged && sources.flatMap(proof => {
+          const key = ownershipCitationId(proof);
+          const checked = key && ownershipCentral.result.filings[key];
+          if (!checked) return [];
+          return <span key={key} className="chat-note">{checked.status === "central" ? `${checked.authority} 중앙 원문 위치 일치` :
+            checked.status === "official" ? `${checked.authority} 공식 원문 재확인` : `${proof.label} · 이번 조회 원문 미확인`}</span>;
+        })}
       </div>}
-      {ownershipCentral && inlineOriginals && <OwnershipCentralOriginals sources={sources} onAuthRequired={ownershipCentral.onAuthRequired}/>}
+      {ownershipCentral && inlineOriginals && !ownershipCentral.result.batchChanged && <OwnershipCentralOriginals sources={sources}
+        result={ownershipCentral.result} onAuthRequired={ownershipCentral.onAuthRequired}/>}
     </div>;
   });
 }
 
-function OwnershipCaseAnswer({review, onAuthRequired}: {review: OwnershipCaseReview; onAuthRequired?: () => void}) {
-  const ownershipCentral = onAuthRequired ? {asOf: review.asOf, onAuthRequired} : undefined;
+function OwnershipCaseAnswer({review, csrf, onAuthRequired}: {review: OwnershipCaseReview; csrf?: string; onAuthRequired?: () => void}) {
+  const citations = useOwnershipCitationReview(review, csrf, onAuthRequired);
+  const ownershipCentral = onAuthRequired && citations ? {asOf: review.asOf, onAuthRequired, result: citations} : undefined;
   const [includeScenario, setIncludeScenario] = useState(false);
   function download() {
     const include = includeScenario && Boolean(review.scenario);
@@ -366,6 +392,8 @@ function OwnershipCaseAnswer({review, onAuthRequired}: {review: OwnershipCaseRev
   return <div className="ownership-case-answer">
     <DecisionDetails details={review.scope}/>
     <div className="ownership-case-missing"><DecisionDetails details={[review.missing]}/></div>
+    {citations?.pending && <p className="chat-note" role="status">중앙 색인에서 과거 공시와 적용 조문을 확인하고 있습니다.</p>}
+    {citations?.batchChanged && <p className="chat-note" role="status">조회 중 중앙 색인이 갱신됐습니다. 같은 질문으로 다시 검토해 주세요.</p>}
     <div className="ownership-review-download">
       <button type="button" className="secondary" onClick={download}>공시 검토표 내려받기</button>
       {review.scenario && <label><input type="checkbox" checked={includeScenario} onChange={event => setIncludeScenario(event.target.checked)}/>
@@ -383,7 +411,7 @@ function OwnershipCaseAnswer({review, onAuthRequired}: {review: OwnershipCaseRev
     <section aria-label="제출 문구 초안">
       <h3>제출 문구 초안</h3>
       <p>의무에 해당하는 서식에만 사용합니다. 거래를 가정한 작성 예시이며, 대괄호 안은 확인 후 채울 항목입니다.</p>
-      <DecisionDetails details={review.drafts} verifiedDartRows inlineOriginals/>
+      <DecisionDetails details={review.drafts} verifiedDartRows inlineOriginals ownershipCentral={ownershipCentral}/>
     </section>
   </div>;
 }
@@ -403,16 +431,20 @@ function TreasuryWorkflowTrace({steps}: {steps: TreasuryWorkflowStep[]}) {
   </details>;
 }
 
-function TreasuryWorkflowAnswer({question, query}: {question:string;query:TreasuryWorkflowQuery}) {
+function TreasuryWorkflowAnswer({question, query, central}: {question:string;query:TreasuryWorkflowQuery;central?:CentralChat}) {
   const targets = treasuryWorkflowSearchTargets(query);
   const [status,setStatus] = useState<"loading" | "ready" | "saved">(targets.length ? "loading" : "ready");
   const [observed,setObserved] = useState<TreasuryWorkflowObservation>();
+  const csrf = central?.csrf;
+  const onAuthRequired = central?.onAuthRequired;
+  const centralEnabled = Boolean(csrf && onAuthRequired);
   useEffect(() => {
     if (!treasuryWorkflowSearchTargets(query).length) return;
     const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal,AbortSignal.timeout(9000)]);
+    const signal = centralEnabled ? controller.signal : AbortSignal.any([controller.signal,AbortSignal.timeout(9000)]);
     import("./treasury-workflow-local").then(({collectTreasuryWorkflowEvidence}) =>
-      collectTreasuryWorkflowEvidence(query,signal,new URL("./",document.baseURI)))
+      collectTreasuryWorkflowEvidence(query,signal,new URL("./",document.baseURI),fetch,
+        csrf && onAuthRequired ? {csrf,onAuthRequired} : undefined))
       .then(result => {
         if (controller.signal.aborted) return;
         setObserved(result);
@@ -421,7 +453,7 @@ function TreasuryWorkflowAnswer({question, query}: {question:string;query:Treasu
         if (!controller.signal.aborted) setStatus("saved");
       });
     return () => controller.abort();
-  },[query]);
+  },[query,csrf,onAuthRequired,centralEnabled]);
   const workflow = useMemo(() => runTreasuryWorkflow(query,observed),[query,observed]);
   return <div className="chat-turn">
     <p className="chat-question" aria-label="입력한 질문">{question}</p>
@@ -429,7 +461,8 @@ function TreasuryWorkflowAnswer({question, query}: {question:string;query:Treasu
       <div className="chat-decision treasury-workflow-answer" data-level="review">
         <h2 id="chat-library-title">{workflow.title}</h2>
         {workflow.asOf && <p><strong>조회 기준일 {workflow.asOf}{workflow.minute && ` ${workflow.minute} (KIND, 한국시간)`}</strong></p>}
-        {status === "loading" ? <p role="status">당시 공개된 판본과 원문 행을 검색하고 있습니다.</p> : <>
+        {status === "loading" ? <p role="status">{central ? "중앙에서 판본과 근거를 찾고 빠진 서식 문구를 공식 원문에서 대조합니다." :
+          "당시 공개된 판본과 원문 행을 검색하고 있습니다."}</p> : <>
           {status === "saved" && <p role="status">로컬 검색 확인이 지연되어 검증해 둔 원문 행으로 답했습니다.</p>}
           {workflow.sections ? <>
             <DecisionDetails details={workflow.details.filter(detail => detail.label === "원문 확인 범위")}/>
@@ -591,7 +624,7 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
 }) {
   const {cutoff, resolution, knowledgeDate} = scope;
   const ownershipAsOf = knowledgeDate ?? ownershipReviewThrough;
-  if (scope.treasuryWorkflow) return <TreasuryWorkflowAnswer question={question} query={scope.treasuryWorkflow}/>;
+  if (scope.treasuryWorkflow) return <TreasuryWorkflowAnswer question={question} query={scope.treasuryWorkflow} central={central}/>;
   const decision = reviewDisclosureDecision(scope, sources);
   const revisionQuery = RevisionChatAnswer && !central && !scope.kindTreasury && !scope.ownershipTransfer ? collectedRevisionQuery(scope, decision) : undefined;
   if (RevisionChatAnswer && revisionQuery) {
@@ -668,7 +701,8 @@ function LibraryAnswer({question, sources, scope, central, status, gemini, gemin
         {limited && <p>관련 자료를 찾았습니다. 적용 여부를 판단하려면 해당 회사의 공시 원문과 사건일 기준을 확인해야 합니다.</p>}
         {decision?.editionComparison && <AssetEditions comparison={decision.editionComparison}/>}
         {decision?.governanceComparison && <GovernanceEditions details={decision.details} {...decision.governanceComparison}/>}
-        {decision?.ownershipCase && <OwnershipCaseAnswer key={question} review={decision.ownershipCase} onAuthRequired={central?.onAuthRequired}/>}
+        {decision?.ownershipCase && <OwnershipCaseAnswer key={question} review={decision.ownershipCase}
+          csrf={central?.csrf} onAuthRequired={central?.onAuthRequired}/>}
         {decision && !decision.ownershipCase && !decision.editionComparison && !decision.governanceComparison && !decision.receiptChoices && (scope.ownershipTransfer || !treasuryGroup && !scope.pairedKyongboEvent && !(scope.correctionConflictLookup && !scope.correctionHistoryLookup && selected.length)) &&
           <DecisionDetails details={decision.details}
             inlineOriginals={scope.ownershipTransfer}
@@ -766,9 +800,10 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const editionScope = explicitCentralFiling || annualChanges ? centralScope : undefined;
   const comparisonPlan = editionScope && centralFilingComparisonPlan(editionScope);
   const annualPlan = editionScope && centralAnnualPeriodPlan(editionScope);
+  const filingReviewPlan = centralScope && !comparisonPlan && !annualPlan && centralFilingReviewPlan(centralScope);
   const unresolvedCentralFiling = Boolean(central && explicitCentralFiling && scope?.receipts.length &&
     !receiptPlan && !comparisonPlan && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow);
-  const scopedPublicOnly = hasDedicatedReview || Boolean(receiptPlan || comparisonPlan || annualPlan) || unresolvedCentralFiling;
+  const scopedPublicOnly = hasDedicatedReview || Boolean(filingReviewPlan || receiptPlan || comparisonPlan || annualPlan) || unresolvedCentralFiling;
   const useMilestone = parsed.supported && scope && !scopedPublicOnly &&
     (scope.cutoff.state === "none" || scope.cutoff.state === "dated") && !scope.companies.some(id => id !== "ckd");
   const csrf = central?.csrf;
@@ -864,11 +899,13 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       <textarea id="disclosure-question" rows={2} maxLength={450} value={question} onChange={event=>setQuestion(event.target.value)} placeholder={questions[0]} required/>
       <div className="chat-actions">
         <details className="chat-examples"><summary>예시 질문</summary>
-          <div>{questions.map(item => <button type="button" className="secondary" key={item} onClick={() => setQuestion(item)}>{item}</button>)}</div>
+          <div>{(central ? [...centralReviewExamples, ...questions] : questions).map(item =>
+            <button type="button" className="secondary" key={item} onClick={() => setQuestion(item)}>{item}</button>)}</div>
         </details>
         <button className="primary" type="submit" disabled={!question.trim()}><Send size={15}/>검토하기</button>
       </div>
-      <p className="chat-note">{central ? "사이트의 공개 자료와 이 계정에서 읽을 수 있는 중앙 DB 자료를 확인합니다." : "공시 검토실에 등록된 공개 자료를 확인합니다."}</p>
+      <p className="chat-note">{central ? "중앙 DB에서 근거를 찾고, 추가 확인이 필요한 공시와 조문은 지원되는 공식 원문에서 대조합니다." :
+        "공시 검토실에 등록된 공개 자료를 확인합니다."}</p>
     </form>
     {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{central && useCentralRule
       ? <Suspense fallback={<p role="status">중앙 규정 근거를 여는 중입니다.</p>}>
@@ -879,6 +916,9 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       : central && annualPlan
       ? <Suspense fallback={<p role="status">결산기의 최초본과 정정본을 찾고 있습니다.</p>}>
         <CentralAnnualPeriodComparison plan={annualPlan} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
+      : central && filingReviewPlan && !treasuryAttachmentScope
+      ? <Suspense fallback={<p role="status">공시 항목별 근거를 여는 중입니다.</p>}>
+        <CentralFilingReview plan={filingReviewPlan} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
       : central && filingPlan
       ? <Suspense fallback={<p role="status">지정 접수의 중앙 근거를 여는 중입니다.</p>}>
         <CentralFilingAnswer plan={filingPlan} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>

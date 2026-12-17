@@ -341,9 +341,9 @@ export const convocationVoteRequested = text => /가결|실제.{0,12}(?:승인|�
 export const asksForConvocationFiling = text => publicEventTopics.agm_convocation.match.test(text) &&
   !/전자\s*투표|전자\s*위임장|소집\s*공고.{0,10}(?:비교|대조)/u.test(text);
 
-const filingAfterDate = /^\s*(?:자|에|[,，])?\s*(?:(?:(?:종근당홀딩스|종근당|경보제약)(?:이|가|의|은|는)?|(?:kind|dart|한국거래소|거래소)(?:에서|에|의)?)\s*){0,2}(?:(?:낸|제출한|공시한|공개한)\s*)?(?:(?:\[정정\]|최초|정정|정기)\s*)*/iu;
+const filingAfterDate = /^\s*(?:자|에|[,，])?\s*(?:(?:(?:종근당홀딩스|종근당|경보제약)(?:이|가|의|은|는)?|(?:kind|dart|한국거래소|거래소)(?:에서|에|의)?)\s*){0,2}(?:(?:낸|제출한|공시한|공개한)\s*(?:(?:종근당홀딩스|종근당|경보제약)(?:의)?\s*)?)?(?:(?:\[정정\]|최초|정정|정기)\s*)*/iu;
 
-function eventPublicationDates(text, filingTitle) {
+export function eventPublicationDates(text, filingTitle) {
   const dates = revisionPublicationScope(text);
   if (dates === null) return null;
   const dated = [...text.matchAll(dateToken)].filter(match => {

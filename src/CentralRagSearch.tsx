@@ -22,7 +22,7 @@ type RowLink = {label?: string; field?: string; xpath?: string; url?: string; ex
 type ClinicalRegistry = {url: string; xpath: string; sha256: string; approved_on: string; observed_on: string;
   product: string; sponsor: string; entry: string};
 type Location = {page?: number; format?: string; xpath?: string; period_end?: string; published_at?: string; statement_period?: string;
-  source_checked_on?: string;
+  source_checked_on?: string; article_sha256?: string;
   clinical_registry?: ClinicalRegistry; clinical_wording_conflict?: boolean;
   unit?: string; table_headers?: string[][]; coordinates?: {pageCount: number; width: number; height: number; boxes: number[][]};
   rows?: RowLink[]; section_url?: string; section?: string; role?: string; field?: string; precision?: string; book?: string; anchor?: string | number;
@@ -34,11 +34,18 @@ export type Passage = {rank: number; passage_id: string; version_id: string; tit
   document: {title: string; number?: string | number; notice_url?: string; original_url?: string;
     authority?: string; stock_code?: string; period_end?: string; published_at?: string; edition?: 'original' | 'amended';
     corrects_receipt?: string}};
+type PdfCell = {text: string; rows: number; cols: number};
 export type Result = {state: 'matched' | 'no_evidence' | 'outside_snapshot' | 'batch_changed' | 'no_batch' |
     'planned_before_snapshot' | 'no_scheduled_version';
   rows: Passage[]; batch_id?: string; checked_on?: string; observed_at?: string | null;
   focus?: {label: string; passage_id: string | null}[];
-  mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean};
+  mode?: 'hybrid' | 'keyword' | 'filter'; elapsed_ms?: number; planned?: boolean;
+  official_state?: 'busy' | 'verified' | 'no_verified_row' | 'edition_unverified' | 'unavailable';
+  official_rule?: {authority: string; title: string; number: string; published_on: string; effective_on: string;
+    url: string; sha256: string; passage_id?: string; notice_url?: string; article_sha256?: string; version_id?: string | null;
+    rows: {url: string; xpath?: string; excerpt: string; page?: number; coordinates?: Location['coordinates'];
+      tables?: PdfCell[][][]}[]; unverified_rows: number};
+};
 const inventoryLabels = {regulation:'공시 규정·가이드', ...companies, precedent:'선별 타사 사례'};
 type Coverage = {scope: keyof typeof inventoryLabels; version_count: number; passage_count: number;
   dart_count: number; kind_count: number; first_published: string; last_published: string};
@@ -88,8 +95,8 @@ function FilingAuditSummary({audits}: {audits: FilingAudit[]}) {
 }
 
 export async function requestCentralRag(csrf: string, body: Record<string, string | boolean>, signal: AbortSignal,
-  onAuthRequired: () => void): Promise<Result | undefined> {
-  const response = await fetch('/api/rag/search', {method: 'POST', signal, body: JSON.stringify(body),
+  onAuthRequired: () => void, route: '/api/rag/search' | '/api/rag/rule-review' = '/api/rag/search'): Promise<Result | undefined> {
+  const response = await fetch(route, {method: 'POST', signal, body: JSON.stringify(body),
     headers: {'Content-Type': 'application/json', 'X-KDP-CSRF': csrf}});
   if (response.status === 401) {onAuthRequired(); return;}
   if (response.status === 400) throw new Error('조회일과 검색 조건의 형식을 확인해 주세요.');
@@ -117,6 +124,23 @@ function citationFor({page, coordinates}: Location) {
         box[2] > box[0] && box[3] > box[1] && box[2] <= coordinates.width + 1 && box[3] <= coordinates.height + 1)) return undefined;
   return {page_index: page - 1, page_count: coordinates.pageCount, width: coordinates.width,
     height: coordinates.height, boxes: coordinates.boxes};
+}
+
+export function OfficialPdfExcerpt({row, passageId, sha256, onAuthRequired}: {
+  row: NonNullable<Result['official_rule']>['rows'][number]; passageId: string; sha256: string; onAuthRequired: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const citation = citationFor(row);
+  if (!citation || !/^[a-zA-Z0-9:_-]+$/u.test(passageId) || !/^[a-f0-9]{64}$/u.test(sha256)) return null;
+  const endpoint = '/api/rag/pdf/' + encodeURIComponent(passageId) + '?sha256=' + sha256;
+  return <>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(active => !active)}>
+      {open ? '원문 강조 닫기' : '원문 강조 보기'}
+    </button>
+    {open && <Suspense fallback={<p role="status">공식 PDF를 확인하는 중입니다.</p>}>
+      <PdfDocument rawUrl={endpoint} citation={citation} fitWidth onAuthRequired={onAuthRequired}/>
+    </Suspense>}
+  </>;
 }
 
 export function FilingOriginal({url, authority, onAuthRequired}: {url: string; authority: 'DART' | 'KIND'; onAuthRequired: () => void}) {

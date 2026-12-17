@@ -125,7 +125,8 @@ for (const group of groups) {
         lines:c.locations,table_headers:c.tableHeaders,unit:c.tableUnit,preview_sha256:c.previewSha256} :
         {article:c.article,paragraph:c.paragraph,item:c.item,subitem:c.subitem,line:c.line,xpath:c.xpath,
           book:e.book,anchor:e.articles?.[c.article]?.anchor};
-      const textLimit = table ? 420 : group.series === 'fss-form' && c.article === '8-1-5' ? 820 : 190;
+      const completeFormEvidence = group.series === 'fss-form' && ['3-4-2','8-1-5'].includes(c.article);
+      const textLimit = table ? 420 : completeFormEvidence ? 820 : 190;
       savePassage(version,c.id,{title:c.title,body:short(c.text,textLimit),
         kind:table ? 'table_fields' : group.series === 'krx-bio' ? 'summary' : 'excerpt',
         article:c.article ?? c.topic,url,sha:c.sha256 ?? e.sha256,location,context:short(c.retrievalContext,160)});

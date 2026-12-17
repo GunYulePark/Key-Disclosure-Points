@@ -62,3 +62,15 @@
   .rag-inventory span { display: block; margin-inline-start: 0; }
   .rag-result { padding: 13px 11px; }
 }
+.filing-review { margin-top: 1rem; min-width: 0; }
+.filing-review h3 { margin: 0 0 .5rem; }
+.filing-review-items, .filing-review-choices { padding: 0; list-style: none; }
+.filing-review-items > li { padding: .85rem 0; border-top: 1px solid var(--line, #dce3ed); }
+.filing-review-items h4, .filing-review-proof > p { margin: 0 0 .45rem; overflow-wrap: anywhere; }
+.filing-review-proof + .filing-review-proof { margin-top: .7rem; }
+.official-rule-excerpt { white-space: pre-line; }
+.official-rule-table { overflow-x: auto; margin-bottom: .5rem; }
+.official-rule-table td { border: 1px solid var(--line, #dce3ed); padding: .35rem .55rem; white-space: pre-line; }
+.filing-review-items h4 .rag-meta { font-weight: 500; }
+.filing-review-choices li { margin-bottom: .5rem; }
+.filing-review-choices button { white-space: normal; text-align: left; }
