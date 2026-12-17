@@ -82,6 +82,9 @@ test('public day stays attached to a title that follows a product or annual repo
   const contract = review('2026년 4월 10일 DART에 낸 종근당홀딩스 자회사의 단일판매 공급계약 해지 공시의 해지금액은?');
   assert.equal(contract?.published_on, '2026-04-10');
   assert.equal(contract?.variant, 'subsidiary');
+  const dividend = review('2023년 2월 16일 KIND에 낸 종근당홀딩스 자회사의 현금배당 결정에서 자회사명과 주당 배당금은?');
+  assert.equal(dividend?.published_on, '2023-02-16');
+  assert.equal(dividend?.variant, 'subsidiary');
 });
 
 test('a timed subsidiary filing keeps the holding issuer and operating company distinct', () => {

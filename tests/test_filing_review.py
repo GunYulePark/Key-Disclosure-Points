@@ -255,6 +255,21 @@ class OfficialOriginalTests(unittest.TestCase):
         source = own.replace(row.encode(), (subsidiary + row).encode())
         parsed = parse_evidence(source, url, record, 'contract_termination', {'amount','reporter'})
         self.assertEqual(set(parsed), {'amount', 'reporter'})
+        outside = source.decode().replace('(주)경보제약', '(주)종근당바이오').encode()
+        self.assertEqual(parse_evidence(outside, url, record, 'contract_termination', {'reporter','amount'}), {})
+
+    def test_subsidiary_dividend_cites_the_company_heading(self):
+        record = public_record('KIND', 'hold', '20230216000677', '현금ㆍ현물 배당 결정(자회사의 주요경영사항)', '2023-02-16')
+        source = 'https://kind.krx.co.kr/external/2023/02/16/000677/20230216001754/61500.htm'
+        raw = '''<html><body><table><tbody>
+        <tr><td>자회사인</td><td>(주)종근당</td><td>의 주요경영사항신고</td></tr>
+        <tr><td>3. 1주당 배당금(원)</td><td>보통주식</td><td>1,000</td></tr>
+        </tbody></table></body></html>'''.encode()
+        fields = {'reporter','dividendPerShare','actualPayment'}
+        parsed = parse_evidence(raw, source, record, 'cash_dividend', fields)
+        self.assertEqual(set(parsed), {'reporter', 'dividendPerShare'})
+        self.assertIn('(주)종근당', parsed['reporter'][0]['excerpt'])
+        self.assertTrue(parsed['reporter'][0]['url'].startswith(source + '#:~:text='))
 
     def test_ambiguous_text_fragment_never_binds_wrong_location(self):
         record = public_record('KIND', 'kb', RECEIPT, TITLE, DAY, '16:09')

@@ -22,9 +22,9 @@ const reviewTitles = {
 };
 type ReviewFamily = keyof typeof reviewTitles;
 const productApprovalName = /([가-힣A-Za-z0-9-]{2,25}(?:캡슐|시럽|크림|정|주|액|펜)|ckd-?\d{2,6})(?:\([^)]{1,28}\))?\s*(?:의\s*)?(?=품목\s*허가)/iu;
+const issuerQualifier = /(?:(?:자체|자회사의|종속회사의)\s*)?/u;
 const publicationModifiers: Partial<Record<ReviewFamily, RegExp>> = {
   annual_result_change: /(?:(?:자체|자회사의|종속회사의)\s*)?(?:(?:20\d{2})\s*년(?:도)?\s*(?:결산|연간)\s*)?/u,
-  contract_termination: /(?:(?:자회사의|종속회사의)\s*)?/u,
   marketing_approval: new RegExp(`(?:${productApprovalName.source})?`, 'iu'),
 };
 export type CentralFilingReviewPlan = {
@@ -107,9 +107,9 @@ export function centralFilingReviewPlan(scope: ReturnType<typeof chatQuery>): Ce
 
   const contextual = family === 'periodic_statement' ? asset?.publicationDates?.filter((value): value is string => Boolean(value)) ?? [] :
     publicEvent?.topic === family ? publicEvent.publicationDates : [];
-  const modifier = publicationModifiers[family];
+  const modifier = publicationModifiers[family] ?? issuerQualifier;
   const title = reviewTitles[family];
-  const publicationTitle = modifier ? new RegExp(`${modifier.source}(?:${title.source})`, modifier.flags) : title;
+  const publicationTitle = new RegExp(`${modifier.source}(?:${title.source})`, modifier.flags);
   const anchored = eventPublicationDates(text, publicationTitle);
   if (!contextual || !anchored) return;
   const dateReference = timed?.cutoff.date ?? (cutoff.state === 'dated' ? cutoff.date : undefined);

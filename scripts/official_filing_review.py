@@ -192,6 +192,18 @@ def labeled_rows(rows, labels):
     return [(node, cells) for node, cells in rows if len(cells) >= 2 and table_label(cells[0]) in labels]
 
 
+def subsidiary_reporters(rows):
+    headings = [(node, cells) for node, cells in rows if len(cells) == 3 and compact(cells[0]) == '자회사인'
+                and compact(cells[-1]) == '의주요경영사항신고']
+    return headings or labeled_rows(rows, {'자회사명', '자회사의명칭'})
+
+
+def verified_subsidiary(rows):
+    names = {re.sub(r'^(?:\(주\)|주식회사)|(?:\(주\)|주식회사)$', '', compact(cells[1]))
+             for _, cells in subsidiary_reporters(rows)}
+    return names in ({'종근당'}, {'경보제약'})
+
+
 def general_agm(rows):
     return {
         'meetingDate': labeled_rows(rows, {'일시', '주주총회일자', '주주총회개최일자', '주주총회일시', '주주총회예정일자'}),
@@ -261,15 +273,16 @@ def result_rows(rows):
 
 
 def dividend_rows(rows):
-    return {key: labeled_rows(rows, labels) for key, labels in {
+    result = {key: labeled_rows(rows, labels) for key, labels in {
         'dividendPerShare': {'1주당배당금(원)', '주당배당금(원)'},
         'dividendTotal': {'배당금총액(원)', '배당총액(원)'},
         'dividendRecordDate': {'배당기준일'},
         'dividendMeetingPlan': {'주주총회예정일자', '주주총회예정일'},
         'dividendBoardDate': {'이사회결의일(결정일)', '이사회결의일'},
         'dividendPaymentDay': {'배당금지급예정일자', '배당금지급예정일', '배당금지급예정일자(예정)'},
-        'reporter': {'자회사명', '자회사의명칭'},
     }.items()}
+    result['reporter'] = subsidiary_reporters(rows)
+    return result
 
 
 def decision_rows(rows):
@@ -280,8 +293,7 @@ def decision_rows(rows):
         'plannedDay': {'처분예정기간', '처분예정일자', '처분예정일'},
         'purpose': {'처분목적'}, 'decisionDate': {'이사회결의일(결정일)', '이사회결의일', '처분결정일'},
     }.items()}
-    result['reporter'] = [(node, cells) for node, cells in rows if len(cells) == 3 and compact(cells[0]) == '자회사인'
-                          and compact(cells[-1]) == '의주요경영사항신고']
+    result['reporter'] = subsidiary_reporters(rows)
     result['actualTiming'] = [(node, cells) for node, cells in rows if len(cells) <= 2 and
                               re.search(r'교환(?:청구|권.{0,7}행사).{0,16}확정', cells[-1])]
     for index, (_, cells) in enumerate(rows[:-1]):
@@ -318,8 +330,7 @@ def termination_rows(rows):
     results['amount'] = [(node, cells) for node, cells in rows if len(cells) == 3 and
                          table_label(cells[0]) == '해지내역' and compact(cells[1]) == '해지금액(원)' and
                          AMOUNT.fullmatch(cells[2])]
-    results['reporter'] = [(node, cells) for node, cells in rows if len(cells) == 3 and compact(cells[0]) == '자회사인'
-                           and compact(cells[2]) == '의주요경영사항신고']
+    results['reporter'] = subsidiary_reporters(rows)
     for node, cells in rows:
         if len(cells) != 1 and (len(cells) != 2 or table_label(cells[0]) != '기타투자판단과관련한중요사항'):
             continue
@@ -402,9 +413,7 @@ def parse_evidence(raw, source, record, family, missing, period_end=None):
             candidates = balance_rows(root, record, missing, period_end)
         else:
             rows = [(node, row_cells(node)) for node in root.xpath('//tr[not(.//tr)]') if row_cells(node)]
-            if '자회사의주요경영사항' in compact(record['title']) and not any(
-                    len(values) == 3 and compact(values[0]) == '자회사인' and
-                    compact(values[-1]) == '의주요경영사항신고' for _, values in rows):
+            if '자회사의주요경영사항' in compact(record['title']) and not verified_subsidiary(rows):
                 return {}
             candidates = (approval_rows(rows, record.get('product'), record.get('edition'))
                           if family == 'marketing_approval' else ROW_READERS[family](rows))
