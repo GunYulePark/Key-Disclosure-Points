@@ -150,12 +150,23 @@
       "analysisDate": "2026-12-17",
       "totalChunks": 6,
       "completedChunks": 0
+    },
+    "notice-general-447-3793acc6ecd2": {
+      "id": "notice-general-447-3793acc6ecd2",
+      "title": "기업공시서식 작성기준(2026.7.28. 시행)",
+      "signature": "b6575009453faea6898cc0cbd1ff55eda8a0fb384a22b87353f0fbed52778e4f",
+      "status": "failed",
+      "error": "quote_not_in_source",
+      "updatedAt": "2026-12-18T11:02:35+09:00",
+      "analysisDate": "2026-12-18",
+      "totalChunks": 323,
+      "completedChunks": 0
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-17T12:10:21+09:00",
+  "lastAttemptAt": "2026-12-18T11:02:35+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -173,11 +184,11 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "notice-general-447-3793acc6ecd2",
+  "nextTaskId": "notice-general-446-14898d62db22",
   "usage": {
     "month": "2026-12",
-    "reservedUSD": 0.3883,
-    "calls": 7,
+    "reservedUSD": 0.4407,
+    "calls": 8,
     "days": {
       "2026-12-04": {
         "reservedUSD": 0.0548,
@@ -201,6 +212,10 @@
       },
       "2026-12-17": {
         "reservedUSD": 0.0593,
+        "calls": 1
+      },
+      "2026-12-18": {
+        "reservedUSD": 0.0524,
         "calls": 1
       }
     }
