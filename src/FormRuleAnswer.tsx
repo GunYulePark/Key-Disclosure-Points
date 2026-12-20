@@ -45,8 +45,8 @@ const fssHwpPreview = /^api\/fss-bio-proof\/[a-f0-9]{24}$/u;
 const lawSource = /^https:\/\/www\.law\.go\.kr\/LSW\/(?:admRulLsInfoR|lsInfoR|lsRvsDocInfoR)\.do\?/u;
 const fscNotice = /^https:\/\/www\.fsc\.go\.kr\/po040200\/\d+$/u;
 const krxPortal = "https://rule.krx.co.kr/out/index.do";
-const krxArticle = /^api\/krx-rule-text\/(?:rule|bylaw)\/\d+(?:%EC%9D%98\d+)?(?:#line-\d+)?$/u;
-const krxOriginal = /^api\/krx-rule-original\/(?:rule|bylaw)$/u;
+const krxArticle = /^api\/krx-rule-text\/(?:rule|bylaw|listing(?:-2523)?)\/\d+(?:%EC%9D%98\d+)?(?:#line-\d+)?$/u;
+const krxOriginal = /^api\/krx-rule-original\/(?:rule|bylaw|listing(?:-2523)?)$/u;
 type RuleKind = "form-rule" | "bio-rule" | "fss-bio-rule" | "governance-rule" | "statutory-rule" | "krx-rule";
 
 function RuleExcerpt({passage,kind,open,onToggle}: {passage:RulePassage;kind:RuleKind;open:boolean;onToggle:()=>void}) {

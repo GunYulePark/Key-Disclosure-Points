@@ -19,6 +19,7 @@ import {readPreparedBatch, shaPattern} from './central-rag-batch.mjs';
 import fssBio from '../../research/fss-bio-hwp-search-sources.json' with {type:'json'};
 import kindMirrors from '../../research/group-asset-kind-sources.json' with {type:'json'};
 import statuteSpec from '../../research/statutory-search-sources.json' with {type:'json'};
+import krxSpec from '../../research/krx-disclosure-rule-sources.json' with {type:'json'};
 import moj from '../../src/electronic-agm-guide.json' with {type:'json'};
 import mergerCases from '../../src/merger-filing-cases.json' with {type:'json'};
 import ownershipSources from '../../src/ownership-review-sources.json' with {type:'json'};
@@ -88,11 +89,13 @@ function savePassage(version, key, {title, body, kind, article, url, sha, locati
 }
 
 const specs = new Map(statuteSpec.families.map(spec => [spec.id,spec]));
+const krxFamilies = new Map(krxSpec.editions.map(edition=>[edition.id,edition.familyId ?? edition.id]));
 const statute = await inspectStatutoryRuleIndex(undefined,{includeVectors:true});
 const checked = statute.corpus.checkedThrough;
 if (checked !== dayInKorea() || statute.corpus.pending.length) throw new Error('Run RefreshRuleSearch and review pending editions');
 for (const e of statute.corpus.editions) {
-  saveVersion({id:e.id,series:e.familyId,kind:'regulation',title:specs.get(e.familyId).title,publishedOn:e.publishedOn,
+  const spec = specs.get(e.familyId);
+  saveVersion({id:e.id,series:e.familyId,kind:'regulation',title:spec.editions.find(edition=>edition.id===e.id)?.title ?? spec.title,publishedOn:e.publishedOn,
     availableOn:e.availableOn,effectiveOn:e.effectiveOn,checkedThrough:checked,url:e.bodyUrl,sha:e.sha256,
     details:{number:e.number,notice_url:official(e.noticeUrl),text_scope:'verified_articles'}});
 }
@@ -112,7 +115,7 @@ for (const group of groups) {
   if (corpus.checkedThrough !== checked || corpus.pending?.length) throw new Error(`Rules need review: ${group.series}`);
   const editions = corpus.editions ?? [corpus.edition ?? group.edition];
   for (const e of editions) {
-    const series = group.series === 'krx-legal' ? `krx-${e.id}` : group.series;
+    const series = group.series === 'krx-legal' ? `krx-${krxFamilies.get(e.id)}` : group.series;
     const version = `${group.series}:${e.id}`;
     const baseURL = e.pdfUrl ?? e.originalUrl ?? 'https://rule.krx.co.kr/out/index.do';
     saveVersion({id:version,series,kind:'regulation',title:group.title ?? e.title,publishedOn:e.publishedOn,

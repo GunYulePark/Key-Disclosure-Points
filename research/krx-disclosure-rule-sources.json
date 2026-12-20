@@ -112,6 +112,25 @@
           "digest": "d348003bc0cb4cd6deae27f2cbba45b1203ab880e913def5bed333c47a1131d5"
         }
       }
+    },
+    {
+      "id": "listing-2523",
+      "familyId": "listing",
+      "book": "330030653",
+      "catalog": "15",
+      "number": "2523",
+      "title": "유가증권시장 상장규정",
+      "searchTitle": "유가증권시장 상장규정",
+      "publishedOn": "2026-12-16",
+      "effectiveOn": "2027-01-01",
+      "sha256": "cb33a0ddb16d49029acf3839b21332c3f6dd01bfd61e05c90a082914ea7b012e",
+      "articles": {
+        "83": {
+          "node": "206001097",
+          "anchor": "bon83",
+          "digest": "d348003bc0cb4cd6deae27f2cbba45b1203ab880e913def5bed333c47a1131d5"
+        }
+      }
     }
   ]
 }

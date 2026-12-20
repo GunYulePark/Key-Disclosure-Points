@@ -12,6 +12,7 @@ const invalid = "invalid_krx_disclosure_corpus";
 const official = "https://rule.krx.co.kr/out/index.do";
 const base = new URL("../../.local/krx-rule-search/",import.meta.url);
 const expected = new Map(spec.editions.map(edition=>[edition.id,edition]));
+const familyOf = edition => expected.get(edition.id)?.familyId ?? edition.id;
 const iso = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 const sha256 = value => createHash("sha256").update(value).digest("hex");
@@ -100,15 +101,16 @@ export async function loadKrxRuleSearch(filename=krxRuleIndexFile) {
       return {...summary,state:"pending_new_edition"};
     if (asOf>corpus.checkedThrough) return {...summary,state:"outside_snapshot"};
     if (!query.requested.length || query.requested.length>5) return {...summary,state:"article_unverified"};
-    const editions = corpus.editions.filter(row=>requested.has(row.id) && row.effectiveOn<=asOf);
-    if (editions.length!==requested.size || query.compare) return {...summary,state:"edition_unverified"};
+    const editions = Map.groupBy(corpus.editions.filter(row=>requested.has(familyOf(row)) && row.effectiveOn<=asOf),familyOf);
+    if (editions.size!==requested.size || query.compare) return {...summary,state:"edition_unverified"};
     const rank = await forQuery(query.cutoff.text,asOf);
     const missing = [];
     const first = [];
     const results = [];
     const entries = [];
-    for (const [id,targets] of requested) {
-      const edition = editions.find(row=>row.id===id);
+    for (const [family,targets] of requested) {
+      const edition = editions.get(family).sort((a,b)=>a.effectiveOn.localeCompare(b.effectiveOn)).at(-1);
+      const {id} = edition;
       const articles = new Map();
       for (const target of targets) {
         const matches = corpus.chunks.filter(row=>row.documentId===id && scopeMatch(row,target));

@@ -10,6 +10,8 @@ import krx from "../../research/krx-disclosure-rule-sources.json" with {type:"js
 import electronic from "../../src/electronic-agm-guide.json" with {type:"json"};
 import fssBio from "../../research/fss-bio-hwp-search-sources.json" with {type:"json"};
 
+const krxFamilies = new Map(krx.editions.map(edition=>[edition.id,edition.familyId ?? edition.id]));
+
 const day = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : null;
 const checkedTime = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/u.test(value) &&
   Number.isFinite(Date.parse(value)) ? value : null;
@@ -47,9 +49,9 @@ const ruleIndexes = [
       row.article === {"ftc-cp":"17","fsc-insider":"9의5","capital-act":"173의3","fsc-notice":"5-13의3","commercial-decree":"33","commercial-act":"341의4",
         "commercial-addendum":"2"}[family.id],
   }))},
-  {inspect:inspectKrxRuleIndex,source:readKrxRuleSourceStatus,families:krx.editions.map(edition=>({
+  {inspect:inspectKrxRuleIndex,source:readKrxRuleSourceStatus,families:krx.editions.filter(edition=>!edition.familyId).map(edition=>({
     id:"krx-"+edition.id,title:edition.title,unit:"조항",topic:row=>row.article,
-    belongs:row=>(row.documentId ?? row.id)===edition.id,noticeUrl:"https://rule.krx.co.kr/out/index.do",
+    belongs:row=>krxFamilies.get(row.documentId ?? row.id)===edition.id,noticeUrl:"https://rule.krx.co.kr/out/index.do",
     example:row=>edition.id==="listing" ? row.article==="83" && row.paragraph===1 :
       row.article===(edition.id==="rule" ? "48" : "18의4") && row.paragraph===2,
     url:row=>"api/krx-rule-text/"+row.documentId+"/"+encodeURIComponent(row.article)+"#line-"+row.line,

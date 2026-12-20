@@ -582,7 +582,7 @@
     },
     {
       "id": "commercial-addendum",
-      "title": "상법 제21448호 부칙",
+      "title": "상법 개정 부칙",
       "originTitle": "상법",
       "authority": "법무부",
       "format": "amendment",
@@ -595,7 +595,36 @@
       ],
       "editions": [
         {
+          "id": "amend-20991-20260723",
+          "title": "상법 제20991호 부칙",
+          "sequence": "272919",
+          "number": "20991",
+          "publishedOn": "2025-07-22",
+          "effectiveOn": "2026-07-23",
+          "articleDigests": {
+            "1": "3132e984f31fc9c5677be2a0575dc27d656cea81afe4f92a485923d876d30d86",
+            "2": "b461aafb54faa6c8746e34fe12ce0186755443712cfe49a51bea1bf83bf9a39e",
+            "3": "8e89b1b75daef2e815987f8685a5ccd3d793eeb9a365e5d808babeea5acf7f28",
+            "4": null
+          }
+        },
+        {
+          "id": "amend-21044-20260910",
+          "title": "상법 제21044호 부칙",
+          "sequence": "273629",
+          "number": "21044",
+          "publishedOn": "2025-09-09",
+          "effectiveOn": "2026-09-10",
+          "articleDigests": {
+            "1": "69ff24d0f57e34855422f203e9f7ae51819106a72383acc369b14f7bbcdcac3e",
+            "2": "f6f909ed11746e0d3276ed5e69198946d737049ef5992290c2c230221f81daa5",
+            "3": "a4a4f827a359ed850b88819a31f90a8ade8bd7c3cf57725977c88f23e299a7a8",
+            "4": null
+          }
+        },
+        {
           "id": "amend-21448-20260306",
+          "title": "상법 제21448호 부칙",
           "sequence": "284143",
           "number": "21448",
           "publishedOn": "2026-03-06",

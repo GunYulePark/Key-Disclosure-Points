@@ -82,8 +82,8 @@ def article_digest(paragraphs):
     return sha256("\n".join(words(node) for node in paragraphs).encode()).hexdigest()
 
 
-def addendum_paragraphs(root):
-    matches = root.xpath('//li[br and contains(., "⊙법률 제21448호")]')
+def addendum_paragraphs(root, number):
+    matches = root.xpath('//li[br and contains(., $marker)]', marker=f"⊙법률 제{number}호")
     if len(matches) != 1:
         raise ValueError("commercial_amendment_document_ambiguous")
     parent = matches[0]
@@ -116,7 +116,7 @@ def build_edition(family, edition, raw):
     source = source_body(family, edition)
     file_digest = sha256(raw).hexdigest()
     if family["format"] == "amendment":
-        articles = addendum_paragraphs(root)
+        articles = addendum_paragraphs(root, edition["number"])
     else:
         articles = {code:(title,[(words(node),root.getroottree().getpath(node)) for node in paragraphs])
                     for code,(title,paragraphs) in article_nodes(root).items()}
@@ -168,7 +168,7 @@ def build_edition(family, edition, raw):
                            "documentId": edition["id"], "publishedOn": edition["publishedOn"], "effectiveOn": edition["effectiveOn"],
                            "article": code, "paragraph": paragraph, "articleDigest": article_hash, "sha256": file_digest,
                            **({"item":item} if item else {}),**({"subitem":subitem} if subitem else {}),
-                           "title": family["title"] + " · " + title, "text": excerpt, "xpath": location, "url": anchor,
+                           "title": edition.get("title",family["title"]) + " · " + title, "text": excerpt, "xpath": location, "url": anchor,
                            "locationLevel": "paragraph" if unique else "article"})
     return {"id": edition["id"], "familyId": family["id"], "number": edition["number"],
             "publishedOn": edition["publishedOn"], "effectiveOn": edition["effectiveOn"], "sha256": file_digest,

@@ -7,6 +7,7 @@ from hashlib import sha256
 from http.cookiejar import CookieJar
 import json
 from pathlib import Path
+from itertools import groupby
 import re
 import unicodedata
 from urllib.error import URLError
@@ -67,13 +68,21 @@ class LegalPortal:
             raise ValueError("krx_rule_listing_incomplete")
         return listing, rows
 
-    def source(self, listing, row):
+    def source(self, listing, row, *, exact=False):
         view = self.fetch(VIEW, {"_csrf": csrf(listing), "bookid": row["BOOKID"], "noformyn": row["NOFORMYN"],
-                                 "gbnid": "0", "mtype": "recent", "Menucd": "BYLAW", "searchForm": ""}, LIST)
-        if parse_html(view).xpath('string(//input[@id="BOOKID"]/@value)') != str(row["BOOKID"]):
+                                 "gbnid": "0", "mtype": "recent", "Menucd": "BYLAW", "searchForm": "",
+                                 **({"oldyn": "N"} if exact else {})}, LIST)
+        book = str(row["BOOKID"])
+        if parse_html(view).xpath('string(//input[@id="BOOKID"]/@value)') != book:
             raise ValueError("krx_rule_wrong_view")
-        files = json.loads(self.fetch("/web/regulation/downloadRuleFile.do", {"_csrf": csrf(view), "bookid": row["BOOKID"],
-            "statehistoryid": row["STATEHISTORYID"], "filecd": "JUN"}, VIEW))["fileMap"]
+        history = row.get("STATEHISTORYID")
+        if history is None:
+            observed = set(re.findall(r'obj\.put\("statehistoryid","(\d+)"\)', view.decode("utf-8")))
+            if len(observed) != 1:
+                raise ValueError("krx_rule_history_file_unverified")
+            history, = observed
+        files = json.loads(self.fetch("/web/regulation/downloadRuleFile.do", {"_csrf": csrf(view), "bookid": book,
+            "statehistoryid": history, "filecd": "JUN"}, VIEW))["fileMap"]
         if any(not re.fullmatch(r"\d+\.hwp", files.get(field,"")) for field in ("SERVERFILE","PCFILENAME")):
             raise ValueError("krx_rule_file_type_unknown")
         token = json.loads(self.fetch("/login/getData.do", {"_csrf": csrf(view)}, VIEW))["data"]["_csrf"]
@@ -167,7 +176,10 @@ def audit(portal, now, specs, cache):
     pending = []
     catalogs = {}
     cache.mkdir(parents=True, exist_ok=True)
-    for spec in specs:
+    family = lambda edition: edition.get("familyId", edition["id"])
+    for family_id, group in groupby(sorted(specs, key=family), key=family):
+        known_editions = sorted(group, key=lambda edition: edition["publishedOn"])
+        spec = known_editions[-1]
         title = spec.get("searchTitle", "유가증권시장 공시규정")
         if title not in catalogs:
             catalogs[title] = portal.listing(title)
@@ -181,15 +193,27 @@ def audit(portal, now, specs, cache):
         identity = (str(row["BOOKID"]),str(row["PROMULNO"]),published,effective,row["STATECD"])
         known = (spec["book"],spec["number"],spec["publishedOn"],spec["effectiveOn"],"5000")
         if identity != known:
-            pending.append({"id":spec["id"],"book":identity[0],"number":identity[1],"publishedOn":published,"effectiveOn":effective})
+            pending.append({"id":family_id,"book":identity[0],"number":identity[1],"publishedOn":published,"effectiveOn":effective})
             continue
         if published > now:
             continue
-        view,raw = portal.source(listing,row)
-        edition, excerpts = build_edition(view,raw,spec)
-        (cache/(spec["book"]+".hwp")).write_bytes(raw)
-        editions.append(edition)
-        chunks.extend(excerpts)
+        view,raw = portal.source(listing,row,exact=len(known_editions)>1)
+        historical = parse_html(view).xpath('//div[contains(@class, "lv_contents")]/div[@onclick]')
+        for expected in known_editions:
+            source, original = view, raw
+            if expected != spec:
+                older = [node for node in historical if
+                         re.search(rf"goRegulationView\('{expected['book']}','[NY]'\)", node.get("onclick","")) and
+                         f"제{expected['number']}호" in words(node) and
+                         datetime.strptime(expected["effectiveOn"], "%Y-%m-%d").strftime("%Y. %m. %d.") in words(node)]
+                if len(older)!=1:
+                    raise ValueError("krx_rule_history_edition_unverified")
+                noform = re.search(r"goRegulationView\('\d+','([NY])'\)", older[0].get("onclick"))[1]
+                source, original = portal.source(listing,{"BOOKID":expected["book"],"NOFORMYN":noform},exact=True)
+            edition, excerpts = build_edition(source,original,expected)
+            (cache/(expected["book"]+".hwp")).write_bytes(original)
+            editions.append(edition)
+            chunks.extend(excerpts)
     return {"schemaVersion":1,"kind":"krx-disclosure-rules","checkedThrough":now,
             "editions":editions,"chunks":chunks,"pending":pending}
 
