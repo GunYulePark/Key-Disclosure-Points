@@ -1,0 +1,127 @@
+{
+  "series": "selected-agm-commercial-act",
+  "verifiedOn": "2026-12-20",
+  "filings": [
+    {
+      "company": "한세실업",
+      "stockCode": "105630",
+      "receipt": "20260305001871",
+      "publishedOn": "2026-03-05",
+      "publishedAt": "17:56",
+      "periodEnd": "2025-12-31",
+      "title": "[정정]주주총회소집공고",
+      "role": "proposed_amendment",
+      "relatedReceipt": "20260326003211",
+      "url": "https://kind.krx.co.kr/external/2026/03/05/001871/20260305004158/00591.htm",
+      "sha256": "075e013311048f85a253d0f92c0eaa2289fbd6ce8dd6c023361f81faa9a6ab66",
+      "rows": [
+        {
+          "field": "independent-director",
+          "label": "제28조 · 독립이사 명칭과 최소 비율",
+          "article": "542의8",
+          "agenda": "2-4",
+          "summary": "정관 변경안은 사외이사를 독립이사로 바꾸고 최소 비율을 이사 총수의 4분의 1에서 3분의 1로 높인다.",
+          "xpath": "/html/body/table[41]/tbody/tr[3]",
+          "anchor": "사외이사는 이사총수의 4 분의1 이상으로 한다."
+        },
+        {
+          "field": "audit-separate-election",
+          "label": "제38조의2 제4항 · 감사위원 분리선출",
+          "article": "542의12",
+          "agenda": "2-7",
+          "summary": "감사위원이 되는 이사를 다른 이사와 분리해 선임하는 인원을 정관상 1명에서 2명으로 늘리는 안이다.",
+          "xpath": "/html/body/table[41]/tbody/tr[7]",
+          "anchor": "감사위원회 위원 중 2 명"
+        },
+        {
+          "field": "audit-voting-cap",
+          "label": "제38조의2 제7항 · 감사위원 선임·해임 3% 제한",
+          "article": "542의12",
+          "agenda": "2-8",
+          "summary": "독립이사 여부와 관계없이 감사위원 선임·해임 시 최대주주와 특수관계인 등의 보유 주식을 합산해 의결권을 제한하도록 정관을 개정하는 안이다.",
+          "xpath": "/html/body/table[41]/tbody/tr[7]",
+          "anchor": "감사위원의 선,해임시 최대주주는"
+        },
+        {
+          "field": "cumulative-voting",
+          "label": "제29조 제3항 · 집중투표 배제의 예외",
+          "article": "542의7",
+          "agenda": "2-1",
+          "summary": "집중투표를 배제하는 기존 조항에 최근 사업연도 말 자산총액 2조원 이상이면 배제할 수 없다는 단서를 추가하는 안이다.",
+          "xpath": "/html/body/table[40]/tbody/tr",
+          "anchor": "최근 사업년도말 자산총액이 2조원 이상인 경우"
+        },
+        {
+          "field": "electronic-agm",
+          "label": "제19·25조 및 부칙 제2조 · 전자주총 도입",
+          "article": "542의14",
+          "agenda": "2-2",
+          "summary": "당일 원격 참석 방식과 전자문서에 의한 대리권 증명을 정비하고, 해당 정관 조항의 시행일을 2027년 1월 1일로 두는 안이다.",
+          "xpath": "/html/body/table[41]/tbody/tr[8]",
+          "anchor": "제19조 및 제25조 개정규정은 2027년 1월 1일부터 시행한다."
+        }
+      ]
+    },
+    {
+      "company": "한세실업",
+      "stockCode": "105630",
+      "receipt": "20260326003211",
+      "publishedOn": "2026-03-26",
+      "publishedAt": "17:50",
+      "periodEnd": "2025-12-31",
+      "meetingOn": "2026-03-26",
+      "title": "정기주주총회결과",
+      "role": "meeting_result",
+      "relatedReceipt": "20260305001871",
+      "url": "https://kind.krx.co.kr/external/2026/03/26/003211/20260325001117/91482.htm",
+      "sha256": "d72b6aab93c232c833a7d043bdb8e344c2176549ce5b179242eac2ef8bc10b79",
+      "rows": [
+        {
+          "field": "independent-director",
+          "label": "제2-4호 · 독립이사 선임 비율 상향 가결",
+          "article": "542의8",
+          "agenda": "2-4",
+          "summary": "독립이사 선임 비율 상향을 담은 제2-4호 정관 변경안이 특별결의로 가결됐다.",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[7]",
+          "anchor": "독립이사 선임 비율 상향의 건"
+        },
+        {
+          "field": "audit-separate-election",
+          "label": "제2-7호 · 감사위원 분리선출 인원 상향 가결",
+          "article": "542의12",
+          "agenda": "2-7",
+          "summary": "감사위원 분리선임 인원을 늘리는 제2-7호 정관 변경안이 특별결의로 가결됐다.",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[10]",
+          "anchor": "감사위원 분리선임 인원 상향의 건"
+        },
+        {
+          "field": "audit-voting-cap",
+          "label": "제2-8호 · 감사위원 선임·해임 의결권 제한 강화 가결",
+          "article": "542의12",
+          "agenda": "2-8",
+          "summary": "감사위원 선임·해임의 의결권 제한을 강화한 제2-8호 정관 변경안이 특별결의로 가결됐다.",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[11]",
+          "anchor": "감사위원 선ㆍ해임 시 의결권 제한 강화의 건"
+        },
+        {
+          "field": "cumulative-voting",
+          "label": "제2-1호 · 집중투표 배제의 예외 가결",
+          "article": "542의7",
+          "agenda": "2-1",
+          "summary": "집중투표를 배제할 수 없는 경우를 명시한 제2-1호 정관 변경안이 특별결의로 가결됐다.",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[4]",
+          "anchor": "집중투표제 배제금지 관련 단서 추가의 건"
+        },
+        {
+          "field": "electronic-agm",
+          "label": "제2-2호 · 전자주총 도입 조항 가결",
+          "article": "542의14",
+          "agenda": "2-2",
+          "summary": "전자주주총회의 근거를 마련한 제2-2호 정관 변경안이 특별결의로 가결됐다. 이 공시는 전자주총을 실제 개최한 결과를 확인해 주지 않는다.",
+          "xpath": "/html/body/div/div/table[2]/tbody/tr[5]",
+          "anchor": "전자주주총회 도입에 따른 변경의 건"
+        }
+      ]
+    }
+  ]
+}

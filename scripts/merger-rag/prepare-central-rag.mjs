@@ -24,6 +24,7 @@ import mergerCases from '../../src/merger-filing-cases.json' with {type:'json'};
 import ownershipSources from '../../src/ownership-review-sources.json' with {type:'json'};
 import eventMirrors from '../../src/public-event-kind-rows.json' with {type:'json'};
 import agmNoticeSpec from '../../src/agm-meeting-notice.json' with {type:'json'};
+import agmPrecedents from '../../research/agm-commercial-act-precedents.json' with {type:'json'};
 import prioritySpec from '../../research/central-priority-filing-sources.json' with {type:'json'};
 import publicEventSpec from '../../research/public-event-sources.json' with {type:'json'};
 import {disclosureCompanyNames, disclosureStockCodes, matchesReceiptPublication} from '../../src/disclosure-query-base.mjs';
@@ -409,6 +410,31 @@ for (const receipt of ['20260205801275','20260311802453','20260331804256']) {
     publishedOn:ref.date,checkedThrough:checked,url:dart(receipt),details:{scope:'selected_correction_rows'}});
   for (const [index,c] of ref.changes.entries()) savePassage(version,String(index),{title:`${ref.title} · ${c.label}`,
     body:c.text,kind:'summary',url:c.source.url,sha:c.source.sha256,location:{field:c.field,caption:c.label,share_class:c.equity}});
+}
+for (const filing of agmPrecedents.filings) {
+  const base = new URL(official(filing.url));
+  const [year,month,day] = filing.publishedOn.split('-');
+  const prefix = `/external/${year}/${month}/${day}/${filing.receipt.slice(-6)}/`;
+  const related = agmPrecedents.filings.find(other => other.receipt === filing.relatedReceipt);
+  if (base.hostname !== 'kind.krx.co.kr' || base.hash || base.search ||
+      !/^\d{14}$/u.test(filing.receipt) || !matchesReceiptPublication('KIND',filing.company,filing.receipt,filing.publishedOn,filing.publishedAt) ||
+      !base.pathname.startsWith(prefix) || !/^\d{14}\/\d{5}\.htm$/u.test(base.pathname.slice(prefix.length)) ||
+      companies.has(filing.company) || !strongHash(filing.sha256) ||
+      related?.company !== filing.company || related?.relatedReceipt !== filing.receipt || related?.role === filing.role ||
+      agmPrecedents.verifiedOn > checked) {
+    throw new Error(`Unverified AGM precedent ${filing.receipt}`);
+  }
+  const id = `precedent:${filing.receipt}`;
+  saveVersion({id,series:agmPrecedents.series,kind:'precedent',title:filing.title,company:filing.company,receipt:filing.receipt,
+    publishedOn:filing.publishedOn,checkedThrough:agmPrecedents.verifiedOn,url:base.href,sha:filing.sha256,
+    details:{authority:'KIND',scope:'selected_agm_rows',stock_code:filing.stockCode,period_end:filing.periodEnd,
+      role:filing.role,meeting_on:filing.meetingOn,related_receipt:filing.relatedReceipt,published_at:filing.publishedAt}});
+  for (const row of filing.rows) {
+    const url = `${base.href}#:~:text=${encodeURIComponent(row.anchor).replaceAll('-','%2D')}`;
+    savePassage(id,row.field,{title:`${filing.company} ${row.label}`,body:row.summary,kind:'summary',article:row.article,url,sha:filing.sha256,
+      location:{xpath:row.xpath,field:row.field,role:filing.role,agenda:row.agenda,related_receipt:filing.relatedReceipt},
+      context:`${filing.company} · 상법 개정 · 주주총회 · 정관 일부 변경 · ${filing.title}`});
+  }
 }
 for (const item of mergerCases) {
   for (const [i,e] of item.evidence.entries()) {
