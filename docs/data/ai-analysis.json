@@ -161,12 +161,37 @@
       "analysisDate": "2026-12-18",
       "totalChunks": 323,
       "completedChunks": 0
+    },
+    "notice-general-446-14898d62db22": {
+      "id": "notice-general-446-14898d62db22",
+      "title": "기업공시서식 작성기준(2026.7.23. 시행)",
+      "signature": "234584f9978ab7c6367f508fd61dcb90f42791ad75241daa6dfb40c8be0d646b",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-21T11:04:49+09:00",
+      "analysisDate": "2026-12-21",
+      "totalChunks": 362,
+      "completedChunks": 1,
+      "stage": "extracted",
+      "physicalPages": [
+        1,
+        2
+      ]
+    },
+    "notice-general-445-349c69354fd8": {
+      "id": "notice-general-445-349c69354fd8",
+      "title": "2025년 사업보고서 점검결과 공시설명회 자료",
+      "signature": "bb7fb0746f082361524c3f4f1b85e97e46ffc6e9eb308c93a1a0228d5c04e72a",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-21T11:08:09+09:00",
+      "analysisDate": "2026-12-21"
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-18T11:02:35+09:00",
+  "lastAttemptAt": "2026-12-21T11:04:49+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -184,11 +209,11 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "notice-general-446-14898d62db22",
+  "nextTaskId": "notice-general-443-ea004bd4a306",
   "usage": {
     "month": "2026-12",
-    "reservedUSD": 0.4407,
-    "calls": 8,
+    "reservedUSD": 0.4931,
+    "calls": 9,
     "days": {
       "2026-12-04": {
         "reservedUSD": 0.0548,
@@ -215,6 +240,10 @@
         "calls": 1
       },
       "2026-12-18": {
+        "reservedUSD": 0.0524,
+        "calls": 1
+      },
+      "2026-12-21": {
         "reservedUSD": 0.0524,
         "calls": 1
       }

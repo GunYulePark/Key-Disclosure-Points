@@ -161,13 +161,74 @@
       "analysisDate": "2026-12-18",
       "totalChunks": 323,
       "completedChunks": 0
+    },
+    "notice-general-446-14898d62db22": {
+      "id": "notice-general-446-14898d62db22",
+      "title": "기업공시서식 작성기준(2026.7.23. 시행)",
+      "signature": "234584f9978ab7c6367f508fd61dcb90f42791ad75241daa6dfb40c8be0d646b",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-21T11:04:49+09:00",
+      "analysisDate": "2026-12-21",
+      "totalChunks": 362,
+      "completedChunks": 1,
+      "stage": "extracted",
+      "physicalPages": [
+        1,
+        2
+      ]
+    },
+    "notice-general-445-349c69354fd8": {
+      "id": "notice-general-445-349c69354fd8",
+      "title": "2025년 사업보고서 점검결과 공시설명회 자료",
+      "signature": "bb7fb0746f082361524c3f4f1b85e97e46ffc6e9eb308c93a1a0228d5c04e72a",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-21T11:08:09+09:00",
+      "analysisDate": "2026-12-21"
     }
   },
-  "cache": {},
+  "cache": {
+    "45bd79fe2e821e748c7a03e76301c2aebd6083a93f7daaacb95cbe0d1b9828a5": {
+      "summary": "상법 개정에 따라 상장회사의 사외이사 명칭이 독립이사로 변경(2026. 7. 23. 시행)됨에 발맞추어 기업공시서식 작성기준 내 사외이사 관련 용어를 공통 서식은 '독립(사외)이사'로, 상장법인특례 서식은 '독립이사'로 정비함.",
+      "topics": [
+        "사외이사 명칭 변경",
+        "독립이사",
+        "기업공시서식 작성기준"
+      ],
+      "rules": [
+        {
+          "title": "공시 서식의 사외이사 명칭 정비(독립이사 또는 독립(사외)이사)",
+          "before": "사외이사",
+          "after": "공통 서식은 '독립(사외)이사', 상장법인특례 서식은 '독립이사'",
+          "effective_date": "2026. 7. 23.",
+          "conditions": "상장회사 및 비상장회사 공통 사용 서식 및 상장법인특례 서식 적용 시",
+          "nature": "obligation",
+          "citations": [
+            {
+              "source_id": "s-125c69a4c8035be9408e",
+              "page": 1,
+              "quote": "상장회사 및 비상장회사가 공통적으로 사용하는 서식의 ‘사외이사’ 용어를 ‘독립(사외)이사’로 변경하고, 상장법인특례에 따른 서식은 ‘사외이사’를 ‘독립이사’로 대체"
+            },
+            {
+              "source_id": "s-125c69a4c8035be9408e",
+              "page": 2,
+              "quote": "2026. 7. 23. 시행"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "제공된 문서는 '기업공시서식 작성기준 개정안 주요내용' 요약본으로 세부 작성요령 및 서식 전문은 포함되어 있지 않음.",
+        "시행일이 2026년 7월 23일이므로 현행 보고서 작성 시점의 의무 사항이 아니며, 조기 적용 가능 여부나 경과조치 규정은 본 문서에서 확인되지 않음.",
+        "종근당, 종근당홀딩스, 경보제약의 개별 정관 개정 여부나 공시 실무 영향은 본 문서만으로 확정할 수 없으므로 전문가 검토가 필요함."
+      ]
+    }
+  },
   "ledger": {
     "2026-12": {
-      "reservedUSD": 0.4407,
-      "calls": 8,
+      "reservedUSD": 0.4931,
+      "calls": 9,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -194,6 +255,10 @@
           "calls": 1
         },
         "2026-12-18": {
+          "reservedUSD": 0.0524,
+          "calls": 1
+        },
+        "2026-12-21": {
           "reservedUSD": 0.0524,
           "calls": 1
         }
@@ -274,12 +339,37 @@
         "total_thought_tokens": 1962,
         "initial_input_tokens": 1608
       }
+    },
+    {
+      "at": "2026-12-21T11:05:58+09:00",
+      "label": "extract",
+      "status": "completed",
+      "reservedUSD": 0.0524,
+      "usage": {
+        "total_tokens": 3119,
+        "total_input_tokens": 1608,
+        "input_tokens_by_modality": [
+          {
+            "modality": "image",
+            "tokens": 1064
+          },
+          {
+            "modality": "text",
+            "tokens": 544
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_output_tokens": 631,
+        "total_tool_use_tokens": 0,
+        "total_thought_tokens": 880,
+        "initial_input_tokens": 1608
+      }
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-18T11:02:35+09:00",
+  "lastAttemptAt": "2026-12-21T11:04:49+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -297,5 +387,5 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "notice-general-446-14898d62db22"
+  "nextTaskId": "notice-general-443-ea004bd4a306"
 }
