@@ -2,7 +2,7 @@
 
 ## 2026-12-21 — 면접관용 공개 시연과 집중투표 적재 준비
 
-- 기존 GitHub Pages에 [면접관용 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)을 추가했다. 공개 정적 페이지 두 파일의 법령·KIND 원문 위치 6개를 검증하고, 로그인 없이 조회할 수 있는 로컬 브라우저와 운영 빌드를 확인했다. 운영 브랜치에는 해당 정적 페이지 두 파일을 반영했다. [Pages 게시 작업](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/50736789110)
+- 기존 GitHub Pages에 [면접관용 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)을 게시했다. 법령·KIND 원문 위치 6개와 운영 빌드를 검증했다. 첫 게시의 GitHub 연결 실패 후 같은 작업을 재실행해 성공했고, 외부 인증 없는 HTTP에서 HTML·CSS가 모두 200으로 응답하고 검증본과 바이트가 일치하는 것을 확인했다. [Pages 게시 작업](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/50736789110)
 - 종근당 KIND `20260601000818`의 공개 시각 2026-06-01 15:31과 집중투표 원문 문단을 대조했다. 로컬 준비 배치는 기존 385판본·7,278근거를 그대로 보존하면서 판본·근거·벡터를 각각 1개 추가했다. 로컬 PostgreSQL·pgvector 복구를 통과했다. 실제 편집자 로그인, 중앙 접수·재조회 및 배치 활성화는 대기다.
 
 ## 2026-12-21 — 상법 개정 질문의 중앙 검색·공식 검증·접수
