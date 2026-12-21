@@ -1,6 +1,186 @@
 {
   "schemaVersion": 1,
-  "results": [],
+  "results": [
+    {
+      "id": "a30dcd82824439ba2d95271e6745c7a3704df2dbf98a0442c6f126ddd57b13de",
+      "taskId": "notice-general-443-ea004bd4a306",
+      "taskSignature": "14b5c1cac161bfd07fb70e87927a1f4926c81c3e46bed4bb79f845dc4dbc6f0d",
+      "title": "기업공시서식 작성기준(2026.5.1. 시행) · 종근당 · 분할 1 / 항목 1",
+      "createdAt": "2026-12-21T15:00:10+09:00",
+      "model": "gemini-3.8-flash",
+      "promptVersion": "gemini-free-review-v2",
+      "humanApproved": false,
+      "reviewState": "needs_human_review",
+      "sources": [
+        {
+          "id": "s-aae1d6c58d3fe5750bad",
+          "title": "ckd [기재정정]분기보고서 (2026.09) / 1. 임원 및 직원 등의 현황",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=121&offset=5362707&length=69818&dtd=dart4.xsd",
+          "sha256": "071d272c8a5fbd24c9343c5a503c29c2f027c4446f6dcfe993047859c224fcd0",
+          "format": "html-text-segments",
+          "company_id": "ckd",
+          "locations": [
+            2
+          ],
+          "scannedPages": []
+        },
+        {
+          "id": "s-7c2e077339c0e94e27c9",
+          "title": "ckd [기재정정]분기보고서 (2026.09) / 4. 주식의 총수 등",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=9&offset=82790&length=59577&dtd=dart4.xsd",
+          "sha256": "c1982783fd82fcb43b53b7fb9577fbf361ffa8200b3f424226d73847b9ad14f5",
+          "format": "html-text-segments",
+          "company_id": "ckd",
+          "locations": [
+            1
+          ],
+          "scannedPages": []
+        },
+        {
+          "id": "s-13e42bbfd742913c926a",
+          "title": "ckd [기재정정]분기보고서 (2026.09) / 1. 이사회에 관한 사항",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=116&offset=5224828&length=36362&dtd=dart4.xsd",
+          "sha256": "823d9f14e68ff1a4f93dc3e57e1a2e456d6662d8ee2083d02f18f950d1e9dd66",
+          "format": "html-text-segments",
+          "company_id": "ckd",
+          "locations": [
+            1
+          ],
+          "scannedPages": []
+        },
+        {
+          "id": "s-73210fecdc38742a0f28",
+          "title": "ckd [기재정정]분기보고서 (2026.09) / 2. 임원의 보수 등",
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116002243&dcmNo=11662807&eleId=122&offset=5432529&length=1047&dtd=dart4.xsd",
+          "sha256": "47033930c858667d65a2b52b7ae07a28b83f2b9af290710ac3ad8ef61e4240e8",
+          "format": "html-text-segments",
+          "company_id": "ckd",
+          "locations": [
+            1
+          ],
+          "scannedPages": []
+        },
+        {
+          "id": "s-374af19b8ad584697feb",
+          "title": "현행 기업공시서식 작성기준(9.30)",
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=4",
+          "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
+          "format": "pdf",
+          "locations": [
+            203,
+            213
+          ],
+          "scannedPages": []
+        },
+        {
+          "id": "s-09458a4ea79ea464adee",
+          "title": "현행 별지서식(9.30)",
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=5",
+          "sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
+          "format": "pdf",
+          "locations": [
+            203
+          ],
+          "scannedPages": []
+        },
+        {
+          "id": "s-84678e6619d99c81f339",
+          "title": "(붙임1) 기업공시서식 작성기준 개정(요약)_F.pdf",
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=4f6a4647bbc745e8b1b3c4335023047c&fileSn=1",
+          "sha256": "5fc1d1a22d17163dec8e34ee61fd6bdca8ad64660e04a7b1c87f97b3c4181589",
+          "format": "pdf",
+          "locations": [
+            1
+          ],
+          "scannedPages": []
+        }
+      ],
+      "companyCoverage": [
+        {
+          "company_id": "ckd",
+          "receipt_no": "20261116002243",
+          "title": "[기재정정]분기보고서 (2026.09)",
+          "sections": [
+            "ckd [기재정정]분기보고서 (2026.09) / 4. 주식의 총수 등",
+            "ckd [기재정정]분기보고서 (2026.09) / 5. 정관에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 1. 사업의 개요",
+            "ckd [기재정정]분기보고서 (2026.09) / 6. 주요계약 및 연구개발활동",
+            "ckd [기재정정]분기보고서 (2026.09) / 6. 배당에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 1. 이사회에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 3. 주주총회 등에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 1. 임원 및 직원 등의 현황",
+            "ckd [기재정정]분기보고서 (2026.09) / 2. 임원의 보수 등"
+          ],
+          "scope": "최신 정기공시 선정 섹션 중 관련 텍스트 일부 대조·전수 확인 아님",
+          "aiLocations": [
+            {
+              "source_id": "s-aae1d6c58d3fe5750bad",
+              "locations": [
+                2
+              ]
+            },
+            {
+              "source_id": "s-7c2e077339c0e94e27c9",
+              "locations": [
+                1
+              ]
+            },
+            {
+              "source_id": "s-13e42bbfd742913c926a",
+              "locations": [
+                1
+              ]
+            },
+            {
+              "source_id": "s-73210fecdc38742a0f28",
+              "locations": [
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "referenceCoverage": "무료 한도 우선·분할 검토 중. 회사 본문 약 9KB·현행 기준 약 6.5KB·규정 약 6.5KB의 관련 발췌 대조. 전수 확인 아님.",
+      "analysis": {
+        "summary": "기업공시서식 작성기준 개정안(2026.5.1 시행 예정)에 따른 임원보수-기업성과 비교 공시 항목 신설 건에 대해 종근당(ckd)의 2026년 3분기 분기보고서를 대조 검토하였습니다. 종근당은 분기보고서 작성기준에 따라 '2. 임원의 보수 등' 및 미등기임원 보수 현황을 기재 생략하고 있어 현시점에서 누락에 해당하지 않으며, 향후 사업보고서 등 적용 대상 보고서 작성 시 반영 여부를 검토해야 합니다.",
+        "findings": [
+          {
+            "company_id": "ckd",
+            "priority": "P3",
+            "title": "임원보수-기업성과 간 관계 성과지표 비교 공시 신설 대비 검토",
+            "before": "기업 성과지표(TSR, 영업이익 등)와 이사·감사 보수총액 비교 공시 서식 미규정",
+            "after": "최근 3년간 이사·감사의 보수총액, 1인당 평균보수액과 총주주수익률(TSR), 영업이익 등 성과지표를 표, 그래프 등으로 비교·공시",
+            "action": "분기보고서의 경우 임원의 보수 등 기재 생략이 허용되어 당장 수정할 사항은 없으나, 향후 사업보고서 작성 시 개정 서식(제9-2-1조)에 따라 3개년 성과지표 및 보수 비교 공시 서식을 적용하도록 준비 검토",
+            "applicability": "conditional",
+            "effective_date": "2026. 5. 1.",
+            "correction_candidate": false,
+            "uncertainty": "본 개정안 요약본만으로는 사업보고서 외 분기·반기보고서에 대한 구체적 적용 범위 및 소급 적용 여부를 전수 확인할 수 없으며, 종근당은 분기보고서 작성기준에 따라 해당 항목을 기재 생략하였으므로 위반이나 정정 대상이 아닙니다.",
+            "citations": [
+              {
+                "source_id": "s-84678e6619d99c81f339",
+                "page": 1,
+                "quote": "최근 3년간 이사·감사의 보수총액, 1인당 평균보수액과 총주주수익률*(TSR), 영업이익 등 성과지표를 표, 그래프 등으로 비교·공시"
+              },
+              {
+                "source_id": "s-73210fecdc38742a0f28",
+                "page": 1,
+                "quote": "임원의 보수 등은 기업공시서식 작성기준에 따라 분기보고서에는 기재를 생략하였습니다."
+              }
+            ]
+          }
+        ],
+        "limitations": [
+          "제공된 자료는 기업공시서식 작성기준 개정안 요약본 및 종근당의 분기보고서 일부 섹션 발췌문으로 전체 규정 전문 및 세부 예외 규정을 전수 확인하지 못했습니다.",
+          "해당 개정안의 보고서별(사업/반기/분기) 적용 대상 세부 요건 및 경과조치는 본 자료만으로 확정할 수 없으며, 실제 정정공시 필요 여부는 공시 담당자의 법규 전문 검토를 거쳐야 합니다."
+        ]
+      },
+      "critique": {
+        "verdict": "no_objection",
+        "issues": []
+      },
+      "signature": "14b5c1cac161bfd07fb70e87927a1f4926c81c3e46bed4bb79f845dc4dbc6f0d"
+    }
+  ],
   "tasks": {
     "filing-20261116002243-0d5790cf4dd4": {
       "id": "filing-20261116002243-0d5790cf4dd4",
@@ -186,12 +366,30 @@
       "error": "source_or_processing_failed",
       "updatedAt": "2026-12-21T11:08:09+09:00",
       "analysisDate": "2026-12-21"
+    },
+    "notice-general-443-ea004bd4a306": {
+      "id": "notice-general-443-ea004bd4a306",
+      "title": "기업공시서식 작성기준(2026.5.1. 시행)",
+      "signature": "14b5c1cac161bfd07fb70e87927a1f4926c81c3e46bed4bb79f845dc4dbc6f0d",
+      "status": "deferred",
+      "error": "daily_or_run_call_limit",
+      "updatedAt": "2026-12-21T14:54:07+09:00",
+      "analysisDate": "2026-12-21",
+      "totalChunks": 333,
+      "completedChunks": 1,
+      "stage": "company_review",
+      "physicalPages": [
+        1,
+        2
+      ],
+      "company": "hold",
+      "completedReviews": 1
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-21T11:04:49+09:00",
+  "lastAttemptAt": "2026-12-21T14:54:07+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -207,13 +405,14 @@
     "textCharsPerChunk": 3000,
     "requestTimeoutSeconds": 120
   },
-  "status": "partial",
+  "status": "deferred",
   "error": null,
-  "nextTaskId": "notice-general-443-ea004bd4a306",
+  "nextTaskId": "notice-general-442-c32729fa13df",
+  "lastSuccessAt": "2026-12-21T14:58:22+09:00",
   "usage": {
     "month": "2026-12",
-    "reservedUSD": 0.4931,
-    "calls": 9,
+    "reservedUSD": 0.7008,
+    "calls": 12,
     "days": {
       "2026-12-04": {
         "reservedUSD": 0.0548,
@@ -244,8 +443,8 @@
         "calls": 1
       },
       "2026-12-21": {
-        "reservedUSD": 0.0524,
-        "calls": 1
+        "reservedUSD": 0.2601,
+        "calls": 4
       }
     }
   },
