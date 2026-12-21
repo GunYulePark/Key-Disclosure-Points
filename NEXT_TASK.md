@@ -2,7 +2,7 @@
 
 [면접용 한 장 요약](INTERVIEW_ONE_PAGER.md)으로 실무 문제와 시연 사례를 소개하고, 첫 답변 비교와 보강 후 회귀 검증은 [상세 면접 설명](INTERVIEW_BRIEF.md)에서 확인한다.
 
-[면접관용 공개 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)에는 공식 공개자료, 원문 하이라이트, 조건부 수정 초안과 근거 검증 상태를 제공한다. 실제 접수·활성 색인 재검색을 검증하면 이 페이지의 상태 문구를 갱신한다.
+[면접관용 공개 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)은 종근당 집중투표 조항의 검토 메모다. 실제 접수·활성 색인 재검색을 검증하면 자료 검색 단락의 DB 등록 상태를 갱신한다.
 
 ## 상법 개정 근거 추적 인수
 

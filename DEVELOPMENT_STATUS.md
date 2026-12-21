@@ -1,5 +1,9 @@
 # 개발 진행 상황
 
+## 2026-12-21 — 공개 면접 페이지 문안 수정
+
+- [면접관용 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)을 간결한 공시 검토 메모로 다듬었다. 공개 원문 링크 6개와 기존 비교 수치를 대조하고 개발 빌드와 브라우저 제목·조문·공시·초안 표시를 확인했다.
+
 ## 2026-12-21 — 면접관용 공개 시연과 집중투표 적재 준비
 
 - 기존 GitHub Pages에 [면접관용 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)을 게시했다. 법령·KIND 원문 위치 6개와 운영 빌드를 검증했다. 첫 게시의 GitHub 연결 실패 후 같은 작업을 재실행해 성공했고, 외부 인증 없는 HTTP에서 HTML·CSS가 모두 200으로 응답하고 검증본과 바이트가 일치하는 것을 확인했다. [Pages 게시 작업](https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/50736789110)
