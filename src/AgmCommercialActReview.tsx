@@ -18,13 +18,16 @@ function FilingDate({date, receipt}: {date: string; receipt: string}) {
     <span>KIND {receipt}</span></p>;
 }
 
-export default function AgmCommercialActReview() {
+export default function AgmCommercialActReview({centralPreview}: {centralPreview: boolean}) {
   const [topic, setTopic] = useState<AgmReviewTopic>("audit-separate-election");
   const {rule, prior, draft, unverified, effectiveOn} = agmReviewTopics[topic];
 
   return <article className="agm-review" aria-labelledby="agm-review-title">
     <nav className="change-case-return" aria-label="관련 공시 사례">
       <a href="#changes">공시 사례 목록</a>
+      {centralPreview && <a className="agm-review-source" href="http://127.0.0.1:8770/#agm-rag" target="_blank" rel="noopener noreferrer">
+        근거 검색·DB 반영 <ArrowUpRight size={14} aria-hidden />
+      </a>}
     </nav>
     <header className="agm-review-header">
       <h2 id="agm-review-title">개정 상법과 종근당 2027년 정기주총</h2>

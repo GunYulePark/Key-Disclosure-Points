@@ -333,7 +333,8 @@ export default function CentralRagSearch({csrf, onAuthRequired, onLogout, route}
     <header className="ev-top">
       <div className="ev-brand">공시 검토실</div><h1>중앙 공시 근거 검색</h1>
       <nav aria-label="검토실 화면"><a href="#chat" className="ci-nav-link">공시 챗봇</a>
-        <a href="#intake" className="ci-nav-link">중앙 자료 접수</a></nav>
+        <a href="#intake" className="ci-nav-link">중앙 자료 접수</a>
+        <a href="#agm-rag" className="ci-nav-link">상법 개정 근거 추적</a></nav>
       <button type="button" className="ev-session-button" onClick={() => void onLogout().catch(() => setError('로그아웃하지 못했습니다.'))}>로그아웃</button>
     </header>
     {inventory?.state === 'ready' && <section className="rag-inventory" aria-label="중앙 색인의 적재 범위">

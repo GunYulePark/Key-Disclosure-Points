@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {ArrowDownToLine, ExternalLink, FileSearch, Search} from 'lucide-react';
 import EvidenceDocument, {centerInside, type Evidence} from './EvidenceDocument';
 import CentralIntake from './CentralIntake';
+import AgmRagTrace from './AgmRagTrace';
 import CentralRagSearch from './CentralRagSearch';
 import DisclosureChat from './DisclosureChat';
 import './evidence-viewer.css';
@@ -243,6 +244,7 @@ function ViewerRoot() {
         <div className="ev-brand">공시 검토실</div><h1>공시 챗봇</h1>
         <a href="#search" className="ci-nav-link">중앙 근거 검색</a>
         <a href="#intake" className="ci-nav-link">중앙 자료 접수</a>
+        <a href="#agm-rag" className="ci-nav-link">상법 개정 근거 추적</a>
         <button className="ev-session-button" onClick={() => {void logout().catch(() => setLogoutError(true));}}>로그아웃</button>
       </header>
       {logoutError && <p className="ev-notice" role="alert">로그아웃하지 못했습니다.</p>}
@@ -254,6 +256,9 @@ function ViewerRoot() {
   }
   if (session.mode === 'supabase' && (route === '#search' || route.startsWith('#search?'))) {
     return <CentralRagSearch key={route} route={route} csrf={session.csrf} onAuthRequired={requireLogin} onLogout={logout}/>;
+  }
+  if (session.mode === 'supabase' && route === '#agm-rag') {
+    return <AgmRagTrace csrf={session.csrf} onAuthRequired={requireLogin} onLogout={logout}/>;
   }
   if (session.mode === 'supabase' && (route === '#intake' || /^#intake\/[0-9a-f-]{36}$/i.test(route))) {
     return <CentralIntake csrf={session.csrf} entryId={route.split('/')[1]} onAuthRequired={requireLogin} onLogout={logout}/>;

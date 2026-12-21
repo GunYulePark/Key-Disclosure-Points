@@ -120,6 +120,11 @@ def save_context(client, item, points, pdf):
             raise
 
 
+def intake_entry_id(workspace, format_name, company, title, url, digest):
+    key = json.dumps([format_name, company, title, url, digest], ensure_ascii=False)
+    return str(uuid.uuid5(uuid.UUID(workspace), key))
+
+
 def store_entry(client, payload, *, pdf=None, link_only=False):
     kind = 'pdf' if pdf is not None else 'text'
     title = field(payload, 'title', 180)
@@ -136,8 +141,7 @@ def store_entry(client, payload, *, pdf=None, link_only=False):
     if kind == 'pdf' and (not raw.startswith(b'%PDF-') or len(raw) > PDF_LIMIT):
         raise ValueError('invalid_intake_pdf')
     digest = hashlib.sha256(raw).hexdigest()
-    key = json.dumps(['link' if link_only else kind, company, title, url, digest], ensure_ascii=False)
-    entry_id = str(uuid.uuid5(uuid.UUID(client.workspace), key))
+    entry_id = intake_entry_id(client.workspace, 'link' if link_only else kind, company, title, url, digest)
     row = dict(workspace_id=client.workspace, id=entry_id, kind=kind, title=title,
                company_id=company, source_url=url, rights_basis=rights,
                sha256=digest, byte_length=len(raw), body_text=body)

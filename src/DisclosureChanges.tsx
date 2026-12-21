@@ -251,7 +251,7 @@ export default function DisclosureChanges() {
     revisionReceipt={revisionReceipt} referenceActive={selected.reference}/>;
 
   if (route === agmCommercialActRoute) return <div className="disclosure-changes">
-    <AgmCommercialActReview/>
+    <AgmCommercialActReview centralPreview={__KDP_CENTRAL_PREVIEW__}/>
   </div>;
 
   if (hash === "#changes-treasury-demo" && TreasuryInterviewDemo) return <div className="disclosure-changes">
