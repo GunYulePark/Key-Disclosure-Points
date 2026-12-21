@@ -8,9 +8,9 @@
     "execution": "cloud",
     "aiEngine": "gemini_api_status_in_ai_analysis_json"
   },
-  "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+  "lastAttemptAt": "2026-12-21T15:18:35+09:00",
   "lastCompleteAt": "2026-12-21T14:53:23+09:00",
-  "lastRunStatus": "complete",
+  "lastRunStatus": "partial",
   "collectionStart": "2026-01-01",
   "reviewBaseline": {
     "asOf": "2026-12-01",
@@ -20,9 +20,9 @@
     {
       "id": "filings-ckd",
       "title": "종근당 공시 목록",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "total": 61,
         "pages": 1,
@@ -38,9 +38,9 @@
     {
       "id": "filings-hold",
       "title": "종근당홀딩스 공시 목록",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "total": 50,
         "pages": 1,
@@ -56,9 +56,9 @@
     {
       "id": "filings-kb",
       "title": "경보제약 공시 목록",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "total": 30,
         "pages": 1,
@@ -74,23 +74,23 @@
     {
       "id": "board-general",
       "title": "기업공시제도 일반",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "rows": 15,
         "scope": "목록 첫 페이지 · 제목/게시일/첨부 목록 비교 · 조회수 제외",
-        "response_sha256": "23d7d3d43fd8cf0f768144c1737595119410b2748cb287458357d4cdeaa18b58",
-        "oldest_date": "2026-01-30"
+        "response_sha256": "1890fb69272db3f800ff96063f0bc5207a73a4a48db32b2b3527aef0b883dabc",
+        "oldest_date": "2026-02-27"
       },
       "error": null
     },
     {
       "id": "board-caution",
       "title": "공시유의사항",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "rows": 15,
         "scope": "목록 첫 페이지 · 제목/게시일/첨부 목록 비교 · 조회수 제외",
@@ -102,9 +102,9 @@
     {
       "id": "document-june-diff",
       "title": "6.30 개정 신구조문대비표",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
         "bytes": 3764098,
@@ -116,9 +116,9 @@
     {
       "id": "document-current-body",
       "title": "현행 기업공시서식 작성기준(9.30)",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
         "bytes": 3046810,
@@ -130,9 +130,9 @@
     {
       "id": "document-current-annex",
       "title": "현행 별지서식(9.30)",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
         "bytes": 4455112,
@@ -144,9 +144,9 @@
     {
       "id": "document-lecture",
       "title": "3분기 기업공시 설명회",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
         "bytes": 5783284,
@@ -158,8 +158,8 @@
     {
       "id": "document-fsc",
       "title": "금융위 6.23 시행령 의결 보도자료",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-21T14:53:23+09:00",
       "detail": {
         "sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
@@ -167,14 +167,14 @@
         "matches_reviewed": true,
         "scope": "선정 첨부 원파일 해시 비교 · 새 내용 자동 해석 없음"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "document-bio-guidance",
       "title": "제약·바이오 모범사례 2026.8 HWP",
-      "lastAttemptAt": "2026-12-21T14:53:23+09:00",
+      "lastAttemptAt": "2026-12-21T15:18:35+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-21T14:53:23+09:00",
+      "lastSuccessAt": "2026-12-21T15:18:35+09:00",
       "detail": {
         "sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
         "bytes": 123904,
@@ -2328,12 +2328,44 @@
           }
         ]
       }
+    },
+    "general-454": {
+      "id": "general-454",
+      "fingerprint": "03bd4f2288130bc7169314975c6af16bd5569f26af32b4f43788354555e84df0",
+      "item": {
+        "id": "general-454",
+        "title": "'26년도 4분기 「기업공시 설명회」 강의자료",
+        "date": "2026-12-21",
+        "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=454",
+        "attachments": [
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=1",
+            "title": "(4분기) 01_기업공시 설명회 강의자료_유통공시(비재무부문).pptx"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=2",
+            "title": "(4분기) 02_기업공시 설명회 강의자료_전자공시 작성 및 제출요령.pptx"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=3",
+            "title": "(4분기) 03_기업공시 설명회_증권신고서 및 정정요구 사례.pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=4",
+            "title": "(4분기) 04_기업공시 설명회 강의자료_지분공시제도 실무 및 사례 안내.pptx"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=5",
+            "title": "(4분기) 05_기업공시 설명회 강의자료_불공정거래 예방교육.pptx"
+          }
+        ]
+      }
     }
   },
   "documents": {
     "june-diff": {
       "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
-      "checkedAt": "2026-12-21T14:53:23+09:00",
+      "checkedAt": "2026-12-21T15:18:35+09:00",
       "reviewed_sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
       "bytes": 3764098,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3",
@@ -2341,7 +2373,7 @@
     },
     "current-body": {
       "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
-      "checkedAt": "2026-12-21T14:53:23+09:00",
+      "checkedAt": "2026-12-21T15:18:35+09:00",
       "reviewed_sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
       "bytes": 3046810,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=4",
@@ -2349,7 +2381,7 @@
     },
     "current-annex": {
       "sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
-      "checkedAt": "2026-12-21T14:53:23+09:00",
+      "checkedAt": "2026-12-21T15:18:35+09:00",
       "reviewed_sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
       "bytes": 4455112,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=5",
@@ -2357,7 +2389,7 @@
     },
     "lecture": {
       "sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
-      "checkedAt": "2026-12-21T14:53:23+09:00",
+      "checkedAt": "2026-12-21T15:18:35+09:00",
       "reviewed_sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
       "bytes": 5783284,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=dafd3c349b224fa6813346e772240a62&fileSn=1",
@@ -2373,7 +2405,7 @@
     },
     "bio-guidance": {
       "sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
-      "checkedAt": "2026-12-21T14:53:23+09:00",
+      "checkedAt": "2026-12-21T15:18:35+09:00",
       "reviewed_sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
       "bytes": 123904,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1493bde6c6934d50a24fa04f6cba7b0e&fileSn=1",
@@ -2381,6 +2413,68 @@
     }
   },
   "queue": [
+    {
+      "id": "notice-general-454-03bd4f228813",
+      "kind": "notice",
+      "title": "'26년도 4분기 「기업공시 설명회」 강의자료",
+      "company_id": "common",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=454",
+      "date": "2026-12-21",
+      "firstSeenAt": "2026-12-21T15:18:35+09:00",
+      "status": "awaiting_review",
+      "review": "게시물·첨부 목록 탐지 / 원문 해석·시행·회사 적용 미검토",
+      "attachments": [
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=1",
+          "title": "(4분기) 01_기업공시 설명회 강의자료_유통공시(비재무부문).pptx"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=2",
+          "title": "(4분기) 02_기업공시 설명회 강의자료_전자공시 작성 및 제출요령.pptx"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=3",
+          "title": "(4분기) 03_기업공시 설명회_증권신고서 및 정정요구 사례.pdf"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=4",
+          "title": "(4분기) 04_기업공시 설명회 강의자료_지분공시제도 실무 및 사례 안내.pptx"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=5",
+          "title": "(4분기) 05_기업공시 설명회 강의자료_불공정거래 예방교육.pptx"
+        }
+      ],
+      "before": {},
+      "after": {
+        "id": "general-454",
+        "title": "'26년도 4분기 「기업공시 설명회」 강의자료",
+        "date": "2026-12-21",
+        "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=454",
+        "attachments": [
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=1",
+            "title": "(4분기) 01_기업공시 설명회 강의자료_유통공시(비재무부문).pptx"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=2",
+            "title": "(4분기) 02_기업공시 설명회 강의자료_전자공시 작성 및 제출요령.pptx"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=3",
+            "title": "(4분기) 03_기업공시 설명회_증권신고서 및 정정요구 사례.pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=4",
+            "title": "(4분기) 04_기업공시 설명회 강의자료_지분공시제도 실무 및 사례 안내.pptx"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1e88315c09564c7d944de754ed542b5f&fileSn=5",
+            "title": "(4분기) 05_기업공시 설명회 강의자료_불공정거래 예방교육.pptx"
+          }
+        ]
+      }
+    },
     {
       "id": "filing-20261216000389-b3052072bbbf",
       "kind": "filing",
@@ -3347,6 +3441,15 @@
   ],
   "runs": [
     {
+      "id": "20261221T151835+0900-50741831247",
+      "at": "2026-12-21T15:18:35+09:00",
+      "status": "partial",
+      "ok": 10,
+      "total": 11,
+      "newCandidates": 1,
+      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/50741831247"
+    },
+    {
       "id": "20261221T145323+0900-50736789110",
       "at": "2026-12-21T14:53:23+09:00",
       "status": "complete",
@@ -3606,15 +3709,6 @@
       "total": 11,
       "newCandidates": 0,
       "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/44455664931"
-    },
-    {
-      "id": "20261118T130700+0900-44235038607",
-      "at": "2026-11-18T13:07:00+09:00",
-      "status": "complete",
-      "ok": 11,
-      "total": 11,
-      "newCandidates": 0,
-      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/44235038607"
     }
   ],
   "limits": [
@@ -3635,9 +3729,9 @@
             "20250612000379": "2025-06-12"
           },
           "familyStatus": "ok",
-          "familyCheckedAt": "2026-12-21T14:53:23+09:00",
+          "familyCheckedAt": "2026-12-21T15:18:35+09:00",
           "listStatus": "ok",
-          "listCheckedAt": "2026-12-21T14:53:23+09:00"
+          "listCheckedAt": "2026-12-21T15:18:35+09:00"
         },
         "hold": {
           "anchor": "20260930800443",
@@ -3649,9 +3743,9 @@
             "20250612800448": "2025-06-12"
           },
           "familyStatus": "ok",
-          "familyCheckedAt": "2026-12-21T14:53:23+09:00",
+          "familyCheckedAt": "2026-12-21T15:18:35+09:00",
           "listStatus": "ok",
-          "listCheckedAt": "2026-12-21T14:53:23+09:00"
+          "listCheckedAt": "2026-12-21T15:18:35+09:00"
         }
       },
       "candidates": []

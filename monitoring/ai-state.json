@@ -384,6 +384,17 @@
       ],
       "company": "hold",
       "completedReviews": 1
+    },
+    "notice-general-442-c32729fa13df": {
+      "id": "notice-general-442-c32729fa13df",
+      "title": "기업공시서식 작성기준(2026.4.1. 시행)",
+      "signature": "ed7fc39d93e6cc7cb3bc57c0abf242dd5850079c7d5e3ff4861b0d51641c782e",
+      "status": "deferred",
+      "error": "daily_or_run_call_limit",
+      "updatedAt": "2026-12-21T15:20:11+09:00",
+      "analysisDate": "2026-12-21",
+      "totalChunks": 323,
+      "completedChunks": 0
     }
   },
   "cache": {
@@ -773,7 +784,7 @@
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-21T14:54:07+09:00",
+  "lastAttemptAt": "2026-12-21T15:20:11+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -791,6 +802,6 @@
   },
   "status": "deferred",
   "error": null,
-  "nextTaskId": "notice-general-442-c32729fa13df",
+  "nextTaskId": "notice-general-441-0f38197e3349",
   "lastSuccessAt": "2026-12-21T14:58:22+09:00"
 }
