@@ -22,6 +22,8 @@ import signedTreasuryAttachment from "./treasury-kind-attachment.json";
 import {revisionReviewHref, revisionReviewLocation} from "./revision-review";
 import {charterEvidence} from "./agm-charter";
 import {chatCompanies, type ChatCompany} from "./disclosure-library";
+import AgmCommercialActReview from "./AgmCommercialActReview";
+import {agmCommercialActRoute} from "./agm-commercial-act-review";
 import snapshot from "./snapshot.json";
 import "./disclosure-changes.css";
 
@@ -67,6 +69,7 @@ function FeaturedChanges() {
     <header className="change-featured-header">
       <h2 id="change-featured-title">세 회사 대표 공시 사례</h2>
       <div className="change-case-return">
+        <a href={agmCommercialActRoute}>개정 상법과 종근당 2027년 주총<ArrowRight size={15} aria-hidden="true" /></a>
         {TreasuryInterviewDemo && <a href="#changes-treasury-demo">종근당 자기주식보고서 면접 시연</a>}
         {PublicReviewHandoff && <a href="#changes-review-handoff">담당자 인수 검토</a>}
         <a href="#changes-assets">자산 2조원 도달 시 준비<ArrowRight size={15} aria-hidden="true" /></a>
@@ -167,6 +170,7 @@ export function ChangeCaseLinks({issuer, onIssuer, current, companyReview, revis
     </div>
     <nav className="change-topics" aria-label="선택한 회사의 공시 사례">
       {PublicCaseReviewQueue && <a href={publicCaseQueueHref({company:issuer})}>사례 검토 목록</a>}
+      {(!issuer || issuer === "ckd") && <a href={agmCommercialActRoute}>개정 상법과 종근당 2027년 주총</a>}
       <a href="#changes-treasury-three" aria-current={companyReview ? "page" : undefined}>세 회사 자기주식 비교</a>
       {disclosureChanges.filter(change => !change.reference && (!issuer || change.companies.includes(issuer))).map(topicLink)}
       {__KDP_CENTRAL_PREVIEW__ && (!issuer || issuer === "kb") && <a
@@ -245,6 +249,10 @@ export default function DisclosureChanges() {
   const topics = <ChangeCaseLinks issuer={issuer} onIssuer={setIssuer} companyReview={companyReview}
     current={!featured && !companyReview && !revisionLocation ? selected.id : undefined}
     revisionReceipt={revisionReceipt} referenceActive={selected.reference}/>;
+
+  if (route === agmCommercialActRoute) return <div className="disclosure-changes">
+    <AgmCommercialActReview/>
+  </div>;
 
   if (hash === "#changes-treasury-demo" && TreasuryInterviewDemo) return <div className="disclosure-changes">
     <Suspense fallback={<p role="status">면접 시연을 여는 중입니다.</p>}><TreasuryInterviewDemo/></Suspense>

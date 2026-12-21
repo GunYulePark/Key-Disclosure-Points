@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import DividendReview from "./DividendReview";
 import caseData from "./disclosure-cases.json";
+import {agmCommercialActRoute} from "./agm-commercial-act-review";
 import "./disclosure-cases.css";
 
 const companies = {
@@ -82,6 +83,9 @@ export default function DisclosureCases() {
           <p>{item.rule}</p>
           <SourceLinks sources={item.ruleSources} />
           {item.commonRule && <a className="case-common-link" href={item.commonRule}>공통 기준 상세</a>}
+          {item.id === "audit-election" && <p><a className="case-common-link" href={agmCommercialActRoute}>
+            종근당 2027년 주총 검토 화면
+          </a></p>}
         </section>
         <section className="case-section">
           <h3>실제 공시 비교</h3>
