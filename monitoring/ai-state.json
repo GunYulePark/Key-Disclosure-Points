@@ -179,6 +179,52 @@
         "issues": []
       },
       "signature": "14b5c1cac161bfd07fb70e87927a1f4926c81c3e46bed4bb79f845dc4dbc6f0d"
+    },
+    {
+      "id": "d9f1a7aa7e54ca3decb6bfc1e8755bdc7e2330e7c9e0174a1ebad6de816586bb",
+      "taskId": "notice-general-441-0f38197e3349",
+      "taskSignature": "2f4c1a290ceb726396388eb6dc7b41ec946ffc231ad1d02146035fbf25725f56",
+      "title": "2025.12월 지분공시제도 바로알기 게시 · 종근당 · 분할 1 / 항목 1",
+      "createdAt": "2026-12-22T12:50:22+09:00",
+      "model": "gemini-3.8-flash",
+      "promptVersion": "gemini-free-review-v2",
+      "humanApproved": false,
+      "reviewState": "needs_human_review",
+      "sources": [],
+      "companyCoverage": [
+        {
+          "company_id": "ckd",
+          "receipt_no": "20261116002243",
+          "title": "[기재정정]분기보고서 (2026.09)",
+          "sections": [
+            "ckd [기재정정]분기보고서 (2026.09) / 4. 주식의 총수 등",
+            "ckd [기재정정]분기보고서 (2026.09) / 5. 정관에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 1. 사업의 개요",
+            "ckd [기재정정]분기보고서 (2026.09) / 6. 주요계약 및 연구개발활동",
+            "ckd [기재정정]분기보고서 (2026.09) / 6. 배당에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 1. 이사회에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 3. 주주총회 등에 관한 사항",
+            "ckd [기재정정]분기보고서 (2026.09) / 1. 임원 및 직원 등의 현황",
+            "ckd [기재정정]분기보고서 (2026.09) / 2. 임원의 보수 등"
+          ],
+          "scope": "최신 정기공시 선정 섹션 중 관련 텍스트 일부 대조·전수 확인 아님",
+          "aiLocations": []
+        }
+      ],
+      "referenceCoverage": "무료 한도 우선·분할 검토 중. 회사 본문 약 9KB·현행 기준 약 6.5KB·규정 약 6.5KB의 관련 발췌 대조. 전수 확인 아님.",
+      "analysis": {
+        "summary": "제공된 문서(1~4페이지)는 '지분공시제도 바로알기(2025. 12.)'의 표지 및 공백 페이지로 구성되어 구체적인 규정 변경점이나 공시 의무 사항이 확인되지 않습니다. 이에 따라 종근당(ckd) 공시 대상 신규 의무 또는 기재정정 필요 사항을 도출할 수 없습니다.",
+        "findings": [],
+        "limitations": [
+          "제공된 1페이지는 표지이며 2~4페이지는 내용이 없는 공백 페이지로 구체적인 규정 및 변경사항을 확인할 수 없음",
+          "제공된 규정 소스(sources) 및 본문 발췌가 부재하여 종근당(ckd) 분기보고서와의 대조 및 세부 의무 판정 불가"
+        ]
+      },
+      "critique": {
+        "verdict": "no_objection",
+        "issues": []
+      },
+      "signature": "2f4c1a290ceb726396388eb6dc7b41ec946ffc231ad1d02146035fbf25725f56"
     }
   ],
   "tasks": {
@@ -395,6 +441,26 @@
       "analysisDate": "2026-12-21",
       "totalChunks": 323,
       "completedChunks": 0
+    },
+    "notice-general-441-0f38197e3349": {
+      "id": "notice-general-441-0f38197e3349",
+      "title": "2025.12월 지분공시제도 바로알기 게시",
+      "signature": "2f4c1a290ceb726396388eb6dc7b41ec946ffc231ad1d02146035fbf25725f56",
+      "status": "deferred",
+      "error": "daily_or_run_call_limit",
+      "updatedAt": "2026-12-22T12:46:38+09:00",
+      "analysisDate": "2026-12-22",
+      "totalChunks": 69,
+      "completedChunks": 1,
+      "stage": "critique",
+      "physicalPages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "company": "hold",
+      "completedReviews": 1
     }
   },
   "cache": {
@@ -571,12 +637,44 @@
     "c9980d1dc3249e4fee5b75bd509bb4b2aa99a872e8a6cf4ad7a3b8a426439681": {
       "verdict": "no_objection",
       "issues": []
+    },
+    "572b6d6255217e63565fca0e45b6527b184a707aa106a63529675a2638e6d775": {
+      "summary": "제공된 문서(1~4페이지)는 금융감독원, 한국상장회사협의회, 코스닥협회가 발간한 '지분공시제도 바로알기(2025. 12.)'의 표지 및 백지 페이지로 구성되어 있어, 구체적인 공시 의무, 제도 변경점, 적용 요건에 관한 본문 내용은 포함되어 있지 않습니다.",
+      "topics": [
+        "지분공시제도"
+      ],
+      "rules": [],
+      "limitations": [
+        "제공된 1페이지는 표지이며 2~4페이지는 내용이 없는 공백 페이지로 구체적인 규정 및 변경사항을 확인할 수 없음",
+        "해당 분할본 외 본문 내용은 확인 불가하여 근거 부족으로 세부 의무 판정 불가"
+      ]
+    },
+    "02d89e67ebc5dae83447be8be1a53403ef12160048ff13903f56bfadc7ba529c": {
+      "summary": "제공된 문서(1~4페이지)는 '지분공시제도 바로알기(2025. 12.)'의 표지 및 공백 페이지로 구성되어 구체적인 규정 변경점이나 공시 의무 사항이 확인되지 않습니다. 이에 따라 종근당(ckd) 공시 대상 신규 의무 또는 기재정정 필요 사항을 도출할 수 없습니다.",
+      "findings": [],
+      "limitations": [
+        "제공된 1페이지는 표지이며 2~4페이지는 내용이 없는 공백 페이지로 구체적인 규정 및 변경사항을 확인할 수 없음",
+        "제공된 규정 소스(sources) 및 본문 발췌가 부재하여 종근당(ckd) 분기보고서와의 대조 및 세부 의무 판정 불가"
+      ]
+    },
+    "95fe6d752ea5a43af735340bd2baa4179e0b74244390348f3435b7e3f1feb704": {
+      "verdict": "no_objection",
+      "issues": []
+    },
+    "cfe8cef29f7b5132e7e984369cef888aa97a8d23bbcfe040ed24734b6144ec59": {
+      "summary": "제공된 '지분공시제도 바로알기(2025.12)' 분할 자료는 표지 및 공백 페이지로만 구성되어 있어 구체적인 공시 규정 개정 내용이나 의무 사항이 포함되어 있지 않으며, 이에 따라 종근당홀딩스(hold)의 공시 대상 변경사항 및 정정 검토 후보 항목을 도출할 수 없습니다.",
+      "findings": [],
+      "limitations": [
+        "제공된 문서 분할본(1~4페이지)에 세부 제도 변경 사항 및 규정 본문이 없어 구체적 의무를 확인할 수 없음",
+        "근거 자료 부재로 인해 종근당홀딩스(hold) 분기보고서에 대한 비교 검토 및 조치사항 판정 불가",
+        "향후 본문이 포함된 정식 자료 확보 후 담당자의 추가 검토 필요"
+      ]
     }
   },
   "ledger": {
     "2026-12": {
-      "reservedUSD": 0.7008,
-      "calls": 12,
+      "reservedUSD": 0.9111,
+      "calls": 16,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -608,6 +706,10 @@
         },
         "2026-12-21": {
           "reservedUSD": 0.2601,
+          "calls": 4
+        },
+        "2026-12-22": {
+          "reservedUSD": 0.2103,
           "calls": 4
         }
       }
@@ -779,12 +881,100 @@
         "total_thought_tokens": 3186,
         "initial_input_tokens": 7265
       }
+    },
+    {
+      "at": "2026-12-22T12:46:50+09:00",
+      "label": "extract",
+      "status": "completed",
+      "reservedUSD": 0.0555,
+      "usage": {
+        "total_tokens": 3509,
+        "total_input_tokens": 2742,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 582
+          },
+          {
+            "modality": "image",
+            "tokens": 2160
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_output_tokens": 168,
+        "total_tool_use_tokens": 0,
+        "total_thought_tokens": 599,
+        "initial_input_tokens": 2742
+      }
+    },
+    {
+      "at": "2026-12-22T12:48:27+09:00",
+      "label": "review-ckd",
+      "status": "completed",
+      "reservedUSD": 0.0525,
+      "usage": {
+        "total_tokens": 2762,
+        "total_input_tokens": 1160,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1160
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_output_tokens": 178,
+        "total_tool_use_tokens": 0,
+        "total_thought_tokens": 1424,
+        "initial_input_tokens": 1160
+      }
+    },
+    {
+      "at": "2026-12-22T12:49:42+09:00",
+      "label": "critique-ckd",
+      "status": "completed",
+      "reservedUSD": 0.05,
+      "usage": {
+        "total_tokens": 1635,
+        "total_input_tokens": 816,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 816
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_output_tokens": 12,
+        "total_tool_use_tokens": 0,
+        "total_thought_tokens": 807,
+        "initial_input_tokens": 816
+      }
+    },
+    {
+      "at": "2026-12-22T12:50:57+09:00",
+      "label": "review-hold",
+      "status": "completed",
+      "reservedUSD": 0.0523,
+      "usage": {
+        "total_tokens": 1737,
+        "total_input_tokens": 1090,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1090
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_output_tokens": 187,
+        "total_tool_use_tokens": 0,
+        "total_thought_tokens": 460,
+        "initial_input_tokens": 1090
+      }
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-21T15:20:11+09:00",
+  "lastAttemptAt": "2026-12-22T12:46:38+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -802,6 +992,6 @@
   },
   "status": "deferred",
   "error": null,
-  "nextTaskId": "notice-general-441-0f38197e3349",
-  "lastSuccessAt": "2026-12-21T14:58:22+09:00"
+  "nextTaskId": "notice-general-440-fc7cbe4c3608",
+  "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }
