@@ -1,6 +1,6 @@
 # 다음 작업 — TASK 01
 
-[SK증권 AX 면접용 한 장](INTERVIEW_ONE_PAGER.md)에는 집중투표 검토와 비로그인 시연 주소가 있다. 전체 주총 사례와 평가 과정은 [상세 면접 설명](INTERVIEW_BRIEF.md)에서 확인한다.
+[SK증권 AX 면접용 한 장](INTERVIEW_ONE_PAGER.md)에는 집중투표 검토와 비로그인 시연 주소가 있다. 비교표의 검토실 수치는 보완에 사용한 같은 10문항의 개발 API 재검증이다. 두 도구의 새 문항 첫 답변 비교는 후속 검증으로 남긴다. 전체 주총 사례와 평가 과정은 [상세 면접 설명](INTERVIEW_BRIEF.md)에서 확인한다.
 
 [면접관용 공개 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)은 종근당 집중투표 조항의 검토 메모다. 실제 접수·활성 색인 재검색을 검증하면 자료 검색 단락의 DB 등록 상태를 갱신한다.
 
