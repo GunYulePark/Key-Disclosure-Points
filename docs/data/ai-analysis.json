@@ -483,12 +483,30 @@
       "analysisDate": "2026-12-23",
       "totalChunks": 321,
       "completedChunks": 0
+    },
+    "notice-general-438-25eee3c5842b": {
+      "id": "notice-general-438-25eee3c5842b",
+      "title": "2025.12월 기업공시 실무안내 게시",
+      "signature": "bb6b5ce21c7c04c0aa8e5c989582556aa9a15b3f7fe860b4f47d3b909de96eaa",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-23T13:35:20+09:00",
+      "analysisDate": "2026-12-23"
+    },
+    "notice-general-454-03bd4f228813": {
+      "id": "notice-general-454-03bd4f228813",
+      "title": "'26년도 4분기 「기업공시 설명회」 강의자료",
+      "signature": "57eba50a388badaa2fba999cb5950efe0c64557351c79a99d338891050e85eba",
+      "status": "failed",
+      "error": "unsupported_attachment_format",
+      "updatedAt": "2026-12-23T13:36:11+09:00",
+      "analysisDate": "2026-12-23"
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-23T13:20:06+09:00",
+  "lastAttemptAt": "2026-12-23T13:35:20+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -506,7 +524,7 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "notice-general-438-25eee3c5842b",
+  "nextTaskId": "filing-20261216000389-b3052072bbbf",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00",
   "usage": {
     "month": "2026-12",
