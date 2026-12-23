@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {agmReviewTopics, type AgmReviewTopic} from './agm-commercial-act-review';
+import {agmEvidenceHref, agmReviewTopics, type AgmReviewTopic} from './agm-commercial-act-review';
 import type {AgmApplicationPlan} from './agm-application-query';
 import guide from './electronic-agm-guide.json';
 
@@ -15,6 +15,23 @@ const filingReasons: Record<string, string> = {
   unpublished: '조회 기준일까지 공개된 판본을 확인할 수 없습니다.',
   unavailable: 'KIND 원문 확인을 마치지 못했습니다.',
 };
+
+function filingHref(url: string, filing: Filing) {
+  const fragment = /^(.*)#:~:text=([^,&]+)$/u.exec(url);
+  if (!fragment || !filing.excerpt) return url;
+  let anchor: string;
+  try {
+    anchor = decodeURIComponent(fragment[2]);
+  } catch {
+    return url;
+  }
+  const start = filing.excerpt.indexOf(anchor);
+  if (start < 0) return url;
+  // Keep the verified phrase intact and avoid ending the highlight mid-word.
+  const suffix = /[\p{L}\p{M}\p{N}]$/u.test(anchor)
+    ? filing.excerpt.slice(start + anchor.length).match(/^[\p{L}\p{M}\p{N}]+/u)?.[0] ?? '' : '';
+  return suffix ? agmEvidenceHref({label: filing.label, url: fragment[1], anchor: anchor + suffix}) : url;
+}
 
 function conditionalAnswer(topic: AgmReviewTopic, question: string, filings: Filing[], asOf: string) {
   const {draft, unverified} = agmReviewTopics[topic];
@@ -119,7 +136,7 @@ export default function CentralAgmApplication({plan, question, csrf, onAuthRequi
         <p>{result.company} · {filing.year}년 {filing.title}{filing.receipt && ` · KIND ${filing.receipt} (${filing.published_on})`}</p>
         {filing.url ? <>
           <blockquote>{filing.excerpt}</blockquote>
-          <p>{sourceLabels[filing.state]} · <a href={filing.url} target="_blank" rel="noreferrer">KIND 해당 행·문단 원문</a></p>
+          <p>{sourceLabels[filing.state]} · <a href={filingHref(filing.url, filing)} target="_blank" rel="noreferrer">KIND 해당 행·문단 원문</a></p>
           <details><summary>원문 위치</summary><code>{filing.xpath}</code></details>
         </> : <p>미확인 · {filingReasons[filing.state]}</p>}
       </section>)}
