@@ -1,0 +1,16 @@
+.sidebar { overflow-y: auto; }
+
+.nav-item.commercial-act-menu {
+  width: calc(100% - 17px);
+  margin-left: 17px;
+}
+
+.commercial-act-frame {
+  display: block;
+  width: 100%;
+  height: 750px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}

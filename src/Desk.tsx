@@ -10,11 +10,13 @@ import TreasuryReview from "./TreasuryReview";
 import PeriodReview from "./PeriodReview";
 import RuleReviews from "./RuleReviews";
 import PdfIntake from "./PdfIntake";
+import CommercialActReview from "./CommercialActReview";
 import {parseOperations,type OperationState} from "./operations-types";
 
 const titles: Record<string, [string, string]> = {
   issues: ["우선 점검", "공시 점검"], history: ["과거 점검", "과거 점검 이력"], archive: ["공시 보관함", "공시 목록"],
-  followups: ["사건 추적", "사건 추적"], rules: ["공통 기준", "공통 기준"], files: ["규정 파일 추가", "규정 파일"], sources: ["출처 현황", "출처"],
+  followups: ["사건 추적", "사건 추적"], rules: ["공통 기준", "공통 기준"],
+  "commercial-act": ["상법 개정 검토", "상법 개정 검토"], files: ["규정 파일 추가", "규정 파일"], sources: ["출처 현황", "출처"],
 };
 const companies: Record<string,string> = { all: "전체 회사", ckd: "종근당", hold: "종근당홀딩스", kb: "경보제약" };
 const ruleNotes: Record<string,string> = {
@@ -93,17 +95,18 @@ export default function Desk() {
   const filings=allFilings.filter(f=>(company==="all"||f.company_id===company)&&(!from||f.received_date>=from)&&(!to||f.received_date<=to)&&(!text||[f.title,f.receipt_no,f.filer,companies[f.company_id]].join(" ").toLowerCase().includes(text))).sort((a,b)=>b.received_date.localeCompare(a.received_date)||b.receipt_no.localeCompare(a.receipt_no));
   const scopeIssues=data.findings.filter(f=>company==="all"||f.company_id===company);
   function reset(){setQ("");setPriority("all");setOnlyCandidates(false);setFrom("");setTo("");}
-  const nav=(t:string)=>{setTab(t);setSelected(null);reset();setNavOpen(false);window.history.replaceState(null,"","#"+t);};
+  const nav=(t:string)=>{setTab(t);setSelected(null);reset();setNavOpen(false);window.history.replaceState(null,"","#"+t);if(t==="commercial-act")window.scrollTo(0,0);};
   return <div className="app-shell">
     <aside className={`sidebar ${navOpen?"is-open":""}`}>
       <a className="brand" href="./" aria-label="공시 검토실 홈"><span className="brand-symbol"><FileText size={22}/></span><span>공시 검토실</span></a>
       <div className="workspace"><span className="workspace-icon">CK</span><div>종근당 계열 공시</div><ShieldCheck size={15}/></div>
       <p className="nav-label">메뉴</p>
-      <nav aria-label="주 메뉴">{[{id:"issues",icon:LayoutDashboard,count:currentFindings.length},{id:"history",icon:History,count:historicalFindings.length},{id:"followups",icon:Scale,count:legalCases.length},{id:"archive",icon:Library,count:allFilings.length},{id:"rules",icon:BookOpen,count:data.rules.length},{id:"files",icon:FileText,count:undefined},{id:"sources",icon:Radio,count:data.sources.length}].map(n=><button key={n.id} className={`nav-item ${tab===n.id?"active":""}`} onClick={()=>nav(n.id)} aria-current={tab===n.id?"page":undefined}><n.icon size={18}/><span>{titles[n.id][0]}</span><em>{n.count}</em></button>)}</nav>
+      <nav aria-label="주 메뉴">{[{id:"issues",icon:LayoutDashboard,count:currentFindings.length},{id:"history",icon:History,count:historicalFindings.length},{id:"followups",icon:Scale,count:legalCases.length},{id:"archive",icon:Library,count:allFilings.length},{id:"rules",icon:BookOpen,count:data.rules.length},{id:"commercial-act",icon:FileText,count:undefined},{id:"files",icon:FileText,count:undefined},{id:"sources",icon:Radio,count:data.sources.length}].map(n=><button key={n.id} className={`nav-item ${n.id==="commercial-act"?"commercial-act-menu":""} ${tab===n.id?"active":""}`} onClick={()=>nav(n.id)} aria-current={tab===n.id?"page":undefined}><n.icon size={18}/><span>{titles[n.id][0]}</span><em>{n.count}</em></button>)}</nav>
       <p className="nav-label">대상 회사</p><div className="company-list">{Object.entries(companies).filter(([id])=>id!=="all").map(([id,name])=><button key={id} onClick={()=>{setCompany(id);nav(tab==="history"?"history":"issues");}}><i className={`company-dot ${id}`}/>{name}<ChevronRight size={14}/></button>)}</div>
     </aside>
     <div className="main-shell"><header className="topbar"><div><button className="mobile-menu icon-btn" onClick={()=>setNavOpen(!navOpen)} aria-label="메뉴 열기"><Menu size={20}/></button><b>{titles[tab][0]}</b></div></header>
-    <main><div className="page-heading"><div><h1>{titles[tab][1]}</h1></div><button className="secondary" onClick={()=>download(`공시검토실_${data.asOf}.json`,{snapshot:data,additionalFindings,findingContext:contextById,legalCases,caseFollowups:operations?.caseFollowups,exportedAt:new Date().toISOString()})}><Download size={16}/>자료 내보내기</button></div>
+    <main><div className="page-heading"><div><h1>{titles[tab][1]}</h1></div>{tab!=="commercial-act"&&<button className="secondary" onClick={()=>download(`공시검토실_${data.asOf}.json`,{snapshot:data,additionalFindings,findingContext:contextById,legalCases,caseFollowups:operations?.caseFollowups,exportedAt:new Date().toISOString()})}><Download size={16}/>자료 내보내기</button>}</div>
+    {tab==="commercial-act"&&<CommercialActReview/>}
     {(tab==="issues"||tab==="history"||tab==="archive")&&<div className="company-tabs" aria-label="회사 필터">{Object.entries(companies).map(([id,name])=><button key={id} onClick={()=>setCompany(id)} className={company===id?"selected":""}>{name}<span>{(tab==="archive"?allFilings:issuePool).filter(f=>id==="all"||f.company_id===id).length}</span></button>)}</div>}
     {(tab==="issues"||tab==="rules")&&<PeriodReview operations={operations}/>}
     {tab==="issues"&&<div className="metrics"><div><span>우선 점검 <i className="metric-dot"/></span><b>{scopeIssues.filter(f=>f.priority==="P1").length}<small>건</small></b><p>P1 · 제출본 확정 전 확인</p></div><div><span>정정 검토 후보</span><b>{scopeIssues.filter(f=>f.candidate).length}<small>건</small></b><p>추가 정정 필요는 미확정</p></div><div><span>공시 보관함</span><b>{allFilings.filter(f=>company==="all"||f.company_id===company).length}<small>건</small></b><p>정정 포함 · 공식 검색 목록</p></div></div>}
