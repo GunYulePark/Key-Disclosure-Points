@@ -5,7 +5,7 @@
 - 개선판 실계정에서 같은 5문항을 실행했고 브라우저에서 KIND 위치 6곳을 모두 열었다. 평가 기록은 `commercial-act-improved-live-vs-web-score.json`이다. 개선에 쓰지 않은 주총 준비 질문을 답변 전에 고정해 조문·시행일, 원문 위치, 조건부 문구, 미확인 처리를 비교한다.
 - 개선판을 재현하려면 `./scripts/resume-dev.ps1 -Action Intake`를 실행하고 [공시 챗봇](http://127.0.0.1:8770/#chat)에 개발 계정으로 로그인한다. 로컬 재현은 `.venv/Scripts/python -X utf8 .local/sk-ax-interview-2026-12-23/commercial-act-application-loopback.py`로 `127.0.0.1:8775`에서 실행한다. 원격 DB 게시와 공개 사이트 배포는 기존 승인 범위를 따른다.
 
-[면접관용 공개 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)의 첫 화면에서 종근당 기존 문구, 조건부 초안과 미확인 항목을 본다. **질문해 보기**에서 종근당 집중투표 사례를 직접 질문하고, **KIND 해당 문단 열기**로 원문을 확인한다. 공개 검토실은 이 페이지에 실린 공개 근거로 답한다.
+[면접관용 공개 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)의 **질문해 보기**에서 배당·정정·시설투자·전자주총 등의 업무 질문을 직접 입력한다. 진행 단계와 답변의 원문 링크를 확인한다. 공개 검토실은 등록된 공개 자료를 브라우저에서 검색한다. `npm run build -- --dev-preview`로 공개 질문 모듈을 포함한 개발 미리보기를 빌드한다.
 
 ## 상법 개정 근거 추적 인수
 
