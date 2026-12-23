@@ -136,6 +136,29 @@ blockquote {
 .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .examples button { color: var(--link); background: #fff; font-size: .82rem; }
 .examples button:hover { background: #f4f7f9; }
+.question-progress {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--link);
+  background: #f4f7f9;
+  font-size: .85rem;
+}
+.question-progress [role="status"] { margin-bottom: 3px; font-weight: 700; }
+.question-progress .note:empty { display: none; }
+.question-progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.question-progress li::before { content: '○'; margin-right: 5px; }
+.question-progress li[data-state="current"] { color: var(--link); font-weight: 700; }
+.question-progress li[data-state="current"]::before { content: '●'; }
+.question-progress li[data-state="complete"]::before { content: '✓'; }
+.question-progress li[data-state="skipped"] { display: none; }
 .demo-answer:not(:empty) {
   margin-top: 12px;
   padding: 12px;
@@ -146,6 +169,8 @@ blockquote {
 .demo-answer section { margin-bottom: 14px; }
 .demo-answer > :last-child { margin-bottom: 0; }
 .demo-answer h3 { margin: 0 0 3px; font-size: .97rem; }
+.demo-answer h4 { margin: 0 0 3px; font-size: .9rem; }
+.demo-answer section p { white-space: pre-line; }
 .demo-answer section > :last-child { margin-bottom: 0; }
 
 table { width: 100%; margin-bottom: 9px; border-collapse: collapse; font-size: .86rem; }
