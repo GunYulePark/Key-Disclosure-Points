@@ -8,7 +8,7 @@
     "execution": "cloud",
     "aiEngine": "gemini_api_status_in_ai_analysis_json"
   },
-  "lastAttemptAt": "2026-12-23T13:32:20+09:00",
+  "lastAttemptAt": "2026-12-23T14:22:34+09:00",
   "lastCompleteAt": "2026-12-23T13:19:06+09:00",
   "lastRunStatus": "partial",
   "collectionStart": "2026-01-01",
@@ -20,8 +20,8 @@
     {
       "id": "filings-ckd",
       "title": "종근당 공시 목록",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-23T13:32:20+09:00",
       "detail": {
         "total": 61,
@@ -33,13 +33,13 @@
         "to_date": "2026-12-23",
         "mode": "public_search"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "filings-hold",
       "title": "종근당홀딩스 공시 목록",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-23T13:32:20+09:00",
       "detail": {
         "total": 50,
@@ -51,13 +51,13 @@
         "to_date": "2026-12-23",
         "mode": "public_search"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "filings-kb",
       "title": "경보제약 공시 목록",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-23T13:32:20+09:00",
       "detail": {
         "total": 30,
@@ -69,13 +69,13 @@
         "to_date": "2026-12-23",
         "mode": "public_search"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "board-general",
       "title": "기업공시제도 일반",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-23T13:32:20+09:00",
       "detail": {
         "rows": 15,
@@ -83,13 +83,13 @@
         "response_sha256": "79f88292d995e74874714932131983e01556ff4259606ade49c526a86897e320",
         "oldest_date": "2026-02-27"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "board-caution",
       "title": "공시유의사항",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-23T13:32:20+09:00",
       "detail": {
         "rows": 15,
@@ -97,13 +97,13 @@
         "response_sha256": "1067797df22722c7e2d0cefa15ddb172fd722b6bcc809994bfa70b79cf82a35d",
         "oldest_date": "2018-08-20"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "document-june-diff",
       "title": "6.30 개정 신구조문대비표",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-23T13:32:20+09:00",
       "detail": {
         "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
@@ -111,12 +111,12 @@
         "matches_reviewed": true,
         "scope": "선정 첨부 원파일 해시 비교 · 새 내용 자동 해석 없음"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "document-current-body",
       "title": "현행 기업공시서식 작성기준(9.30)",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
       "status": "failed",
       "lastSuccessAt": "2026-12-23T13:19:06+09:00",
       "detail": {
@@ -130,7 +130,7 @@
     {
       "id": "document-current-annex",
       "title": "현행 별지서식(9.30)",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
       "status": "failed",
       "lastSuccessAt": "2026-12-23T13:19:06+09:00",
       "detail": {
@@ -144,8 +144,8 @@
     {
       "id": "document-lecture",
       "title": "3분기 기업공시 설명회",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
-      "status": "ok",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
+      "status": "failed",
       "lastSuccessAt": "2026-12-23T13:32:20+09:00",
       "detail": {
         "sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
@@ -153,14 +153,14 @@
         "matches_reviewed": true,
         "scope": "선정 첨부 원파일 해시 비교 · 새 내용 자동 해석 없음"
       },
-      "error": null
+      "error": "official_source_unavailable"
     },
     {
       "id": "document-fsc",
       "title": "금융위 6.23 시행령 의결 보도자료",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-23T13:32:20+09:00",
+      "lastSuccessAt": "2026-12-23T14:22:34+09:00",
       "detail": {
         "sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
         "bytes": 283732,
@@ -172,7 +172,7 @@
     {
       "id": "document-bio-guidance",
       "title": "제약·바이오 모범사례 2026.8 HWP",
-      "lastAttemptAt": "2026-12-23T13:32:20+09:00",
+      "lastAttemptAt": "2026-12-23T14:22:34+09:00",
       "status": "failed",
       "lastSuccessAt": "2026-12-23T13:19:06+09:00",
       "detail": {
@@ -2397,7 +2397,7 @@
     },
     "fsc": {
       "sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
-      "checkedAt": "2026-12-23T13:32:20+09:00",
+      "checkedAt": "2026-12-23T14:22:34+09:00",
       "reviewed_sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
       "bytes": 283732,
       "url": "https://www.fsc.go.kr/comm/getFile?fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=87169",
@@ -3441,6 +3441,15 @@
   ],
   "runs": [
     {
+      "id": "20261223T142234+0900-51255493860",
+      "at": "2026-12-23T14:22:34+09:00",
+      "status": "partial",
+      "ok": 1,
+      "total": 11,
+      "newCandidates": 0,
+      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/51255493860"
+    },
+    {
       "id": "20261223T133220+0900-51247775568",
       "at": "2026-12-23T13:32:20+09:00",
       "status": "partial",
@@ -3700,15 +3709,6 @@
       "total": 11,
       "newCandidates": 0,
       "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/45122199045"
-    },
-    {
-      "id": "20261123T150443+0900-45121717287",
-      "at": "2026-11-23T15:04:43+09:00",
-      "status": "complete",
-      "ok": 11,
-      "total": 11,
-      "newCandidates": 0,
-      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/45121717287"
     }
   ],
   "limits": [
@@ -3728,9 +3728,9 @@
             "20250618000387": "2025-06-18",
             "20250612000379": "2025-06-12"
           },
-          "familyStatus": "ok",
+          "familyStatus": "unavailable",
           "familyCheckedAt": "2026-12-23T13:32:20+09:00",
-          "listStatus": "ok",
+          "listStatus": "failed",
           "listCheckedAt": "2026-12-23T13:32:20+09:00"
         },
         "hold": {
@@ -3742,9 +3742,9 @@
             "20250618800633": "2025-06-18",
             "20250612800448": "2025-06-12"
           },
-          "familyStatus": "ok",
+          "familyStatus": "unavailable",
           "familyCheckedAt": "2026-12-23T13:32:20+09:00",
-          "listStatus": "ok",
+          "listStatus": "failed",
           "listCheckedAt": "2026-12-23T13:32:20+09:00"
         }
       },

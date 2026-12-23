@@ -501,6 +501,24 @@
       "error": "unsupported_attachment_format",
       "updatedAt": "2026-12-23T13:36:11+09:00",
       "analysisDate": "2026-12-23"
+    },
+    "filing-20261216000389-b3052072bbbf": {
+      "id": "filing-20261216000389-b3052072bbbf",
+      "title": "임원ㆍ주요주주특정증권등거래계획보고서",
+      "signature": "0c76bc8811d631fd459f4fa13030fa9ac915afc9e7b9159be92766e34919e423",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-23T14:32:50+09:00",
+      "analysisDate": "2026-12-23"
+    },
+    "filing-20261216000344-c5c4cf490835": {
+      "id": "filing-20261216000344-c5c4cf490835",
+      "title": "임원ㆍ주요주주특정증권등거래계획보고서",
+      "signature": "12fe449435bc360140386fa8f85630a7aaf7f6a2d23f657c848fbff05ae956ca",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-23T14:33:41+09:00",
+      "analysisDate": "2026-12-23"
     }
   },
   "cache": {
@@ -1032,7 +1050,7 @@
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-23T13:35:20+09:00",
+  "lastAttemptAt": "2026-12-23T14:32:50+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -1050,6 +1068,6 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261216000389-b3052072bbbf",
+  "nextTaskId": "filing-20261216801883-92034eb1cd6d",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }

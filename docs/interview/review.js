@@ -10,13 +10,14 @@ const topics = {
 const otherTopics = /종근당\s*(?:홀딩스|바이오)|경보제약|자기주식|배당|품목\s*허가|전자\s*주총|감사위원|주가|실적/u;
 const datedScope = /20\d{2}\s*(?:[-./]|년)\s*\d{1,2}\s*(?:[-./]|월)\s*\d{1,2}(?:\s*일)?\s*(?:기준|현재|까지|이전|이후)/u;
 
-export function reviewTopics(question) {
+function caseTopics(question) {
   const text = question.normalize('NFKC').trim();
   if (otherTopics.test(text) || datedScope.test(text) ||
       [...text.matchAll(/\b\d{14}\b/g)].some(match => !['20260601000818', '20260305001871', '20260326003211'].includes(match[0]))) {
     return [];
   }
   if (/한세실업/u.test(text) && !/종근당|비교|대조|타사.+(?:수정|초안)/u.test(text)) return ['peer'];
+  if (!/집중\s*투표/u.test(text)) return [];
 
   const selected = new Set(Object.keys(topics).filter(topic => topics[topic].terms.test(text)));
   if (/집중\s*투표/u.test(text) && !selected.size) {
@@ -30,12 +31,6 @@ export function reviewTopics(question) {
 }
 
 function renderAnswer(target, selected) {
-  if (!selected.length) {
-    const note = document.createElement('p');
-    note.textContent = '미확인 · 이 시연은 종근당 집중투표 사례의 공개 근거로 답합니다. 기존 공시, 적용 시점, 수정 문구 또는 한세실업 사례를 물어보세요.';
-    target.replaceChildren(note);
-    return;
-  }
   const sections = selected.map(topic => {
     const source = document.querySelector(`[data-review-answer="${topic}"]`);
     const section = document.createElement('section');
@@ -47,13 +42,125 @@ function renderAnswer(target, selected) {
   target.replaceChildren(...sections);
 }
 
+function addText(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function addLinks(parent, sources) {
+  if (!sources.length) return;
+  const list = document.createElement('ul');
+  list.className = 'sources';
+  for (const {url, label} of sources) {
+    const a = addText(list.appendChild(document.createElement('li')), 'a', label);
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+  parent.append(list);
+}
+
+function renderPublicAnswer(target, reply) {
+  target.replaceChildren();
+  addText(target, 'h3', reply.title);
+  for (const row of reply.details) {
+    const section = target.appendChild(document.createElement('section'));
+    addText(section, 'h4', row.label);
+    addText(section, 'p', row.text);
+    addLinks(section, row.links);
+  }
+  addLinks(target, reply.sources);
+}
+
 if (typeof document !== 'undefined') {
   const form = document.querySelector('.question-form');
   const input = form.elements.question;
   const answer = document.getElementById('demo-answer');
+  const progress = document.getElementById('question-progress');
+  const status = document.getElementById('question-status');
+  const stages = [...progress.querySelectorAll('li')];
+  const scope = document.getElementById('question-scope');
+  let worker;
+  let current = 0;
+  let lastStep = 0;
+
+  function showStep(step, hint = '') {
+    progress.hidden = false;
+    stages.forEach((item, index) => {
+      item.dataset.state = index < step ? 'complete' : index === step ? 'current' : '';
+      if (index === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    });
+    status.textContent = hint || stages[step]?.textContent || '검토 완료';
+  }
+
+  function showFailure() {
+    progress.hidden = true;
+    answer.removeAttribute('aria-busy');
+    addText(answer, 'p', '공개 근거를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+  }
+
+  function showCompleted() {
+    stages.forEach((item, index) => {
+      item.dataset.state = index <= lastStep ? 'complete' : 'skipped';
+      item.removeAttribute('aria-current');
+    });
+    status.textContent = '검토 완료';
+  }
+
+  function getWorker() {
+    if (worker) return worker;
+    const engine = new Worker(new URL('./review-engine.js', import.meta.url), {type: 'module'});
+    engine.addEventListener('message', ({data}) => {
+      if (data.id !== current) return;
+      if (data.failed) {
+        showFailure();
+        return;
+      }
+      if (typeof data.step === 'number') {
+        lastStep = data.step;
+        if (data.scope) scope.textContent = data.scope;
+        showStep(data.step);
+        return;
+      }
+      renderPublicAnswer(answer, data.answer);
+      answer.removeAttribute('aria-busy');
+      showCompleted();
+    });
+    engine.addEventListener('error', () => {
+      if (worker !== engine) return;
+      worker = undefined;
+      engine.terminate();
+      if (answer.hasAttribute('aria-busy')) showFailure();
+    });
+    worker = engine;
+    return worker;
+  }
+
   form.addEventListener('submit', event => {
     event.preventDefault();
-    renderAnswer(answer, reviewTopics(input.value));
+    const question = input.value.trim();
+    if (!question) return;
+    current += 1;
+    scope.textContent = '';
+    answer.replaceChildren();
+    const selected = caseTopics(question);
+    if (selected.length) {
+      progress.hidden = true;
+      answer.removeAttribute('aria-busy');
+      renderAnswer(answer, selected);
+      return;
+    }
+    answer.setAttribute('aria-busy', 'true');
+    lastStep = 0;
+    showStep(0);
+    try {
+      getWorker().postMessage({id: current, question});
+    } catch {
+      showFailure();
+    }
   });
   for (const button of form.querySelectorAll('[data-demo-question]')) {
     button.addEventListener('click', () => {
