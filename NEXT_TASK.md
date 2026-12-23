@@ -1,6 +1,6 @@
 # 다음 작업 — TASK 01
 
-[면접용 한 장](INTERVIEW_ONE_PAGER.md)에 Hybrid RAG 적용 이유, 집중투표 검토, 공개 사이트 메인 주소, 실제 KIND 하이라이트와 [상법 개정 5문항](INTERVIEW_BRIEF.md#새-상법-개정-적용-질문-5개)의 유료 GPT 웹 검색·검토실 실측 비교를 실었다. 로컬 제출 파일은 `output/pdf/공시 검토실 - 제출용.pdf`다. 질문·정답 위치·첫 답변은 `.local/sk-ax-interview-2026-12-23/`에 보관한다.
+[면접용 한 장](INTERVIEW_ONE_PAGER.md)에 Hybrid RAG 적용 이유, 집중투표 검토, 실제 KIND 하이라이트와 [상법 개정 5문항](INTERVIEW_BRIEF.md#새-상법-개정-적용-질문-5개)의 유료 GPT 웹 검색·검토실 실측 비교를 실었다. 로컬 제출 파일은 `output/pdf/공시 검토실 - 제출용.pdf`다. PDF 하단 링크에서 공개 검토 사례를 열고 상단의 **5문항과 비교 결과**에서 실제 질문을 펼친다. 채점 근거와 첫 답변은 `.local/sk-ax-interview-2026-12-23/`에 보관한다.
 
 - 개선판 실계정에서 같은 5문항을 실행했고 브라우저에서 KIND 위치 6곳을 모두 열었다. 평가 기록은 `commercial-act-improved-live-vs-web-score.json`이다. 개선에 쓰지 않은 주총 준비 질문을 답변 전에 고정해 조문·시행일, 원문 위치, 조건부 문구, 미확인 처리를 비교한다.
 - 개선판을 재현하려면 `./scripts/resume-dev.ps1 -Action Intake`를 실행하고 [공시 챗봇](http://127.0.0.1:8770/#chat)에 개발 계정으로 로그인한다. 로컬 재현은 `.venv/Scripts/python -X utf8 .local/sk-ax-interview-2026-12-23/commercial-act-application-loopback.py`로 `127.0.0.1:8775`에서 실행한다. 원격 DB 게시와 공개 사이트 배포는 기존 승인 범위를 따른다.

@@ -2,8 +2,6 @@
 
 **종근당 2027년 주총 · 집중투표 조항 검토**
 
-공개 사이트 [gunyulepark.github.io/Key-Disclosure-Points/](https://gunyulepark.github.io/Key-Disclosure-Points/)
-
 종근당에서 공시를 맡을 때, 규정이 바뀌면 금융감독원·한국거래소 자료와 타사 공시를 대조했습니다. GPT 웹 검색에서도 근거가 적힌 행이나 문단은 따로 찾는 경우가 있었습니다. 검토실에서는 답변에서 그 위치를 바로 열 수 있게 했습니다.
 
 ## 집중투표 조항 검토
@@ -38,3 +36,5 @@
 | 미확인 조건 표시 | 5/5 | 5/5 |
 
 개발에 사용한 문항의 재검증 결과입니다. 원문 위치는 문항 5개에 걸쳐 지정한 6곳을 기준으로 셌습니다.
+
+참고 사이트 [상법 개정 검토 사례와 평가 질문 5개](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)
