@@ -112,7 +112,9 @@ if (typeof document !== 'undefined') {
 
   function getWorker() {
     if (worker) return worker;
-    const engine = new Worker(new URL('./review-engine.js', import.meta.url), {type: 'module'});
+    const engineUrl = new URL('./review-engine.js', import.meta.url);
+    engineUrl.search = new URL(import.meta.url).search;
+    const engine = new Worker(engineUrl, {type: 'module'});
     engine.addEventListener('message', ({data}) => {
       if (data.id !== current) return;
       if (data.failed) {
