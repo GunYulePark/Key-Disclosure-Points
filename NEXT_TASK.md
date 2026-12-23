@@ -7,6 +7,8 @@
 
 [메인 화면의 상법 개정 검토](https://gunyulepark.github.io/Key-Disclosure-Points/#commercial-act)는 왼쪽 **공통 기준 → 상법 개정 검토**로 연다. 집중투표 사례, KIND 원문과 상법 개정 5문항의 요지·질문 전문·비교표를 확인한다. 자유 입력은 개발판의 공시 챗봇에서 검증한다. 로컬에서는 `npm run build -- --dev-preview` 후 `/Key-Disclosure-Points/#commercial-act`를 연다.
 
+전달용 Markdown 파일은 `output/공시 검토실 - 제출용.md`다. 하단 링크에서 메인 화면의 상법 개정 검토를 바로 연다.
+
 ## 상법 개정 근거 추적 인수
 
 `./scripts/resume-dev.ps1 -Action Intake`로 실행하고 [상법 개정 근거 추적](http://127.0.0.1:8770/#agm-rag)을 개발 프로젝트 계정으로 연다. 개발판 **공시 변경 사례 → 개정 상법과 종근당 2027년 주총 → 근거 검색·DB 반영**에서도 진입할 수 있다.
