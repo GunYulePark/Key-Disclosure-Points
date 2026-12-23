@@ -234,7 +234,7 @@
       "signature": "05f4f29bce660b7ec47d126717b15d4f89adb3b86950ae295ceabb2ee4e487c1",
       "status": "failed",
       "error": "gemini_http_503",
-      "updatedAt": "2026-12-04T20:30:32+09:00",
+      "updatedAt": "2026-12-23T16:19:16+09:00",
       "analysisDate": "2026-12-04",
       "totalChunks": 324,
       "completedChunks": 0
@@ -778,8 +778,8 @@
   },
   "ledger": {
     "2026-12": {
-      "reservedUSD": 1.0682,
-      "calls": 19,
+      "reservedUSD": 1.123,
+      "calls": 20,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -818,8 +818,8 @@
           "calls": 4
         },
         "2026-12-23": {
-          "reservedUSD": 0.1571,
-          "calls": 3
+          "reservedUSD": 0.2119,
+          "calls": 4
         }
       }
     }
@@ -1099,12 +1099,19 @@
       "status": "failed",
       "reservedUSD": 0.0555,
       "error": "gemini_http_503"
+    },
+    {
+      "at": "2026-12-23T16:21:03+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0548,
+      "error": "gemini_http_503"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-23T16:07:39+09:00",
+  "lastAttemptAt": "2026-12-23T16:19:16+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -1122,6 +1129,6 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261116002243-0d5790cf4dd4",
+  "nextTaskId": "filing-20261116001990-6b8941e742eb",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }

@@ -29,6 +29,13 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
 nav { display: flex; flex-wrap: wrap; gap: 12px; }
 nav a { color: var(--muted); }
 
+.inside-desk .site-header .brand { display: none; }
+.inside-desk .intro { padding-top: 18px; }
+#evaluation details { margin-bottom: 10px; }
+#evaluation summary { cursor: pointer; font-weight: 700; }
+#evaluation summary span { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); }
+#evaluation details p { margin-top: 5px; }
+
 main { padding-bottom: 30px; }
 section { margin-block: 0 30px; scroll-margin-top: 16px; }
 .intro { padding-top: 32px; margin-bottom: 19px; }
