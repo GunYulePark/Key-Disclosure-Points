@@ -70,20 +70,22 @@ PEERS = json.loads((ROOT / 'research/agm-commercial-act-precedents.json').read_b
 LAW_FAMILIES = {family['id']: family for family in json.loads(SOURCE.read_bytes())['families']}
 
 
+def rule_target(series, version, article, paragraph, anchor):
+    family = LAW_FAMILIES[series]
+    edition = next(edition for edition in family['editions'] if edition['id'] == version)
+    name = ('상법 제' + edition['number'] + '호 부칙' if family['format'] == 'amendment' else family['title'])
+    main, *suffix = article.split('의', 1)
+    label = name + ' 제' + main + '조' + ('의' + suffix[0] if suffix else '')
+    return {'key': 'rule-' + version + '-' + article, 'label': label +
+            (' 제' + paragraph + '항' if paragraph else ''), 'authority': '국가법령정보센터',
+            'kind': 'regulation', 'edition': edition, 'family': family, 'anchor': anchor,
+            'published_on': edition['publishedOn'], 'effective_on': edition['effectiveOn'],
+            'params': {'series': series, 'article': article, 'version': version,
+                       **({'paragraph': paragraph} if paragraph else {})}}
+
+
 def targets_for(topic):
-    targets = []
-    for series, version, article, paragraph, anchor in RULES[topic]:
-        family = LAW_FAMILIES[series]
-        edition = next(edition for edition in family['editions'] if edition['id'] == version)
-        name = ('상법 제' + edition['number'] + '호 부칙' if family['format'] == 'amendment' else family['title'])
-        main, *suffix = article.split('의', 1)
-        label = name + ' 제' + main + '조' + ('의' + suffix[0] if suffix else '')
-        targets.append({'key': 'rule-' + version + '-' + article, 'label': label +
-                        (' 제' + paragraph + '항' if paragraph else ''), 'authority': '국가법령정보센터',
-                        'kind': 'regulation', 'edition': edition, 'family': family, 'anchor': anchor,
-                        'published_on': edition['publishedOn'], 'effective_on': edition['effectiveOn'],
-                        'params': {'series': series, 'article': article, 'version': version,
-                                   **({'paragraph': paragraph} if paragraph else {})}})
+    targets = [rule_target(*spec) for spec in RULES[topic]]
     prior, xpath, anchor = PRIOR[topic]
     sources = [('prior', '종근당 이전 공시', prior, xpath, anchor, None)]
     for filing in PEERS['filings']:

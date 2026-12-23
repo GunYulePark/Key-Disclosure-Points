@@ -25,6 +25,7 @@ import {bioRuleQuery,formRuleQuery,fssBioBestPracticeQuery,governanceRuleQuery} 
 import {statutoryRuleQuery} from "./statutory-rule-query.mjs";
 import {krxRuleQuery} from "./krx-rule-query.mjs";
 import {centralAnnualPeriodPlan, centralFilingComparisonPlan, centralFilingPlan, centralFilingReviewPlan, centralRuleHref} from "./central-rag-route";
+import {agmApplicationQuery} from "./agm-application-query";
 import {runTreasuryWorkflow, treasuryWorkflowQuestion, treasuryWorkflowSearchTargets, type TreasuryWorkflowObservation,
   type TreasuryWorkflowQuery,type TreasuryWorkflowStep} from "./treasury-review-workflow";
 import { assessMilestone, ckd510, parseMilestoneQuestion, receiptLabels, stageLabels, startingFacts, type MilestoneFacts, type MilestoneStage, type ReceiptStatus } from "./milestone-review";
@@ -41,6 +42,7 @@ const FormRuleAnswer = typeof __KDP_CENTRAL_PREVIEW__ !== "undefined" && __KDP_C
   ? lazy(() => import("./FormRuleAnswer")) : null;
 const OwnershipPlanCheck = lazy(() => import("./OwnershipPlanCheck"));
 const CentralRuleAnswer = lazy(() => import("./CentralRuleAnswer"));
+const CentralAgmApplication = lazy(() => import("./CentralAgmApplication"));
 const CentralFilingAnswer = lazy(() => import("./CentralFilingAnswer"));
 const CentralFilingReview = lazy(() => import("./CentralFilingReview"));
 const CentralFilingOriginal = lazy(() => import("./CentralRagSearch").then(module => ({default: module.FilingOriginal})));
@@ -777,8 +779,10 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
   const [privateResult,setPrivateResult] = useState<{revision: number; status: "ready" | "unavailable"; sources: ChatEvidence[]} | null>(null);
   const [geminiResult,setGeminiResult] = useState<GeminiResult | null>(null);
   const parsed = parseMilestoneQuestion(submitted?.question ?? "");
-  const scope = submitted ? chatQuery(submitted.question, submitted.company) : null;
-  const useCentralRule = central && submitted && !scope?.treasuryWorkflow && !scope?.ownershipTransfer &&
+  const scope = useMemo(() => submitted ? chatQuery(submitted.question, submitted.company) : null, [submitted]);
+  const hasCentral = Boolean(central);
+  const agmApplication = useMemo(() => hasCentral && scope && agmApplicationQuery(scope), [hasCentral, scope]);
+  const useCentralRule = central && submitted && !agmApplication && !scope?.treasuryWorkflow && !scope?.ownershipTransfer &&
     (statutoryRuleQuery(submitted.question) || formRuleQuery(submitted.question));
   const useFormRule = FormRuleAnswer && !central && submitted && !scope?.treasuryWorkflow &&
     (formRuleQuery(submitted.question) ? "form-rule" : bioRuleQuery(submitted.question) ? "bio-rule" :
@@ -786,13 +790,13 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       statutoryRuleQuery(submitted.question)?.requested.length ? "statutory-rule" :
         krxRuleQuery(submitted.question)?.requested.length ? "krx-rule" :
           governanceRuleQuery(submitted.question) ? "governance-rule" : undefined);
-  const hasDedicatedReview = Boolean(useFormRule || useCentralRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
+  const hasDedicatedReview = Boolean(agmApplication || useFormRule || useCentralRule || scope?.externalCompanies.length || scope?.kindTreasury || scope?.treasuryReceiptLookup || scope?.referenceCorrectionLookup ||
     scope?.correctionConflictLookup || scope?.correctionHistoryLookup || scope?.treasuryGroupLookup || scope?.pairedKyongboEvent ||
     scope?.annualDividend || scope?.agmCharter || scope?.treasuryExercise || scope?.treasuryRatio || scope?.treasuryTransition || scope?.ckdTreasuryAttachment || scope?.ckdTreasuryInitial || scope?.kyongboSuspension || scope?.kyongboTrading || scope?.kyongboCourt || scope?.kyongboFunding ||
     scope?.krxMarketReview || scope?.agmVotes || scope?.governancePreparation || scope?.assetStatement || scope?.electronicAgm ||
     scope?.publicEvent || scope?.compensation || scope?.ckd510Filing || scope?.cpReview || scope?.ownershipTransfer || scope?.treasuryWorkflow);
   const explicitCentralFiling = submitted && /중앙\s*(?:db|색인|검색|(?:공시\s*)?근거)/iu.test(submitted.question);
-  const centralScope = central && scope && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow ? scope : undefined;
+  const centralScope = central && scope && !agmApplication && !useCentralRule && !scope.ownershipTransfer && !scope.treasuryWorkflow ? scope : undefined;
   const receiptPlan = centralScope && centralFilingPlan(centralScope);
   const annualChanges = centralScope && /사업\s*보고서/u.test(centralScope.cutoff.text) &&
     /최초|정정/u.test(centralScope.cutoff.text) &&
@@ -907,7 +911,10 @@ export default function DisclosureChat({filings, centralHref, central}: ChatProp
       <p className="chat-note">{central ? "중앙 DB에서 근거를 찾고, 추가 확인이 필요한 공시와 조문은 지원되는 공식 원문에서 대조합니다." :
         "공시 검토실에 등록된 공개 자료를 확인합니다."}</p>
     </form>
-    {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{central && useCentralRule
+    {submitted && <EvidencePreviewScope key={submitted.revision} onAuthRequired={requireAuth}>{central && agmApplication
+      ? <Suspense fallback={<p role="status">상법 개정 공시 근거를 찾고 있습니다.</p>}>
+        <CentralAgmApplication plan={agmApplication} question={submitted.question} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
+      : central && useCentralRule
       ? <Suspense fallback={<p role="status">중앙 규정 근거를 여는 중입니다.</p>}>
         <CentralRuleAnswer question={submitted.question} csrf={central.csrf} onAuthRequired={central.onAuthRequired}/></Suspense>
       : central && comparisonPlan

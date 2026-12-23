@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from agm_application_review import review as review_agm_application
 from agm_rag_trace import trace as trace_agm_rag
 from case_pack import validate_pack
 from central_ingest import read_json
@@ -240,7 +241,7 @@ def app(port, site, cache, pack, workspace, sessions=None, gemini=None, shared_g
                 return
             rag_routes = {'/api/rag/search': search_central_rag, '/api/rag/filing-review': review_central_filing,
                           '/api/rag/rule-review': review_rule, '/api/rag/ownership-citations': ownership_citations,
-                          '/api/rag/agm-trace': trace_agm_rag}
+                          '/api/rag/agm-trace': trace_agm_rag, '/api/rag/agm-application': review_agm_application}
             if self.path in rag_routes:
                 self.rag_post(rag_routes[self.path])
                 return
