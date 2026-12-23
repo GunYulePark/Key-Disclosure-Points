@@ -7,7 +7,7 @@
 
 [메인 화면의 상법 개정 검토](https://gunyulepark.github.io/Key-Disclosure-Points/#commercial-act)는 왼쪽 **공통 기준 → 상법 개정 검토**로 연다. 집중투표 사례, 상법 개정 비교에 사용한 KIND 원문 6곳과 실측 비교표를 확인한다. 자유 입력은 개발판의 공시 챗봇에서 검증한다. 로컬에서는 `npm run build -- --dev-preview` 후 `/Key-Disclosure-Points/#commercial-act`를 연다.
 
-전달용 Markdown 파일은 `output/공시 검토실 - 제출용.md`다. 하단 링크에서 공시 검토실 메인을 연다.
+전달용 Markdown 파일은 `output/공시 검토실 - 제출용.md`다. 제목은 **1. 공시 검토실**이며, 하단 링크에서 공시 검토실 메인을 연다.
 
 ## 상법 개정 근거 추적 인수
 
