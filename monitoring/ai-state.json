@@ -461,6 +461,17 @@
       ],
       "company": "hold",
       "completedReviews": 1
+    },
+    "notice-general-440-fc7cbe4c3608": {
+      "id": "notice-general-440-fc7cbe4c3608",
+      "title": "기업공시서식 작성기준(2026.3.17. 시행)",
+      "signature": "1e44634788c5147ee69baa1428f66827b263f5d4eea732e1d4e8d1f0efd2aa3b",
+      "status": "failed",
+      "error": "gemini_http_503",
+      "updatedAt": "2026-12-23T12:14:45+09:00",
+      "analysisDate": "2026-12-23",
+      "totalChunks": 323,
+      "completedChunks": 0
     }
   },
   "cache": {
@@ -673,8 +684,8 @@
   },
   "ledger": {
     "2026-12": {
-      "reservedUSD": 0.9111,
-      "calls": 16,
+      "reservedUSD": 0.9619,
+      "calls": 17,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -711,6 +722,10 @@
         "2026-12-22": {
           "reservedUSD": 0.2103,
           "calls": 4
+        },
+        "2026-12-23": {
+          "reservedUSD": 0.0508,
+          "calls": 1
         }
       }
     }
@@ -969,12 +984,19 @@
         "total_thought_tokens": 460,
         "initial_input_tokens": 1090
       }
+    },
+    {
+      "at": "2026-12-23T12:15:33+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0508,
+      "error": "gemini_http_503"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-22T12:46:38+09:00",
+  "lastAttemptAt": "2026-12-23T12:14:45+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -990,8 +1012,8 @@
     "textCharsPerChunk": 3000,
     "requestTimeoutSeconds": 120
   },
-  "status": "deferred",
+  "status": "partial",
   "error": null,
-  "nextTaskId": "notice-general-440-fc7cbe4c3608",
+  "nextTaskId": "notice-general-439-c0c22b7bbe08",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }
