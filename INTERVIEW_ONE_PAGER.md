@@ -37,4 +37,4 @@
 
 개발에 사용한 문항의 재검증 결과입니다. 원문 위치는 문항 5개에 걸쳐 지정한 6곳을 기준으로 셌습니다.
 
-참고 사이트 [공시 검토실](https://gunyulepark.github.io/Key-Disclosure-Points/) · 왼쪽 메뉴에서 **상법 개정 검토**를 열면 KIND 원문 6곳을 확인할 수 있습니다.
+참고 사이트 [공시 검토실 · 상법 개정 검토](https://gunyulepark.github.io/Key-Disclosure-Points/#commercial-act) · KIND 원문 6곳

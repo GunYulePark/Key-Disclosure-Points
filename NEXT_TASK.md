@@ -1,13 +1,13 @@
 # 다음 작업 — TASK 01
 
-[면접용 한 장](INTERVIEW_ONE_PAGER.md)에 Hybrid RAG 적용 이유, 집중투표 검토, 실제 KIND 하이라이트와 [상법 개정 5문항](INTERVIEW_BRIEF.md#새-상법-개정-적용-질문-5개)의 유료 GPT 웹 검색·검토실 실측 비교를 실었다. 로컬 제출 파일은 `output/pdf/공시 검토실 - 제출용.pdf`다. PDF 하단 링크에서 공시 검토실 메인을 열고 왼쪽 상법 개정 검토 메뉴에서 실측 원문 6곳과 비교표를 확인한다. 채점 근거와 첫 답변은 `.local/sk-ax-interview-2026-12-23/`에 보관한다.
+[면접용 한 장](INTERVIEW_ONE_PAGER.md)에 Hybrid RAG 적용 이유, 집중투표 검토, 실제 KIND 하이라이트와 [상법 개정 5문항](INTERVIEW_BRIEF.md#새-상법-개정-적용-질문-5개)의 유료 GPT 웹 검색·검토실 실측 비교를 실었다. 로컬 제출 파일은 `output/pdf/공시 검토실 - 제출용.pdf`다. 하단 링크에서 공시 검토실의 상법 개정 검토 메뉴를 바로 열어 실측 원문 6곳과 비교표를 확인한다. 채점 근거와 첫 답변은 `.local/sk-ax-interview-2026-12-23/`에 보관한다.
 
 - 개선판 실계정에서 같은 5문항을 실행했고 브라우저에서 KIND 위치 6곳을 모두 열었다. 평가 기록은 `commercial-act-improved-live-vs-web-score.json`이다. 개선에 쓰지 않은 주총 준비 질문을 답변 전에 고정해 조문·시행일, 원문 위치, 조건부 문구, 미확인 처리를 비교한다.
 - 개선판을 재현하려면 `./scripts/resume-dev.ps1 -Action Intake`를 실행하고 [공시 챗봇](http://127.0.0.1:8770/#chat)에 개발 계정으로 로그인한다. 로컬 재현은 `.venv/Scripts/python -X utf8 .local/sk-ax-interview-2026-12-23/commercial-act-application-loopback.py`로 `127.0.0.1:8775`에서 실행한다. 원격 DB 게시와 공개 사이트 배포는 기존 승인 범위를 따른다.
 
 [메인 화면의 상법 개정 검토](https://gunyulepark.github.io/Key-Disclosure-Points/#commercial-act)는 왼쪽 **공통 기준 → 상법 개정 검토**로 연다. 집중투표 사례, 상법 개정 비교에 사용한 KIND 원문 6곳과 실측 비교표를 확인한다. 자유 입력은 개발판의 공시 챗봇에서 검증한다. 로컬에서는 `npm run build -- --dev-preview` 후 `/Key-Disclosure-Points/#commercial-act`를 연다.
 
-전달용 Markdown 파일은 `output/공시 검토실 - 제출용.md`다. 제목은 **1. 공시 검토실**이며, 하단 링크에서 공시 검토실 메인을 연다.
+전달용 Markdown 파일은 `output/공시 검토실 - 제출용.md`다. 제목은 **1. 공시 검토실**이며, 하단 링크에서 상법 개정 검토 메뉴를 바로 연다.
 
 ## 상법 개정 근거 추적 인수
 
