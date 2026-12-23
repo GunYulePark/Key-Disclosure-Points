@@ -1,9 +1,9 @@
 # 다음 작업 — TASK 01
 
-[SK증권 AX 면접용 한 장](INTERVIEW_ONE_PAGER.md)에 집중투표 검토, 공개 시연 주소, 실제 KIND 하이라이트와 [상법 개정 5문항](INTERVIEW_BRIEF.md#새-상법-개정-적용-질문-5개)의 로컬 시험·유료 GPT 비교를 실었다. 질문·정답 위치·첫 답변은 `.local/sk-ax-interview-2026-12-23/`에 보관한다.
+[SK증권 AX 면접용 한 장](INTERVIEW_ONE_PAGER.md)에 집중투표 검토, 공개 시연 주소, 실제 KIND 하이라이트와 [상법 개정 5문항](INTERVIEW_BRIEF.md#새-상법-개정-적용-질문-5개)의 중앙 연결판·유료 GPT 비교를 실었다. 질문·정답 위치·첫 답변은 `.local/sk-ax-interview-2026-12-23/`에 보관한다.
 
-- `./scripts/resume-dev.ps1 -Action Intake` 실행 후 개발 프로젝트 회원으로 [공시 챗봇](http://127.0.0.1:8770/#chat)에 들어가 로컬 `commercial-act-questions-only.json`의 5문항을 그대로 실행한다. 실제 활성 배치에서도 대상 KIND 접수는 0/6이다. 첫 응답에서 공식 원문 경로를 호출했는지, 조문·시행일, 원문 위치, 조건부 수정 초안, 실제 조건과 가정 구분을 기록한다. GPT 웹 검색 첫 답변과 채점은 완료했다. 두 결과를 1장본에 함께 반영한 뒤 개선한다.
-- 로컬 재현은 `.venv/Scripts/python -X utf8 .local/sk-ax-interview-2026-12-23/commercial-act-loopback.py`로 실행한다. `127.0.0.1:8775`의 시험 로그인만 사용한다. `commercial-act-auth-ui-loopback-baseline.json`의 답변과 `commercial-act-loopback-control.json`의 실조회 대조군을 남겼다. 개선 순서는 회사·법 적용 시점·과거 공시 요청을 함께 식별한 뒤, 중앙 근거가 없을 때 회사·문서 유형·기간으로 공식 원문을 조회하는 경로다. 기존 5개는 회귀 검증으로 남기고 별도 질문으로 개선 결과를 평가한다.
+- 주총 질문의 회사·법 적용 시점·과거 공시 요청을 함께 식별한다. 중앙 근거가 없으면 회사·문서 유형·기간으로 공식 원문을 조회하고, 검증한 위치만 답변에 붙인다. 기준선은 `commercial-act-central-live-vs-web-score.json`이다. 기존 5개는 회귀 검증으로 남기고 별도 질문을 고정해 개선 결과를 평가한다.
+- 실계정 재현은 `./scripts/resume-dev.ps1 -Action Intake` 실행 후 [공시 챗봇](http://127.0.0.1:8770/#chat)에 고정 질문을 그대로 넣는다. 로컬 재현은 `.venv/Scripts/python -X utf8 .local/sk-ax-interview-2026-12-23/commercial-act-loopback.py`로 `127.0.0.1:8775`에서 실행한다.
 
 [면접관용 공개 시연](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)은 종근당 집중투표 조항의 검토 메모다. 실제 접수·활성 색인 재검색을 검증하면 자료 검색 단락의 DB 등록 상태를 갱신한다.
 
