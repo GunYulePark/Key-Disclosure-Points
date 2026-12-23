@@ -243,9 +243,9 @@
       "id": "filing-20261116001990-6b8941e742eb",
       "title": "분기보고서 (2026.09)",
       "signature": "33c980f1535e3d39c38d1c97a94f678147ba7e0ef71ce794857b9ccfa7af4b01",
-      "status": "failed",
-      "error": "gemini_transport_or_json_error",
-      "updatedAt": "2026-12-07T13:09:01+09:00",
+      "status": "deferred",
+      "error": "daily_or_run_call_limit",
+      "updatedAt": "2026-12-23T16:37:25+09:00",
       "analysisDate": "2026-12-07",
       "totalChunks": 320,
       "completedChunks": 0
@@ -1111,7 +1111,7 @@
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-23T16:19:16+09:00",
+  "lastAttemptAt": "2026-12-23T16:37:24+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -1127,8 +1127,8 @@
     "textCharsPerChunk": 3000,
     "requestTimeoutSeconds": 120
   },
-  "status": "partial",
+  "status": "deferred",
   "error": null,
-  "nextTaskId": "filing-20261116001990-6b8941e742eb",
+  "nextTaskId": "filing-20261116002123-d76e7550c3a8",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }
