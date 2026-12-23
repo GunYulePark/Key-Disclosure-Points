@@ -3,6 +3,7 @@ import {chatCompanies, chatQuery, searchDisclosureLibrary, type ChatSource} from
 import {reviewDisclosureDecision} from './disclosure-decisions';
 import {agmEvidenceHref, agmReviewTopics} from './agm-commercial-act-review';
 import {electronicAgmConveningDecree, electronicAgmGuideSource} from './electronic-agm-query.mjs';
+import ownershipSources from './ownership-review-sources.json';
 
 const officialHosts = new Set([
   'kind.krx.co.kr', 'dart.fss.or.kr', 'www.law.go.kr', 'law.go.kr', 'www.fss.or.kr',
@@ -25,6 +26,53 @@ function links(...sources: (ChatSource | undefined)[]) {
 }
 
 const unverified = (text: string) => ({title: '미확인', details: [{label: '확인 범위', text, links: []}], sources: []});
+
+function registeredGift(query: ReturnType<typeof chatQuery>) {
+  const text = query.cutoff.text;
+  if (query.companies.length !== 1 || query.companies[0] !== 'ckd' ||
+      !/증여|수증/u.test(text) || /증여세|정정\s*(?:본|표)|기재정정/u.test(text) ||
+      query.externalCompanies.length || hasOutsideCorpusIssuer(text)) return;
+  const {priorSellerPlan: plan, priorSeller: outcome, issuerRegister} = ownershipSources.rows;
+  const date = query.cutoff.state === 'dated' ? query.cutoff.date : undefined;
+  const filingDates = [...text.matchAll(/\b(20\d{2})\s*(?:[-./]|년)\s*(\d{1,2})\s*(?:[-./]|월)\s*(\d{1,2})(?:\s*일)?/gu)]
+    .map(([,year,month,day]) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
+  const actualDate = '2026-10-02';
+  const planReceipts = [plan.receipt, plan.dartReceipt];
+  const resultReceipts = [outcome.receipt, outcome.dartReceipt, issuerRegister.receipt];
+  if (/내년|향후/u.test(text) || query.year && query.year !== '2026' || filingDates.some(value =>
+      ![plan.publishedOn, outcome.publishedOn, actualDate].includes(value)) ||
+      query.receipts.some(receipt => !planReceipts.includes(receipt) && !resultReceipts.includes(receipt))) {
+    return unverified('지정한 시점 또는 접수의 종근당 증여 공시 근거는 미확인입니다.');
+  }
+  const planRequested = query.receipts.some(receipt => planReceipts.includes(receipt)) || filingDates.includes(plan.publishedOn) ||
+    /거래\s*계획|수증\s*예정/u.test(text) && !/실제|결과|완료|소유\s*상황/u.test(text);
+  const resultRequested = query.receipts.some(receipt => resultReceipts.includes(receipt)) ||
+    filingDates.includes(actualDate) || filingDates.includes(outcome.publishedOn);
+  const planOnly = planRequested && !resultRequested;
+  const resultOnly = resultRequested && !planRequested;
+  const requested = (receipt: string) => !query.receipts.length || query.receipts.includes(receipt);
+  const details = [];
+  if (!planOnly && (!date || date >= outcome.publishedOn)) {
+    const amount = '2026-10-02 수증한 종근당 보통주는 528,807주이며, 변동 전 204,813주에서 변동 후 733,620주가 됐습니다.';
+    const personalReport = requested(outcome.receipt) || requested(outcome.dartReceipt);
+    const resultLinks = links(requested(outcome.receipt) ? outcome.source : undefined,
+      requested(outcome.dartReceipt) ? outcome.alternative : undefined,
+      query.receipts.includes(issuerRegister.receipt) ? issuerRegister.source : undefined);
+    details.push({label: '실제 수증 · 2026-10-08 공시',
+      text: personalReport ? amount + ' 임원 소유상황보고서의 보고자는 이주원, 증여자는 이장한입니다.' : amount,
+      links: resultLinks});
+  }
+  if (!resultOnly && (!date || date >= plan.publishedOn)) {
+    details.push({label: '사전 거래계획 · 2026-08-28 공시',
+      text: '2026-09-30~2026-10-29 사이 보통주 528,807주를 수증할 예정이라고 신고했습니다.',
+      links: links(requested(plan.receipt) ? plan.source : undefined, requested(plan.dartReceipt) ? plan.alternative : undefined)});
+  }
+  if (!details.length) return unverified('조회 기준일까지 공개된 해당 증여 공시를 확인하지 못했습니다.');
+  if (!planOnly && date && date < outcome.publishedOn) {
+    details.push({label: '실제 수증 결과', text: '조회 기준일까지 실제 수증 결과 공시는 미확인입니다.', links: []});
+  }
+  return {title: '종근당 주식 증여 공시', details, sources: []};
+}
 
 function generalRule(query: ReturnType<typeof chatQuery>) {
   const text = query.cutoff.text;
@@ -72,6 +120,8 @@ export function reviewPublicQuestion(question: string, progress: (step: number, 
   const outside = hasOutsideCorpusIssuer(query.cutoff.text) || query.externalCompanies.length > 0;
   const registered = candidates.filter(item => links(...item.links).length > 0);
   progress(3);
+  const gift = registeredGift(query);
+  if (gift) return gift;
   const general = generalRule(query);
   // A case for an issuer outside the corpus may be shown as a registered reference.
   const decision = outside || general ? undefined : reviewDisclosureDecision(query, candidates);
