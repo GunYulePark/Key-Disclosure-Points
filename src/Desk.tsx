@@ -11,6 +11,7 @@ import DisclosureChanges from "./DisclosureChanges";
 import CompanyPreparation from "./CompanyPreparation";
 import CommonRuleGuide, {commonRuleCount} from "./CommonRuleGuide";
 import DisclosureChat from "./DisclosureChat";
+import CommercialActReview from "./CommercialActReview";
 import disclosureCases from "./disclosure-cases.json";
 import companyPreparation from "./company-preparation.json";
 import commonRuleGuide from "./common-rule-guide.json";
@@ -29,6 +30,7 @@ const tabs = {
   changes: { label: "공시 변경 사례", title: "공시 변경 사례", icon: FileDiff },
   archive: { label: "공시 보관함", title: "공시 목록", icon: Library },
   rules: { label: "공통 기준", title: "공통 기준", icon: BookOpen },
+  "commercial-act": { label: "상법 개정 검토", title: "상법 개정 검토", icon: FileText },
   cases: { label: "공시 반영 사례", title: "공시 반영 사례", icon: ClipboardList },
   prepare: { label: "회사별 준비사항", title: "회사별 준비사항", icon: ShieldCheck },
   files: { label: "규정 자료 접수", title: "규정 자료 접수", icon: FileText },
@@ -142,7 +144,7 @@ export default function Desk() {
   const filings=allFilings.filter(f=>(company==="all"||f.company_id===company)&&(!from||f.received_date>=from)&&(!to||f.received_date<=to)&&(!text||[f.title,f.receipt_no,f.filer,companies[f.company_id]].join(" ").toLowerCase().includes(text))).sort((a,b)=>b.received_date.localeCompare(a.received_date)||b.receipt_no.localeCompare(a.receipt_no));
   const scopeIssues=data.findings.filter(f=>company==="all"||f.company_id===company);
   const reset=()=>{setQ("");setPriority("all");setOnlyCandidates(false);setFrom("");setTo("");};
-  const nav=(t:Tab)=>{setTab(t);reset();setNavOpen(false);if(t==="changes")window.location.hash=t;else window.history.replaceState(null,"","#"+t);};
+  const nav=(t:Tab)=>{setTab(t);reset();setNavOpen(false);if(t==="changes")window.location.hash=t;else window.history.replaceState(null,"","#"+t);if(t==="commercial-act")window.scrollTo(0,0);};
   const navCounts: Partial<Record<Tab,number>> = { issues:data.findings.length, archive:allFilings.length, rules:data.rules.length + commonRuleCount, cases:disclosureCases.length, sources:12 };
   return <div className="app-shell">
     <aside className={`sidebar ${navOpen?"is-open":""}`}>
@@ -151,17 +153,18 @@ export default function Desk() {
       <p className="nav-label">메뉴</p>
       <nav aria-label="주 메뉴">{(Object.keys(tabs) as Tab[]).map(id=>{
         const {label, icon: Icon} = tabs[id];
-        return <button key={id} className={`nav-item ${tab===id?"active":""}`} onClick={()=>nav(id)} aria-current={tab===id?"page":undefined}><Icon size={18}/><span>{label}</span><em>{navCounts[id]}</em></button>;
+        return <button key={id} className={`nav-item ${id==="commercial-act"?"commercial-act-menu":""} ${tab===id?"active":""}`} onClick={()=>nav(id)} aria-current={tab===id?"page":undefined}><Icon size={18}/><span>{label}</span><em>{navCounts[id]}</em></button>;
       })}</nav>
       <p className="nav-label">대상 회사</p><div className="company-list">{Object.entries(companies).filter(([id])=>id!=="all").map(([id,name])=><button key={id} onClick={()=>{setCompany(id);nav("issues");}}><i className={`company-dot ${id}`}/>{name}<ChevronRight size={14}/></button>)}</div>
     </aside>
     <div className="main-shell"><header className="topbar"><div><button className="mobile-menu icon-btn" onClick={()=>setNavOpen(!navOpen)} aria-label="메뉴 열기"><Menu size={20}/></button><b>{tabs[tab].label}</b></div></header>
-    <main><div className="page-heading"><div><h1>{tabs[tab].title}</h1></div>{tab!=="chat"&&tab!=="changes"&&<button className="secondary" onClick={()=>{
+    <main><div className="page-heading"><div><h1>{tabs[tab].title}</h1></div>{tab!=="chat"&&tab!=="changes"&&tab!=="commercial-act"&&<button className="secondary" onClick={()=>{
       const exportedAt=new Date().toISOString();
       if(tab==="cases")download("공시_반영_사례.json",{cases:disclosureCases,exportedAt});
       else if(tab==="prepare")download("회사별_준비사항.json",{...companyPreparation,exportedAt});
       else download(`공시검토실_${data.asOf}.json`,{snapshot:data,...(tab==="rules" ? {commonRuleGuide,ruleReviews} : {}),exportedAt});
     }}><Download size={16}/>자료 내보내기</button>}</div>
+    {tab==="commercial-act"&&<CommercialActReview/>}
     {tab==="chat"&&<>
       {MergerRagPilot && <Suspense fallback={<p role="status">합병 검토 화면을 여는 중입니다.</p>}><MergerRagPilot/></Suspense>}
       <DisclosureChat filings={operations?.filings}
