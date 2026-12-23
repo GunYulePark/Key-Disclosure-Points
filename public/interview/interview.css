@@ -109,6 +109,45 @@ blockquote {
 }
 .note { color: var(--muted); font-size: .86rem; }
 
+#ask { scroll-margin-top: 16px; }
+.question-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.question-form label { display: block; margin-bottom: 3px; font-size: .86rem; font-weight: 700; }
+.question-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.question-input input, .question-form button {
+  min-height: 44px;
+  border: 1px solid #9da8ae;
+  border-radius: 4px;
+  font: inherit;
+  padding: 6px 10px;
+}
+.question-input input { min-width: 0; }
+.question-form button { cursor: pointer; }
+.question-input button {
+  background: var(--link);
+  color: #fff;
+  border-color: var(--link);
+  font-weight: 700;
+}
+.question-form :is(input, button):focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.examples button { color: var(--link); background: #fff; font-size: .82rem; }
+.examples button:hover { background: #f4f7f9; }
+.demo-answer:not(:empty) {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f4f7f9;
+}
+.demo-answer section { margin-bottom: 14px; }
+.demo-answer > :last-child { margin-bottom: 0; }
+.demo-answer h3 { margin: 0 0 3px; font-size: .97rem; }
+.demo-answer section > :last-child { margin-bottom: 0; }
+
 table { width: 100%; margin-bottom: 9px; border-collapse: collapse; font-size: .86rem; }
 th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
 th { text-align: left; }
