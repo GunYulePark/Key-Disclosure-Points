@@ -537,12 +537,30 @@
       "error": "dart_sections_unavailable",
       "updatedAt": "2026-12-23T14:42:28+09:00",
       "analysisDate": "2026-12-23"
+    },
+    "filing-20261211801260-d61728161216": {
+      "id": "filing-20261211801260-d61728161216",
+      "title": "기타경영사항(자율공시)",
+      "signature": "be3b1cfe5a3283b5fcf5bbd9c1fb3bd4036ee00e88fd310621f9372b5ade0b4d",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-23T15:07:39+09:00",
+      "analysisDate": "2026-12-23"
+    },
+    "filing-20261211800885-35d707a8d34d": {
+      "id": "filing-20261211800885-35d707a8d34d",
+      "title": "주주명부폐쇄기간또는기준일설정",
+      "signature": "a173605d4825e58849eecc2d0849ae00ec5d48a9c61a87683f4a836582da5fdb",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2026-12-23T15:08:30+09:00",
+      "analysisDate": "2026-12-23"
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-23T14:42:27+09:00",
+  "lastAttemptAt": "2026-12-23T15:07:39+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -560,7 +578,7 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261211801260-d61728161216",
+  "nextTaskId": "notice-general-453-febcf408d8a7",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00",
   "usage": {
     "month": "2026-12",
