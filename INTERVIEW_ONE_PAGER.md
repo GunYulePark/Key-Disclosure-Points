@@ -1,6 +1,6 @@
 # 공시 검토실
 
-**적용 기술** · Hybrid RAG　　**공개 시연** · [gunyulepark.github.io/Key-Disclosure-Points/interview/](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)
+**적용 기술** · Hybrid RAG　　**공개 검토 사례** · [종근당 집중투표 개정 검토](https://gunyulepark.github.io/Key-Disclosure-Points/interview/)
 
 종근당에서 공시를 맡으며 금융감독원·한국거래소 등에 흩어진 규정의 적용 요건과 시행일을 함께 확인했습니다. 공시 문구를 고치려면 여러 타사 사례의 원문 행·문단까지 대조해야 했습니다. 범용 LLM의 웹 답변에서도 원문 위치가 빠지는 경우가 있었습니다. 답변을 직접 검증할 수 있도록 조문 번호는 키워드로, 표현이 다른 사례는 벡터로 찾고 원문 링크를 붙였습니다.
 
