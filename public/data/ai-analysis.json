@@ -555,12 +555,23 @@
       "error": "source_or_processing_failed",
       "updatedAt": "2026-12-23T15:08:30+09:00",
       "analysisDate": "2026-12-23"
+    },
+    "notice-general-453-febcf408d8a7": {
+      "id": "notice-general-453-febcf408d8a7",
+      "title": "기업공시서식 작성기준(2026.12.9. 시행)",
+      "signature": "ed2db03b5a4f6ed1dda9d2bb03e54bd77afd0789bb88fa13b7e9111e6bd5d714",
+      "status": "failed",
+      "error": "gemini_http_503",
+      "updatedAt": "2026-12-23T16:07:39+09:00",
+      "analysisDate": "2026-12-23",
+      "totalChunks": 360,
+      "completedChunks": 0
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-23T15:07:39+09:00",
+  "lastAttemptAt": "2026-12-23T16:07:39+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -578,12 +589,12 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "notice-general-453-febcf408d8a7",
+  "nextTaskId": "filing-20261116002243-0d5790cf4dd4",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00",
   "usage": {
     "month": "2026-12",
-    "reservedUSD": 1.0127,
-    "calls": 18,
+    "reservedUSD": 1.0682,
+    "calls": 19,
     "days": {
       "2026-12-04": {
         "reservedUSD": 0.0548,
@@ -622,8 +633,8 @@
         "calls": 4
       },
       "2026-12-23": {
-        "reservedUSD": 0.1016,
-        "calls": 2
+        "reservedUSD": 0.1571,
+        "calls": 3
       }
     }
   },
