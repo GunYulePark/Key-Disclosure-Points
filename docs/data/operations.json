@@ -8,8 +8,8 @@
     "execution": "cloud",
     "aiEngine": "gemini_api_status_in_ai_analysis_json"
   },
-  "lastAttemptAt": "2026-12-24T12:06:19+09:00",
-  "lastCompleteAt": "2026-12-24T12:06:19+09:00",
+  "lastAttemptAt": "2026-12-25T11:57:38+09:00",
+  "lastCompleteAt": "2026-12-25T11:57:38+09:00",
   "lastRunStatus": "complete",
   "collectionStart": "2026-01-01",
   "reviewBaseline": {
@@ -20,9 +20,9 @@
     {
       "id": "filings-ckd",
       "title": "종근당 공시 목록",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "total": 61,
         "pages": 1,
@@ -30,7 +30,7 @@
           "2e2c9e31a9b079409987a1882de8ed42a9e61859d9242cf24baa198b59f7cdab"
         ],
         "from_date": "2026-01-01",
-        "to_date": "2026-12-24",
+        "to_date": "2026-12-25",
         "mode": "public_search"
       },
       "error": null
@@ -38,17 +38,17 @@
     {
       "id": "filings-hold",
       "title": "종근당홀딩스 공시 목록",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
-        "total": 50,
+        "total": 51,
         "pages": 1,
         "response_hashes": [
-          "ef0bdbf0114bea70a6e2a37a27a21e044fbde38562a730dd9e6c9097f99195f4"
+          "435c9753b8098577982322f233f80fe9f88ca5b7ea962718b70bc2ef383cf92a"
         ],
         "from_date": "2026-01-01",
-        "to_date": "2026-12-24",
+        "to_date": "2026-12-25",
         "mode": "public_search"
       },
       "error": null
@@ -56,17 +56,17 @@
     {
       "id": "filings-kb",
       "title": "경보제약 공시 목록",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
-        "total": 30,
+        "total": 31,
         "pages": 1,
         "response_hashes": [
-          "d49c096a4df637b6f842548fb27c08e7841383bfd6e84738c0375f225561f042"
+          "4579f01c899336ef713b2ecf34eded1c1148891ec2a9452255e7dbc74dcae40d"
         ],
         "from_date": "2026-01-01",
-        "to_date": "2026-12-24",
+        "to_date": "2026-12-25",
         "mode": "public_search"
       },
       "error": null
@@ -74,13 +74,13 @@
     {
       "id": "board-general",
       "title": "기업공시제도 일반",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "rows": 15,
         "scope": "목록 첫 페이지 · 제목/게시일/첨부 목록 비교 · 조회수 제외",
-        "response_sha256": "4e870355f9a25ec912a0d0e33755613c2c60a2e3d0a807fbcab6a8a273bd84cf",
+        "response_sha256": "5e93c006a93ec10de3f88f0acaea2c75391ace477a8dc7b6f64e22ea4ec03305",
         "oldest_date": "2026-02-27"
       },
       "error": null
@@ -88,13 +88,13 @@
     {
       "id": "board-caution",
       "title": "공시유의사항",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "rows": 15,
         "scope": "목록 첫 페이지 · 제목/게시일/첨부 목록 비교 · 조회수 제외",
-        "response_sha256": "9dc5882cf1c4c2a061eefb658a276f9237e47121d3721c006263907cb961c8e1",
+        "response_sha256": "bf5ca65056db4633d45668046941345342ae4ed77efb6bcb477d57df2c69fa12",
         "oldest_date": "2018-08-20"
       },
       "error": null
@@ -102,9 +102,9 @@
     {
       "id": "document-june-diff",
       "title": "6.30 개정 신구조문대비표",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
         "bytes": 3764098,
@@ -116,9 +116,9 @@
     {
       "id": "document-current-body",
       "title": "현행 기업공시서식 작성기준(9.30)",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
         "bytes": 3046810,
@@ -130,9 +130,9 @@
     {
       "id": "document-current-annex",
       "title": "현행 별지서식(9.30)",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
         "bytes": 4455112,
@@ -144,9 +144,9 @@
     {
       "id": "document-lecture",
       "title": "3분기 기업공시 설명회",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
         "bytes": 5783284,
@@ -158,9 +158,9 @@
     {
       "id": "document-fsc",
       "title": "금융위 6.23 시행령 의결 보도자료",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
         "bytes": 283732,
@@ -172,9 +172,9 @@
     {
       "id": "document-bio-guidance",
       "title": "제약·바이오 모범사례 2026.8 HWP",
-      "lastAttemptAt": "2026-12-24T12:06:19+09:00",
+      "lastAttemptAt": "2026-12-25T11:57:38+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-24T12:06:19+09:00",
+      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
       "detail": {
         "sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
         "bytes": 123904,
@@ -185,6 +185,26 @@
     }
   ],
   "filings": [
+    {
+      "company_id": "hold",
+      "corp_code": "00149354",
+      "receipt_no": "20261224800470",
+      "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+      "filer": "종근당홀딩스",
+      "received_date": "2026-12-24",
+      "remarks": "유",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800470"
+    },
+    {
+      "company_id": "kb",
+      "corp_code": "00101664",
+      "receipt_no": "20261224800457",
+      "title": "[기재정정]신규시설투자등",
+      "filer": "경보제약",
+      "received_date": "2026-12-24",
+      "remarks": "유",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800457"
+    },
     {
       "company_id": "kb",
       "corp_code": "00101664",
@@ -1512,7 +1532,7 @@
       "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
       "filer": "종근당홀딩스",
       "received_date": "2026-02-02",
-      "remarks": "유",
+      "remarks": "유정",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800837"
     },
     {
@@ -1522,7 +1542,7 @@
       "title": "[기재정정]신규시설투자등",
       "filer": "경보제약",
       "received_date": "2026-02-02",
-      "remarks": "유",
+      "remarks": "유정",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800827"
     },
     {
@@ -2365,7 +2385,7 @@
   "documents": {
     "june-diff": {
       "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
-      "checkedAt": "2026-12-24T12:06:19+09:00",
+      "checkedAt": "2026-12-25T11:57:38+09:00",
       "reviewed_sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
       "bytes": 3764098,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3",
@@ -2373,7 +2393,7 @@
     },
     "current-body": {
       "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
-      "checkedAt": "2026-12-24T12:06:19+09:00",
+      "checkedAt": "2026-12-25T11:57:38+09:00",
       "reviewed_sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
       "bytes": 3046810,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=4",
@@ -2381,7 +2401,7 @@
     },
     "current-annex": {
       "sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
-      "checkedAt": "2026-12-24T12:06:19+09:00",
+      "checkedAt": "2026-12-25T11:57:38+09:00",
       "reviewed_sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
       "bytes": 4455112,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=5",
@@ -2389,7 +2409,7 @@
     },
     "lecture": {
       "sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
-      "checkedAt": "2026-12-24T12:06:19+09:00",
+      "checkedAt": "2026-12-25T11:57:38+09:00",
       "reviewed_sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
       "bytes": 5783284,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=dafd3c349b224fa6813346e772240a62&fileSn=1",
@@ -2397,7 +2417,7 @@
     },
     "fsc": {
       "sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
-      "checkedAt": "2026-12-24T12:06:19+09:00",
+      "checkedAt": "2026-12-25T11:57:38+09:00",
       "reviewed_sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
       "bytes": 283732,
       "url": "https://www.fsc.go.kr/comm/getFile?fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=87169",
@@ -2405,7 +2425,7 @@
     },
     "bio-guidance": {
       "sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
-      "checkedAt": "2026-12-24T12:06:19+09:00",
+      "checkedAt": "2026-12-25T11:57:38+09:00",
       "reviewed_sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
       "bytes": 123904,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1493bde6c6934d50a24fa04f6cba7b0e&fileSn=1",
@@ -2413,6 +2433,116 @@
     }
   },
   "queue": [
+    {
+      "id": "filing-20261224800470-93e2e966d63e",
+      "kind": "filing",
+      "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+      "company_id": "hold",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800470",
+      "receipt_no": "20261224800470",
+      "date": "2026-12-24",
+      "firstSeenAt": "2026-12-25T11:57:38+09:00",
+      "status": "awaiting_review",
+      "review": "본문·첨부·회사별 적용 미검토",
+      "before": {},
+      "after": {
+        "company_id": "hold",
+        "corp_code": "00149354",
+        "receipt_no": "20261224800470",
+        "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+        "filer": "종근당홀딩스",
+        "received_date": "2026-12-24",
+        "remarks": "유",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800470"
+      }
+    },
+    {
+      "id": "filing-20260202800837-597ce05fc2a9",
+      "kind": "filing_metadata",
+      "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+      "company_id": "hold",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800837",
+      "receipt_no": "20260202800837",
+      "date": "2026-02-02",
+      "firstSeenAt": "2026-12-25T11:57:38+09:00",
+      "status": "awaiting_review",
+      "review": "본문·첨부·회사별 적용 미검토",
+      "before": {
+        "company_id": "hold",
+        "corp_code": "00149354",
+        "receipt_no": "20260202800837",
+        "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+        "filer": "종근당홀딩스",
+        "received_date": "2026-02-02",
+        "remarks": "유",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800837"
+      },
+      "after": {
+        "company_id": "hold",
+        "corp_code": "00149354",
+        "receipt_no": "20260202800837",
+        "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+        "filer": "종근당홀딩스",
+        "received_date": "2026-02-02",
+        "remarks": "유정",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800837"
+      }
+    },
+    {
+      "id": "filing-20261224800457-0ca30623d43d",
+      "kind": "filing",
+      "title": "[기재정정]신규시설투자등",
+      "company_id": "kb",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800457",
+      "receipt_no": "20261224800457",
+      "date": "2026-12-24",
+      "firstSeenAt": "2026-12-25T11:57:38+09:00",
+      "status": "awaiting_review",
+      "review": "본문·첨부·회사별 적용 미검토",
+      "before": {},
+      "after": {
+        "company_id": "kb",
+        "corp_code": "00101664",
+        "receipt_no": "20261224800457",
+        "title": "[기재정정]신규시설투자등",
+        "filer": "경보제약",
+        "received_date": "2026-12-24",
+        "remarks": "유",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800457"
+      }
+    },
+    {
+      "id": "filing-20260202800827-b41114567eff",
+      "kind": "filing_metadata",
+      "title": "[기재정정]신규시설투자등",
+      "company_id": "kb",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800827",
+      "receipt_no": "20260202800827",
+      "date": "2026-02-02",
+      "firstSeenAt": "2026-12-25T11:57:38+09:00",
+      "status": "awaiting_review",
+      "review": "본문·첨부·회사별 적용 미검토",
+      "before": {
+        "company_id": "kb",
+        "corp_code": "00101664",
+        "receipt_no": "20260202800827",
+        "title": "[기재정정]신규시설투자등",
+        "filer": "경보제약",
+        "received_date": "2026-02-02",
+        "remarks": "유",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800827"
+      },
+      "after": {
+        "company_id": "kb",
+        "corp_code": "00101664",
+        "receipt_no": "20260202800827",
+        "title": "[기재정정]신규시설투자등",
+        "filer": "경보제약",
+        "received_date": "2026-02-02",
+        "remarks": "유정",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260202800827"
+      }
+    },
     {
       "id": "notice-general-454-03bd4f228813",
       "kind": "notice",
@@ -3441,6 +3571,15 @@
   ],
   "runs": [
     {
+      "id": "20261225T115738+0900-51713172619",
+      "at": "2026-12-25T11:57:38+09:00",
+      "status": "complete",
+      "ok": 11,
+      "total": 11,
+      "newCandidates": 4,
+      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/51713172619"
+    },
+    {
       "id": "20261224T120619+0900-51497306260",
       "at": "2026-12-24T12:06:19+09:00",
       "status": "complete",
@@ -3700,15 +3839,6 @@
       "total": 11,
       "newCandidates": 0,
       "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/46600519695"
-    },
-    {
-      "id": "20261130T130500+0900-46350956075",
-      "at": "2026-11-30T13:05:00+09:00",
-      "status": "complete",
-      "ok": 11,
-      "total": 11,
-      "newCandidates": 0,
-      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/46350956075"
     }
   ],
   "limits": [
@@ -3729,9 +3859,9 @@
             "20250612000379": "2025-06-12"
           },
           "familyStatus": "ok",
-          "familyCheckedAt": "2026-12-24T12:06:19+09:00",
+          "familyCheckedAt": "2026-12-25T11:57:38+09:00",
           "listStatus": "ok",
-          "listCheckedAt": "2026-12-24T12:06:19+09:00"
+          "listCheckedAt": "2026-12-25T11:57:38+09:00"
         },
         "hold": {
           "anchor": "20260930800443",
@@ -3743,9 +3873,9 @@
             "20250612800448": "2025-06-12"
           },
           "familyStatus": "ok",
-          "familyCheckedAt": "2026-12-24T12:06:19+09:00",
+          "familyCheckedAt": "2026-12-25T11:57:38+09:00",
           "listStatus": "ok",
-          "listCheckedAt": "2026-12-24T12:06:19+09:00"
+          "listCheckedAt": "2026-12-25T11:57:38+09:00"
         }
       },
       "candidates": []

@@ -266,9 +266,11 @@
       "title": "분기보고서 (2026.09)",
       "signature": "8302c5de24da388fe53a7c5ce770c086970c483fc6d487e2f20239262dbe8a8b",
       "status": "failed",
-      "error": "source_or_processing_failed",
-      "updatedAt": "2026-12-08T17:13:59+09:00",
-      "analysisDate": "2026-12-08"
+      "error": "gemini_transport_or_json_error",
+      "updatedAt": "2026-12-25T11:58:26+09:00",
+      "analysisDate": "2026-12-08",
+      "totalChunks": 169,
+      "completedChunks": 0
     },
     "notice-general-452-49edf33eafc4": {
       "id": "notice-general-452-49edf33eafc4",
@@ -780,8 +782,8 @@
   },
   "ledger": {
     "2026-12": {
-      "reservedUSD": 1.1733,
-      "calls": 21,
+      "reservedUSD": 1.2236,
+      "calls": 22,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -824,6 +826,10 @@
           "calls": 4
         },
         "2026-12-24": {
+          "reservedUSD": 0.0503,
+          "calls": 1
+        },
+        "2026-12-25": {
           "reservedUSD": 0.0503,
           "calls": 1
         }
@@ -1119,12 +1125,19 @@
       "status": "failed",
       "reservedUSD": 0.0503,
       "error": "gemini_http_503"
+    },
+    {
+      "at": "2026-12-25T11:59:27+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0503,
+      "error": "gemini_transport_or_json_error"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-24T12:07:14+09:00",
+  "lastAttemptAt": "2026-12-25T11:58:26+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -1142,6 +1155,6 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261116001891-e12e2fe99b02",
+  "nextTaskId": "notice-general-452-49edf33eafc4",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }
