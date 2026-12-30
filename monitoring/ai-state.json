@@ -315,9 +315,11 @@
       "title": "[기재정정]반기보고서 (2026.06)",
       "signature": "8a67a2943606bb9842bed25add1177ad9ee0e566c224cc8b3a917dc087076d8c",
       "status": "failed",
-      "error": "source_or_processing_failed",
-      "updatedAt": "2026-12-11T21:05:41+09:00",
-      "analysisDate": "2026-12-11"
+      "error": "gemini_transport_or_json_error",
+      "updatedAt": "2026-12-30T12:25:15+09:00",
+      "analysisDate": "2026-12-11",
+      "totalChunks": 313,
+      "completedChunks": 0
     },
     "filing-20261022000303-36d82e0fe586": {
       "id": "filing-20261022000303-36d82e0fe586",
@@ -782,8 +784,8 @@
   },
   "ledger": {
     "2026-12": {
-      "reservedUSD": 1.2236,
-      "calls": 22,
+      "reservedUSD": 1.281,
+      "calls": 23,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -831,6 +833,10 @@
         },
         "2026-12-25": {
           "reservedUSD": 0.0503,
+          "calls": 1
+        },
+        "2026-12-30": {
+          "reservedUSD": 0.0574,
           "calls": 1
         }
       }
@@ -1132,12 +1138,19 @@
       "status": "failed",
       "reservedUSD": 0.0503,
       "error": "gemini_transport_or_json_error"
+    },
+    {
+      "at": "2026-12-30T12:27:00+09:00",
+      "label": "extract",
+      "status": "failed",
+      "reservedUSD": 0.0574,
+      "error": "gemini_transport_or_json_error"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-29T13:44:12+09:00",
+  "lastAttemptAt": "2026-12-30T12:25:15+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -1155,6 +1168,6 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261022000477-e1e8d0beec51",
+  "nextTaskId": "filing-20261022000303-36d82e0fe586",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }

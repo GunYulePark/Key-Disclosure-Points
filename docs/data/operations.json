@@ -8,9 +8,9 @@
     "execution": "cloud",
     "aiEngine": "gemini_api_status_in_ai_analysis_json"
   },
-  "lastAttemptAt": "2026-12-29T13:36:48+09:00",
-  "lastCompleteAt": "2026-12-25T11:57:38+09:00",
-  "lastRunStatus": "partial",
+  "lastAttemptAt": "2026-12-30T12:24:16+09:00",
+  "lastCompleteAt": "2026-12-30T12:24:16+09:00",
+  "lastRunStatus": "complete",
   "collectionStart": "2026-01-01",
   "reviewBaseline": {
     "asOf": "2026-12-01",
@@ -20,45 +20,45 @@
     {
       "id": "filings-ckd",
       "title": "종근당 공시 목록",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
-      "status": "failed",
-      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
-        "total": 61,
+        "total": 62,
         "pages": 1,
         "response_hashes": [
-          "2e2c9e31a9b079409987a1882de8ed42a9e61859d9242cf24baa198b59f7cdab"
+          "aaa3ec5a1370506968fa03755e6f8a656894160142921db92dcd5d317d1210e4"
         ],
         "from_date": "2026-01-01",
-        "to_date": "2026-12-25",
+        "to_date": "2026-12-30",
         "mode": "public_search"
       },
-      "error": "official_source_unavailable"
+      "error": null
     },
     {
       "id": "filings-hold",
       "title": "종근당홀딩스 공시 목록",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
-      "status": "failed",
-      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
-        "total": 51,
+        "total": 52,
         "pages": 1,
         "response_hashes": [
-          "435c9753b8098577982322f233f80fe9f88ca5b7ea962718b70bc2ef383cf92a"
+          "451e785237339b053bb374c0bfdac06dec2914d419fdab601fd0c920fa63ef41"
         ],
         "from_date": "2026-01-01",
-        "to_date": "2026-12-25",
+        "to_date": "2026-12-30",
         "mode": "public_search"
       },
-      "error": "official_source_unavailable"
+      "error": null
     },
     {
       "id": "filings-kb",
       "title": "경보제약 공시 목록",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
-      "status": "failed",
-      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "total": 31,
         "pages": 1,
@@ -66,45 +66,45 @@
           "4579f01c899336ef713b2ecf34eded1c1148891ec2a9452255e7dbc74dcae40d"
         ],
         "from_date": "2026-01-01",
-        "to_date": "2026-12-25",
+        "to_date": "2026-12-30",
         "mode": "public_search"
       },
-      "error": "official_source_unavailable"
+      "error": null
     },
     {
       "id": "board-general",
       "title": "기업공시제도 일반",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
-      "status": "failed",
-      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "rows": 15,
         "scope": "목록 첫 페이지 · 제목/게시일/첨부 목록 비교 · 조회수 제외",
-        "response_sha256": "5e93c006a93ec10de3f88f0acaea2c75391ace477a8dc7b6f64e22ea4ec03305",
-        "oldest_date": "2026-02-27"
+        "response_sha256": "c6d5c4d6f4140a9d6a6b65774bc97084851e08310e6e231460b336a24add22bc",
+        "oldest_date": "2026-03-11"
       },
-      "error": "official_source_unavailable"
+      "error": null
     },
     {
       "id": "board-caution",
       "title": "공시유의사항",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
-      "status": "failed",
-      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "rows": 15,
         "scope": "목록 첫 페이지 · 제목/게시일/첨부 목록 비교 · 조회수 제외",
-        "response_sha256": "bf5ca65056db4633d45668046941345342ae4ed77efb6bcb477d57df2c69fa12",
-        "oldest_date": "2018-08-20"
+        "response_sha256": "a4521d5af2296edc4dd24c2ab52509a7aeacb75f47e2a3251c086afe1b102a01",
+        "oldest_date": "2018-10-18"
       },
-      "error": "official_source_unavailable"
+      "error": null
     },
     {
       "id": "document-june-diff",
       "title": "6.30 개정 신구조문대비표",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-29T13:36:48+09:00",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
         "bytes": 3764098,
@@ -116,9 +116,9 @@
     {
       "id": "document-current-body",
       "title": "현행 기업공시서식 작성기준(9.30)",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-29T13:36:48+09:00",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
         "bytes": 3046810,
@@ -130,9 +130,9 @@
     {
       "id": "document-current-annex",
       "title": "현행 별지서식(9.30)",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-29T13:36:48+09:00",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
         "bytes": 4455112,
@@ -144,9 +144,9 @@
     {
       "id": "document-lecture",
       "title": "3분기 기업공시 설명회",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-29T13:36:48+09:00",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
         "bytes": 5783284,
@@ -158,23 +158,23 @@
     {
       "id": "document-fsc",
       "title": "금융위 6.23 시행령 의결 보도자료",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
-      "status": "failed",
-      "lastSuccessAt": "2026-12-25T11:57:38+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
         "bytes": 283732,
         "matches_reviewed": true,
         "scope": "선정 첨부 원파일 해시 비교 · 새 내용 자동 해석 없음"
       },
-      "error": "official_source_unavailable"
+      "error": null
     },
     {
       "id": "document-bio-guidance",
       "title": "제약·바이오 모범사례 2026.8 HWP",
-      "lastAttemptAt": "2026-12-29T13:36:48+09:00",
+      "lastAttemptAt": "2026-12-30T12:24:16+09:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-29T13:36:48+09:00",
+      "lastSuccessAt": "2026-12-30T12:24:16+09:00",
       "detail": {
         "sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
         "bytes": 123904,
@@ -185,6 +185,26 @@
     }
   ],
   "filings": [
+    {
+      "company_id": "ckd",
+      "corp_code": "00992871",
+      "receipt_no": "20261228000519",
+      "title": "주식등의대량보유상황보고서(일반)",
+      "filer": "종근당홀딩스",
+      "received_date": "2026-12-28",
+      "remarks": "",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228000519"
+    },
+    {
+      "company_id": "hold",
+      "corp_code": "00149354",
+      "receipt_no": "20261228000515",
+      "title": "주식등의대량보유상황보고서(일반)",
+      "filer": "이장한",
+      "received_date": "2026-12-28",
+      "remarks": "",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228000515"
+    },
     {
       "company_id": "hold",
       "corp_code": "00149354",
@@ -2380,12 +2400,60 @@
           }
         ]
       }
+    },
+    "general-455": {
+      "id": "general-455",
+      "fingerprint": "725893e0e0eec0ae98451fb4b17dc61df6789f9e295fbb3d18ef1d2478d70075",
+      "item": {
+        "id": "general-455",
+        "title": "기업공시서식 작성기준(2026.12.29. 시행)",
+        "date": "2026-12-29",
+        "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=455",
+        "attachments": [
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=1",
+            "title": "(붙임1) 기업공시서식 작성기준 개정(요약).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=2",
+            "title": "(붙임2) 기업공시서식 작성기준 개정내용(본문).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=3",
+            "title": "(붙임3) 기업공시서식 작성기준 개정내용(신구조문대비표).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=4",
+            "title": "(붙임4) 기업공시서식 작성기준(2027.1.1. 시행).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=5",
+            "title": "(붙임5) 별지서식(2027.1.1. 시행).pdf"
+          }
+        ]
+      }
+    },
+    "caution-456": {
+      "id": "caution-456",
+      "fingerprint": "37b757fdc9cd73be7d1c91955c52e11b3e39d80acb91c249fc267d2dc1c0dc4c",
+      "item": {
+        "id": "caution-456",
+        "title": "「2026 증권신고서 정정요구 사례집」 게시",
+        "date": "2026-12-29",
+        "url": "https://dart.fss.or.kr/info/selectGuide1.do?seqno=456",
+        "attachments": [
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=d8a3436de8af48d5bfb934f746ddf5bc&fileSn=1",
+            "title": "2026 증권신고서 정정요구 사례.pdf"
+          }
+        ]
+      }
     }
   },
   "documents": {
     "june-diff": {
       "sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
-      "checkedAt": "2026-12-29T13:36:48+09:00",
+      "checkedAt": "2026-12-30T12:24:16+09:00",
       "reviewed_sha256": "28bfefe82a2d66ec8f697f30d5fdcf989e877dcb6048660e065e01ac306ec356",
       "bytes": 3764098,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=9aca93e00afc41eca6b564f4c1f58804&fileSn=3",
@@ -2393,7 +2461,7 @@
     },
     "current-body": {
       "sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
-      "checkedAt": "2026-12-29T13:36:48+09:00",
+      "checkedAt": "2026-12-30T12:24:16+09:00",
       "reviewed_sha256": "776d455811672520dd5e27591c6bc8c9258230ecd704baf2622f22abeeb6113b",
       "bytes": 3046810,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=4",
@@ -2401,7 +2469,7 @@
     },
     "current-annex": {
       "sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
-      "checkedAt": "2026-12-29T13:36:48+09:00",
+      "checkedAt": "2026-12-30T12:24:16+09:00",
       "reviewed_sha256": "3ff4b09d20d8caf0f6cd32aec2f357415913377ab0bc7e23ba69bde94e2804c5",
       "bytes": 4455112,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=97a9f7ced3f4417a8e0bb142ce48d4a3&fileSn=5",
@@ -2409,7 +2477,7 @@
     },
     "lecture": {
       "sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
-      "checkedAt": "2026-12-29T13:36:48+09:00",
+      "checkedAt": "2026-12-30T12:24:16+09:00",
       "reviewed_sha256": "90d5a01c82a7189e0087ac8080eb4fff5933f86e40cd18415cbd1936a80f1ba6",
       "bytes": 5783284,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=dafd3c349b224fa6813346e772240a62&fileSn=1",
@@ -2417,7 +2485,7 @@
     },
     "fsc": {
       "sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
-      "checkedAt": "2026-12-25T11:57:38+09:00",
+      "checkedAt": "2026-12-30T12:24:16+09:00",
       "reviewed_sha256": "8f57ade1549a89f453b414ea893fdbab8854efccb4ed7ffd7495a3a45dc0354d",
       "bytes": 283732,
       "url": "https://www.fsc.go.kr/comm/getFile?fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=87169",
@@ -2425,7 +2493,7 @@
     },
     "bio-guidance": {
       "sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
-      "checkedAt": "2026-12-29T13:36:48+09:00",
+      "checkedAt": "2026-12-30T12:24:16+09:00",
       "reviewed_sha256": "7ac2e07cdc413b6169b729f95e046966888d1ed80263abd8b4a148a9be10ad6a",
       "bytes": 123904,
       "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1493bde6c6934d50a24fa04f6cba7b0e&fileSn=1",
@@ -2433,6 +2501,144 @@
     }
   },
   "queue": [
+    {
+      "id": "filing-20261228000519-df5a0554f74a",
+      "kind": "filing",
+      "title": "주식등의대량보유상황보고서(일반)",
+      "company_id": "ckd",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228000519",
+      "receipt_no": "20261228000519",
+      "date": "2026-12-28",
+      "firstSeenAt": "2026-12-30T12:24:16+09:00",
+      "status": "awaiting_review",
+      "review": "본문·첨부·회사별 적용 미검토",
+      "before": {},
+      "after": {
+        "company_id": "ckd",
+        "corp_code": "00992871",
+        "receipt_no": "20261228000519",
+        "title": "주식등의대량보유상황보고서(일반)",
+        "filer": "종근당홀딩스",
+        "received_date": "2026-12-28",
+        "remarks": "",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228000519"
+      }
+    },
+    {
+      "id": "filing-20261228000515-1c7ae57cfed3",
+      "kind": "filing",
+      "title": "주식등의대량보유상황보고서(일반)",
+      "company_id": "hold",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228000515",
+      "receipt_no": "20261228000515",
+      "date": "2026-12-28",
+      "firstSeenAt": "2026-12-30T12:24:16+09:00",
+      "status": "awaiting_review",
+      "review": "본문·첨부·회사별 적용 미검토",
+      "before": {},
+      "after": {
+        "company_id": "hold",
+        "corp_code": "00149354",
+        "receipt_no": "20261228000515",
+        "title": "주식등의대량보유상황보고서(일반)",
+        "filer": "이장한",
+        "received_date": "2026-12-28",
+        "remarks": "",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228000515"
+      }
+    },
+    {
+      "id": "notice-general-455-725893e0e0ee",
+      "kind": "notice",
+      "title": "기업공시서식 작성기준(2026.12.29. 시행)",
+      "company_id": "common",
+      "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=455",
+      "date": "2026-12-29",
+      "firstSeenAt": "2026-12-30T12:24:16+09:00",
+      "status": "awaiting_review",
+      "review": "게시물·첨부 목록 탐지 / 원문 해석·시행·회사 적용 미검토",
+      "attachments": [
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=1",
+          "title": "(붙임1) 기업공시서식 작성기준 개정(요약).pdf"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=2",
+          "title": "(붙임2) 기업공시서식 작성기준 개정내용(본문).pdf"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=3",
+          "title": "(붙임3) 기업공시서식 작성기준 개정내용(신구조문대비표).pdf"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=4",
+          "title": "(붙임4) 기업공시서식 작성기준(2027.1.1. 시행).pdf"
+        },
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=5",
+          "title": "(붙임5) 별지서식(2027.1.1. 시행).pdf"
+        }
+      ],
+      "before": {},
+      "after": {
+        "id": "general-455",
+        "title": "기업공시서식 작성기준(2026.12.29. 시행)",
+        "date": "2026-12-29",
+        "url": "https://dart.fss.or.kr/info/selectGuide.do?seqno=455",
+        "attachments": [
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=1",
+            "title": "(붙임1) 기업공시서식 작성기준 개정(요약).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=2",
+            "title": "(붙임2) 기업공시서식 작성기준 개정내용(본문).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=3",
+            "title": "(붙임3) 기업공시서식 작성기준 개정내용(신구조문대비표).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=4",
+            "title": "(붙임4) 기업공시서식 작성기준(2027.1.1. 시행).pdf"
+          },
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=1f495081383d46f887b1ff1439c3f8ad&fileSn=5",
+            "title": "(붙임5) 별지서식(2027.1.1. 시행).pdf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notice-caution-456-37b757fdc9cd",
+      "kind": "notice",
+      "title": "「2026 증권신고서 정정요구 사례집」 게시",
+      "company_id": "common",
+      "url": "https://dart.fss.or.kr/info/selectGuide1.do?seqno=456",
+      "date": "2026-12-29",
+      "firstSeenAt": "2026-12-30T12:24:16+09:00",
+      "status": "awaiting_review",
+      "review": "게시물·첨부 목록 탐지 / 원문 해석·시행·회사 적용 미검토",
+      "attachments": [
+        {
+          "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=d8a3436de8af48d5bfb934f746ddf5bc&fileSn=1",
+          "title": "2026 증권신고서 정정요구 사례.pdf"
+        }
+      ],
+      "before": {},
+      "after": {
+        "id": "caution-456",
+        "title": "「2026 증권신고서 정정요구 사례집」 게시",
+        "date": "2026-12-29",
+        "url": "https://dart.fss.or.kr/info/selectGuide1.do?seqno=456",
+        "attachments": [
+          {
+            "url": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?atchFileId=d8a3436de8af48d5bfb934f746ddf5bc&fileSn=1",
+            "title": "2026 증권신고서 정정요구 사례.pdf"
+          }
+        ]
+      }
+    },
     {
       "id": "filing-20261224800470-93e2e966d63e",
       "kind": "filing",
@@ -3571,6 +3777,15 @@
   ],
   "runs": [
     {
+      "id": "20261230T122416+0900-52670587085",
+      "at": "2026-12-30T12:24:16+09:00",
+      "status": "complete",
+      "ok": 11,
+      "total": 11,
+      "newCandidates": 4,
+      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/52670587085"
+    },
+    {
       "id": "20261229T133648+0900-52449927539",
       "at": "2026-12-29T13:36:48+09:00",
       "status": "partial",
@@ -3830,15 +4045,6 @@
       "total": 11,
       "newCandidates": 0,
       "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/47213181707"
-    },
-    {
-      "id": "20261203T030537+0900-46935569809",
-      "at": "2026-12-03T03:05:37+09:00",
-      "status": "complete",
-      "ok": 11,
-      "total": 11,
-      "newCandidates": 0,
-      "workflowRunUrl": "https://github.com/GunYulePark/Key-Disclosure-Points/actions/runs/46935569809"
     }
   ],
   "limits": [
@@ -3858,10 +4064,10 @@
             "20250618000387": "2025-06-18",
             "20250612000379": "2025-06-12"
           },
-          "familyStatus": "unavailable",
-          "familyCheckedAt": "2026-12-25T11:57:38+09:00",
-          "listStatus": "failed",
-          "listCheckedAt": "2026-12-25T11:57:38+09:00"
+          "familyStatus": "ok",
+          "familyCheckedAt": "2026-12-30T12:24:16+09:00",
+          "listStatus": "ok",
+          "listCheckedAt": "2026-12-30T12:24:16+09:00"
         },
         "hold": {
           "anchor": "20260930800443",
@@ -3872,10 +4078,10 @@
             "20250618800633": "2025-06-18",
             "20250612800448": "2025-06-12"
           },
-          "familyStatus": "unavailable",
-          "familyCheckedAt": "2026-12-25T11:57:38+09:00",
-          "listStatus": "failed",
-          "listCheckedAt": "2026-12-25T11:57:38+09:00"
+          "familyStatus": "ok",
+          "familyCheckedAt": "2026-12-30T12:24:16+09:00",
+          "listStatus": "ok",
+          "listCheckedAt": "2026-12-30T12:24:16+09:00"
         }
       },
       "candidates": []
