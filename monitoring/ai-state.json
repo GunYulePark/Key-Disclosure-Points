@@ -326,9 +326,16 @@
       "title": "[기재정정]반기보고서 (2026.06)",
       "signature": "7aaa4490713b3888a7f608ba9b2540971a2b7a6d3c2f750dfbb05cafbb18a5d8",
       "status": "failed",
-      "error": "source_or_processing_failed",
-      "updatedAt": "2026-12-11T21:06:32+09:00",
-      "analysisDate": "2026-12-11"
+      "error": "gemini_transport_or_json_error",
+      "updatedAt": "2026-12-31T12:34:08+09:00",
+      "analysisDate": "2026-12-11",
+      "totalChunks": 314,
+      "completedChunks": 1,
+      "stage": "company_review",
+      "physicalPages": [
+        1
+      ],
+      "company": "ckd"
     },
     "filing-20260814003547-8e0ac9ee84eb": {
       "id": "filing-20260814003547-8e0ac9ee84eb",
@@ -780,12 +787,56 @@
         "근거 자료 부재로 인해 종근당홀딩스(hold) 분기보고서에 대한 비교 검토 및 조치사항 판정 불가",
         "향후 본문이 포함된 정식 자료 확보 후 담당자의 추가 검토 필요"
       ]
+    },
+    "f0d37d99796a8164ddd57bc71909dddab6fcc18fd440865dfc526b1fa665de73": {
+      "summary": "종근당의 2026년 6월 반기보고서 기재정정 신고(2026년 10월 22일 제출)에 따른 정정사항으로, 정정요구·명령에 의해 자기주식보고서가 미첨부에서 첨부로 정정되었으며 주식의 총수 등 관련 기재사항이 변경되었습니다.",
+      "topics": [
+        "반기보고서 기재정정",
+        "자기주식보고서 첨부",
+        "주식의 총수 및 교환사채 발행 자기주식 처분 간주"
+      ],
+      "rules": [
+        {
+          "title": "자기주식보고서 첨부 제출 정정",
+          "before": "자기주식보고서 미첨부",
+          "after": "자기주식보고서 첨부",
+          "effective_date": "2026년 10월 22일",
+          "conditions": "정정대상 공시서류인 반기보고서(최초제출일: 2026년 08월 14일)에 대하여 정정요구·명령 관련하여 자기주식보고서 미첨부 사유 발생 시",
+          "nature": "obligation",
+          "citations": [
+            {
+              "source_id": "s-632fcf7bab1dfa64d973",
+              "page": 1,
+              "quote": "[첨부] 자기주식보고서 | 여 | 자기주식보고서 미첨부 | (주1) 미첨부 | (주2) 첨부"
+            }
+          ]
+        },
+        {
+          "title": "교환사채 발행에 따른 자기주식 처분 간주 처리 및 주식의 총수 현황 기재",
+          "before": "자기주식수 626,712주(4.54%)에 대해 제3회 무기명식 이권부 사모 교환사채를 발행하였으며 자본시장법 규정에 의해 처분한 것으로 보아 비고 기재 및 0주 처리 표기",
+          "after": "본 분할본 내 (주2) 정정 후 세부 비교 내역 전문 미확인(내용 변경 추가, 수정, 삭제 안내만 수록)",
+          "effective_date": "2026년 10월 22일",
+          "conditions": "자본시장과 금융투자업에 관한 법률 제165조의3 및 동법 시행령 제176조의2 규정에 따라 자기주식을 교환대상으로 하거나 상환하는 사채권을 발행한 경우",
+          "nature": "obligation",
+          "citations": [
+            {
+              "source_id": "s-632fcf7bab1dfa64d973",
+              "page": 1,
+              "quote": "자본시장과 금융투자업에 관한 법률 제165조의3 및 동법 시행령 제176조의2 규정에 의해 자기주식을 교환대상으로 하거나 자기주식으로 상환하는 사채권을 발행한 경우에는 그 주식을 처분한 것으로 보며"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "제공된 분할 문서에는 (주1) 정정 전 텍스트만 일부 수록되어 있고 (주2) 정정 후의 세부 변경 내역 전문이 포함되어 있지 않아 완전한 전후 비교가 불가능합니다.",
+        "본 결과는 검토 보조를 위한 후보 자료이며, 정정공시 제출 승인이나 법적 확정 판단을 대신할 수 없습니다."
+      ]
     }
   },
   "ledger": {
     "2026-12": {
-      "reservedUSD": 1.281,
-      "calls": 23,
+      "reservedUSD": 1.4136,
+      "calls": 25,
       "days": {
         "2026-12-04": {
           "reservedUSD": 0.0548,
@@ -838,6 +889,10 @@
         "2026-12-30": {
           "reservedUSD": 0.0574,
           "calls": 1
+        },
+        "2026-12-31": {
+          "reservedUSD": 0.1326,
+          "calls": 2
         }
       }
     }
@@ -1145,12 +1200,40 @@
       "status": "failed",
       "reservedUSD": 0.0574,
       "error": "gemini_transport_or_json_error"
+    },
+    {
+      "at": "2026-12-31T12:35:46+09:00",
+      "label": "extract",
+      "status": "completed",
+      "reservedUSD": 0.0574,
+      "usage": {
+        "total_tokens": 5074,
+        "total_input_tokens": 2858,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 2858
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_output_tokens": 711,
+        "total_tool_use_tokens": 0,
+        "total_thought_tokens": 1505,
+        "initial_input_tokens": 2858
+      }
+    },
+    {
+      "at": "2026-12-31T12:37:47+09:00",
+      "label": "review-ckd",
+      "status": "failed",
+      "reservedUSD": 0.0752,
+      "error": "gemini_transport_or_json_error"
     }
   ],
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-30T12:25:15+09:00",
+  "lastAttemptAt": "2026-12-31T12:34:08+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -1168,6 +1251,6 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20261022000303-36d82e0fe586",
+  "nextTaskId": "filing-20260814003547-8e0ac9ee84eb",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00"
 }
