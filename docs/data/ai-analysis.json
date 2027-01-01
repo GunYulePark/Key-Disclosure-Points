@@ -343,7 +343,7 @@
       "signature": "4869c7096fb8b6e54f7810dff16a71415e8a99d014d27a9649239369da6d3619",
       "status": "failed",
       "error": "source_or_processing_failed",
-      "updatedAt": "2026-12-14T19:45:20+09:00",
+      "updatedAt": "2027-01-01T12:48:24+09:00",
       "analysisDate": "2026-12-14"
     },
     "baseline-june-diff": {
@@ -579,12 +579,21 @@
       "analysisDate": "2026-12-23",
       "totalChunks": 360,
       "completedChunks": 0
+    },
+    "filing-20260202800837-597ce05fc2a9": {
+      "id": "filing-20260202800837-597ce05fc2a9",
+      "title": "[기재정정]신규시설투자등 (자회사의 주요경영사항)",
+      "signature": "bfcade2eaecd61cd65139ae1cf69ff42e19aec95e036bb06b7aca464daf27a43",
+      "status": "failed",
+      "error": "source_or_processing_failed",
+      "updatedAt": "2027-01-01T12:49:15+09:00",
+      "analysisDate": "2027-01-01"
     }
   },
   "provider": "Google Gemini API",
   "model": "gemini-3.8-flash",
   "promptVersion": "gemini-free-review-v2",
-  "lastAttemptAt": "2026-12-31T12:34:08+09:00",
+  "lastAttemptAt": "2027-01-01T12:48:24+09:00",
   "limits": {
     "model": "gemini-3.8-flash",
     "operatingMode": "free",
@@ -602,70 +611,12 @@
   },
   "status": "partial",
   "error": null,
-  "nextTaskId": "filing-20260814003547-8e0ac9ee84eb",
+  "nextTaskId": "filing-20260202800827-b41114567eff",
   "lastSuccessAt": "2026-12-22T12:49:42+09:00",
   "usage": {
-    "month": "2026-12",
-    "reservedUSD": 1.4136,
-    "calls": 25,
-    "days": {
-      "2026-12-04": {
-        "reservedUSD": 0.0548,
-        "calls": 1
-      },
-      "2026-12-07": {
-        "reservedUSD": 0.0503,
-        "calls": 1
-      },
-      "2026-12-10": {
-        "reservedUSD": 0.0574,
-        "calls": 1
-      },
-      "2026-12-14": {
-        "reservedUSD": 0.0555,
-        "calls": 1
-      },
-      "2026-12-16": {
-        "reservedUSD": 0.111,
-        "calls": 2
-      },
-      "2026-12-17": {
-        "reservedUSD": 0.0593,
-        "calls": 1
-      },
-      "2026-12-18": {
-        "reservedUSD": 0.0524,
-        "calls": 1
-      },
-      "2026-12-21": {
-        "reservedUSD": 0.2601,
-        "calls": 4
-      },
-      "2026-12-22": {
-        "reservedUSD": 0.2103,
-        "calls": 4
-      },
-      "2026-12-23": {
-        "reservedUSD": 0.2119,
-        "calls": 4
-      },
-      "2026-12-24": {
-        "reservedUSD": 0.0503,
-        "calls": 1
-      },
-      "2026-12-25": {
-        "reservedUSD": 0.0503,
-        "calls": 1
-      },
-      "2026-12-30": {
-        "reservedUSD": 0.0574,
-        "calls": 1
-      },
-      "2026-12-31": {
-        "reservedUSD": 0.1326,
-        "calls": 2
-      }
-    }
+    "month": "2027-01",
+    "reservedUSD": 0,
+    "calls": 0
   },
   "activation": "GitHub Actions secret GEMINI_API_KEY",
   "scope": "공식 공개 자료만 API 전송 · 브라우저 개인 업로드는 제외 · 사람 검토 전 후보"
